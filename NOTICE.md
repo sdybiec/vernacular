@@ -17,11 +17,37 @@ over. Vernacular uses EMF's own validator and `java.util.regex` instead.
 
 ## Third-party content
 
-Vernacular's runtime bundles depend on, but do not include:
+### Included in the p2 repository
 
-- Eclipse Modeling Framework (EPL-2.0)
-- Eclipse Platform (EPL-2.0)
+`org.vernacular.bindery.feature` ships these bundles, unmodified, at the versions Vernacular is
+built and tested with:
 
-The tests also use JUnit 5 (EPL-2.0).
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.bindery.core`, `com.humanfactor.bindery.engine.xmi`, `com.humanfactor.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 1.2.1 | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.partitioning` | Tessera 2.0.0 | Human Factor | EPL-2.0 |
 
-The overlay icons in `org.vernacular.validation.edit/icons` were drawn for this project.
+### Required, but not included
+
+Vernacular's features also require these. Installing takes them from the Eclipse 2025-09
+release, which the p2 repository references, or from the Eclipse installation itself:
+
+| Content | Needed by | License |
+|---|---|---|
+| Eclipse Modeling Framework: Common, Ecore, XMI, Edit, Edit UI, Common UI | Vernacular, Bindery, Cambium, Tessera | EPL-2.0 |
+| Eclipse Modeling Framework: Codegen, Codegen Ecore | Vernacular Tools | EPL-2.0 |
+| Eclipse Platform: Equinox, Core Runtime, Resources, Expressions, JFace, SWT, Workbench, Views | All features | EPL-2.0 |
+| Eclipse JDT Core, Debug and Launching | Vernacular Tools | EPL-2.0 |
+| Nebula CDateTime and CWT | EMF Edit UI | EPL-2.0 |
+| SLF4J API 2.0 | Cambium | MIT |
+
+### Tests
+
+The tests also use JUnit 5 and the JUnit Platform (EPL-2.0), with opentest4j and apiguardian
+(Apache-2.0). None of them are shipped.
+
+### Icons
+
+The icons in `org.vernacular.validation.edit/icons`, `org.vernacular.validation.ui/icons` and
+`org.vernacular.edit/icons` were drawn for this project.

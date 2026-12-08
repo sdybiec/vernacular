@@ -119,7 +119,7 @@ applications, published from CI.
 | ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`org.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
 | ⬜ | Build a generated application against the repository as its target platform, in CI |
-| ⬜ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles include `about.html` |
+| ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
 | ⬜ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases |
 | ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, for `docs/releasing.md` |
 | ⬜ | Documentation: installing from the repository, a target definition for application developers, and the release steps in `docs/releasing.md` |
