@@ -35,14 +35,14 @@ import org.vernacular.edit.Presentation.Grouping;
 /**
  * Decorates an object's item provider with its {@link Presentation}.
  */
-public class PresentationItemProvider extends ItemProviderDecorator implements IEditingDomainItemProvider,
+class PresentationItemProvider extends ItemProviderDecorator implements IEditingDomainItemProvider,
 		IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 		ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
 		ITableItemFontProvider, Adapter {
 
 	protected final PresentationAdapterFactory factory;
 
-	public PresentationItemProvider(PresentationAdapterFactory factory) {
+	PresentationItemProvider(PresentationAdapterFactory factory) {
 		super(factory);
 		this.factory = factory;
 	}
