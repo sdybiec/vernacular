@@ -107,15 +107,15 @@ resource set.
 | ✅ | Notifications for derived features: `dependsOn` paths (with `*` for repeated references), a `DerivedFeatureNotifier` that sends `SET` notifications when a computed value changes, attached by `ModelDocument` |
 | ✅ | Editing a multi-valued feature in a dialog: `FeatureValuesDialog` (filtered choices, checked typed values, bounds) as the default editor for multi-valued properties and table cells |
 
-## Stage 6: Release (planned)
+## Stage 6: Release (in progress)
 
 Goal: Vernacular 0.1.0, installable into an Eclipse IDE and usable as a target platform for
 applications, published from CI.
 
 | | |
 |---|---|
-| ⬜ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
-| ⬜ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify` |
+| ✅ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
+| ✅ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
 | ⬜ | Dependencies: Bindery, Cambium and the `com.humanfactor.emf` libraries reachable from the repository, by including them or by referencing their own releases (see Open questions) |
 | ⬜ | An install test in CI: install both features from the built repository into a clean Eclipse, and build a generated application against the repository as its target platform |
 | ⬜ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles include `about.html` |

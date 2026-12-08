@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="org.vernacular.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="org.vernacular.tools.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="org.vernacular.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <feature id="org.vernacular.tools.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <category-def name="vernacular" label="Vernacular">
+      <description>
+         Vernacular: validation, presentation, editing and applications for EMF models.
+      </description>
+   </category-def>
+   <category-def name="vernacular.sources" label="Vernacular Sources">
+      <description>
+         The source code of Vernacular, for debugging and reading in the IDE.
+      </description>
+   </category-def>
+</site>
