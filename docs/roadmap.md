@@ -14,8 +14,9 @@ and tests for the behaviour it adds.
 | ✅ | `VernacularValidator`: an EMF `EValidator` that reuses EMF's structural checks and keeps generated validators |
 | ✅ | `ValidationTracker`: incremental validation and severity roll-up, replacing `ModelValidationAdapter` |
 | ✅ | EMF.Edit overlay decorator and item-provider labels |
-| ☐ | Problems view (`org.vernacular.validation.ui`) built on tracker events |
-| ☐ | Code generator: `ClassValidator` subclasses and a registry per package, from the GenModel |
+| ✅ | Model Problems view (`org.vernacular.validation.ui`) built on tracker events, with `ProblemList` as its headless model |
+| ✅ | Code generator: `ClassValidator` subclasses and a registry per package, from annotations on the Ecore model |
+| ✅ | Generate Validation Code command for GenModels and `.genmodel` files |
 | ☐ | Quick fixes (the old `fix` package), built on EMF commands |
 
 ### What changed from the old validation framework
@@ -45,8 +46,15 @@ over from EDocument.
 The generated single-model RCP application: shared editing domain, perspective, tabbed
 navigator per bounded context, table editors, persistence.
 
+## Decisions
+
+- **Templates stay in JET.** Generators plug into EMF's `Generator` as their own project type,
+  so they get EMF's import handling, formatting and JMerge for free, and run from the same
+  places EMF's do. The JET builder isn't needed: a test compiles each template inside OSGi and
+  fails if the committed Java class is out of date (`-Dvernacular.updateTemplates=true`
+  rewrites it). Snapshot tests keep generated output reviewable.
+
 ## Open questions
 
-- Templates: keep JET, or write templates as plain Java while keeping JMerge's `@generated`
-  merging. Plain Java templates are easier to test and need no JET builder.
 - Whether to publish a p2 update site from CI, and where.
+- Problems view: filters (by severity, by selected subtree) and grouping by rule.

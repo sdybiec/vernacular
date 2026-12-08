@@ -13,7 +13,7 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stage 1, validation, has started. APIs may change before 1.0.
+> **Status:** early. Stage 1, validation, is nearly done. APIs may change before 1.0.
 
 ## Validation
 
@@ -55,13 +55,55 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   notifications.
 - **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
   changing them, and tells viewers when to refresh.
+- **Model Problems view** (`org.vernacular.validation.ui`) lists the active editor's problems,
+  worst first, in the user's words. An editor takes part by adapting to `ValidationTracker`;
+  opening a problem selects its element. `ProblemsTable` is the same table without the
+  workbench, for dialogs and forms.
+
+### Rules in the model
+
+Simple rules can be declared on the Ecore model and generated. Add an annotation with source
+`http://www.vernacular.org/validation` to a feature:
+
+| Key | Applies to | Meaning |
+|---|---|---|
+| `notBlank` | single-valued attributes | `true`: must have a value that is not just spaces |
+| `pattern` | attributes | must match this regular expression |
+| `min`, `max` | numeric attributes | inclusive bounds; either may be left out |
+| `uniqueBy` | many-valued references | no two referenced objects may share this attribute |
+| `severity` | any of the above | `error` (default), `warning` or `info` |
+| `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
+
+Then choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
+generator writes a `<model>.validation` plug-in next to the model plug-in, with a
+`ClassValidator` for each class and a `<Prefix>Validators` class that registers them:
+
+```java
+VernacularValidator validator = new VernacularValidator(LibraryValidators.createRegistry());
+```
+
+Add hand-written rules to a generated validator's `createRules` and mark it `@generated NOT`;
+regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in annotations are
+reported as warnings, and the rest is still generated. The generator uses EMF's JET templates
+and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.
 
 ## Building
 
-You need Java 21 and Maven 3.9.9 or later.
+You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,
+use `xvfb-run`.
 
 ```bash
 mvn verify
+```
+
+After changing a JET template, rebuild its Java class, then review the generated-code snapshots:
+
+```bash
+mvn verify -Dvernacular.updateTemplates=true
+```
+
+```bash
+mvn verify -Dvernacular.updateSnapshots=true
 ```
 
 The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09
@@ -71,7 +113,12 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 |---|---|
 | `bundles/org.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
 | `bundles/org.vernacular.validation.edit` | Overlay icons and item-provider labels for EMF.Edit |
-| `tests/org.vernacular.validation.tests` | Tests, run headless by `mvn verify` |
+| `bundles/org.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
+| `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
+| `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
+| `tests/org.vernacular.validation.tests` | Runtime tests |
+| `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
+| `tests/org.vernacular.validation.ui.tests` | SWT tests for the problems table |
 
 ## Contributing
 
