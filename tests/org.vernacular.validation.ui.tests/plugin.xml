@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.editors">
+      <editor
+            id="org.vernacular.validation.ui.tests.libraryEditor"
+            class="org.vernacular.validation.ui.tests.LibraryEditor"
+            name="Test Library Editor"/>
+   </extension>
+</plugin>

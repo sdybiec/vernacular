@@ -16,11 +16,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
+import org.eclipse.emf.common.notify.Adapter;
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.NotificationImpl;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.edit.provider.ComposedImage;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
@@ -128,6 +132,10 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 				break;
 			}
 			fireLabelUpdate(parent);
+			if (parent instanceof Resource || parent instanceof ResourceSet) {
+				// A root object's tree parent; nothing above it shows this object's severity.
+				break;
+			}
 			element = parent;
 		}
 	}
@@ -186,13 +194,31 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 	static final class Decorator extends ItemProviderDecorator implements IEditingDomainItemProvider,
 			IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 			ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
-			ITableItemFontProvider {
+			ITableItemFontProvider, Adapter {
 
 		private final ValidationDecoratorAdapterFactory factory;
 
 		Decorator(ValidationDecoratorAdapterFactory factory) {
 			super(factory);
 			this.factory = factory;
+		}
+
+		// Adapter is implemented only because DecoratorAdapterFactory.adapt(Notifier, Object)
+		// casts its result to Adapter. The decorator is never attached to a notifier.
+
+		@Override
+		public Notifier getTarget() {
+			return null;
+		}
+
+		@Override
+		public void setTarget(Notifier newTarget) {
+			// Not attached to notifiers.
+		}
+
+		@Override
+		public boolean isAdapterForType(Object type) {
+			return factory.isFactoryForType(type);
 		}
 
 		@Override

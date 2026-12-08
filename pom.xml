@@ -26,6 +26,8 @@
     <maven.compiler.release>17</maven.compiler.release>
     <vernacular.updateTemplates>false</vernacular.updateTemplates>
     <vernacular.updateSnapshots>false</vernacular.updateSnapshots>
+    <!-- Test bundles that need a running workbench set this in build.properties. -->
+    <vernacular.uiHarness>false</vernacular.uiHarness>
   </properties>
 
   <modules>
@@ -93,7 +95,7 @@
         <artifactId>tycho-surefire-plugin</artifactId>
         <version>${tycho.version}</version>
         <configuration>
-          <useUIHarness>false</useUIHarness>
+          <useUIHarness>${vernacular.uiHarness}</useUIHarness>
           <trimStackTrace>false</trimStackTrace>
           <bundleStartLevel>
             <bundle>

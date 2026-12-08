@@ -56,9 +56,27 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
 - **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
   changing them, and tells viewers when to refresh.
 - **Model Problems view** (`org.vernacular.validation.ui`) lists the active editor's problems,
-  worst first, in the user's words. An editor takes part by adapting to `ValidationTracker`;
-  opening a problem selects its element. `ProblemsTable` is the same table without the
-  workbench, for dialogs and forms.
+  worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
+  the editor's selection. Opening a problem selects its element. `ProblemsTable` is the same
+  table without the workbench, for dialogs and forms.
+
+#### In an EMF-generated editor
+
+`EditorValidation` sets all of this up for an editing domain: validator, tracker over the whole
+resource set, and overlay icons.
+
+```java
+// createModel(), after the editing domain exists
+validation = new EditorValidation(editingDomain, LibraryValidators.createRegistry());
+selectionViewer.setLabelProvider(new AdapterFactoryLabelProvider(validation.getAdapterFactory()));
+
+// getAdapter(Class<T> key): this is how the Model Problems view finds the editor's problems
+T adapter = validation.getAdapter(key);
+if (adapter != null) return adapter;
+
+// dispose()
+validation.dispose();
+```
 
 ### Quick fixes
 
@@ -137,7 +155,7 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
-| `tests/org.vernacular.validation.ui.tests` | SWT tests for the problems table |
+| `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 
 ## Contributing
 

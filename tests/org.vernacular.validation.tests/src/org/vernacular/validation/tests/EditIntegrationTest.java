@@ -10,6 +10,7 @@
 package org.vernacular.validation.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -28,6 +29,7 @@ import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ItemProviderAdapter;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.validation.ClassValidator;
@@ -35,6 +37,7 @@ import org.vernacular.validation.RuleDiagnostic;
 import org.vernacular.validation.Rules;
 import org.vernacular.validation.ValidatorRegistry;
 import org.vernacular.validation.VernacularValidator;
+import org.vernacular.validation.edit.EditorValidation;
 import org.vernacular.validation.edit.ItemProviderLabels;
 import org.vernacular.validation.edit.ValidationDecoratorAdapterFactory;
 import org.vernacular.validation.tracking.ValidationTracker;
@@ -66,6 +69,37 @@ class EditIntegrationTest {
 
 	private Object image(Object element) {
 		return ((IItemLabelProvider) decorated.adapt(element, IItemLabelProvider.class)).getImage(element);
+	}
+
+	@Test
+	void editorValidationFollowsTheWholeDomain() {
+		AdapterFactoryEditingDomain domain = new AdapterFactoryEditingDomain(itemProviders,
+				new org.eclipse.emf.common.command.BasicCommandStack());
+		org.eclipse.emf.ecore.resource.Resource resource = domain.getResourceSet()
+				.createResource(org.eclipse.emf.common.util.URI.createURI("memory:/city.xmi"));
+		EObject city = m.newLibrary("City");
+		EObject emma = m.newBook("");
+		m.books(city).add(emma);
+		resource.getContents().add(city);
+
+		// The root's severity changes while tracking starts; its tree parent is the resource.
+		EditorValidation validation = new EditorValidation(domain, new ValidatorRegistry()
+				.register(ClassValidator.of(m.book, Rules.notBlank("title", m.bookTitle))));
+		ValidationTracker editorTracker = validation.getAdapter(ValidationTracker.class);
+		assertEquals(Diagnostic.ERROR, editorTracker.getSeverity(city));
+		assertSame(validation, validation.getAdapter(EditorValidation.class));
+		assertSame(validation.getValidator(), validation.getAdapter(VernacularValidator.class));
+		assertNull(validation.getAdapter(String.class));
+		IItemLabelProvider labels = (IItemLabelProvider) validation.getAdapterFactory().adapt(emma,
+				IItemLabelProvider.class);
+		assertTrue(labels.getImage(emma) instanceof ComposedImage, "overlay on the invalid book");
+
+		emma.eSet(m.bookTitle, "Emma");
+		assertEquals(Diagnostic.OK, editorTracker.getSeverity(city));
+
+		validation.dispose();
+		emma.eSet(m.bookTitle, "");
+		assertEquals(Diagnostic.OK, editorTracker.getSeverity(city), "no longer tracking");
 	}
 
 	@Test
