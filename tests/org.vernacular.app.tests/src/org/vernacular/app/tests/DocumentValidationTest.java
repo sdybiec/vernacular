@@ -54,6 +54,7 @@ class DocumentValidationTest {
 
 	@AfterEach
 	void tearDown() {
+		document.close();
 		if (document.getValidation() != null) {
 			document.getValidation().dispose();
 		}

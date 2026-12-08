@@ -45,6 +45,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.dnd.DND;
+import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISaveablePart;
@@ -104,11 +105,13 @@ public abstract class ModelNavigator extends ViewPart
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
 		public void opened(ModelDocument document) {
+			domainChanged();
 			setInput(document.getRoot());
 		}
 
 		@Override
 		public void closed(ModelDocument document) {
+			domainChanged();
 			setInput(null);
 		}
 
@@ -255,7 +258,21 @@ public abstract class ModelNavigator extends ViewPart
 		int operations = DND.DROP_COPY | DND.DROP_MOVE | DND.DROP_LINK;
 		Transfer[] transfers = { LocalTransfer.getInstance() };
 		viewer.addDragSupport(operations, transfers, new ViewerDragAdapter(viewer));
-		viewer.addDropSupport(operations, transfers, new EditingDomainViewerDropAdapter(getEditingDomain(), viewer));
+		viewer.addDropSupport(operations, transfers, new EditingDomainViewerDropAdapter(getEditingDomain(), viewer) {
+			@Override
+			public void dragEnter(DropTargetEvent event) {
+				// Each open model has its own domain: drop into the one open now.
+				domain = getEditingDomain();
+				super.dragEnter(event);
+			}
+		});
+	}
+
+	/** Each open model has its own editing domain: the menus run commands in the one open now. */
+	private void domainChanged() {
+		for (EditorContextMenu menu : menus) {
+			menu.setEditingDomain(getEditingDomain());
+		}
 	}
 
 	private void open(ISelection selection, TreeViewer viewer) {

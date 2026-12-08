@@ -93,6 +93,7 @@ class ModelNavigatorTest {
 		}
 		factory.dispose();
 		itemProviders.dispose();
+		document.close();
 	}
 
 	private static List<Object> elements(TreeViewer viewer) {
@@ -131,6 +132,9 @@ class ModelNavigatorTest {
 		assertTrue(elements(books).isEmpty());
 		document.createNew(URI.createFileURI(folder.resolve("other.library").toString()));
 		assertSame(document.getRoot(), books.getInput());
+		assertSame(document.getEditingDomain(), navigator.getEditingDomain());
+		assertSame(document.getEditingDomain(), navigator.getMenu(tab("Books")).getEditingDomain(),
+				"each model has its own domain, and the menus run commands in the open one's");
 	}
 
 	@Test
@@ -184,14 +188,15 @@ class ModelNavigatorTest {
 		show();
 		List<Integer> properties = new ArrayList<>();
 		navigator.addPropertyListener((source, property) -> properties.add(property));
-		assertTrue(navigator.isDirty(), "a new model");
-		navigator.doSave(null);
-		assertFalse(navigator.isDirty());
+		assertFalse(navigator.isDirty(), "Bindery stores a new model at once");
 		assertTrue(Files.exists(folder.resolve("city.library")));
 		EditingDomain domain = navigator.getEditingDomain();
 		domain.getCommandStack().execute(SetCommand.create(domain, dune, m.bookTitle, "Dune Messiah"));
 		assertTrue(navigator.isDirty());
 		assertTrue(properties.contains(ISaveablePart.PROP_DIRTY));
+		navigator.doSave(null);
+		assertFalse(navigator.isDirty());
+		assertTrue(Files.readString(folder.resolve("city.library")).contains("Dune Messiah"));
 		assertFalse(navigator.isSaveOnCloseNeeded(), "closing the view leaves the model open");
 	}
 }

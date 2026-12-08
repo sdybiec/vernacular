@@ -61,6 +61,7 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	private EObject owner;
 	private EReference reference;
 	private ModelTable table;
+	private EditingDomain domain;
 	private EditorContextMenu menu;
 	private boolean closing;
 
@@ -123,7 +124,7 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 
 	@Override
 	public void createPartControl(Composite parent) {
-		EditingDomain domain = getEditingDomain();
+		domain = document.getEditingDomain();
 		table = new ModelTable(parent, domain, document.getLabelAdapterFactory(),
 				getTableColumns().getColumns(reference.getEReferenceType()));
 		table.setInput(owner, reference);
@@ -169,7 +170,8 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 
 	@Override
 	public EditingDomain getEditingDomain() {
-		return document.getEditingDomain();
+		// The list's model, whose domain stays while the editor is open; opening another closes the editor.
+		return domain != null ? domain : document.getEditingDomain();
 	}
 
 	public ModelDocument getDocument() {
@@ -193,7 +195,7 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	public void dispose() {
 		if (table != null) {
 			document.removeListener(documentListener);
-			document.getEditingDomain().getCommandStack().removeCommandStackListener(commandStackListener);
+			domain.getCommandStack().removeCommandStackListener(commandStackListener);
 		}
 		super.dispose();
 	}

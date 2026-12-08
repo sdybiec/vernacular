@@ -90,6 +90,7 @@ class ModelTableEditorTest {
 		}
 		factory.dispose();
 		itemProviders.dispose();
+		document.close();
 	}
 
 	private ModelTableEditor open() throws Exception {
@@ -125,22 +126,22 @@ class ModelTableEditorTest {
 				dirtyParts.add("editor");
 			}
 		});
-		saveables[0].doSave(null);
-		assertFalse(editor.isDirty());
-		assertFalse(navigator.isDirty());
-		assertTrue(dirtyParts.contains("editor"));
-
 		EditingDomain domain = editor.getEditingDomain();
 		domain.getCommandStack().execute(SetCommand.create(domain, dune, m.bookTitle, "Dune Messiah"));
 		assertTrue(editor.isDirty());
 		assertTrue(navigator.isDirty());
-		editor.doSave(null);
+		assertTrue(dirtyParts.contains("editor"));
+		saveables[0].doSave(null);
+		assertFalse(editor.isDirty());
 		assertFalse(navigator.isDirty());
 		assertTrue(Files.readString(folder.resolve("city.library")).contains("Dune Messiah"));
 	}
 
 	@Test
 	void aFailedSaveIsReported() throws Exception {
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, dune, m.bookTitle, "Dune Messiah"));
+		Files.delete(folder.resolve("city.library"));
 		Files.createDirectory(folder.resolve("city.library"));
 		assertThrows(CoreException.class, () -> new DocumentSaveable(document).doSave(null));
 	}

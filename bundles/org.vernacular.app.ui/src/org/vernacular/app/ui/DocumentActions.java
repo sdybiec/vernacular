@@ -89,6 +89,8 @@ public class DocumentActions {
 		command(saveAsAction, "org.eclipse.ui.file.saveAs");
 		command(closeAction, "org.eclipse.ui.file.close");
 		document.addListener(listener);
+		// Bindery's questions partway through an action, such as whether to upgrade an old model, are asked here.
+		document.setWarningHandler(warning -> interaction.answerWarning(shell.getShell(), warning));
 		update();
 	}
 
@@ -202,7 +204,10 @@ public class DocumentActions {
 
 	private boolean report(String title, Diagnostic diagnostic) {
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-			interaction.showError(shell.getShell(), title, diagnostic);
+			// The user cancelled a question partway through: there is nothing to report.
+			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
+				interaction.showError(shell.getShell(), title, diagnostic);
+			}
 			return false;
 		}
 		return true;

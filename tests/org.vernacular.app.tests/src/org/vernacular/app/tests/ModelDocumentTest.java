@@ -38,6 +38,10 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.LibraryModel;
 
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentError;
+import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+
 class ModelDocumentTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;
@@ -82,6 +86,7 @@ class ModelDocumentTest {
 
 	@AfterEach
 	void tearDown() {
+		document.close();
 		itemProviders.dispose();
 	}
 
@@ -98,44 +103,55 @@ class ModelDocumentTest {
 		assertTrue(diagnostic.getSeverity() < Diagnostic.ERROR, diagnostic.toString());
 	}
 
+	private static EDocumentError error(Diagnostic diagnostic) {
+		assertEquals(Diagnostic.ERROR, diagnostic.getSeverity(), diagnostic.toString());
+		return ((EDocumentDiagnostic) diagnostic).getError();
+	}
+
+	private static EDocumentError cancelled(Diagnostic diagnostic) {
+		assertEquals(Diagnostic.CANCEL, diagnostic.getSeverity(), diagnostic.toString());
+		return ((EDocumentDiagnostic) diagnostic.getData().get(0)).getError();
+	}
+
 	@Test
-	void newModelsAreDirtyUntilSaved() {
+	void newModelsAreStoredAtOnce() {
 		assertFalse(document.isOpen());
 		assertNull(document.getRoot());
 		ok(document.createNew(file("city.library")));
 		assertTrue(document.isOpen());
 		assertSame(m.library, document.getRoot().eClass());
-		assertTrue(document.isDirty());
-		ok(document.save());
-		assertFalse(document.isDirty());
 		assertTrue(Files.exists(folder.resolve("city.library")));
-		assertEquals(List.of("opened", "dirty", "saved", "clean"), events);
+		assertFalse(document.isDirty());
+		assertEquals("city", document.getDisplayName());
+		assertEquals(List.of("opened"), events);
 	}
 
 	@Test
-	void savesAndOpensWithTheSameDomain() {
-		EditingDomain domain = document.getEditingDomain();
+	void eachModelHasItsOwnDomain() {
+		EditingDomain empty = document.getEditingDomain();
 		EObject city = m.newLibrary("City");
 		m.books(city).add(m.newBook("Dune"));
 		ok(document.createNew(file("city.library"), city));
-		ok(document.save());
+		EditingDomain created = document.getEditingDomain();
+		assertNotSame(empty, created);
+		assertSame(created, document.getEDocument().getEditingDomain(), "Bindery's document uses it");
 
 		document.close();
 		assertFalse(document.isOpen());
+		assertTrue(document.getEditingDomain().getResourceSet().getResources().isEmpty());
 		ok(document.open(file("city.library")));
-		assertSame(domain, document.getEditingDomain(), "editors and views keep the domain");
+		assertNotSame(created, document.getEditingDomain());
 		EObject loaded = document.getRoot();
 		assertNotSame(city, loaded);
 		assertEquals("City", loaded.eGet(m.libraryName));
 		assertEquals("Dune", m.books(loaded).get(0).eGet(m.bookTitle));
-		assertEquals(1, domain.getResourceSet().getResources().size());
+		assertEquals(1, document.getEditingDomain().getResourceSet().getResources().size());
 		assertFalse(document.isDirty());
 	}
 
 	@Test
 	void editsMakeTheModelDirtyAndUndoMakesItClean() {
 		ok(document.createNew(file("city.library")));
-		ok(document.save());
 		events.clear();
 		rename(document.getRoot(), "Town");
 		assertTrue(document.isDirty());
@@ -145,14 +161,25 @@ class ModelDocumentTest {
 	}
 
 	@Test
+	void savesWhereTheModelIsStored() throws IOException {
+		ok(document.createNew(file("city.library")));
+		rename(document.getRoot(), "Town");
+		events.clear();
+		ok(document.save());
+		assertFalse(document.isDirty());
+		assertTrue(Files.readString(folder.resolve("city.library")).contains("Town"));
+		assertEquals(List.of("clean", "saved"), events);
+	}
+
+	@Test
 	void aFailedOpenKeepsTheOpenModel() throws IOException {
 		ok(document.createNew(file("city.library")));
 		EObject root = document.getRoot();
 		rename(root, "Kept");
 
 		Diagnostic missing = document.open(file("missing.library"));
-		assertEquals(Diagnostic.ERROR, missing.getSeverity());
-		assertTrue(missing.getChildren().get(0).getMessage().startsWith("Cannot open"), missing.toString());
+		assertSame(EDocumentError.NOT_FOUND, error(missing));
+		assertEquals("missing was not found.", missing.getMessage());
 
 		Files.writeString(folder.resolve("broken.library"), "<not xml", StandardCharsets.UTF_8);
 		assertEquals(Diagnostic.ERROR, document.open(file("broken.library")).getSeverity());
@@ -164,30 +191,44 @@ class ModelDocumentTest {
 	}
 
 	@Test
-	void refusesARootOfAnotherClass() throws IOException {
+	void refusesARootOfAnotherClass() {
 		ModelDocument books = new ModelDocument(m.book, itemProviders, DeletionRules.clearAll());
 		ok(books.createNew(file("dune.library"), m.newBook("Dune")));
-		ok(books.save());
+		books.close();
 		Diagnostic wrong = document.open(file("dune.library"));
 		assertEquals(Diagnostic.ERROR, wrong.getSeverity());
-		assertTrue(wrong.getChildren().get(0).getMessage().endsWith("holds a Book, not a Library."),
-				wrong.toString());
+		assertEquals("dune holds a Book, not a Library.", wrong.getMessage());
 		assertFalse(document.isOpen());
 		assertEquals(Diagnostic.ERROR, document.createNew(file("x.library"), m.newBook("x")).getSeverity());
 	}
 
 	@Test
+	void replacingAStoredModelIsAskedFirst() throws IOException {
+		Files.writeString(folder.resolve("city.library"), "keep me", StandardCharsets.UTF_8);
+		assertSame(EDocumentError.ALREADY_EXISTS, cancelled(document.createNew(file("city.library"))));
+		assertEquals("keep me", Files.readString(folder.resolve("city.library")));
+		assertFalse(document.isOpen());
+
+		List<EDocumentError> asked = new ArrayList<>();
+		document.setWarningHandler(warning -> {
+			asked.add(warning.getError());
+			return Decision.CONTINUE;
+		});
+		ok(document.createNew(file("city.library")));
+		assertEquals(List.of(EDocumentError.ALREADY_EXISTS), asked);
+		assertTrue(document.isOpen());
+	}
+
+	@Test
 	void saveAsMovesTheModel() {
 		ok(document.createNew(file("city.library")));
-		ok(document.save());
 		rename(document.getRoot(), "Town");
 		ok(document.saveAs(file("town.library")));
 		assertEquals(file("town.library"), document.getURI());
 		assertFalse(document.isDirty());
 		assertTrue(Files.exists(folder.resolve("town.library")));
 
-		Diagnostic failed = document.saveAs(URI.createFileURI(folder.resolve("no/such/dir/x.library").toString()
-				.replace("no", "\0no")));
+		Diagnostic failed = document.saveAs(URI.createURI("unknown://nowhere/x.library"));
 		assertEquals(Diagnostic.ERROR, failed.getSeverity());
 		assertEquals(file("town.library"), document.getURI(), "stays where it was");
 	}
