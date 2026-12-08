@@ -116,14 +116,24 @@ applications, published from CI.
 |---|---|
 | ✅ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
 | ✅ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
-| ⬜ | Dependencies: Bindery, Cambium and the `com.humanfactor.emf` libraries reachable from the repository, by including them or by referencing their own releases (see Open questions) |
-| ⬜ | An install test in CI: install both features from the built repository into a clean Eclipse, and build a generated application against the repository as its target platform |
+| ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`org.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
+| ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
+| ⬜ | Build a generated application against the repository as its target platform, in CI |
 | ⬜ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles include `about.html` |
 | ⬜ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases |
-| ⬜ | Release workflow: a `v*` tag builds with the release version, attaches the zipped repository to a GitHub Release, and publishes it (see Open questions); then the version moves to the next snapshot |
+| ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, for `docs/releasing.md` |
 | ⬜ | Documentation: installing from the repository, a target definition for application developers, and the release steps in `docs/releasing.md` |
 
 ## Decisions
+
+- **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
+  Tessera in `org.vernacular.bindery.feature`, at the versions it is built and tested with, so
+  users install from one place. CI still builds Bindery from the commit it pins. When Bindery
+  has releases of its own, the feature can give way to a reference to Bindery's repository.
+
+- **Releases are published as GitHub Releases.** The zipped p2 repository is attached to a
+  release for each `v*` tag. This works while the repositories are private; users install it as
+  an archive. GitHub Pages, for a stable update URL, can follow once the repositories are public.
 
 - **Templates stay in JET.** Generators plug into EMF's `Generator` as their own project type,
   so they get EMF's import handling, formatting and JMerge for free, and run from the same
@@ -135,15 +145,3 @@ applications, published from CI.
   providers from GenModel extensions. Vernacular reads Ecore annotations (or code) through a
   decorator over any item providers. Changing a label or a grouping needs no regeneration,
   works with reflective editors, and is tested without generated code.
-
-## Open questions
-
-- **Where to publish the p2 repository.** Both Vernacular and Bindery are private. A zip
-  attached to a GitHub Release works with private repositories but is installed as an archive,
-  and has no stable update URL. GitHub Pages gives an update URL, but needs public repositories
-  (or a plan with private Pages). Releases alone are enough to start, with Pages once the
-  repositories are public.
-- **How Bindery and Cambium reach users.** Either Bindery is released first and Vernacular's
-  repository references Bindery's, or Vernacular's repository includes Bindery's bundles. Including
-  them is simpler for users, but means shipping another project's builds, and CI still has to build
-  Bindery from a pinned commit.

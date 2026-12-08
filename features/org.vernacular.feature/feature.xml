@@ -20,6 +20,10 @@
       SPDX-License-Identifier: EPL-2.0
    </license>
 
+   <requires>
+      <import feature="org.vernacular.bindery.feature" version="0.1.0" match="greaterOrEqual"/>
+   </requires>
+
    <plugin
          id="org.vernacular.validation"
          version="0.0.0"/>

@@ -3,6 +3,8 @@ name: Build
 on:
   push:
     branches: [main]
+    # A v* tag (v0.1.0) also publishes the p2 repository as a GitHub Release: see the release job.
+    tags: ['v*']
   pull_request:
 
 permissions:
@@ -11,6 +13,8 @@ permissions:
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
   BINDERY_REF: a37fc5acb87a88460329ee5081170e5335bd959a
+  # The bare Eclipse platform that the install check installs Vernacular into.
+  ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
 jobs:
   build:
@@ -48,3 +52,55 @@ jobs:
           name: test-reports
           path: 'vernacular/**/target/surefire-reports/'
           if-no-files-found: ignore
+      - name: Cache the Eclipse platform
+        uses: actions/cache@v4
+        with:
+          path: eclipse-platform.tar.gz
+          key: ${{ env.ECLIPSE_PLATFORM }}
+      - name: Install from the repository
+        # Installs both features into a bare Eclipse platform, as Install New Software would:
+        # Bindery comes from the repository, EMF and the rest from the Eclipse release it references.
+        run: |
+          [ -f eclipse-platform.tar.gz ] || curl -sSLf -o eclipse-platform.tar.gz "$ECLIPSE_PLATFORM"
+          mkdir install-check
+          tar xzf eclipse-platform.tar.gz -C install-check
+          install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
+            -followReferences \
+            -repository "file:$PWD/vernacular/releng/org.vernacular.repository/target/repository" \
+            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group
+      - name: Upload the repository
+        uses: actions/upload-artifact@v4
+        with:
+          name: repository
+          path: vernacular/releng/org.vernacular.repository/target/vernacular-repository-*.zip
+          if-no-files-found: error
+
+  release:
+    # Publishes the zipped p2 repository that the build job built and tested.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the tag against the version
+        # v0.1.0 releases the 0.1.0-SNAPSHOT build; the bundles keep their timestamp qualifiers.
+        run: |
+          version=$(sed -n 's|^  <version>\(.*\)-SNAPSHOT</version>|\1|p' pom.xml)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match the version in pom.xml ($version-SNAPSHOT)"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: repository
+          path: dist
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv dist/vernacular-repository-*.zip "dist/vernacular-repository-$VERSION.zip"
+          gh release create "$GITHUB_REF_NAME" "dist/vernacular-repository-$VERSION.zip" \
+            --verify-tag --title "Vernacular $VERSION" --generate-notes
