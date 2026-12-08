@@ -350,6 +350,21 @@ public class LibraryNavigator extends ModelNavigator {
 navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
 ```
 
+### Table editors
+
+`ModelTableEditor` shows one list of the document in a `ModelTable`. It edits the same model
+as the navigator, so a change in one shows at once in the other, and Undo works across both.
+
+```java
+ModelTableEditor.open(page, document, library, LibraryPackage.Literals.LIBRARY__BOOKS);
+navigator.setListsOpenInTables(true);   // double-clicking "Books" opens it
+```
+
+The navigator and every table editor return the same `DocumentSaveable`. The workbench saves the
+document once, and asks about unsaved changes only when the last part showing it closes. An
+editor closes when the document closes, when another model opens, or when its list's owner is
+deleted. It keeps its column layout between sessions.
+
 ## Building
 
 You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,

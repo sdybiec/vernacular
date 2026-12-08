@@ -45,9 +45,13 @@ import org.eclipse.swt.dnd.DND;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISaveablePart;
+import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.ISaveablesSource;
+import org.eclipse.ui.Saveable;
 import org.eclipse.ui.part.ViewPart;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
+import org.vernacular.edit.FeatureGroup;
 import org.vernacular.app.NavigatorTabs;
 import org.vernacular.app.NavigatorTabs.Tab;
 import org.vernacular.edit.PresentationAdapterFactory;
@@ -73,9 +77,10 @@ import org.vernacular.edit.ui.EditorContextMenu;
  * </pre>
  */
 public abstract class ModelNavigator extends ViewPart
-		implements ISaveablePart, IEditingDomainProvider, IViewerProvider {
+		implements ISaveablePart, ISaveablesSource, IEditingDomainProvider, IViewerProvider {
 
 	private final Map<EClass, Consumer<EObject>> openers = new HashMap<>();
+	private boolean listsOpenInTables;
 	private final List<TreeViewer> viewers = new ArrayList<>();
 	private final List<EditorContextMenu> menus = new ArrayList<>();
 	private final SelectionProvider selectionProvider = new SelectionProvider();
@@ -122,6 +127,16 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	public ModelNavigator setOpener(EClass eClass, Consumer<EObject> opener) {
 		openers.put(eClass, opener);
+		return this;
+	}
+
+	/**
+	 * Sets whether double-clicking a list's group node, such as "Books", opens
+	 * the list in a {@link ModelTableEditor}. By default it expands or collapses
+	 * the node.
+	 */
+	public ModelNavigator setListsOpenInTables(boolean open) {
+		listsOpenInTables = open;
 		return this;
 	}
 
@@ -204,6 +219,15 @@ public abstract class ModelNavigator extends ViewPart
 			return;
 		}
 		Object element = structured.getFirstElement();
+		if (listsOpenInTables && element instanceof FeatureGroup group) {
+			try {
+				ModelTableEditor.open(getSite().getPage(), getDocument(), group.getOwner(), group.getReference());
+			} catch (PartInitException e) {
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
+						e.getStatus());
+			}
+			return;
+		}
 		Consumer<EObject> opener = element instanceof EObject object ? opener(object.eClass()) : null;
 		if (opener != null) {
 			opener.accept((EObject) element);
@@ -320,6 +344,17 @@ public abstract class ModelNavigator extends ViewPart
 	@Override
 	public boolean isSaveOnCloseNeeded() {
 		return false;
+	}
+
+	/** The document, shared with every editor showing part of it. */
+	@Override
+	public Saveable[] getSaveables() {
+		return getDocument().isOpen() ? new Saveable[] { new DocumentSaveable(getDocument()) } : new Saveable[0];
+	}
+
+	@Override
+	public Saveable[] getActiveSaveables() {
+		return getSaveables();
 	}
 
 	/** Forwards the selection of the tab that is showing. */

@@ -65,9 +65,8 @@ bounded context, table editors, persistence.
 | ✅ | `ModelDocument`: one model file and one editing domain for its life; new, open, save, save as, close, dirty state |
 | ✅ | Navigator tabs per bounded context, from annotations or code |
 | ✅ | `ModelNavigator` view: a tree per tab, context menus, drag and drop, openers, save |
-| ⬜ | Editors on the shared document, saved together |
 | ✅ | `ModelTable`: columns from annotations, cells edited as commands, keyboard editing, multi-column sorting, saved layout |
-| ⬜ | Table editor part on the shared document |
+| ✅ | `ModelTableEditor`: a list of the shared document in a table; one `DocumentSaveable` for every part |
 | ⬜ | Perspective, application and File actions (New, Open, Save As) |
 
 The old application was generated per model. Vernacular's is a set of classes to subclass,
