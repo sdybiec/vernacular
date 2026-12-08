@@ -52,6 +52,9 @@
     <module>bundles/org.vernacular.app.ui</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>
+    <module>features/org.vernacular.feature</module>
+    <module>features/org.vernacular.tools.feature</module>
+    <module>releng/org.vernacular.repository</module>
     <module>examples/org.vernacular.examples.library</module>
     <module>tests/org.vernacular.validation.tests</module>
     <module>tests/org.vernacular.validation.codegen.tests</module>
@@ -100,6 +103,41 @@
             </extraRequirements>
           </dependency-resolution>
         </configuration>
+      </plugin>
+      <plugin>
+        <!-- Source bundles for every bundle, and source features for the features. -->
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>tycho-source-plugin</artifactId>
+        <version>${tycho.version}</version>
+        <executions>
+          <execution>
+            <id>plugin-source</id>
+            <goals>
+              <goal>plugin-source</goal>
+            </goals>
+          </execution>
+          <execution>
+            <id>feature-source</id>
+            <goals>
+              <goal>feature-source</goal>
+            </goals>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.eclipse.tycho</groupId>
+        <artifactId>tycho-p2-plugin</artifactId>
+        <version>${tycho.version}</version>
+        <executions>
+          <execution>
+            <!-- After the source features exist, so they are in the p2 metadata. -->
+            <id>attach-p2-metadata</id>
+            <phase>package</phase>
+            <goals>
+              <goal>p2-metadata</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
       <plugin>
         <groupId>org.eclipse.tycho</groupId>

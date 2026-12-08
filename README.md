@@ -696,6 +696,11 @@ mvn verify
 To use a repository elsewhere, pass `-Dbindery.repository=<URL>`. `.github/workflows/build.yml`
 checks Bindery out at the commit it pins.
 
+`verify` also builds a p2 repository named Vernacular in `releng/org.vernacular.repository/target/repository`,
+zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
+Tools features and their sources, but not Bindery or the `com.humanfactor.emf` libraries yet, so
+installing from it needs those from another repository.
+
 | Bundle | Contents |
 |---|---|
 | `bundles/org.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
@@ -709,6 +714,9 @@ checks Bindery out at the commit it pins.
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
+| `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
+| `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
+| `releng/org.vernacular.repository` | p2 repository of both features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
