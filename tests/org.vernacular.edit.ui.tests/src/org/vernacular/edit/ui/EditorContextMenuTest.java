@@ -1,0 +1,248 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.ui;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.emf.edit.provider.resource.ResourceItemProviderAdapterFactory;
+import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
+import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.edit.FeatureGroup;
+import org.vernacular.edit.Presentation;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.init.Initialization;
+import org.vernacular.validation.tests.LibraryModel;
+
+class EditorContextMenuTest {
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ComposedAdapterFactory itemProviders;
+	private PresentationAdapterFactory factory;
+	private VernacularEditingDomain domain;
+	private EditorContextMenu menu;
+	private Shell shell;
+	private EObject library;
+	private EObject herbert;
+	private EObject dune;
+	private FeatureGroup books;
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ComposedAdapterFactory(List.of(new ResourceItemProviderAdapterFactory(),
+				new ReflectiveItemProviderAdapterFactory()));
+		factory = new PresentationAdapterFactory(itemProviders,
+				Presentation.empty().label(m.writer, "{name}").label(m.book, "{title}"));
+		domain = new VernacularEditingDomain(factory, new BasicCommandStack(), DeletionRules.clearAll());
+		Resource resource = domain.getResourceSet().createResource(URI.createURI("memory:/city.xmi"));
+		library = m.newLibrary("City");
+		herbert = m.newWriter("Frank Herbert");
+		dune = m.newBook("Dune");
+		m.writers(library).add(herbert);
+		m.books(library).add(dune);
+		resource.getContents().add(library);
+		ITreeItemContentProvider tree = (ITreeItemContentProvider) factory.adapt(library,
+				ITreeItemContentProvider.class);
+		books = (FeatureGroup) List.copyOf(tree.getChildren(library)).get(1);
+		menu = new EditorContextMenu(domain, Initialization.empty());
+		shell = new Shell(Display.getCurrent());
+	}
+
+	@AfterEach
+	void tearDown() {
+		menu.dispose();
+		shell.dispose();
+		factory.dispose();
+		itemProviders.dispose();
+	}
+
+	private MenuManager open(Object... selection) {
+		menu.setSelection(new StructuredSelection(selection));
+		MenuManager manager = new MenuManager();
+		menu.menuAboutToShow(manager);
+		return manager;
+	}
+
+	/** The menu's entries as text; submenus as "Text >". */
+	private static List<String> entries(MenuManager manager) {
+		List<String> entries = new ArrayList<>();
+		for (IContributionItem item : manager.getItems()) {
+			if (item instanceof MenuManager submenu) {
+				entries.add(submenu.getMenuText() + " >");
+			} else if (item instanceof ActionContributionItem action) {
+				entries.add(action.getAction().getText());
+			} else if (item.isSeparator() || item.isGroupMarker()) {
+				entries.add("--" + item.getId());
+			}
+		}
+		return entries;
+	}
+
+	private static List<IAction> submenu(MenuManager manager, String text) {
+		for (IContributionItem item : manager.getItems()) {
+			if (item instanceof MenuManager submenu && submenu.getMenuText().equals(text)) {
+				List<IAction> actions = new ArrayList<>();
+				for (IContributionItem child : submenu.getItems()) {
+					actions.add(((ActionContributionItem) child).getAction());
+				}
+				return actions;
+			}
+		}
+		return List.of();
+	}
+
+	private static IAction action(MenuManager manager, String text) {
+		for (IContributionItem item : manager.getItems()) {
+			if (item instanceof ActionContributionItem action && text.equals(action.getAction().getText())) {
+				return action.getAction();
+			}
+		}
+		return null;
+	}
+
+	@Test
+	void newChildOnAGroupCreatesItsObjects() {
+		MenuManager manager = open(books);
+		List<IAction> children = submenu(manager, "&New Child");
+		assertEquals(2, children.size(), "Book and Novel");
+		IAction newBook = children.stream().filter(a -> a.getText().contains("Book")).findFirst().orElseThrow();
+		assertInstanceOf(InitializingCreateChildAction.class, newBook);
+		assertNotNull(newBook.getImageDescriptor());
+		newBook.run();
+		assertEquals(2, m.books(library).size());
+		assertTrue(menu.getUndoAction().isEnabled(), "the creation can be undone");
+	}
+
+	@Test
+	void newSiblingAddsNextToTheSelectedObject() {
+		MenuManager manager = open(dune);
+		assertTrue(submenu(manager, "&New Child").isEmpty(), "a book has no children");
+		List<IAction> siblings = submenu(manager, "N&ew Sibling");
+		assertEquals(2, siblings.size());
+		assertInstanceOf(InitializingCreateSiblingAction.class, siblings.get(0));
+		siblings.get(0).run();
+		assertEquals(2, m.books(library).size());
+		domain.getCommandStack().undo();
+		assertEquals(List.of(dune), m.books(library));
+	}
+
+	@Test
+	void menuLayout() {
+		Action checkOut = new Action("Check Out") {
+		};
+		menu.contribute(m.book, (selection, d) -> List.of(checkOut));
+		assertEquals(List.of("--new", "N&ew Sibling >", "--undo", menu.getUndoAction().getText(),
+				menu.getRedoAction().getText(), "--clipboard", "Cu&t", "&Copy", "&Paste", "--delete", "&Delete",
+				"--additions", "Check Out"), entries(open(dune)));
+	}
+
+	@Test
+	void contributionsApplyWhenEverySelectedObjectIsAnInstance() {
+		Action checkOut = new Action("Check Out") {
+		};
+		List<List<EObject>> asked = new ArrayList<>();
+		menu.contribute(m.book, (selection, d) -> {
+			asked.add(selection);
+			return List.of(checkOut);
+		});
+		EObject emma = m.newNovel("Emma");
+		m.books(library).add(emma);
+		assertNotNull(action(open(dune), "Check Out"));
+		assertNotNull(action(open(dune, emma), "Check Out"), "a novel is a book");
+		assertEquals(List.of(dune, emma), asked.get(1));
+		assertEquals(null, action(open(dune, herbert), "Check Out"));
+		assertEquals(null, action(open(books), "Check Out"), "a group node is not a book");
+		assertTrue(submenu(open(dune, emma), "&New Child").isEmpty(), "no New Child for several objects");
+	}
+
+	@Test
+	void contributionsCanChooseTheirGroup() {
+		menu.contribute(m.writer, new MenuContribution() {
+			@Override
+			public List<?> getItems(List<EObject> selection, org.eclipse.emf.edit.domain.EditingDomain d) {
+				return List.of(new Action("Show Books") {
+				});
+			}
+
+			@Override
+			public String getGroup() {
+				return EditorContextMenu.GROUP_NEW;
+			}
+		});
+		List<String> entries = entries(open(herbert));
+		assertTrue(entries.indexOf("Show Books") < entries.indexOf("--undo"), entries.toString());
+	}
+
+	@Test
+	void navigatorsCanFilterChildrenAndHideSiblings() {
+		menu.setChildFilter(descriptor -> ((EObject) descriptor.getValue()).eClass() == m.book)
+				.setSiblingsShown(false);
+		MenuManager manager = open(books);
+		assertEquals(1, submenu(manager, "&New Child").size());
+		assertTrue(submenu(open(dune), "N&ew Sibling").isEmpty());
+	}
+
+	@Test
+	void editActionsFollowTheSelectionAndTheCommandStack() {
+		menu.setSelection(new StructuredSelection(dune));
+		assertTrue(menu.getDeleteAction().isEnabled());
+		assertTrue(menu.getCopyAction().isEnabled());
+		assertFalse(menu.getUndoAction().isEnabled());
+		menu.getCopyAction().run();
+		menu.setSelection(new StructuredSelection(books));
+		assertTrue(menu.getPasteAction().isEnabled(), "paste the copied book into the group");
+		menu.getPasteAction().run();
+		assertEquals(2, m.books(library).size());
+		assertTrue(menu.getUndoAction().isEnabled());
+	}
+
+	@Test
+	void hookGivesAViewerTheMenu() {
+		TreeViewer viewer = new TreeViewer(shell);
+		viewer.setContentProvider(new AdapterFactoryContentProvider(factory));
+		viewer.setLabelProvider(new AdapterFactoryLabelProvider(factory));
+		viewer.setInput(domain.getResourceSet());
+		MenuManager manager = menu.hook(viewer);
+		assertNotNull(viewer.getControl().getMenu());
+		assertTrue(manager.getRemoveAllWhenShown());
+		viewer.setSelection(new StructuredSelection(library), true);
+		assertTrue(menu.getDeleteAction().isEnabled());
+		viewer.getControl().dispose();
+		domain.getCommandStack().execute(org.eclipse.emf.edit.command.SetCommand.create(domain, dune,
+				m.bookTitle, "Dune Messiah")); // no listener left to fail
+	}
+}

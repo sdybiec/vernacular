@@ -34,7 +34,7 @@ and tests for the behaviour it adds.
 | Generated item providers edited for overlays | `ValidationDecoratorAdapterFactory` | Works with any item provider |
 | log4j, Guava | Nothing | Fewer runtime dependencies |
 
-## Stage 2: Editor adapters (in progress)
+## Stage 2: Editor adapters (done)
 
 | | |
 |---|---|
@@ -44,12 +44,16 @@ and tests for the behaviour it adds.
 | ✅ | Safe deletion: references cleared, cascades and vetoes from annotations, a described plan, one undoable command |
 | ✅ | Safe Delete action: asks with the plan when other objects change, explains refusals |
 | ✅ | Validation overlays on group and partition nodes |
-| | Context menus |
+| ✅ | Context menus: New Child and New Sibling with wizards, edit actions, per-class contributions |
 | ✅ | Initialization wizards: pages of fields from annotations, required fields, one undoable New Child |
 
 The old framework's non-model intermediaries (`Single`, `Partitioned`,
 `PartitionedWithinSingle`) are now two settings: whether a reference is grouped, and how it is
-partitioned.
+partitioned. The old `menucontributions` package (child and sibling menus, edit actions,
+per-class `MenuContributionsDescriptor`s) is now `EditorContextMenu` and `MenuContribution`.
+- Menus are built when they open, not on every selection change.
+- A contribution for a class also applies to its subclasses, and to mixed selections of them.
+- Safe Delete looks for references only when it runs.
 
 ## Stage 3: Application framework
 

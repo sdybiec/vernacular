@@ -10,6 +10,7 @@
 package org.vernacular.edit.ui;
 
 import java.util.Collection;
+import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
@@ -51,6 +52,7 @@ public class SafeDeleteAction extends DeleteAction {
 	}
 
 	private Confirmation confirmation = Confirmation.WHEN_OTHERS_CHANGE;
+	private List<?> selection = List.of();
 	private DeletionRules fallbackRules;
 
 	public SafeDeleteAction() {
@@ -84,19 +86,23 @@ public class SafeDeleteAction extends DeleteAction {
 		return fallbackRules;
 	}
 
-	/** Enabled for any model objects, so a refused deletion can say why. */
+	/**
+	 * Enabled for any model objects, so a refused deletion can say why. The
+	 * plan, which searches the model for references, is only made when the
+	 * action runs, not on every selection change.
+	 */
 	@Override
 	public boolean updateSelection(IStructuredSelection selection) {
-		boolean executable = super.updateSelection(selection);
-		return executable || command instanceof SafeDeleteCommand safe && !safe.getPlan().getSelected().isEmpty();
+		this.selection = List.copyOf(selection.toList());
+		command = createCommand(this.selection);
+		return !DeletionPlan.expand(this.selection).isEmpty();
 	}
 
 	@Override
 	public void run() {
-		if (!(command instanceof SafeDeleteCommand safe)) {
-			super.run();
-			return;
-		}
+		// A fresh command: the last one may have run, or the model changed since.
+		command = createCommand(selection);
+		SafeDeleteCommand safe = (SafeDeleteCommand) command;
 		DeletionPlan plan = safe.getPlan();
 		if (!plan.isAllowed()) {
 			ask(plan);
@@ -105,8 +111,8 @@ public class SafeDeleteAction extends DeleteAction {
 		boolean othersChange = !plan.getCascades().isEmpty() || !plan.getClearedReferences().isEmpty();
 		boolean ask = confirmation == Confirmation.ALWAYS
 				|| confirmation == Confirmation.WHEN_OTHERS_CHANGE && othersChange;
-		if (!ask || ask(plan)) {
-			super.run();
+		if ((!ask || ask(plan)) && command.canExecute()) {
+			domain.getCommandStack().execute(command);
 		}
 	}
 

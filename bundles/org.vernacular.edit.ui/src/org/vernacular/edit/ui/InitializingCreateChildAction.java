@@ -14,21 +14,14 @@ import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
-import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.command.CommandParameter;
-import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.ui.action.CreateChildAction;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.jface.window.Window;
-import org.eclipse.jface.wizard.WizardDialog;
-import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPart;
-import org.vernacular.edit.Presentation;
 import org.vernacular.edit.init.Initialization;
-import org.vernacular.edit.init.Initialization.Page;
 import org.vernacular.edit.init.InitializationForm;
 
 /**
@@ -91,17 +84,9 @@ public class InitializingCreateChildAction extends CreateChildAction {
 
 	@Override
 	public void run() {
-		EObject child = getChild();
-		List<Page> pages = child == null || command == null || !command.canExecute() ? List.of()
-				: initialization.getPages(child.eClass());
-		if (!pages.isEmpty()) {
-			InitializationForm form = new InitializationForm(child, parent, pages, adapterFactory());
-			if (!initialize(form)) {
-				form.revert();
-				return;
-			}
+		if (NewObjects.initialize(getChild(), parent, command, initialization, editingDomain, this::initialize)) {
+			super.run();
 		}
-		super.run();
 	}
 
 	/**
@@ -110,14 +95,7 @@ public class InitializingCreateChildAction extends CreateChildAction {
 	 * way.
 	 */
 	protected boolean initialize(InitializationForm form) {
-		String title = "New " + Presentation.humanize(form.getObject().eClass().getName());
-		Display display = Display.getCurrent();
-		WizardDialog dialog = new WizardDialog(display == null ? null : display.getActiveShell(),
-				new InitializationWizard(form, title));
-		return dialog.open() == Window.OK;
+		return NewObjects.openWizard(form);
 	}
 
-	private AdapterFactory adapterFactory() {
-		return editingDomain instanceof AdapterFactoryEditingDomain domain ? domain.getAdapterFactory() : null;
-	}
 }

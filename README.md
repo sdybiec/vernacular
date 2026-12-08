@@ -13,7 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stage 1, validation, is done; stage 2, editor adapters, is under way.
+> **Status:** early. Stages 1 and 2, validation and editor adapters, are done; stage 3, the
+> application framework, is next.
 > APIs may change before 1.0.
 
 ## Validation
@@ -251,6 +252,25 @@ protected Collection<IAction> generateCreateChildActions(Collection<?> descripto
 The form behind the wizard, `InitializationForm`, has no user interface of its own, so it can
 be tested or shown another way.
 
+### Context menus
+
+`EditorContextMenu` builds a model viewer's context menu each time it opens:
+- New Child and New Sibling, which open the initialization wizard;
+- Undo, Redo, Cut, Copy, Paste and Safe Delete;
+- items for the selected objects' classes.
+
+A `MenuContribution` registered for a class applies to its subclasses too. It is used for one
+selected object or several, as long as every selected object is an instance:
+
+```java
+EditorContextMenu menu = new EditorContextMenu(editingDomain, Initialization.fromAnnotations())
+        .contribute(LibraryPackage.Literals.BOOK, (books, domain) -> List.of(new CheckOutAction(books)));
+getSite().registerContextMenu(menu.hook(viewer), viewer);
+menu.setGlobalActionHandlers(getEditorSite().getActionBars());
+```
+
+A navigator can limit New Child with a filter, and hide New Sibling.
+
 ### With validation
 
 Build `EditorValidation` on an editing domain whose adapter factory is the
@@ -287,12 +307,12 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
-| `bundles/org.vernacular.edit.ui` | Safe Delete action, deletion dialog, initialization wizard |
+| `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 | `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
-| `tests/org.vernacular.edit.ui.tests` | Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
 
 ## Contributing
 
