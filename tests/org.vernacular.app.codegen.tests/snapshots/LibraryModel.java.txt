@@ -1,0 +1,108 @@
+/**
+ * Test model.
+ */
+package test.snapshot_library.library.app;
+
+import org.eclipse.emf.common.notify.AdapterFactory;
+
+import org.eclipse.emf.ecore.EClass;
+
+import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+
+import org.eclipse.emf.edit.provider.resource.ResourceItemProviderAdapterFactory;
+
+import org.vernacular.app.ModelDocument;
+
+import org.vernacular.edit.Presentation;
+import org.vernacular.edit.PresentationAdapterFactory;
+
+import org.vernacular.edit.delete.DeletionRules;
+
+import org.vernacular.validation.ModelRules;
+import org.vernacular.validation.ValidatorRegistry;
+import org.vernacular.validation.VernacularValidator;
+
+import test.snapshot_library.library.LibraryPackage;
+
+import test.snapshot_library.library.provider.LibraryItemProviderAdapterFactory;
+
+/**
+ * <!-- begin-user-doc -->
+ * The Library model and the application's one document, which the
+ * navigator, editors and actions share.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public final class LibraryModel {
+	/**
+	 * The file extension of the application's models.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String EXTENSION = "library";
+
+	/**
+	 * The class each document holds one of.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final EClass ROOT_CLASS = LibraryPackage.Literals.LIBRARY;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private static ModelDocument document;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private LibraryModel() {
+	}
+
+	/**
+	 * The application's document, shared by the navigator, editors and actions.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static synchronized ModelDocument getDocument() {
+		if (document == null) {
+			document = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders(),
+					Presentation.fromAnnotations()), DeletionRules.fromAnnotations());
+			document.enableValidation(new VernacularValidator(createValidators()));
+		}
+		return document;
+	}
+
+	/**
+	 * The item providers that give the model's labels, icons, children and properties.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static AdapterFactory createItemProviders() {
+		ComposedAdapterFactory itemProviders = new ComposedAdapterFactory();
+		itemProviders.addAdapterFactory(new ResourceItemProviderAdapterFactory());
+		itemProviders.addAdapterFactory(new LibraryItemProviderAdapterFactory());
+		itemProviders.addAdapterFactory(new ReflectiveItemProviderAdapterFactory());
+		return itemProviders;
+	}
+
+	/**
+	 * The validators of the model's classes.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static ValidatorRegistry createValidators() {
+		return ModelRules.registry(LibraryPackage.eINSTANCE);
+	}
+
+}

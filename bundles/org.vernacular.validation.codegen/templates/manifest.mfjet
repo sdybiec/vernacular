@@ -11,8 +11,7 @@ Bundle-Version: 1.0.0.qualifier
 Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: <%=pluginId%>
 <%if (!packages.isEmpty()) {%>
-Export-Package: <%for (Iterator<String> i = packages.iterator(); i.hasNext();) { String name = i.next();%><%=name%><%if (i.hasNext()) {%>,
- <%}}%>
+Export-Package: <%=String.join(",\n ", packages)%>
 <%}%>
 Require-Bundle: <%=genModel.getModelPluginID()%>;visibility:=reexport,
  org.vernacular.validation;bundle-version="[0.1.0,1.0.0)";visibility:=reexport

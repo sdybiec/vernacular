@@ -1,0 +1,51 @@
+<%@ jet package="org.vernacular.app.codegen.templates" class="ApplicationTemplate" imports="org.eclipse.emf.codegen.ecore.genmodel.* org.vernacular.app.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenModel genModel = (GenModel)argument;%>
+<%String className = ApplicationNames.applicationClassName(genModel);%>
+<%String modelClass = ApplicationNames.modelClassName(genModel);%>
+<%@ include file="Header.javajetinc"%>
+package <%=ApplicationNames.packageName(genModel)%>;
+
+<%genModel.markImportLocation(stringBuffer);%>
+<%genModel.addImport("java.util.List");%>
+<%genModel.addImport("org.vernacular.app.ui.ModelApplication");%>
+<%genModel.addImport("org.vernacular.app.ui.ModelWorkbenchAdvisor");%>
+
+/**
+ * <!-- begin-user-doc -->
+ * <%=ApplicationNames.applicationName(genModel)%>: an application for one <%=ApplicationNames.rootClass(genModel).getFormattedName().toLowerCase()%> file at a time.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class <%=className%> extends ModelApplication
+{
+	/**
+	 * The application's id, as {@code -application} takes it.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String ID = "<%=ApplicationNames.applicationId(genModel)%>";
+
+	/**
+	 * The application's name, shown in its window title.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String NAME = "<%=ApplicationNames.applicationName(genModel)%>";
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected ModelWorkbenchAdvisor createAdvisor()
+	{
+		return new ModelWorkbenchAdvisor(<%=modelClass%>.getDocument(), NAME, <%=ApplicationNames.perspectiveClassName(genModel)%>.ID,
+				List.of(<%=modelClass%>.EXTENSION));
+	}
+
+}
+<%genModel.emitSortedImports();%>

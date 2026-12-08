@@ -95,6 +95,18 @@ Bindery took two changes for this: it is now under EPL-2.0, and it takes an edit
 factory, so Vernacular's domain (with its deletion rules) wraps Bindery's command stack and
 resource set.
 
+## Stage 5: Generation and richer views (in progress)
+
+| | |
+|---|---|
+| ✅ | Application generator: a `<model>.app` plug-in (model, application, perspective, navigator, `plugin.xml`) from a GenModel, with settings on a GenModel annotation, and a Generate Application command |
+| ⬜ | Problems view grouped by rule or by element |
+| ⬜ | Property sheet extensions: combo box and color descriptors, copy, categories and filters |
+| ⬜ | Views that follow the selection |
+| ⬜ | Table-tree editors |
+| ⬜ | Notifications for derived features |
+| ⬜ | Editing a multi-valued feature in a dialog |
+
 ## Decisions
 
 - **Templates stay in JET.** Generators plug into EMF's `Generator` as their own project type,
@@ -111,4 +123,3 @@ resource set.
 ## Open questions
 
 - Whether to publish a p2 update site from CI, and where.
-- Problems view: grouping by rule or by element.

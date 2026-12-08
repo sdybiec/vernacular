@@ -13,8 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 to 3 (validation, editor adapters and the application framework)
-> are done.
+> **Status:** early. Stages 1 to 4 (validation, editor adapters, the application framework, and
+> persistence with model versions) are done; stage 5 is under way.
 > APIs may change before 1.0.
 
 ## Validation
@@ -444,6 +444,35 @@ The window shows the model's name in its title, with a star while there are unsa
 `DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
 can a front end that has no file dialogs.
 
+### Generating an application
+
+**Generate Application** on a GenModel (or its `.genmodel` file) writes a `<model>.app` plug-in
+next to the model plug-in. It contains the four classes above, plus a model class that makes
+the application's one document, and a `plugin.xml` that registers the application, a product,
+the perspective and the navigator. By default:
+- the root class is the class that nothing contains;
+- labels, icons and children come from the edit plug-in's item providers;
+- rules come from the model's validation annotations, and the perspective shows the Problems
+  view.
+
+To change these, add an annotation with source `http://www.vernacular.org/application` to the
+GenModel:
+
+| Key | Default | |
+|---|---|---|
+| `rootClass` | the class nothing contains | The class each document holds |
+| `name` | the model name | The application's name, in the window title and the product |
+| `extension` | the package's first file extension | Files the application opens |
+| `itemProviders` | `generated` | `generated` uses the edit plug-in; `reflective` needs none |
+| `validation` | `annotations` | `annotations` uses `ModelRules`; `generated` uses the validation plug-in; `none` leaves validation off |
+| `pluginId`, `packageName`, `projectDirectory` | `<model plug-in>.app` | Where the plug-in goes |
+
+Unknown keys and bad values are reported as warnings, and the rest is still generated; an
+unknown root class stops generation. As with validation code, regeneration keeps methods marked
+`@generated NOT` and leaves an edited `MANIFEST.MF`, `build.properties` and `plugin.xml` alone.
+The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
+upgrades stay in the model plug-in, where Cambium finds them.
+
 ## Example: Librarian
 
 `examples/org.vernacular.examples.library` is a complete application with no generated code. It
@@ -510,11 +539,19 @@ checks Bindery out at the commit it pins.
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
 | `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
+| `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
+| `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table editors, document actions |
+| `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
+| `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 | `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
 | `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
+| `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
+| `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
+| `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 
 ## Contributing
 
