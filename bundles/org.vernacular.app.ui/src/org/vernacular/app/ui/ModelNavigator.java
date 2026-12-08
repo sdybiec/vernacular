@@ -338,6 +338,9 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
+		if (type == ModelDocument.class && getDocument() != null) {
+			return type.cast(getDocument());
+		}
 		if (type == IPropertySheetPage.class && getDocument() != null) {
 			return type.cast(createPropertySheetPage());
 		}

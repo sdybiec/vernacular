@@ -441,6 +441,38 @@ document once, and asks about unsaved changes only when the last part showing it
 editor closes when the document closes, when another model opens, or when its list's owner is
 deleted. It keeps its column layout between sessions.
 
+### Views that follow the selection
+
+`ModelSelectionView` is a view that shows something about the object selected in the
+navigator, a table editor or another such view, and keeps up as the selection changes. Two
+come with the application:
+- **Contents** (`ContentsView`): the selected object's children, grouped and partitioned as in
+  the navigator.
+- **References** (`ReferencesView`): the objects that refer to the selected one, grouped by
+  reference, such as the books whose author is the selected writer.
+
+Open them from **Window > Show View**. A selection view recomputes what it shows after every
+change to the model, so content that depends on other objects stays current, and it clears when
+its object is deleted. Pin it to keep showing one object. Opening an element selects it in the
+part the selection came from, and the Properties view follows the view's own selection.
+
+For a view of your own, subclass `ModelSelectionView` and return a content provider whose input
+is the selected object:
+
+```java
+public class LoansView extends ModelSelectionView {
+    @Override
+    protected ITreeContentProvider createContentProvider(AdapterFactory adapterFactory) {
+        return new LoansContentProvider();   // the loans of the selected member
+    }
+
+    @Override
+    protected boolean accepts(EObject object) {
+        return object instanceof Member;
+    }
+}
+```
+
 ### The application
 
 A Vernacular application is a few subclasses and their registrations:

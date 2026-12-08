@@ -28,7 +28,9 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.ui.IPageLayout;
 import org.eclipse.ui.IPerspectiveDescriptor;
+import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
@@ -41,9 +43,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.NavigatorTabs;
+import org.vernacular.app.ui.ContentsView;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.app.ui.ModelActionBarAdvisor;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+import org.vernacular.app.ui.ReferencesView;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -120,6 +124,8 @@ class ApplicationTest {
 			assertNotNull(page.findView("org.vernacular.app.ui.tests.navigator"));
 			assertNotNull(page.findView("org.vernacular.app.ui.tests.other"));
 			assertTrue(page.isEditorAreaVisible());
+			assertEquals(List.of("org.vernacular.app.ui.tests.other", ContentsView.ID, ReferencesView.ID,
+					IPageLayout.ID_PROP_SHEET), List.of(page.getShowViewShortcuts()));
 		} finally {
 			page.closePerspective(perspective, false, false);
 			page.setPerspective(original);
@@ -149,11 +155,15 @@ class ApplicationTest {
 		ModelActionBarAdvisor actionBars = new ModelActionBarAdvisor(configurer, advisor.getDocumentActions());
 		actionBars.fillActionBars(ActionBarAdvisor.FILL_MENU_BAR | ActionBarAdvisor.FILL_COOL_BAR);
 		try {
-			assertEquals(List.of("&File", "&Edit", "&Help"), menuBar.getItems().length == 4
-					? List.of(((MenuManager) menuBar.getItems()[0]).getMenuText(),
-							((MenuManager) menuBar.getItems()[1]).getMenuText(),
-							((MenuManager) menuBar.getItems()[3]).getMenuText())
-					: List.of());
+			List<String> menus = new ArrayList<>();
+			for (IContributionItem item : menuBar.getItems()) {
+				if (item instanceof MenuManager menu) {
+					menus.add(menu.getMenuText());
+				}
+			}
+			assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
+			MenuManager windowMenu = (MenuManager) menuBar.find(IWorkbenchActionConstants.M_WINDOW);
+			assertEquals("Show &View", ((MenuManager) windowMenu.getItems()[0]).getMenuText());
 			List<String> file = new ArrayList<>();
 			for (IContributionItem item : ((MenuManager) menuBar.getItems()[0]).getItems()) {
 				if (item instanceof ActionContributionItem action) {

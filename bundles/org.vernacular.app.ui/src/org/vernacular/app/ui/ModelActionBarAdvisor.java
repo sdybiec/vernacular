@@ -10,6 +10,7 @@
 package org.vernacular.app.ui;
 
 import org.eclipse.jface.action.GroupMarker;
+import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.ICoolBarManager;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
@@ -20,6 +21,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.actions.ActionFactory;
+import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.actions.ActionFactory.IWorkbenchAction;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
@@ -41,6 +43,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 	private IWorkbenchAction delete;
 	private IWorkbenchAction selectAll;
 	private IWorkbenchAction about;
+	private IContributionItem views;
 
 	public ModelActionBarAdvisor(IActionBarConfigurer configurer, DocumentActions documentActions) {
 		super(configurer);
@@ -63,6 +66,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		delete = register(ActionFactory.DELETE.create(window));
 		selectAll = register(ActionFactory.SELECT_ALL.create(window));
 		about = register(ActionFactory.ABOUT.create(window));
+		views = ContributionItemFactory.VIEWS_SHORTLIST.create(window);
 	}
 
 	private IWorkbenchAction register(IWorkbenchAction action) {
@@ -92,6 +96,12 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		menuBar.add(edit);
 
 		menuBar.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
+
+		MenuManager window = new MenuManager("&Window", IWorkbenchActionConstants.M_WINDOW);
+		MenuManager showView = new MenuManager("Show &View");
+		showView.add(views);
+		window.add(showView);
+		menuBar.add(window);
 
 		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);
 		help.add(about);

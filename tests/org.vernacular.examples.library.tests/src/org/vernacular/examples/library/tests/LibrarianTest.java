@@ -93,7 +93,7 @@ class LibrarianTest {
 		for (MenuItem item : window().getShell().getMenuBar().getItems()) {
 			menus.add(item.getText());
 		}
-		assertEquals(List.of("&File", "&Edit", "&Help"), menus);
+		assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
 	}
 
 	@Test

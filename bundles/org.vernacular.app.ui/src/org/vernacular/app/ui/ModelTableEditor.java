@@ -182,6 +182,9 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	/** Answers the validation services when the document validates, for the Model Problems view. */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
+		if (type == ModelDocument.class && document != null) {
+			return type.cast(document);
+		}
 		if (type == IPropertySheetPage.class && document != null) {
 			return type.cast(createPropertySheetPage());
 		}

@@ -102,7 +102,7 @@ resource set.
 | ✅ | Application generator: a `<model>.app` plug-in (model, application, perspective, navigator, `plugin.xml`) from a GenModel, with settings on a GenModel annotation, and a Generate Application command |
 | ✅ | Problems view grouped by rule or by element; the view remembers the choice |
 | ✅ | Property sheet: model order, problem markers, editors chosen per descriptor, feature, annotation or type (color, suggestions), shared with table cells; the Properties view in applications |
-| ⬜ | Views that follow the selection |
+| ✅ | Views that follow the selection: `ModelSelectionView`, with Contents and References views, pinning, and recomputation after each change; Window > Show View in applications |
 | ⬜ | Table-tree editors |
 | ⬜ | Notifications for derived features |
 | ⬜ | Editing a multi-valued feature in a dialog |
