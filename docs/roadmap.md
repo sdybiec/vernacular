@@ -42,7 +42,8 @@ and tests for the behaviour it adds.
 | ✅ | Group references: intermediary nodes per containment reference, with a default for classes with several kinds of children |
 | ✅ | List partitioning: none, fixed size, or a Java classifier; commands through group and partition nodes |
 | ✅ | Safe deletion: references cleared, cascades and vetoes from annotations, a described plan, one undoable command |
-| | A confirmation dialog that shows the deletion plan |
+| ✅ | Safe Delete action: asks with the plan when other objects change, explains refusals |
+| ✅ | Validation overlays on group and partition nodes |
 | | Overlay decorations and context menus |
 | | Initialization wizards |
 

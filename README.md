@@ -212,6 +212,23 @@ plan.describe(labels);
 
 Selecting a group or partition node stands for its values, in delete, cut and copy.
 
+In the editor's action bar contributor, `SafeDeleteAction` (in `org.vernacular.edit.ui`)
+replaces EMF's Delete action. It shows the plan and asks before deleting when other objects
+would change. A refused deletion stays enabled, so it can explain which references stand in
+the way:
+
+```java
+protected DeleteAction createDeleteAction() {
+    return new SafeDeleteAction();
+}
+```
+
+### With validation
+
+Build `EditorValidation` on an editing domain whose adapter factory is the
+`PresentationAdapterFactory`. Problem overlays then appear on group and partition nodes too,
+each showing the worst problem below it, and problem messages use the presentation's labels.
+
 ## Building
 
 You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,
@@ -242,10 +259,12 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
+| `bundles/org.vernacular.edit.ui` | Safe Delete action and deletion dialog |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
-| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion |
+| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, validation overlays on presentation |
+| `tests/org.vernacular.edit.ui.tests` | Safe Delete action and deletion dialog in a workbench |
 
 ## Contributing
 

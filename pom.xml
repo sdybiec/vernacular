@@ -38,10 +38,12 @@
     <module>bundles/org.vernacular.validation.ui</module>
     <module>bundles/org.vernacular.validation.codegen.ui</module>
     <module>bundles/org.vernacular.edit</module>
+    <module>bundles/org.vernacular.edit.ui</module>
     <module>tests/org.vernacular.validation.tests</module>
     <module>tests/org.vernacular.validation.codegen.tests</module>
     <module>tests/org.vernacular.validation.ui.tests</module>
     <module>tests/org.vernacular.edit.tests</module>
+    <module>tests/org.vernacular.edit.ui.tests</module>
   </modules>
 
   <build>

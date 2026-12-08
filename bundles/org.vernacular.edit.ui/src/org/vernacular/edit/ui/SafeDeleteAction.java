@@ -1,0 +1,130 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.ui;
+
+import java.util.Collection;
+
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
+import org.eclipse.emf.edit.ui.action.DeleteAction;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.delete.DeletionPlan;
+import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.delete.SafeDeleteCommand;
+
+/**
+ * EMF's Delete action, made safe: it deletes with a {@link SafeDeleteCommand},
+ * asks first when the deletion changes more than the selection, and explains
+ * a refusal instead of being disabled without a reason.
+ * <p>
+ * The rules are a {@link VernacularEditingDomain}'s, or else read from the
+ * model's annotations. In an EMF-generated action bar contributor:
+ *
+ * <pre>
+ * protected DeleteAction createDeleteAction() {
+ *     return new SafeDeleteAction();
+ * }
+ * </pre>
+ */
+public class SafeDeleteAction extends DeleteAction {
+
+	/** When to ask before deleting. */
+	public enum Confirmation {
+		/** Always. */
+		ALWAYS,
+		/** When the deletion changes objects other than the selection and its contents. */
+		WHEN_OTHERS_CHANGE,
+		/** Never. */
+		NEVER
+	}
+
+	private Confirmation confirmation = Confirmation.WHEN_OTHERS_CHANGE;
+	private DeletionRules fallbackRules;
+
+	public SafeDeleteAction() {
+		super(true);
+	}
+
+	public SafeDeleteAction(EditingDomain domain) {
+		super(domain, true);
+	}
+
+	public void setConfirmation(Confirmation confirmation) {
+		this.confirmation = confirmation;
+	}
+
+	public Confirmation getConfirmation() {
+		return confirmation;
+	}
+
+	@Override
+	public Command createCommand(Collection<?> selection) {
+		return new SafeDeleteCommand(domain, selection, rules());
+	}
+
+	private DeletionRules rules() {
+		if (domain instanceof VernacularEditingDomain vernacular) {
+			return vernacular.getDeletionRules();
+		}
+		if (fallbackRules == null) {
+			fallbackRules = DeletionRules.fromAnnotations();
+		}
+		return fallbackRules;
+	}
+
+	/** Enabled for any model objects, so a refused deletion can say why. */
+	@Override
+	public boolean updateSelection(IStructuredSelection selection) {
+		boolean executable = super.updateSelection(selection);
+		return executable || command instanceof SafeDeleteCommand safe && !safe.getPlan().getSelected().isEmpty();
+	}
+
+	@Override
+	public void run() {
+		if (!(command instanceof SafeDeleteCommand safe)) {
+			super.run();
+			return;
+		}
+		DeletionPlan plan = safe.getPlan();
+		if (!plan.isAllowed()) {
+			ask(plan);
+			return;
+		}
+		boolean othersChange = !plan.getCascades().isEmpty() || !plan.getClearedReferences().isEmpty();
+		boolean ask = confirmation == Confirmation.ALWAYS
+				|| confirmation == Confirmation.WHEN_OTHERS_CHANGE && othersChange;
+		if (!ask || ask(plan)) {
+			super.run();
+		}
+	}
+
+	/**
+	 * Shows the plan, and returns whether the user chose to delete. Override to
+	 * show it another way.
+	 */
+	protected boolean ask(DeletionPlan plan) {
+		Display display = Display.getCurrent();
+		Shell shell = display == null ? null : display.getActiveShell();
+		return new DeletionDialog(shell, plan, this::label).open() == DeletionDialog.DELETE && plan.isAllowed();
+	}
+
+	/** Returns an object's label, as the editor shows it. */
+	protected String label(Object object) {
+		if (domain instanceof AdapterFactoryEditingDomain adapterDomain) {
+			return new AdapterFactoryItemDelegator(adapterDomain.getAdapterFactory()).getText(object);
+		}
+		return String.valueOf(object);
+	}
+}
