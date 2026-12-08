@@ -37,7 +37,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
  *   folders : Folder[*] (containment)
  *   size      : int, derived from "members"
  *   totalAge  : int, derived from "members.age"
- * Person (first, last, age, buddy : Person)
+ * Person (first, last, age, buddy : Person, friends : Person[*], scores : int[1..3])
  *   fullName  : String, derived from "first, last"
  *   greeting  : String, derived from "fullName"
  *   buddyName : String, derived from "buddy.fullName"
@@ -69,6 +69,8 @@ public final class TeamModel {
 	public final EAttribute personLast;
 	public final EAttribute personAge;
 	public final EReference personBuddy;
+	public final EReference personFriends;
+	public final EAttribute personScores;
 	public final EAttribute personFullName;
 	public final EAttribute personGreeting;
 	public final EAttribute personBuddyName;
@@ -98,6 +100,10 @@ public final class TeamModel {
 		personLast = attribute(person, "last", e.getEString());
 		personAge = attribute(person, "age", e.getEInt());
 		personBuddy = reference(person, "buddy", person, false, 1);
+		personFriends = reference(person, "friends", person, false, -1);
+		personScores = attribute(person, "scores", e.getEInt());
+		personScores.setLowerBound(1);
+		personScores.setUpperBound(3);
 		personFullName = derived(person, "fullName", e.getEString(), "first, last");
 		personGreeting = derived(person, "greeting", e.getEString(), "fullName");
 		personBuddyName = derived(person, "buddyName", e.getEString(), "buddy.fullName");

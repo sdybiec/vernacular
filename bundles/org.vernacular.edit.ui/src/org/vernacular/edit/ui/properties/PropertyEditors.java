@@ -21,6 +21,7 @@ import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -41,12 +42,14 @@ import org.vernacular.edit.Presentation;
  * <li>a factory named by the feature's {@code editor} annotation (source
  * {@link Presentation#SOURCE}), when reading annotations;</li>
  * <li>a factory registered for the feature's type;</li>
+ * <li>for a multi-valued feature that is not a containment, a
+ * {@link FeatureValuesDialog} in a cell;</li>
  * <li>EMF's editor.</li>
  * </ol>
  * Read-only properties get no editor. The names known to annotations are
- * {@code color}, for a string such as {@code #1E90FF}, and {@code suggest},
+ * {@code color}, for a string such as {@code #1E90FF}; {@code suggest},
  * for a string with the values used elsewhere in the model offered in a drop
- * down. {@link #named(String, PropertyEditorFactory)} adds more.
+ * down; and {@code values}, the multi-valued features' dialog. {@link #named(String, PropertyEditorFactory)} adds more.
  */
 public final class PropertyEditors {
 
@@ -62,6 +65,7 @@ public final class PropertyEditors {
 		this.annotations = annotations;
 		byName.put("color", color());
 		byName.put("suggest", usedValues());
+		byName.put("values", values());
 		byType.put(RGB.class, color());
 	}
 
@@ -139,6 +143,9 @@ public final class PropertyEditors {
 				}
 			}
 		}
+		if (feature.isMany() && !(feature instanceof EReference reference && reference.isContainment())) {
+			return byName.get("values");
+		}
 		return null;
 	}
 
@@ -146,6 +153,11 @@ public final class PropertyEditors {
 		EAnnotation annotation = feature.getEAnnotation(Presentation.SOURCE);
 		String value = annotation == null ? null : annotation.getDetails().get(EDITOR);
 		return value == null || value.isBlank() ? null : value.trim();
+	}
+
+	/** Edits a multi-valued feature's values in a {@link FeatureValuesDialog}. */
+	public static PropertyEditorFactory values() {
+		return FeatureValuesCellEditor::new;
 	}
 
 	/**

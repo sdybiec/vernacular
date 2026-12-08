@@ -95,7 +95,7 @@ Bindery took two changes for this: it is now under EPL-2.0, and it takes an edit
 factory, so Vernacular's domain (with its deletion rules) wraps Bindery's command stack and
 resource set.
 
-## Stage 5: Generation and richer views (in progress)
+## Stage 5: Generation and richer views (done)
 
 | | |
 |---|---|
@@ -105,7 +105,7 @@ resource set.
 | ✅ | Views that follow the selection: `ModelSelectionView`, with Contents and References views, pinning, and recomputation after each change; Window > Show View in applications |
 | ✅ | Tree tables: `ModelTreeTable` (the navigator's tree with feature columns matched by name, shared cell editing and sorting) and `ModelTreeTableEditor`; table editors share a `DocumentEditor` base |
 | ✅ | Notifications for derived features: `dependsOn` paths (with `*` for repeated references), a `DerivedFeatureNotifier` that sends `SET` notifications when a computed value changes, attached by `ModelDocument` |
-| ⬜ | Editing a multi-valued feature in a dialog |
+| ✅ | Editing a multi-valued feature in a dialog: `FeatureValuesDialog` (filtered choices, checked typed values, bounds) as the default editor for multi-valued properties and table cells |
 
 ## Decisions
 

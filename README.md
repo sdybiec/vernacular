@@ -13,8 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 to 4 (validation, editor adapters, the application framework, and
-> persistence with model versions) are done; stage 5 is under way.
+> **Status:** early. Stages 1 to 5 (validation, editor adapters, the application framework,
+> persistence with model versions, and generation with richer views) are done.
 > APIs may change before 1.0.
 
 ## Validation
@@ -382,20 +382,47 @@ properties, Restore Default Value and Copy actions. On top of these:
 1. the item property descriptor, if it implements `PropertyEditorFactory`;
 2. a factory registered for the feature;
 3. the feature's `editor` annotation;
-4. a factory for the feature's type.
+4. a factory for the feature's type;
+5. for a multi-valued feature that is not a containment, the values dialog below.
 
-When none of these applies, EMF's own editor is used. Two editors can be named in
+When none of these applies, EMF's own editor is used. Three editors can be named in
 annotations:
 
 | `editor` | For | |
 |---|---|---|
 | `color` | a string such as `#1E90FF`, or an `RGB` | A color chooser (always used for `RGB`) |
 | `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
+| `values` | a multi-valued feature | The values dialog (the default for these features) |
 
 ```java
 PropertyEditors editors = PropertyEditors.fromAnnotations()
         .feature(LibraryPackage.Literals.NOVEL__GENRE,
                 PropertyEditors.suggestions(novel -> List.of("Fantasy", "Mystery", "Science fiction")));
+```
+
+#### Editing a list of values
+
+`FeatureValuesDialog` edits the values of a multi-valued feature, such as a book's keywords or
+a writer's co-authors. The values are on the right, where you can arrange them. On the left are
+the values to choose from, or, for a data type, a field to type a new value in. It improves on
+EMF's dialog:
+- choices are filtered by any part of their labels as you type, and a unique feature's chosen
+  values aren't offered again;
+- a typed value is checked as you type, and the dialog says what is wrong with it ("'ten' is not
+  a valid int.") instead of ignoring it;
+- Add stops at the feature's upper bound, and OK stays disabled until there are as many values
+  as the lower bound;
+- several values move up or down together, and removing a typed value puts it back in the field
+  so you can correct it.
+
+Nothing changes until OK, and then the new list is set as one undoable command. The property
+sheet and table cells open the dialog from a `FeatureValuesCellEditor`. To use it elsewhere:
+
+```java
+FeatureValuesDialog dialog = FeatureValuesDialog.forProperty(shell, book, descriptor);
+if (dialog.open() == Window.OK) {
+    domain.getCommandStack().execute(SetCommand.create(domain, book, feature, dialog.getResult()));
+}
 ```
 
 In an application, the navigator and table editors give the Properties view a
