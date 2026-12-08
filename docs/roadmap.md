@@ -66,11 +66,14 @@ bounded context, table editors, persistence.
 | ✅ | Navigator tabs per bounded context, from annotations or code |
 | ✅ | `ModelNavigator` view: a tree per tab, context menus, drag and drop, openers, save |
 | ⬜ | Editors on the shared document, saved together |
-| ⬜ | Table editor |
+| ✅ | `ModelTable`: columns from annotations, cells edited as commands, keyboard editing, multi-column sorting, saved layout |
+| ⬜ | Table editor part on the shared document |
 | ⬜ | Perspective, application and File actions (New, Open, Save As) |
 
 The old application was generated per model. Vernacular's is a set of classes to subclass,
-configured by the same annotations as the presentation.
+configured by the same annotations as the presentation. The old table editor's cursor classes
+(`ArrowKeyTableCursor`, `CellEditorTableCursor` and the tree variants), sort dialog and `IField`
+columns are replaced by JFace's cell editing and focus cells, header sorting, and `Column`.
 
 ## Decisions
 

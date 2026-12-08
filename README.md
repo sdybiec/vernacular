@@ -271,6 +271,33 @@ menu.setGlobalActionHandlers(getEditorSite().getActionBars());
 
 A navigator can limit New Child with a filter, and hide New Sibling.
 
+### Tables
+
+`ModelTable` shows one list of a model, such as a library's books, with a row per object.
+Choose its columns with a `columns` annotation on the row class. Write `label` for the rows'
+labels and icons:
+
+```
+columns = "label, pages, author"
+```
+
+Without the annotation, a table shows the label and then every stored, changeable attribute and
+single reference. A subclass uses its superclass's columns.
+
+```java
+ModelTable table = new ModelTable(parent, editingDomain, adapterFactory,
+        TableColumns.fromAnnotations().getColumns(LibraryPackage.Literals.BOOK));
+table.setInput(library, LibraryPackage.Literals.LIBRARY__BOOKS);
+table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAnnotations()));
+```
+
+- Cells use the property sheet's editors, and each edit is one undoable command.
+- Enter or F2 edits a cell, Tab moves to the next one, and the arrow keys move around.
+- Clicking a header sorts by that column, and clicking it again reverses the order. Ties are
+  broken by the columns sorted before.
+- `saveState` and `restoreState` keep the column widths, column order and sort order.
+- The table follows the model. With nothing selected, New Child adds to the list.
+
 ### With validation
 
 Build `EditorValidation` on an editing domain whose adapter factory is the
