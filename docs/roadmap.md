@@ -4,7 +4,7 @@ Vernacular brings over the useful parts of three older frameworks (validation, e
 adapters and the application framework) in stages. Each stage ends with a green headless build
 and tests for the behaviour it adds.
 
-## Stage 1: Validation (in progress)
+## Stage 1: Validation (done)
 
 | Done | Item |
 |---|---|
@@ -18,6 +18,7 @@ and tests for the behaviour it adds.
 | ✅ | Code generator: `ClassValidator` subclasses and a registry per package, from annotations on the Ecore model |
 | ✅ | Generate Validation Code command for GenModels and `.genmodel` files |
 | ✅ | Quick fixes, built on EMF commands, offered in the Model Problems view's context menu |
+| ✅ | `EditorValidation`: live validation for an EMF editor in a few lines; workbench tests for the view |
 
 ### What changed from the old validation framework
 
@@ -57,4 +58,4 @@ navigator per bounded context, table editors, persistence.
 ## Open questions
 
 - Whether to publish a p2 update site from CI, and where.
-- Problems view: filters (by severity, by selected subtree) and grouping by rule.
+- Problems view: grouping by rule or by element.
