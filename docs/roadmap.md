@@ -41,7 +41,8 @@ and tests for the behaviour it adds.
 | ✅ | Label templates from annotations, refreshed when anything they show changes |
 | ✅ | Group references: intermediary nodes per containment reference, with a default for classes with several kinds of children |
 | ✅ | List partitioning: none, fixed size, or a Java classifier; commands through group and partition nodes |
-| ⏳ | Safe deletion: references cleared, cascades and vetoes from annotations, a preview, one undoable command |
+| ✅ | Safe deletion: references cleared, cascades and vetoes from annotations, a described plan, one undoable command |
+| | A confirmation dialog that shows the deletion plan |
 | | Overlay decorations and context menus |
 | | Initialization wizards |
 

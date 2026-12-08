@@ -187,6 +187,31 @@ presentation.classifier("decade", new PartitionClassifier() {
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
 `classifier:firstLetter`, and its partitions use the labels the tree shows.
 
+### Deleting safely
+
+Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
+action follows the model's deletion rules. A reference's `onDelete` annotation says what
+happens to an object when the object it refers to is deleted:
+
+| Value | Behavior |
+|---|---|
+| `clear` | The reference is cleared and the object stays (the default) |
+| `cascade` | The object is deleted too, with its contents |
+| `restrict` | The deletion is refused while the object stays |
+
+For example, `onDelete = cascade` on a book's `author` deletes a writer's books with the
+writer, and `restrict` stops the writer from being deleted while any book names them. Every
+change is part of one undoable command. Before deleting, `DeletionPlan` tells the user what
+will happen:
+
+```java
+DeletionPlan plan = DeletionPlan.create(selection, DeletionRules.fromAnnotations(), resourceSet);
+plan.describe(labels);
+// [Delete Frank Herbert., Also delete Dune, whose author is Frank Herbert.]
+```
+
+Selecting a group or partition node stands for its values, in delete, cut and copy.
+
 ## Building
 
 You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,
@@ -216,11 +241,11 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
-| `bundles/org.vernacular.edit` | Label templates, group and partition nodes for EMF.Edit |
+| `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
-| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, and commands through group nodes |
+| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion |
 
 ## Contributing
 
