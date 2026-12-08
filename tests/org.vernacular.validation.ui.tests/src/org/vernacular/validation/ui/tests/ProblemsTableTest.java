@@ -10,6 +10,7 @@
 package org.vernacular.validation.ui.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -26,6 +27,8 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
@@ -36,6 +39,7 @@ import org.vernacular.validation.ClassValidator;
 import org.vernacular.validation.Rules;
 import org.vernacular.validation.ValidatorRegistry;
 import org.vernacular.validation.VernacularValidator;
+import org.vernacular.validation.fix.ModelChanges;
 import org.vernacular.validation.tests.LibraryModel;
 import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
@@ -144,6 +148,48 @@ class ProblemsTableTest {
 	}
 
 	@Test
+	void contextMenuOffersTheSelectedProblemsFixes() {
+		dune.eSet(m.bookPages, 1000);
+		table.setInput(new ProblemList(tracker));
+		List<String> chosen = new ArrayList<>();
+		table.setFixHandler((problem, fix) -> {
+			chosen.add(fix.getLabel());
+			fix.apply(ModelChanges.direct());
+		});
+		table.getViewer().setSelection(new StructuredSelection(table.getInput().getProblems().get(0)));
+
+		MenuItem[] items = showMenu();
+		assertEquals(1, items.length);
+		assertEquals("Set Pages to 900", items[0].getText());
+		items[0].notifyListeners(SWT.Selection, new Event());
+		assertEquals(List.of("Set Pages to 900"), chosen);
+		assertEquals(900, dune.eGet(m.bookPages));
+		processEvents();
+		assertEquals("No problems", table.getSummary());
+	}
+
+	@Test
+	void contextMenuSaysWhenThereIsNoFix() {
+		dune.eSet(m.bookTitle, "");
+		table.setInput(new ProblemList(tracker));
+		table.setFixHandler((problem, fix) -> {
+		});
+		table.getViewer().setSelection(new StructuredSelection(table.getInput().getProblems().get(0)));
+		MenuItem[] items = showMenu();
+		assertEquals(1, items.length);
+		assertEquals("No quick fixes available", items[0].getText());
+		assertFalse(items[0].isEnabled());
+	}
+
+	@Test
+	void contextMenuIsEmptyWithoutAFixHandler() {
+		dune.eSet(m.bookPages, 1000);
+		table.setInput(new ProblemList(tracker));
+		table.getViewer().setSelection(new StructuredSelection(table.getInput().getProblems().get(0)));
+		assertEquals(0, showMenu().length);
+	}
+
+	@Test
 	void disposingDetachesFromTheList() {
 		ProblemList problems = new ProblemList(tracker);
 		table.setInput(problems);
@@ -151,6 +197,12 @@ class ProblemsTableTest {
 		assertNull(table.getInput());
 		dune.eSet(m.bookTitle, "");
 		processEvents();
+	}
+
+	private MenuItem[] showMenu() {
+		Menu menu = rows().getMenu();
+		menu.notifyListeners(SWT.Show, new Event());
+		return menu.getItems();
 	}
 
 	private Table rows() {

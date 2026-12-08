@@ -23,6 +23,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.vernacular.validation.RuleDiagnostic;
+import org.vernacular.validation.fix.Fix;
 
 /**
  * A flat, sorted list of the problems a {@link ValidationTracker} has found,
@@ -46,9 +47,19 @@ public final class ProblemList {
 	 * @param ruleId   the id of the rule that found it, or {@code null} for
 	 *                 other checks, such as EMF's structural constraints
 	 * @param source   the diagnostic's source
+	 * @param fixes    the fixes offered, best first; empty if there are none
 	 */
 	public record Problem(EObject object, EStructuralFeature feature, int severity, String message, String ruleId,
-			String source) {
+			String source, List<Fix> fixes) {
+
+		public Problem {
+			fixes = List.copyOf(fixes);
+		}
+
+		/** Whether the problem can be fixed by choosing a fix. */
+		public boolean hasFixes() {
+			return !fixes.isEmpty();
+		}
 	}
 
 	/** Told when the list changes. */
@@ -181,10 +192,12 @@ public final class ProblemList {
 		EObject object = null;
 		EStructuralFeature feature = null;
 		String ruleId = null;
+		List<Fix> fixes = List.of();
 		if (diagnostic instanceof RuleDiagnostic rule) {
 			object = rule.getObject();
 			feature = rule.getFeature();
 			ruleId = rule.getRuleId();
+			fixes = rule.getFixes();
 		} else {
 			for (Object data : diagnostic.getData()) {
 				if (object == null && data instanceof EObject eObject) {
@@ -196,7 +209,7 @@ public final class ProblemList {
 		}
 		int severity = Math.min(diagnostic.getSeverity(), Diagnostic.ERROR);
 		return new Problem(object != null ? object : owner, feature, severity, diagnostic.getMessage(), ruleId,
-				diagnostic.getSource());
+				diagnostic.getSource(), fixes);
 	}
 
 	/** The object's position in its model: resource, then containment indexes. */

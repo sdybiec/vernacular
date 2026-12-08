@@ -60,6 +60,25 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   opening a problem selects its element. `ProblemsTable` is the same table without the
   workbench, for dialogs and forms.
 
+### Quick fixes
+
+A rule can offer fixes with the problem it reports. A fix describes its change through
+`ModelChanges`, so the same fix runs as one undoable command in an editor
+(`FixCommands.execute(editingDomain, fix)`) or directly in headless code
+(`fix.apply(ModelChanges.direct())`).
+
+```java
+Rule.<Book>of("book.author", (book, problems) -> {
+    if (book.getAuthor() == null) {
+        problems.error("Choose who wrote this book.", LibraryPackage.Literals.BOOK__AUTHOR,
+            Fix.set("Mark as anonymous", book, LibraryPackage.Literals.BOOK__AUTHOR, Writers.anonymous(book)));
+    }
+});
+```
+
+`Rules.inRange` offers to set the value to the bound it crossed. In the Model Problems view,
+the fixes for a problem are in its context menu, and run on the editor's command stack.
+
 ### Rules in the model
 
 Simple rules can be declared on the Ecore model and generated. Add an annotation with source

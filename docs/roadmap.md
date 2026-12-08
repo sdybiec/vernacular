@@ -17,7 +17,7 @@ and tests for the behaviour it adds.
 | ✅ | Model Problems view (`org.vernacular.validation.ui`) built on tracker events, with `ProblemList` as its headless model |
 | ✅ | Code generator: `ClassValidator` subclasses and a registry per package, from annotations on the Ecore model |
 | ✅ | Generate Validation Code command for GenModels and `.genmodel` files |
-| ☐ | Quick fixes (the old `fix` package), built on EMF commands |
+| ✅ | Quick fixes, built on EMF commands, offered in the Model Problems view's context menu |
 
 ### What changed from the old validation framework
 

@@ -15,7 +15,9 @@ import java.util.Map;
 
 import org.eclipse.emf.common.ui.viewer.IViewerProvider;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IEditorPart;
@@ -24,6 +26,7 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
+import org.vernacular.validation.edit.FixCommands;
 import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
 import org.vernacular.validation.tracking.ValidationTracker;
@@ -35,7 +38,9 @@ import org.vernacular.validation.tracking.ValidationTracker;
  * problem selects its element in the editor, if the editor is an
  * {@link ISetSelectionTarget} or an {@link IViewerProvider}. Element names
  * and icons come from the editor's adapter factory when its editing domain
- * is an {@link AdapterFactoryEditingDomain}.
+ * is an {@link AdapterFactoryEditingDomain}. Quick fixes from the context menu
+ * run on the editor's command stack, so they can be undone, when the editor is
+ * an {@link IEditingDomainProvider}.
  */
 public class ProblemsView extends ViewPart {
 
@@ -115,10 +120,15 @@ public class ProblemsView extends ViewPart {
 			list = new ProblemList(tracker);
 			lists.put(part, list);
 		}
-		table.setAdapterFactory(part instanceof IEditingDomainProvider provider
-				&& provider.getEditingDomain() instanceof AdapterFactoryEditingDomain domain
-						? domain.getAdapterFactory()
-						: null);
+		EditingDomain domain = part instanceof IEditingDomainProvider provider ? provider.getEditingDomain() : null;
+		table.setAdapterFactory(
+				domain instanceof AdapterFactoryEditingDomain factoryDomain ? factoryDomain.getAdapterFactory() : null);
+		table.setFixHandler(domain == null ? null : (problem, fix) -> {
+			if (!FixCommands.execute(domain, fix)) {
+				MessageDialog.openInformation(getSite().getShell(), "Quick Fix",
+						"\"" + fix.getLabel() + "\" can't be applied. The model may be read-only, or it has changed.");
+			}
+		});
 		table.setInput(list);
 		setContentDescription(part.getTitle());
 	}

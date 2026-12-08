@@ -111,10 +111,16 @@ public abstract class ClassValidator<T extends EObject> {
 
 		@Override
 		public void report(int severity, String message, org.eclipse.emf.ecore.EStructuralFeature feature) {
+			report(severity, message, feature, java.util.List.of());
+		}
+
+		@Override
+		public void report(int severity, String message, org.eclipse.emf.ecore.EStructuralFeature feature,
+				java.util.List<org.vernacular.validation.fix.Fix> fixes) {
 			if (delegate instanceof DiagnosticReporter diagnosticReporter) {
-				diagnosticReporter.report(ruleId, severity, message, feature);
+				diagnosticReporter.report(ruleId, severity, message, feature, fixes);
 			} else {
-				delegate.report(severity, message, feature);
+				delegate.report(severity, message, feature, fixes);
 			}
 		}
 

@@ -15,6 +15,7 @@ import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.validation.fix.Fix;
 
 /**
  * A problem reported by a {@link Rule}. Its {@link #getData() data} follows EMF's
@@ -26,14 +27,31 @@ public class RuleDiagnostic extends BasicDiagnostic {
 	private final String ruleId;
 	private final EObject object;
 	private final EStructuralFeature feature;
+	private final List<Fix> fixes;
 
 	public RuleDiagnostic(int severity, String ruleId, String message, EObject object,
 			EStructuralFeature feature) {
+		this(severity, ruleId, message, object, feature, List.of());
+	}
+
+	/**
+	 * Creates a rule diagnostic with fixes the user can choose from.
+	 */
+	public RuleDiagnostic(int severity, String ruleId, String message, EObject object,
+			EStructuralFeature feature, List<Fix> fixes) {
 		super(severity, VernacularValidator.DIAGNOSTIC_SOURCE, 0, message,
 				feature == null ? new Object[] { object } : new Object[] { object, feature });
 		this.ruleId = ruleId;
 		this.object = object;
 		this.feature = feature;
+		this.fixes = List.copyOf(fixes);
+	}
+
+	/**
+	 * Returns the fixes offered for this problem, best first.
+	 */
+	public List<Fix> getFixes() {
+		return fixes;
 	}
 
 	/**

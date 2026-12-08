@@ -13,11 +13,15 @@ import java.net.URL;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.layout.TableColumnLayout;
@@ -37,6 +41,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.vernacular.validation.Labels;
 import org.vernacular.validation.edit.ItemProviderLabels;
+import org.vernacular.validation.fix.Fix;
 import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
 
@@ -55,6 +60,7 @@ public class ProblemsTable {
 	private final TableViewer viewer;
 	private final LocalResourceManager resources;
 	private final List<Consumer<Problem>> openListeners = new CopyOnWriteArrayList<>();
+	private BiConsumer<Problem, Fix> fixHandler;
 	private final ProblemList.Listener listener = list -> scheduleRefresh();
 	private AdapterFactoryLabelProvider itemLabels;
 	private Labels labels = Labels.DEFAULT;
@@ -123,6 +129,12 @@ public class ProblemsTable {
 				}
 			}
 		});
+		MenuManager menu = new MenuManager();
+		menu.setRemoveAllWhenShown(true);
+		menu.addMenuListener(this::fillContextMenu);
+		viewer.getTable().setMenu(menu.createContextMenu(viewer.getTable()));
+		control.addDisposeListener(event -> menu.dispose());
+
 		control.addDisposeListener(event -> {
 			setInput(null);
 			if (itemLabels != null) {
@@ -175,6 +187,21 @@ public class ProblemsTable {
 		openListeners.remove(openListener);
 	}
 
+	/**
+	 * Sets what to do when the user chooses a fix from the context menu, such
+	 * as running it on the editor's command stack. With no handler, the menu
+	 * offers no fixes.
+	 */
+	public void setFixHandler(BiConsumer<Problem, Fix> fixHandler) {
+		this.fixHandler = fixHandler;
+	}
+
+	/** Returns the selected problems. */
+	public List<Problem> getSelectedProblems() {
+		return viewer.getStructuredSelection().stream().filter(Problem.class::isInstance).map(Problem.class::cast)
+				.toList();
+	}
+
 	public Control getControl() {
 		return control;
 	}
@@ -212,6 +239,36 @@ public class ProblemsTable {
 		append(text, problems.count(Diagnostic.WARNING), "warning", "warnings");
 		append(text, problems.count(Diagnostic.INFO), "info", "infos");
 		return text.toString();
+	}
+
+	/**
+	 * Adds an entry for each fix of the selected problem. Subclasses may add
+	 * more entries.
+	 */
+	protected void fillContextMenu(IMenuManager menu) {
+		List<Problem> selected = getSelectedProblems();
+		if (fixHandler == null || selected.size() != 1) {
+			return;
+		}
+		Problem problem = selected.get(0);
+		if (!problem.hasFixes()) {
+			Action none = new Action("No quick fixes available") {
+			};
+			none.setEnabled(false);
+			menu.add(none);
+			return;
+		}
+		for (Fix fix : problem.fixes()) {
+			menu.add(new Action(fix.getLabel()) {
+				@Override
+				public void run() {
+					BiConsumer<Problem, Fix> handler = fixHandler;
+					if (handler != null) {
+						handler.accept(problem, fix);
+					}
+				}
+			});
+		}
 	}
 
 	private static void append(StringBuilder text, int count, String one, String many) {
