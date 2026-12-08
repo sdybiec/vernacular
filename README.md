@@ -13,7 +13,9 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stage 1, validation, is nearly done. APIs may change before 1.0.
+> **Status:** early. Stages 1 to 3 (validation, editor adapters and the application framework)
+> are done.
+> APIs may change before 1.0.
 
 ## Validation
 
@@ -55,9 +57,10 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   notifications.
 - **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
   changing them, and tells viewers when to refresh.
-- **Model Problems view** (`org.vernacular.validation.ui`) lists the active editor's problems,
+- **Model Problems view** (`org.vernacular.validation.ui`) lists the problems of the active
+  part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
   worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
-  the editor's selection. Opening a problem selects its element. `ProblemsTable` is the same
+  the part's selection. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
 
 #### In an EMF-generated editor
@@ -111,7 +114,15 @@ Simple rules can be declared on the Ecore model and generated. Add an annotation
 | `severity` | any of the above | `error` (default), `warning` or `info` |
 | `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
 
-Then choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
+`ModelRules` reads these annotations at run time, so a model validates without generated code:
+
+```java
+VernacularValidator validator = new VernacularValidator(ModelRules.registry(LibraryPackage.eINSTANCE));
+```
+
+A mistake in an annotation makes `registry` throw, listing every mistake.
+
+To generate the rules instead, choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
 generator writes a `<model>.validation` plug-in next to the model plug-in, with a
 `ClassValidator` for each class and a `<Prefix>Validators` class that registers them:
 
@@ -123,6 +134,307 @@ Add hand-written rules to a generated validator's `createRules` and mark it `@ge
 regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in annotations are
 reported as warnings, and the rest is still generated. The generator uses EMF's JET templates
 and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.
+
+## Presentation
+
+`org.vernacular.edit` shows a model in the user's terms without changing its item providers.
+`PresentationAdapterFactory` decorates any item providers, generated or reflective. It reads
+its settings from Ecore annotations with source `http://www.vernacular.org/presentation`, or
+from code, which wins where both are given:
+
+```java
+Presentation presentation = Presentation.fromAnnotations()
+        .label(LibraryPackage.Literals.BOOK, "{title}[ by {author}]")
+        .partition(LibraryPackage.Literals.LIBRARY__BOOKS, 50);
+AdapterFactory adapterFactory = new PresentationAdapterFactory(itemProviders, presentation);
+```
+
+### Labels
+
+An EClass's `label` annotation is a template such as `{title}[ by {author}]`. `{author}` is
+shown as the author's own label, `{books#}` counts a list, and `[...]` is left out when a value
+in it is empty. Subclasses inherit templates. Labels refresh when anything they show changes,
+including another object's label.
+
+### Grouping and partitioning
+
+These tree nodes are not part of the model. A user can still use them as normal: New Child,
+paste, drag and drop, and delete on a group or partition all act on the owner's reference, as
+one undoable command.
+
+**Group references** (`true` / `false`) puts all of a reference's elements under an
+intermediary tree node. A Library might contain two separate containment lists, writers and
+books. Shown directly under the library, the two kinds are mixed together. Intermediary
+"Writers" and "Books" nodes act as virtual folders in the tree, without UI-only classes in the
+domain model.
+
+- `group` on a many-valued containment EReference: `true`, `false`, or the node's name.
+- When a reference doesn't say, its class decides (`groupReferences` on the EClass). Without
+  that setting, references are grouped when the class has more than one containment reference
+  and at least one of them is many-valued.
+
+**List partitioning** (none, fixed size, classifier) splits a many-valued list into
+sub-groups, each under its own intermediary tree node. Use the `partition` annotation on the
+EReference:
+
+| Value | Behavior |
+|---|---|
+| `none` | EMF's default: no intermediary nodes (the default) |
+| `size:50` or `50` | Fixed size: buckets of at most 50 elements ("1–50", "51–100", …), once there are more than 50 |
+| `classifier:ID` | A Java `PartitionClassifier` decides the possible partitions and which elements belong in each |
+
+```java
+presentation.classifier("decade", new PartitionClassifier() {
+    public List<?> getPartitions(Context context, List<? extends EObject> books) {
+        return decadesOf(books);     // the partitions, in order; an empty list means none
+    }
+    public Object classify(Context context, EObject book) {
+        return decadeOf(book);       // null, or an unlisted key: shown after the partitions
+    }
+});
+```
+
+`PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
+`classifier:firstLetter`, and its partitions use the labels the tree shows.
+
+### Deleting safely
+
+Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
+action follows the model's deletion rules. A reference's `onDelete` annotation says what
+happens to an object when the object it refers to is deleted:
+
+| Value | Behavior |
+|---|---|
+| `clear` | The reference is cleared and the object stays (the default) |
+| `cascade` | The object is deleted too, with its contents |
+| `restrict` | The deletion is refused while the object stays |
+
+For example, `onDelete = cascade` on a book's `author` deletes a writer's books with the
+writer, and `restrict` stops the writer from being deleted while any book names them. Every
+change is part of one undoable command. Before deleting, `DeletionPlan` tells the user what
+will happen:
+
+```java
+DeletionPlan plan = DeletionPlan.create(selection, DeletionRules.fromAnnotations(), resourceSet);
+plan.describe(labels);
+// [Delete Frank Herbert., Also delete Dune, whose author is Frank Herbert.]
+```
+
+Selecting a group or partition node stands for its values, in delete, cut and copy.
+
+In the editor's action bar contributor, `SafeDeleteAction` (in `org.vernacular.edit.ui`)
+replaces EMF's Delete action. It shows the plan and asks before deleting when other objects
+would change. A refused deletion stays enabled, so it can explain which references stand in
+the way:
+
+```java
+protected DeleteAction createDeleteAction() {
+    return new SafeDeleteAction();
+}
+```
+
+### Filling in new objects
+
+A `wizard` annotation on an EClass lists the features a user fills in when creating one, page
+by page. Pages are separated by `|`, each with an optional title. Subclasses inherit the pages:
+
+```
+wizard = "Book: title, isbn | Details: pages, author"
+```
+
+`InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
+field per feature:
+- text boxes, converted to the feature's type ("Pages must be a whole number.");
+- check boxes for booleans;
+- drop-downs for enumerations and references, listing the objects the reference can reach.
+
+Finish is enabled once every required feature (lower bound of at least one) has a valid value.
+It creates the object with its values as one undoable command. Cancel creates nothing.
+
+```java
+protected Collection<IAction> generateCreateChildActions(Collection<?> descriptors, ISelection selection) {
+    return InitializingCreateChildAction.createActions(activeEditorPart, descriptors, selection,
+            Initialization.fromAnnotations());
+}
+```
+
+The form behind the wizard, `InitializationForm`, has no user interface of its own, so it can
+be tested or shown another way.
+
+### Context menus
+
+`EditorContextMenu` builds a model viewer's context menu each time it opens:
+- New Child and New Sibling, which open the initialization wizard;
+- Undo, Redo, Cut, Copy, Paste and Safe Delete;
+- items for the selected objects' classes.
+
+A `MenuContribution` registered for a class applies to its subclasses too. It is used for one
+selected object or several, as long as every selected object is an instance:
+
+```java
+EditorContextMenu menu = new EditorContextMenu(editingDomain, Initialization.fromAnnotations())
+        .contribute(LibraryPackage.Literals.BOOK, (books, domain) -> List.of(new CheckOutAction(books)));
+getSite().registerContextMenu(menu.hook(viewer), viewer);
+menu.setGlobalActionHandlers(getEditorSite().getActionBars());
+```
+
+A navigator can limit New Child with a filter, and hide New Sibling.
+
+### Tables
+
+`ModelTable` shows one list of a model, such as a library's books, with a row per object.
+Choose its columns with a `columns` annotation on the row class. Write `label` for the rows'
+labels and icons:
+
+```
+columns = "label, pages, author"
+```
+
+Without the annotation, a table shows the label and then every stored, changeable attribute and
+single reference. A subclass uses its superclass's columns.
+
+```java
+ModelTable table = new ModelTable(parent, editingDomain, adapterFactory,
+        TableColumns.fromAnnotations().getColumns(LibraryPackage.Literals.BOOK));
+table.setInput(library, LibraryPackage.Literals.LIBRARY__BOOKS);
+table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAnnotations()));
+```
+
+- Cells use the property sheet's editors, and each edit is one undoable command.
+- Enter or F2 edits a cell, Tab moves to the next one, and the arrow keys move around.
+- Clicking a header sorts by that column, and clicking it again reverses the order. Ties are
+  broken by the columns sorted before.
+- `saveState` and `restoreState` keep the column widths, column order and sort order.
+- The table follows the model. With nothing selected, New Child adds to the list.
+
+### With validation
+
+Build `EditorValidation` on an editing domain whose adapter factory is the
+`PresentationAdapterFactory`. Problem overlays then appear on group and partition nodes too,
+each showing the worst problem below it, and problem messages use the presentation's labels.
+
+## Application
+
+### Documents
+
+A `ModelDocument` is one model file and the editing domain everything that shows it shares:
+the navigator, editors and actions. It keeps that domain for its whole life, so opening another
+file swaps the model under the same command stack listeners and adapters.
+
+```java
+ModelDocument document = new ModelDocument(LibraryPackage.Literals.LIBRARY, adapterFactory,
+        DeletionRules.fromAnnotations());
+document.addListener(listener);   // opened, saved, closing, closed, dirtyChanged
+document.open(uri);               // if it fails, the current model stays open
+document.save();
+```
+
+A new document is dirty until it is first saved. If Save As fails, the document keeps its old
+location.
+
+`document.enableValidation(validator)` validates every model the document opens. The navigator
+and table editors then show problem overlays, and the Model Problems view lists the problems of
+whichever of them is active. Opening a problem selects its object, switching the navigator to
+the tab that shows it.
+
+### The navigator
+
+`ModelNavigator` is a view with one tab per bounded context. Each tab is a tree of some of the
+root object's containment references. Declare them on the root class:
+
+```
+navigator = "People: writers | Holdings: books, shelves"
+```
+
+Without the annotation, there is one tab per containment reference. A tab with one reference
+shows its objects at the top level; a tab with several shows their groups.
+
+Each tab has its own context menu. With nothing selected, New Child adds to the tab's list, and
+New Child offers only the tab's references. The view is the workbench's saveable part for the
+document; closing it leaves the model open. Double-clicking an object opens it with the opener
+registered for its class:
+
+```java
+public class LibraryNavigator extends ModelNavigator {
+    @Override
+    protected ModelDocument getDocument() {
+        return LibraryApplication.getDocument();
+    }
+}
+navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
+```
+
+### Table editors
+
+`ModelTableEditor` shows one list of the document in a `ModelTable`. It edits the same model
+as the navigator, so a change in one shows at once in the other, and Undo works across both.
+
+```java
+ModelTableEditor.open(page, document, library, LibraryPackage.Literals.LIBRARY__BOOKS);
+navigator.setListsOpenInTables(true);   // double-clicking "Books" opens it
+```
+
+The navigator and every table editor return the same `DocumentSaveable`. The workbench saves the
+document once, and asks about unsaved changes only when the last part showing it closes. An
+editor closes when the document closes, when another model opens, or when its list's owner is
+deleted. It keeps its column layout between sessions.
+
+### The application
+
+A Vernacular application is a few subclasses and their registrations:
+
+```java
+public class LibraryApplication extends ModelApplication {
+    static final ModelDocument DOCUMENT = new ModelDocument(LibraryPackage.Literals.LIBRARY,
+            new PresentationAdapterFactory(new LibraryItemProviderAdapterFactory(), Presentation.fromAnnotations()),
+            DeletionRules.fromAnnotations());
+
+    @Override
+    protected ModelWorkbenchAdvisor createAdvisor() {
+        return new ModelWorkbenchAdvisor(DOCUMENT, "Librarian", LibraryPerspective.ID, List.of("library"));
+    }
+}
+
+public class LibraryPerspective extends ModelPerspective {
+    @Override
+    protected String getNavigatorId() {
+        return LibraryNavigator.ID;
+    }
+
+    @Override
+    protected List<String> getBottomViewIds() {
+        return List.of(ProblemsView.ID);
+    }
+}
+```
+
+The window shows the model's name in its title, with a star while there are unsaved changes:
+- The File menu has New, Open, Close, Save, Save As and the last four models opened.
+- The Edit menu's Undo, Redo, Cut, Copy, Paste and Delete act in the navigator or the active
+  table.
+- New, Open, Close and exiting ask about unsaved changes first.
+
+`DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
+can a front end that has no file dialogs.
+
+## Example: Librarian
+
+`examples/org.vernacular.examples.library` is a complete application with no generated code. It
+consists of an annotated `library.ecore`, EMF's reflective item providers, and four small
+classes. Its annotations set up:
+- labels (`{title}[ by {author}]`);
+- the navigator's People and Holdings tabs;
+- books partitioned by first letter;
+- the table's columns and the New Book wizard;
+- the rule that a writer can't be deleted while a book names them;
+- validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
+  share a title. A Problems view lists the problems.
+
+To run it from Eclipse, import the projects and launch an Eclipse Application with the
+application `org.vernacular.examples.library.application`.
+
+`tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
+opens the window, and the tests drive the navigator, a table editor and saving.
 
 ## Building
 
@@ -153,9 +465,13 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
+| `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
+| `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
+| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
+| `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
 
 ## Contributing
 

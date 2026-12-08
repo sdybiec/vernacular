@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Vernacular Application
+Bundle-SymbolicName: org.vernacular.app
+Bundle-Version: 0.1.0.qualifier
+Bundle-Vendor: Vernacular
+Bundle-License: EPL-2.0
+Bundle-RequiredExecutionEnvironment: JavaSE-17
+Automatic-Module-Name: org.vernacular.app
+Require-Bundle: org.vernacular.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ org.eclipse.emf.ecore.xmi;bundle-version="[2.20.0,3.0.0)",
+ org.vernacular.validation.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport
+Export-Package: org.vernacular.app;version="0.1.0"

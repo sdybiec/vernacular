@@ -1,0 +1,340 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.ui;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+import org.eclipse.emf.common.command.CommandStackListener;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.CommandParameter;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
+import org.eclipse.emf.edit.ui.action.CopyAction;
+import org.eclipse.emf.edit.ui.action.CutAction;
+import org.eclipse.emf.edit.ui.action.PasteAction;
+import org.eclipse.emf.edit.ui.action.RedoAction;
+import org.eclipse.emf.edit.ui.action.UndoAction;
+import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.IMenuListener;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.ISelectionChangedListener;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.jface.viewers.SelectionChangedEvent;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.StructuredViewer;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.ui.IActionBars;
+import org.eclipse.ui.ISharedImages;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.actions.ActionFactory;
+import org.vernacular.edit.init.Initialization;
+
+/**
+ * The context menu of a model viewer, built when it opens:
+ * <ul>
+ * <li>New Child and New Sibling, which let the user fill in new objects
+ * ({@link InitializingCreateChildAction});</li>
+ * <li>Undo, Redo, Cut, Copy, Paste, and a {@link SafeDeleteAction};</li>
+ * <li>the items of {@link MenuContribution}s for the selected objects'
+ * classes.</li>
+ * </ul>
+ * The edit actions follow the viewer's selection, and can also handle the
+ * workbench's global Undo, Delete and so on:
+ *
+ * <pre>
+ * EditorContextMenu menu = new EditorContextMenu(editingDomain, Initialization.fromAnnotations());
+ * MenuManager manager = menu.hook(viewer);
+ * getSite().registerContextMenu(manager, viewer);
+ * menu.setGlobalActionHandlers(getEditorSite().getActionBars());
+ * </pre>
+ */
+public class EditorContextMenu implements IMenuListener, ISelectionChangedListener {
+
+	/** Menu group for New Child and New Sibling. */
+	public static final String GROUP_NEW = "new";
+	/** Menu group for Undo and Redo. */
+	public static final String GROUP_UNDO = "undo";
+	/** Menu group for Cut, Copy and Paste. */
+	public static final String GROUP_CLIPBOARD = "clipboard";
+	/** Menu group for Delete. */
+	public static final String GROUP_DELETE = "delete";
+	/** Menu group for contributions, where other plug-ins add items too. */
+	public static final String GROUP_ADDITIONS = "additions";
+
+	private final EditingDomain domain;
+	private final Initialization initialization;
+	private final Map<EClass, List<MenuContribution>> contributions = new LinkedHashMap<>();
+	private final UndoAction undoAction;
+	private final RedoAction redoAction;
+	private final CutAction cutAction;
+	private final CopyAction copyAction;
+	private final PasteAction pasteAction;
+	private final SafeDeleteAction deleteAction;
+	private final CommandStackListener commandStackListener = event -> update();
+	private Predicate<? super CommandParameter> childFilter = descriptor -> true;
+	private boolean siblingsShown = true;
+	private java.util.function.Supplier<?> emptySelectionTarget = () -> null;
+	private IStructuredSelection selection = StructuredSelection.EMPTY;
+
+	public EditorContextMenu(EditingDomain domain, Initialization initialization) {
+		this.domain = domain;
+		this.initialization = initialization;
+		undoAction = new UndoAction(domain);
+		redoAction = new RedoAction(domain);
+		cutAction = new CutAction(domain);
+		copyAction = new CopyAction(domain);
+		pasteAction = new PasteAction(domain);
+		deleteAction = new SafeDeleteAction(domain);
+		if (PlatformUI.isWorkbenchRunning()) {
+			ISharedImages images = PlatformUI.getWorkbench().getSharedImages();
+			undoAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_UNDO));
+			redoAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_REDO));
+			cutAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_CUT));
+			copyAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_COPY));
+			pasteAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_PASTE));
+			deleteAction.setImageDescriptor(images.getImageDescriptor(ISharedImages.IMG_TOOL_DELETE));
+		}
+		domain.getCommandStack().addCommandStackListener(commandStackListener);
+		update();
+	}
+
+	/** Adds items for selections of a class's objects, after any added before. */
+	public EditorContextMenu contribute(EClass eClass, MenuContribution contribution) {
+		contributions.computeIfAbsent(eClass, c -> new ArrayList<>()).add(contribution);
+		return this;
+	}
+
+	/** Shows only the New Child entries a filter accepts, such as one page's features in a navigator. */
+	public EditorContextMenu setChildFilter(Predicate<? super CommandParameter> filter) {
+		childFilter = filter;
+		return this;
+	}
+
+	/**
+	 * What New Child adds to when nothing is selected, such as the list a
+	 * navigator tab shows; by default nothing.
+	 */
+	public EditorContextMenu setEmptySelectionTarget(java.util.function.Supplier<?> target) {
+		emptySelectionTarget = target;
+		return this;
+	}
+
+	/** Whether to show New Sibling; by default it is shown. */
+	public EditorContextMenu setSiblingsShown(boolean shown) {
+		siblingsShown = shown;
+		return this;
+	}
+
+	/**
+	 * Gives a viewer this context menu: listens to its selection and sets its
+	 * control's menu. Returns the menu manager, for the editor to register with
+	 * its site.
+	 */
+	public MenuManager hook(StructuredViewer viewer) {
+		viewer.addSelectionChangedListener(this);
+		MenuManager manager = new MenuManager("#PopUp");
+		manager.setRemoveAllWhenShown(true);
+		manager.addMenuListener(this);
+		Control control = viewer.getControl();
+		control.setMenu(manager.createContextMenu(control));
+		control.addDisposeListener(e -> {
+			viewer.removeSelectionChangedListener(this);
+			dispose();
+		});
+		setSelection(viewer.getSelection());
+		return manager;
+	}
+
+	/** Makes the edit actions handle the workbench's global Undo, Redo, Cut, Copy, Paste and Delete. */
+	public void setGlobalActionHandlers(IActionBars actionBars) {
+		actionBars.setGlobalActionHandler(ActionFactory.UNDO.getId(), undoAction);
+		actionBars.setGlobalActionHandler(ActionFactory.REDO.getId(), redoAction);
+		actionBars.setGlobalActionHandler(ActionFactory.CUT.getId(), cutAction);
+		actionBars.setGlobalActionHandler(ActionFactory.COPY.getId(), copyAction);
+		actionBars.setGlobalActionHandler(ActionFactory.PASTE.getId(), pasteAction);
+		actionBars.setGlobalActionHandler(ActionFactory.DELETE.getId(), deleteAction);
+		actionBars.updateActionBars();
+	}
+
+	@Override
+	public void selectionChanged(SelectionChangedEvent event) {
+		setSelection(event.getSelection());
+	}
+
+	/** Sets the selection the menu and the edit actions act on. */
+	public void setSelection(ISelection newSelection) {
+		selection = newSelection instanceof IStructuredSelection structured ? structured : StructuredSelection.EMPTY;
+		update();
+	}
+
+	private void update() {
+		undoAction.update();
+		redoAction.update();
+		cutAction.selectionChanged(selection);
+		copyAction.selectionChanged(selection);
+		pasteAction.selectionChanged(selection);
+		deleteAction.selectionChanged(selection);
+	}
+
+	@Override
+	public void menuAboutToShow(IMenuManager menu) {
+		update();
+		menu.add(new Separator(GROUP_NEW));
+		Object parent = selection.size() == 1 ? selection.getFirstElement()
+				: selection.isEmpty() ? emptySelectionTarget.get() : null;
+		if (parent != null) {
+			IStructuredSelection parentSelection = new StructuredSelection(parent);
+			List<IAction> children = new ArrayList<>();
+			for (Object descriptor : domain.getNewChildDescriptors(parent, null)) {
+				if (!(descriptor instanceof CommandParameter parameter) || childFilter.test(parameter)) {
+					children.add(withImage(createChildAction(descriptor, parentSelection), descriptor));
+				}
+			}
+			addSubmenu(menu, "&New Child", children);
+		}
+		if (selection.size() == 1) {
+			Object selected = selection.getFirstElement();
+			if (siblingsShown) {
+				List<IAction> siblings = new ArrayList<>();
+				for (Object descriptor : domain.getNewChildDescriptors(null, selected)) {
+					siblings.add(withImage(createSiblingAction(descriptor), descriptor));
+				}
+				addSubmenu(menu, "N&ew Sibling", siblings);
+			}
+		}
+		menu.add(new Separator(GROUP_UNDO));
+		menu.add(undoAction);
+		menu.add(redoAction);
+		menu.add(new Separator(GROUP_CLIPBOARD));
+		menu.add(cutAction);
+		menu.add(copyAction);
+		menu.add(pasteAction);
+		menu.add(new Separator(GROUP_DELETE));
+		menu.add(deleteAction);
+		menu.add(new Separator(GROUP_ADDITIONS));
+		addContributions(menu);
+	}
+
+	/** Makes a New Child action for a parent; override to make another kind. */
+	protected IAction createChildAction(Object descriptor, IStructuredSelection parent) {
+		return new InitializingCreateChildAction(domain, parent, descriptor, initialization);
+	}
+
+	/** Makes a New Sibling action; override to make another kind. */
+	protected IAction createSiblingAction(Object descriptor) {
+		return new InitializingCreateSiblingAction(domain, selection, descriptor, initialization);
+	}
+
+	private IAction withImage(IAction action, Object descriptor) {
+		if (action.getImageDescriptor() == null && descriptor instanceof CommandParameter parameter
+				&& domain instanceof AdapterFactoryEditingDomain adapterDomain) {
+			Object image = new AdapterFactoryItemDelegator(adapterDomain.getAdapterFactory())
+					.getImage(parameter.getValue());
+			if (image != null) {
+				action.setImageDescriptor(ExtendedImageRegistry.INSTANCE.getImageDescriptor(image));
+			}
+		}
+		return action;
+	}
+
+	private static void addSubmenu(IMenuManager menu, String text, List<IAction> actions) {
+		if (!actions.isEmpty()) {
+			MenuManager submenu = new MenuManager(text);
+			actions.forEach(submenu::add);
+			menu.add(submenu);
+		}
+	}
+
+	private void addContributions(IMenuManager menu) {
+		List<EObject> objects = selectedObjects();
+		if (objects.isEmpty()) {
+			return;
+		}
+		contributions.forEach((eClass, list) -> {
+			if (objects.stream().allMatch(eClass::isInstance)) {
+				for (MenuContribution contribution : list) {
+					for (Object item : contribution.getItems(List.copyOf(objects), domain)) {
+						add(menu, contribution.getGroup(), item);
+					}
+				}
+			}
+		});
+	}
+
+	private static void add(IMenuManager menu, String group, Object item) {
+		boolean hasGroup = menu.find(group) != null;
+		if (item instanceof IAction action) {
+			if (hasGroup) {
+				menu.appendToGroup(group, action);
+			} else {
+				menu.add(action);
+			}
+		} else if (item instanceof IContributionItem contributionItem) {
+			if (hasGroup) {
+				menu.appendToGroup(group, contributionItem);
+			} else {
+				menu.add(contributionItem);
+			}
+		}
+	}
+
+	/** The selected model objects, or an empty list if anything else is selected too. */
+	private List<EObject> selectedObjects() {
+		List<EObject> objects = new ArrayList<>();
+		for (Object item : (Collection<?>) selection.toList()) {
+			if (!(AdapterFactoryEditingDomain.unwrap(item) instanceof EObject object)) {
+				return List.of();
+			}
+			objects.add(object);
+		}
+		return objects;
+	}
+
+	public UndoAction getUndoAction() {
+		return undoAction;
+	}
+
+	public RedoAction getRedoAction() {
+		return redoAction;
+	}
+
+	public CutAction getCutAction() {
+		return cutAction;
+	}
+
+	public CopyAction getCopyAction() {
+		return copyAction;
+	}
+
+	public PasteAction getPasteAction() {
+		return pasteAction;
+	}
+
+	public SafeDeleteAction getDeleteAction() {
+		return deleteAction;
+	}
+
+	/** Stops following the command stack. */
+	public void dispose() {
+		domain.getCommandStack().removeCommandStackListener(commandStackListener);
+	}
+}

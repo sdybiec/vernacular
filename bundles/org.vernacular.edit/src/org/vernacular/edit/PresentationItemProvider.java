@@ -1,0 +1,132 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import org.eclipse.emf.common.notify.Adapter;
+import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.edit.command.CommandParameter;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
+import org.eclipse.emf.edit.provider.IItemColorProvider;
+import org.eclipse.emf.edit.provider.IItemFontProvider;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
+import org.eclipse.emf.edit.provider.ITableItemColorProvider;
+import org.eclipse.emf.edit.provider.ITableItemFontProvider;
+import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ItemProviderDecorator;
+import org.vernacular.edit.Presentation.Grouping;
+
+/**
+ * Decorates an object's item provider with its {@link Presentation}.
+ */
+public class PresentationItemProvider extends ItemProviderDecorator implements IEditingDomainItemProvider,
+		IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
+		ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
+		ITableItemFontProvider, Adapter {
+
+	protected final PresentationAdapterFactory factory;
+
+	public PresentationItemProvider(PresentationAdapterFactory factory) {
+		super(factory);
+		this.factory = factory;
+	}
+
+	@Override
+	public String getText(Object object) {
+		return factory.getText(object);
+	}
+
+	@Override
+	public Collection<?> getChildren(Object object) {
+		Collection<?> children = super.getChildren(object);
+		return object instanceof EObject owner ? factory.arrangeChildren(owner, children) : children;
+	}
+
+	@Override
+	public Collection<?> getElements(Object object) {
+		Collection<?> elements = super.getElements(object);
+		return object instanceof EObject owner ? factory.arrangeChildren(owner, elements) : elements;
+	}
+
+	@Override
+	public boolean hasChildren(Object object) {
+		if (object instanceof EObject owner) {
+			for (EReference reference : factory.getPresentation().getGroupedReferences(owner.eClass())) {
+				Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
+				if (grouping.isGrouped()) {
+					return true;
+				}
+			}
+		}
+		return super.hasChildren(object);
+	}
+
+	@Override
+	public Object getParent(Object object) {
+		Object parent = super.getParent(object);
+		return object instanceof EObject eObject ? factory.arrangedParent(eObject, parent) : parent;
+	}
+
+	/** New children of grouped references are offered on their group node instead. */
+	@Override
+	public Collection<?> getNewChildDescriptors(Object object, EditingDomain editingDomain, Object sibling) {
+		Collection<?> descriptors = super.getNewChildDescriptors(object, editingDomain, sibling);
+		if (!(object instanceof EObject owner)) {
+			return descriptors;
+		}
+		List<Object> kept = new ArrayList<>();
+		for (Object descriptor : descriptors) {
+			if (descriptor instanceof CommandParameter parameter
+					&& parameter.getEStructuralFeature() instanceof EReference reference
+					&& isGrouped(owner, reference)) {
+				continue;
+			}
+			kept.add(descriptor);
+		}
+		return kept;
+	}
+
+	private boolean isGrouped(EObject owner, EReference reference) {
+		Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
+		return grouping != null && grouping.isGrouped();
+	}
+
+	@Override
+	public String getColumnText(Object object, int columnIndex) {
+		return columnIndex == 0 ? getText(object) : super.getColumnText(object, columnIndex);
+	}
+
+	// Adapter is implemented only because DecoratorAdapterFactory.adapt(Notifier, Object)
+	// casts its result to Adapter. The decorator is never attached to a notifier.
+
+	@Override
+	public Notifier getTarget() {
+		return null;
+	}
+
+	@Override
+	public void setTarget(Notifier newTarget) {
+		// Not attached to notifiers.
+	}
+
+	@Override
+	public boolean isAdapterForType(Object type) {
+		return factory.isFactoryForType(type);
+	}
+}

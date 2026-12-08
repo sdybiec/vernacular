@@ -1,0 +1,197 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.ui;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.CommandParameter;
+import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.edit.FeatureGroup;
+import org.vernacular.edit.Presentation;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.InitializationForm.Field;
+import org.vernacular.edit.ui.InitializationWizard.FieldsPage;
+import org.vernacular.validation.tests.LibraryModel;
+
+class InitializationUiTest {
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private PresentationAdapterFactory factory;
+	private VernacularEditingDomain domain;
+	private Initialization initialization;
+	private Shell shell;
+	private EObject library;
+	private EObject herbert;
+	private FeatureGroup books;
+
+	/** Fills in the form as told, instead of opening a wizard. */
+	private final class FillingAction extends InitializingCreateChildAction {
+		final List<InitializationForm> forms = new ArrayList<>();
+		String title;
+
+		FillingAction(Object descriptor) {
+			super(domain, new StructuredSelection(books), descriptor, initialization);
+		}
+
+		@Override
+		protected boolean initialize(InitializationForm form) {
+			forms.add(form);
+			if (title == null) {
+				form.getPages().get(0).fields().get(0).setText("Draft");
+				return false;
+			}
+			form.getPages().get(0).fields().get(0).setText(title);
+			return form.isComplete();
+		}
+	}
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		factory = new PresentationAdapterFactory(itemProviders,
+				Presentation.empty().label(m.writer, "{name}").label(m.book, "{title}"));
+		domain = new VernacularEditingDomain(factory, new BasicCommandStack(), DeletionRules.clearAll());
+		initialization = Initialization.empty().wizard(m.book, "Book: title, pages | Author: author");
+		shell = new Shell(Display.getCurrent());
+		library = m.newLibrary("City");
+		herbert = m.newWriter("Frank Herbert");
+		m.writers(library).add(herbert);
+		ITreeItemContentProvider tree = (ITreeItemContentProvider) factory.adapt(library,
+				ITreeItemContentProvider.class);
+		books = (FeatureGroup) List.copyOf(tree.getChildren(library)).get(1);
+	}
+
+	@AfterEach
+	void tearDown() {
+		shell.dispose();
+		factory.dispose();
+		itemProviders.dispose();
+	}
+
+	private CommandParameter descriptor(org.eclipse.emf.ecore.EClass eClass) {
+		IEditingDomainItemProvider provider = (IEditingDomainItemProvider) factory.adapt(books,
+				IEditingDomainItemProvider.class);
+		return provider.getNewChildDescriptors(books, domain, null).stream().map(CommandParameter.class::cast)
+				.filter(p -> ((EObject) p.getValue()).eClass() == eClass).findFirst().orElseThrow();
+	}
+
+	// --- the action
+
+	@Test
+	void cancelCreatesNothing() {
+		FillingAction action = new FillingAction(descriptor(m.book));
+		action.run();
+		assertEquals(1, action.forms.size());
+		assertTrue(m.books(library).isEmpty());
+		assertNull(action.getChild().eGet(m.bookTitle), "the draft is put back");
+	}
+
+	@Test
+	void finishCreatesTheFilledInObjectAsOneCommand() {
+		FillingAction action = new FillingAction(descriptor(m.book));
+		action.title = "Dune";
+		action.run();
+		assertEquals(1, m.books(library).size());
+		EObject book = m.books(library).get(0);
+		assertEquals("Dune", book.eGet(m.bookTitle));
+		domain.getCommandStack().undo();
+		assertTrue(m.books(library).isEmpty());
+		domain.getCommandStack().redo();
+		assertEquals("Dune", m.books(library).get(0).eGet(m.bookTitle));
+		assertSame(library, ((org.eclipse.emf.ecore.EObject) book).eContainer());
+	}
+
+	@Test
+	void classesWithoutPagesAreCreatedAsUsual() {
+		initialization = Initialization.empty();
+		FillingAction action = new FillingAction(descriptor(m.novel));
+		action.run();
+		assertTrue(action.forms.isEmpty());
+		assertEquals(1, m.books(library).size());
+	}
+
+	@Test
+	void subclassesUseInheritedPages() {
+		FillingAction action = new FillingAction(descriptor(m.novel));
+		action.title = "Emma";
+		action.run();
+		assertEquals(1, action.forms.size());
+		assertEquals("Emma", m.books(library).get(0).eGet(m.bookTitle));
+	}
+
+	// --- the wizard
+
+	@Test
+	void wizardEnablesFinishOnceRequiredFieldsAreValid() {
+		EObject book = (EObject) descriptor(m.book).getValue();
+		InitializationForm form = new InitializationForm(book, books,
+				initialization.getPages(m.book), factory);
+		InitializationWizard wizard = new InitializationWizard(form, "New Book");
+		WizardDialog dialog = new WizardDialog(shell, wizard);
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			FieldsPage first = (FieldsPage) wizard.getPages()[0];
+			Field titleField = form.getPages().get(0).fields().get(0);
+			Field pagesField = form.getPages().get(0).fields().get(1);
+			assertFalse(wizard.canFinish(), "the title is required");
+			assertNull(first.getErrorMessage(), "no error before the user types");
+
+			((Text) first.getControl(pagesField)).setText("many");
+			assertEquals("Pages must be a whole number.", first.getErrorMessage());
+			((Text) first.getControl(pagesField)).setText("412");
+			((Text) first.getControl(titleField)).setText("Dune");
+			assertNull(first.getErrorMessage());
+			assertTrue(wizard.canFinish());
+			assertEquals("Dune", book.eGet(m.bookTitle));
+
+			FieldsPage second = (FieldsPage) wizard.getPages()[1];
+			dialog.showPage(second);
+			Field authorField = form.getPages().get(1).fields().get(0);
+			Combo author = (Combo) second.getControl(authorField);
+			assertNotNull(author);
+			assertEquals(List.of("", "Frank Herbert"), List.of(author.getItems()));
+			author.select(1);
+			author.notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
+			assertSame(herbert, book.eGet(m.bookAuthor));
+		} finally {
+			assertTrue(wizard.performCancel());
+			dialog.close();
+		}
+		assertNull(book.eGet(m.bookTitle), "cancel puts back the draft's values");
+		assertNull(book.eGet(m.bookAuthor));
+	}
+}

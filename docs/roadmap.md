@@ -34,18 +34,48 @@ and tests for the behaviour it adds.
 | Generated item providers edited for overlays | `ValidationDecoratorAdapterFactory` | Works with any item provider |
 | log4j, Guava | Nothing | Fewer runtime dependencies |
 
-## Stage 2: Editor adapters
+## Stage 2: Editor adapters (done)
 
-GenModel extensions and generator for presentation providers: labels, overlay decorations,
-context menus, deletion integrity rules, initialization wizards, and non-model intermediaries
-(`Single`, `Partitioned`, `PartitionedWithinSingle` with fixed-size or classifier partitions).
-Generated code will be tested with snapshot tests, and the partitioned-list runtime brought
-over from EDocument.
+| | |
+|---|---|
+| ✅ | Label templates from annotations, refreshed when anything they show changes |
+| ✅ | Group references: intermediary nodes per containment reference, with a default for classes with several kinds of children |
+| ✅ | List partitioning: none, fixed size, or a Java classifier; commands through group and partition nodes |
+| ✅ | Safe deletion: references cleared, cascades and vetoes from annotations, a described plan, one undoable command |
+| ✅ | Safe Delete action: asks with the plan when other objects change, explains refusals |
+| ✅ | Validation overlays on group and partition nodes |
+| ✅ | Context menus: New Child and New Sibling with wizards, edit actions, per-class contributions |
+| ✅ | Initialization wizards: pages of fields from annotations, required fields, one undoable New Child |
 
-## Stage 3: Application framework
+The old framework's non-model intermediaries (`Single`, `Partitioned`,
+`PartitionedWithinSingle`) are now two settings: whether a reference is grouped, and how it is
+partitioned. The old `menucontributions` package (child and sibling menus, edit actions,
+per-class `MenuContributionsDescriptor`s) is now `EditorContextMenu` and `MenuContribution`.
+- Menus are built when they open, not on every selection change.
+- A contribution for a class also applies to its subclasses, and to mixed selections of them.
+- Safe Delete looks for references only when it runs.
 
-The generated single-model RCP application: shared editing domain, perspective, tabbed
-navigator per bounded context, table editors, persistence.
+## Stage 3: Application framework (done)
+
+The single-model RCP application: shared editing domain, perspective, tabbed navigator per
+bounded context, table editors, persistence.
+
+| | |
+|---|---|
+| ✅ | `ModelDocument`: one model file and one editing domain for its life; new, open, save, save as, close, dirty state |
+| ✅ | Navigator tabs per bounded context, from annotations or code |
+| ✅ | `ModelNavigator` view: a tree per tab, context menus, drag and drop, openers, save |
+| ✅ | `ModelTable`: columns from annotations, cells edited as commands, keyboard editing, multi-column sorting, saved layout |
+| ✅ | `ModelTableEditor`: a list of the shared document in a table; one `DocumentSaveable` for every part |
+| ✅ | File actions: New, Open, Close, Save, Save As, recent models; unsaved changes asked about once |
+| ✅ | `ModelApplication`, workbench and action bar advisors, `ModelPerspective` |
+| ✅ | Librarian example from an annotated Ecore model, with tests run inside the application |
+| ✅ | Validation in the application: problems for the whole document, overlays, Problems view following the navigator; rules read from annotations at run time (`ModelRules`) |
+
+The old application was generated per model. Vernacular's is a set of classes to subclass,
+configured by the same annotations as the presentation. The old table editor's cursor classes
+(`ArrowKeyTableCursor`, `CellEditorTableCursor` and the tree variants), sort dialog and `IField`
+columns are replaced by JFace's cell editing and focus cells, header sorting, and `Column`.
 
 ## Decisions
 
@@ -54,6 +84,11 @@ navigator per bounded context, table editors, persistence.
   places EMF's do. The JET builder isn't needed: a test compiles each template inside OSGi and
   fails if the committed Java class is out of date (`-Dvernacular.updateTemplates=true`
   rewrites it). Snapshot tests keep generated output reviewable.
+
+- **Presentation is read at run time, not generated.** The old framework generated item
+  providers from GenModel extensions. Vernacular reads Ecore annotations (or code) through a
+  decorator over any item providers. Changing a label or a grouping needs no regeneration,
+  works with reflective editors, and is tested without generated code.
 
 ## Open questions
 
