@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="library" nsURI="http://www.vernacular.org/library/1.0.0"
+    nsPrefix="library">
+  <eClassifiers xsi:type="ecore:EClass" name="Library">
+    <eAnnotations source="http://www.vernacular.org/presentation">
+      <details key="label" value="{name}"/>
+      <details key="navigator" value="People: writers | Holdings: books"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="writers" upperBound="-1"
+        eType="#//Writer" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="books" upperBound="-1"
+        eType="#//Book" containment="true">
+      <eAnnotations source="http://www.vernacular.org/validation">
+        <details key="uniqueBy" value="title"/>
+        <details key="message" value="{2} books are titled ''{1}''."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.vernacular.org/presentation">
+        <details key="partition" value="classifier:firstLetter"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Writer">
+    <eAnnotations source="http://www.vernacular.org/presentation">
+      <details key="label" value="{fullName}"/>
+      <details key="wizard" value="Writer: fullName"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="fullName" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.vernacular.org/validation">
+        <details key="notBlank" value="true"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="books" upperBound="-1"
+        eType="#//Book" changeable="false" derived="false" transient="true" eOpposite="#//Book/author"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Book">
+    <eAnnotations source="http://www.vernacular.org/presentation">
+      <details key="label" value="{title}[ by {author}]"/>
+      <details key="wizard" value="Book: title, isbn | Details: pageCount, category, author"/>
+      <details key="columns" value="label, isbn, pageCount, category, author"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="title" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.vernacular.org/validation">
+        <details key="notBlank" value="true"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="isbn" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.vernacular.org/validation">
+        <details key="pattern" value="\d{13}"/>
+        <details key="severity" value="warning"/>
+        <details key="message" value="{0} should be 13 digits."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="pageCount" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.vernacular.org/validation">
+        <details key="min" value="0"/>
+        <details key="max" value="10000"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="category" eType="#//Category"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="author" eType="#//Writer"
+        eOpposite="#//Writer/books">
+      <eAnnotations source="http://www.vernacular.org/presentation">
+        <details key="onDelete" value="restrict"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="Category">
+    <eLiterals name="Fiction"/>
+    <eLiterals name="Biography" value="1"/>
+    <eLiterals name="Science" value="2"/>
+    <eLiterals name="History" value="3"/>
+  </eClassifiers>
+</ecore:EPackage>

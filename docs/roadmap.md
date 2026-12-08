@@ -77,6 +77,24 @@ configured by the same annotations as the presentation. The old table editor's c
 (`ArrowKeyTableCursor`, `CellEditorTableCursor` and the tree variants), sort dialog and `IField`
 columns are replaced by JFace's cell editing and focus cells, header sorting, and `Column`.
 
+## Stage 4: Persistence and model versions (done)
+
+Models are stored through [Bindery](https://github.com/sdybiec/Bindery) and upgraded with
+[Cambium](https://github.com/sdybiec/EMF-Model-Evolution).
+
+| | |
+|---|---|
+| ✅ | Java 21 throughout; Bindery built from source into a p2 repository the build reads |
+| ✅ | `ModelDocument` on Bindery's `EDocument`: new, open, open read-only, save, save as, close; dirty state from Bindery's command stack |
+| ✅ | One editing domain per model, made through Bindery's editing domain factory option; the navigator, table editors and context menus rebind when the model changes |
+| ✅ | Bindery's questions (replace a file, upgrade a model) answered by its dialogs in the application, or by a handler in tests |
+| ✅ | `ModelEvolution`: versions read from `.ecore` files, rename migrators, registered with Bindery |
+| ✅ | Librarian in two versions; libraries saved with 1.0.0 open upgraded |
+
+Bindery took two changes for this: it is now under EPL-2.0, and it takes an editing domain
+factory, so Vernacular's domain (with its deletion rules) wraps Bindery's command stack and
+resource set.
+
 ## Decisions
 
 - **Templates stay in JET.** Generators plug into EMF's `Generator` as their own project type,

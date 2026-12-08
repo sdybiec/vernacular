@@ -48,6 +48,12 @@
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
+          <artifactId>com.humanfactor.emf.emodel.evolutionbuilder</artifactId>
+          <version>1.2.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
           <artifactId>partitioning</artifactId>
           <version>2.0.0</version>
           <type>jar</type>

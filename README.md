@@ -317,25 +317,52 @@ each showing the worst problem below it, and problem messages use the presentati
 
 ### Documents
 
-A `ModelDocument` is one model file and the editing domain everything that shows it shares:
-the navigator, editors and actions. It keeps that domain for its whole life, so opening another
-file swaps the model under the same command stack listeners and adapters.
+A `ModelDocument` is the open model file, stored through [Bindery](https://github.com/sdybiec/Bindery):
+the navigator, editors and actions all show it. Each model it opens gets its own editing domain
+and command stack, which the navigator, editors and their menus pick up when the model changes.
 
 ```java
 ModelDocument document = new ModelDocument(LibraryPackage.Literals.LIBRARY, adapterFactory,
         DeletionRules.fromAnnotations());
-document.addListener(listener);   // opened, saved, closing, closed, dirtyChanged
-document.open(uri);               // if it fails, the current model stays open
+document.addListener(listener);         // opened, saved, closing, closed, dirtyChanged
+document.setWarningHandler(handler);    // answers Bindery's questions, such as replacing a file
+document.open(uri);                     // if it fails, the current model stays open
 document.save();
 ```
 
-A new document is dirty until it is first saved. If Save As fails, the document keeps its old
-location.
+A new model is stored as soon as it is created, so it starts clean. Bindery asks before it
+replaces a file that is already there (EDOC-103), and before it upgrades a model saved with an
+older version (EDOC-202). In the application, `DocumentActions` answers with Bindery's own
+dialogs; without a handler, every such question cancels its action. If an open or Save As
+fails, the current model stays where it was.
 
 `document.enableValidation(validator)` validates every model the document opens. The navigator
 and table editors then show problem overlays, and the Model Problems view lists the problems of
 whichever of them is active. Opening a problem selects its object, switching the navigator to
 the tab that shows it.
+
+### Model versions
+
+Models change. When a model is defined in `.ecore` files rather than generated, keep one file per
+version, each with the version at the end of its nsURI, and describe what changed between them
+with [Cambium](https://github.com/sdybiec/EMF-Model-Evolution) migrators:
+
+```java
+ModelEvolution evolution = ModelEvolution
+        .builder(URI.createPlatformPluginURI("/com.example/model/versions/", true), "library")
+        .versions("1.0.0", "2.0.0")    // model/versions/*/library.ecore, oldest first
+        .migrator(ModelEvolution.renaming("http://www.example.org/library/1.0.0",
+                "http://www.example.org/library/2.0.0", "Writer/fullName:name"))
+        .build();
+evolution.register();
+EPackage library = evolution.getCurrentPackage();
+```
+
+`register()` hands the evolution to Bindery, which then opens a model saved with any version
+upgraded to the newest, once the user agrees. The upgraded model is dirty until it is saved.
+`ModelEvolution.renaming` covers renamed classes (`Old:New`) and features (`Class/old:new`);
+anything else is a Cambium `IMigrator` of your own. Generated models declare their versions and
+migrators with Cambium's own `plugin.xml` extensions instead, where Bindery finds them too.
 
 ### The navigator
 
@@ -430,11 +457,14 @@ classes. Its annotations set up:
 - validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
   share a title. A Problems view lists the problems.
 
+The model has two versions under `model/versions`. In 2.0.0 a writer's `fullName` became `name`
+and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgraded.
+
 To run it from Eclipse, import the projects and launch an Eclipse Application with the
 application `org.vernacular.examples.library.application`.
 
 `tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
-opens the window, and the tests drive the navigator, a table editor and saving.
+opens the window, and the tests drive the navigator, a table editor, saving and upgrading.
 
 ## Building
 

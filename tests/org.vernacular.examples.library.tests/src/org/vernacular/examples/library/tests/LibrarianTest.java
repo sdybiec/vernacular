@@ -12,6 +12,7 @@ package org.vernacular.examples.library.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -19,6 +20,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -47,6 +49,10 @@ import org.vernacular.examples.library.LibraryApplication;
 import org.vernacular.examples.library.LibraryNavigator;
 import org.vernacular.examples.library.LibraryPerspective;
 import org.vernacular.validation.ui.ProblemsView;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentWarningHandler;
+import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Runs inside Librarian itself: its own advisor, window, menus and perspective. */
 class LibrarianTest {
@@ -94,7 +100,7 @@ class LibrarianTest {
 	void editsALibraryFromTheNavigatorAndATable() throws Exception {
 		URI uri = URI.createFileURI(folder.resolve("city.library").toString());
 		document.createNew(uri);
-		assertEquals("*city.library - Librarian", window().getShell().getText());
+		assertEquals("city.library - Librarian", window().getShell().getText(), "stored at once");
 
 		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
 		assertEquals(List.of("People", "Holdings"), navigator.getTabs().stream().map(Tab::title).toList());
@@ -109,6 +115,7 @@ class LibrarianTest {
 		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_BOOKS, dune));
 		domain.getCommandStack().execute(
 				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("author"), herbert));
+		assertEquals("*city.library - Librarian", window().getShell().getText());
 
 		navigator.showTab(navigator.getTabs().get(1));
 		navigator.getOpenInTableAction().run();
@@ -157,5 +164,42 @@ class LibrarianTest {
 		domain.getCommandStack().undo();
 		settle();
 		assertTrue(problems.getTable().getShownProblems().isEmpty());
+	}
+	@Test
+	void opensALibrarySavedWithTheFirstVersionUpgraded() throws Exception {
+		Path file = folder.resolve("old.library");
+		Files.writeString(file, """
+				<?xml version="1.0" encoding="UTF-8"?>
+				<library:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:library="%s" name="Old Town">
+				  <writers fullName="Ursula K. Le Guin"/>
+				  <books title="The Dispossessed" pageCount="387" author="//@writers.0"/>
+				</library:Library>
+				""".formatted(Library.VERSION_1));
+		List<String> asked = new ArrayList<>();
+		EDocumentWarningHandler handler = (EDocumentWarningHandler) document.getOptions()
+				.get(EDocument.OPTION_WARNING_HANDLER);
+		document.setWarningHandler(warning -> {
+			asked.add(warning.getError().getCode());
+			return Decision.CONTINUE;
+		});
+		try {
+			Diagnostic result = document.open(URI.createFileURI(file.toString()));
+			assertTrue(result.getSeverity() < Diagnostic.ERROR, result::getMessage);
+		} finally {
+			document.setWarningHandler(handler);
+		}
+		assertEquals(List.of("EDOC-202"), asked);
+		assertTrue(document.isDirty(), "the upgrade is not saved yet");
+		assertEquals("*old.library - Librarian", window().getShell().getText());
+
+		EObject library = document.getRoot();
+		EObject writer = (EObject) ((List<?>) library.eGet(Library.LIBRARY_WRITERS)).get(0);
+		EObject book = (EObject) ((List<?>) library.eGet(Library.LIBRARY_BOOKS)).get(0);
+		assertEquals("Ursula K. Le Guin", writer.eGet(Library.WRITER.getEStructuralFeature("name")));
+		assertEquals(387, book.eGet(Library.BOOK.getEStructuralFeature("pages")));
+		assertSame(writer, book.eGet(Library.BOOK.getEStructuralFeature("author")));
+
+		document.save();
+		assertTrue(Files.readString(file).contains(Library.VERSION_2));
 	}
 }

@@ -10,5 +10,7 @@ Automatic-Module-Name: org.vernacular.app
 Require-Bundle: org.vernacular.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  org.eclipse.emf.ecore.xmi;bundle-version="[2.20.0,3.0.0)",
  org.vernacular.validation.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
- com.humanfactor.bindery.engine.xmi;bundle-version="[0.1.0,1.0.0)";visibility:=reexport
+ com.humanfactor.bindery.engine.xmi;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ com.humanfactor.emf.emodel;bundle-version="[1.2.1,2.0.0)";visibility:=reexport,
+ com.humanfactor.emf.emodel.evolutionbuilder;bundle-version="[1.2.1,2.0.0)"
 Export-Package: org.vernacular.app;version="0.1.0"
