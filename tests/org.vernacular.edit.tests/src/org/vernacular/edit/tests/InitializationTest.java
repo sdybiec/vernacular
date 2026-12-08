@@ -1,0 +1,240 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.List;
+
+import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.edit.Presentation;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.InitializationForm.Field;
+import org.vernacular.edit.init.InitializationForm.FormPage;
+import org.vernacular.edit.init.InitializationForm.Kind;
+import org.vernacular.validation.tests.LibraryModel;
+
+class InitializationTest {
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private PresentationAdapterFactory factory;
+	private EObject library;
+	private EObject herbert;
+	private EObject austen;
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		factory = new PresentationAdapterFactory(itemProviders,
+				Presentation.empty().label(m.writer, "{name}").label(m.book, "{title}"));
+		library = m.newLibrary("City");
+		herbert = m.newWriter("Frank Herbert");
+		austen = m.newWriter("Jane Austen");
+		m.writers(library).addAll(List.of(herbert, austen));
+	}
+
+	@AfterEach
+	void tearDown() {
+		factory.dispose();
+		itemProviders.dispose();
+	}
+
+	private InitializationForm form(EObject object, Object parent, String spec) {
+		return new InitializationForm(object, parent, Initialization.parse(spec, object.eClass()), factory);
+	}
+
+	private static Field field(InitializationForm form, int page, int index) {
+		return form.getPages().get(page).fields().get(index);
+	}
+
+	// --- pages
+
+	@Test
+	void parsesPagesWithAndWithoutTitles() {
+		assertEquals(List.of(new Page("Book", List.of(m.bookTitle, m.bookAuthor))),
+				Initialization.parse("title, author", m.book));
+		assertEquals(List.of(new Page("Book", List.of(m.bookTitle)), new Page("Details", List.of(m.bookPages))),
+				Initialization.parse("Book: title | Details: pages", m.book));
+		assertEquals(List.of("Book (1 of 2)", "Book (2 of 2)"),
+				Initialization.parse("title | pages", m.book).stream().map(Page::title).toList());
+	}
+
+	@Test
+	void rejectsFeaturesThatCannotBeFilledIn() {
+		assertEquals("Wizard \"title, colour\" for Book: no feature named 'colour'",
+				assertThrows(IllegalArgumentException.class, () -> Initialization.parse("title, colour", m.book))
+						.getMessage());
+		assertTrue(assertThrows(IllegalArgumentException.class, () -> Initialization.parse("books", m.library))
+				.getMessage().contains("'books' cannot be filled in"));
+		assertTrue(assertThrows(IllegalArgumentException.class, () -> Initialization.parse("title | ", m.book))
+				.getMessage().endsWith("page 2 has no features"));
+		assertThrows(IllegalArgumentException.class, () -> Initialization.empty().wizard(m.book, "nope"));
+	}
+
+	@Test
+	void subclassesInheritPagesAndCodeWins() {
+		Initialization init = Initialization.empty().wizard(m.book, "title");
+		assertEquals(List.of(m.bookTitle), init.getPages(m.novel).get(0).features());
+		assertTrue(init.getPages(m.writer).isEmpty(), "no pages: created as usual");
+		init.wizard(m.novel, "title, genre");
+		assertEquals(List.of(m.bookTitle, m.novelGenre), init.getPages(m.novel).get(0).features());
+	}
+
+	@Test
+	void readsAnnotations() {
+		Dynamic d = new Dynamic();
+		EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
+		annotation.setSource(Presentation.SOURCE);
+		annotation.getDetails().put(Initialization.WIZARD, "Options: shelf, open");
+		d.box.getEAnnotations().add(annotation);
+		assertEquals("Options", Initialization.fromAnnotations().getPages(d.box).get(0).title());
+		assertTrue(Initialization.empty().getPages(d.box).isEmpty());
+		assertEquals("Box", Initialization.fromAnnotations().wizard(d.box, "shelf, open").getPages(d.box).get(0)
+				.title(), "code wins");
+	}
+
+	// --- the form
+
+	@Test
+	void textIsConvertedAndChecked() {
+		EObject book = m.newBook(null);
+		InitializationForm form = form(book, library, "title, pages");
+		Field title = field(form, 0, 0);
+		Field pages = field(form, 0, 1);
+		assertEquals(Kind.TEXT, pages.getKind());
+		assertEquals("Title", title.getLabel(), "the item provider's display name");
+		assertTrue(title.isRequired());
+		assertEquals("Title is required.", form.getProblem());
+
+		assertNull(title.setText("Dune"));
+		assertEquals("Dune", book.eGet(m.bookTitle));
+		assertEquals("Pages must be a whole number.", pages.setText("many"));
+		assertEquals("Pages must be a whole number.", form.getProblem());
+		assertEquals(0, book.eGet(m.bookPages), "an invalid value is not set");
+		assertNull(pages.setText(" 412 "));
+		assertEquals(412, book.eGet(m.bookPages));
+		assertEquals("412", pages.getText());
+		assertTrue(form.isComplete());
+
+		assertNull(title.setText(""));
+		assertFalse(book.eIsSet(m.bookTitle), "empty text unsets");
+		assertEquals("Title is required.", form.getProblem());
+	}
+
+	@Test
+	void referencesChooseAmongReachableObjects() {
+		EObject book = m.newBook("Dune");
+		InitializationForm form = form(book, library, "author");
+		Field author = field(form, 0, 0);
+		assertEquals(Kind.CHOICE, author.getKind());
+		assertEquals(Arrays.asList(null, herbert, austen), author.getChoices(), "optional: none first");
+		assertEquals(List.of("", "Frank Herbert", "Jane Austen"),
+				author.getChoices().stream().map(form::getText).toList());
+		author.setValue(austen);
+		assertSame(austen, book.eGet(m.bookAuthor));
+		assertEquals("Jane Austen", author.getText());
+	}
+
+	@Test
+	void groupNodesAndPartitionsLeadToTheirOwnersObjects() {
+		factory.dispose();
+		factory = new PresentationAdapterFactory(itemProviders, Presentation.empty().label(m.writer, "{name}"));
+		ITreeItemContentProvider tree = (ITreeItemContentProvider) factory.adapt(library,
+				ITreeItemContentProvider.class);
+		Object booksGroup = List.copyOf(tree.getChildren(library)).get(1);
+		InitializationForm form = form(m.newBook("Dune"), booksGroup, "author");
+		assertEquals(Arrays.asList(null, herbert, austen), field(form, 0, 0).getChoices());
+	}
+
+	@Test
+	void enumerationsAndCheckBoxes() {
+		Dynamic d = new Dynamic();
+		EObject box = EcoreUtil.create(d.box);
+		InitializationForm form = new InitializationForm(box, null,
+				Initialization.parse("shelf, open", d.box), null);
+		Field shelf = field(form, 0, 0);
+		Field open = field(form, 0, 1);
+		assertEquals(Kind.CHOICE, shelf.getKind());
+		assertEquals(Kind.BOOLEAN, open.getKind());
+		assertEquals(List.of("top", "bottom"), shelf.getChoices().stream().map(form::getText).toList(),
+				"required: no empty choice");
+		shelf.setValue(shelf.getChoices().get(1));
+		open.setValue(true);
+		assertEquals("bottom", shelf.getText());
+		assertEquals(Boolean.TRUE, box.eGet(d.open));
+	}
+
+	@Test
+	void revertPutsBackTheOriginalValues() {
+		EObject book = m.newBook("Original");
+		InitializationForm form = form(book, library, "title, pages | author");
+		field(form, 0, 0).setText("Changed");
+		field(form, 0, 1).setText("oops");
+		field(form, 1, 0).setValue(herbert);
+		form.revert();
+		assertEquals("Original", book.eGet(m.bookTitle));
+		assertFalse(book.eIsSet(m.bookAuthor));
+		assertNull(field(form, 0, 1).getError());
+		FormPage second = form.getPages().get(1);
+		assertNull(form.getProblem(second));
+	}
+
+	private static final class Dynamic {
+		final EClass box = EcoreFactory.eINSTANCE.createEClass();
+		final EAttribute shelf = EcoreFactory.eINSTANCE.createEAttribute();
+		final EAttribute open = EcoreFactory.eINSTANCE.createEAttribute();
+
+		Dynamic() {
+			EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+			ePackage.setName("boxes");
+			ePackage.setNsURI("http://www.vernacular.org/tests/boxes/" + EcoreUtil.generateUUID());
+			EEnum position = EcoreFactory.eINSTANCE.createEEnum();
+			position.setName("Position");
+			for (String name : List.of("top", "bottom")) {
+				EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+				literal.setName(name);
+				literal.setValue(position.getELiterals().size());
+				position.getELiterals().add(literal);
+			}
+			box.setName("Box");
+			shelf.setName("shelf");
+			shelf.setEType(position);
+			shelf.setLowerBound(1);
+			open.setName("open");
+			open.setEType(EcorePackage.Literals.EBOOLEAN);
+			box.getEStructuralFeatures().addAll(List.of(shelf, open));
+			ePackage.getEClassifiers().addAll(List.of(position, box));
+		}
+	}
+}

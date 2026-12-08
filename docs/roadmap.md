@@ -44,8 +44,8 @@ and tests for the behaviour it adds.
 | ✅ | Safe deletion: references cleared, cascades and vetoes from annotations, a described plan, one undoable command |
 | ✅ | Safe Delete action: asks with the plan when other objects change, explains refusals |
 | ✅ | Validation overlays on group and partition nodes |
-| | Overlay decorations and context menus |
-| | Initialization wizards |
+| | Context menus |
+| ✅ | Initialization wizards: pages of fields from annotations, required fields, one undoable New Child |
 
 The old framework's non-model intermediaries (`Single`, `Partitioned`,
 `PartitionedWithinSingle`) are now two settings: whether a reference is grouped, and how it is

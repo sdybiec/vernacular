@@ -223,6 +223,34 @@ protected DeleteAction createDeleteAction() {
 }
 ```
 
+### Filling in new objects
+
+A `wizard` annotation on an EClass lists the features a user fills in when creating one, page
+by page. Pages are separated by `|`, each with an optional title. Subclasses inherit the pages:
+
+```
+wizard = "Book: title, isbn | Details: pages, author"
+```
+
+`InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
+field per feature:
+- text boxes, converted to the feature's type ("Pages must be a whole number.");
+- check boxes for booleans;
+- drop-downs for enumerations and references, listing the objects the reference can reach.
+
+Finish is enabled once every required feature (lower bound of at least one) has a valid value.
+It creates the object with its values as one undoable command. Cancel creates nothing.
+
+```java
+protected Collection<IAction> generateCreateChildActions(Collection<?> descriptors, ISelection selection) {
+    return InitializingCreateChildAction.createActions(activeEditorPart, descriptors, selection,
+            Initialization.fromAnnotations());
+}
+```
+
+The form behind the wizard, `InitializationForm`, has no user interface of its own, so it can
+be tested or shown another way.
+
 ### With validation
 
 Build `EditorValidation` on an editing domain whose adapter factory is the
@@ -259,12 +287,12 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
-| `bundles/org.vernacular.edit.ui` | Safe Delete action and deletion dialog |
+| `bundles/org.vernacular.edit.ui` | Safe Delete action, deletion dialog, initialization wizard |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
-| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, validation overlays on presentation |
-| `tests/org.vernacular.edit.ui.tests` | Safe Delete action and deletion dialog in a workbench |
+| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
+| `tests/org.vernacular.edit.ui.tests` | Safe Delete, deletion dialog and initialization wizard in a workbench |
 
 ## Contributing
 
