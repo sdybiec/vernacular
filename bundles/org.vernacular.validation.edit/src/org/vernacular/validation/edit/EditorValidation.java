@@ -42,7 +42,7 @@ import org.vernacular.validation.tracking.ValidationTracker;
  */
 public class EditorValidation {
 
-	private final AdapterFactoryEditingDomain domain;
+	private AdapterFactoryEditingDomain domain;
 	private final VernacularValidator validator;
 	private final ValidationTracker tracker;
 	private final ValidationDecoratorAdapterFactory adapterFactory;
@@ -69,6 +69,30 @@ public class EditorValidation {
 
 	public AdapterFactoryEditingDomain getEditingDomain() {
 		return domain;
+	}
+
+	/**
+	 * Validates another domain's resource set in place of this one's, such as
+	 * when an application opens another model with a domain of its own. The
+	 * problems of the old resource set are dropped. The domain must use the same
+	 * adapter factory, which the labels and overlays are built on.
+	 *
+	 * @throws IllegalArgumentException if the domain has another adapter factory
+	 */
+	public void setEditingDomain(AdapterFactoryEditingDomain newDomain) {
+		if (newDomain == domain) {
+			return;
+		}
+		if (newDomain.getAdapterFactory() != domain.getAdapterFactory()) {
+			throw new IllegalArgumentException("The new domain must use the same adapter factory");
+		}
+		if (!disposed) {
+			tracker.untrack(domain.getResourceSet());
+		}
+		domain = newDomain;
+		if (!disposed) {
+			tracker.track(domain.getResourceSet());
+		}
 	}
 
 	public VernacularValidator getValidator() {

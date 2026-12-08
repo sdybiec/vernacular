@@ -5,7 +5,7 @@ Bundle-SymbolicName: org.vernacular.edit.ui
 Bundle-Version: 0.1.0.qualifier
 Bundle-Vendor: Vernacular
 Bundle-License: EPL-2.0
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.vernacular.edit.ui
 Require-Bundle: org.vernacular.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  org.eclipse.emf.edit.ui;bundle-version="[2.20.0,3.0.0)";visibility:=reexport,

@@ -21,6 +21,10 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Shell;
 
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.bindery.ui.dialogs.EDocumentDialogs;
+
 /**
  * The questions the File actions ask the user. {@link #dialogs()} asks with the
  * platform's dialogs; tests and other front ends can answer differently.
@@ -54,6 +58,13 @@ public interface Interaction {
 	/** Reports a failure. */
 	void showError(Shell shell, String title, Diagnostic diagnostic);
 
+	/**
+	 * Answers a warning partway through a Bindery action, such as whether to
+	 * replace a model that is already stored where a new one goes (EDOC-103) or
+	 * to upgrade a model saved with an older metamodel version (EDOC-202).
+	 */
+	Decision answerWarning(Shell shell, EDocumentDiagnostic warning);
+
 	/** Asks with file dialogs and message boxes. */
 	static Interaction dialogs() {
 		return new Interaction() {
@@ -69,7 +80,8 @@ public interface Interaction {
 			public URI chooseToSave(Shell shell, List<String> extensions, URI current) {
 				FileDialog dialog = new FileDialog(shell, SWT.SAVE);
 				dialog.setFilterExtensions(filters(extensions));
-				dialog.setOverwrite(true);
+				// Bindery asks before it replaces a stored model (EDOC-103).
+				dialog.setOverwrite(false);
 				if (current != null && current.isFile()) {
 					File file = new File(current.toFileString());
 					dialog.setFilterPath(file.getParent());
@@ -100,6 +112,11 @@ public interface Interaction {
 			@Override
 			public void showError(Shell shell, String title, Diagnostic diagnostic) {
 				ErrorDialog.openError(shell, title, null, BasicDiagnostic.toIStatus(diagnostic));
+			}
+
+			@Override
+			public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
+				return EDocumentDialogs.warningHandler(() -> shell).handle(warning);
 			}
 
 			private static String[] filters(List<String> extensions) {

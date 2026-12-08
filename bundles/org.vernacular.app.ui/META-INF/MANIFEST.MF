@@ -5,11 +5,12 @@ Bundle-SymbolicName: org.vernacular.app.ui;singleton:=true
 Bundle-Version: 0.1.0.qualifier
 Bundle-Vendor: Vernacular
 Bundle-License: EPL-2.0
-Bundle-RequiredExecutionEnvironment: JavaSE-17
+Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: org.vernacular.app.ui
 Require-Bundle: org.vernacular.app;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  org.vernacular.edit.ui;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  org.eclipse.ui.workbench;bundle-version="[3.120.0,4.0.0)",
  org.eclipse.core.runtime,
- org.eclipse.equinox.app
+ org.eclipse.equinox.app,
+ com.humanfactor.bindery.ui;bundle-version="[0.1.0,1.0.0)"
 Export-Package: org.vernacular.app.ui;version="0.1.0"

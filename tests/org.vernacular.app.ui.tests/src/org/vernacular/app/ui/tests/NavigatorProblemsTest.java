@@ -77,6 +77,7 @@ class NavigatorProblemsTest {
 		document.getValidation().dispose();
 		factory.dispose();
 		itemProviders.dispose();
+		document.close();
 	}
 
 	private static void settle() {

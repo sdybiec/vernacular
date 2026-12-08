@@ -80,7 +80,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	/** Menu group for contributions, where other plug-ins add items too. */
 	public static final String GROUP_ADDITIONS = "additions";
 
-	private final EditingDomain domain;
+	private EditingDomain domain;
 	private final Initialization initialization;
 	private final Map<EClass, List<MenuContribution>> contributions = new LinkedHashMap<>();
 	private final UndoAction undoAction;
@@ -331,6 +331,31 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 
 	public SafeDeleteAction getDeleteAction() {
 		return deleteAction;
+	}
+
+	/** The domain the menu's commands run in. */
+	public EditingDomain getEditingDomain() {
+		return domain;
+	}
+
+	/**
+	 * Runs the menu's commands in another domain from now on, such as when an
+	 * application opens another model with a domain of its own.
+	 */
+	public void setEditingDomain(EditingDomain newDomain) {
+		if (newDomain == domain) {
+			return;
+		}
+		domain.getCommandStack().removeCommandStackListener(commandStackListener);
+		domain = newDomain;
+		undoAction.setEditingDomain(newDomain);
+		redoAction.setEditingDomain(newDomain);
+		cutAction.setEditingDomain(newDomain);
+		copyAction.setEditingDomain(newDomain);
+		pasteAction.setEditingDomain(newDomain);
+		deleteAction.setEditingDomain(newDomain);
+		newDomain.getCommandStack().addCommandStackListener(commandStackListener);
+		update();
 	}
 
 	/** Stops following the command stack. */

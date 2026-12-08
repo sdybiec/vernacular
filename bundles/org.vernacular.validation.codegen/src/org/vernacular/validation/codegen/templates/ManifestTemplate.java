@@ -18,7 +18,7 @@ public class ManifestTemplate
   public final String NL = nl == null ? (System.getProperties().getProperty("line.separator")) : nl;
   protected final String TEXT_1 = "Manifest-Version: 1.0" + NL + "Bundle-ManifestVersion: 2" + NL + "Bundle-Name: ";
   protected final String TEXT_2 = " Validation" + NL + "Bundle-SymbolicName: ";
-  protected final String TEXT_3 = ";singleton:=true" + NL + "Bundle-Version: 1.0.0.qualifier" + NL + "Bundle-RequiredExecutionEnvironment: JavaSE-17" + NL + "Automatic-Module-Name: ";
+  protected final String TEXT_3 = ";singleton:=true" + NL + "Bundle-Version: 1.0.0.qualifier" + NL + "Bundle-RequiredExecutionEnvironment: JavaSE-21" + NL + "Automatic-Module-Name: ";
   protected final String TEXT_4 = NL + "Export-Package: ";
   protected final String TEXT_5 = ",";
   protected final String TEXT_6 = NL + "Require-Bundle: ";

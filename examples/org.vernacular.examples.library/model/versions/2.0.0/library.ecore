@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="library" nsURI="http://www.vernacular.org/examples/library"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="library" nsURI="http://www.vernacular.org/library/2.0.0"
     nsPrefix="library">
   <eClassifiers xsi:type="ecore:EClass" name="Library">
     <eAnnotations source="http://www.vernacular.org/presentation">

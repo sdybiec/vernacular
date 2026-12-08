@@ -9,15 +9,15 @@
  */
 package org.vernacular.app;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -28,39 +28,60 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.ecore.xmi.XMLResource;
-import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.VernacularValidator;
 import org.vernacular.validation.edit.EditorValidation;
-import org.vernacular.edit.delete.DeletionRules;
+
+import com.humanfactor.bindery.core.AdapterFactoryProvider;
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocument.UnsavedChanges;
+import com.humanfactor.bindery.core.EDocumentCommandStack;
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
+import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.bindery.core.EDocumentWarningHandler;
 
 /**
- * The one model an application opens, shared by every editor and view.
+ * The one model an application opens, shared by every editor and view, stored
+ * through <a href="https://github.com/sdybiec/Bindery">Bindery</a>.
  * <p>
- * There is one editing domain for the document's whole life, so editors and
- * views can hold on to it: opening another file changes the model in it, not
- * the domain. The domain's command stack holds the dirty state; editors keep
- * none of their own.
+ * Bindery does the persistence: New, Open, Save, Save As and Close run on the
+ * engine that owns the model's URI (XMI files by default), and a model saved
+ * with an older version of its metamodel is upgraded with Cambium as it opens,
+ * once the {@linkplain #setWarningHandler warning handler} agrees.
  * <p>
- * Operations return a {@link Diagnostic} instead of throwing: errors and
- * warnings from loading, a root of the wrong class, or a failure to write.
- * A failed open leaves the model that was open before as it was.
+ * Each open model has its own {@link VernacularEditingDomain}, built on the
+ * Bindery document's command stack and resource set; the command stack holds
+ * the dirty state. {@link #getEditingDomain()} is the open model's domain, so
+ * parts ask for it again when a model {@linkplain DocumentListener#opened opens}
+ * or {@linkplain DocumentListener#closed closes}; while no model is open it is
+ * an empty domain. The item providers and the validation stay the same for the
+ * document's whole life.
+ * <p>
+ * Operations return a {@link Diagnostic} instead of throwing. Failures from
+ * Bindery are its {@code EDOC-nnn} diagnostics, whose messages name the model
+ * by its display name; an action a warning's answer cancelled returns a
+ * {@link Diagnostic#CANCEL} diagnostic holding the warning. A failed open
+ * leaves the model that was open before as it was.
  */
 public class ModelDocument {
 
-	/** The source of this class's diagnostics. */
+	/** The source of this class's own diagnostics; Bindery's have Bindery's source. */
 	public static final String DIAGNOSTIC_SOURCE = "org.vernacular.app";
 
 	private final EClass rootClass;
-	private final VernacularEditingDomain domain;
+	private final AdapterFactory adapterFactory;
+	private final DeletionRules deletionRules;
 	private final List<DocumentListener> listeners = new CopyOnWriteArrayList<>();
-	private final Map<Object, Object> loadOptions = new HashMap<>();
-	private final Map<Object, Object> saveOptions = new HashMap<>();
-	private Resource resource;
-	private boolean neverSaved;
+	private final Map<String, Object> options = new HashMap<>();
+	private final EDocumentCommandStack.SaveNeededListener saveNeededListener = (stack,
+			saveNeeded) -> fireDirtyIfChanged();
+	private EDocumentEngines engines;
+	private EDocument edocument;
+	private VernacularEditingDomain domain;
 	private boolean lastDirty;
-	private boolean replacing;
 	private EditorValidation validation;
 
 	/**
@@ -71,24 +92,54 @@ public class ModelDocument {
 	 */
 	public ModelDocument(EClass rootClass, AdapterFactory adapterFactory, DeletionRules deletionRules) {
 		this.rootClass = rootClass;
-		this.domain = new VernacularEditingDomain(adapterFactory, new BasicCommandStack(), deletionRules);
-		ResourceSet resourceSet = domain.getResourceSet();
-		register(resourceSet, rootClass.getEPackage());
-		Map<String, Object> factories = resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap();
-		factories.putIfAbsent(Resource.Factory.Registry.DEFAULT_EXTENSION, new XMIResourceFactoryImpl());
-		saveOptions.put(Resource.OPTION_SAVE_ONLY_IF_CHANGED, Resource.OPTION_SAVE_ONLY_IF_CHANGED_MEMORY_BUFFER);
-		saveOptions.put(Resource.OPTION_LINE_DELIMITER, Resource.OPTION_LINE_DELIMITER_UNSPECIFIED);
-		saveOptions.put(XMLResource.OPTION_ENCODING, "UTF-8");
-		domain.getCommandStack().addCommandStackListener(event -> fireDirtyIfChanged());
+		this.adapterFactory = adapterFactory;
+		this.deletionRules = deletionRules;
+		this.domain = newDomain(new BasicCommandStack(), null, resource -> false);
 	}
 
-	/** Makes a model's package known to the resource set, so that models of dynamic packages load. */
+	/** Makes a model's package known to a resource set, so that models of dynamic packages load. */
 	private static void register(ResourceSet resourceSet, EPackage ePackage) {
 		if (ePackage == null || ePackage.getNsURI() == null) {
 			return;
 		}
 		resourceSet.getPackageRegistry().putIfAbsent(ePackage.getNsURI(), ePackage);
 		ePackage.getESubpackages().forEach(sub -> register(resourceSet, sub));
+	}
+
+	/**
+	 * The Bindery engines that store models: by default
+	 * {@link EDocumentEngines#getDefault()}, which in Eclipse holds every
+	 * registered engine.
+	 */
+	public EDocumentEngines getEngines() {
+		return engines != null ? engines : EDocumentEngines.getDefault();
+	}
+
+	/** Stores models with other engines, such as in tests. Change it while no model is open. */
+	public void setEngines(EDocumentEngines engines) {
+		this.engines = engines;
+	}
+
+	/**
+	 * Answers Bindery's warnings partway through an action: whether to replace a
+	 * model already stored at a URI (EDOC-103), whether to upgrade a model saved
+	 * with an older metamodel version (EDOC-202), and the like. Without one,
+	 * every warning cancels its action.
+	 */
+	public void setWarningHandler(EDocumentWarningHandler handler) {
+		if (handler == null) {
+			options.remove(EDocument.OPTION_WARNING_HANDLER);
+		} else {
+			options.put(EDocument.OPTION_WARNING_HANDLER, handler);
+		}
+	}
+
+	/**
+	 * Bindery options for every action, such as the warning handler. The
+	 * document adds the adapter factory and editing domain options itself.
+	 */
+	public Map<String, Object> getOptions() {
+		return options;
 	}
 
 	/**
@@ -113,12 +164,17 @@ public class ModelDocument {
 
 	/** The item providers to label objects with: with problem overlays when validation is enabled. */
 	public AdapterFactory getLabelAdapterFactory() {
-		return validation != null ? validation.getAdapterFactory() : domain.getAdapterFactory();
+		return validation != null ? validation.getAdapterFactory() : adapterFactory;
 	}
 
-	/** The editing domain, the same for the document's whole life. */
+	/** The open model's editing domain; an empty domain while no model is open. */
 	public VernacularEditingDomain getEditingDomain() {
 		return domain;
+	}
+
+	/** The open model's Bindery document, or {@code null} when no model is open. */
+	public EDocument getEDocument() {
+		return edocument;
 	}
 
 	public EClass getRootClass() {
@@ -127,31 +183,31 @@ public class ModelDocument {
 
 	/** The model's root object, or {@code null} when no model is open. */
 	public EObject getRoot() {
-		return resource == null || resource.getContents().isEmpty() ? null : resource.getContents().get(0);
+		return edocument == null ? null : edocument.getRoot();
 	}
 
 	/** Where the model is stored, or {@code null} when no model is open. */
 	public URI getURI() {
-		return resource == null ? null : resource.getURI();
+		return edocument == null ? null : edocument.getURI();
+	}
+
+	/** The model's name for messages and titles, such as {@code Orders}; {@code null} when no model is open. */
+	public String getDisplayName() {
+		return edocument == null ? null : edocument.getDisplayName();
 	}
 
 	public boolean isOpen() {
-		return resource != null;
+		return edocument != null;
 	}
 
-	/** Whether the model has changes, or was never saved. */
+	/** Whether the open model was opened read-only: it can be saved only with Save As. */
+	public boolean isReadOnly() {
+		return edocument != null && edocument.isReadOnly();
+	}
+
+	/** Whether the model has changes not yet saved, including an upgrade it was opened with. */
 	public boolean isDirty() {
-		return isOpen() && (neverSaved || ((BasicCommandStack) domain.getCommandStack()).isSaveNeeded());
-	}
-
-	/** Options for loading resources; change them before opening. */
-	public Map<Object, Object> getLoadOptions() {
-		return loadOptions;
-	}
-
-	/** Options for saving resources: by default UTF-8, and only files whose bytes changed are written. */
-	public Map<Object, Object> getSaveOptions() {
-		return saveOptions;
+		return edocument != null && edocument.isSaveNeeded();
 	}
 
 	public void addListener(DocumentListener listener) {
@@ -162,89 +218,82 @@ public class ModelDocument {
 		listeners.remove(listener);
 	}
 
-	/** Starts a new model with a new root object, to be stored at a URI when saved. */
+	/** Stores a new model with a new root object at a URI, and opens it in place of the open one. */
 	public Diagnostic createNew(URI uri) {
 		return createNew(uri, EcoreUtil.create(rootClass));
 	}
 
 	/**
-	 * Starts a new model with a root object, to be stored at a URI when saved.
-	 * The model is dirty until it is saved.
+	 * Stores a new model with a root object at a URI, and opens it in place of
+	 * the open one. If a model is already stored there, the warning handler is
+	 * asked whether to replace it (EDOC-103).
 	 */
 	public Diagnostic createNew(URI uri, EObject root) {
 		if (!rootClass.isInstance(root)) {
 			return error("The root of a new model must be a " + rootClass.getName() + ", not a "
-					+ root.eClass().getName() + ".", null);
+					+ root.eClass().getName() + ".");
 		}
-		Resource created = domain.getResourceSet().createResource(uri);
-		if (created == null) {
-			return error("No resource factory for " + uri + ".", null);
+		try {
+			replace(getEngines().create(uri, root, actionOptions(), null));
+		} catch (EDocumentException e) {
+			return failure(e);
 		}
-		replace(created);
-		created.getContents().add(root);
-		neverSaved = true;
-		fire(listener -> listener.opened(this));
-		fireDirtyIfChanged();
 		return Diagnostic.OK_INSTANCE;
 	}
 
 	/**
-	 * Opens the model stored at a URI, in place of the open one. If it cannot
-	 * be loaded, or its root is not of the root class, the open model stays.
-	 * Warnings while loading are returned with an OK model.
+	 * Opens the model stored at a URI, in place of the open one. If it cannot be
+	 * opened, or its root is not of the root class, the open model stays. A
+	 * model saved with an older metamodel version opens upgraded, and dirty,
+	 * once the warning handler agrees (EDOC-202).
 	 */
 	public Diagnostic open(URI uri) {
-		ResourceSet resourceSet = domain.getResourceSet();
-		Resource loaded = resourceSet.createResource(uri);
-		if (loaded == null) {
-			return error("No resource factory for " + uri + ".", null);
+		return open(uri, false);
+	}
+
+	/**
+	 * Opens the model stored at a URI read-only: it can be saved only with Save
+	 * As. A model saved with an older metamodel version opens upgraded without
+	 * asking, and its file stays as it was.
+	 */
+	public Diagnostic openReadOnly(URI uri) {
+		return open(uri, true);
+	}
+
+	private Diagnostic open(URI uri, boolean readOnly) {
+		if (edocument != null && edocument.getURI().equals(uri)) {
+			return Diagnostic.OK_INSTANCE;
 		}
-		BasicDiagnostic diagnostic = new BasicDiagnostic(DIAGNOSTIC_SOURCE, 0, "Opening " + uri, null);
+		Map<String, Object> openOptions = actionOptions();
+		if (readOnly) {
+			openOptions.put(EDocument.OPTION_READ_ONLY, Boolean.TRUE);
+		}
+		EDocument opened;
 		try {
-			loaded.load(loadOptions);
-		} catch (IOException | RuntimeException e) {
-			diagnostic.add(error("Cannot open " + uri + ": " + message(e), e));
+			opened = getEngines().open(uri, openOptions, null);
+		} catch (EDocumentException e) {
+			return failure(e);
 		}
-		loaded.getErrors().forEach(error -> diagnostic.add(problem(Diagnostic.ERROR, error)));
-		loaded.getWarnings().forEach(warning -> diagnostic.add(problem(Diagnostic.WARNING, warning)));
-		if (diagnostic.getSeverity() < Diagnostic.ERROR) {
-			if (loaded.getContents().isEmpty()) {
-				diagnostic.add(error(uri + " holds no model.", null));
-			} else if (!rootClass.isInstance(loaded.getContents().get(0))) {
-				diagnostic.add(error(uri + " holds a " + loaded.getContents().get(0).eClass().getName()
-						+ ", not a " + rootClass.getName() + ".", null));
-			}
+		EObject root = opened.getRoot();
+		if (root == null || !rootClass.isInstance(root)) {
+			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			closeQuietly(opened);
+			return error(opened.getDisplayName() + " holds " + what + ", not a " + rootClass.getName() + ".");
 		}
-		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-			loaded.unload();
-			resourceSet.getResources().remove(loaded);
-			return diagnostic;
-		}
-		replace(loaded);
-		neverSaved = false;
-		fire(listener -> listener.opened(this));
-		fireDirtyIfChanged();
-		return diagnostic;
+		replace(opened);
+		return Diagnostic.OK_INSTANCE;
 	}
 
 	/** Saves the model where it is stored. */
 	public Diagnostic save() {
 		if (!isOpen()) {
-			return error("No model is open.", null);
+			return error("No model is open.");
 		}
-		List<Resource> written = new ArrayList<>();
-		for (Resource candidate : List.copyOf(domain.getResourceSet().getResources())) {
-			if (candidate.isLoaded() && !domain.isReadOnly(candidate) && !candidate.getURI().isPlatformPlugin()) {
-				try {
-					candidate.save(saveOptions);
-					written.add(candidate);
-				} catch (IOException | RuntimeException e) {
-					return error("Cannot save " + candidate.getURI() + ": " + message(e), e);
-				}
-			}
+		try {
+			edocument.save(actionOptions(), null);
+		} catch (EDocumentException e) {
+			return failure(e);
 		}
-		((BasicCommandStack) domain.getCommandStack()).saveIsDone();
-		neverSaved = false;
 		fire(listener -> listener.saved(this));
 		fireDirtyIfChanged();
 		return Diagnostic.OK_INSTANCE;
@@ -253,18 +302,16 @@ public class ModelDocument {
 	/** Saves the model at another URI, where it is then stored. If saving fails, it stays where it was. */
 	public Diagnostic saveAs(URI uri) {
 		if (!isOpen()) {
-			return error("No model is open.", null);
+			return error("No model is open.");
 		}
-		URI old = resource.getURI();
-		resource.setURI(uri);
-		boolean wasNeverSaved = neverSaved;
-		neverSaved = true; // write even if the bytes match what was at the old URI
-		Diagnostic diagnostic = save();
-		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-			resource.setURI(old);
-			neverSaved = wasNeverSaved;
+		try {
+			edocument.saveAs(uri, actionOptions(), null);
+		} catch (EDocumentException e) {
+			return failure(e);
 		}
-		return diagnostic;
+		fire(listener -> listener.saved(this));
+		fireDirtyIfChanged();
+		return Diagnostic.OK_INSTANCE;
 	}
 
 	/** Closes the model, discarding unsaved changes; undo history is cleared. */
@@ -274,32 +321,73 @@ public class ModelDocument {
 		}
 		fire(listener -> listener.closing(this));
 		replace(null);
-		fire(listener -> listener.closed(this));
+	}
+
+	/** The options for one Bindery action: the caller's, and this document's item providers and domains. */
+	private Map<String, Object> actionOptions() {
+		Map<String, Object> result = new HashMap<>(options);
+		result.put(EDocument.OPTION_ADAPTER_FACTORY_PROVIDER, (AdapterFactoryProvider) () -> adapterFactory);
+		result.put(EDocument.OPTION_EDITING_DOMAIN_FACTORY, (EDocumentEditingDomainFactory) parts -> newDomain(
+				parts.commandStack(), parts.resourceSet(), parts.readOnly()));
+		return result;
+	}
+
+	/**
+	 * A domain on a command stack and resource set, which the domain creates if
+	 * {@code null}, that keeps Bindery's read-only rule (SPI-06).
+	 */
+	private VernacularEditingDomain newDomain(CommandStack commandStack, ResourceSet resourceSet,
+			Predicate<Resource> readOnly) {
+		VernacularEditingDomain created = resourceSet == null
+				? new VernacularEditingDomain(adapterFactory, commandStack, deletionRules) {
+					@Override
+					public boolean isReadOnly(Resource resource) {
+						return readOnly.test(resource) || super.isReadOnly(resource);
+					}
+				}
+				: new VernacularEditingDomain(adapterFactory, commandStack, resourceSet, deletionRules) {
+					@Override
+					public boolean isReadOnly(Resource resource) {
+						return readOnly.test(resource) || super.isReadOnly(resource);
+					}
+				};
+		register(created.getResourceSet(), rootClass.getEPackage());
+		return created;
+	}
+
+	/** Puts a Bindery document, or none, in place of the open one, which is closed without saving. */
+	private void replace(EDocument next) {
+		EDocument previous = edocument;
+		if (previous != null) {
+			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
+		}
+		edocument = next;
+		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
+				: (VernacularEditingDomain) next.getEditingDomain();
+		if (validation != null) {
+			validation.setEditingDomain(domain);
+		}
+		if (previous != null) {
+			closeQuietly(previous);
+		}
+		if (next != null) {
+			next.getCommandStack().addSaveNeededListener(saveNeededListener);
+			fire(listener -> listener.opened(this));
+		} else {
+			fire(listener -> listener.closed(this));
+		}
 		fireDirtyIfChanged();
 	}
 
-	private void replace(Resource next) {
-		for (Resource old : List.copyOf(domain.getResourceSet().getResources())) {
-			if (old != next) {
-				old.unload();
-				domain.getResourceSet().getResources().remove(old);
-			}
-		}
-		resource = next;
-		neverSaved = false;
-		// Flushing tells command stack listeners; the dirty state is told once the model is in place.
-		replacing = true;
+	private void closeQuietly(EDocument document) {
 		try {
-			domain.getCommandStack().flush();
-		} finally {
-			replacing = false;
+			document.close(UnsavedChanges.DISCARD, actionOptions(), null);
+		} catch (EDocumentException | RuntimeException e) {
+			// Discarding writes nothing; the model is unloaded either way.
 		}
 	}
 
 	private void fireDirtyIfChanged() {
-		if (replacing) {
-			return;
-		}
 		boolean dirty = isDirty();
 		if (dirty != lastDirty) {
 			lastDirty = dirty;
@@ -311,22 +399,23 @@ public class ModelDocument {
 		listeners.forEach(event);
 	}
 
-	private static Diagnostic problem(int severity, Resource.Diagnostic problem) {
-		String where = problem.getLine() > 0 ? " (line " + problem.getLine() + ")" : "";
-		return new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, problem.getMessage() + where,
-				new Object[] { problem });
-	}
-
-	private static Diagnostic error(String message, Throwable cause) {
-		return new BasicDiagnostic(Diagnostic.ERROR, DIAGNOSTIC_SOURCE, 0, message,
-				cause == null ? null : new Object[] { cause });
-	}
-
-	private static String message(Throwable e) {
-		Throwable cause = e;
-		while (cause.getCause() != null && cause.getCause() != cause) {
-			cause = cause.getCause();
+	/**
+	 * A failed Bindery action as a diagnostic: its error, or, when a warning's
+	 * answer cancelled the action, a {@link Diagnostic#CANCEL} diagnostic with
+	 * the warning as its data and only child.
+	 */
+	private static Diagnostic failure(EDocumentException e) {
+		EDocumentDiagnostic diagnostic = e.getDiagnostic();
+		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+			return diagnostic;
 		}
-		return cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
+		BasicDiagnostic cancelled = new BasicDiagnostic(Diagnostic.CANCEL, diagnostic.getSource(),
+				diagnostic.getCode(), diagnostic.getMessage(), new Object[] { diagnostic });
+		cancelled.add(diagnostic);
+		return cancelled;
+	}
+
+	private static Diagnostic error(String message) {
+		return new BasicDiagnostic(Diagnostic.ERROR, DIAGNOSTIC_SOURCE, 0, message, null);
 	}
 }

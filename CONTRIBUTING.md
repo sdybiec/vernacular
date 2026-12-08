@@ -19,6 +19,10 @@ Use the Eclipse IDE for RCP and RAP Developers, run on a JDK of at least the bun
    "Search for nested projects".
 2. Open `releng/org.vernacular.target/org.vernacular.target.target` and click "Set as Active
    Target Platform".
+3. Import Bindery's projects from its checkout beside this one (`../bindery`) the same way. The
+   application bundles need them, and the target platform doesn't include Bindery: the Maven
+   build reads it from a p2 repository built from that checkout. Keep Vernacular's target
+   platform active: it includes everything Bindery needs.
 
 Each project's `.classpath` and `.settings` set its Java level, from its manifest's
 `Bundle-RequiredExecutionEnvironment`, and UTF-8 source. If a project changes Java level, change
@@ -27,8 +31,9 @@ same settings.
 
 ## Code
 
-- Java 17 language level for runtime bundles. No new third-party dependencies without
-  discussion: the runtime should need only EMF and the Eclipse platform.
+- Java 21 language level, for runtime bundles too. No new third-party dependencies without
+  discussion: the runtime needs only EMF, the Eclipse platform, and the model projects it
+  builds on (Bindery for persistence, Cambium for model upgrades).
 - Every source file starts with the EPL-2.0 header used in the existing files.
 - Public API gets Javadoc that says what it does for the caller.
 - User-facing text speaks the user's language: messages name objects and features through

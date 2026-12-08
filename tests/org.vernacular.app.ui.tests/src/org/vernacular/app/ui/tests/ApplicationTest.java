@@ -72,6 +72,7 @@ class ApplicationTest {
 	void tearDown() {
 		advisor.postShutdown();
 		itemProviders.dispose();
+		document.close();
 	}
 
 	private void edit() {
@@ -83,6 +84,8 @@ class ApplicationTest {
 	void titlesNameTheModel() {
 		assertEquals("Librarian", ModelWorkbenchAdvisor.title("Librarian", document));
 		document.createNew(URI.createFileURI(folder.resolve("city.library").toString()));
+		assertEquals("city.library - Librarian", ModelWorkbenchAdvisor.title("Librarian", document));
+		edit();
 		assertEquals("*city.library - Librarian", ModelWorkbenchAdvisor.title("Librarian", document));
 		document.save();
 		assertEquals("city.library - Librarian", ModelWorkbenchAdvisor.title("Librarian", document));

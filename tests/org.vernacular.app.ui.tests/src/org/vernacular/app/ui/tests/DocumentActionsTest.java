@@ -46,12 +46,16 @@ import org.vernacular.app.ui.RecentDocuments;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.LibraryModel;
 
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+
 class DocumentActionsTest {
 
 	/** Answers from queues, and records what it was asked. */
 	static final class Script implements Interaction {
 		final Deque<URI> files = new ArrayDeque<>();
 		final Deque<Answer> answers = new ArrayDeque<>();
+		final Deque<Decision> warnings = new ArrayDeque<>();
 		final List<String> asked = new ArrayList<>();
 		final List<String> errors = new ArrayList<>();
 
@@ -76,6 +80,12 @@ class DocumentActionsTest {
 		@Override
 		public void showError(Shell shell, String title, Diagnostic diagnostic) {
 			errors.add(title);
+		}
+
+		@Override
+		public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
+			asked.add(warning.getError().getCode());
+			return warnings.isEmpty() ? Decision.CANCEL : warnings.pop();
 		}
 	}
 
@@ -105,6 +115,7 @@ class DocumentActionsTest {
 		actions.dispose();
 		shell.dispose();
 		itemProviders.dispose();
+		document.close();
 	}
 
 	private URI file(String name) {
@@ -144,7 +155,8 @@ class DocumentActionsTest {
 		actions.getNewAction().run();
 		assertEquals(List.of("save null"), script.asked);
 		assertEquals(file("new.library"), document.getURI());
-		assertTrue(document.isDirty(), "not yet saved");
+		assertTrue(Files.exists(folder.resolve("new.library")), "Bindery stores a new model at once");
+		assertFalse(document.isDirty());
 		assertEquals(List.of(file("new.library")), recent.get());
 	}
 
@@ -190,6 +202,8 @@ class DocumentActionsTest {
 		Files.delete(folder.resolve("city.library"));
 		Files.createDirectory(folder.resolve("city.library"));
 		script.answers.add(Answer.SAVE);
+		// Bindery first asks whether to write over a file that changed on disk (EDOC-403).
+		script.warnings.add(Decision.CONTINUE);
 		actions.getCloseAction().run();
 		assertTrue(document.isOpen());
 		assertEquals(List.of("Save Failed"), script.errors);
