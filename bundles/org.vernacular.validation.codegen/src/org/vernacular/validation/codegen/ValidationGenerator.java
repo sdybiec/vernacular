@@ -35,14 +35,13 @@ public final class ValidationGenerator {
 	}
 
 	/**
-	 * Generates the validation plug-in for a GenModel. The GenModel is
-	 * reconciled with its Ecore model first.
+	 * Generates the validation plug-in for a GenModel. A GenModel loaded from a
+	 * file should be reconciled with its Ecore model first, as EMF's editor does.
 	 *
 	 * @return problems found, such as annotation mistakes; the files are
 	 *         generated regardless
 	 */
 	public static Diagnostic generate(GenModel genModel, Monitor monitor) {
-		genModel.reconcile();
 		genModel.setCanGenerate(true);
 		Generator generator = GenModelUtil.createGenerator(genModel);
 		try {
