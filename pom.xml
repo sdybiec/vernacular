@@ -33,8 +33,10 @@
     <module>bundles/org.vernacular.validation</module>
     <module>bundles/org.vernacular.validation.edit</module>
     <module>bundles/org.vernacular.validation.codegen</module>
+    <module>bundles/org.vernacular.validation.ui</module>
     <module>tests/org.vernacular.validation.tests</module>
     <module>tests/org.vernacular.validation.codegen.tests</module>
+    <module>tests/org.vernacular.validation.ui.tests</module>
   </modules>
 
   <build>
