@@ -190,6 +190,43 @@ class ProblemsTableTest {
 	}
 
 	@Test
+	void filtersBySeverity() {
+		dune.eSet(m.bookTitle, "");
+		dune.eSet(m.bookPages, 1000);
+		table.setInput(new ProblemList(tracker));
+		table.setSeverityShown(Diagnostic.ERROR, false);
+		assertEquals(1, rows().getItemCount());
+		assertEquals("pages", rows().getItem(0).getText(3));
+		assertEquals("1 error, 1 warning (1 of 2 shown)", table.getSummary());
+		table.setSeverityShown(Diagnostic.ERROR, true);
+		assertEquals(2, table.getShownProblems().size());
+		assertEquals("1 error, 1 warning", table.getSummary());
+	}
+
+	@Test
+	void filtersBySubtree() {
+		EObject emma = m.newBook("Emma");
+		m.books(library).add(emma);
+		dune.eSet(m.bookPages, 1000);
+		emma.eSet(m.bookPages, 2000);
+		table.setInput(new ProblemList(tracker));
+
+		table.setScope(emma);
+		assertEquals(1, table.getShownProblems().size());
+		assertSame(emma, table.getShownProblems().get(0).object());
+		table.setScope(library);
+		assertEquals(2, table.getShownProblems().size());
+		table.setScope(null);
+		assertEquals(2, table.getShownProblems().size());
+
+		table.setScope(emma);
+		emma.eSet(m.bookPages, 10);
+		processEvents();
+		assertEquals(0, table.getShownProblems().size());
+		assertEquals("1 warning (0 of 1 shown)", table.getSummary());
+	}
+
+	@Test
 	void disposingDetachesFromTheList() {
 		ProblemList problems = new ProblemList(tracker);
 		table.setInput(problems);

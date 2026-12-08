@@ -10,14 +10,18 @@
 package org.vernacular.validation.ui;
 
 import java.net.URL;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IMenuManager;
@@ -65,6 +69,9 @@ public class ProblemsTable {
 	private AdapterFactoryLabelProvider itemLabels;
 	private Labels labels = Labels.DEFAULT;
 	private ProblemList input;
+	private final Set<Integer> shownSeverities = new HashSet<>(
+			Set.of(Diagnostic.ERROR, Diagnostic.WARNING, Diagnostic.INFO));
+	private EObject scope;
 	private boolean refreshPending;
 
 	public ProblemsTable(Composite parent) {
@@ -221,9 +228,55 @@ public class ProblemsTable {
 		if (control.isDisposed()) {
 			return;
 		}
-		viewer.setInput(input == null ? List.of() : input.getProblems());
-		summary.setText(summarize(input));
+		List<Problem> all = input == null ? List.of() : input.getProblems();
+		List<Problem> shown = all.stream().filter(this::isShown).toList();
+		viewer.setInput(shown);
+		String text = summarize(input);
+		if (shown.size() < all.size()) {
+			text += " (" + shown.size() + " of " + all.size() + " shown)";
+		}
+		summary.setText(text);
 		control.layout(true);
+	}
+
+	/**
+	 * Shows or hides problems of one severity: {@link Diagnostic#ERROR},
+	 * {@link Diagnostic#WARNING} or {@link Diagnostic#INFO}.
+	 */
+	public void setSeverityShown(int severity, boolean shown) {
+		if (shown ? shownSeverities.add(severity) : shownSeverities.remove(severity)) {
+			refresh();
+		}
+	}
+
+	public boolean isSeverityShown(int severity) {
+		return shownSeverities.contains(severity);
+	}
+
+	/**
+	 * Shows only problems of this object and the objects it contains, or all
+	 * problems for {@code null}.
+	 */
+	public void setScope(EObject scope) {
+		if (this.scope != scope) {
+			this.scope = scope;
+			refresh();
+		}
+	}
+
+	public EObject getScope() {
+		return scope;
+	}
+
+	/** Returns the problems the table shows, after filtering. */
+	@SuppressWarnings("unchecked")
+	public List<Problem> getShownProblems() {
+		return (List<Problem>) viewer.getInput();
+	}
+
+	private boolean isShown(Problem problem) {
+		return shownSeverities.contains(problem.severity())
+				&& (scope == null || EcoreUtil.isAncestor(scope, problem.object()));
 	}
 
 	/** Builds the summary line for a problem list. */

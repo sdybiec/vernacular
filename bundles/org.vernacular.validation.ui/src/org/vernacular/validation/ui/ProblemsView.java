@@ -9,21 +9,34 @@
  */
 package org.vernacular.validation.ui;
 
+import java.net.URL;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.eclipse.emf.common.ui.viewer.IViewerProvider;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.resource.ImageDescriptor;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IEditorPart;
+import org.eclipse.ui.IMemento;
 import org.eclipse.ui.IPartListener2;
+import org.eclipse.ui.ISelectionListener;
+import org.eclipse.ui.IViewSite;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.IWorkbenchPartReference;
+import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
 import org.vernacular.validation.edit.FixCommands;
@@ -48,8 +61,19 @@ public class ProblemsView extends ViewPart {
 	public static final String ID = "org.vernacular.validation.ui.problems";
 
 	private final Map<IEditorPart, ProblemList> lists = new IdentityHashMap<>();
+	private static final String SEVERITY_KEY = "severity.";
+	private static final String SCOPE_KEY = "selectionOnly";
+
 	private ProblemsTable table;
 	private IEditorPart editor;
+	private IMemento memento;
+	private Action selectionOnly;
+
+	private final ISelectionListener selectionListener = (part, selection) -> {
+		if (part == editor && selectionOnly != null && selectionOnly.isChecked()) {
+			scopeTo(selection);
+		}
+	};
 
 	private final IPartListener2 partListener = new IPartListener2() {
 		@Override
@@ -75,12 +99,84 @@ public class ProblemsView extends ViewPart {
 	};
 
 	@Override
+	public void init(IViewSite site, IMemento memento) throws PartInitException {
+		super.init(site, memento);
+		this.memento = memento;
+	}
+
+	@Override
 	public void createPartControl(Composite parent) {
 		table = new ProblemsTable(parent);
 		table.addOpenListener(this::open);
 		getSite().setSelectionProvider(table.getViewer());
+		createActions();
 		getSite().getPage().addPartListener(partListener);
+		getSite().getPage().addPostSelectionListener(selectionListener);
 		show(getSite().getPage().getActiveEditor());
+	}
+
+	@Override
+	public void saveState(IMemento state) {
+		super.saveState(state);
+		for (int severity : SEVERITIES) {
+			state.putBoolean(SEVERITY_KEY + severity, table.isSeverityShown(severity));
+		}
+		state.putBoolean(SCOPE_KEY, selectionOnly.isChecked());
+	}
+
+	private static final int[] SEVERITIES = { Diagnostic.ERROR, Diagnostic.WARNING, Diagnostic.INFO };
+
+	private void createActions() {
+		IToolBarManager toolBar = getViewSite().getActionBars().getToolBarManager();
+		String[] names = { "Errors", "Warnings", "Infos" };
+		String[] icons = { "error", "warning", "info" };
+		for (int i = 0; i < SEVERITIES.length; i++) {
+			int severity = SEVERITIES[i];
+			Action action = new Action("Show " + names[i], IAction.AS_CHECK_BOX) {
+				@Override
+				public void run() {
+					table.setSeverityShown(severity, isChecked());
+				}
+			};
+			action.setImageDescriptor(icon(icons[i]));
+			boolean shown = restore(SEVERITY_KEY + severity, true);
+			action.setChecked(shown);
+			table.setSeverityShown(severity, shown);
+			toolBar.add(action);
+		}
+		selectionOnly = new Action("Show Only the Selected Element", IAction.AS_CHECK_BOX) {
+			@Override
+			public void run() {
+				if (isChecked() && editor != null) {
+					scopeTo(editor.getSite().getSelectionProvider() == null ? null
+							: editor.getSite().getSelectionProvider().getSelection());
+				} else {
+					table.setScope(null);
+				}
+			}
+		};
+		selectionOnly.setChecked(restore(SCOPE_KEY, false));
+		getViewSite().getActionBars().getMenuManager().add(selectionOnly);
+	}
+
+	private boolean restore(String key, boolean defaultValue) {
+		Boolean value = memento == null ? null : memento.getBoolean(key);
+		return value == null ? defaultValue : value;
+	}
+
+	private void scopeTo(ISelection selection) {
+		if (selection instanceof IStructuredSelection structured
+				&& structured.getFirstElement() instanceof EObject object) {
+			table.setScope(object);
+		} else if (selection == null || selection.isEmpty()) {
+			table.setScope(null);
+		}
+		// Other elements, such as grouping nodes, keep the current scope.
+	}
+
+	private static ImageDescriptor icon(String name) {
+		URL url = ProblemsView.class.getResource("/icons/obj16/" + name + ".png");
+		return url == null ? ImageDescriptor.getMissingImageDescriptor() : ImageDescriptor.createFromURL(url);
 	}
 
 	@Override
@@ -91,6 +187,7 @@ public class ProblemsView extends ViewPart {
 	@Override
 	public void dispose() {
 		getSite().getPage().removePartListener(partListener);
+		getSite().getPage().removePostSelectionListener(selectionListener);
 		lists.values().forEach(ProblemList::dispose);
 		lists.clear();
 		super.dispose();
@@ -106,10 +203,14 @@ public class ProblemsView extends ViewPart {
 		if (tracker == null) {
 			if (part == null) {
 				editor = null;
+				table.setScope(null);
 				table.setInput(null);
 			}
 			// Keep showing the last model while a non-model editor is active.
 			return;
+		}
+		if (editor != part) {
+			table.setScope(null);
 		}
 		editor = part;
 		ProblemList list = lists.get(part);
