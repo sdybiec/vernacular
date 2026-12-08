@@ -1,0 +1,275 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.label;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+/**
+ * A label made of text and model values, such as
+ * {@code "{title}[ ({pages} pages)]"}.
+ * <ul>
+ * <li>{@code {feature}} is the value of a feature of the object.</li>
+ * <li>{@code {author.name}} follows single-valued references.</li>
+ * <li>{@code {books#}} is the number of values of a many-valued feature.</li>
+ * <li>{@code [ ... ]} is shown only if every value inside it is present: not
+ * null, not blank, and not an empty list.</li>
+ * <li>{@code \{}, {@code \[}, {@code \]} and {@code \\} stand for the
+ * characters themselves.</li>
+ * </ul>
+ * Templates are checked against a class when they are compiled, so a typo
+ * fails early with a message naming the feature.
+ */
+public final class LabelTemplate {
+
+	private final String source;
+	private final List<Part> parts;
+	private final List<List<EStructuralFeature>> paths;
+
+	private LabelTemplate(String source, List<Part> parts) {
+		this.source = source;
+		this.parts = parts;
+		List<List<EStructuralFeature>> found = new ArrayList<>();
+		collectPaths(parts, found);
+		this.paths = Collections.unmodifiableList(found);
+	}
+
+	/**
+	 * Compiles a template for objects of a class.
+	 *
+	 * @throws IllegalArgumentException if the template is malformed or names a
+	 *                                  feature the class does not have
+	 */
+	public static LabelTemplate compile(String template, EClass eClass) {
+		return new LabelTemplate(template, new Parser(template, eClass).parse());
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	/**
+	 * The feature paths the label depends on, each starting at the labelled
+	 * object's class. A change to any feature on a path can change the label.
+	 */
+	public List<List<EStructuralFeature>> getPaths() {
+		return paths;
+	}
+
+	/**
+	 * Renders the label.
+	 *
+	 * @param valueText turns a non-null value into text; called for EObjects
+	 *                  (use their own labels), enum literals, numbers and so on
+	 */
+	public String render(EObject object, Function<Object, String> valueText) {
+		StringBuilder text = new StringBuilder();
+		render(parts, object, valueText, text);
+		return text.toString();
+	}
+
+	@Override
+	public String toString() {
+		return source;
+	}
+
+	private static boolean render(List<Part> parts, EObject object, Function<Object, String> valueText,
+			StringBuilder text) {
+		boolean complete = true;
+		for (Part part : parts) {
+			if (part instanceof Literal literal) {
+				text.append(literal.text());
+			} else if (part instanceof Value value) {
+				Object resolved = value.resolve(object);
+				String rendered = resolved == null ? "" : valueText.apply(resolved);
+				if (rendered == null || rendered.isBlank()) {
+					complete = false;
+				} else {
+					text.append(rendered);
+				}
+			} else if (part instanceof Optional optional) {
+				StringBuilder inner = new StringBuilder();
+				if (render(optional.parts(), object, valueText, inner)) {
+					text.append(inner);
+				}
+			}
+		}
+		return complete;
+	}
+
+	private static void collectPaths(List<Part> parts, List<List<EStructuralFeature>> found) {
+		for (Part part : parts) {
+			if (part instanceof Value value) {
+				found.add(value.path());
+			} else if (part instanceof Optional optional) {
+				collectPaths(optional.parts(), found);
+			}
+		}
+	}
+
+	private sealed interface Part permits Literal, Value, Optional {
+	}
+
+	private record Literal(String text) implements Part {
+	}
+
+	private record Optional(List<Part> parts) implements Part {
+	}
+
+	private record Value(List<EStructuralFeature> path, boolean count) implements Part {
+
+		Object resolve(EObject object) {
+			Object current = object;
+			for (EStructuralFeature feature : path) {
+				if (!(current instanceof EObject eObject)) {
+					return null;
+				}
+				current = eObject.eGet(feature);
+			}
+			if (count) {
+				return current instanceof Collection<?> values ? Integer.valueOf(values.size()) : null;
+			}
+			if (current instanceof Collection<?> values) {
+				return values.isEmpty() ? null : current;
+			}
+			return current;
+		}
+	}
+
+	private static final class Parser {
+		private final String text;
+		private final EClass eClass;
+		private int position;
+
+		Parser(String text, EClass eClass) {
+			this.text = text;
+			this.eClass = eClass;
+		}
+
+		List<Part> parse() {
+			List<Part> parts = parts(false);
+			if (position < text.length()) {
+				throw error("unexpected ']'");
+			}
+			return parts;
+		}
+
+		private List<Part> parts(boolean inOptional) {
+			List<Part> parts = new ArrayList<>();
+			StringBuilder literal = new StringBuilder();
+			while (position < text.length()) {
+				char c = text.charAt(position);
+				if (c == '\\') {
+					if (position + 1 >= text.length()) {
+						throw error("'\\' at the end");
+					}
+					literal.append(text.charAt(position + 1));
+					position += 2;
+				} else if (c == '{') {
+					flush(literal, parts);
+					parts.add(value());
+				} else if (c == '[') {
+					flush(literal, parts);
+					position++;
+					int start = position - 1;
+					List<Part> inner = parts(true);
+					if (position >= text.length() || text.charAt(position) != ']') {
+						throw error("'[' at " + start + " is not closed");
+					}
+					position++;
+					parts.add(new Optional(List.copyOf(inner)));
+				} else if (c == ']') {
+					if (!inOptional) {
+						throw error("unexpected ']'");
+					}
+					break;
+				} else if (c == '}') {
+					throw error("unexpected '}'");
+				} else {
+					literal.append(c);
+					position++;
+				}
+			}
+			flush(literal, parts);
+			return parts;
+		}
+
+		private Part value() {
+			int start = position;
+			int end = text.indexOf('}', position);
+			if (end < 0) {
+				throw error("'{' at " + start + " is not closed");
+			}
+			String expression = text.substring(position + 1, end).trim();
+			position = end + 1;
+			boolean count = expression.endsWith("#");
+			if (count) {
+				expression = expression.substring(0, expression.length() - 1).trim();
+			}
+			if (expression.isEmpty()) {
+				throw error("empty '{}' at " + start);
+			}
+			List<EStructuralFeature> path = new ArrayList<>();
+			EClass current = eClass;
+			String[] names = expression.split("\\.", -1);
+			for (int i = 0; i < names.length; i++) {
+				String name = names[i].trim();
+				if (current == null) {
+					throw error("'" + names[i - 1].trim() + "' is not a reference to an object, so '." + name
+							+ "' cannot follow it");
+				}
+				EStructuralFeature feature = current.getEStructuralFeature(name);
+				if (feature == null) {
+					throw error(current.getName() + " has no feature '" + name + "'");
+				}
+				boolean last = i == names.length - 1;
+				if (!last && feature.isMany()) {
+					throw error("'" + name + "' has many values, so '." + names[i + 1].trim()
+							+ "' cannot follow it");
+				}
+				path.add(feature);
+				current = feature instanceof EReference reference ? reference.getEReferenceType() : null;
+			}
+			if (count && !path.get(path.size() - 1).isMany()) {
+				throw error("'#' counts values, but '" + expression + "' has only one");
+			}
+			return new Value(List.copyOf(path), count);
+		}
+
+		private void flush(StringBuilder literal, List<Part> parts) {
+			if (literal.length() > 0) {
+				parts.add(new Literal(literal.toString()));
+				literal.setLength(0);
+			}
+		}
+
+		private IllegalArgumentException error(String problem) {
+			return new IllegalArgumentException("Label template \"" + text + "\" for " + eClass.getName() + ": "
+					+ problem);
+		}
+	}
+
+	/** Returns the distinct features any path passes through. */
+	public Set<EStructuralFeature> getFeatures() {
+		Set<EStructuralFeature> features = new LinkedHashSet<>();
+		paths.forEach(features::addAll);
+		return features;
+	}
+}
