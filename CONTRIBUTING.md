@@ -11,6 +11,20 @@ mvn verify
 Every change needs tests. New behaviour gets a test that fails without it; bug fixes get a
 test that reproduces the bug. Tests live in `tests/<bundle>.tests` and run headless.
 
+## Working in Eclipse
+
+Use the Eclipse IDE for RCP and RAP Developers, run on a JDK of at least the bundles' Java level.
+
+1. File > Import > General > Existing Projects into Workspace, select the clone, and check
+   "Search for nested projects".
+2. Open `releng/org.vernacular.target/org.vernacular.target.target` and click "Set as Active
+   Target Platform".
+
+Each project's `.classpath` and `.settings` set its Java level, from its manifest's
+`Bundle-RequiredExecutionEnvironment`, and UTF-8 source. If a project changes Java level, change
+its manifest, `.classpath` and `org.eclipse.jdt.core.prefs` together. Tycho compiles with the
+same settings.
+
 ## Code
 
 - Java 21 language level, for runtime bundles too. No new third-party dependencies without
