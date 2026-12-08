@@ -13,8 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 to 3 (validation, editor adapters and the application framework)
-> are done.
+> **Status:** early. Stages 1 to 5 (validation, editor adapters, the application framework,
+> persistence with model versions, and generation with richer views) are done.
 > APIs may change before 1.0.
 
 ## Validation
@@ -60,7 +60,8 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
 - **Model Problems view** (`org.vernacular.validation.ui`) lists the problems of the active
   part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
   worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
-  the part's selection. Opening a problem selects its element. `ProblemsTable` is the same
+  the part's selection. Group By in the view menu groups the problems by rule or by element,
+  with a count on each group. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
 
 #### In an EMF-generated editor
@@ -197,6 +198,39 @@ presentation.classifier("decade", new PartitionClassifier() {
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
 `classifier:firstLetter`, and its partitions use the labels the tree shows.
 
+### Derived features
+
+EMF sends no notification when a derived feature's value changes. The getter computes the
+value each time it is called, so labels, tables and the property sheet that show it go stale.
+To fix that, declare what the feature is computed from with a `dependsOn` annotation on the
+feature:
+
+```
+fullName:   dependsOn = "firstName, lastName"
+totalPages: dependsOn = "books.pages"        // every book's pages
+path:       dependsOn = "parent*.name"       // own name, parent's, grandparent's, ...
+```
+
+Each path is a chain of features. Every step but the last is a reference, and `*` follows a
+reference any number of times. The paths are checked against the model, so a typo fails with a
+message naming the feature.
+
+A `DerivedFeatureNotifier` watches every object on those paths, and follows the paths again
+when they change. When a watched value changes, the notifier gets the feature's value, and if it
+differs, the object sends a `SET` notification of the feature from the old value to the new one.
+Anything that shows the feature then updates as it would for a stored feature, including a
+label template such as `{fullName}`. A feature derived from another derived feature is notified
+after it.
+
+A `ModelDocument` attaches the notifier to every model it opens whose package declares any
+`dependsOn`. In an EMF-generated editor, attach it yourself:
+
+```java
+DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
+```
+
+`DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
+
 ### Deleting safely
 
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
@@ -307,6 +341,94 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 
+#### Tree tables
+
+`ModelTreeTable` shows everything below one object as a tree, the way the navigator does (with its
+group nodes), and adds columns beside it. Rows can be of different classes, so a column is matched
+by feature name: a `name` column shows each row's own `name`, and it is blank for rows that have
+no such feature. Group nodes show only their labels.
+
+Choose the columns with a `treeColumns` annotation on the root's class. The names refer to
+features of the classes below it:
+
+```
+treeColumns = "label, name, title, pages"
+```
+
+Without the annotation, the tree shows the label and then the default table columns of every
+class below the root, one column per name.
+
+```java
+ModelTreeTable tree = new ModelTreeTable(parent, editingDomain, adapterFactory,
+        TableColumns.fromAnnotations().getTreeColumns(LibraryPackage.Literals.LIBRARY));
+tree.setInput(library);
+```
+
+Editing, keyboard navigation, sorting (which sorts the children of each node) and `saveState` work
+as they do in `ModelTable`. Any change in the model refreshes the tree, and expanded nodes stay
+expanded.
+
+### Properties
+
+`ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on
+EMF's page, so edits are undoable commands, and it keeps that page's categories, advanced
+properties, Restore Default Value and Copy actions. On top of these:
+- properties are listed in the order the model declares them, not alphabetically;
+- a property with an error or warning has a marker on its value's icon, and the problem's
+  message appears in the status line;
+- editors come from `PropertyEditors`, which table cells use too.
+
+`PropertyEditors` chooses a property's cell editor from, in order:
+1. the item property descriptor, if it implements `PropertyEditorFactory`;
+2. a factory registered for the feature;
+3. the feature's `editor` annotation;
+4. a factory for the feature's type;
+5. for a multi-valued feature that is not a containment, the values dialog below.
+
+When none of these applies, EMF's own editor is used. Three editors can be named in
+annotations:
+
+| `editor` | For | |
+|---|---|---|
+| `color` | a string such as `#1E90FF`, or an `RGB` | A color chooser (always used for `RGB`) |
+| `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
+| `values` | a multi-valued feature | The values dialog (the default for these features) |
+
+```java
+PropertyEditors editors = PropertyEditors.fromAnnotations()
+        .feature(LibraryPackage.Literals.NOVEL__GENRE,
+                PropertyEditors.suggestions(novel -> List.of("Fantasy", "Mystery", "Science fiction")));
+```
+
+#### Editing a list of values
+
+`FeatureValuesDialog` edits the values of a multi-valued feature, such as a book's keywords or
+a writer's co-authors. The values are on the right, where you can arrange them. On the left are
+the values to choose from, or, for a data type, a field to type a new value in. It improves on
+EMF's dialog:
+- choices are filtered by any part of their labels as you type, and a unique feature's chosen
+  values aren't offered again;
+- a typed value is checked as you type, and the dialog says what is wrong with it ("'ten' is not
+  a valid int.") instead of ignoring it;
+- Add stops at the feature's upper bound, and OK stays disabled until there are as many values
+  as the lower bound;
+- several values move up or down together, and removing a typed value puts it back in the field
+  so you can correct it.
+
+Nothing changes until OK, and then the new list is set as one undoable command. The property
+sheet and table cells open the dialog from a `FeatureValuesCellEditor`. To use it elsewhere:
+
+```java
+FeatureValuesDialog dialog = FeatureValuesDialog.forProperty(shell, book, descriptor);
+if (dialog.open() == Window.OK) {
+    domain.getCommandStack().execute(SetCommand.create(domain, book, feature, dialog.getResult()));
+}
+```
+
+In an application, the navigator and table editors give the Properties view a
+`DocumentPropertySheetPage`, which follows the document and its problems, and the default
+perspective shows the view. Override `createPropertySheetPage()` to use other editors.
+
 ### With validation
 
 Build `EditorValidation` on an editing domain whose adapter factory is the
@@ -406,6 +528,50 @@ document once, and asks about unsaved changes only when the last part showing it
 editor closes when the document closes, when another model opens, or when its list's owner is
 deleted. It keeps its column layout between sessions.
 
+`ModelTreeTableEditor` shows a `ModelTreeTable` of the whole document, or of everything below
+one object, with two levels expanded. It closes when that object is deleted.
+
+```java
+ModelTreeTableEditor.open(page, document);              // the whole document
+navigator.setOpener(LibraryPackage.Literals.WRITER,     // double-clicking a writer
+        ModelTreeTableEditor.opener(page, document));
+```
+
+Both editors extend `DocumentEditor`. Subclass it for other editors on part of the document. It
+handles saving, closing, the context menu, the Properties view and the Model Problems view.
+
+### Views that follow the selection
+
+`ModelSelectionView` is a view that shows something about the object selected in the
+navigator, a table editor or another such view, and keeps up as the selection changes. Two
+come with the application:
+- **Contents** (`ContentsView`): the selected object's children, grouped and partitioned as in
+  the navigator.
+- **References** (`ReferencesView`): the objects that refer to the selected one, grouped by
+  reference, such as the books whose author is the selected writer.
+
+Open them from **Window > Show View**. A selection view recomputes what it shows after every
+change to the model, so content that depends on other objects stays current, and it clears when
+its object is deleted. Pin it to keep showing one object. Opening an element selects it in the
+part the selection came from, and the Properties view follows the view's own selection.
+
+For a view of your own, subclass `ModelSelectionView` and return a content provider whose input
+is the selected object:
+
+```java
+public class LoansView extends ModelSelectionView {
+    @Override
+    protected ITreeContentProvider createContentProvider(AdapterFactory adapterFactory) {
+        return new LoansContentProvider();   // the loans of the selected member
+    }
+
+    @Override
+    protected boolean accepts(EObject object) {
+        return object instanceof Member;
+    }
+}
+```
+
 ### The application
 
 A Vernacular application is a few subclasses and their registrations:
@@ -443,6 +609,35 @@ The window shows the model's name in its title, with a star while there are unsa
 
 `DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
 can a front end that has no file dialogs.
+
+### Generating an application
+
+**Generate Application** on a GenModel (or its `.genmodel` file) writes a `<model>.app` plug-in
+next to the model plug-in. It contains the four classes above, plus a model class that makes
+the application's one document, and a `plugin.xml` that registers the application, a product,
+the perspective and the navigator. By default:
+- the root class is the class that nothing contains;
+- labels, icons and children come from the edit plug-in's item providers;
+- rules come from the model's validation annotations, and the perspective shows the Problems
+  view.
+
+To change these, add an annotation with source `http://www.vernacular.org/application` to the
+GenModel:
+
+| Key | Default | |
+|---|---|---|
+| `rootClass` | the class nothing contains | The class each document holds |
+| `name` | the model name | The application's name, in the window title and the product |
+| `extension` | the package's first file extension | Files the application opens |
+| `itemProviders` | `generated` | `generated` uses the edit plug-in; `reflective` needs none |
+| `validation` | `annotations` | `annotations` uses `ModelRules`; `generated` uses the validation plug-in; `none` leaves validation off |
+| `pluginId`, `packageName`, `projectDirectory` | `<model plug-in>.app` | Where the plug-in goes |
+
+Unknown keys and bad values are reported as warnings, and the rest is still generated; an
+unknown root class stops generation. As with validation code, regeneration keeps methods marked
+`@generated NOT` and leaves an edited `MANIFEST.MF`, `build.properties` and `plugin.xml` alone.
+The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
+upgrades stay in the model plug-in, where Cambium finds them.
 
 ## Example: Librarian
 
@@ -510,11 +705,19 @@ checks Bindery out at the commit it pins.
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
 | `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
+| `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
+| `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
+| `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
+| `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 | `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
 | `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
+| `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
+| `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
+| `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 
 ## Contributing
 

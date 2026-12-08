@@ -20,10 +20,9 @@ public class ManifestTemplate
   protected final String TEXT_2 = " Validation" + NL + "Bundle-SymbolicName: ";
   protected final String TEXT_3 = ";singleton:=true" + NL + "Bundle-Version: 1.0.0.qualifier" + NL + "Bundle-RequiredExecutionEnvironment: JavaSE-21" + NL + "Automatic-Module-Name: ";
   protected final String TEXT_4 = NL + "Export-Package: ";
-  protected final String TEXT_5 = ",";
-  protected final String TEXT_6 = NL + "Require-Bundle: ";
-  protected final String TEXT_7 = ";visibility:=reexport," + NL + " org.vernacular.validation;bundle-version=\"[0.1.0,1.0.0)\";visibility:=reexport" + NL + "Bundle-ActivationPolicy: lazy";
-  protected final String TEXT_8 = NL;
+  protected final String TEXT_5 = NL + "Require-Bundle: ";
+  protected final String TEXT_6 = ";visibility:=reexport," + NL + " org.vernacular.validation;bundle-version=\"[0.1.0,1.0.0)\";visibility:=reexport" + NL + "Bundle-ActivationPolicy: lazy";
+  protected final String TEXT_7 = NL;
 
   public String generate(Object argument)
   {
@@ -39,16 +38,12 @@ public class ManifestTemplate
     stringBuffer.append(pluginId);
     if (!packages.isEmpty()) {
     stringBuffer.append(TEXT_4);
-    for (Iterator<String> i = packages.iterator(); i.hasNext();) { String name = i.next();
-    stringBuffer.append(name);
-    if (i.hasNext()) {
-    stringBuffer.append(TEXT_5);
-    }}
+    stringBuffer.append(String.join(",\n ", packages));
     }
-    stringBuffer.append(TEXT_6);
+    stringBuffer.append(TEXT_5);
     stringBuffer.append(genModel.getModelPluginID());
+    stringBuffer.append(TEXT_6);
     stringBuffer.append(TEXT_7);
-    stringBuffer.append(TEXT_8);
     return stringBuffer.toString();
   }
 }

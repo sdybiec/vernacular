@@ -6,5 +6,19 @@
             id="org.vernacular.app.ui.tableEditor"
             name="Table Editor"
             class="org.vernacular.app.ui.ModelTableEditor"/>
+      <editor
+            id="org.vernacular.app.ui.treeTableEditor"
+            name="Tree Table Editor"
+            class="org.vernacular.app.ui.ModelTreeTableEditor"/>
+   </extension>
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="org.vernacular.app.ui.contents"
+            name="Contents"
+            class="org.vernacular.app.ui.ContentsView"/>
+      <view
+            id="org.vernacular.app.ui.references"
+            name="References"
+            class="org.vernacular.app.ui.ReferencesView"/>
    </extension>
 </plugin>

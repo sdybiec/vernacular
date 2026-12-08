@@ -14,12 +14,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
@@ -27,6 +30,7 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.XMLMemento;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +40,7 @@ import org.vernacular.validation.ValidatorRegistry;
 import org.vernacular.validation.tests.LibraryModel;
 import org.vernacular.validation.tracking.ProblemList.Problem;
 import org.vernacular.validation.ui.ProblemsTable;
+import org.vernacular.validation.ui.ProblemsTable.Grouping;
 import org.vernacular.validation.ui.ProblemsView;
 
 /** Runs the Model Problems view with an editor in a real workbench. */
@@ -85,7 +90,7 @@ class ProblemsViewTest {
 		page.activate(view);
 		Problem pages = problem("pages");
 		table().getViewer().setSelection(new StructuredSelection(pages));
-		table().getViewer().getTable().notifyListeners(SWT.DefaultSelection, new Event());
+		table().getViewer().getTree().notifyListeners(SWT.DefaultSelection, new Event());
 		processEvents();
 		assertSame(editor, page.getActivePart());
 		assertEquals(List.of(dune), editor.getSelectedElements());
@@ -95,7 +100,7 @@ class ProblemsViewTest {
 	void quickFixesRunOnTheEditorsCommandStack() throws Exception {
 		LibraryEditor editor = openEditor();
 		table().getViewer().setSelection(new StructuredSelection(problem("pages")));
-		Menu menu = table().getViewer().getTable().getMenu();
+		Menu menu = table().getViewer().getTree().getMenu();
 		menu.notifyListeners(SWT.Show, new Event());
 		assertEquals("Set Pages to 900", menu.getItem(0).getText());
 		menu.getItem(0).notifyListeners(SWT.Selection, new Event());
@@ -139,6 +144,43 @@ class ProblemsViewTest {
 		processEvents();
 		assertEquals(2, table().getShownProblems().size());
 		assertFalse(table().getSummary().contains("shown"));
+	}
+
+	@Test
+	void groupsFromTheViewMenuAndRemembersIt() throws Exception {
+		openEditor();
+		MenuManager groupBy = null;
+		for (IContributionItem item : view.getViewSite().getActionBars().getMenuManager().getItems()) {
+			if (item instanceof MenuManager menu && "Group By".equals(menu.getMenuText())) {
+				groupBy = menu;
+			}
+		}
+		assertTrue(groupBy != null, "Group By menu");
+		List<String> names = new ArrayList<>();
+		IAction rule = null;
+		for (IContributionItem item : groupBy.getItems()) {
+			IAction action = ((ActionContributionItem) item).getAction();
+			names.add(action.getText());
+			if (action.getText().equals("Rule")) {
+				rule = action;
+			}
+		}
+		assertEquals(List.of("None", "Rule", "Element"), names);
+
+		rule.setChecked(true);
+		rule.run();
+		assertEquals(Grouping.RULE, table().getGrouping());
+		assertEquals(List.of("pages", "title"), table().getGroups().stream().map(ProblemsTable.Group::key).toList());
+
+		XMLMemento state = XMLMemento.createWriteRoot("view");
+		view.saveState(state);
+		assertEquals("RULE", state.getString("grouping"));
+
+		view.setGrouping(Grouping.ELEMENT);
+		assertFalse(rule.isChecked(), "the menu follows");
+		// Emma's error is listed before Dune's warning.
+		assertEquals(List.of(emma, dune), table().getGroups().stream().map(ProblemsTable.Group::key).toList());
+		view.setGrouping(Grouping.NONE);
 	}
 
 	private LibraryEditor openEditor() throws Exception {

@@ -1,0 +1,131 @@
+<%@ jet package="org.vernacular.app.codegen.templates" class="ModelTemplate" imports="java.util.* org.eclipse.emf.codegen.ecore.genmodel.* org.vernacular.app.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenModel genModel = (GenModel)argument;%>
+<%String className = ApplicationNames.modelClassName(genModel);%>
+<%GenClass rootClass = ApplicationNames.rootClass(genModel);%>
+<%List<GenPackage> packages = ApplicationNames.packages(genModel);%>
+<%boolean generatedItemProviders = ApplicationNames.itemProviders(genModel) == ApplicationNames.ItemProviders.GENERATED;%>
+<%ApplicationNames.Validation validation = ApplicationNames.validation(genModel);%>
+<%@ include file="Header.javajetinc"%>
+package <%=ApplicationNames.packageName(genModel)%>;
+
+<%genModel.markImportLocation(stringBuffer);%>
+<%genModel.addImport("org.eclipse.emf.common.notify.AdapterFactory");%>
+<%genModel.addImport("org.eclipse.emf.ecore.EClass");%>
+<%genModel.addImport("org.eclipse.emf.edit.provider.ComposedAdapterFactory");%>
+<%genModel.addImport("org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory");%>
+<%genModel.addImport("org.eclipse.emf.edit.provider.resource.ResourceItemProviderAdapterFactory");%>
+<%genModel.addImport("org.vernacular.app.ModelDocument");%>
+<%genModel.addImport("org.vernacular.edit.Presentation");%>
+<%genModel.addImport("org.vernacular.edit.PresentationAdapterFactory");%>
+<%genModel.addImport("org.vernacular.edit.delete.DeletionRules");%>
+<%if (validation != ApplicationNames.Validation.NONE) {%>
+<%genModel.addImport("org.vernacular.validation.ValidatorRegistry");%>
+<%genModel.addImport("org.vernacular.validation.VernacularValidator");%>
+<%}%>
+<%if (validation == ApplicationNames.Validation.ANNOTATIONS) {%>
+<%genModel.addImport("org.vernacular.validation.ModelRules");%>
+<%}%>
+
+/**
+ * <!-- begin-user-doc -->
+ * The <%=ApplicationNames.applicationName(genModel)%> model and the application's one document, which the
+ * navigator, editors and actions share.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public final class <%=className%>
+{
+	/**
+	 * The file extension of the application's models.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String EXTENSION = "<%=ApplicationNames.extension(genModel)%>";
+
+	/**
+	 * The class each document holds one of.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final EClass ROOT_CLASS = <%=rootClass.getQualifiedClassifierAccessor()%>;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private static ModelDocument document;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private <%=className%>()
+	{
+	}
+
+	/**
+	 * The application's document, shared by the navigator, editors and actions.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static synchronized ModelDocument getDocument()
+	{
+		if (document == null)
+		{
+			document = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders(),
+					Presentation.fromAnnotations()), DeletionRules.fromAnnotations());
+<%if (validation != ApplicationNames.Validation.NONE) {%>
+			document.enableValidation(new VernacularValidator(createValidators()));
+<%}%>
+		}
+		return document;
+	}
+
+	/**
+	 * The item providers that give the model's labels, icons, children and properties.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static AdapterFactory createItemProviders()
+	{
+		ComposedAdapterFactory itemProviders = new ComposedAdapterFactory();
+		itemProviders.addAdapterFactory(new ResourceItemProviderAdapterFactory());
+<%if (generatedItemProviders) {%>
+<%for (GenPackage genPackage : packages) {%>
+		itemProviders.addAdapterFactory(new <%=genModel.getImportedName(genPackage.getQualifiedItemProviderAdapterFactoryClassName())%>());
+<%}%>
+<%}%>
+		itemProviders.addAdapterFactory(new ReflectiveItemProviderAdapterFactory());
+		return itemProviders;
+	}
+<%if (validation != ApplicationNames.Validation.NONE) {%>
+
+	/**
+	 * The validators of the model's classes.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static ValidatorRegistry createValidators()
+	{
+<%if (validation == ApplicationNames.Validation.ANNOTATIONS) {%>
+		return ModelRules.registry(<%for (Iterator<GenPackage> i = packages.iterator(); i.hasNext();) { GenPackage genPackage = i.next();%><%=genPackage.getImportedPackageInterfaceName()%>.eINSTANCE<%if (i.hasNext()) {%>, <%}}%>);
+<%} else {%>
+		ValidatorRegistry registry = new ValidatorRegistry();
+<%for (GenPackage genPackage : packages) {%>
+		<%=genModel.getImportedName(ApplicationNames.validatorsPackage(genPackage) + "." + ApplicationNames.validatorsClassName(genPackage))%>.register(registry);
+<%}%>
+		return registry;
+<%}%>
+	}
+<%}%>
+
+}
+<%genModel.emitSortedImports();%>

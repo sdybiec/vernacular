@@ -1,0 +1,127 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app.ui;
+
+import java.util.Comparator;
+
+import org.eclipse.emf.common.util.BasicDiagnostic;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.vernacular.app.DocumentListener;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.edit.ui.properties.ModelPropertySheetPage;
+import org.vernacular.edit.ui.properties.PropertyEditors;
+import org.vernacular.validation.edit.EditorValidation;
+import org.vernacular.validation.tracking.ProblemList;
+import org.vernacular.validation.tracking.ProblemList.Problem;
+import org.vernacular.validation.tracking.ValidationListener;
+import org.vernacular.validation.tracking.ValidationTracker;
+
+/**
+ * The Properties view's page for a {@link ModelDocument}: edits through the
+ * open model's editing domain, follows the document as models open, and shows
+ * the document's problems beside the properties they concern.
+ */
+public class DocumentPropertySheetPage extends ModelPropertySheetPage {
+
+	private final ModelDocument document;
+	private ValidationTracker tracker;
+	private boolean refreshPending;
+
+	private final DocumentListener documentListener = new DocumentListener() {
+		@Override
+		public void opened(ModelDocument opened) {
+			editingDomain = opened.getEditingDomain();
+			scheduleRefresh();
+		}
+
+		@Override
+		public void closed(ModelDocument closed) {
+			editingDomain = closed.getEditingDomain();
+			scheduleRefresh();
+		}
+	};
+
+	private final ValidationListener validationListener = new ValidationListener() {
+		@Override
+		public void diagnosticChanged(EObject object, Diagnostic oldDiagnostic, Diagnostic newDiagnostic) {
+			scheduleRefresh();
+		}
+	};
+
+	public DocumentPropertySheetPage(ModelDocument document) {
+		this(document, PropertyEditors.fromAnnotations());
+	}
+
+	public DocumentPropertySheetPage(ModelDocument document, PropertyEditors editors) {
+		super(document.getEditingDomain(), editors);
+		this.document = document;
+		setProblems(this::problem);
+	}
+
+	public ModelDocument getDocument() {
+		return document;
+	}
+
+	@Override
+	public void createControl(Composite parent) {
+		super.createControl(parent);
+		document.addListener(documentListener);
+		EditorValidation validation = document.getValidation();
+		if (validation != null) {
+			tracker = validation.getTracker();
+			tracker.addListener(validationListener);
+		}
+	}
+
+	@Override
+	public void dispose() {
+		document.removeListener(documentListener);
+		if (tracker != null) {
+			tracker.removeListener(validationListener);
+			tracker = null;
+		}
+		super.dispose();
+	}
+
+	private Diagnostic problem(EObject object, EStructuralFeature feature) {
+		EditorValidation validation = document.getValidation();
+		if (validation == null) {
+			return null;
+		}
+		Diagnostic diagnostic = validation.getTracker().getDiagnostic(object);
+		if (diagnostic == null || diagnostic.getSeverity() < Diagnostic.WARNING) {
+			return null;
+		}
+		return ProblemList.problems(object, diagnostic).stream().filter(problem -> problem.feature() == feature)
+				.max(Comparator.comparingInt(Problem::severity))
+				.map(problem -> (Diagnostic) new BasicDiagnostic(problem.severity(),
+						ModelDocument.DIAGNOSTIC_SOURCE, 0, problem.message(), new Object[] { object, feature }))
+				.orElse(null);
+	}
+
+	/** Refreshes once, after the change that caused it has finished. */
+	private void scheduleRefresh() {
+		Control control = getControl();
+		if (refreshPending || control == null || control.isDisposed()) {
+			return;
+		}
+		refreshPending = true;
+		control.getDisplay().asyncExec(() -> {
+			refreshPending = false;
+			if (getControl() != null && !getControl().isDisposed()) {
+				refresh();
+			}
+		});
+	}
+}

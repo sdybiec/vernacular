@@ -95,6 +95,34 @@ Bindery took two changes for this: it is now under EPL-2.0, and it takes an edit
 factory, so Vernacular's domain (with its deletion rules) wraps Bindery's command stack and
 resource set.
 
+## Stage 5: Generation and richer views (done)
+
+| | |
+|---|---|
+| ✅ | Application generator: a `<model>.app` plug-in (model, application, perspective, navigator, `plugin.xml`) from a GenModel, with settings on a GenModel annotation, and a Generate Application command |
+| ✅ | Problems view grouped by rule or by element; the view remembers the choice |
+| ✅ | Property sheet: model order, problem markers, editors chosen per descriptor, feature, annotation or type (color, suggestions), shared with table cells; the Properties view in applications |
+| ✅ | Views that follow the selection: `ModelSelectionView`, with Contents and References views, pinning, and recomputation after each change; Window > Show View in applications |
+| ✅ | Tree tables: `ModelTreeTable` (the navigator's tree with feature columns matched by name, shared cell editing and sorting) and `ModelTreeTableEditor`; table editors share a `DocumentEditor` base |
+| ✅ | Notifications for derived features: `dependsOn` paths (with `*` for repeated references), a `DerivedFeatureNotifier` that sends `SET` notifications when a computed value changes, attached by `ModelDocument` |
+| ✅ | Editing a multi-valued feature in a dialog: `FeatureValuesDialog` (filtered choices, checked typed values, bounds) as the default editor for multi-valued properties and table cells |
+
+## Stage 6: Release (planned)
+
+Goal: Vernacular 0.1.0, installable into an Eclipse IDE and usable as a target platform for
+applications, published from CI.
+
+| | |
+|---|---|
+| ⬜ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
+| ⬜ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify` |
+| ⬜ | Dependencies: Bindery, Cambium and the `com.humanfactor.emf` libraries reachable from the repository, by including them or by referencing their own releases (see Open questions) |
+| ⬜ | An install test in CI: install both features from the built repository into a clean Eclipse, and build a generated application against the repository as its target platform |
+| ⬜ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles include `about.html` |
+| ⬜ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases |
+| ⬜ | Release workflow: a `v*` tag builds with the release version, attaches the zipped repository to a GitHub Release, and publishes it (see Open questions); then the version moves to the next snapshot |
+| ⬜ | Documentation: installing from the repository, a target definition for application developers, and the release steps in `docs/releasing.md` |
+
 ## Decisions
 
 - **Templates stay in JET.** Generators plug into EMF's `Generator` as their own project type,
@@ -110,5 +138,12 @@ resource set.
 
 ## Open questions
 
-- Whether to publish a p2 update site from CI, and where.
-- Problems view: grouping by rule or by element.
+- **Where to publish the p2 repository.** Both Vernacular and Bindery are private. A zip
+  attached to a GitHub Release works with private repositories but is installed as an archive,
+  and has no stable update URL. GitHub Pages gives an update URL, but needs public repositories
+  (or a plan with private Pages). Releases alone are enough to start, with Pages once the
+  repositories are public.
+- **How Bindery and Cambium reach users.** Either Bindery is released first and Vernacular's
+  repository references Bindery's, or Vernacular's repository includes Bindery's bundles. Including
+  them is simpler for users, but means shipping another project's builds, and CI still has to build
+  Bindery from a pinned commit.

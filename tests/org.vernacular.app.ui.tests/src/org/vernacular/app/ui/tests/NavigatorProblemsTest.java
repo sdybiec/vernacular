@@ -10,28 +10,37 @@
 package org.vernacular.app.ui.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Tree;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.NavigatorTabs;
+import org.vernacular.app.ui.DocumentPropertySheetPage;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.delete.DeletionRules;
@@ -105,5 +114,34 @@ class NavigatorProblemsTest {
 		navigator.selectReveal(new StructuredSelection(untitled));
 		assertEquals("Books", navigator.getShowingTab().title());
 		assertEquals(List.of(untitled), ((IStructuredSelection) navigator.getViewer().getSelection()).toList());
+	}
+
+	@Test
+	void theNavigatorOffersAPropertySheetThatShowsProblems() throws Exception {
+		TestNavigator navigator = (TestNavigator) page.showView("org.vernacular.app.ui.tests.navigator");
+		EditingDomain domain = document.getEditingDomain();
+		EObject untitled = m.newBook("");
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), m.libraryBooks, untitled));
+		settle();
+
+		IPropertySheetPage offered = navigator.getAdapter(IPropertySheetPage.class);
+		DocumentPropertySheetPage properties = assertInstanceOf(DocumentPropertySheetPage.class, offered);
+		Shell shell = new Shell(Display.getCurrent());
+		try {
+			properties.createControl(shell);
+			properties.selectionChanged(navigator, new StructuredSelection(untitled));
+			Tree tree = (Tree) properties.getControl();
+			assertEquals(List.of("Title", "Isbn", "Pages", "Author"),
+					Arrays.stream(tree.getItems()).map(item -> item.getText(0)).toList(), "model order");
+			Image isbn = tree.getItem(1).getImage(1);
+			assertNotSame(isbn, tree.getItem(0).getImage(1), "the title's problem is marked");
+
+			domain.getCommandStack().execute(SetCommand.create(domain, untitled, m.bookTitle, "Dune"));
+			settle();
+			assertSame(isbn, tree.getItem(0).getImage(1), "refreshed when the problem went away");
+		} finally {
+			properties.dispose();
+			shell.dispose();
+		}
 	}
 }

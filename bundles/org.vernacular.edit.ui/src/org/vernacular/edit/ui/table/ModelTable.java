@@ -9,7 +9,6 @@
  */
 package org.vernacular.edit.ui.table;
 
-import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -17,31 +16,18 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
-import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
-import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
-import org.eclipse.emf.edit.provider.IItemPropertySource;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
-import org.eclipse.emf.edit.ui.provider.PropertyDescriptor;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.ArrayContentProvider;
-import org.eclipse.jface.viewers.CellEditor;
-import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ColumnViewerEditor;
-import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
-import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.jface.viewers.FocusCellOwnerDrawHighlighter;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
@@ -57,6 +43,7 @@ import org.eclipse.swt.widgets.TableColumn;
 import org.vernacular.edit.Presentation.Grouping;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.ui.EditorContextMenu;
+import org.vernacular.edit.ui.properties.PropertyEditors;
 
 /**
  * A table of the objects in one list of a model, such as a library's books:
@@ -85,17 +72,15 @@ public class ModelTable {
 	private static final String SORT = "sort";
 	private static final String ORDER = "order";
 
-	private final EditingDomain domain;
-	private final AdapterFactory adapterFactory;
-	private final AdapterFactoryLabelProvider labels;
+	private final Cells cells;
 	private final List<Column> columns;
 	private final TableViewer viewer;
 	private final List<TableColumn> tableColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
-	private final Collator collator = Collator.getInstance();
 	private final Set<EObject> watched = new HashSet<>();
 	private EObject owner;
 	private EReference reference;
+	private PropertyEditors editors = PropertyEditors.fromAnnotations();
 
 	private final AdapterImpl ownerListener = new AdapterImpl() {
 		@Override
@@ -122,9 +107,7 @@ public class ModelTable {
 	 *                       usually the editing domain's
 	 */
 	public ModelTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
-		this.domain = domain;
-		this.adapterFactory = adapterFactory;
-		this.labels = new AdapterFactoryLabelProvider(adapterFactory);
+		this.cells = new Cells(domain, adapterFactory, this::getPropertyEditors);
 		this.columns = List.copyOf(columns);
 		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		Table table = viewer.getTable();
@@ -137,8 +120,20 @@ public class ModelTable {
 		createEditor();
 		table.addDisposeListener(e -> {
 			unwatch();
-			labels.dispose();
+			cells.dispose();
 		});
+	}
+
+	/**
+	 * Sets how cells are edited; by default as {@link PropertyEditors#fromAnnotations()}
+	 * chooses, the same as the property sheet.
+	 */
+	public void setPropertyEditors(PropertyEditors editors) {
+		this.editors = Objects.requireNonNull(editors);
+	}
+
+	public PropertyEditors getPropertyEditors() {
+		return editors;
 	}
 
 	private void createColumn(Column column) {
@@ -148,38 +143,16 @@ public class ModelTable {
 		tableColumn.setMoveable(true);
 		tableColumn.addListener(SWT.Selection, e -> sortBy(column));
 		tableColumns.add(tableColumn);
-		viewerColumn.setLabelProvider(new ColumnLabelProvider() {
-			@Override
-			public String getText(Object element) {
-				return ModelTable.this.getText(column, element);
-			}
-
-			@Override
-			public Image getImage(Object element) {
-				return ModelTable.this.getImage(column, element);
-			}
-		});
+		viewerColumn.setLabelProvider(Cells.labelProvider(cellText, column));
 		if (!column.isLabel()) {
-			viewerColumn.setEditingSupport(new FeatureEditing(column.feature()));
+			viewerColumn.setEditingSupport(cells.editing(viewer, column));
 		}
 	}
 
 	private void createEditor() {
 		TableViewerFocusCellManager focus = new TableViewerFocusCellManager(viewer,
 				new FocusCellOwnerDrawHighlighter(viewer));
-		ColumnViewerEditorActivationStrategy activation = new ColumnViewerEditorActivationStrategy(viewer) {
-			@Override
-			protected boolean isEditorActivationEvent(ColumnViewerEditorActivationEvent event) {
-				return switch (event.eventType) {
-				case ColumnViewerEditorActivationEvent.TRAVERSAL, ColumnViewerEditorActivationEvent.PROGRAMMATIC,
-						ColumnViewerEditorActivationEvent.MOUSE_DOUBLE_CLICK_SELECTION ->
-					true;
-				case ColumnViewerEditorActivationEvent.KEY_PRESSED ->
-					event.keyCode == SWT.F2 || event.keyCode == SWT.CR || event.keyCode == SWT.KEYPAD_CR;
-				default -> false;
-				};
-			}
-		};
+		ColumnViewerEditorActivationStrategy activation = Cells.activation(viewer);
 		TableViewerEditor.create(viewer, focus, activation,
 				ColumnViewerEditor.TABBING_HORIZONTAL | ColumnViewerEditor.TABBING_MOVE_TO_ROW_NEIGHBOR
 						| ColumnViewerEditor.TABBING_VERTICAL | ColumnViewerEditor.KEYBOARD_ACTIVATION);
@@ -247,7 +220,7 @@ public class ModelTable {
 		if (owner == null) {
 			return null;
 		}
-		PresentationAdapterFactory presentation = presentation();
+		PresentationAdapterFactory presentation = cells.presentation();
 		if (presentation != null) {
 			Grouping grouping = presentation.getPresentation().getGrouping(owner.eClass(), reference);
 			if (grouping != null && grouping.isGrouped()) {
@@ -257,137 +230,30 @@ public class ModelTable {
 		return owner;
 	}
 
-	/** The presentation among the item providers, found through any decorators over it. */
-	private PresentationAdapterFactory presentation() {
-		AdapterFactory factory = adapterFactory;
-		while (factory != null) {
-			if (factory instanceof PresentationAdapterFactory presentation) {
-				return presentation;
-			}
-			factory = factory instanceof DecoratorAdapterFactory decorator ? decorator.getDecoratedAdapterFactory()
-					: null;
-		}
-		return null;
-	}
-
 	/** A column's header; by default the feature's display name, or the row type's for the label. */
 	protected String getHeader(Column column, EClass rowType) {
 		if (column.isLabel()) {
 			return rowType.getName();
 		}
-		EStructuralFeature feature = column.feature();
-		if (!rowType.isAbstract() && !rowType.isInterface()) {
-			EObject sample = EcoreUtil.create(rowType);
-			try {
-				IItemPropertyDescriptor descriptor = getDescriptor(sample, feature);
-				if (descriptor != null) {
-					return descriptor.getDisplayName(sample);
-				}
-			} finally {
-				sample.eAdapters().clear();
-			}
-		}
-		String name = feature.getName();
-		return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		return cells.getHeader(column.feature(), rowType);
 	}
 
 	/** A cell's text: the label, or the feature's value as the property sheet shows it. */
 	public String getText(Column column, Object row) {
-		if (column.isLabel()) {
-			return labels.getText(row);
-		}
-		if (!(row instanceof EObject object) || !has(object, column.feature())) {
-			return "";
-		}
-		Object value = object.eGet(column.feature());
-		if (value instanceof EObject eObject) {
-			return labels.getText(eObject);
-		}
-		if (value instanceof Collection<?> values && column.feature() instanceof EReference) {
-			return String.join(", ", values.stream().map(labels::getText).toList());
-		}
-		IItemPropertyDescriptor descriptor = getDescriptor(object, column.feature());
-		if (descriptor != null) {
-			return descriptor.getLabelProvider(object).getText(value);
-		}
-		return value instanceof EObject eObject ? labels.getText(eObject) : value == null ? "" : value.toString();
+		return cells.getText(column, row);
 	}
 
-	private Image getImage(Column column, Object row) {
-		if (column.isLabel()) {
-			return labels.getImage(row);
-		}
-		if (!(row instanceof EObject object) || !has(object, column.feature())) {
-			return null;
-		}
-		return object.eGet(column.feature()) instanceof EObject value ? labels.getImage(value) : null;
-	}
-
-	private static boolean has(EObject object, EStructuralFeature feature) {
-		return object.eClass().getEAllStructuralFeatures().contains(feature);
-	}
-
-	private IItemPropertyDescriptor getDescriptor(EObject object, EStructuralFeature feature) {
-		if (adapterFactory.adapt(object, IItemPropertySource.class) instanceof IItemPropertySource source) {
-			List<IItemPropertyDescriptor> descriptors = source.getPropertyDescriptors(object);
-			if (descriptors != null) {
-				for (IItemPropertyDescriptor descriptor : descriptors) {
-					if (descriptor.getFeature(object) == feature) {
-						return descriptor;
-					}
-				}
-			}
-		}
-		return null;
-	}
-
-	private final class FeatureEditing extends EditingSupport {
-
-		private final EStructuralFeature feature;
-		private CellEditor editor;
-
-		FeatureEditing(EStructuralFeature feature) {
-			super(viewer);
-			this.feature = feature;
+	private final Cells.CellText cellText = new Cells.CellText() {
+		@Override
+		public String getText(Column column, Object row) {
+			return ModelTable.this.getText(column, row);
 		}
 
 		@Override
-		protected boolean canEdit(Object element) {
-			if (!(element instanceof EObject object) || !has(object, feature)
-					|| object.eResource() != null && domain.isReadOnly(object.eResource())) {
-				return false;
-			}
-			IItemPropertyDescriptor descriptor = getDescriptor(object, feature);
-			return descriptor != null && descriptor.canSetProperty(object);
+		public Image getImage(Column column, Object row) {
+			return cells.getImage(column, row);
 		}
-
-		@Override
-		protected CellEditor getCellEditor(Object element) {
-			if (editor != null) {
-				editor.dispose();
-			}
-			EObject object = (EObject) element;
-			editor = new PropertyDescriptor(object, getDescriptor(object, feature))
-					.createPropertyEditor(viewer.getTable());
-			return editor;
-		}
-
-		@Override
-		protected Object getValue(Object element) {
-			return ((EObject) element).eGet(feature);
-		}
-
-		@Override
-		protected void setValue(Object element, Object value) {
-			EObject object = (EObject) element;
-			if (!Objects.equals(object.eGet(feature), value)) {
-				Command command = SetCommand.create(domain, object, feature, value);
-				if (command.canExecute()) {
-					domain.getCommandStack().execute(command);
-				}
-			}
-		}
-	}
+	};
 
 	// Following the model
 
@@ -441,15 +307,8 @@ public class ModelTable {
 
 	/** Sorts by a column first, or reverses it if it already comes first, as a header click does. */
 	public void sortBy(Column column) {
-		if (!sortOrder.isEmpty() && sortOrder.get(0).column().equals(column)) {
-			sortOrder.set(0, new SortKey(column, !sortOrder.get(0).ascending()));
-		} else {
-			sortOrder.removeIf(key -> key.column().equals(column));
-			sortOrder.add(0, new SortKey(column, true));
-			while (sortOrder.size() > SORT_DEPTH) {
-				sortOrder.remove(sortOrder.size() - 1);
-			}
-		}
+		indexOf(column);
+		Cells.sortBy(sortOrder, column);
 		applySort();
 	}
 
@@ -499,20 +358,8 @@ public class ModelTable {
 	 * Compares two rows by a column: values of the same comparable type by
 	 * value, anything else by text. Empty values come first.
 	 */
-	@SuppressWarnings({ "unchecked", "rawtypes" })
 	protected int compare(Column column, Object a, Object b) {
-		if (!column.isLabel() && a instanceof EObject first && b instanceof EObject second
-				&& has(first, column.feature()) && has(second, column.feature())) {
-			Object x = first.eGet(column.feature());
-			Object y = second.eGet(column.feature());
-			if (x == null || y == null) {
-				return x == y ? 0 : x == null ? -1 : 1;
-			}
-			if (x instanceof Comparable comparable && !(x instanceof String) && x.getClass() == y.getClass()) {
-				return comparable.compareTo(y);
-			}
-		}
-		return collator.compare(getText(column, a), getText(column, b));
+		return cells.compare(column, a, b, cellText);
 	}
 
 	private int indexOf(Column column) {

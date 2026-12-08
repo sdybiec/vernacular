@@ -12,6 +12,7 @@ package org.vernacular.app;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -30,6 +31,8 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.derived.DerivedFeatureNotifier;
+import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
 import org.vernacular.validation.edit.EditorValidation;
 
@@ -83,6 +86,8 @@ public class ModelDocument {
 	private VernacularEditingDomain domain;
 	private boolean lastDirty;
 	private EditorValidation validation;
+	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
+	private DerivedFeatureNotifier derivedFeatureNotifier;
 
 	/**
 	 * @param rootClass      the class of the model's root object
@@ -155,6 +160,20 @@ public class ModelDocument {
 		}
 		validation = new EditorValidation(domain, validator);
 		return validation;
+	}
+
+	/**
+	 * Sets what the model's derived features are computed from; by default
+	 * from the model's {@code dependsOn} annotations. Each model opened from
+	 * then on notifies changes to its derived features, if the root's package
+	 * declares any.
+	 */
+	public void setDerivedFeatures(DerivedFeatures derivedFeatures) {
+		this.derivedFeatures = Objects.requireNonNull(derivedFeatures);
+	}
+
+	public DerivedFeatures getDerivedFeatures() {
+		return derivedFeatures;
 	}
 
 	/** The document's validation, or {@code null} if it is not enabled. */
@@ -361,9 +380,16 @@ public class ModelDocument {
 		if (previous != null) {
 			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
 		}
+		if (derivedFeatureNotifier != null) {
+			derivedFeatureNotifier.detach();
+			derivedFeatureNotifier = null;
+		}
 		edocument = next;
 		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
 				: (VernacularEditingDomain) next.getEditingDomain();
+		if (next != null && derivedFeatures.declaresAny(rootClass.getEPackage())) {
+			derivedFeatureNotifier = derivedFeatures.attach(domain.getResourceSet());
+		}
 		if (validation != null) {
 			validation.setEditingDomain(domain);
 		}

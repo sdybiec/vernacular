@@ -29,7 +29,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
-import org.eclipse.jface.viewers.TableViewer;
+import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
@@ -93,7 +93,7 @@ class LibrarianTest {
 		for (MenuItem item : window().getShell().getMenuBar().getItems()) {
 			menus.add(item.getText());
 		}
-		assertEquals(List.of("&File", "&Edit", "&Help"), menus);
+		assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
 	}
 
 	@Test
@@ -155,9 +155,9 @@ class LibrarianTest {
 		List<String> messages = problems.getTable().getShownProblems().stream().map(p -> p.message()).sorted().toList();
 		assertEquals(List.of("Isbn should be 13 digits.", "Title must not be blank."), messages);
 
-		TableViewer table = problems.getTable().getViewer();
+		TreeViewer table = problems.getTable().getViewer();
 		table.setSelection(new StructuredSelection(problems.getTable().getShownProblems().get(0)));
-		table.getTable().notifyListeners(SWT.DefaultSelection, new Event());
+		table.getTree().notifyListeners(SWT.DefaultSelection, new Event());
 		assertEquals("Holdings", navigator.getShowingTab().title(), "switched to the book's tab");
 		assertEquals(List.of(untitled), ((IStructuredSelection) navigator.getViewer().getSelection()).toList());
 

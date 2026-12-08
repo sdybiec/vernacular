@@ -50,6 +50,8 @@
     <module>bundles/org.vernacular.edit.ui</module>
     <module>bundles/org.vernacular.app</module>
     <module>bundles/org.vernacular.app.ui</module>
+    <module>bundles/org.vernacular.app.codegen</module>
+    <module>bundles/org.vernacular.app.codegen.ui</module>
     <module>examples/org.vernacular.examples.library</module>
     <module>tests/org.vernacular.validation.tests</module>
     <module>tests/org.vernacular.validation.codegen.tests</module>
@@ -58,6 +60,7 @@
     <module>tests/org.vernacular.edit.ui.tests</module>
     <module>tests/org.vernacular.app.tests</module>
     <module>tests/org.vernacular.app.ui.tests</module>
+    <module>tests/org.vernacular.app.codegen.tests</module>
     <module>tests/org.vernacular.examples.library.tests</module>
   </modules>
 

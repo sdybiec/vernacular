@@ -55,6 +55,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.ISaveablesSource;
 import org.eclipse.ui.Saveable;
 import org.eclipse.ui.part.ViewPart;
+import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.FeatureGroup;
@@ -337,6 +338,12 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
+		if (type == ModelDocument.class && getDocument() != null) {
+			return type.cast(getDocument());
+		}
+		if (type == IPropertySheetPage.class && getDocument() != null) {
+			return type.cast(createPropertySheetPage());
+		}
 		EditorValidation validation = getDocument().getValidation();
 		T adapter = validation == null ? null : validation.getAdapter(type);
 		return adapter != null ? adapter : super.getAdapter(type);
@@ -518,5 +525,13 @@ public abstract class ModelNavigator extends ViewPart
 				current.setSelection(selection, true);
 			}
 		}
+	}
+
+	/**
+	 * Makes the Properties view's page for this part: by default a
+	 * {@link DocumentPropertySheetPage} with editors chosen by annotations.
+	 */
+	protected IPropertySheetPage createPropertySheetPage() {
+		return new DocumentPropertySheetPage(getDocument());
 	}
 }

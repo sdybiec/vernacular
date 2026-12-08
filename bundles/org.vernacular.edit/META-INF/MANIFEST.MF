@@ -10,5 +10,6 @@ Automatic-Module-Name: org.vernacular.edit
 Require-Bundle: org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:=reexport
 Export-Package: org.vernacular.edit;version="0.1.0",
  org.vernacular.edit.delete;version="0.1.0",
+ org.vernacular.edit.derived;version="0.1.0",
  org.vernacular.edit.init;version="0.1.0",
  org.vernacular.edit.label;version="0.1.0"

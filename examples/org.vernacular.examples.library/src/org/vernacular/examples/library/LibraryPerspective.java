@@ -11,6 +11,7 @@ package org.vernacular.examples.library;
 
 import java.util.List;
 
+import org.eclipse.ui.IPageLayout;
 import org.vernacular.app.ui.ModelPerspective;
 import org.vernacular.validation.ui.ProblemsView;
 
@@ -25,6 +26,6 @@ public class LibraryPerspective extends ModelPerspective {
 
 	@Override
 	protected List<String> getBottomViewIds() {
-		return List.of(ProblemsView.ID);
+		return List.of(ProblemsView.ID, IPageLayout.ID_PROP_SHEET);
 	}
 }
