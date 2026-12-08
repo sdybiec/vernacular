@@ -1,0 +1,372 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app.ui;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+import org.eclipse.core.runtime.IProgressMonitor;
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.ui.viewer.IViewerProvider;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import org.eclipse.emf.edit.ui.dnd.EditingDomainViewerDropAdapter;
+import org.eclipse.emf.edit.ui.dnd.LocalTransfer;
+import org.eclipse.emf.edit.ui.dnd.ViewerDragAdapter;
+import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.jface.viewers.ISelectionChangedListener;
+import org.eclipse.jface.viewers.ISelectionProvider;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.jface.viewers.SelectionChangedEvent;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.CTabFolder;
+import org.eclipse.swt.custom.CTabItem;
+import org.eclipse.swt.dnd.DND;
+import org.eclipse.swt.dnd.Transfer;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.ui.ISaveablePart;
+import org.eclipse.ui.part.ViewPart;
+import org.vernacular.app.DocumentListener;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.app.NavigatorTabs;
+import org.vernacular.app.NavigatorTabs.Tab;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.ui.EditorContextMenu;
+
+/**
+ * The model navigator: the application's model in a tree, one tab per
+ * bounded context ({@link NavigatorTabs}). It is where users find, create,
+ * move and delete objects and open editors on them.
+ * <p>
+ * Each tab has the {@link EditorContextMenu}, with New Child on an empty tab
+ * adding to the tab's list, and drag and drop. The navigator shows the
+ * document's dirty state and saves it. Subclass it to give it the
+ * application's document, and register the subclass as a view:
+ *
+ * <pre>
+ * public class LibraryNavigator extends ModelNavigator {
+ *     protected ModelDocument getDocument() {
+ *         return LibraryApplication.getDocument();
+ *     }
+ * }
+ * </pre>
+ */
+public abstract class ModelNavigator extends ViewPart
+		implements ISaveablePart, IEditingDomainProvider, IViewerProvider {
+
+	private final Map<EClass, Consumer<EObject>> openers = new HashMap<>();
+	private final List<TreeViewer> viewers = new ArrayList<>();
+	private final List<EditorContextMenu> menus = new ArrayList<>();
+	private final SelectionProvider selectionProvider = new SelectionProvider();
+	private final DocumentListener documentListener = new DocumentListener() {
+		@Override
+		public void opened(ModelDocument document) {
+			setInput(document.getRoot());
+		}
+
+		@Override
+		public void closed(ModelDocument document) {
+			setInput(null);
+		}
+
+		@Override
+		public void dirtyChanged(ModelDocument document, boolean dirty) {
+			firePropertyChange(PROP_DIRTY);
+		}
+	};
+	private CTabFolder folder;
+	private List<Tab> tabs = List.of();
+
+	/** The application's document. */
+	protected abstract ModelDocument getDocument();
+
+	/** The tabs; by default from the root class's annotations. */
+	protected NavigatorTabs getNavigatorTabs() {
+		return NavigatorTabs.fromAnnotations();
+	}
+
+	/** How new objects are filled in; by default from the model's annotations. */
+	protected Initialization getInitialization() {
+		return Initialization.fromAnnotations();
+	}
+
+	/** Adds the application's menu contributions to a tab's context menu. */
+	protected void configureMenu(EditorContextMenu menu, Tab tab) {
+	}
+
+	/**
+	 * Sets what double-clicking an object of a class (or a subclass) does, such
+	 * as opening an editor on it. Without one, double-clicking expands or
+	 * collapses the object.
+	 */
+	public ModelNavigator setOpener(EClass eClass, Consumer<EObject> opener) {
+		openers.put(eClass, opener);
+		return this;
+	}
+
+	@Override
+	public EditingDomain getEditingDomain() {
+		return getDocument().getEditingDomain();
+	}
+
+	private AdapterFactory adapterFactory() {
+		return getDocument().getEditingDomain().getAdapterFactory();
+	}
+
+	@Override
+	public void createPartControl(Composite parent) {
+		ModelDocument document = getDocument();
+		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
+		tabs = getNavigatorTabs().getTabs(document.getRootClass());
+		for (Tab tab : tabs) {
+			CTabItem item = new CTabItem(folder, SWT.NONE);
+			item.setText(tab.title());
+			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab));
+			viewer.setLabelProvider(new AdapterFactoryLabelProvider(adapterFactory()));
+			viewer.addDoubleClickListener(event -> open(event.getSelection(), viewer));
+			viewer.addSelectionChangedListener(selectionProvider);
+			item.setControl(viewer.getControl());
+			item.setData(viewer);
+			hookMenu(viewer, tab);
+			hookDragAndDrop(viewer);
+			viewers.add(viewer);
+		}
+		folder.addListener(SWT.Selection, e -> tabChanged());
+		if (!tabs.isEmpty()) {
+			folder.setSelection(0);
+		}
+		getSite().setSelectionProvider(selectionProvider);
+		document.addListener(documentListener);
+		setInput(document.getRoot());
+		tabChanged();
+	}
+
+	private void hookMenu(TreeViewer viewer, Tab tab) {
+		EditorContextMenu menu = new EditorContextMenu(getEditingDomain(), getInitialization());
+		menu.setEmptySelectionTarget(() -> emptySelectionTarget(tab, viewer));
+		// The root's references that other tabs show are not offered here.
+		menu.setChildFilter(descriptor -> {
+			EStructuralFeature feature = descriptor.getEStructuralFeature();
+			return !(feature instanceof EReference reference)
+					|| !getDocument().getRootClass().getEAllContainments().contains(reference)
+					|| tab.references().contains(reference);
+		});
+		configureMenu(menu, tab);
+		MenuManager manager = menu.hook(viewer);
+		getSite().registerContextMenu(manager, viewer);
+		menus.add(menu);
+	}
+
+	/** New Child with nothing selected adds to the tab's list: its group node, or the root. */
+	private Object emptySelectionTarget(Tab tab, TreeViewer viewer) {
+		Object input = viewer.getInput();
+		if (!(input instanceof EObject root)) {
+			return null;
+		}
+		if (tab.references().size() == 1 && adapterFactory() instanceof PresentationAdapterFactory presentation
+				&& presentation.getPresentation().getGrouping(root.eClass(), tab.references().get(0)) != null) {
+			return presentation.getGroup(root, tab.references().get(0));
+		}
+		return root;
+	}
+
+	private void hookDragAndDrop(TreeViewer viewer) {
+		int operations = DND.DROP_COPY | DND.DROP_MOVE | DND.DROP_LINK;
+		Transfer[] transfers = { LocalTransfer.getInstance() };
+		viewer.addDragSupport(operations, transfers, new ViewerDragAdapter(viewer));
+		viewer.addDropSupport(operations, transfers, new EditingDomainViewerDropAdapter(getEditingDomain(), viewer));
+	}
+
+	private void open(ISelection selection, TreeViewer viewer) {
+		if (!(selection instanceof IStructuredSelection structured) || structured.size() != 1) {
+			return;
+		}
+		Object element = structured.getFirstElement();
+		Consumer<EObject> opener = element instanceof EObject object ? opener(object.eClass()) : null;
+		if (opener != null) {
+			opener.accept((EObject) element);
+		} else {
+			viewer.setExpandedState(element, !viewer.getExpandedState(element));
+		}
+	}
+
+	private Consumer<EObject> opener(EClass eClass) {
+		Consumer<EObject> opener = openers.get(eClass);
+		List<EClass> superTypes = eClass.getEAllSuperTypes();
+		for (int i = superTypes.size() - 1; opener == null && i >= 0; i--) {
+			opener = openers.get(superTypes.get(i));
+		}
+		return opener;
+	}
+
+	private void setInput(EObject root) {
+		for (TreeViewer viewer : viewers) {
+			if (!viewer.getControl().isDisposed()) {
+				viewer.setInput(root);
+			}
+		}
+	}
+
+	private void tabChanged() {
+		TreeViewer viewer = getViewer();
+		selectionProvider.setCurrent(viewer);
+		int index = viewers.indexOf(viewer);
+		if (index >= 0) {
+			menus.get(index).setGlobalActionHandlers(getViewSite().getActionBars());
+		}
+	}
+
+	/** The tree of the tab that is showing. */
+	@Override
+	public TreeViewer getViewer() {
+		CTabItem item = folder == null ? null : folder.getSelection();
+		return item == null ? null : (TreeViewer) item.getData();
+	}
+
+	/** The tabs, in order. */
+	public List<Tab> getTabs() {
+		return tabs;
+	}
+
+	/** The tree of a tab. */
+	public TreeViewer getViewer(Tab tab) {
+		int index = tabs.indexOf(tab);
+		return index < 0 ? null : viewers.get(index);
+	}
+
+	/** Shows a tab. */
+	public void showTab(Tab tab) {
+		int index = tabs.indexOf(tab);
+		if (index >= 0) {
+			folder.setSelection(index);
+			tabChanged();
+		}
+	}
+
+	/** The context menu of a tab. */
+	public EditorContextMenu getMenu(Tab tab) {
+		int index = tabs.indexOf(tab);
+		return index < 0 ? null : menus.get(index);
+	}
+
+	@Override
+	public void setFocus() {
+		TreeViewer viewer = getViewer();
+		if (viewer != null) {
+			viewer.getControl().setFocus();
+		} else if (folder != null) {
+			folder.setFocus();
+		}
+	}
+
+	@Override
+	public void dispose() {
+		getDocument().removeListener(documentListener);
+		super.dispose();
+	}
+
+	// --- saving: the document's state, not the view's
+
+	@Override
+	public boolean isDirty() {
+		return getDocument().isDirty();
+	}
+
+	@Override
+	public void doSave(IProgressMonitor monitor) {
+		Diagnostic diagnostic = getDocument().save();
+		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+			org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Save Failed", null,
+					org.eclipse.emf.common.util.BasicDiagnostic.toIStatus(diagnostic));
+			if (monitor != null) {
+				monitor.setCanceled(true);
+			}
+		}
+	}
+
+	@Override
+	public void doSaveAs() {
+		// Save As belongs to the application's File menu.
+	}
+
+	@Override
+	public boolean isSaveAsAllowed() {
+		return false;
+	}
+
+	/** Closing the navigator leaves the model open, so it does not ask to save. */
+	@Override
+	public boolean isSaveOnCloseNeeded() {
+		return false;
+	}
+
+	/** Forwards the selection of the tab that is showing. */
+	private static final class SelectionProvider implements ISelectionProvider, ISelectionChangedListener {
+
+		private final List<ISelectionChangedListener> listeners = new ArrayList<>();
+		private Viewer current;
+
+		void setCurrent(Viewer viewer) {
+			current = viewer;
+			fire(getSelection());
+		}
+
+		@Override
+		public void selectionChanged(SelectionChangedEvent event) {
+			if (event.getSelectionProvider() == current) {
+				fire(event.getSelection());
+			}
+		}
+
+		private void fire(ISelection selection) {
+			SelectionChangedEvent event = new SelectionChangedEvent(this, selection);
+			for (ISelectionChangedListener listener : List.copyOf(listeners)) {
+				listener.selectionChanged(event);
+			}
+		}
+
+		@Override
+		public void addSelectionChangedListener(ISelectionChangedListener listener) {
+			listeners.add(listener);
+		}
+
+		@Override
+		public void removeSelectionChangedListener(ISelectionChangedListener listener) {
+			listeners.remove(listener);
+		}
+
+		@Override
+		public ISelection getSelection() {
+			return current == null ? StructuredSelection.EMPTY : current.getSelection();
+		}
+
+		@Override
+		public void setSelection(ISelection selection) {
+			if (current != null) {
+				current.setSelection(selection, true);
+			}
+		}
+	}
+}

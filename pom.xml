@@ -40,12 +40,14 @@
     <module>bundles/org.vernacular.edit</module>
     <module>bundles/org.vernacular.edit.ui</module>
     <module>bundles/org.vernacular.app</module>
+    <module>bundles/org.vernacular.app.ui</module>
     <module>tests/org.vernacular.validation.tests</module>
     <module>tests/org.vernacular.validation.codegen.tests</module>
     <module>tests/org.vernacular.validation.ui.tests</module>
     <module>tests/org.vernacular.edit.tests</module>
     <module>tests/org.vernacular.edit.ui.tests</module>
     <module>tests/org.vernacular.app.tests</module>
+    <module>tests/org.vernacular.app.ui.tests</module>
   </modules>
 
   <build>

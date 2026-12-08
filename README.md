@@ -14,7 +14,7 @@ applications for years. They're being rebuilt here in stages, with tests and a h
 (see the [roadmap](docs/roadmap.md)).
 
 > **Status:** early. Stages 1 and 2, validation and editor adapters, are done; stage 3, the
-> application framework, is next.
+> application framework, is under way.
 > APIs may change before 1.0.
 
 ## Validation
@@ -276,6 +276,52 @@ A navigator can limit New Child with a filter, and hide New Sibling.
 Build `EditorValidation` on an editing domain whose adapter factory is the
 `PresentationAdapterFactory`. Problem overlays then appear on group and partition nodes too,
 each showing the worst problem below it, and problem messages use the presentation's labels.
+
+## Application
+
+### Documents
+
+A `ModelDocument` is one model file and the editing domain everything that shows it shares:
+the navigator, editors and actions. It keeps that domain for its whole life, so opening another
+file swaps the model under the same command stack listeners and adapters.
+
+```java
+ModelDocument document = new ModelDocument(LibraryPackage.Literals.LIBRARY, adapterFactory,
+        DeletionRules.fromAnnotations());
+document.addListener(listener);   // opened, saved, closing, closed, dirtyChanged
+document.open(uri);               // if it fails, the current model stays open
+document.save();
+```
+
+A new document is dirty until it is first saved. If Save As fails, the document keeps its old
+location.
+
+### The navigator
+
+`ModelNavigator` is a view with one tab per bounded context. Each tab is a tree of some of the
+root object's containment references. Declare them on the root class:
+
+```
+navigator = "People: writers | Holdings: books, shelves"
+```
+
+Without the annotation, there is one tab per containment reference. A tab with one reference
+shows its objects at the top level; a tab with several shows their groups.
+
+Each tab has its own context menu. With nothing selected, New Child adds to the tab's list, and
+New Child offers only the tab's references. The view is the workbench's saveable part for the
+document; closing it leaves the model open. Double-clicking an object opens it with the opener
+registered for its class:
+
+```java
+public class LibraryNavigator extends ModelNavigator {
+    @Override
+    protected ModelDocument getDocument() {
+        return LibraryApplication.getDocument();
+    }
+}
+navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
+```
 
 ## Building
 

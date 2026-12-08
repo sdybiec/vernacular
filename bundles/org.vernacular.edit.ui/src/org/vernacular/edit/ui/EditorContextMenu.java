@@ -92,6 +92,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	private final CommandStackListener commandStackListener = event -> update();
 	private Predicate<? super CommandParameter> childFilter = descriptor -> true;
 	private boolean siblingsShown = true;
+	private java.util.function.Supplier<?> emptySelectionTarget = () -> null;
 	private IStructuredSelection selection = StructuredSelection.EMPTY;
 
 	public EditorContextMenu(EditingDomain domain, Initialization initialization) {
@@ -125,6 +126,15 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	/** Shows only the New Child entries a filter accepts, such as one page's features in a navigator. */
 	public EditorContextMenu setChildFilter(Predicate<? super CommandParameter> filter) {
 		childFilter = filter;
+		return this;
+	}
+
+	/**
+	 * What New Child adds to when nothing is selected, such as the list a
+	 * navigator tab shows; by default nothing.
+	 */
+	public EditorContextMenu setEmptySelectionTarget(java.util.function.Supplier<?> target) {
+		emptySelectionTarget = target;
 		return this;
 	}
 
@@ -189,15 +199,20 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	public void menuAboutToShow(IMenuManager menu) {
 		update();
 		menu.add(new Separator(GROUP_NEW));
-		if (selection.size() == 1) {
-			Object selected = selection.getFirstElement();
+		Object parent = selection.size() == 1 ? selection.getFirstElement()
+				: selection.isEmpty() ? emptySelectionTarget.get() : null;
+		if (parent != null) {
+			IStructuredSelection parentSelection = new StructuredSelection(parent);
 			List<IAction> children = new ArrayList<>();
-			for (Object descriptor : domain.getNewChildDescriptors(selected, null)) {
+			for (Object descriptor : domain.getNewChildDescriptors(parent, null)) {
 				if (!(descriptor instanceof CommandParameter parameter) || childFilter.test(parameter)) {
-					children.add(withImage(createChildAction(descriptor), descriptor));
+					children.add(withImage(createChildAction(descriptor, parentSelection), descriptor));
 				}
 			}
 			addSubmenu(menu, "&New Child", children);
+		}
+		if (selection.size() == 1) {
+			Object selected = selection.getFirstElement();
 			if (siblingsShown) {
 				List<IAction> siblings = new ArrayList<>();
 				for (Object descriptor : domain.getNewChildDescriptors(null, selected)) {
@@ -219,9 +234,9 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		addContributions(menu);
 	}
 
-	/** Makes a New Child action; override to make another kind. */
-	protected IAction createChildAction(Object descriptor) {
-		return new InitializingCreateChildAction(domain, selection, descriptor, initialization);
+	/** Makes a New Child action for a parent; override to make another kind. */
+	protected IAction createChildAction(Object descriptor, IStructuredSelection parent) {
+		return new InitializingCreateChildAction(domain, parent, descriptor, initialization);
 	}
 
 	/** Makes a New Sibling action; override to make another kind. */

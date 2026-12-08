@@ -55,10 +55,22 @@ per-class `MenuContributionsDescriptor`s) is now `EditorContextMenu` and `MenuCo
 - A contribution for a class also applies to its subclasses, and to mixed selections of them.
 - Safe Delete looks for references only when it runs.
 
-## Stage 3: Application framework
+## Stage 3: Application framework (in progress)
 
-The generated single-model RCP application: shared editing domain, perspective, tabbed
-navigator per bounded context, table editors, persistence.
+The single-model RCP application: shared editing domain, perspective, tabbed navigator per
+bounded context, table editors, persistence.
+
+| | |
+|---|---|
+| ✅ | `ModelDocument`: one model file and one editing domain for its life; new, open, save, save as, close, dirty state |
+| ✅ | Navigator tabs per bounded context, from annotations or code |
+| ✅ | `ModelNavigator` view: a tree per tab, context menus, drag and drop, openers, save |
+| ⬜ | Editors on the shared document, saved together |
+| ⬜ | Table editor |
+| ⬜ | Perspective, application and File actions (New, Open, Save As) |
+
+The old application was generated per model. Vernacular's is a set of classes to subclass,
+configured by the same annotations as the presentation.
 
 ## Decisions
 
