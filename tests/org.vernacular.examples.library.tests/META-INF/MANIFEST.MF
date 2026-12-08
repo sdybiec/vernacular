@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-17
 Automatic-Module-Name: org.vernacular.examples.library.tests
 Require-Bundle: org.vernacular.examples.library,
  org.vernacular.app.ui,
+ org.vernacular.validation.ui,
  org.eclipse.swt,
  org.eclipse.ui,
  org.eclipse.core.runtime

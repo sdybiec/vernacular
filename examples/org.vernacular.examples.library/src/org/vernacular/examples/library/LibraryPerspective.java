@@ -9,7 +9,10 @@
  */
 package org.vernacular.examples.library;
 
+import java.util.List;
+
 import org.vernacular.app.ui.ModelPerspective;
+import org.vernacular.validation.ui.ProblemsView;
 
 public class LibraryPerspective extends ModelPerspective {
 
@@ -18,5 +21,10 @@ public class LibraryPerspective extends ModelPerspective {
 	@Override
 	protected String getNavigatorId() {
 		return LibraryNavigator.ID;
+	}
+
+	@Override
+	protected List<String> getBottomViewIds() {
+		return List.of(ProblemsView.ID);
 	}
 }

@@ -31,6 +31,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.validation.VernacularValidator;
+import org.vernacular.validation.edit.EditorValidation;
 import org.vernacular.edit.delete.DeletionRules;
 
 /**
@@ -59,6 +61,7 @@ public class ModelDocument {
 	private boolean neverSaved;
 	private boolean lastDirty;
 	private boolean replacing;
+	private EditorValidation validation;
 
 	/**
 	 * @param rootClass      the class of the model's root object
@@ -86,6 +89,31 @@ public class ModelDocument {
 		}
 		resourceSet.getPackageRegistry().putIfAbsent(ePackage.getNsURI(), ePackage);
 		ePackage.getESubpackages().forEach(sub -> register(resourceSet, sub));
+	}
+
+	/**
+	 * Validates every model this document opens from now on: problems are kept
+	 * current as the user edits, and {@link #getLabelAdapterFactory()} adds
+	 * overlays to icons. Call it once, before any part shows the document.
+	 *
+	 * @throws IllegalStateException if validation is already enabled
+	 */
+	public EditorValidation enableValidation(VernacularValidator validator) {
+		if (validation != null) {
+			throw new IllegalStateException("Validation is already enabled");
+		}
+		validation = new EditorValidation(domain, validator);
+		return validation;
+	}
+
+	/** The document's validation, or {@code null} if it is not enabled. */
+	public EditorValidation getValidation() {
+		return validation;
+	}
+
+	/** The item providers to label objects with: with problem overlays when validation is enabled. */
+	public AdapterFactory getLabelAdapterFactory() {
+		return validation != null ? validation.getAdapterFactory() : domain.getAdapterFactory();
 	}
 
 	/** The editing domain, the same for the document's whole life. */

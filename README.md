@@ -57,7 +57,8 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   notifications.
 - **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
   changing them, and tells viewers when to refresh.
-- **Model Problems view** (`org.vernacular.validation.ui`) lists the active editor's problems,
+- **Model Problems view** (`org.vernacular.validation.ui`) lists the problems of the active
+  part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
   worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
   the editor's selection. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
@@ -113,7 +114,15 @@ Simple rules can be declared on the Ecore model and generated. Add an annotation
 | `severity` | any of the above | `error` (default), `warning` or `info` |
 | `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
 
-Then choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
+`ModelRules` reads these annotations at run time, so a model validates without generated code:
+
+```java
+VernacularValidator validator = new VernacularValidator(ModelRules.registry(LibraryPackage.eINSTANCE));
+```
+
+A mistake in an annotation makes `registry` throw, listing every mistake.
+
+To generate the rules instead, choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
 generator writes a `<model>.validation` plug-in next to the model plug-in, with a
 `ClassValidator` for each class and a `<Prefix>Validators` class that registers them:
 
@@ -323,6 +332,11 @@ document.save();
 A new document is dirty until it is first saved. If Save As fails, the document keeps its old
 location.
 
+`document.enableValidation(validator)` validates every model the document opens. The navigator
+and table editors then show problem overlays, and the Model Problems view lists the problems of
+whichever of them is active. Opening a problem selects its object, switching the navigator to
+the tab that shows it.
+
 ### The navigator
 
 `ModelNavigator` is a view with one tab per bounded context. Each tab is a tree of some of the
@@ -412,7 +426,9 @@ classes. Its annotations set up:
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
 - the table's columns and the New Book wizard;
-- the rule that a writer can't be deleted while a book names them.
+- the rule that a writer can't be deleted while a book names them;
+- validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
+  share a title. A Problems view lists the problems.
 
 To run it from Eclipse, import the projects and launch an Eclipse Application with the
 application `org.vernacular.examples.library.application`.

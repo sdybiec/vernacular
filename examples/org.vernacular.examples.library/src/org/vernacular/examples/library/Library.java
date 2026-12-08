@@ -22,13 +22,15 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.validation.ModelRules;
+import org.vernacular.validation.VernacularValidator;
 
 /**
  * The example's model and its one document.
  * <p>
  * The model is {@code model/library.ecore}, used without generated code: its
- * annotations give the labels, navigator tabs, table columns, wizards and
- * deletion rules, and EMF's reflective item providers do the rest.
+ * annotations give the labels, navigator tabs, table columns, wizards,
+ * deletion rules and validation rules, and EMF's reflective item providers do the rest.
  */
 public final class Library {
 
@@ -65,6 +67,7 @@ public final class Library {
 			PresentationAdapterFactory adapterFactory = new PresentationAdapterFactory(
 					new ReflectiveItemProviderAdapterFactory(), Presentation.fromAnnotations());
 			document = new ModelDocument(LIBRARY, adapterFactory, DeletionRules.fromAnnotations());
+			document.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGE)));
 		}
 		return document;
 	}

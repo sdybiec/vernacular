@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
@@ -246,13 +247,27 @@ public class ModelTable {
 		if (owner == null) {
 			return null;
 		}
-		if (adapterFactory instanceof PresentationAdapterFactory presentation) {
+		PresentationAdapterFactory presentation = presentation();
+		if (presentation != null) {
 			Grouping grouping = presentation.getPresentation().getGrouping(owner.eClass(), reference);
 			if (grouping != null && grouping.isGrouped()) {
 				return presentation.getGroup(owner, reference);
 			}
 		}
 		return owner;
+	}
+
+	/** The presentation among the item providers, found through any decorators over it. */
+	private PresentationAdapterFactory presentation() {
+		AdapterFactory factory = adapterFactory;
+		while (factory != null) {
+			if (factory instanceof PresentationAdapterFactory presentation) {
+				return presentation;
+			}
+			factory = factory instanceof DecoratorAdapterFactory decorator ? decorator.getDecoratedAdapterFactory()
+					: null;
+		}
+		return null;
 	}
 
 	/** A column's header; by default the feature's display name, or the row type's for the label. */

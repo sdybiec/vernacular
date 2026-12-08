@@ -25,6 +25,12 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.TableViewer;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.ui.IEditorReference;
 import org.eclipse.ui.IWorkbenchPage;
@@ -40,6 +46,7 @@ import org.vernacular.examples.library.Library;
 import org.vernacular.examples.library.LibraryApplication;
 import org.vernacular.examples.library.LibraryNavigator;
 import org.vernacular.examples.library.LibraryPerspective;
+import org.vernacular.validation.ui.ProblemsView;
 
 /** Runs inside Librarian itself: its own advisor, window, menus and perspective. */
 class LibrarianTest {
@@ -53,6 +60,14 @@ class LibrarianTest {
 	void tearDown() {
 		// Leave nothing unsaved, so exiting asks nothing.
 		document.close();
+	}
+
+	/** Runs pending UI work, such as the Problems view's refresh. */
+	private static void settle() {
+		Display display = Display.getCurrent();
+		while (display.readAndDispatch()) {
+			// Keep going.
+		}
 	}
 
 	private IWorkbenchWindow window() {
@@ -113,5 +128,34 @@ class LibrarianTest {
 		document.close();
 		assertEquals(0, page().getEditorReferences().length);
 		assertEquals(LibraryApplication.NAME, window().getShell().getText());
+	}
+
+	@Test
+	void problemsAreListedAndOpenInTheNavigator() throws Exception {
+		document.createNew(URI.createFileURI(folder.resolve("problems.library").toString()));
+		ProblemsView problems = (ProblemsView) page().findView(ProblemsView.ID);
+		assertNotNull(problems, "the perspective shows Problems");
+		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+		page().activate(navigator);
+		navigator.showTab(navigator.getTabs().get(0));
+
+		EditingDomain domain = document.getEditingDomain();
+		EObject untitled = EcoreUtil.create(Library.BOOK);
+		untitled.eSet(Library.BOOK.getEStructuralFeature("isbn"), "12");
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), Library.LIBRARY_BOOKS, untitled));
+
+		settle();
+		List<String> messages = problems.getTable().getShownProblems().stream().map(p -> p.message()).sorted().toList();
+		assertEquals(List.of("Isbn should be 13 digits.", "Title must not be blank."), messages);
+
+		TableViewer table = problems.getTable().getViewer();
+		table.setSelection(new StructuredSelection(problems.getTable().getShownProblems().get(0)));
+		table.getTable().notifyListeners(SWT.DefaultSelection, new Event());
+		assertEquals("Holdings", navigator.getShowingTab().title(), "switched to the book's tab");
+		assertEquals(List.of(untitled), ((IStructuredSelection) navigator.getViewer().getSelection()).toList());
+
+		domain.getCommandStack().undo();
+		settle();
+		assertTrue(problems.getTable().getShownProblems().isEmpty());
 	}
 }

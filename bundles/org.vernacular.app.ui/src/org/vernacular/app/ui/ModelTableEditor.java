@@ -35,6 +35,7 @@ import org.osgi.framework.FrameworkUtil;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.init.Initialization;
+import org.vernacular.validation.edit.EditorValidation;
 import org.vernacular.edit.ui.EditorContextMenu;
 import org.vernacular.edit.ui.table.ModelTable;
 import org.vernacular.edit.ui.table.TableColumns;
@@ -123,7 +124,7 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	@Override
 	public void createPartControl(Composite parent) {
 		EditingDomain domain = getEditingDomain();
-		table = new ModelTable(parent, domain, document.getEditingDomain().getAdapterFactory(),
+		table = new ModelTable(parent, domain, document.getLabelAdapterFactory(),
 				getTableColumns().getColumns(reference.getEReferenceType()));
 		table.setInput(owner, reference);
 		IDialogSettings settings = getSettings(false);
@@ -173,6 +174,14 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 
 	public ModelDocument getDocument() {
 		return document;
+	}
+
+	/** Answers the validation services when the document validates, for the Model Problems view. */
+	@Override
+	public <T> T getAdapter(Class<T> type) {
+		EditorValidation validation = document == null ? null : document.getValidation();
+		T adapter = validation == null ? null : validation.getAdapter(type);
+		return adapter != null ? adapter : super.getAdapter(type);
 	}
 
 	@Override

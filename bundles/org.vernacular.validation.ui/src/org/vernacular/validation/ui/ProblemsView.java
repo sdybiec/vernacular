@@ -29,7 +29,6 @@ import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.ui.IEditorPart;
 import org.eclipse.ui.IMemento;
 import org.eclipse.ui.IPartListener2;
 import org.eclipse.ui.ISelectionListener;
@@ -45,32 +44,34 @@ import org.vernacular.validation.tracking.ProblemList.Problem;
 import org.vernacular.validation.tracking.ValidationTracker;
 
 /**
- * The Model Problems view: lists the problems of the active editor's model.
+ * The Model Problems view: lists the problems of the model in the active part.
  * <p>
- * An editor takes part by adapting to {@link ValidationTracker}. Opening a
- * problem selects its element in the editor, if the editor is an
- * {@link ISetSelectionTarget} or an {@link IViewerProvider}. Element names
- * and icons come from the editor's adapter factory when its editing domain
- * is an {@link AdapterFactoryEditingDomain}. Quick fixes from the context menu
- * run on the editor's command stack, so they can be undone, when the editor is
- * an {@link IEditingDomainProvider}.
+ * A part, an editor or a view such as a navigator, takes part by adapting to
+ * {@link ValidationTracker}; while another kind of part is active, the view
+ * keeps showing the last model. Opening a problem selects its element in the
+ * part, if the part is an {@link ISetSelectionTarget} or an
+ * {@link IViewerProvider}. Element names and icons come from the part's
+ * adapter factory when its editing domain is an
+ * {@link AdapterFactoryEditingDomain}. Quick fixes from the context menu run on
+ * the part's command stack, so they can be undone, when the part is an
+ * {@link IEditingDomainProvider}.
  */
 public class ProblemsView extends ViewPart {
 
 	/** The view's id. */
 	public static final String ID = "org.vernacular.validation.ui.problems";
 
-	private final Map<IEditorPart, ProblemList> lists = new IdentityHashMap<>();
+	private final Map<IWorkbenchPart, ProblemList> lists = new IdentityHashMap<>();
 	private static final String SEVERITY_KEY = "severity.";
 	private static final String SCOPE_KEY = "selectionOnly";
 
 	private ProblemsTable table;
-	private IEditorPart editor;
+	private IWorkbenchPart followed;
 	private IMemento memento;
 	private Action selectionOnly;
 
 	private final ISelectionListener selectionListener = (part, selection) -> {
-		if (part == editor && selectionOnly != null && selectionOnly.isChecked()) {
+		if (part == followed && selectionOnly != null && selectionOnly.isChecked()) {
 			scopeTo(selection);
 		}
 	};
@@ -78,7 +79,18 @@ public class ProblemsView extends ViewPart {
 	private final IPartListener2 partListener = new IPartListener2() {
 		@Override
 		public void partActivated(IWorkbenchPartReference reference) {
-			if (reference.getPart(false) instanceof IEditorPart part) {
+			IWorkbenchPart part = reference.getPart(false);
+			if (part != null && part != ProblemsView.this) {
+				show(part);
+			}
+		}
+
+		/** Until a model is shown, follows a part with one as soon as it opens, such as at startup. */
+		@Override
+		public void partOpened(IWorkbenchPartReference reference) {
+			IWorkbenchPart part = reference.getPart(false);
+			if (followed == null && part != null && part != ProblemsView.this
+					&& part.getAdapter(ValidationTracker.class) != null) {
 				show(part);
 			}
 		}
@@ -86,9 +98,9 @@ public class ProblemsView extends ViewPart {
 		@Override
 		public void partClosed(IWorkbenchPartReference reference) {
 			IWorkbenchPart part = reference.getPart(false);
-			if (part instanceof IEditorPart closed) {
-				ProblemList list = lists.remove(closed);
-				if (closed == editor) {
+			if (part != null) {
+				ProblemList list = lists.remove(part);
+				if (part == followed) {
 					show(null);
 				}
 				if (list != null) {
@@ -112,7 +124,13 @@ public class ProblemsView extends ViewPart {
 		createActions();
 		getSite().getPage().addPartListener(partListener);
 		getSite().getPage().addPostSelectionListener(selectionListener);
-		show(getSite().getPage().getActiveEditor());
+		showActivePart();
+		// At startup the active part may not exist yet: look again once it does.
+		getSite().getShell().getDisplay().asyncExec(() -> {
+			if (table != null && !table.getControl().isDisposed() && followed == null) {
+				showActivePart();
+			}
+		});
 	}
 
 	@Override
@@ -147,9 +165,9 @@ public class ProblemsView extends ViewPart {
 		selectionOnly = new Action("Show Only the Selected Element", IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
-				if (isChecked() && editor != null) {
-					scopeTo(editor.getSite().getSelectionProvider() == null ? null
-							: editor.getSite().getSelectionProvider().getSelection());
+				if (isChecked() && followed != null) {
+					scopeTo(followed.getSite().getSelectionProvider() == null ? null
+							: followed.getSite().getSelectionProvider().getSelection());
 				} else {
 					table.setScope(null);
 				}
@@ -198,21 +216,27 @@ public class ProblemsView extends ViewPart {
 		return table;
 	}
 
-	private void show(IEditorPart part) {
+	private void showActivePart() {
+		IWorkbenchPart active = getSite().getPage().getActivePart();
+		show(active != null && active != this && active.getAdapter(ValidationTracker.class) != null ? active
+				: getSite().getPage().getActiveEditor());
+	}
+
+	private void show(IWorkbenchPart part) {
 		ValidationTracker tracker = part == null ? null : part.getAdapter(ValidationTracker.class);
 		if (tracker == null) {
 			if (part == null) {
-				editor = null;
+				followed = null;
 				table.setScope(null);
 				table.setInput(null);
 			}
-			// Keep showing the last model while a non-model editor is active.
+			// Keep showing the last model while a part without a model is active.
 			return;
 		}
-		if (editor != part) {
+		if (followed != part) {
 			table.setScope(null);
 		}
-		editor = part;
+		followed = part;
 		ProblemList list = lists.get(part);
 		if (list == null || list.getTracker() != tracker) {
 			if (list != null) {
@@ -235,18 +259,18 @@ public class ProblemsView extends ViewPart {
 	}
 
 	private void open(Problem problem) {
-		if (editor == null) {
+		if (followed == null) {
 			return;
 		}
 		StructuredSelection selection = new StructuredSelection(List.of(problem.object()));
-		getSite().getPage().activate(editor);
-		ISetSelectionTarget target = editor.getAdapter(ISetSelectionTarget.class);
-		if (target == null && editor instanceof ISetSelectionTarget direct) {
+		getSite().getPage().activate(followed);
+		ISetSelectionTarget target = followed.getAdapter(ISetSelectionTarget.class);
+		if (target == null && followed instanceof ISetSelectionTarget direct) {
 			target = direct;
 		}
 		if (target != null) {
 			target.selectReveal(selection);
-		} else if (editor instanceof IViewerProvider provider && provider.getViewer() != null) {
+		} else if (followed instanceof IViewerProvider provider && provider.getViewer() != null) {
 			provider.getViewer().setSelection(selection, true);
 		}
 	}

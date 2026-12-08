@@ -48,6 +48,8 @@ import org.eclipse.swt.dnd.DND;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISaveablePart;
+import org.vernacular.validation.edit.EditorValidation;
+import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.ISaveablesSource;
 import org.eclipse.ui.Saveable;
@@ -80,7 +82,7 @@ import org.vernacular.edit.ui.EditorContextMenu;
  * </pre>
  */
 public abstract class ModelNavigator extends ViewPart
-		implements ISaveablePart, ISaveablesSource, IEditingDomainProvider, IViewerProvider {
+		implements ISaveablePart, ISaveablesSource, IEditingDomainProvider, IViewerProvider, ISetSelectionTarget {
 
 	private final Map<EClass, Consumer<EObject>> openers = new HashMap<>();
 	private boolean listsOpenInTables;
@@ -201,7 +203,7 @@ public abstract class ModelNavigator extends ViewPart
 			item.setText(tab.title());
 			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab));
-			viewer.setLabelProvider(new AdapterFactoryLabelProvider(adapterFactory()));
+			viewer.setLabelProvider(new AdapterFactoryLabelProvider(getDocument().getLabelAdapterFactory()));
 			viewer.addDoubleClickListener(event -> open(event.getSelection(), viewer));
 			viewer.addSelectionChangedListener(selectionProvider);
 			item.setControl(viewer.getControl());
@@ -309,6 +311,53 @@ public abstract class ModelNavigator extends ViewPart
 	public TreeViewer getViewer() {
 		CTabItem item = folder == null ? null : folder.getSelection();
 		return item == null ? null : (TreeViewer) item.getData();
+	}
+
+	/**
+	 * Answers {@link org.vernacular.validation.tracking.ValidationTracker} and
+	 * the other validation services when the document validates, so the Model
+	 * Problems view lists its problems.
+	 */
+	@Override
+	public <T> T getAdapter(Class<T> type) {
+		EditorValidation validation = getDocument().getValidation();
+		T adapter = validation == null ? null : validation.getAdapter(type);
+		return adapter != null ? adapter : super.getAdapter(type);
+	}
+
+	/**
+	 * Shows the tab with the first selected object, and selects and reveals the
+	 * objects there, such as a problem's object opened from the Problems view.
+	 */
+	@Override
+	public void selectReveal(ISelection selection) {
+		if (!(selection instanceof IStructuredSelection structured) || structured.isEmpty()) {
+			return;
+		}
+		Tab tab = tabShowing(structured.getFirstElement());
+		if (tab != null && tab != getShowingTab()) {
+			showTab(tab);
+		}
+		TreeViewer viewer = getViewer();
+		if (viewer != null) {
+			viewer.setSelection(selection, true);
+		}
+	}
+
+	/** The tab whose lists contain an object, or {@code null}. */
+	private Tab tabShowing(Object element) {
+		if (!(element instanceof EObject object)) {
+			return null;
+		}
+		EObject root = getDocument().getRoot();
+		while (object != null && object.eContainer() != root) {
+			object = object.eContainer();
+		}
+		if (object == null) {
+			return null;
+		}
+		EReference containment = object.eContainmentFeature();
+		return tabs.stream().filter(tab -> tab.references().contains(containment)).findFirst().orElse(null);
 	}
 
 	/** The tab that is showing, or {@code null}. */

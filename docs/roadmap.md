@@ -70,6 +70,7 @@ bounded context, table editors, persistence.
 | ✅ | File actions: New, Open, Close, Save, Save As, recent models; unsaved changes asked about once |
 | ✅ | `ModelApplication`, workbench and action bar advisors, `ModelPerspective` |
 | ✅ | Librarian example from an annotated Ecore model, with tests run inside the application |
+| ✅ | Validation in the application: problems for the whole document, overlays, Problems view following the navigator; rules read from annotations at run time (`ModelRules`) |
 
 The old application was generated per model. Vernacular's is a set of classes to subclass,
 configured by the same annotations as the presentation. The old table editor's cursor classes
