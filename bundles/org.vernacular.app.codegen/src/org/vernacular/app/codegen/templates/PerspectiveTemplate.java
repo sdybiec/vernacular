@@ -26,7 +26,7 @@ public class PerspectiveTemplate
   protected final String TEXT_9 = " extends ModelPerspective" + NL + "{" + NL + "\t/**" + NL + "\t * The perspective's id." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final String ID = \"";
   protected final String TEXT_10 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected String getNavigatorId()" + NL + "\t{" + NL + "\t\treturn ";
   protected final String TEXT_11 = ".ID;" + NL + "\t}";
-  protected final String TEXT_12 = NL + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected List<String> getBottomViewIds()" + NL + "\t{" + NL + "\t\treturn List.of(ProblemsView.ID);" + NL + "\t}";
+  protected final String TEXT_12 = NL + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected List<String> getBottomViewIds()" + NL + "\t{" + NL + "\t\treturn List.of(ProblemsView.ID, IPageLayout.ID_PROP_SHEET);" + NL + "\t}";
   protected final String TEXT_13 = NL + NL + "}";
   protected final String TEXT_14 = NL;
 
@@ -49,6 +49,7 @@ public class PerspectiveTemplate
     genModel.addImport("org.vernacular.app.ui.ModelPerspective");
     if (problems) {
     genModel.addImport("java.util.List");
+    genModel.addImport("org.eclipse.ui.IPageLayout");
     genModel.addImport("org.vernacular.validation.ui.ProblemsView");
     }
     stringBuffer.append(TEXT_5);

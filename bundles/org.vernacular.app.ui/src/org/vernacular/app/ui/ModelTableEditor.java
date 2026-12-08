@@ -31,6 +31,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.Saveable;
 import org.eclipse.ui.part.EditorPart;
+import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.osgi.framework.FrameworkUtil;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
@@ -181,6 +182,9 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	/** Answers the validation services when the document validates, for the Model Problems view. */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
+		if (type == IPropertySheetPage.class && document != null) {
+			return type.cast(createPropertySheetPage());
+		}
 		EditorValidation validation = document == null ? null : document.getValidation();
 		T adapter = validation == null ? null : validation.getAdapter(type);
 		return adapter != null ? adapter : super.getAdapter(type);
@@ -236,5 +240,13 @@ public class ModelTableEditor extends EditorPart implements IEditingDomainProvid
 	@Override
 	public Saveable[] getActiveSaveables() {
 		return getSaveables();
+	}
+
+	/**
+	 * Makes the Properties view's page for this part: by default a
+	 * {@link DocumentPropertySheetPage} with editors chosen by annotations.
+	 */
+	protected IPropertySheetPage createPropertySheetPage() {
+		return new DocumentPropertySheetPage(document);
 	}
 }

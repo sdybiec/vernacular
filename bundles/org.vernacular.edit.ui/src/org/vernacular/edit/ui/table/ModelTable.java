@@ -32,7 +32,6 @@ import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
-import org.eclipse.emf.edit.ui.provider.PropertyDescriptor;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.ArrayContentProvider;
@@ -57,6 +56,8 @@ import org.eclipse.swt.widgets.TableColumn;
 import org.vernacular.edit.Presentation.Grouping;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.ui.EditorContextMenu;
+import org.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
+import org.vernacular.edit.ui.properties.PropertyEditors;
 
 /**
  * A table of the objects in one list of a model, such as a library's books:
@@ -96,6 +97,7 @@ public class ModelTable {
 	private final Set<EObject> watched = new HashSet<>();
 	private EObject owner;
 	private EReference reference;
+	private PropertyEditors editors = PropertyEditors.fromAnnotations();
 
 	private final AdapterImpl ownerListener = new AdapterImpl() {
 		@Override
@@ -139,6 +141,18 @@ public class ModelTable {
 			unwatch();
 			labels.dispose();
 		});
+	}
+
+	/**
+	 * Sets how cells are edited; by default as {@link PropertyEditors#fromAnnotations()}
+	 * chooses, the same as the property sheet.
+	 */
+	public void setPropertyEditors(PropertyEditors editors) {
+		this.editors = Objects.requireNonNull(editors);
+	}
+
+	public PropertyEditors getPropertyEditors() {
+		return editors;
 	}
 
 	private void createColumn(Column column) {
@@ -367,7 +381,7 @@ public class ModelTable {
 				editor.dispose();
 			}
 			EObject object = (EObject) element;
-			editor = new PropertyDescriptor(object, getDescriptor(object, feature))
+			editor = new ModelPropertyDescriptor(object, getDescriptor(object, feature), editors)
 					.createPropertyEditor(viewer.getTable());
 			return editor;
 		}

@@ -10,6 +10,7 @@ package <%=ApplicationNames.packageName(genModel)%>;
 <%genModel.addImport("org.vernacular.app.ui.ModelPerspective");%>
 <%if (problems) {%>
 <%genModel.addImport("java.util.List");%>
+<%genModel.addImport("org.eclipse.ui.IPageLayout");%>
 <%genModel.addImport("org.vernacular.validation.ui.ProblemsView");%>
 <%}%>
 
@@ -50,7 +51,7 @@ public class <%=className%> extends ModelPerspective
 	@Override
 	protected List<String> getBottomViewIds()
 	{
-		return List.of(ProblemsView.ID);
+		return List.of(ProblemsView.ID, IPageLayout.ID_PROP_SHEET);
 	}
 <%}%>
 

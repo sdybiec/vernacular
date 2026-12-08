@@ -308,6 +308,40 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 
+### Properties
+
+`ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on
+EMF's page, so edits are undoable commands, and it keeps that page's categories, advanced
+properties, Restore Default Value and Copy actions. On top of these:
+- properties are listed in the order the model declares them, not alphabetically;
+- a property with an error or warning has a marker on its value's icon, and the problem's
+  message appears in the status line;
+- editors come from `PropertyEditors`, which table cells use too.
+
+`PropertyEditors` chooses a property's cell editor from, in order:
+1. the item property descriptor, if it implements `PropertyEditorFactory`;
+2. a factory registered for the feature;
+3. the feature's `editor` annotation;
+4. a factory for the feature's type.
+
+When none of these applies, EMF's own editor is used. Two editors can be named in
+annotations:
+
+| `editor` | For | |
+|---|---|---|
+| `color` | a string such as `#1E90FF`, or an `RGB` | A color chooser (always used for `RGB`) |
+| `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
+
+```java
+PropertyEditors editors = PropertyEditors.fromAnnotations()
+        .feature(LibraryPackage.Literals.NOVEL__GENRE,
+                PropertyEditors.suggestions(novel -> List.of("Fantasy", "Mystery", "Science fiction")));
+```
+
+In an application, the navigator and table editors give the Properties view a
+`DocumentPropertySheetPage`, which follows the document and its problems, and the default
+perspective shows the view. Override `createPropertySheetPage()` to use other editors.
+
 ### With validation
 
 Build `EditorValidation` on an editing domain whose adapter factory is the
