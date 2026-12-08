@@ -30,6 +30,9 @@ import org.eclipse.emf.edit.ui.dnd.LocalTransfer;
 import org.eclipse.emf.edit.ui.dnd.ViewerDragAdapter;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.IToolBarManager;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.Action;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.ISelectionChangedListener;
 import org.eclipse.jface.viewers.ISelectionProvider;
@@ -81,6 +84,18 @@ public abstract class ModelNavigator extends ViewPart
 
 	private final Map<EClass, Consumer<EObject>> openers = new HashMap<>();
 	private boolean listsOpenInTables;
+	private static final String OPEN_IN_TABLE = "org.vernacular.app.ui.openInTable";
+	private final IAction openInTableAction = new Action("Open in Table") {
+		{
+			setId(OPEN_IN_TABLE);
+			setToolTipText("Open this tab's lists in tables");
+		}
+
+		@Override
+		public void run() {
+			openTabInTables();
+		}
+	};
 	private final List<TreeViewer> viewers = new ArrayList<>();
 	private final List<EditorContextMenu> menus = new ArrayList<>();
 	private final SelectionProvider selectionProvider = new SelectionProvider();
@@ -137,7 +152,34 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	public ModelNavigator setListsOpenInTables(boolean open) {
 		listsOpenInTables = open;
+		IToolBarManager toolBar = getViewSite().getActionBars().getToolBarManager();
+		if (open && toolBar.find(OPEN_IN_TABLE) == null) {
+			toolBar.add(openInTableAction);
+		} else if (!open) {
+			toolBar.remove(OPEN_IN_TABLE);
+		}
+		toolBar.update(true);
 		return this;
+	}
+
+	/** The tool bar action opening the showing tab's lists in table editors, once lists open in tables. */
+	public IAction getOpenInTableAction() {
+		return openInTableAction;
+	}
+
+	private void openTabInTables() {
+		Tab tab = getShowingTab();
+		if (tab == null || !getDocument().isOpen()) {
+			return;
+		}
+		for (EReference reference : tab.references()) {
+			try {
+				ModelTableEditor.open(getSite().getPage(), getDocument(), getDocument().getRoot(), reference);
+			} catch (PartInitException e) {
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
+						e.getStatus());
+			}
+		}
 	}
 
 	@Override
@@ -267,6 +309,13 @@ public abstract class ModelNavigator extends ViewPart
 	public TreeViewer getViewer() {
 		CTabItem item = folder == null ? null : folder.getSelection();
 		return item == null ? null : (TreeViewer) item.getData();
+	}
+
+	/** The tab that is showing, or {@code null}. */
+	public Tab getShowingTab() {
+		TreeViewer viewer = getViewer();
+		int index = viewers.indexOf(viewer);
+		return index < 0 ? null : tabs.get(index);
 	}
 
 	/** The tabs, in order. */

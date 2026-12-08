@@ -403,6 +403,23 @@ The window shows the model's name in its title, with a star while there are unsa
 `DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
 can a front end that has no file dialogs.
 
+## Example: Librarian
+
+`examples/org.vernacular.examples.library` is a complete application with no generated code. It
+consists of an annotated `library.ecore`, EMF's reflective item providers, and four small
+classes. Its annotations set up:
+- labels (`{title}[ by {author}]`);
+- the navigator's People and Holdings tabs;
+- books partitioned by first letter;
+- the table's columns and the New Book wizard;
+- the rule that a writer can't be deleted while a book names them.
+
+To run it from Eclipse, import the projects and launch an Eclipse Application with the
+application `org.vernacular.examples.library.application`.
+
+`tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
+opens the window, and the tests drive the navigator, a table editor and saving.
+
 ## Building
 
 You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,

@@ -1,0 +1,31 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.examples.library;
+
+import java.util.List;
+
+import org.vernacular.app.ui.ModelApplication;
+import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+
+/** Librarian: an application for one library file. */
+public class LibraryApplication extends ModelApplication {
+
+	/** The application's id. */
+	public static final String ID = "org.vernacular.examples.library.application";
+
+	/** The window's title. */
+	public static final String NAME = "Librarian";
+
+	@Override
+	protected ModelWorkbenchAdvisor createAdvisor() {
+		return new ModelWorkbenchAdvisor(Library.getDocument(), NAME, LibraryPerspective.ID,
+				List.of(Library.EXTENSION));
+	}
+}

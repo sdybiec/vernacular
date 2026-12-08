@@ -69,6 +69,7 @@ bounded context, table editors, persistence.
 | ✅ | `ModelTableEditor`: a list of the shared document in a table; one `DocumentSaveable` for every part |
 | ✅ | File actions: New, Open, Close, Save, Save As, recent models; unsaved changes asked about once |
 | ✅ | `ModelApplication`, workbench and action bar advisors, `ModelPerspective` |
+| ✅ | Librarian example from an annotated Ecore model, with tests run inside the application |
 
 The old application was generated per model. Vernacular's is a set of classes to subclass,
 configured by the same annotations as the presentation. The old table editor's cursor classes

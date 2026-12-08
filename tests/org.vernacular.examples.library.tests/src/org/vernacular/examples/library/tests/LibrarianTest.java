@@ -1,0 +1,117 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.examples.library.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.swt.widgets.MenuItem;
+import org.eclipse.ui.IEditorReference;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PlatformUI;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.app.NavigatorTabs.Tab;
+import org.vernacular.app.ui.ModelTableEditor;
+import org.vernacular.examples.library.Library;
+import org.vernacular.examples.library.LibraryApplication;
+import org.vernacular.examples.library.LibraryNavigator;
+import org.vernacular.examples.library.LibraryPerspective;
+
+/** Runs inside Librarian itself: its own advisor, window, menus and perspective. */
+class LibrarianTest {
+
+	private final ModelDocument document = Library.getDocument();
+
+	@TempDir
+	Path folder;
+
+	@AfterEach
+	void tearDown() {
+		// Leave nothing unsaved, so exiting asks nothing.
+		document.close();
+	}
+
+	private IWorkbenchWindow window() {
+		return PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+	}
+
+	private IWorkbenchPage page() {
+		return window().getActivePage();
+	}
+
+	@Test
+	void startsWithItsWindowMenusAndPerspective() {
+		assertEquals(LibraryApplication.NAME, window().getShell().getText());
+		assertEquals(LibraryPerspective.ID, page().getPerspective().getId());
+		assertNotNull(page().findView(LibraryNavigator.ID));
+		List<String> menus = new ArrayList<>();
+		for (MenuItem item : window().getShell().getMenuBar().getItems()) {
+			menus.add(item.getText());
+		}
+		assertEquals(List.of("&File", "&Edit", "&Help"), menus);
+	}
+
+	@Test
+	void editsALibraryFromTheNavigatorAndATable() throws Exception {
+		URI uri = URI.createFileURI(folder.resolve("city.library").toString());
+		document.createNew(uri);
+		assertEquals("*city.library - Librarian", window().getShell().getText());
+
+		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+		assertEquals(List.of("People", "Holdings"), navigator.getTabs().stream().map(Tab::title).toList());
+
+		EditingDomain domain = document.getEditingDomain();
+		EObject library = document.getRoot();
+		EObject herbert = EcoreUtil.create(Library.WRITER);
+		herbert.eSet(Library.WRITER.getEStructuralFeature("name"), "Frank Herbert");
+		EObject dune = EcoreUtil.create(Library.BOOK);
+		dune.eSet(Library.BOOK.getEStructuralFeature("title"), "Dune");
+		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_WRITERS, herbert));
+		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_BOOKS, dune));
+		domain.getCommandStack().execute(
+				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("author"), herbert));
+
+		navigator.showTab(navigator.getTabs().get(1));
+		navigator.getOpenInTableAction().run();
+		IEditorReference[] editors = page().getEditorReferences();
+		assertEquals(1, editors.length);
+		ModelTableEditor table = (ModelTableEditor) editors[0].getEditor(true);
+		assertEquals("Books", table.getPartName());
+		assertEquals("Dune by Frank Herbert", table.getTable().getViewer().getTable().getItem(0).getText(0));
+		assertEquals("Frank Herbert", table.getTable().getText(
+				org.vernacular.edit.ui.table.Column.label(), herbert));
+
+		table.doSave(null);
+		assertFalse(document.isDirty());
+		assertEquals("city.library - Librarian", window().getShell().getText());
+		assertTrue(Files.readString(folder.resolve("city.library")).contains("Dune"));
+
+		document.close();
+		assertEquals(0, page().getEditorReferences().length);
+		assertEquals(LibraryApplication.NAME, window().getShell().getText());
+	}
+}
