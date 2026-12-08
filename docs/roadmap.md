@@ -34,13 +34,20 @@ and tests for the behaviour it adds.
 | Generated item providers edited for overlays | `ValidationDecoratorAdapterFactory` | Works with any item provider |
 | log4j, Guava | Nothing | Fewer runtime dependencies |
 
-## Stage 2: Editor adapters
+## Stage 2: Editor adapters (in progress)
 
-GenModel extensions and generator for presentation providers: labels, overlay decorations,
-context menus, deletion integrity rules, initialization wizards, and non-model intermediaries
-(`Single`, `Partitioned`, `PartitionedWithinSingle` with fixed-size or classifier partitions).
-Generated code will be tested with snapshot tests, and the partitioned-list runtime brought
-over from EDocument.
+| | |
+|---|---|
+| ✅ | Label templates from annotations, refreshed when anything they show changes |
+| ✅ | Group references: intermediary nodes per containment reference, with a default for classes with several kinds of children |
+| ✅ | List partitioning: none, fixed size, or a Java classifier; commands through group and partition nodes |
+| ⏳ | Safe deletion: references cleared, cascades and vetoes from annotations, a preview, one undoable command |
+| | Overlay decorations and context menus |
+| | Initialization wizards |
+
+The old framework's non-model intermediaries (`Single`, `Partitioned`,
+`PartitionedWithinSingle`) are now two settings: whether a reference is grouped, and how it is
+partitioned.
 
 ## Stage 3: Application framework
 
@@ -54,6 +61,11 @@ navigator per bounded context, table editors, persistence.
   places EMF's do. The JET builder isn't needed: a test compiles each template inside OSGi and
   fails if the committed Java class is out of date (`-Dvernacular.updateTemplates=true`
   rewrites it). Snapshot tests keep generated output reviewable.
+
+- **Presentation is read at run time, not generated.** The old framework generated item
+  providers from GenModel extensions. Vernacular reads Ecore annotations (or code) through a
+  decorator over any item providers. Changing a label or a grouping needs no regeneration,
+  works with reflective editors, and is tested without generated code.
 
 ## Open questions
 

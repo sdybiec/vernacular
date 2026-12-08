@@ -13,7 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stage 1, validation, is nearly done. APIs may change before 1.0.
+> **Status:** early. Stage 1, validation, is done; stage 2, editor adapters, is under way.
+> APIs may change before 1.0.
 
 ## Validation
 
@@ -124,6 +125,68 @@ regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in ann
 reported as warnings, and the rest is still generated. The generator uses EMF's JET templates
 and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.
 
+## Presentation
+
+`org.vernacular.edit` shows a model in the user's terms without changing its item providers.
+`PresentationAdapterFactory` decorates any item providers, generated or reflective. It reads
+its settings from Ecore annotations with source `http://www.vernacular.org/presentation`, or
+from code, which wins where both are given:
+
+```java
+Presentation presentation = Presentation.fromAnnotations()
+        .label(LibraryPackage.Literals.BOOK, "{title}[ by {author}]")
+        .partition(LibraryPackage.Literals.LIBRARY__BOOKS, 50);
+AdapterFactory adapterFactory = new PresentationAdapterFactory(itemProviders, presentation);
+```
+
+### Labels
+
+An EClass's `label` annotation is a template such as `{title}[ by {author}]`. `{author}` is
+shown as the author's own label, `{books#}` counts a list, and `[...]` is left out when a value
+in it is empty. Subclasses inherit templates. Labels refresh when anything they show changes,
+including another object's label.
+
+### Grouping and partitioning
+
+These tree nodes are not part of the model. A user can still use them as normal: New Child,
+paste, drag and drop, and delete on a group or partition all act on the owner's reference, as
+one undoable command.
+
+**Group references** (`true` / `false`) puts all of a reference's elements under an
+intermediary tree node. A Library might contain two separate containment lists, writers and
+books. Shown directly under the library, the two kinds are mixed together. Intermediary
+"Writers" and "Books" nodes act as virtual folders in the tree, without UI-only classes in the
+domain model.
+
+- `group` on a many-valued containment EReference: `true`, `false`, or the node's name.
+- When a reference doesn't say, its class decides (`groupReferences` on the EClass). Without
+  that setting, references are grouped when the class has more than one containment reference
+  and at least one of them is many-valued.
+
+**List partitioning** (none, fixed size, classifier) splits a many-valued list into
+sub-groups, each under its own intermediary tree node. Use the `partition` annotation on the
+EReference:
+
+| Value | Behavior |
+|---|---|
+| `none` | EMF's default: no intermediary nodes (the default) |
+| `size:50` or `50` | Fixed size: buckets of at most 50 elements ("1–50", "51–100", …), once there are more than 50 |
+| `classifier:ID` | A Java `PartitionClassifier` decides the possible partitions and which elements belong in each |
+
+```java
+presentation.classifier("decade", new PartitionClassifier() {
+    public List<?> getPartitions(Context context, List<? extends EObject> books) {
+        return decadesOf(books);     // the partitions, in order; an empty list means none
+    }
+    public Object classify(Context context, EObject book) {
+        return decadeOf(book);       // null, or an unlisted key: shown after the partitions
+    }
+});
+```
+
+`PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
+`classifier:firstLetter`, and its partitions use the labels the tree shows.
+
 ## Building
 
 You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,
@@ -153,9 +216,11 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 | `bundles/org.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
 | `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
+| `bundles/org.vernacular.edit` | Label templates, group and partition nodes for EMF.Edit |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
 | `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
+| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, and commands through group nodes |
 
 ## Contributing
 

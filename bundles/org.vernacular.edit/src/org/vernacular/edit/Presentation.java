@@ -10,24 +10,43 @@
 package org.vernacular.edit;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.EReference;
 import org.vernacular.edit.label.LabelTemplate;
 
 /**
- * How a model is shown to its users: label templates and, later, groups and
- * deletion rules. Declare it on the Ecore model with annotations whose source
- * is {@link #SOURCE}, or in code; code wins where both say something.
+ * How a model is shown to its users: label templates, and group and partition
+ * nodes that are shown in a tree but are not part of the model. Declare it on
+ * the Ecore model with annotations whose source is {@link #SOURCE}, or in code;
+ * code wins where both say something.
  * <p>
  * Annotation keys:
  * <ul>
  * <li>on an EClass, {@code label}: a {@link LabelTemplate}, such as
  * {@code "{title}[ ({pages} pages)]"}. Subclasses inherit it.</li>
+ * <li>on an EClass, {@code groupReferences}: {@code true} or {@code false},
+ * whether its many-valued containment references are grouped when they do not
+ * say so themselves. Without it, they are grouped when the class has more than
+ * one containment reference and at least one of them is many-valued (see
+ * {@link #isGroupingReferences}).</li>
+ * <li>on a many-valued containment EReference, {@code group}: {@code true} to
+ * show its values under a group node named after the reference, the group
+ * node's name, or {@code false} for no group node.</li>
+ * <li>on a many-valued containment EReference, {@code partition}:
+ * {@code none} (the default), {@code size:N} or just {@code N} (runs of at most
+ * N values, once there are more than N), or {@code classifier:ID} (a
+ * {@link PartitionClassifier} registered with {@link #classifier}; the
+ * classifier {@value #FIRST_LETTER} is built in).</li>
  * </ul>
+ * Group and partition nodes are tree nodes only: they are not added to the
+ * model.
+ * <p>
  * A presentation is read on the thread that builds labels; it is not thread
  * safe.
  */
@@ -39,11 +58,88 @@ public class Presentation {
 	/** Annotation key for an EClass's label template. */
 	public static final String LABEL = "label";
 
+	/** Annotation key for grouping a containment reference's values. */
+	public static final String GROUP = "group";
+
+	/** Annotation key for partitioning a containment reference's values. */
+	public static final String PARTITION = "partition";
+
+	/** Annotation key for whether a class groups its references by default. */
+	public static final String GROUP_REFERENCES = "groupReferences";
+
+	/** The id of the built-in {@link PartitionClassifier#byFirstLetter} classifier. */
+	public static final String FIRST_LETTER = "firstLetter";
+
+	/**
+	 * How a containment reference's values are arranged in a tree.
+	 *
+	 * @param groupLabel   the group node's name, or {@code null} for no group
+	 *                     node
+	 * @param partitioning how to split the values into partition nodes
+	 */
+	public record Grouping(String groupLabel, Partitioning partitioning) {
+
+		public Grouping {
+			partitioning = partitioning == null ? Partitioning.NONE : partitioning;
+		}
+
+		/** Whether the values sit under a group node. */
+		public boolean isGrouped() {
+			return groupLabel != null;
+		}
+
+		/** Whether the values are split into partitions. */
+		public boolean isPartitioned() {
+			return partitioning != Partitioning.NONE;
+		}
+
+		/** Whether the values are shown other than as usual. */
+		boolean isArranged() {
+			return isGrouped() || isPartitioned();
+		}
+	}
+
+	/** How a list is split into partition nodes. */
+	public sealed interface Partitioning permits NoPartitions, FixedSize, Classified {
+
+		/** No partitions: EMF's usual arrangement. */
+		Partitioning NONE = new NoPartitions();
+	}
+
+	/** No partitions. Use {@link Partitioning#NONE}. */
+	public record NoPartitions() implements Partitioning {
+	}
+
+	/**
+	 * Runs of at most {@code size} values, such as "1–50" and "51–100", once
+	 * there are more than {@code size} values.
+	 */
+	public record FixedSize(int size) implements Partitioning {
+		public FixedSize {
+			if (size < 1) {
+				throw new IllegalArgumentException("Partition size must be at least 1: " + size);
+			}
+		}
+	}
+
+	/** Partitions that a {@link PartitionClassifier} decides. */
+	public record Classified(PartitionClassifier classifier) implements Partitioning {
+		public Classified {
+			Objects.requireNonNull(classifier, "classifier");
+		}
+	}
+
 	private static final LabelTemplate NONE = null;
 
 	private final boolean useAnnotations;
 	private final Map<EClass, String> labels = new HashMap<>();
 	private final Map<EClass, java.util.Optional<LabelTemplate>> compiled = new HashMap<>();
+	private final Map<EReference, String> groupLabels = new HashMap<>();
+	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
+	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
+	private final Map<String, PartitionClassifier> classifiers = new HashMap<>();
+	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
+	private static final String UNGROUPED = new String("ungrouped");
 
 	/** A presentation read from the model's annotations. */
 	public static Presentation fromAnnotations() {
@@ -57,6 +153,7 @@ public class Presentation {
 
 	protected Presentation(boolean useAnnotations) {
 		this.useAnnotations = useAnnotations;
+		classifiers.put(FIRST_LETTER, PartitionClassifier.byFirstLetter(0));
 	}
 
 	/** Sets the label template for a class and its subclasses. */
@@ -65,6 +162,211 @@ public class Presentation {
 		labels.put(Objects.requireNonNull(eClass), template);
 		compiled.clear();
 		return this;
+	}
+
+	/**
+	 * Shows a many-valued containment reference's values under a group node.
+	 *
+	 * @param label the group node's name, or {@code null} for the reference's
+	 *              name
+	 */
+	public Presentation group(EReference reference, String label) {
+		checkGroupable(reference);
+		groupLabels.put(reference, label != null ? label : humanize(reference.getName()));
+		return changed();
+	}
+
+	/** Shows a many-valued containment reference's values without a group node. */
+	public Presentation ungroup(EReference reference) {
+		checkGroupable(reference);
+		groupLabels.put(reference, UNGROUPED);
+		return changed();
+	}
+
+	/**
+	 * Sets whether a class groups those of its many-valued containment
+	 * references that are not set up one by one. Subclasses inherit it.
+	 */
+	public Presentation groupReferences(EClass eClass, boolean group) {
+		groupingReferences.put(Objects.requireNonNull(eClass), group);
+		return changed();
+	}
+
+	/** Splits a many-valued containment reference's values into partition nodes. */
+	public Presentation partition(EReference reference, Partitioning partitioning) {
+		checkGroupable(reference);
+		partitionings.put(reference, partitioning == null ? Partitioning.NONE : partitioning);
+		return changed();
+	}
+
+	/** Splits a many-valued containment reference's values into runs of at most {@code size}. */
+	public Presentation partition(EReference reference, int size) {
+		return partition(reference, new FixedSize(size));
+	}
+
+	/** Splits a many-valued containment reference's values as a classifier decides. */
+	public Presentation partition(EReference reference, PartitionClassifier classifier) {
+		return partition(reference, new Classified(classifier));
+	}
+
+	/**
+	 * Registers a classifier for {@code partition} annotations of the form
+	 * {@code classifier:ID}.
+	 */
+	public Presentation classifier(String id, PartitionClassifier classifier) {
+		classifiers.put(Objects.requireNonNull(id), Objects.requireNonNull(classifier));
+		return changed();
+	}
+
+	private static void checkGroupable(EReference reference) {
+		if (!isGroupable(reference)) {
+			throw new IllegalArgumentException(
+					"Only many-valued containment references can be grouped or partitioned: "
+							+ reference.getName());
+		}
+	}
+
+	private static boolean isGroupable(EReference reference) {
+		return reference.isContainment() && reference.isMany();
+	}
+
+	private Presentation changed() {
+		resolvedGroupings.clear();
+		return this;
+	}
+
+	/**
+	 * Returns how a reference's values are arranged in an object of a class,
+	 * or {@code null} if they are shown as usual: not grouped and not
+	 * partitioned. References that are not many-valued containments are always
+	 * shown as usual.
+	 *
+	 * @throws IllegalArgumentException if a {@code partition} annotation is
+	 *                                  malformed or names an unknown
+	 *                                  classifier
+	 */
+	public Grouping getGrouping(EClass eClass, EReference reference) {
+		return resolvedGroupings.computeIfAbsent(eClass, this::resolveGroupings).get(reference);
+	}
+
+	/**
+	 * Returns the grouped or partitioned containment references of a class, in
+	 * feature order.
+	 */
+	public List<EReference> getGroupedReferences(EClass eClass) {
+		return List.copyOf(resolvedGroupings.computeIfAbsent(eClass, this::resolveGroupings).keySet());
+	}
+
+	private Map<EReference, Grouping> resolveGroupings(EClass eClass) {
+		Map<EReference, Grouping> result = new java.util.LinkedHashMap<>();
+		boolean groupByDefault = isGroupingReferences(eClass);
+		for (EReference reference : eClass.getEAllContainments()) {
+			if (!isGroupable(reference)) {
+				continue;
+			}
+			String label = groupLabels.get(reference);
+			if (label == null) {
+				String group = annotation(reference, GROUP);
+				label = group == null ? null
+						: "false".equalsIgnoreCase(group) ? UNGROUPED
+								: "true".equalsIgnoreCase(group) ? humanize(reference.getName()) : group;
+			}
+			if (label == null && groupByDefault) {
+				label = humanize(reference.getName());
+			}
+			Partitioning partitioning = partitionings.get(reference);
+			if (partitioning == null) {
+				String partition = annotation(reference, PARTITION);
+				partitioning = partition == null ? Partitioning.NONE : parsePartitioning(partition);
+			}
+			Grouping grouping = new Grouping(label == UNGROUPED ? null : label, partitioning);
+			if (grouping.isArranged()) {
+				result.put(reference, grouping);
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Whether a class groups those of its many-valued containment references
+	 * that are not set up one by one: as set in code or by a
+	 * {@code groupReferences} annotation on it or its nearest supertype that
+	 * has one, else when it has more than one containment reference and at
+	 * least one of them is many-valued. Then grouping keeps the different
+	 * kinds of children apart, such as a library's writers and books.
+	 */
+	public boolean isGroupingReferences(EClass eClass) {
+		Boolean own = ownGroupingReferences(eClass);
+		List<EClass> superTypes = eClass.getEAllSuperTypes();
+		for (int i = superTypes.size() - 1; own == null && i >= 0; i--) {
+			own = ownGroupingReferences(superTypes.get(i));
+		}
+		if (own != null) {
+			return own;
+		}
+		List<EReference> containments = eClass.getEAllContainments();
+		return containments.size() > 1 && containments.stream().anyMatch(EReference::isMany);
+	}
+
+	private Boolean ownGroupingReferences(EClass eClass) {
+		Boolean group = groupingReferences.get(eClass);
+		if (group != null) {
+			return group;
+		}
+		String value = annotation(eClass, GROUP_REFERENCES);
+		return value == null ? null : Boolean.valueOf(value.strip());
+	}
+
+	/**
+	 * Parses a {@code partition} annotation: {@code none}, {@code size:N},
+	 * {@code N} or {@code classifier:ID}.
+	 *
+	 * @throws IllegalArgumentException if the text is none of these, or names
+	 *                                  an unknown classifier
+	 */
+	public Partitioning parsePartitioning(String text) {
+		String value = text.strip();
+		if (value.equals("none")) {
+			return Partitioning.NONE;
+		}
+		if (value.startsWith("classifier:")) {
+			String id = value.substring(11).strip();
+			PartitionClassifier classifier = classifiers.get(id);
+			if (classifier == null) {
+				throw new IllegalArgumentException("No partition classifier '" + id + "' is registered");
+			}
+			return new Classified(classifier);
+		}
+		try {
+			if (value.matches("\\d+")) {
+				return new FixedSize(Integer.parseInt(value));
+			}
+			if (value.startsWith("size:")) {
+				return new FixedSize(Integer.parseInt(value.substring(5).strip()));
+			}
+		} catch (NumberFormatException e) {
+			// fall through
+		}
+		throw new IllegalArgumentException(
+				"Partitioning must be none, size:N or classifier:ID, not '" + text + "'");
+	}
+
+	/** Turns a feature name such as {@code booksOnLoan} into "Books on loan". */
+	public static String humanize(String name) {
+		StringBuilder text = new StringBuilder();
+		for (int i = 0; i < name.length(); i++) {
+			char c = name.charAt(i);
+			if (i == 0) {
+				text.append(Character.toUpperCase(c));
+			} else if (Character.isUpperCase(c) && !Character.isUpperCase(name.charAt(i - 1))) {
+				text.append(' ').append(Character.toLowerCase(c));
+			} else if (c == '_') {
+				text.append(' ');
+			} else {
+				text.append(c);
+			}
+		}
+		return text.toString();
 	}
 
 	/**
@@ -81,7 +383,7 @@ public class Presentation {
 			return LabelTemplate.compile(template, eClass);
 		}
 		// Nearest supertypes come last in getEAllSuperTypes().
-		java.util.List<EClass> superTypes = eClass.getEAllSuperTypes();
+		List<EClass> superTypes = eClass.getEAllSuperTypes();
 		for (int i = superTypes.size() - 1; i >= 0; i--) {
 			template = ownLabel(superTypes.get(i));
 			if (template != null) {
