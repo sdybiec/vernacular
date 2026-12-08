@@ -10,8 +10,13 @@
 package org.vernacular.validation.ui;
 
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -28,16 +33,18 @@ import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
-import org.eclipse.jface.layout.TableColumnLayout;
+import org.eclipse.jface.layout.TreeColumnLayout;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.resource.LocalResourceManager;
-import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ColumnWeightData;
 import org.eclipse.jface.viewers.IStructuredSelection;
-import org.eclipse.jface.viewers.TableViewer;
-import org.eclipse.jface.viewers.TableViewerColumn;
+import org.eclipse.jface.viewers.ITreeContentProvider;
+import org.eclipse.jface.viewers.ITreeViewerListener;
+import org.eclipse.jface.viewers.TreeExpansionEvent;
+import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.viewers.TreeViewerColumn;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
@@ -54,14 +61,57 @@ import org.vernacular.validation.tracking.ProblemList.Problem;
  * above it. It does not need the workbench, so it can sit in any SWT
  * composite: a view, a dialog or a form.
  * <p>
+ * Problems can be listed as they are, or grouped by rule or by element (see
+ * {@link #setGrouping(Grouping)}); a group shows how many problems it holds,
+ * and stays collapsed or expanded as the problems change.
+ * <p>
  * Changes to the problem list are shown in one refresh, after the change that
  * caused them has finished.
  */
 public class ProblemsTable {
 
+	/** How the table groups its problems. */
+	public enum Grouping {
+		/** One row per problem. */
+		NONE,
+		/** A group per rule, in order of rule id; problems with no rule last. */
+		RULE,
+		/**
+		 * A group per element, in the order the elements' problems are listed: an
+		 * element with an error comes before one with only warnings.
+		 */
+		ELEMENT
+	}
+
+	/**
+	 * A group row: the problems that share a rule or an element.
+	 *
+	 * @param grouping how the group was made
+	 * @param key      the rule id or element; {@code null} for problems with no rule
+	 * @param problems the problems shown in the group
+	 */
+	public record Group(Grouping grouping, Object key, List<Problem> problems) {
+
+		/** Groups are the same when they group by the same key, whatever they hold. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Group group && grouping == group.grouping && Objects.equals(key, group.key);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(grouping, key);
+		}
+
+		/** The most severe of the group's problems. */
+		public int severity() {
+			return problems.stream().mapToInt(Problem::severity).max().orElse(Diagnostic.OK);
+		}
+	}
+
 	private final Composite control;
 	private final Label summary;
-	private final TableViewer viewer;
+	private final TreeViewer viewer;
 	private final LocalResourceManager resources;
 	private final List<Consumer<Problem>> openListeners = new CopyOnWriteArrayList<>();
 	private BiConsumer<Problem, Fix> fixHandler;
@@ -72,6 +122,9 @@ public class ProblemsTable {
 	private final Set<Integer> shownSeverities = new HashSet<>(
 			Set.of(Diagnostic.ERROR, Diagnostic.WARNING, Diagnostic.INFO));
 	private EObject scope;
+	private Grouping grouping = Grouping.NONE;
+	private List<Problem> shownProblems = List.of();
+	private final Set<Group> collapsed = new HashSet<>();
 	private boolean refreshPending;
 
 	public ProblemsTable(Composite parent) {
@@ -82,64 +135,94 @@ public class ProblemsTable {
 		summary = new Label(control, SWT.NONE);
 		GridDataFactory.fillDefaults().grab(true, false).indent(4, 2).applyTo(summary);
 
-		Composite tableHolder = new Composite(control, SWT.NONE);
-		GridDataFactory.fillDefaults().grab(true, true).applyTo(tableHolder);
-		TableColumnLayout layout = new TableColumnLayout();
-		tableHolder.setLayout(layout);
-		viewer = new TableViewer(tableHolder, SWT.MULTI | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
-		viewer.getTable().setHeaderVisible(true);
-		viewer.getTable().setLinesVisible(true);
-		viewer.setContentProvider(ArrayContentProvider.getInstance());
+		Composite treeHolder = new Composite(control, SWT.NONE);
+		GridDataFactory.fillDefaults().grab(true, true).applyTo(treeHolder);
+		TreeColumnLayout layout = new TreeColumnLayout();
+		treeHolder.setLayout(layout);
+		viewer = new TreeViewer(treeHolder, SWT.MULTI | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
+		viewer.getTree().setHeaderVisible(true);
+		viewer.getTree().setLinesVisible(true);
+		viewer.setContentProvider(new GroupContentProvider());
 
 		column(layout, "Description", 50, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				return ((Problem) element).message();
+				return element instanceof Group group ? groupText(group) : ((Problem) element).message();
 			}
 
 			@Override
 			public Image getImage(Object element) {
+				if (element instanceof Group group) {
+					return group.grouping() == Grouping.ELEMENT && itemLabels != null
+							? itemLabels.getImage(group.key())
+							: severityImage(group.severity());
+				}
 				return severityImage(((Problem) element).severity());
 			}
 		});
 		column(layout, "Element", 25, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				Problem problem = (Problem) element;
-				return itemLabels != null ? itemLabels.getText(problem.object()) : labels.objectLabel(problem.object());
+				return element instanceof Problem problem && grouping != Grouping.ELEMENT ? objectText(problem.object())
+						: "";
 			}
 
 			@Override
 			public Image getImage(Object element) {
-				return itemLabels != null ? itemLabels.getImage(((Problem) element).object()) : null;
+				return element instanceof Problem problem && grouping != Grouping.ELEMENT && itemLabels != null
+						? itemLabels.getImage(problem.object())
+						: null;
 			}
 		});
 		column(layout, "Field", 15, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				Problem problem = (Problem) element;
-				return problem.feature() == null ? "" : labels.featureLabel(problem.object(), problem.feature());
+				return element instanceof Problem problem && problem.feature() != null
+						? labels.featureLabel(problem.object(), problem.feature())
+						: "";
 			}
 		});
 		column(layout, "Rule", 10, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
-				return Objects.requireNonNullElse(((Problem) element).ruleId(), "");
+				return element instanceof Problem problem ? Objects.requireNonNullElse(problem.ruleId(), "") : "";
 			}
 		});
 
 		viewer.addOpenListener(event -> {
-			if (event.getSelection() instanceof IStructuredSelection selection
-					&& selection.getFirstElement() instanceof Problem problem) {
-				for (Consumer<Problem> openListener : openListeners) {
-					openListener.accept(problem);
+			if (event.getSelection() instanceof IStructuredSelection selection) {
+				if (selection.getFirstElement() instanceof Problem problem) {
+					for (Consumer<Problem> openListener : openListeners) {
+						openListener.accept(problem);
+					}
+				} else if (selection.getFirstElement() instanceof Group group) {
+					boolean expand = !viewer.getExpandedState(group);
+					viewer.setExpandedState(group, expand);
+					if (expand) {
+						collapsed.remove(group);
+					} else {
+						collapsed.add(group);
+					}
+				}
+			}
+		});
+		viewer.addTreeListener(new ITreeViewerListener() {
+			@Override
+			public void treeExpanded(TreeExpansionEvent event) {
+				collapsed.remove(event.getElement());
+			}
+
+			@Override
+			public void treeCollapsed(TreeExpansionEvent event) {
+				if (event.getElement() instanceof Group group) {
+					collapsed.add(group);
 				}
 			}
 		});
 		MenuManager menu = new MenuManager();
 		menu.setRemoveAllWhenShown(true);
 		menu.addMenuListener(this::fillContextMenu);
-		viewer.getTable().setMenu(menu.createContextMenu(viewer.getTable()));
+		viewer.getTree().setMenu(menu.createContextMenu(viewer.getTree()));
 		control.addDisposeListener(event -> menu.dispose());
 
 		control.addDisposeListener(event -> {
@@ -213,7 +296,11 @@ public class ProblemsTable {
 		return control;
 	}
 
-	public TableViewer getViewer() {
+	/**
+	 * Returns the viewer. Its elements are {@link Problem}s, and {@link Group}s
+	 * while the table groups them.
+	 */
+	public TreeViewer getViewer() {
 		return viewer;
 	}
 
@@ -230,7 +317,17 @@ public class ProblemsTable {
 		}
 		List<Problem> all = input == null ? List.of() : input.getProblems();
 		List<Problem> shown = all.stream().filter(this::isShown).toList();
-		viewer.setInput(shown);
+		shownProblems = shown;
+		viewer.getTree().setRedraw(false);
+		try {
+			List<Object> roots = roots(shown);
+			viewer.setInput(roots);
+			collapsed.retainAll(roots);
+			viewer.setExpandedElements(roots.stream().filter(root -> root instanceof Group && !collapsed.contains(root))
+					.toArray());
+		} finally {
+			viewer.getTree().setRedraw(true);
+		}
 		String text = summarize(input);
 		if (shown.size() < all.size()) {
 			text += " (" + shown.size() + " of " + all.size() + " shown)";
@@ -268,10 +365,101 @@ public class ProblemsTable {
 		return scope;
 	}
 
-	/** Returns the problems the table shows, after filtering. */
-	@SuppressWarnings("unchecked")
+	/**
+	 * Groups the problems by rule or by element, or lists them ungrouped for
+	 * {@link Grouping#NONE}. Groups start expanded.
+	 */
+	public void setGrouping(Grouping grouping) {
+		Objects.requireNonNull(grouping);
+		if (this.grouping != grouping) {
+			this.grouping = grouping;
+			collapsed.clear();
+			refresh();
+		}
+	}
+
+	public Grouping getGrouping() {
+		return grouping;
+	}
+
+	/** Returns the problems the table shows, after filtering, in the order they are listed. */
 	public List<Problem> getShownProblems() {
-		return (List<Problem>) viewer.getInput();
+		if (grouping == Grouping.NONE) {
+			return shownProblems;
+		}
+		List<Problem> listed = new ArrayList<>();
+		for (Object root : roots(shownProblems)) {
+			listed.addAll(((Group) root).problems());
+		}
+		return listed;
+	}
+
+	/** Returns the groups the table shows, or none while it does not group. */
+	@SuppressWarnings("unchecked")
+	public List<Group> getGroups() {
+		return grouping == Grouping.NONE ? List.of() : (List<Group>) (List<?>) viewer.getInput();
+	}
+
+	private List<Object> roots(List<Problem> shown) {
+		if (grouping == Grouping.NONE) {
+			return List.copyOf(shown);
+		}
+		Map<Object, List<Problem>> byKey = new LinkedHashMap<>();
+		for (Problem problem : shown) {
+			Object key = grouping == Grouping.RULE ? problem.ruleId() : problem.object();
+			byKey.computeIfAbsent(key, k -> new ArrayList<>()).add(problem);
+		}
+		List<Object> groups = new ArrayList<>();
+		byKey.forEach((key, problems) -> groups.add(new Group(grouping, key, List.copyOf(problems))));
+		if (grouping == Grouping.RULE) {
+			groups.sort(Comparator.comparing(group -> (String) ((Group) group).key(),
+					Comparator.nullsLast(Comparator.naturalOrder())));
+		}
+		return groups;
+	}
+
+	private String groupText(Group group) {
+		String name = group.grouping() == Grouping.ELEMENT ? objectText((EObject) group.key())
+				: group.key() == null ? "No rule" : (String) group.key();
+		return name + " (" + group.problems().size() + ")";
+	}
+
+	private String objectText(EObject object) {
+		return itemLabels != null ? itemLabels.getText(object) : labels.objectLabel(object);
+	}
+
+	/** Problems at the top level, or groups with their problems below. */
+	private static final class GroupContentProvider implements ITreeContentProvider {
+		private final Map<Problem, Group> parents = new IdentityHashMap<>();
+
+		@Override
+		public Object[] getElements(Object input) {
+			parents.clear();
+			if (!(input instanceof List<?> list)) {
+				return new Object[0];
+			}
+			for (Object root : list) {
+				if (root instanceof Group group) {
+					group.problems().forEach(problem -> parents.put(problem, group));
+				}
+			}
+			return list.toArray();
+		}
+
+		@Override
+		public Object[] getChildren(Object parent) {
+			return parent instanceof Group group ? group.problems().toArray() : new Object[0];
+		}
+
+		@Override
+		public Object getParent(Object element) {
+			return parents.get(element);
+		}
+
+		@Override
+		public boolean hasChildren(Object element) {
+			return element instanceof Group group && !group.problems().isEmpty();
+		}
 	}
 
 	private boolean isShown(Problem problem) {
@@ -345,8 +533,8 @@ public class ProblemsTable {
 		});
 	}
 
-	private void column(TableColumnLayout layout, String title, int weight, ColumnLabelProvider labelProvider) {
-		TableViewerColumn column = new TableViewerColumn(viewer, SWT.LEFT);
+	private void column(TreeColumnLayout layout, String title, int weight, ColumnLabelProvider labelProvider) {
+		TreeViewerColumn column = new TreeViewerColumn(viewer, SWT.LEFT);
 		column.getColumn().setText(title);
 		column.setLabelProvider(labelProvider);
 		layout.setColumnData(column.getColumn(), new ColumnWeightData(weight, 60, true));

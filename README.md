@@ -60,7 +60,8 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
 - **Model Problems view** (`org.vernacular.validation.ui`) lists the problems of the active
   part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
   worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
-  the part's selection. Opening a problem selects its element. `ProblemsTable` is the same
+  the part's selection. Group By in the view menu groups the problems by rule or by element,
+  with a count on each group. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
 
 #### In an EMF-generated editor

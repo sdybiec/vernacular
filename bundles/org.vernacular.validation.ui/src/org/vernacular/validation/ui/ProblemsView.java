@@ -10,6 +10,7 @@
 package org.vernacular.validation.ui;
 
 import java.net.URL;
+import java.util.EnumMap;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +23,10 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.viewers.ISelection;
@@ -42,6 +46,7 @@ import org.vernacular.validation.edit.FixCommands;
 import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
 import org.vernacular.validation.tracking.ValidationTracker;
+import org.vernacular.validation.ui.ProblemsTable.Grouping;
 
 /**
  * The Model Problems view: lists the problems of the model in the active part.
@@ -55,6 +60,10 @@ import org.vernacular.validation.tracking.ValidationTracker;
  * {@link AdapterFactoryEditingDomain}. Quick fixes from the context menu run on
  * the part's command stack, so they can be undone, when the part is an
  * {@link IEditingDomainProvider}.
+ * <p>
+ * The view menu's Group By lists problems as they are, or groups them by rule
+ * or by element. The view remembers the choice, the severities shown and
+ * whether it shows only the selected element.
  */
 public class ProblemsView extends ViewPart {
 
@@ -64,11 +73,13 @@ public class ProblemsView extends ViewPart {
 	private final Map<IWorkbenchPart, ProblemList> lists = new IdentityHashMap<>();
 	private static final String SEVERITY_KEY = "severity.";
 	private static final String SCOPE_KEY = "selectionOnly";
+	private static final String GROUPING_KEY = "grouping";
 
 	private ProblemsTable table;
 	private IWorkbenchPart followed;
 	private IMemento memento;
 	private Action selectionOnly;
+	private final Map<Grouping, Action> groupingActions = new EnumMap<>(Grouping.class);
 
 	private final ISelectionListener selectionListener = (part, selection) -> {
 		if (part == followed && selectionOnly != null && selectionOnly.isChecked()) {
@@ -140,6 +151,7 @@ public class ProblemsView extends ViewPart {
 			state.putBoolean(SEVERITY_KEY + severity, table.isSeverityShown(severity));
 		}
 		state.putBoolean(SCOPE_KEY, selectionOnly.isChecked());
+		state.putString(GROUPING_KEY, table.getGrouping().name());
 	}
 
 	private static final int[] SEVERITIES = { Diagnostic.ERROR, Diagnostic.WARNING, Diagnostic.INFO };
@@ -174,7 +186,43 @@ public class ProblemsView extends ViewPart {
 			}
 		};
 		selectionOnly.setChecked(restore(SCOPE_KEY, false));
-		getViewSite().getActionBars().getMenuManager().add(selectionOnly);
+		IMenuManager viewMenu = getViewSite().getActionBars().getMenuManager();
+		viewMenu.add(groupByMenu());
+		viewMenu.add(new Separator());
+		viewMenu.add(selectionOnly);
+	}
+
+	private MenuManager groupByMenu() {
+		Grouping restored = Grouping.NONE;
+		String saved = memento == null ? null : memento.getString(GROUPING_KEY);
+		for (Grouping grouping : Grouping.values()) {
+			if (grouping.name().equals(saved)) {
+				restored = grouping;
+			}
+		}
+		table.setGrouping(restored);
+		MenuManager menu = new MenuManager("Group By");
+		String[] names = { "None", "Rule", "Element" };
+		for (Grouping grouping : Grouping.values()) {
+			Action action = new Action(names[grouping.ordinal()], IAction.AS_RADIO_BUTTON) {
+				@Override
+				public void run() {
+					if (isChecked()) {
+						table.setGrouping(grouping);
+					}
+				}
+			};
+			action.setChecked(grouping == restored);
+			groupingActions.put(grouping, action);
+			menu.add(action);
+		}
+		return menu;
+	}
+
+	/** Groups the problems, as the Group By menu does. */
+	public void setGrouping(Grouping grouping) {
+		table.setGrouping(grouping);
+		groupingActions.forEach((each, action) -> action.setChecked(each == grouping));
 	}
 
 	private boolean restore(String key, boolean defaultValue) {

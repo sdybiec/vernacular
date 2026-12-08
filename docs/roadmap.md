@@ -100,7 +100,7 @@ resource set.
 | | |
 |---|---|
 | ✅ | Application generator: a `<model>.app` plug-in (model, application, perspective, navigator, `plugin.xml`) from a GenModel, with settings on a GenModel annotation, and a Generate Application command |
-| ⬜ | Problems view grouped by rule or by element |
+| ✅ | Problems view grouped by rule or by element; the view remembers the choice |
 | ⬜ | Property sheet extensions: combo box and color descriptors, copy, categories and filters |
 | ⬜ | Views that follow the selection |
 | ⬜ | Table-tree editors |

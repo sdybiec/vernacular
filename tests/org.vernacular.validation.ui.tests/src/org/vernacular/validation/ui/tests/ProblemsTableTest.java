@@ -30,8 +30,8 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
-import org.eclipse.swt.widgets.Table;
-import org.eclipse.swt.widgets.TableItem;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -45,6 +45,7 @@ import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
 import org.vernacular.validation.tracking.ValidationTracker;
 import org.vernacular.validation.ui.ProblemsTable;
+import org.vernacular.validation.ui.ProblemsTable.Grouping;
 
 /** Drives the problems table in a real SWT shell. Needs a display. */
 class ProblemsTableTest {
@@ -98,7 +99,7 @@ class ProblemsTableTest {
 
 		assertEquals("1 error, 1 warning", table.getSummary());
 		assertEquals(2, rows().getItemCount());
-		TableItem first = rows().getItem(0);
+		TreeItem first = rows().getItem(0);
 		assertTrue(first.getText(0).contains("Title"), first.getText(0));
 		assertEquals("Title", first.getText(2));
 		assertEquals("title", first.getText(3));
@@ -227,6 +228,87 @@ class ProblemsTableTest {
 	}
 
 	@Test
+	void groupsByRuleAndKeepsCollapsedGroupsCollapsed() {
+		EObject emma = m.newBook("Emma");
+		m.books(library).add(emma);
+		dune.eSet(m.bookTitle, "");
+		dune.eSet(m.bookPages, 1000);
+		emma.eSet(m.bookPages, 2000);
+		table.setInput(new ProblemList(tracker));
+
+		table.setGrouping(Grouping.RULE);
+		assertEquals(2, rows().getItemCount());
+		TreeItem pages = rows().getItem(0);
+		assertEquals("pages (2)", pages.getText(0));
+		assertEquals("title (1)", rows().getItem(1).getText(0));
+		assertTrue(pages.getExpanded(), "groups start expanded");
+		assertEquals(2, pages.getItemCount());
+		assertEquals("", pages.getText(3), "a group has no rule column");
+		assertEquals("pages", pages.getItem(0).getText(3));
+		assertEquals(List.of("pages", "pages", "title"),
+				table.getShownProblems().stream().map(Problem::ruleId).toList());
+
+		collapse(pages);
+		emma.eSet(m.bookPages, 3000);
+		processEvents();
+		assertFalse(rows().getItem(0).getExpanded(), "still collapsed after a refresh");
+		assertTrue(rows().getItem(1).getExpanded());
+
+		Problem title = table.getShownProblems().get(2);
+		dune.eSet(m.bookTitle, "Dune");
+		processEvents();
+		assertEquals(1, rows().getItemCount(), "the title group is gone");
+		assertFalse(table.getShownProblems().contains(title));
+
+		table.setGrouping(Grouping.NONE);
+		assertEquals(2, rows().getItemCount());
+		assertEquals(0, rows().getItem(0).getItemCount());
+		assertTrue(table.getGroups().isEmpty());
+	}
+
+	@Test
+	void groupsByElementInListOrder() {
+		EObject emma = m.newBook("Emma");
+		m.books(library).add(emma);
+		dune.eSet(m.bookTitle, "");
+		dune.eSet(m.bookPages, 1000);
+		emma.eSet(m.bookPages, 2000);
+		table.setInput(new ProblemList(tracker));
+		table.setGrouping(Grouping.ELEMENT);
+
+		List<ProblemsTable.Group> groups = table.getGroups();
+		assertEquals(List.of(dune, emma), groups.stream().map(ProblemsTable.Group::key).toList());
+		assertEquals(Diagnostic.ERROR, groups.get(0).severity());
+		assertEquals(Diagnostic.WARNING, groups.get(1).severity());
+		assertTrue(rows().getItem(0).getText(0).endsWith(" (2)"), rows().getItem(0).getText(0));
+		assertEquals("", rows().getItem(0).getItem(0).getText(1), "children repeat no element");
+
+		collapse(rows().getItem(1));
+		Problem emmasPages = groups.get(1).problems().get(0);
+		table.getViewer().setSelection(new StructuredSelection(emmasPages), true);
+		assertEquals(List.of(emmasPages), table.getSelectedProblems(), "selecting reveals a collapsed problem");
+	}
+
+	@Test
+	void opensAGroupByTogglingIt() {
+		dune.eSet(m.bookPages, 1000);
+		table.setInput(new ProblemList(tracker));
+		table.setGrouping(Grouping.RULE);
+		List<Problem> opened = new ArrayList<>();
+		table.addOpenListener(opened::add);
+
+		table.getViewer().setSelection(new StructuredSelection(table.getGroups().get(0)));
+		rows().notifyListeners(SWT.DefaultSelection, new Event());
+		assertFalse(rows().getItem(0).getExpanded());
+		assertTrue(opened.isEmpty(), "a group is not a problem to open");
+		dune.eSet(m.bookPages, 1100);
+		processEvents();
+		assertFalse(rows().getItem(0).getExpanded(), "remembered");
+		rows().notifyListeners(SWT.DefaultSelection, new Event());
+		assertTrue(rows().getItem(0).getExpanded());
+	}
+
+	@Test
 	void disposingDetachesFromTheList() {
 		ProblemList problems = new ProblemList(tracker);
 		table.setInput(problems);
@@ -242,8 +324,16 @@ class ProblemsTableTest {
 		return menu.getItems();
 	}
 
-	private Table rows() {
-		return table.getViewer().getTable();
+	/** Collapses a row as the user does, so the viewer hears of it. */
+	private void collapse(TreeItem item) {
+		Event event = new Event();
+		event.item = item;
+		rows().notifyListeners(SWT.Collapse, event);
+		item.setExpanded(false);
+	}
+
+	private Tree rows() {
+		return table.getViewer().getTree();
 	}
 
 	private void processEvents() {
