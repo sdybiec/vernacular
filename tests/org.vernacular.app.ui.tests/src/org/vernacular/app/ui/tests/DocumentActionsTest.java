@@ -1,0 +1,261 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app.ui.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.dialogs.DialogSettings;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.app.ui.DocumentActions;
+import org.vernacular.app.ui.Interaction;
+import org.vernacular.app.ui.Interaction.Answer;
+import org.vernacular.app.ui.RecentDocuments;
+import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.validation.tests.LibraryModel;
+
+class DocumentActionsTest {
+
+	/** Answers from queues, and records what it was asked. */
+	static final class Script implements Interaction {
+		final Deque<URI> files = new ArrayDeque<>();
+		final Deque<Answer> answers = new ArrayDeque<>();
+		final List<String> asked = new ArrayList<>();
+		final List<String> errors = new ArrayList<>();
+
+		@Override
+		public URI chooseToOpen(Shell shell, List<String> extensions) {
+			asked.add("open " + extensions);
+			return files.poll();
+		}
+
+		@Override
+		public URI chooseToSave(Shell shell, List<String> extensions, URI current) {
+			asked.add("save " + (current == null ? null : current.lastSegment()));
+			return files.poll();
+		}
+
+		@Override
+		public Answer askToSave(Shell shell, String name) {
+			asked.add("ask " + name);
+			return answers.poll();
+		}
+
+		@Override
+		public void showError(Shell shell, String title, Diagnostic diagnostic) {
+			errors.add(title);
+		}
+	}
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private ModelDocument document;
+	private Shell shell;
+	private RecentDocuments recent;
+	private Script script;
+	private DocumentActions actions;
+
+	@TempDir
+	Path folder;
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		document = new ModelDocument(m.library, itemProviders, DeletionRules.clearAll());
+		shell = new Shell(Display.getDefault());
+		recent = new RecentDocuments(new DialogSettings("test"), 3);
+		script = new Script();
+		actions = new DocumentActions(document, () -> shell, List.of("library"), recent).setInteraction(script);
+	}
+
+	@AfterEach
+	void tearDown() {
+		actions.dispose();
+		shell.dispose();
+		itemProviders.dispose();
+	}
+
+	private URI file(String name) {
+		return URI.createFileURI(folder.resolve(name).toString());
+	}
+
+	private void edit() {
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, document.getRoot(), m.libraryName, "Changed"));
+	}
+
+	private void saved(String name) {
+		document.createNew(file(name));
+		document.save();
+	}
+
+	@Test
+	void actionsFollowTheDocument() {
+		assertFalse(actions.getSaveAction().isEnabled());
+		assertFalse(actions.getSaveAsAction().isEnabled());
+		assertFalse(actions.getCloseAction().isEnabled());
+		assertTrue(actions.getOpenAction().isEnabled());
+		saved("city.library");
+		assertTrue(actions.getSaveAsAction().isEnabled());
+		assertTrue(actions.getCloseAction().isEnabled());
+		assertFalse(actions.getSaveAction().isEnabled());
+		edit();
+		assertTrue(actions.getSaveAction().isEnabled());
+		actions.getSaveAction().run();
+		assertFalse(document.isDirty());
+		assertFalse(actions.getSaveAction().isEnabled());
+	}
+
+	@Test
+	void newAsksWhereAndRemembersIt() {
+		script.files.add(file("new.library"));
+		actions.getNewAction().run();
+		assertEquals(List.of("save null"), script.asked);
+		assertEquals(file("new.library"), document.getURI());
+		assertTrue(document.isDirty(), "not yet saved");
+		assertEquals(List.of(file("new.library")), recent.get());
+	}
+
+	@Test
+	void cancellingTheFileDialogChangesNothing() {
+		saved("city.library");
+		actions.getOpenAction().run();
+		actions.getNewAction().run();
+		actions.getSaveAsAction().run();
+		assertEquals(List.of("open [library]", "save null", "save city.library"), script.asked);
+		assertEquals(file("city.library"), document.getURI());
+	}
+
+	@Test
+	void unsavedChangesAreSavedDiscardedOrKept() {
+		saved("city.library");
+		EObject root = document.getRoot();
+		edit();
+		script.answers.add(Answer.CANCEL);
+		actions.getCloseAction().run();
+		assertSame(root, document.getRoot(), "cancelled");
+
+		script.answers.add(Answer.SAVE);
+		actions.getCloseAction().run();
+		assertFalse(document.isOpen());
+		assertTrue(Files.exists(folder.resolve("city.library")));
+		document.open(file("city.library"));
+		assertEquals("Changed", document.getRoot().eGet(m.libraryName));
+
+		edit();
+		script.answers.add(Answer.DISCARD);
+		script.files.add(file("other.library"));
+		actions.getNewAction().run();
+		assertEquals(file("other.library"), document.getURI());
+		assertEquals(List.of("ask city.library", "ask city.library", "ask city.library", "save null"),
+				script.asked);
+	}
+
+	@Test
+	void aFailedSaveKeepsTheModel() throws Exception {
+		saved("city.library");
+		edit();
+		Files.delete(folder.resolve("city.library"));
+		Files.createDirectory(folder.resolve("city.library"));
+		script.answers.add(Answer.SAVE);
+		actions.getCloseAction().run();
+		assertTrue(document.isOpen());
+		assertEquals(List.of("Save Failed"), script.errors);
+	}
+
+	@Test
+	void openAndSaveAsRememberModels() {
+		saved("a.library");
+		saved("b.library");
+		document.close();
+		script.files.add(file("a.library"));
+		actions.getOpenAction().run();
+		assertEquals(file("a.library"), document.getURI());
+		script.files.add(file("c.library"));
+		actions.getSaveAsAction().run();
+		assertEquals(file("c.library"), document.getURI());
+		script.files.add(file("b.library"));
+		actions.getOpenAction().run();
+		assertEquals(List.of(file("b.library"), file("c.library"), file("a.library")), recent.get());
+
+		List<IAction> items = actions.getRecentActions();
+		assertEquals("&1 b.library", items.get(0).getText());
+		assertEquals(folder.resolve("c.library").toString(), items.get(1).getToolTipText());
+		items.get(2).run();
+		assertEquals(file("a.library"), document.getURI());
+		assertEquals(file("a.library"), recent.get().get(0));
+	}
+
+	@Test
+	void aMissingRecentModelIsForgotten() throws Exception {
+		saved("gone.library");
+		recent.add(file("gone.library"));
+		document.close();
+		Files.delete(folder.resolve("gone.library"));
+		actions.getRecentActions().get(0).run();
+		assertEquals(List.of("Open Failed"), script.errors);
+		assertTrue(recent.get().isEmpty());
+		assertNull(document.getURI());
+	}
+
+	@Test
+	void recentListsAreBoundedAndPersistent() {
+		DialogSettings settings = new DialogSettings("test");
+		RecentDocuments list = new RecentDocuments(settings, 2);
+		list.add(file("a.library"));
+		list.add(file("b.library"));
+		list.add(file("a.library"));
+		list.add(file("c.library"));
+		assertEquals(List.of(file("c.library"), file("a.library")), new RecentDocuments(settings, 2).get());
+	}
+
+	@Test
+	void fillsAFileMenu() {
+		recent.add(file("a.library"));
+		MenuManager menu = new MenuManager("&File");
+		actions.fillFileMenu(menu);
+		List<String> texts = new ArrayList<>();
+		menu.createContextMenu(shell);
+		menu.updateAll(true);
+		for (org.eclipse.swt.widgets.MenuItem item : menu.getMenu().getItems()) {
+			texts.add(item.getText().replaceAll("\t.*", ""));
+		}
+		assertEquals(List.of("&New...", "&Open...", "", "&Close", "", "&Save", "Save &As...", "", "&1 a.library"),
+				texts);
+		for (IContributionItem item : menu.getItems()) {
+			item.dispose();
+		}
+	}
+}

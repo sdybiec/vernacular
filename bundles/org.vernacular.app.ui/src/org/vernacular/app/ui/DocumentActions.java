@@ -1,0 +1,274 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app.ui;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.GroupMarker;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.Separator;
+import org.eclipse.jface.window.IShellProvider;
+import org.eclipse.ui.actions.CompoundContributionItem;
+import org.vernacular.app.DocumentListener;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.app.ui.Interaction.Answer;
+
+/**
+ * The application's File actions on its document: New, Open, Save, Save As,
+ * Close, and the recently opened models. Each enables itself from the
+ * document's state. New, Open and Close ask about unsaved changes first.
+ */
+public class DocumentActions {
+
+	/** The File menu group the recent models are listed in. */
+	public static final String GROUP_RECENT = "recent";
+
+	private final ModelDocument document;
+	private final IShellProvider shell;
+	private final List<String> extensions;
+	private final RecentDocuments recent;
+	private Interaction interaction = Interaction.dialogs();
+
+	private final IAction newAction = action("&New...", this::newDocument);
+	private final IAction openAction = action("&Open...", this::open);
+	private final IAction saveAction = action("&Save", this::save);
+	private final IAction saveAsAction = action("Save &As...", this::saveAs);
+	private final IAction closeAction = action("&Close", this::close);
+
+	private final DocumentListener listener = new DocumentListener() {
+		@Override
+		public void opened(ModelDocument opened) {
+			update();
+		}
+
+		@Override
+		public void closed(ModelDocument closed) {
+			update();
+		}
+
+		@Override
+		public void saved(ModelDocument saved) {
+			update();
+		}
+
+		@Override
+		public void dirtyChanged(ModelDocument changed, boolean dirty) {
+			update();
+		}
+	};
+
+	/**
+	 * @param extensions the model's file extensions, without dots, such as
+	 *                   {@code library}; the first is added to new files' names
+	 * @param recent     where recently opened models are kept, or {@code null}
+	 *                   for none
+	 */
+	public DocumentActions(ModelDocument document, IShellProvider shell, List<String> extensions,
+			RecentDocuments recent) {
+		this.document = document;
+		this.shell = shell;
+		this.extensions = List.copyOf(extensions);
+		this.recent = recent;
+		command(newAction, "org.eclipse.ui.newWizard");
+		command(openAction, "org.eclipse.ui.file.open");
+		command(saveAction, "org.eclipse.ui.file.save");
+		command(saveAsAction, "org.eclipse.ui.file.saveAs");
+		command(closeAction, "org.eclipse.ui.file.close");
+		document.addListener(listener);
+		update();
+	}
+
+	/** Answers the actions' questions another way, such as in tests. */
+	public DocumentActions setInteraction(Interaction interaction) {
+		this.interaction = interaction;
+		return this;
+	}
+
+	/** Runs an action for a workbench command, so the command's key binding runs it. */
+	private static void command(IAction action, String commandId) {
+		action.setId(commandId);
+		action.setActionDefinitionId(commandId);
+	}
+
+	private static IAction action(String text, Runnable run) {
+		return new Action(text) {
+			@Override
+			public void run() {
+				run.run();
+			}
+		};
+	}
+
+	/** Enables each action from the document's state. */
+	public void update() {
+		saveAction.setEnabled(document.isOpen() && document.isDirty());
+		saveAsAction.setEnabled(document.isOpen());
+		closeAction.setEnabled(document.isOpen());
+	}
+
+	public IAction getNewAction() {
+		return newAction;
+	}
+
+	public IAction getOpenAction() {
+		return openAction;
+	}
+
+	public IAction getSaveAction() {
+		return saveAction;
+	}
+
+	public IAction getSaveAsAction() {
+		return saveAsAction;
+	}
+
+	public IAction getCloseAction() {
+		return closeAction;
+	}
+
+	/** Adds the actions and the recent models to a File menu. */
+	public void fillFileMenu(IMenuManager menu) {
+		menu.add(newAction);
+		menu.add(openAction);
+		menu.add(new Separator());
+		menu.add(closeAction);
+		menu.add(new Separator());
+		menu.add(saveAction);
+		menu.add(saveAsAction);
+		if (recent != null) {
+			menu.add(new Separator(GROUP_RECENT));
+			menu.add(new CompoundContributionItem() {
+				@Override
+				protected IContributionItem[] getContributionItems() {
+					return getRecentActions().stream().map(ActionContributionItem::new)
+							.toArray(IContributionItem[]::new);
+				}
+			});
+		}
+		menu.add(new GroupMarker(org.eclipse.ui.IWorkbenchActionConstants.MB_ADDITIONS));
+	}
+
+	/** Actions opening the recent models, "1 city.library" and so on. */
+	public List<IAction> getRecentActions() {
+		List<IAction> actions = new ArrayList<>();
+		if (recent != null) {
+			List<URI> uris = recent.get();
+			for (int i = 0; i < uris.size(); i++) {
+				URI uri = uris.get(i);
+				IAction action = action("&" + (i + 1) + " " + uri.lastSegment(), () -> openRecent(uri));
+				action.setToolTipText(uri.isFile() ? uri.toFileString() : uri.toString());
+				actions.add(action);
+			}
+		}
+		return actions;
+	}
+
+	// --- what the actions do
+
+	/**
+	 * Asks what to do with unsaved changes, and saves them if asked to.
+	 *
+	 * @return whether the model may now be replaced or closed
+	 */
+	public boolean confirmDiscard() {
+		if (!document.isOpen() || !document.isDirty()) {
+			return true;
+		}
+		return switch (interaction.askToSave(shell.getShell(), name())) {
+		case SAVE -> report("Save Failed", document.save());
+		case DISCARD -> true;
+		case CANCEL -> false;
+		};
+	}
+
+	private String name() {
+		URI uri = document.getURI();
+		return uri == null ? "Model" : uri.lastSegment();
+	}
+
+	private boolean report(String title, Diagnostic diagnostic) {
+		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+			interaction.showError(shell.getShell(), title, diagnostic);
+			return false;
+		}
+		return true;
+	}
+
+	private void newDocument() {
+		if (!confirmDiscard()) {
+			return;
+		}
+		URI uri = interaction.chooseToSave(shell.getShell(), extensions, null);
+		if (uri != null && report("New Failed", document.createNew(uri))) {
+			remember(uri);
+		}
+	}
+
+	private void open() {
+		if (!confirmDiscard()) {
+			return;
+		}
+		URI uri = interaction.chooseToOpen(shell.getShell(), extensions);
+		if (uri != null) {
+			openAt(uri);
+		}
+	}
+
+	private void openRecent(URI uri) {
+		if (confirmDiscard()) {
+			if (!openAt(uri) && recent != null) {
+				recent.remove(uri);
+			}
+		}
+	}
+
+	private boolean openAt(URI uri) {
+		if (report("Open Failed", document.open(uri))) {
+			remember(uri);
+			return true;
+		}
+		return false;
+	}
+
+	private void save() {
+		report("Save Failed", document.save());
+	}
+
+	private void saveAs() {
+		URI uri = interaction.chooseToSave(shell.getShell(), extensions, document.getURI());
+		if (uri != null && report("Save Failed", document.saveAs(uri))) {
+			remember(uri);
+		}
+	}
+
+	private void close() {
+		if (confirmDiscard()) {
+			document.close();
+		}
+	}
+
+	private void remember(URI uri) {
+		if (recent != null) {
+			recent.add(uri);
+		}
+	}
+
+	/** Stops following the document. */
+	public void dispose() {
+		document.removeListener(listener);
+	}
+}

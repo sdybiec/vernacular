@@ -13,8 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 and 2, validation and editor adapters, are done; stage 3, the
-> application framework, is under way.
+> **Status:** early. Stages 1 to 3 (validation, editor adapters and the application framework)
+> are done.
 > APIs may change before 1.0.
 
 ## Validation
@@ -364,6 +364,44 @@ The navigator and every table editor return the same `DocumentSaveable`. The wor
 document once, and asks about unsaved changes only when the last part showing it closes. An
 editor closes when the document closes, when another model opens, or when its list's owner is
 deleted. It keeps its column layout between sessions.
+
+### The application
+
+A Vernacular application is a few subclasses and their registrations:
+
+```java
+public class LibraryApplication extends ModelApplication {
+    static final ModelDocument DOCUMENT = new ModelDocument(LibraryPackage.Literals.LIBRARY,
+            new PresentationAdapterFactory(new LibraryItemProviderAdapterFactory(), Presentation.fromAnnotations()),
+            DeletionRules.fromAnnotations());
+
+    @Override
+    protected ModelWorkbenchAdvisor createAdvisor() {
+        return new ModelWorkbenchAdvisor(DOCUMENT, "Librarian", LibraryPerspective.ID, List.of("library"));
+    }
+}
+
+public class LibraryPerspective extends ModelPerspective {
+    @Override
+    protected String getNavigatorId() {
+        return LibraryNavigator.ID;
+    }
+
+    @Override
+    protected List<String> getBottomViewIds() {
+        return List.of(ProblemsView.ID);
+    }
+}
+```
+
+The window shows the model's name in its title, with a star while there are unsaved changes:
+- The File menu has New, Open, Close, Save, Save As and the last four models opened.
+- The Edit menu's Undo, Redo, Cut, Copy, Paste and Delete act in the navigator or the active
+  table.
+- New, Open, Close and exiting ask about unsaved changes first.
+
+`DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
+can a front end that has no file dialogs.
 
 ## Building
 
