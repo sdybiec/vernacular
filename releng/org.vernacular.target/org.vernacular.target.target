@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <?pde version="3.8"?>
-<!-- Target platform: Eclipse 2025-09 (4.37). Runtime bundles target Java 17; the build runs on Java 21. -->
+<!-- Target platform: Eclipse 2025-09 (4.37). Bundles target Java 21.
+     Bindery comes from the p2 repository named in the root pom (bindery.repository); Cambium and
+     Tessera, which Bindery requires, come from Maven Central at the versions Bindery pins. -->
 <target name="Vernacular - Eclipse 2025-09">
   <locations>
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
@@ -23,11 +25,33 @@
       <unit id="org.eclipse.ui.ide.application" version="0.0.0"/>
       <unit id="org.eclipse.emf.edit.ui" version="0.0.0"/>
       <unit id="org.eclipse.emf.common.ui" version="0.0.0"/>
+      <!-- Required by Cambium and Tessera, which Bindery uses. -->
+      <unit id="slf4j.api" version="0.0.0"/>
+      <unit id="com.google.gson" version="0.0.0"/>
       <!-- Needed to run plug-in tests. -->
       <unit id="org.eclipse.equinox.launcher" version="0.0.0"/>
     </location>
     <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" missingManifest="error" type="Maven">
       <dependencies>
+        <!-- Cambium (model upgrades) and Tessera (partitioning), pinned as Bindery pins them. -->
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>emodel</artifactId>
+          <version>1.2.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>emodel-partitioning</artifactId>
+          <version>1.2.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>partitioning</artifactId>
+          <version>2.0.0</version>
+          <type>jar</type>
+        </dependency>
         <dependency>
           <groupId>org.junit.jupiter</groupId>
           <artifactId>junit-jupiter-api</artifactId>

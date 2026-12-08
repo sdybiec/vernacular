@@ -456,7 +456,20 @@ mvn verify -Dvernacular.updateSnapshots=true
 ```
 
 The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09
-(`releng/org.vernacular.target`). Runtime bundles require Java 17.
+(`releng/org.vernacular.target`). Bundles require Java 21.
+
+The application bundles build on [Bindery](https://github.com/sdybiec/Bindery), which is not
+released yet, so the build takes it from a p2 repository built from Bindery's source. By default
+that is a checkout of Bindery beside this one, built with `mvn package`:
+
+```bash
+git clone https://github.com/sdybiec/Bindery ../bindery
+(cd ../bindery && mvn -B package -DskipTests)
+mvn verify
+```
+
+To use a repository elsewhere, pass `-Dbindery.repository=<URL>`. `.github/workflows/build.yml`
+checks Bindery out at the commit it pins.
 
 | Bundle | Contents |
 |---|---|

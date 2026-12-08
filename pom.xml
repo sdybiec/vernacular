@@ -23,12 +23,21 @@
   <properties>
     <tycho.version>5.0.4</tycho.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <maven.compiler.release>17</maven.compiler.release>
+    <maven.compiler.release>21</maven.compiler.release>
     <vernacular.updateTemplates>false</vernacular.updateTemplates>
     <vernacular.updateSnapshots>false</vernacular.updateSnapshots>
     <!-- Test bundles that need a running workbench set this in build.properties. -->
     <vernacular.uiHarness>false</vernacular.uiHarness>
+    <!-- Bindery is built from source until it is released: by default from a checkout beside this one. -->
+    <bindery.repository>file:${maven.multiModuleProjectDirectory}/../bindery/releng/com.humanfactor.bindery.repository/target/repository</bindery.repository>
   </properties>
+  <repositories>
+    <repository>
+      <id>bindery</id>
+      <layout>p2</layout>
+      <url>${bindery.repository}</url>
+    </repository>
+  </repositories>
 
   <modules>
     <module>releng/org.vernacular.target</module>

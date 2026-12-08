@@ -8,7 +8,7 @@ and tests for the behaviour it adds.
 
 | Done | Item |
 |---|---|
-| ✅ | Tycho build on Eclipse 2025-09, Java 21 build and Java 17 runtime, CI |
+| ✅ | Tycho build on Eclipse 2025-09, Java 21, CI |
 | ✅ | Rule API (`Rule`, `ProblemReporter`, `Rules`), replacing the old `Inspector` and `Problem` types |
 | ✅ | `ClassValidator` and `ValidatorRegistry`, with rule inheritance through supertypes |
 | ✅ | `VernacularValidator`: an EMF `EValidator` that reuses EMF's structural checks and keeps generated validators |

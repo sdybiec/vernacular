@@ -13,8 +13,9 @@ test that reproduces the bug. Tests live in `tests/<bundle>.tests` and run headl
 
 ## Code
 
-- Java 17 language level for runtime bundles. No new third-party dependencies without
-  discussion: the runtime should need only EMF and the Eclipse platform.
+- Java 21 language level, for runtime bundles too. No new third-party dependencies without
+  discussion: the runtime needs only EMF, the Eclipse platform, and the model projects it
+  builds on (Bindery for persistence, Cambium for model upgrades).
 - Every source file starts with the EPL-2.0 header used in the existing files.
 - Public API gets Javadoc that says what it does for the caller.
 - User-facing text speaks the user's language: messages name objects and features through
