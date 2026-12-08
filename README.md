@@ -308,6 +308,33 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 
+#### Tree tables
+
+`ModelTreeTable` shows everything below one object as a tree, the way the navigator does (with its
+group nodes), and adds columns beside it. Rows can be of different classes, so a column is matched
+by feature name: a `name` column shows each row's own `name`, and it is blank for rows that have
+no such feature. Group nodes show only their labels.
+
+Choose the columns with a `treeColumns` annotation on the root's class. The names refer to
+features of the classes below it:
+
+```
+treeColumns = "label, name, title, pages"
+```
+
+Without the annotation, the tree shows the label and then the default table columns of every
+class below the root, one column per name.
+
+```java
+ModelTreeTable tree = new ModelTreeTable(parent, editingDomain, adapterFactory,
+        TableColumns.fromAnnotations().getTreeColumns(LibraryPackage.Literals.LIBRARY));
+tree.setInput(library);
+```
+
+Editing, keyboard navigation, sorting (which sorts the children of each node) and `saveState` work
+as they do in `ModelTable`. Any change in the model refreshes the tree, and expanded nodes stay
+expanded.
+
 ### Properties
 
 `ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on
@@ -440,6 +467,18 @@ The navigator and every table editor return the same `DocumentSaveable`. The wor
 document once, and asks about unsaved changes only when the last part showing it closes. An
 editor closes when the document closes, when another model opens, or when its list's owner is
 deleted. It keeps its column layout between sessions.
+
+`ModelTreeTableEditor` shows a `ModelTreeTable` of the whole document, or of everything below
+one object, with two levels expanded. It closes when that object is deleted.
+
+```java
+ModelTreeTableEditor.open(page, document);              // the whole document
+navigator.setOpener(LibraryPackage.Literals.WRITER,     // double-clicking a writer
+        ModelTreeTableEditor.opener(page, document));
+```
+
+Both editors extend `DocumentEditor`. Subclass it for other editors on part of the document. It
+handles saving, closing, the context menu, the Properties view and the Model Problems view.
 
 ### Views that follow the selection
 
@@ -607,7 +646,7 @@ checks Bindery out at the commit it pins.
 | `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
 | `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
-| `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table editors, document actions |
+| `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `tests/org.vernacular.validation.tests` | Runtime tests |

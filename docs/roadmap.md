@@ -103,7 +103,7 @@ resource set.
 | ✅ | Problems view grouped by rule or by element; the view remembers the choice |
 | ✅ | Property sheet: model order, problem markers, editors chosen per descriptor, feature, annotation or type (color, suggestions), shared with table cells; the Properties view in applications |
 | ✅ | Views that follow the selection: `ModelSelectionView`, with Contents and References views, pinning, and recomputation after each change; Window > Show View in applications |
-| ⬜ | Table-tree editors |
+| ✅ | Tree tables: `ModelTreeTable` (the navigator's tree with feature columns matched by name, shared cell editing and sorting) and `ModelTreeTableEditor`; table editors share a `DocumentEditor` base |
 | ⬜ | Notifications for derived features |
 | ⬜ | Editing a multi-valued feature in a dialog |
 
