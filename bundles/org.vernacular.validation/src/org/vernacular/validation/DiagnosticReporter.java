@@ -9,10 +9,13 @@
  */
 package org.vernacular.validation;
 
+import java.util.List;
+
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.DiagnosticChain;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.validation.fix.Fix;
 
 /**
  * Turns reported problems into {@link RuleDiagnostic}s on a diagnostic chain.
@@ -34,16 +37,21 @@ final class DiagnosticReporter implements ProblemReporter {
 
 	@Override
 	public void report(int severity, String message, EStructuralFeature feature) {
-		report(UNKNOWN_RULE, severity, message, feature);
+		report(UNKNOWN_RULE, severity, message, feature, List.of());
 	}
 
-	void report(String ruleId, int severity, String message, EStructuralFeature feature) {
+	@Override
+	public void report(int severity, String message, EStructuralFeature feature, List<Fix> fixes) {
+		report(UNKNOWN_RULE, severity, message, feature, fixes);
+	}
+
+	void report(String ruleId, int severity, String message, EStructuralFeature feature, List<Fix> fixes) {
 		if (severity != Diagnostic.INFO && severity != Diagnostic.WARNING && severity != Diagnostic.ERROR) {
 			throw new IllegalArgumentException("Severity must be INFO, WARNING or ERROR: " + severity);
 		}
 		worstSeverity = Math.max(worstSeverity, severity);
 		if (chain != null) {
-			chain.add(new RuleDiagnostic(severity, ruleId, message, object, feature));
+			chain.add(new RuleDiagnostic(severity, ruleId, message, object, feature, fixes));
 		}
 	}
 

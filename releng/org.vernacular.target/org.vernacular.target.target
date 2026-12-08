@@ -10,6 +10,19 @@
       <unit id="org.eclipse.emf.ecore.xmi" version="0.0.0"/>
       <unit id="org.eclipse.emf.edit" version="0.0.0"/>
       <unit id="org.eclipse.core.runtime" version="0.0.0"/>
+      <!-- Code generation -->
+      <unit id="org.eclipse.emf.codegen" version="0.0.0"/>
+      <unit id="org.eclipse.emf.codegen.ecore" version="0.0.0"/>
+      <unit id="org.eclipse.emf.codegen.ecore.ui" version="0.0.0"/>
+      <unit id="org.eclipse.jdt.core" version="0.0.0"/>
+      <unit id="org.eclipse.pde.core" version="0.0.0"/>
+      <unit id="org.eclipse.core.resources" version="0.0.0"/>
+      <!-- Workbench UI -->
+      <unit id="org.eclipse.ui" version="0.0.0"/>
+      <unit id="org.eclipse.ui.ide" version="0.0.0"/>
+      <unit id="org.eclipse.ui.ide.application" version="0.0.0"/>
+      <unit id="org.eclipse.emf.edit.ui" version="0.0.0"/>
+      <unit id="org.eclipse.emf.common.ui" version="0.0.0"/>
       <!-- Needed to run plug-in tests. -->
       <unit id="org.eclipse.equinox.launcher" version="0.0.0"/>
     </location>

@@ -24,13 +24,22 @@
     <tycho.version>5.0.4</tycho.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.release>17</maven.compiler.release>
+    <vernacular.updateTemplates>false</vernacular.updateTemplates>
+    <vernacular.updateSnapshots>false</vernacular.updateSnapshots>
+    <!-- Test bundles that need a running workbench set this in build.properties. -->
+    <vernacular.uiHarness>false</vernacular.uiHarness>
   </properties>
 
   <modules>
     <module>releng/org.vernacular.target</module>
     <module>bundles/org.vernacular.validation</module>
     <module>bundles/org.vernacular.validation.edit</module>
+    <module>bundles/org.vernacular.validation.codegen</module>
+    <module>bundles/org.vernacular.validation.ui</module>
+    <module>bundles/org.vernacular.validation.codegen.ui</module>
     <module>tests/org.vernacular.validation.tests</module>
+    <module>tests/org.vernacular.validation.codegen.tests</module>
+    <module>tests/org.vernacular.validation.ui.tests</module>
   </modules>
 
   <build>
@@ -58,6 +67,16 @@
             <environment><os>win32</os><ws>win32</ws><arch>x86_64</arch></environment>
             <environment><os>macosx</os><ws>cocoa</ws><arch>aarch64</arch></environment>
           </environments>
+          <dependency-resolution>
+            <extraRequirements>
+              <!-- Declarative Services: core.resources needs the content type service at test time. -->
+              <requirement>
+                <type>eclipse-plugin</type>
+                <id>org.apache.felix.scr</id>
+                <versionRange>0.0.0</versionRange>
+              </requirement>
+            </extraRequirements>
+          </dependency-resolution>
         </configuration>
       </plugin>
       <plugin>
@@ -76,8 +95,25 @@
         <artifactId>tycho-surefire-plugin</artifactId>
         <version>${tycho.version}</version>
         <configuration>
-          <useUIHarness>false</useUIHarness>
+          <useUIHarness>${vernacular.uiHarness}</useUIHarness>
           <trimStackTrace>false</trimStackTrace>
+          <bundleStartLevel>
+            <bundle>
+              <id>org.apache.felix.scr</id>
+              <level>2</level>
+              <autoStart>true</autoStart>
+            </bundle>
+            <bundle>
+              <id>org.eclipse.core.runtime</id>
+              <level>4</level>
+              <autoStart>true</autoStart>
+            </bundle>
+          </bundleStartLevel>
+          <systemProperties>
+            <vernacular.root>${maven.multiModuleProjectDirectory}</vernacular.root>
+            <vernacular.updateTemplates>${vernacular.updateTemplates}</vernacular.updateTemplates>
+            <vernacular.updateSnapshots>${vernacular.updateSnapshots}</vernacular.updateSnapshots>
+          </systemProperties>
         </configuration>
       </plugin>
     </plugins>

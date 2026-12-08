@@ -19,7 +19,8 @@ jobs:
           java-version: '21'
           cache: maven
       - name: Build and test
-        run: mvn -B -ntp verify
+        # The SWT tests need a display.
+        run: xvfb-run -a mvn -B -ntp verify
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

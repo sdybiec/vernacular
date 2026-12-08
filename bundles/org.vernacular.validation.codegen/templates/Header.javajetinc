@@ -1,0 +1,6 @@
+<%{GenBase copyrightHolder = argument instanceof GenBase ? (GenBase)argument : null;%>
+<%if (copyrightHolder != null && copyrightHolder.hasCopyright()) {%>
+/**
+ * <%=copyrightHolder.getCopyright(copyrightHolder.getGenModel().getIndentation(stringBuffer))%>
+ */
+<%}}%>

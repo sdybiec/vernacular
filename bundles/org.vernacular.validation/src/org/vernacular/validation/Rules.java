@@ -24,6 +24,8 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.vernacular.validation.fix.Fix;
 
 /**
  * Ready-made rules for checks that EMF's built-in validation does not cover.
@@ -84,6 +86,27 @@ public final class Rules {
 	 * {@code {0}} attribute label, {@code {1}} the value, {@code {2}} minimum,
 	 * {@code {3}} maximum.
 	 */
+	/**
+	 * Offers to set a single-valued attribute to the bound it crossed, when the
+	 * bound can be stored in the attribute.
+	 */
+	private static List<Fix> rangeFixes(EObject object, EAttribute attribute, BigDecimal bound,
+			ProblemReporter reporter) {
+		if (attribute.isMany() || !attribute.isChangeable()) {
+			return List.of();
+		}
+		try {
+			Object value = EcoreUtil.createFromString(attribute.getEAttributeType(), bound.toPlainString());
+			if (value == null) {
+				return List.of();
+			}
+			return List.of(Fix.set("Set " + reporter.label(attribute) + " to " + bound.toPlainString(), object,
+					attribute, value));
+		} catch (RuntimeException e) {
+			return List.of();
+		}
+	}
+
 	public static <T extends EObject> Rule<T> inRange(String id, EAttribute attribute, Number min, Number max,
 			int severity, String message) {
 		if (min == null && max == null) {
@@ -102,8 +125,10 @@ public final class Rules {
 							BigDecimal decimal = new BigDecimal(number.toString());
 							if ((low != null && decimal.compareTo(low) < 0)
 									|| (high != null && decimal.compareTo(high) > 0)) {
+								BigDecimal bound = low != null && decimal.compareTo(low) < 0 ? low : high;
 								reporter.report(severity,
-										format(pattern, reporter.label(attribute), value, min, max), attribute);
+										format(pattern, reporter.label(attribute), value, min, max), attribute,
+										rangeFixes(object, attribute, bound, reporter));
 							}
 						}
 					}

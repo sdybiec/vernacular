@@ -9,9 +9,12 @@
  */
 package org.vernacular.validation;
 
+import java.util.List;
+
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.validation.fix.Fix;
 
 /**
  * Receives the problems a {@link Rule} finds. Severities are EMF's
@@ -31,6 +34,16 @@ public interface ProblemReporter {
 	void report(int severity, String message, EStructuralFeature feature);
 
 	/**
+	 * Reports a problem with fixes the user can choose from. Reporters that do
+	 * not keep fixes report the problem without them.
+	 *
+	 * @param fixes the fixes, best first; may be empty
+	 */
+	default void report(int severity, String message, EStructuralFeature feature, List<Fix> fixes) {
+		report(severity, message, feature);
+	}
+
+	/**
 	 * Returns the object being checked.
 	 */
 	EObject getObject();
@@ -48,6 +61,10 @@ public interface ProblemReporter {
 		report(Diagnostic.ERROR, message, feature);
 	}
 
+	default void error(String message, EStructuralFeature feature, Fix... fixes) {
+		report(Diagnostic.ERROR, message, feature, List.of(fixes));
+	}
+
 	default void warning(String message) {
 		report(Diagnostic.WARNING, message, null);
 	}
@@ -56,12 +73,20 @@ public interface ProblemReporter {
 		report(Diagnostic.WARNING, message, feature);
 	}
 
+	default void warning(String message, EStructuralFeature feature, Fix... fixes) {
+		report(Diagnostic.WARNING, message, feature, List.of(fixes));
+	}
+
 	default void info(String message) {
 		report(Diagnostic.INFO, message, null);
 	}
 
 	default void info(String message, EStructuralFeature feature) {
 		report(Diagnostic.INFO, message, feature);
+	}
+
+	default void info(String message, EStructuralFeature feature, Fix... fixes) {
+		report(Diagnostic.INFO, message, feature, List.of(fixes));
 	}
 
 	/**

@@ -1,0 +1,63 @@
+<%@ jet package="org.vernacular.validation.codegen.templates" class="ClassValidatorTemplate" imports="java.util.List org.eclipse.emf.codegen.ecore.genmodel.* org.vernacular.validation.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenClass genClass = (GenClass)argument; GenPackage genPackage = genClass.getGenPackage(); GenModel genModel = genPackage.getGenModel();%>
+<%String className = ValidationNames.validatorClassName(genClass);%>
+<%List<RuleSpec> rules = ValidationAnnotations.rules(genClass);%>
+<%@ include file="Header.javajetinc"%>
+package <%=ValidationNames.packageName(genPackage)%>;
+
+<%genModel.markImportLocation(stringBuffer);%>
+<%genModel.addImport("java.util.List");%>
+<%genModel.addImport("org.vernacular.validation.ClassValidator");%>
+<%genModel.addImport("org.vernacular.validation.Rule");%>
+<%String type = genClass.getImportedInterfaceName() + genClass.getInterfaceWildTypeArguments();%>
+
+/**
+ * <!-- begin-user-doc -->
+ * The validation rules for <%=genClass.getFormattedName()%> objects.
+ * Rules for the classes it extends apply as well.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class <%=className%> extends ClassValidator<<%=type%>>
+{
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public <%=className%>()
+	{
+		super(<%=genClass.getQualifiedClassifierAccessor()%>);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * Add rules here, then change {@code @generated} to {@code @generated NOT} so
+	 * regeneration keeps them.
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected void createRules(List<Rule<? super <%=type%>>> rules)
+	{
+<%for (RuleSpec rule : rules) {%>
+		rules.add(<%=rule.getMethodName()%>());
+<%}%>
+	}
+<%for (RuleSpec rule : rules) {%>
+
+	/**
+	 * <%=rule.getDescription()%>
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected Rule<<%=type%>> <%=rule.getMethodName()%>()
+	{
+		return <%=rule.getExpression(genModel)%>;
+	}
+<%}%>
+
+}
+<%genModel.emitSortedImports();%>

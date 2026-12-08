@@ -10,4 +10,5 @@ Automatic-Module-Name: org.vernacular.validation
 Require-Bundle: org.eclipse.emf.common;bundle-version="[2.29.0,3.0.0)",
  org.eclipse.emf.ecore;bundle-version="[2.33.0,3.0.0)";visibility:=reexport
 Export-Package: org.vernacular.validation;version="0.1.0",
+ org.vernacular.validation.fix;version="0.1.0",
  org.vernacular.validation.tracking;version="0.1.0"
