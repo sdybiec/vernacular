@@ -61,7 +61,7 @@ class GeneratedSnapshotTest {
 			"BookValidator.java", "NovelValidator.java" })
 	void matchesSnapshot(String file) throws Exception {
 		Path generated = validationProject.resolve(file.endsWith(".java") ? packagePath + file : file);
-		String actual = Files.readString(generated, StandardCharsets.UTF_8).replace("\r\n", "\n");
+		String actual = read(generated);
 		Path snapshot = CodegenBundle.testsDirectory().resolve("snapshots").resolve(Path.of(file).getFileName()
 				+ ".txt");
 		if (Boolean.getBoolean("vernacular.updateSnapshots")) {
@@ -69,7 +69,15 @@ class GeneratedSnapshotTest {
 			return;
 		}
 		assertTrue(Files.exists(snapshot), () -> snapshot + " is missing; build with -Dvernacular.updateSnapshots=true");
-		assertEquals(Files.readString(snapshot, StandardCharsets.UTF_8), actual,
+		assertEquals(read(snapshot), actual,
 				() -> file + " differs from its snapshot; build with -Dvernacular.updateSnapshots=true and review");
+	}
+
+	/**
+	 * A file's text with {@code \n} line ends: the generator writes the
+	 * platform's, and Git may check snapshots out with {@code \r\n} on Windows.
+	 */
+	private static String read(Path path) throws java.io.IOException {
+		return Files.readString(path, StandardCharsets.UTF_8).replace("\r\n", "\n");
 	}
 }

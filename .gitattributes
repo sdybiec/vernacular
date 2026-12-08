@@ -1,0 +1,2 @@
+# Snapshots are compared with generated output; keep their line ends the same everywhere.
+tests/**/snapshots/*.txt text eol=lf
