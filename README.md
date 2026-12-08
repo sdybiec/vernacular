@@ -198,6 +198,39 @@ presentation.classifier("decade", new PartitionClassifier() {
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
 `classifier:firstLetter`, and its partitions use the labels the tree shows.
 
+### Derived features
+
+EMF sends no notification when a derived feature's value changes. The getter computes the
+value each time it is called, so labels, tables and the property sheet that show it go stale.
+To fix that, declare what the feature is computed from with a `dependsOn` annotation on the
+feature:
+
+```
+fullName:   dependsOn = "firstName, lastName"
+totalPages: dependsOn = "books.pages"        // every book's pages
+path:       dependsOn = "parent*.name"       // own name, parent's, grandparent's, ...
+```
+
+Each path is a chain of features. Every step but the last is a reference, and `*` follows a
+reference any number of times. The paths are checked against the model, so a typo fails with a
+message naming the feature.
+
+A `DerivedFeatureNotifier` watches every object on those paths, and follows the paths again
+when they change. When a watched value changes, the notifier gets the feature's value, and if it
+differs, the object sends a `SET` notification of the feature from the old value to the new one.
+Anything that shows the feature then updates as it would for a stored feature, including a
+label template such as `{fullName}`. A feature derived from another derived feature is notified
+after it.
+
+A `ModelDocument` attaches the notifier to every model it opens whose package declares any
+`dependsOn`. In an EMF-generated editor, attach it yourself:
+
+```java
+DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
+```
+
+`DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
+
 ### Deleting safely
 
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
