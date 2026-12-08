@@ -1,0 +1,9 @@
+target/
+bin/
+.metadata/
+*.class
+.polyglot.*
+pom.tycho
+.idea/
+*.iml
+.DS_Store

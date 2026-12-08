@@ -1,0 +1,196 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.validation;
+
+import java.math.BigDecimal;
+import java.text.MessageFormat;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
+import java.util.regex.Pattern;
+
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+
+/**
+ * Ready-made rules for checks that EMF's built-in validation does not cover.
+ * <p>
+ * EMF already checks multiplicity, uniqueness of list entries and XML Schema
+ * facets (patterns, ranges, lengths declared in extended metadata); those checks
+ * run when {@link VernacularValidator#isStructuralChecks()} is on. The rules here
+ * add what models commonly need on top: non-blank text, patterns and ranges not
+ * declared in the metamodel, and unique keys among siblings.
+ * <p>
+ * Messages are {@link MessageFormat} patterns. In each, {@code {0}} is the
+ * feature's label; the other arguments are listed per method.
+ */
+public final class Rules {
+
+	private Rules() {
+	}
+
+	/**
+	 * Requires a single-valued attribute to have a value that is not empty or
+	 * whitespace. Message argument {@code {0}} is the attribute label.
+	 */
+	public static <T extends EObject> Rule<T> notBlank(String id, EAttribute attribute, int severity,
+			String message) {
+		requireSingle(attribute);
+		String pattern = message != null ? message : "{0} must not be blank.";
+		return Rule.of(id, "Completeness", "Requires " + attribute.getName() + " to have a value.",
+				(object, reporter) -> {
+					Object value = object.eGet(attribute);
+					if (value == null || value.toString().isBlank()) {
+						reporter.report(severity, format(pattern, reporter.label(attribute)), attribute);
+					}
+				});
+	}
+
+	/**
+	 * Requires each string value of an attribute to match a regular expression.
+	 * Missing values pass; combine with {@link #notBlank} to require one. Message
+	 * arguments: {@code {0}} attribute label, {@code {1}} the value.
+	 */
+	public static <T extends EObject> Rule<T> matches(String id, EAttribute attribute, Pattern regex,
+			int severity, String message) {
+		Objects.requireNonNull(regex, "regex");
+		String pattern = message != null ? message : "{0} ''{1}'' is not in the expected format.";
+		return Rule.of(id, "Format", "Requires " + attribute.getName() + " to match " + regex.pattern() + ".",
+				(object, reporter) -> {
+					for (Object value : values(object, attribute)) {
+						if (value != null && !regex.matcher(value.toString()).matches()) {
+							reporter.report(severity, format(pattern, reporter.label(attribute), value), attribute);
+						}
+					}
+				});
+	}
+
+	/**
+	 * Requires each numeric value of an attribute to lie within a closed range.
+	 * Either bound may be {@code null} for an open end. Message arguments:
+	 * {@code {0}} attribute label, {@code {1}} the value, {@code {2}} minimum,
+	 * {@code {3}} maximum.
+	 */
+	public static <T extends EObject> Rule<T> inRange(String id, EAttribute attribute, Number min, Number max,
+			int severity, String message) {
+		if (min == null && max == null) {
+			throw new IllegalArgumentException("At least one bound is required");
+		}
+		BigDecimal low = min == null ? null : new BigDecimal(min.toString());
+		BigDecimal high = max == null ? null : new BigDecimal(max.toString());
+		if (low != null && high != null && low.compareTo(high) > 0) {
+			throw new IllegalArgumentException("min " + min + " is greater than max " + max);
+		}
+		String pattern = message != null ? message : defaultRangeMessage(low, high);
+		return Rule.of(id, "Range", "Requires " + attribute.getName() + " to be within range.",
+				(object, reporter) -> {
+					for (Object value : values(object, attribute)) {
+						if (value instanceof Number number) {
+							BigDecimal decimal = new BigDecimal(number.toString());
+							if ((low != null && decimal.compareTo(low) < 0)
+									|| (high != null && decimal.compareTo(high) > 0)) {
+								reporter.report(severity,
+										format(pattern, reporter.label(attribute), value, min, max), attribute);
+							}
+						}
+					}
+				});
+	}
+
+	/**
+	 * Requires the objects in a many-valued reference to have distinct keys, for
+	 * example distinct names among a library's books. Objects with a
+	 * {@code null} key are ignored. One problem is reported per duplicated key, on
+	 * the owning object. Message arguments: {@code {0}} reference label,
+	 * {@code {1}} the key, {@code {2}} how many objects share it.
+	 */
+	public static <T extends EObject> Rule<T> uniqueBy(String id, EReference reference,
+			Function<? super EObject, ?> key, int severity, String message) {
+		if (!reference.isMany()) {
+			throw new IllegalArgumentException(reference.getName() + " is not a many-valued reference");
+		}
+		Objects.requireNonNull(key, "key");
+		String pattern = message != null ? message : "{0}: ''{1}'' is used {2} times; it must be unique.";
+		return Rule.of(id, "Uniqueness", "Requires " + reference.getName() + " to have unique keys.",
+				(object, reporter) -> {
+					Map<Object, Integer> counts = new LinkedHashMap<>();
+					for (Object value : values(object, reference)) {
+						if (value instanceof EObject element) {
+							Object k = key.apply(element);
+							if (k != null) {
+								counts.merge(k, 1, Integer::sum);
+							}
+						}
+					}
+					counts.forEach((k, count) -> {
+						if (count > 1) {
+							reporter.report(severity, format(pattern, reporter.label(reference), k, count), reference);
+						}
+					});
+				});
+	}
+
+	/**
+	 * Requires the objects in a many-valued reference to have distinct values of
+	 * a single-valued attribute, such as their name.
+	 *
+	 * @see #uniqueBy(String, EReference, Function, int, String)
+	 */
+	public static <T extends EObject> Rule<T> uniqueBy(String id, EReference reference, EAttribute keyAttribute,
+			int severity, String message) {
+		requireSingle(keyAttribute);
+		return uniqueBy(id, reference,
+				element -> element.eClass().getEAllStructuralFeatures().contains(keyAttribute)
+						? element.eGet(keyAttribute)
+						: null,
+				severity, message);
+	}
+
+	/**
+	 * Convenience for an error-level {@link #notBlank} with the default message.
+	 */
+	public static <T extends EObject> Rule<T> notBlank(String id, EAttribute attribute) {
+		return notBlank(id, attribute, Diagnostic.ERROR, null);
+	}
+
+	private static String defaultRangeMessage(BigDecimal low, BigDecimal high) {
+		if (low == null) {
+			return "{0} must be at most {3}; it is {1}.";
+		}
+		if (high == null) {
+			return "{0} must be at least {2}; it is {1}.";
+		}
+		return "{0} must be between {2} and {3}; it is {1}.";
+	}
+
+	private static void requireSingle(EStructuralFeature feature) {
+		if (feature.isMany()) {
+			throw new IllegalArgumentException(feature.getName() + " is many-valued");
+		}
+	}
+
+	private static Collection<?> values(EObject object, EStructuralFeature feature) {
+		Object value = object.eGet(feature, false);
+		if (feature.isMany()) {
+			return (Collection<?>) value;
+		}
+		return value == null ? List.of() : List.of(value);
+	}
+
+	private static String format(String pattern, Object... arguments) {
+		return new MessageFormat(pattern).format(arguments);
+	}
+}

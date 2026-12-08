@@ -1,0 +1,162 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.validation.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.provider.ComposedImage;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.IViewerNotification;
+import org.eclipse.emf.edit.provider.ItemProviderAdapter;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.validation.ClassValidator;
+import org.vernacular.validation.RuleDiagnostic;
+import org.vernacular.validation.Rules;
+import org.vernacular.validation.ValidatorRegistry;
+import org.vernacular.validation.VernacularValidator;
+import org.vernacular.validation.edit.ItemProviderLabels;
+import org.vernacular.validation.edit.ValidationDecoratorAdapterFactory;
+import org.vernacular.validation.tracking.ValidationTracker;
+
+class EditIntegrationTest {
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private VernacularValidator validator;
+	private ValidationTracker tracker;
+	private ValidationDecoratorAdapterFactory decorated;
+	private EObject library;
+	private EObject dune;
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		validator = new VernacularValidator(new ValidatorRegistry()
+				.register(ClassValidator.of(m.book, Rules.notBlank("title", m.bookTitle))));
+		validator.setStructuralChecks(false);
+		validator.setLabels(new ItemProviderLabels(itemProviders));
+		tracker = new ValidationTracker(validator::validate);
+		decorated = new ValidationDecoratorAdapterFactory(itemProviders, tracker);
+		library = m.newLibrary("City");
+		dune = m.newBook("Dune");
+		m.books(library).add(dune);
+		tracker.track(library);
+	}
+
+	private Object image(Object element) {
+		return ((IItemLabelProvider) decorated.adapt(element, IItemLabelProvider.class)).getImage(element);
+	}
+
+	@Test
+	void messagesUseItemProviderWords() {
+		ItemProviderLabels labels = new ItemProviderLabels(itemProviders);
+		String featureLabel = labels.featureLabel(dune, m.bookTitle);
+		String objectLabel = labels.objectLabel(dune);
+		IItemLabelProvider provider = (IItemLabelProvider) itemProviders.adapt(dune, IItemLabelProvider.class);
+		assertEquals(provider.getText(dune), objectLabel);
+		assertNotNull(featureLabel);
+
+		dune.eSet(m.bookTitle, "");
+		List<RuleDiagnostic> problems = RuleDiagnostic.collect(tracker.getDiagnostic(dune));
+		assertEquals(featureLabel + " must not be blank.", problems.get(0).getMessage());
+	}
+
+	@Test
+	void iconsGetAnOverlayOnlyWhenSomethingIsWrong() {
+		Object plain = image(dune);
+		assertTrue(!(plain instanceof ComposedImage) || plain.equals(itemProviderImage(dune)));
+
+		dune.eSet(m.bookTitle, "");
+		Object withOverlay = image(dune);
+		ComposedImage composed = assertInstanceOf(ComposedImage.class, withOverlay);
+		assertEquals(List.of(itemProviderImage(dune), decorated.getOverlay(Diagnostic.ERROR)), composed.getImages());
+
+		ComposedImage libraryImage = assertInstanceOf(ComposedImage.class, image(library), "parents show it too");
+		assertSame(decorated.getOverlay(Diagnostic.ERROR), libraryImage.getImages().get(1));
+		assertNotNull(decorated.getOverlay(Diagnostic.ERROR), "overlay icon is packaged");
+	}
+
+	@Test
+	void viewersAreToldToRefreshLabelsWhenSeverityChanges() {
+		List<Object> refreshed = new ArrayList<>();
+		decorated.addListener(notification -> {
+			if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()) {
+				refreshed.add(viewer.getElement());
+			}
+		});
+		dune.eSet(m.bookTitle, "");
+		assertTrue(refreshed.contains(dune), "the book");
+		assertTrue(refreshed.contains(library), "and its library");
+	}
+
+	@Test
+	void intermediariesShowTheWorstSeverityOfTheirChildren() {
+		EObject blank = m.newBook("");
+		m.books(library).add(blank);
+		Group group = new Group(itemProviders, List.of(dune, blank));
+		assertEquals(Diagnostic.ERROR, decorated.getSeverity(group));
+		assertInstanceOf(ComposedImage.class, image(group));
+
+		blank.eSet(m.bookTitle, "Emma");
+		assertEquals(Diagnostic.OK, decorated.getSeverity(group));
+	}
+
+	@Test
+	void disposingStopsListening() {
+		decorated.dispose();
+		List<Object> refreshed = new ArrayList<>();
+		decorated.addListener(refreshed::add);
+		dune.eSet(m.bookTitle, "");
+		assertEquals(List.of(), refreshed);
+	}
+
+	private Object itemProviderImage(EObject object) {
+		return ((IItemLabelProvider) itemProviders.adapt(object, IItemLabelProvider.class)).getImage(object);
+	}
+
+	/** A non-model grouping node, as generated for intermediaries. */
+	static final class Group extends ItemProviderAdapter implements ITreeItemContentProvider, IItemLabelProvider {
+		private final List<EObject> children;
+
+		Group(AdapterFactory adapterFactory, List<EObject> children) {
+			super(adapterFactory);
+			this.children = children;
+		}
+
+		@Override
+		public Collection<?> getChildren(Object object) {
+			return children;
+		}
+
+		@Override
+		public Object getImage(Object object) {
+			return "group-icon";
+		}
+
+		@Override
+		public String getText(Object object) {
+			return "Books";
+		}
+	}
+}
