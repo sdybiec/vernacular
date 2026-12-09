@@ -112,13 +112,16 @@ resource set.
 Goal: Vernacular 0.1.0, installable into an Eclipse IDE and usable as a target platform for
 applications, published from CI.
 
+With every item done, what remains is the release itself: tagging `v0.1.0` as
+[releasing.md](releasing.md) describes.
+
 | | |
 |---|---|
 | ✅ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
 | ✅ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
 | ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`org.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
-| ⬜ | Build a generated application against the repository as its target platform, in CI |
+| ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](vernacular.target), exports it as a product and starts it |
 | ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
 | ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest release |
 | ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |

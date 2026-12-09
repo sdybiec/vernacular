@@ -26,6 +26,9 @@
     <maven.compiler.release>21</maven.compiler.release>
     <vernacular.updateTemplates>false</vernacular.updateTemplates>
     <vernacular.updateSnapshots>false</vernacular.updateSnapshots>
+    <!-- Where the application generator test copies a generated application for
+         releng/application-check; empty for nowhere. -->
+    <vernacular.generatedApplication></vernacular.generatedApplication>
     <!-- Test bundles that need a running workbench set this in build.properties. -->
     <vernacular.uiHarness>false</vernacular.uiHarness>
     <!-- Bindery is built from source until it is released: by default from a checkout beside this one. -->
@@ -174,6 +177,7 @@
             <vernacular.root>${maven.multiModuleProjectDirectory}</vernacular.root>
             <vernacular.updateTemplates>${vernacular.updateTemplates}</vernacular.updateTemplates>
             <vernacular.updateSnapshots>${vernacular.updateSnapshots}</vernacular.updateSnapshots>
+            <vernacular.generatedApplication>${vernacular.generatedApplication}</vernacular.generatedApplication>
           </systemProperties>
         </configuration>
       </plugin>

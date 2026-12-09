@@ -16,10 +16,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
@@ -39,6 +42,7 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -171,6 +175,47 @@ class ApplicationGeneratorTest {
 		}
 		assertEquals("lib.run.app.application",
 				loader.loadClass(appPackage + ".LibraryApplication").getField("ID").get(null));
+
+		exportForApplicationCheck(model, "lib.run", "lib.run.edit", "lib.run.app");
+	}
+
+	/**
+	 * Copies the generated model, edit and application plug-ins to the directory
+	 * that the system property {@code vernacular.generatedApplication} names, if
+	 * any, for {@code releng/application-check} to build against a release.
+	 */
+	private void exportForApplicationCheck(LibraryGenModel model, String modelProject, String... projects)
+			throws IOException {
+		String directory = System.getProperty("vernacular.generatedApplication", "");
+		if (directory.isBlank()) {
+			return;
+		}
+		List<String> all = new ArrayList<>(List.of(modelProject));
+		all.addAll(List.of(projects));
+		for (String project : all) {
+			Path to = Path.of(directory, project);
+			deleteTree(to);
+			copyTree(location(project), to);
+			deleteTree(to.resolve("bin"));
+		}
+		// The model plug-in ships its .ecore and .genmodel, which this test keeps in memory.
+		Path models = Files.createDirectories(Path.of(directory, modelProject, "model"));
+		for (Resource resource : List.of(model.ePackage.eResource(), model.genModel.eResource())) {
+			try (OutputStream out = Files.newOutputStream(models.resolve(resource.getURI().lastSegment()))) {
+				resource.save(out, null);
+			}
+		}
+	}
+
+	private static void deleteTree(Path path) throws IOException {
+		if (!Files.exists(path)) {
+			return;
+		}
+		try (Stream<Path> walk = Files.walk(path)) {
+			for (Path each : (Iterable<Path>) walk.sorted(Comparator.reverseOrder())::iterator) {
+				Files.delete(each);
+			}
+		}
 	}
 
 	@Test
@@ -251,7 +296,7 @@ class ApplicationGeneratorTest {
 	private static void assertPluginXml(Path pluginXml, String appPackage) throws Exception {
 		var document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(pluginXml.toFile());
 		NodeList extensions = document.getElementsByTagName("extension");
-		List<String> points = new java.util.ArrayList<>();
+		List<String> points = new ArrayList<>();
 		for (int i = 0; i < extensions.getLength(); i++) {
 			points.add(((Element) extensions.item(i)).getAttribute("point"));
 		}
