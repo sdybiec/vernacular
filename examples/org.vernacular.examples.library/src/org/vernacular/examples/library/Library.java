@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ModelEvolution;
@@ -91,8 +92,9 @@ public final class Library {
 
 	/**
 	 * Behavior written in code: a writer's {@code bookCount} counts their
-	 * books, and {@code addBook(title)} adds a book by them to the library,
-	 * which the navigator offers as "Add book".
+	 * books, {@code addBook(title)} adds a book by them to the library, which
+	 * the navigator offers as "Add book", and a book's title loses the spaces
+	 * around it whenever it changes.
 	 */
 	public static Behavior createBehavior() {
 		return Behavior.create()
@@ -103,7 +105,13 @@ public final class Library {
 					books(writer.eContainer()).add(book);
 					book.eSet(BOOK.getEStructuralFeature("author"), writer);
 					return null;
-				});
+				})
+				.react(BOOK.getEStructuralFeature("title"),
+						(domain, book, change) -> change.getNewValue() instanceof String title
+								&& !title.equals(title.strip())
+										? SetCommand.create(domain, book, BOOK.getEStructuralFeature("title"),
+												title.strip())
+										: null);
 	}
 
 	@SuppressWarnings("unchecked")

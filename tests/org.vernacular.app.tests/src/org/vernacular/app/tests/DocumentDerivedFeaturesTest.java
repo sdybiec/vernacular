@@ -166,6 +166,26 @@ class DocumentDerivedFeaturesTest {
 		assertEquals(List.of("AK"), initials, "the paths it registered are watched");
 	}
 
+	@Test
+	void reactionsFollowACommandInItsBatchAndUndoWithIt() {
+		document.setBehavior(Behavior.create().react(m.personFirst,
+				(domain, person, change) -> SetCommand.create(domain, person, m.personLast, "Changed")));
+		EObject team = m.newTeam("Crew");
+		EObject ann = m.newPerson("Ann", "Lee", 30);
+		m.members(team).add(ann);
+		ok(document.createNew(file("crew.team"), team));
+		ann.eAdapters().add(recorder);
+		set(ann, m.personFirst, "Amy");
+		assertEquals("Changed", ann.eGet(m.personLast));
+		assertEquals(List.of("Amy Changed"), fullNames, "the reaction is in the command's batch");
+		document.getEditingDomain().getCommandStack().undo();
+		assertEquals(List.of("Ann", "Lee"), List.of(ann.eGet(m.personFirst), ann.eGet(m.personLast)),
+				"one Undo reverts both");
+		assertEquals(List.of("Amy Changed", "Ann Lee"), fullNames, "and in one batch");
+		document.getEditingDomain().getCommandStack().redo();
+		assertEquals("Changed", ann.eGet(m.personLast));
+	}
+
 	private static String initial(Object name) {
 		return name instanceof String text && !text.isEmpty() ? text.substring(0, 1) : "";
 	}
