@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?pde version="3.5"?>
+<!-- The generated application's product (lib.run.app.product, from its plugin.xml) with the
+     Vernacular and Eclipse RCP features. -->
+<product name="Library" uid="lib.run.app.product" id="lib.run.app.product" application="lib.run.app.application" version="1.0.0.qualifier" type="mixed" includeLaunchers="true" autoIncludeRequirements="true">
+   <launcherArgs>
+      <vmArgs>-Dosgi.requiredJavaVersion=21</vmArgs>
+   </launcherArgs>
+   <plugins>
+      <plugin id="lib.run"/>
+      <plugin id="lib.run.edit"/>
+      <plugin id="lib.run.app"/>
+   </plugins>
+   <features>
+      <feature id="org.eclipse.rcp" installMode="root"/>
+      <feature id="org.vernacular.feature" installMode="root"/>
+   </features>
+   <configurations>
+      <plugin id="org.apache.felix.scr" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.core.runtime" autoStart="true" startLevel="0"/>
+      <plugin id="org.eclipse.equinox.common" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.equinox.event" autoStart="true" startLevel="2"/>
+      <plugin id="org.eclipse.equinox.simpleconfigurator" autoStart="true" startLevel="1"/>
+   </configurations>
+</product>
