@@ -114,6 +114,7 @@ public class ModelTable {
 		table.setHeaderVisible(true);
 		table.setLinesVisible(true);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
+		cells.showIn(viewer);
 		for (Column column : this.columns) {
 			createColumn(column);
 		}
@@ -143,7 +144,7 @@ public class ModelTable {
 		tableColumn.setMoveable(true);
 		tableColumn.addListener(SWT.Selection, e -> sortBy(column));
 		tableColumns.add(tableColumn);
-		viewerColumn.setLabelProvider(Cells.labelProvider(cellText, column));
+		viewerColumn.setLabelProvider(cells.labelProvider(cellText, column));
 		if (!column.isLabel()) {
 			viewerColumn.setEditingSupport(cells.editing(viewer, column));
 		}

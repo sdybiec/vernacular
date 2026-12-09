@@ -292,7 +292,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_DisplayName() {
+	public EAttribute getClassSettings_Tooltip() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -302,7 +302,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_PluralName() {
+	public EAttribute getClassSettings_DisplayName() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -312,7 +312,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Description() {
+	public EAttribute getClassSettings_PluralName() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -322,7 +322,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_GroupReferences() {
+	public EAttribute getClassSettings_Description() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -332,8 +332,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Navigator() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(6);
+	public EAttribute getClassSettings_GroupReferences() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(6);
 	}
 
 	/**
@@ -342,7 +342,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Columns() {
+	public EReference getClassSettings_Navigator() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -352,7 +352,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_TreeColumns() {
+	public EReference getClassSettings_Columns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(8);
 	}
 
@@ -362,7 +362,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Wizard() {
+	public EReference getClassSettings_TreeColumns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(9);
 	}
 
@@ -372,8 +372,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_Wizard() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
 	/**
@@ -744,6 +754,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		classSettingsEClass = createEClass(CLASS_SETTINGS);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__LABEL);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__TOOLTIP);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DISPLAY_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__PLURAL_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
@@ -845,6 +856,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(classSettingsEClass, ClassSettings.class, "ClassSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Tooltip(), ecorePackage.getEString(), "tooltip", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -952,6 +964,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The label template for the class and its subclasses."
+		   });
+		addAnnotation
+		  (getClassSettings_Tooltip(),
+		   source,
+		   new String[] {
+			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects."
 		   });
 		addAnnotation
 		  (getClassSettings_DisplayName(),

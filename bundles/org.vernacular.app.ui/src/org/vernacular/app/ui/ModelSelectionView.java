@@ -18,10 +18,10 @@ import org.eclipse.emf.common.ui.viewer.IViewerProvider;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
-import org.eclipse.jface.viewers.ILabelProvider;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
+import org.eclipse.jface.viewers.IBaseLabelProvider;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.ITreeContentProvider;
@@ -37,6 +37,7 @@ import org.eclipse.ui.part.ViewPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
+import org.vernacular.edit.ui.ModelLabelProvider;
 
 /**
  * A view that shows something about the object selected in another part of a
@@ -67,7 +68,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 	private IWorkbenchPart source;
 	private EObject input;
 	private Action pin;
-	private AdapterFactoryLabelProvider labels;
+	private ModelLabelProvider labels;
 	private CommandStack stack;
 	private boolean refreshPending;
 
@@ -104,10 +105,10 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 
 	/**
 	 * The label provider for the view's elements: by default the document's,
-	 * with problem overlays when it validates. Subclasses may wrap it to label
-	 * elements of their own, such as group rows.
+	 * with styled labels, tooltips, and problem overlays when it validates.
+	 * Subclasses may wrap it to label elements of their own, such as group rows.
 	 */
-	protected ILabelProvider createLabelProvider(AdapterFactoryLabelProvider documentLabels) {
+	protected IBaseLabelProvider createLabelProvider(ModelLabelProvider documentLabels) {
 		return documentLabels;
 	}
 
@@ -176,7 +177,8 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 		}
 		document.addListener(documentListener);
 		listenTo(document.getEditingDomain().getCommandStack());
-		labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+		labels = new ModelLabelProvider(document.getLabelAdapterFactory(), viewer);
+		ColumnViewerToolTipSupport.enableFor(viewer);
 		viewer.setContentProvider(createContentProvider(document.getEditingDomain().getAdapterFactory()));
 		viewer.setLabelProvider(createLabelProvider(labels));
 	}

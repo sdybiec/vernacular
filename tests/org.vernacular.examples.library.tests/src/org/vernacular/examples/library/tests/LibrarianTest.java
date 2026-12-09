@@ -128,6 +128,8 @@ class LibrarianTest {
 		ModelTableEditor table = (ModelTableEditor) editors[0].getEditor(true);
 		assertEquals("Books", table.getPartName());
 		assertEquals("Dune by Frank Herbert", table.getTable().getViewer().getTable().getItem(0).getText(0));
+		assertEquals("Dune by Frank Herbert (Fiction)", table.getTable().getViewer().getLabelProvider(0).getToolTipText(dune),
+				"the tooltip in model/library.vernacular");
 		assertEquals("ISBN", table.getTable().getViewer().getTable().getColumn(1).getText(),
 				"named in model/library.properties");
 		assertEquals("Frank Herbert", table.getTable().getText(

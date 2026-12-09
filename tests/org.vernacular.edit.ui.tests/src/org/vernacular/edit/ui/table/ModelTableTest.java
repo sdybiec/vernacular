@@ -313,4 +313,20 @@ class ModelTableTest {
 		first.getAction().run();
 		assertEquals(3, table.getViewer().getTable().getItemCount());
 	}
+
+	@Test
+	void theLabelColumnShowsStyledLabelsAndTooltips() {
+		factory.getPresentation().label(m.book, "<bold>{title}</bold>[ <qualifier>{pages}</qualifier>]")
+				.tooltip(m.book, "{title} by {author}");
+		ModelTable table = table();
+		assertEquals(List.of("Dune 412", "Emma 474"), column(table, 0), "the plain text of the styled label");
+		org.eclipse.jface.viewers.CellLabelProvider labels = table.getViewer().getLabelProvider(0);
+		assertEquals("Dune by Frank Herbert", labels.getToolTipText(dune));
+		org.eclipse.jface.viewers.StyledString styled = ((org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider) labels)
+				.getStyledStringProvider().getStyledText(dune);
+		assertEquals("Dune 412", styled.getString());
+		assertEquals(2, styled.getStyleRanges().length, "bold title, colored pages");
+		assertEquals(null, table.getViewer().getLabelProvider(1).getToolTipText(dune),
+				"other columns have no row tooltip");
+	}
 }

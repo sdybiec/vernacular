@@ -273,6 +273,38 @@ in it is empty. `{^.name}` shows the container's name, with the same paths as `d
 below. Subclasses inherit templates. Labels refresh when anything they show changes,
 including another object's label, once per command however much it changed.
 
+Templates can style their text: `<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`.
+The styles are `bold`, `italic`, `qualifier`, `counter` and `decorations`, the last three
+being the platform's colors for qualifiers, counts and decorations. Bold and italic nest; a
+color can't be combined with another style. The navigator, the selection views and the
+tables' label column show the styles; anything that wants plain text gets the text without
+the tags. Write `\<` for a `<` that is followed by a letter.
+
+A label a template can't express is computed in code, with the paths it reads, so that it
+still refreshes when they change:
+
+```java
+presentation.label(BOOK, book -> book.getPages() > 500 ? book.getTitle() + " (long)" : book.getTitle(),
+        "title", "pages");
+```
+
+The function returns a `String`, or EMF's `StyledString` for a styled label. Code wins over the
+Vernacular model file, and the file over annotations.
+
+### Tooltips
+
+A class's `tooltip`, in the Vernacular model file, as an annotation or in code, is the text
+shown when the pointer rests on one of its objects in the navigator, the selection views or
+a table's label column. It is a template like a label, or a function:
+
+```java
+presentation.tooltip(BOOK, "{title}[, ISBN {isbn}]");
+presentation.tooltip(LOAN, loan -> "Due " + format(loan.getDue()), "due");
+```
+
+Tooltips are computed when they are shown, so they never need refreshing. Subclasses inherit
+them, and a function that returns `null` shows none.
+
 ### Grouping and partitioning
 
 These tree nodes are not part of the model. A user can still use them as normal: New Child,
@@ -811,7 +843,7 @@ upgrades stay in the model plug-in, where Cambium finds them.
 `examples/org.vernacular.examples.library` is a complete application with no generated code. It
 consists of `library.ecore`, a Vernacular model file `model/library.vernacular`, EMF's
 reflective item providers, and four small classes. Its file and annotations set up:
-- labels (`{title}[ by {author}]`);
+- styled labels (`<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`) and book tooltips;
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
 - the table's columns and the New Book wizard;

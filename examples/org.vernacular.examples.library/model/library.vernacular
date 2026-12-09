@@ -16,7 +16,8 @@
       <features>name</features>
     </wizard>
   </classes>
-  <classes name="Book" label="{title}[ by {author}]">
+  <classes name="Book" label="&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]"
+      tooltip="{title}[ by {author}][, ISBN {isbn}][ ({category})]">
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>

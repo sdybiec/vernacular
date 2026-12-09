@@ -217,6 +217,15 @@ final class FileChecker {
 				error(eClass.getName() + "'s label: " + e.getMessage());
 			}
 		}
+		String tooltip = blankToNull(entry.getTooltip());
+		if (tooltip != null) {
+			try {
+				LabelTemplate.compile(tooltip, eClass);
+				setting(() -> result.tooltips.put(eClass, tooltip));
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s tooltip: " + e.getMessage());
+			}
+		}
 		Boolean groupReferences = entry.getGroupReferences();
 		if (groupReferences != null) {
 			setting(() -> result.groupReferences.put(eClass, groupReferences));

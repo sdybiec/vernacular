@@ -111,6 +111,7 @@ public class ModelTreeTable {
 		}
 		viewer = new TreeViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		Tree tree = viewer.getTree();
+		cells.showIn(viewer);
 		tree.setHeaderVisible(true);
 		tree.setLinesVisible(true);
 		// The model listener refreshes the tree as soon as anything changes; the item providers need not.
@@ -154,7 +155,7 @@ public class ModelTreeTable {
 		treeColumn.setText(getHeader(column));
 		treeColumn.addListener(SWT.Selection, e -> sortBy(column));
 		treeColumns.add(treeColumn);
-		viewerColumn.setLabelProvider(Cells.labelProvider(cellText, column));
+		viewerColumn.setLabelProvider(cells.labelProvider(cellText, column));
 		if (!column.isLabel()) {
 			viewerColumn.setEditingSupport(cells.editing(viewer, column));
 		}

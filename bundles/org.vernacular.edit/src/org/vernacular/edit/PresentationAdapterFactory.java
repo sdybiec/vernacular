@@ -26,12 +26,14 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
 import org.eclipse.emf.edit.provider.IItemProviderDecorator;
 import org.eclipse.emf.edit.provider.IViewerNotification;
+import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.dependency.Dependencies;
-import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.path.ModelPath;
 
 /**
@@ -147,36 +149,110 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		return parent;
 	}
 
+	/**
+	 * Also adapts to styled labels and tooltips, which the decorated factory
+	 * may not support itself.
+	 */
+	@Override
+	public boolean isFactoryForType(Object type) {
+		return isLabelExtension(type) || super.isFactoryForType(type);
+	}
+
+	@Override
+	public Object adapt(Object target, Object type) {
+		if (isLabelExtension(type)) {
+			Object adapter = super.adapt(target, IItemLabelProvider.class);
+			return ((Class<?>) type).isInstance(adapter) ? adapter : null;
+		}
+		return super.adapt(target, type);
+	}
+
+	/**
+	 * Whether a type is one that Vernacular's decorators add to every item
+	 * provider: {@link IItemStyledLabelProvider} or {@link IItemToolTipProvider}.
+	 * Decorators that wrap these factories adapt to them through
+	 * {@link IItemLabelProvider}.
+	 */
+	public static boolean isLabelExtension(Object type) {
+		return type == IItemStyledLabelProvider.class || type == IItemToolTipProvider.class;
+	}
+
 	@Override
 	protected IItemProviderDecorator createItemProviderDecorator(Object target, Object type) {
 		return new PresentationItemProvider(this);
 	}
 
 	/**
-	 * Returns the object's label: its template label if it has one, else the
-	 * decorated item provider's text.
+	 * Returns the object's label: the label its {@link Presentation} computes,
+	 * else the decorated item provider's text.
 	 */
 	public String getText(Object object) {
+		StyledString label = computedLabel(object);
+		if (label != null) {
+			return label.getString();
+		}
+		Object provider = decoratedAdapterFactory.adapt(object, IItemLabelProvider.class);
+		return provider instanceof IItemLabelProvider labels ? labels.getText(object) : String.valueOf(object);
+	}
+
+	/**
+	 * Returns the object's label with its styles: the label its
+	 * {@link Presentation} computes, else the decorated item provider's styled
+	 * text.
+	 */
+	public StyledString getStyledText(Object object) {
+		StyledString label = computedLabel(object);
+		if (label != null) {
+			return label;
+		}
+		Object provider = decoratedAdapterFactory.adapt(object, IItemStyledLabelProvider.class);
+		if (provider instanceof IItemStyledLabelProvider styled) {
+			Object text = styled.getStyledText(object);
+			if (text instanceof StyledString styledString) {
+				return styledString;
+			}
+		}
+		return new StyledString(getText(object));
+	}
+
+	/**
+	 * Returns the object's tooltip, from its {@link Presentation}, or
+	 * {@code null} for none.
+	 */
+	public String getToolTipText(Object object) {
 		if (object instanceof EObject eObject) {
-			LabelTemplate template = presentation.getLabelTemplate(eObject.eClass());
-			if (template != null && rendering.add(eObject)) {
+			ComputedText tooltip = presentation.getTooltip(eObject.eClass());
+			if (tooltip != null) {
+				String text = tooltip.render(eObject, this::valueText);
+				return text.isBlank() ? null : text;
+			}
+		}
+		return null;
+	}
+
+	private StyledString computedLabel(Object object) {
+		if (object instanceof EObject eObject) {
+			ComputedText label = presentation.getLabel(eObject.eClass());
+			if (label != null && rendering.add(eObject)) {
 				// A label that reaches itself through references uses the plain text the second time.
 				try {
-					watch(eObject, template);
-					return template.render(eObject, this::valueText);
+					watch(eObject, label);
+					return label.renderStyled(eObject, this::valueText);
 				} finally {
 					rendering.remove(eObject);
 				}
 			}
 		}
-		Object provider = decoratedAdapterFactory.adapt(object, IItemLabelProvider.class);
-		return provider instanceof IItemLabelProvider labels ? labels.getText(object) : String.valueOf(object);
+		return null;
 	}
 
 	/** Turns a value shown in a label into text. */
 	protected String valueText(Object value) {
 		if (value instanceof EObject eObject) {
 			return getText(eObject);
+		}
+		if (value instanceof org.eclipse.emf.ecore.EEnumLiteral literal) {
+			return DisplayNames.enumerator(literal.getEEnum(), literal);
 		}
 		if (value instanceof Enumerator enumerator) {
 			return enumerator.getLiteral();
@@ -252,11 +328,11 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	// with the dependency engine; the objects whose own labels it shows are
 	// remembered, so that their label updates reach it too.
 
-	private void watch(EObject owner, LabelTemplate template) {
+	private void watch(EObject owner, ComputedText template) {
 		Dependencies.Watch watch = labelWatches.get(owner);
 		if (watch == null) {
 			labelWatches.put(owner, dependencies.watch(owner, template.getPaths(), () -> {
-				LabelTemplate current = presentation.getLabelTemplate(owner.eClass());
+				ComputedText current = presentation.getLabel(owner.eClass());
 				if (current != null) {
 					showLabelsOf(owner, current);
 				}
@@ -267,7 +343,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	}
 
 	/** Remembers the objects whose own labels the owner's label shows. */
-	private void showLabelsOf(EObject owner, LabelTemplate template) {
+	private void showLabelsOf(EObject owner, ComputedText template) {
 		List<EObject> previous = showsLabelsOf.remove(owner);
 		if (previous != null) {
 			for (EObject object : previous) {

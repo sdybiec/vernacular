@@ -22,12 +22,14 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
-import org.eclipse.jface.viewers.ILabelProvider;
+import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
+import org.eclipse.jface.viewers.IBaseLabelProvider;
+import org.eclipse.jface.viewers.ILabelProviderListener;
+import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.ITreeContentProvider;
-import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.swt.graphics.Image;
 import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.ui.ModelLabelProvider;
 
 /**
  * The References view: the objects that refer to the selected one, grouped by
@@ -79,17 +81,47 @@ public class ReferencesView extends ModelSelectionView {
 	}
 
 	@Override
-	protected ILabelProvider createLabelProvider(AdapterFactoryLabelProvider documentLabels) {
-		return new LabelProvider() {
+	protected IBaseLabelProvider createLabelProvider(ModelLabelProvider documentLabels) {
+		DelegatingStyledCellLabelProvider.IStyledLabelProvider objects = documentLabels.getStyledStringProvider();
+		return new DelegatingStyledCellLabelProvider(new DelegatingStyledCellLabelProvider.IStyledLabelProvider() {
 			@Override
-			public String getText(Object element) {
-				return element instanceof Referrers group ? group.name() + " (" + group.referrers().size() + ")"
-						: documentLabels.getText(element);
+			public StyledString getStyledText(Object element) {
+				if (element instanceof Referrers group) {
+					StyledString text = new StyledString(group.name());
+					text.append(" (" + group.referrers().size() + ")", StyledString.COUNTER_STYLER);
+					return text;
+				}
+				return objects.getStyledText(element);
 			}
 
 			@Override
 			public Image getImage(Object element) {
-				return element instanceof Referrers ? null : documentLabels.getImage(element);
+				return element instanceof Referrers ? null : objects.getImage(element);
+			}
+
+			@Override
+			public void addListener(ILabelProviderListener listener) {
+				objects.addListener(listener);
+			}
+
+			@Override
+			public void removeListener(ILabelProviderListener listener) {
+				objects.removeListener(listener);
+			}
+
+			@Override
+			public boolean isLabelProperty(Object element, String property) {
+				return objects.isLabelProperty(element, property);
+			}
+
+			@Override
+			public void dispose() {
+				// The document's labels are disposed of by the view.
+			}
+		}) {
+			@Override
+			public String getToolTipText(Object element) {
+				return element instanceof Referrers ? null : documentLabels.getToolTipText(element);
 			}
 		};
 	}

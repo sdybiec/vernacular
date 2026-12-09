@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getTooltip <em>Tooltip</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}</li>
@@ -90,6 +91,31 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	void setLabel(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Tooltip</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tooltip</em>' attribute.
+	 * @see #setTooltip(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Tooltip()
+	 * @model
+	 * @generated
+	 */
+	String getTooltip();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getTooltip <em>Tooltip</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tooltip</em>' attribute.
+	 * @see #getTooltip()
+	 * @generated
+	 */
+	void setTooltip(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Display Name</b></em>' attribute.

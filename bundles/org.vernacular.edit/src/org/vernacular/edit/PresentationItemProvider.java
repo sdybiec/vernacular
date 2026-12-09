@@ -24,6 +24,7 @@ import org.eclipse.emf.edit.provider.IItemColorProvider;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
 import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
 import org.eclipse.emf.edit.provider.ITableItemColorProvider;
 import org.eclipse.emf.edit.provider.ITableItemFontProvider;
@@ -38,7 +39,7 @@ import org.vernacular.edit.Presentation.Grouping;
 class PresentationItemProvider extends ItemProviderDecorator implements IEditingDomainItemProvider,
 		IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 		ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
-		ITableItemFontProvider, Adapter {
+		ITableItemFontProvider, IItemStyledLabelProvider, IItemToolTipProvider, Adapter {
 
 	protected final PresentationAdapterFactory factory;
 
@@ -50,6 +51,16 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 	@Override
 	public String getText(Object object) {
 		return factory.getText(object);
+	}
+
+	@Override
+	public Object getStyledText(Object object) {
+		return factory.getStyledText(object);
+	}
+
+	@Override
+	public String getToolTipText(Object object) {
+		return factory.getToolTipText(object);
 	}
 
 	@Override
