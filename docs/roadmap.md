@@ -209,9 +209,9 @@ models.
 | ✅ | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
 | ✅ | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models. Each operation is also an object action (stage 10), its parameters asked for with the wizard's fields |
 | ✅ | Reactions: changes that follow a change, such as a date set when a status changes. Each reaction is its own command, executed after the change that caused it, and undo combines them: undoing the change undoes its reactions, and redo replays both as recorded. Reactions also follow changes made outside commands, as their own undo entries. They don't run during undo, redo, loading or model upgrades; cascades have cycle detection and a depth limit |
-| | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (stage 12) |
-| | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
-| | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
+| ✅ | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (stage 12) |
+| ✅ | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
+| ✅ | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
 | | Conversion delegates for custom data types in dynamic models, installed by `Behavior`, where the instance class's `String` constructor or `valueOf` and `toString` don't round-trip. Storage never depends on the locale; see [Value editors and data types](customization.md#value-editors-and-data-types) |
 
 Decided:

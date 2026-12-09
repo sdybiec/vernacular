@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.decorate.ComputedImage;
 import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
@@ -174,6 +175,15 @@ public class Presentation {
 	 */
 	public static final String FILTERS = "filters";
 
+	/**
+	 * Annotation key on a feature: a condition of the object, as for
+	 * decorators, under which the feature can't be changed, such as
+	 * {@code checkedOut}.
+	 *
+	 * @see Condition#parse
+	 */
+	public static final String READ_ONLY_WHEN = "readOnlyWhen";
+
 	private final boolean useAnnotations;
 	/** Labels set in code: a template's source, or a {@link ComputedText}. */
 	private final Map<EClass, Object> labels = new HashMap<>();
@@ -187,6 +197,8 @@ public class Presentation {
 	private final Map<EReference, TreeOrder> orders = new HashMap<>();
 	private final Map<EReference, java.util.Optional<TreeOrder>> compiledOrders = new HashMap<>();
 	private final Map<EClass, Boolean> hidden = new HashMap<>();
+	private final Map<EStructuralFeature, Condition> readOnly = new HashMap<>();
+	private final Map<EStructuralFeature, java.util.Optional<Condition>> compiledReadOnly = new HashMap<>();
 	private final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
 	private final Map<EClass, List<TreeFilter>> compiledFilters = new HashMap<>();
 	private final Map<EReference, String> groupLabels = new HashMap<>();
@@ -361,6 +373,49 @@ public class Presentation {
 	private Presentation changed() {
 		resolvedGroupings.clear();
 		return this;
+	}
+
+	/**
+	 * Makes a feature read-only while a condition holds of the object, such as
+	 * {@code "checkedOut"} or {@code "status = lost"}: the property sheet,
+	 * table cells and the multi-valued feature dialog don't let it be changed.
+	 * {@code null} removes the condition set in code.
+	 *
+	 * @see Condition#parse
+	 */
+	public Presentation readOnlyWhen(EStructuralFeature feature, String condition) {
+		Objects.requireNonNull(feature, "feature");
+		if (condition == null) {
+			readOnly.remove(feature);
+		} else {
+			readOnly.put(feature, Condition.parse(feature.getEContainingClass(), condition));
+		}
+		compiledReadOnly.clear();
+		return this;
+	}
+
+	/**
+	 * The condition under which a feature can't be changed, or {@code null} if
+	 * none: code wins over files and files over annotations.
+	 */
+	public Condition getReadOnlyWhen(EStructuralFeature feature) {
+		return compiledReadOnly.computeIfAbsent(feature, f -> {
+			Condition condition = readOnly.get(f);
+			if (condition == null) {
+				String text = fileSettings(f, s -> s.getReadOnlyWhen(f));
+				if (text == null) {
+					text = annotation(f, READ_ONLY_WHEN);
+				}
+				condition = text == null ? null : Condition.parse(f.getEContainingClass(), text);
+			}
+			return java.util.Optional.ofNullable(condition);
+		}).orElse(null);
+	}
+
+	/** Whether an object's feature is read-only: its {@linkplain #getReadOnlyWhen condition} holds. */
+	public boolean isReadOnly(EObject object, EStructuralFeature feature) {
+		Condition condition = getReadOnlyWhen(feature);
+		return condition != null && condition.test(object);
 	}
 
 	/**

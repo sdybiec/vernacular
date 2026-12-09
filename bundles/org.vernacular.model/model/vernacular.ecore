@@ -214,6 +214,11 @@
         <details key="documentation" value="How the navigator orders a reference's values: label, or a path such as title, optionally followed by descending. The model keeps its own order."/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="readOnlyWhen" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="A condition of the object, as for decorators, under which the feature can't be changed, such as checkedOut or status = lost."/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Grouping">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">

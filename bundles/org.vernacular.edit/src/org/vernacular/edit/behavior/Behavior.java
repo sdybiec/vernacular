@@ -16,10 +16,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.Notification;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
@@ -67,6 +70,22 @@ import org.vernacular.edit.path.ModelPath;
  * command that caused them, as commands of their own that undo and redo
  * together with it.
  * <p>
+ * Editing is shaped per object:
+ * <ul>
+ * <li>An <b>initial value</b> is given to a new object before it is shown or
+ * added, computed from it and the object it is created in, such as today's
+ * date or a value taken from the parent: see {@link #initialize}.</li>
+ * <li><b>Conditional editing</b> decides whether an object's feature can be
+ * changed, such as a book that can't be edited while it is checked out: see
+ * {@link #canEdit}.</li>
+ * <li><b>Value choices</b> narrow the values offered for an object's feature,
+ * such as only the writers of the book's own library: see
+ * {@link #getChoices}.</li>
+ * </ul>
+ * Once {@linkplain #install installed}, {@link #of(EObject)} finds the
+ * behavior for an object, so the property sheet, table cells,
+ * {@code FeatureValuesDialog}, initialization wizards and new objects use it.
+ * <p>
  * A registration belongs to its feature or operation, so subclasses inherit
  * it. Installing another behavior for the same feature or operation replaces
  * it.
@@ -79,6 +98,36 @@ public final class Behavior {
 	private final Map<EStructuralFeature, Derived> derived = new LinkedHashMap<>();
 	private final Map<EOperation, Invocation> operations = new LinkedHashMap<>();
 	private final Map<EStructuralFeature, List<Reaction>> reactions = new LinkedHashMap<>();
+	private final Map<EStructuralFeature, Initial> initials = new LinkedHashMap<>();
+	private final Map<EStructuralFeature, List<Predicate<? super EObject>>> editable = new LinkedHashMap<>();
+	private final Map<EStructuralFeature, List<Choices>> choices = new LinkedHashMap<>();
+
+	/** The behavior installed for each package. */
+	private static final Map<EPackage, Behavior> INSTALLED = new WeakHashMap<>();
+
+	/** A new object's initial value for a feature. */
+	@FunctionalInterface
+	public interface Initial {
+
+		/**
+		 * The value a new object starts with, or {@code null} for none.
+		 *
+		 * @param object the new object, not yet in the model
+		 * @param parent the object it is created in, or {@code null} if not known
+		 */
+		Object value(EObject object, EObject parent);
+	}
+
+	/** Narrows the values offered for an object's feature. */
+	@FunctionalInterface
+	public interface Choices {
+
+		/**
+		 * The values to offer, chosen from those that would otherwise be
+		 * offered, which may include {@code null} for none.
+		 */
+		Collection<?> narrow(EObject object, Collection<?> offered);
+	}
 
 	/** A change that follows a change to a feature. */
 	@FunctionalInterface
@@ -169,6 +218,146 @@ public final class Behavior {
 		return this;
 	}
 
+	/**
+	 * Gives new objects that have a feature an initial value. Registering
+	 * another for the same feature replaces it.
+	 */
+	public Behavior initial(EStructuralFeature feature, Initial initial) {
+		Objects.requireNonNull(feature, "feature");
+		Objects.requireNonNull(initial, "initial");
+		if (feature.isDerived() || !feature.isChangeable()) {
+			throw new IllegalArgumentException(name(feature) + " can't be set, so it has no initial value");
+		}
+		initials.put(feature, initial);
+		return this;
+	}
+
+	/**
+	 * Sets the initial values registered for a new object's features, except
+	 * those it already has, and returns the features set.
+	 *
+	 * @param parent the object it is created in, or {@code null} if not known
+	 */
+	public List<EStructuralFeature> initialize(EObject object, EObject parent) {
+		List<EStructuralFeature> set = new ArrayList<>();
+		for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
+			Initial initial = initials.get(feature);
+			if (initial == null || object.eIsSet(feature)) {
+				continue;
+			}
+			Object value = initial.value(object, parent);
+			if (value == null) {
+				continue;
+			}
+			if (feature.isMany()) {
+				if (!(value instanceof Collection<?> values)) {
+					throw new IllegalStateException(name(feature) + " is many-valued, so its initial value must be"
+							+ " a collection, not " + value.getClass().getName());
+				}
+				if (values.isEmpty()) {
+					continue;
+				}
+			}
+			object.eSet(feature, value);
+			set.add(feature);
+		}
+		return set;
+	}
+
+	/**
+	 * Lets an object's feature be changed only while a condition holds of the
+	 * object. A feature can have several; all must hold.
+	 */
+	public Behavior editable(EStructuralFeature feature, Predicate<? super EObject> when) {
+		Objects.requireNonNull(feature, "feature");
+		Objects.requireNonNull(when, "when");
+		editable.computeIfAbsent(feature, f -> new ArrayList<>()).add(when);
+		return this;
+	}
+
+	/** Whether every condition registered for a feature holds of an object: true if none is. */
+	public boolean canEdit(EObject object, EStructuralFeature feature) {
+		List<Predicate<? super EObject>> conditions = editable.get(feature);
+		if (conditions != null) {
+			for (Predicate<? super EObject> condition : conditions) {
+				if (!condition.test(object)) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Narrows the values offered for a feature, of any object that has it. A
+	 * feature can have several, applied in the order they were added.
+	 */
+	public Behavior choices(EStructuralFeature feature, Choices narrow) {
+		Objects.requireNonNull(feature, "feature");
+		Objects.requireNonNull(narrow, "narrow");
+		choices.computeIfAbsent(feature, f -> new ArrayList<>()).add(narrow);
+		return this;
+	}
+
+	/**
+	 * The values to offer for an object's feature: those given, narrowed by
+	 * what is registered for it; the same collection if nothing is.
+	 */
+	public Collection<?> getChoices(EObject object, EStructuralFeature feature, Collection<?> offered) {
+		List<Choices> registered = choices.get(feature);
+		if (registered == null || offered == null) {
+			return offered;
+		}
+		Collection<?> narrowed = offered;
+		for (Choices narrow : registered) {
+			Collection<?> result = narrow.narrow(object, narrowed);
+			narrowed = result == null ? List.of() : result;
+		}
+		return narrowed;
+	}
+
+	/**
+	 * The behavior installed for an object's class: for its package, or else
+	 * for a package of one of its supertypes; {@code null} if none is.
+	 */
+	public static Behavior of(EObject object) {
+		return object == null ? null : of(object.eClass());
+	}
+
+	/** The behavior installed for a class's package, or else for a supertype's; {@code null} if none is. */
+	public static Behavior of(EClass eClass) {
+		synchronized (INSTALLED) {
+			Behavior found = installedFor(eClass.getEPackage());
+			if (found != null) {
+				return found;
+			}
+			for (EClass supertype : eClass.getEAllSuperTypes()) {
+				found = installedFor(supertype.getEPackage());
+				if (found != null) {
+					return found;
+				}
+			}
+			return null;
+		}
+	}
+
+	private static Behavior installedFor(EPackage ePackage) {
+		for (EPackage p = ePackage; p != null; p = p.getESuperPackage()) {
+			Behavior found = INSTALLED.get(p);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	/** Forgets the behavior installed for a package; its delegates stay in place. */
+	public static void uninstall(EPackage ePackage) {
+		synchronized (INSTALLED) {
+			INSTALLED.remove(ePackage);
+		}
+	}
+
 	/** The reactions to changes of a feature, in the order they were added; empty if none. */
 	public List<Reaction> getReactions(EStructuralFeature feature) {
 		List<Reaction> registered = reactions.get(feature);
@@ -242,6 +431,9 @@ public final class Behavior {
 	 */
 	public List<String> install(EPackage ePackage) {
 		List<String> problems = new ArrayList<>();
+		synchronized (INSTALLED) {
+			INSTALLED.put(ePackage, this);
+		}
 		install(ePackage, problems);
 		return problems;
 	}

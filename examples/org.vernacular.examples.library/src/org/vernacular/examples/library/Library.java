@@ -93,8 +93,9 @@ public final class Library {
 	/**
 	 * Behavior written in code: a writer's {@code bookCount} counts their
 	 * books, {@code addBook(title)} adds a book by them to the library, which
-	 * the navigator offers as "Add book", and a book's title loses the spaces
-	 * around it whenever it changes.
+	 * the navigator offers as "Add book", a book's title loses the spaces
+	 * around it whenever it changes, a new book starts out "Untitled", and a
+	 * book's author is chosen from the writers of its own library.
 	 */
 	public static Behavior createBehavior() {
 		return Behavior.create()
@@ -105,6 +106,13 @@ public final class Library {
 					books(writer.eContainer()).add(book);
 					book.eSet(BOOK.getEStructuralFeature("author"), writer);
 					return null;
+				})
+				.initial(BOOK.getEStructuralFeature("title"), (book, parent) -> "Untitled")
+				.choices(BOOK.getEStructuralFeature("author"), (book, offered) -> {
+					EObject library = book.eContainer();
+					return library == null ? offered
+							: offered.stream().filter(writer -> writer == null
+									|| ((EObject) writer).eContainer() == library).toList();
 				})
 				.react(BOOK.getEStructuralFeature("title"),
 						(domain, book, change) -> change.getNewValue() instanceof String title

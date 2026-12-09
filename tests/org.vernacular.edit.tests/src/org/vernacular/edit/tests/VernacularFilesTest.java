@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EObject;
@@ -403,6 +404,24 @@ class VernacularFilesTest {
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Store.products's order: Order for Product: ")),
 				messages.toString());
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's filter 'Odd': ")), messages.toString());
+	}
+
+	@Test
+	void readOnlyConditionsComeFromFilesAndAreChecked() {
+		VernacularModel model = file("1.2.0");
+		ClassSettings productEntry = entry(model, "Product");
+		feature(productEntry, "price").setReadOnlyWhen("price");
+		VernacularFiles.register(shop, model);
+
+		assertEquals("price", Presentation.fromAnnotations().getReadOnlyWhen(price).getSource());
+
+		VernacularModel bad = file("1.2.0");
+		feature(entry(bad, "Product"), "price").setReadOnlyWhen("prise");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, bad));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product.price's readOnlyWhen: ")),
+				messages.toString());
 	}
 
 	@Test

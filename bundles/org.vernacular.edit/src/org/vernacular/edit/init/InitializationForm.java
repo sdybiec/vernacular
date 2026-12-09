@@ -39,6 +39,9 @@ import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.Partition;
+import org.vernacular.edit.Presentation;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.init.Initialization.Page;
 
 /**
@@ -65,6 +68,7 @@ public final class InitializationForm {
 	private final EObject object;
 	private final Notifier scope;
 	private final AdapterFactoryItemDelegator labels;
+	private final Presentation presentation;
 	private final List<FormPage> pages = new ArrayList<>();
 	private final Map<EStructuralFeature, Object> original = new HashMap<>();
 	private final Map<EStructuralFeature, Boolean> originallySet = new HashMap<>();
@@ -81,6 +85,8 @@ public final class InitializationForm {
 		this.object = object;
 		this.scope = scope(parent);
 		this.labels = adapterFactory == null ? null : new AdapterFactoryItemDelegator(adapterFactory);
+		this.presentation = adapterFactory instanceof PresentationAdapterFactory shown ? shown.getPresentation()
+				: null;
 		for (Page page : pages) {
 			List<Field> fields = new ArrayList<>();
 			for (EStructuralFeature feature : page.features()) {
@@ -141,7 +147,7 @@ public final class InitializationForm {
 			}
 		}
 		for (Field field : page.fields()) {
-			if (field.isMissing()) {
+			if (field.isMissing() && field.isEditable()) {
 				return field.getLabel() + " is required.";
 			}
 		}
@@ -234,6 +240,18 @@ public final class InitializationForm {
 			return feature.isRequired();
 		}
 
+		/**
+		 * Whether the field can be changed: no read-only condition of the
+		 * presentation holds of the object, and its behavior lets it be edited.
+		 */
+		public boolean isEditable() {
+			if (presentation != null && presentation.isReadOnly(object, feature)) {
+				return false;
+			}
+			Behavior behavior = Behavior.of(object);
+			return behavior == null || behavior.canEdit(object, feature);
+		}
+
 		public Kind getKind() {
 			if (feature instanceof EReference || feature.getEType() instanceof EEnum) {
 				return Kind.CHOICE;
@@ -306,7 +324,10 @@ public final class InitializationForm {
 			return value == null || value instanceof String string && string.isBlank();
 		}
 
-		/** The values to choose from, with {@code null} first if the field is optional. */
+		/**
+		 * The values to choose from, with {@code null} first if the field is
+		 * optional, narrowed by the object's behavior.
+		 */
 		public List<Object> getChoices() {
 			List<Object> choices = new ArrayList<>();
 			if (!isRequired()) {
@@ -317,7 +338,8 @@ public final class InitializationForm {
 			} else if (feature instanceof EReference reference) {
 				choices.addAll(reachable(reference.getEReferenceType()));
 			}
-			return choices;
+			Behavior behavior = Behavior.of(object);
+			return behavior == null ? choices : new ArrayList<>(behavior.getChoices(object, feature, choices));
 		}
 
 		@Override

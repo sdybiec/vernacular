@@ -754,13 +754,22 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_SETTINGS__ORDER = 6;
 
 	/**
+	 * The feature id for the '<em><b>Read Only When</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__READ_ONLY_WHEN = 7;
+
+	/**
 	 * The number of structural features of the '<em>Feature Settings</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_SETTINGS_FEATURE_COUNT = 7;
+	int FEATURE_SETTINGS_FEATURE_COUNT = 8;
 
 	/**
 	 * The number of operations of the '<em>Feature Settings</em>' class.
@@ -1656,6 +1665,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getFeatureSettings_Order();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureSettings#getReadOnlyWhen <em>Read Only When</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Read Only When</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getReadOnlyWhen()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EAttribute getFeatureSettings_ReadOnlyWhen();
+
+	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.Grouping <em>Grouping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2318,6 +2338,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute FEATURE_SETTINGS__ORDER = eINSTANCE.getFeatureSettings_Order();
+
+		/**
+		 * The meta object literal for the '<em><b>Read Only When</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_SETTINGS__READ_ONLY_WHEN = eINSTANCE.getFeatureSettings_ReadOnlyWhen();
 
 		/**
 		 * The meta object literal for the '{@link org.vernacular.model.impl.GroupingImpl <em>Grouping</em>}' class.

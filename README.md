@@ -217,8 +217,8 @@ whose model isn't in the workspace gets an information marker and isn't checked.
 (from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
-  `navigator`, `columns`, `treeColumns`, `wizard`, `group`, `partition`, `order` and `editor`
-  go into the file, as their typed
+  `navigator`, `columns`, `treeColumns`, `wizard`, `group`, `partition`, `order`, `readOnlyWhen`
+  and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
 - where the file already sets the same thing, the file's setting stays, and the annotation is
@@ -541,6 +541,40 @@ A `ModelDocument` runs its behavior's reactions for the model it has open:
 it when it executes, undoes and redoes a command. A `ReactiveCommandStack`, EMF's basic command
 stack, does that for an EMF-generated editor. Librarian trims the spaces around a book's title
 this way.
+
+#### Initial values, conditional editing and value choices
+
+A `Behavior` also shapes editing, per object:
+
+```java
+Behavior.create()
+        .initial(BOOK_TITLE, (book, parent) -> "Untitled")
+        .initial(LOAN_DATE, (loan, parent) -> LocalDate.now())
+        .editable(BOOK_TITLE, book -> !(Boolean) book.eGet(BOOK_CHECKED_OUT))
+        .choices(BOOK_AUTHOR, (book, offered) -> offered.stream()
+                .filter(writer -> writer == null || ((EObject) writer).eContainer() == book.eContainer())
+                .toList());
+```
+
+- An **initial value** is computed for a new object from the object and the one it is created
+  in. The new children the navigator's **New** menu and group nodes offer get them before they
+  are shown, so an initialization wizard starts from them. A value the new object already has
+  is kept, and `null` sets nothing. `behavior.initialize(object, parent)` applies them in code.
+- **Conditional editing**: a feature can be changed only while each condition registered for it
+  holds of the object. The property sheet, table cells, the multi-valued feature dialog and
+  initialization wizards follow it; a wizard shows the field disabled.
+- **Value choices** narrow the values offered for a feature: the property sheet's drop-downs,
+  `FeatureValuesDialog` and initialization wizards offer only what remains.
+
+Once a behavior is installed, as `ModelDocument.setBehavior` does, `Behavior.of(object)` finds
+it for an object of the package, and `PresentationAdapterFactory` applies it to the property
+descriptors and new children it hands out. Librarian starts a new book "Untitled" and offers a
+book's authors from its own library.
+
+A feature can also be **read-only while a condition holds**, without code, with the conditions
+decorators use: `presentation.readOnlyWhen(BOOK_TITLE, "checkedOut")`; in the Vernacular model
+file `<features name="title" readOnlyWhen="checkedOut"/>`; or as the annotation
+`readOnlyWhen = "checkedOut"` on the feature.
 
 ### Once per command
 

@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.FeatureSettings#getPartitioning <em>Partitioning</em>}</li>
  *   <li>{@link org.vernacular.model.FeatureSettings#getEditor <em>Editor</em>}</li>
  *   <li>{@link org.vernacular.model.FeatureSettings#getOrder <em>Order</em>}</li>
+ *   <li>{@link org.vernacular.model.FeatureSettings#getReadOnlyWhen <em>Read Only When</em>}</li>
  * </ul>
  *
  * @see org.vernacular.model.VernacularPackage#getFeatureSettings()
@@ -203,5 +204,30 @@ public interface FeatureSettings extends EObject {
 	 * @generated
 	 */
 	void setOrder(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Read Only When</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * A condition of the object, as for decorators, under which the feature can't be changed, such as checkedOut or status = lost.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Read Only When</em>' attribute.
+	 * @see #setReadOnlyWhen(String)
+	 * @see org.vernacular.model.VernacularPackage#getFeatureSettings_ReadOnlyWhen()
+	 * @model
+	 * @generated
+	 */
+	String getReadOnlyWhen();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.FeatureSettings#getReadOnlyWhen <em>Read Only When</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Read Only When</em>' attribute.
+	 * @see #getReadOnlyWhen()
+	 * @generated
+	 */
+	void setReadOnlyWhen(String value);
 
 } // FeatureSettings

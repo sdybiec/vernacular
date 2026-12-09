@@ -518,6 +518,16 @@ final class FileChecker {
 		if (editor != null) {
 			setting(() -> result.editors.put(feature, editor.strip()));
 		}
+		String readOnlyWhen = blankToNull(entry.getReadOnlyWhen());
+		if (readOnlyWhen != null) {
+			try {
+				Condition.parse(feature.getEContainingClass(), readOnlyWhen);
+				setting(() -> result.readOnlyWhen.put(feature, readOnlyWhen.strip()));
+			} catch (IllegalArgumentException e) {
+				error(feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
+						+ e.getMessage());
+			}
+		}
 		String order = blankToNull(entry.getOrder());
 		if (order != null) {
 			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";

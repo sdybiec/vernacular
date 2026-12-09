@@ -207,6 +207,7 @@ public class FeatureGroup extends ItemProviderAdapter
 				descriptors.add(descriptor);
 			}
 		}
+		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
 		return descriptors;
 	}
 

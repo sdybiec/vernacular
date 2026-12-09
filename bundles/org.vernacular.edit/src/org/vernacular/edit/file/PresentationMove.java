@@ -75,7 +75,7 @@ public final class PresentationMove {
 
 	/** The presentation keys on a feature that move into the file. */
 	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
-			Presentation.ORDER);
+			Presentation.ORDER, Presentation.READ_ONLY_WHEN);
 
 	/** The domain keys that move from the presentation source to the domain source. */
 	public static final List<String> DOMAIN_KEYS = List.of(ModelAnnotations.ON_DELETE, ModelAnnotations.DEPENDS_ON);
@@ -338,6 +338,14 @@ public final class PresentationMove {
 					boolean free = entry.getPartitioning() == null;
 					if (free) {
 						entry.setPartitioning(partitioning(value));
+					}
+					yield free;
+				}
+				case Presentation.READ_ONLY_WHEN -> {
+					org.vernacular.edit.decorate.Condition.parse(feature.getEContainingClass(), value); // fail early
+					boolean free = entry.getReadOnlyWhen() == null;
+					if (free) {
+						entry.setReadOnlyWhen(value.strip());
 					}
 					yield free;
 				}

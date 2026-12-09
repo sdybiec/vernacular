@@ -23,14 +23,19 @@ import org.eclipse.emf.common.notify.impl.NotificationImpl;
 import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
 import org.eclipse.emf.edit.provider.IItemProviderDecorator;
 import org.eclipse.emf.edit.provider.IViewerNotification;
+import org.eclipse.emf.edit.provider.ItemPropertyDescriptorDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.dependency.Dependencies;
 import org.vernacular.edit.decorate.ComputedImage;
@@ -67,6 +72,61 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Map<EObject, Dependencies.Watch> treeWatches = new IdentityHashMap<>();
 	/** Filters the user switched, by name; the others are as declared. */
 	private final Map<String, Boolean> switchedFilters = new java.util.concurrent.ConcurrentHashMap<>();
+	/**
+	 * A property descriptor that also follows the presentation's read-only
+	 * conditions and the object's behavior: an object's feature can be set
+	 * only if its condition doesn't hold and its behavior lets it be edited,
+	 * and the values offered are narrowed by its behavior. The descriptor
+	 * itself if neither applies.
+	 */
+	public IItemPropertyDescriptor shape(EObject owner, IItemPropertyDescriptor descriptor) {
+		if (!(descriptor.getFeature(owner) instanceof EStructuralFeature feature)) {
+			return descriptor;
+		}
+		Behavior behavior = Behavior.of(owner);
+		if (behavior == null && presentation.getReadOnlyWhen(feature) == null) {
+			return descriptor;
+		}
+		return new ItemPropertyDescriptorDecorator(owner, descriptor) {
+			@Override
+			public boolean canSetProperty(Object thing) {
+				if (!super.canSetProperty(thing)) {
+					return false;
+				}
+				EObject target = thing instanceof EObject eObject ? eObject : owner;
+				if (presentation.isReadOnly(target, feature)) {
+					return false;
+				}
+				Behavior own = Behavior.of(target);
+				return own == null || own.canEdit(target, feature);
+			}
+
+			@Override
+			public Collection<?> getChoiceOfValues(Object thing) {
+				Collection<?> offered = super.getChoiceOfValues(thing);
+				EObject target = thing instanceof EObject eObject ? eObject : owner;
+				Behavior own = Behavior.of(target);
+				return own == null ? offered : own.getChoices(target, feature, offered);
+			}
+		};
+	}
+
+	/**
+	 * Gives the new children that descriptors offer the initial values of
+	 * their behavior, with the owner as their parent.
+	 */
+	static void initializeNewChildren(EObject owner, Collection<?> descriptors) {
+		for (Object descriptor : descriptors) {
+			if (descriptor instanceof CommandParameter parameter && parameter.getValue() instanceof EObject child
+					&& child.eContainer() == null && child.eResource() == null) {
+				Behavior behavior = Behavior.of(child);
+				if (behavior != null) {
+					behavior.initialize(child, owner);
+				}
+			}
+		}
+	}
+
 	/** For each object, the objects whose labels show its label. */
 	private final Map<EObject, Set<EObject>> labelDependents = new IdentityHashMap<>();
 	private final Map<EObject, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
