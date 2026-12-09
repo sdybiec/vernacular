@@ -40,13 +40,13 @@ it, and no behavior is only reachable one way.
 ## Where metadata lives
 
 Vernacular's metadata has three possible homes: the GenModel, as the old framework used;
-annotations in the Ecore model, as Vernacular uses today; and files next to the `.ecore`. Each
+annotations in the Ecore model, as Vernacular uses today; and separate files. Each
 suits a different kind of metadata, so it is split by what it describes.
 
 | Home | Holds | Why there |
 |---|---|---|
 | Ecore annotations | **Domain semantics**: validation rules, `onDelete` integrity, `dependsOn` for derived features, feature categories | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
-| A Vernacular model file next to the `.ecore` | **Presentation and interaction**: labels, icons and decorators, navigator tabs, grouping and partitioning, table columns, object actions, wizards and layouts | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
+| A Vernacular model file, in the application's bundle | **Presentation and interaction**: labels, icons and decorators, navigator tabs, grouping and partitioning, table columns, object actions, wizards and layouts | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
 | GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
 
 **Precedence:** code wins over the Vernacular model file, which wins over annotations.
@@ -58,6 +58,28 @@ suits a different kind of metadata, so it is split by what it describes.
 - Every reference is checked when the file loads, and every mistake is listed at once, as
   `ModelRules` does for validation annotations today.
 - It is not versioned with the model: it describes the current version only.
+
+**Finding it:**
+
+- **Code names the files.** An application loads its files explicitly, as it already wires
+  presentation and model versions, for example `Presentation.load(baseUri, ownUri)`. The
+  application generator writes that call into the generated model class. Plain Java tests load
+  files the same way, without OSGi.
+- **The file belongs to the application**, in its bundle (for example `model/library.vernacular`)
+  or in the generated `.app` plug-in, not beside the domain model's `.ecore`. Presentation is
+  the application's choice, several applications can present one model differently, models
+  you don't own need no change, and the file doesn't have to pick a model version's folder.
+- **Each file states the nsURI it describes.** Loading checks it against the registered
+  package, so a file written for another model or version fails with a clear message.
+- **Several files combine in the order given**, and a later file wins per setting, so an
+  application can add to a shared base file. Two settings for the same thing within one file
+  are an error.
+- **A naming convention is only a tooling default**: where a new file is created, such as
+  `<package>.vernacular`. Nothing looks files up by name at run time.
+- **No extension point for now.** It would add discovery that a single-application product
+  doesn't need, and wouldn't work in plain Java tests. If separately installed bundles ever
+  need to contribute presentation, an extension point can be added on top of the same loading
+  code.
 
 **Presentation annotations stay supported** as shortcuts, so existing models such as
 Librarian's keep working. The Vernacular model file is the documented home for anything
@@ -284,15 +306,15 @@ An application can still use EMF Forms for a replacement page if it accepts that
 - **Computed table columns are required**: a function of the row with its dependencies,
   optionally editable through a command.
 - **Metadata is split by what it describes**: domain semantics as Ecore annotations,
-  presentation and interaction (layouts included) in a Vernacular model file next to the
-  `.ecore`, and generator settings on the GenModel. Code wins over the file, which wins over
+  presentation and interaction (layouts included) in a Vernacular model file, and generator
+  settings on the GenModel. Code wins over the file, which wins over
   annotations; presentation annotations stay supported as shortcuts.
+- **Applications name their Vernacular model files in code.** The files live in the
+  application's bundle, state the nsURI they describe, and combine in order, later files
+  winning. No run-time lookup by name and no extension point for now.
 
 ## Open questions
 
-- **Finding the Vernacular model file.** A naming convention (`library.vernacular` next to
-  `library.ecore`), an extension point, or code that names it? Can one application combine
-  several files, such as a shared base and its own additions?
 - **Renames.** Should Cambium's rename migrators also rewrite the file's references, or should
   renames be fixed by hand once loading reports them?
 - **Moving existing annotations.** Should a tool move presentation annotations from an
