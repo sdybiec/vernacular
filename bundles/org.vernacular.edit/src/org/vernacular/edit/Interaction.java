@@ -21,6 +21,9 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.file.FileSettings;
+import org.vernacular.edit.policy.CopyPolicy;
+import org.vernacular.edit.policy.DropPolicy;
+import org.vernacular.edit.policy.PastePolicy;
 
 /**
  * What users can do with model objects: the {@link ObjectAction}s offered for
@@ -44,6 +47,9 @@ public final class Interaction {
 
 	private final boolean useAnnotations;
 	private final List<ObjectAction> actions = new ArrayList<>();
+	private final Map<EClass, DropPolicy> dropPolicies = new LinkedHashMap<>();
+	private final Map<EClass, CopyPolicy> copyPolicies = new LinkedHashMap<>();
+	private final Map<EClass, PastePolicy> pastePolicies = new LinkedHashMap<>();
 
 	private Interaction(boolean useAnnotations) {
 		this.useAnnotations = useAnnotations;
@@ -73,6 +79,75 @@ public final class Interaction {
 	public Interaction actions(EClass eClass, String spec) {
 		actions.addAll(SetValues.parseList(eClass, spec));
 		return this;
+	}
+
+	/**
+	 * Sets what dropping objects on an object of a class (or a subclass), or on
+	 * one of its group nodes, does. The editing domain asks the policy before
+	 * the item providers.
+	 */
+	public Interaction drop(EClass eClass, DropPolicy policy) {
+		dropPolicies.put(eClass, policy);
+		return this;
+	}
+
+	/** Sets what a copy of an object of a class (or a subclass) contains and how it is set up. */
+	public Interaction copy(EClass eClass, CopyPolicy policy) {
+		copyPolicies.put(eClass, policy);
+		return this;
+	}
+
+	/** Sets what may be pasted into an object of a class (or a subclass), and what changes on the way in. */
+	public Interaction paste(EClass eClass, PastePolicy policy) {
+		pastePolicies.put(eClass, policy);
+		return this;
+	}
+
+	/** The drop policy for a class: its own, or its nearest superclass's; or {@code null}. */
+	public DropPolicy getDropPolicy(EClass eClass) {
+		return nearest(dropPolicies, eClass);
+	}
+
+	/** The copy policy for a class: its own, or its nearest superclass's; or {@code null}. */
+	public CopyPolicy getCopyPolicy(EClass eClass) {
+		return nearest(copyPolicies, eClass);
+	}
+
+	/** The paste policy for a class: its own, or its nearest superclass's; or {@code null}. */
+	public PastePolicy getPastePolicy(EClass eClass) {
+		return nearest(pastePolicies, eClass);
+	}
+
+	/** Whether any drop, copy or paste policy is set. */
+	public boolean hasPolicies() {
+		return !dropPolicies.isEmpty() || !copyPolicies.isEmpty() || !pastePolicies.isEmpty();
+	}
+
+	/** The entry for a class, else for the nearest of its superclasses, breadth first. */
+	private static <T> T nearest(Map<EClass, T> policies, EClass eClass) {
+		if (policies.isEmpty() || eClass == null) {
+			return null;
+		}
+		List<EClass> level = List.of(eClass);
+		java.util.Set<EClass> seen = new java.util.HashSet<>();
+		while (!level.isEmpty()) {
+			for (EClass candidate : level) {
+				T policy = policies.get(candidate);
+				if (policy != null) {
+					return policy;
+				}
+			}
+			List<EClass> next = new ArrayList<>();
+			for (EClass candidate : level) {
+				for (EClass superType : candidate.getESuperTypes()) {
+					if (seen.add(superType)) {
+						next.add(superType);
+					}
+				}
+			}
+			level = next;
+		}
+		return null;
 	}
 
 	/** The actions added in code. */

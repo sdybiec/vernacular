@@ -127,6 +127,20 @@ class ModelDocumentTest {
 	}
 
 	@Test
+	void everyModelsDomainFollowsTheDocumentsInteraction() {
+		org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.empty()
+				.copy(m.book, org.vernacular.edit.policy.CopyPolicy.clearing(m.bookIsbn));
+		document.setInteraction(interaction);
+		assertSame(interaction, document.getInteraction());
+		assertSame(interaction,
+				((org.vernacular.edit.VernacularEditingDomain) document.getEditingDomain()).getInteraction());
+		ok(document.createNew(file("city.library"), m.newLibrary("City")));
+		assertSame(interaction,
+				((org.vernacular.edit.VernacularEditingDomain) document.getEditingDomain()).getInteraction(),
+				"a model opened later too");
+	}
+
+	@Test
 	void eachModelHasItsOwnDomain() {
 		EditingDomain empty = document.getEditingDomain();
 		EObject city = m.newLibrary("City");

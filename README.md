@@ -584,8 +584,8 @@ menu.setInteraction(interaction);
 ```
 
 `EditorContextMenu` uses `Interaction.fromAnnotations()` unless given another. In an
-application, override `getInteraction()` in the navigator or an editor; the part's menus use it
-and the part adapts to it. Actions are headless, in `org.vernacular.edit`, so they can be tested
+application, give the document one with `ModelDocument.setInteraction`; the navigator and
+editors use the document's unless they override `getInteraction()`, and they adapt to it. Actions are headless, in `org.vernacular.edit`, so they can be tested
 without a workbench.
 
 Actions that set attributes to fixed values are declared without code. In the Vernacular model
@@ -632,6 +632,44 @@ toolbar, by declaring the command in the application's `plugin.xml` with
 - One handler can serve several actions instead: leave out the colon and the id, and give the
   command an `org.vernacular.edit.ui.objectAction` parameter. The command is then enabled
   whenever model objects are selected, and the action is checked when it runs.
+
+#### Drag and drop, copy and paste
+
+Editing policies, per class, decide what drag and drop, copy and paste do. They are set in
+code on the `Interaction`, and `VernacularEditingDomain` consults them before the item
+providers' own commands, so a generated item provider's overrides still apply where no policy
+does. A policy for a class also covers its subclasses; the nearest class's wins.
+
+```java
+Interaction interaction = Interaction.fromAnnotations()
+        // Dropping books on a writer makes the writer their author.
+        .drop(WRITER, request -> request.objects().stream().allMatch(BOOK::isInstance)
+                ? Drop.link(setAuthor(request.domain(), request.objects(), request.target()))
+                : Drop.refuse())
+        // A copied book has no ISBN and says it is a copy.
+        .copy(BOOK, CopyPolicy.clearing(BOOK__ISBN)
+                .thenSettingUp((original, copy) -> copy.eSet(BOOK__TITLE, "Copy of " + original.eGet(BOOK__TITLE))))
+        // Only books are pasted into a library, and pasted books are back on the shelf.
+        .paste(LIBRARY, PastePolicy
+                .allowWhen(request -> request.feature() == LIBRARY__WRITERS ? "Writers aren't pasted" : null)
+                .then((domain, library, pasted) -> shelve(domain, pasted)));
+document.setInteraction(interaction);
+```
+
+- **Drop** gets the target (or the owner of the group node dropped on, with its reference), the
+  dropped objects, where in the row, and the operations allowed. It returns a move, copy or
+  link with its command, `Drop.refuse()`, or `null` to leave the drop to the item providers.
+  It is asked again as the pointer moves, and the operation it chooses is shown while
+  dragging.
+- **Copy** clears features on the copy (a containment reference leaves out its copied
+  children) and sets the copy up in code. It applies wherever EMF copies: Copy, Paste and
+  copying drops.
+- **Paste** refuses a paste with a reason, which leaves Paste disabled, and changes what came in
+  with one command, undone with the paste.
+
+`ModelDocument.setInteraction` gives every model's editing domain the policies; the navigator
+and editors use the same `Interaction` for object actions unless they override
+`getInteraction()`.
 
 ### Tables
 

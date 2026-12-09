@@ -325,9 +325,10 @@ Generated item providers customize these by overriding `createDragAndDropCommand
 `createCopyCommand` and `createInitializeCopyCommand`. A dynamic model uses EMF's reflective
 item providers, which have nothing to override, so today it gets EMF's default behavior.
 
-Vernacular already wraps every item provider with a decorator, and its group and partition
-nodes already intercept `createCommand`, as `VernacularEditingDomain` does for Delete. The same
-decorator can consult code first.
+`VernacularEditingDomain` already intercepts `createCommand` for Delete, and every drop, copy
+and paste command passes through it, so the domain consults the policies before the item
+providers. (An earlier draft put this in the item provider decorator; the domain sees the
+same commands and also covers group and partition nodes, which are their own item providers.)
 
 **Design:** editing policies, per class, headless, in `org.vernacular.edit`, found through
 subclasses as object actions are:
@@ -598,7 +599,7 @@ bundle in stage 14.
 - **Wizards can be replaced whole, per class, or one page at a time**, both on the same
   initializer.
 - **Drag and drop, copy and paste are customized by editing policies** per class, consulted
-  by Vernacular's item provider decorator before the item provider's own commands.
+  by `VernacularEditingDomain` before the item providers' own commands.
 - **Wizard pages default to feature categories**: the GenModel's for generated models, a
   `category` key in the domain annotation for dynamic ones, shared with the property sheet.
 - **EMF Forms is not a dependency.** Declarative layout is a small layout model of

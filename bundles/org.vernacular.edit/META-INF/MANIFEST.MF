@@ -13,6 +13,7 @@ Require-Bundle: org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:
 Export-Package: org.vernacular.edit;version="0.1.0",
  org.vernacular.edit.access;version="0.1.0",
  org.vernacular.edit.action;version="0.1.0",
+ org.vernacular.edit.policy;version="0.1.0",
  org.vernacular.edit.delete;version="0.1.0",
  org.vernacular.edit.dependency;version="0.1.0",
  org.vernacular.edit.derived;version="0.1.0",

@@ -123,11 +123,11 @@ public abstract class DocumentEditor extends EditorPart
 
 	/**
 	 * The object actions offered in context menus and to commands
-	 * ({@link org.vernacular.edit.ui.ObjectActionHandler}); by default from the
-	 * Vernacular model files and annotations.
+	 * ({@link org.vernacular.edit.ui.ObjectActionHandler}); by default the
+	 * document's ({@link ModelDocument#getInteraction()}).
 	 */
 	protected org.vernacular.edit.Interaction getInteraction() {
-		return org.vernacular.edit.Interaction.fromAnnotations();
+		return document.getInteraction();
 	}
 
 	/** Adds the application's menu contributions to the context menu. */
