@@ -12,4 +12,5 @@ Export-Package: org.vernacular.edit;version="0.1.0",
  org.vernacular.edit.delete;version="0.1.0",
  org.vernacular.edit.derived;version="0.1.0",
  org.vernacular.edit.init;version="0.1.0",
- org.vernacular.edit.label;version="0.1.0"
+ org.vernacular.edit.label;version="0.1.0",
+ org.vernacular.edit.path;version="0.1.0"

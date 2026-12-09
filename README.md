@@ -154,7 +154,8 @@ AdapterFactory adapterFactory = new PresentationAdapterFactory(itemProviders, pr
 
 An EClass's `label` annotation is a template such as `{title}[ by {author}]`. `{author}` is
 shown as the author's own label, `{books#}` counts a list, and `[...]` is left out when a value
-in it is empty. Subclasses inherit templates. Labels refresh when anything they show changes,
+in it is empty. `{^.name}` shows the container's name, with the same paths as `dependsOn`
+below. Subclasses inherit templates. Labels refresh when anything they show changes,
 including another object's label.
 
 ### Grouping and partitioning
@@ -209,11 +210,20 @@ feature:
 fullName:   dependsOn = "firstName, lastName"
 totalPages: dependsOn = "books.pages"        // every book's pages
 path:       dependsOn = "parent*.name"       // own name, parent's, grandparent's, ...
+shelfName:  dependsOn = "^(Shelf).name"      // the container's name, when it is a Shelf
 ```
 
-Each path is a chain of features. Every step but the last is a reference, and `*` follows a
-reference any number of times. The paths are checked against the model, so a typo fails with a
-message naming the feature.
+Each path is a chain of steps, read by `ModelPath`:
+- A feature. Every feature step but the last is a reference.
+- `^`, a step to the object's container. It's checked against every class that can contain
+  the object, worked out from the model's containment references. If those classes don't all
+  have the next feature, the path names the class it means, as in `^(Shelf).name`, and that
+  step is then followed only when the container is a `Shelf`.
+- `*` after a step follows it any number of times, including none: `^*.name` reaches the
+  object's own name and the names of everything that contains it.
+
+The paths are checked against the model, so a typo fails with a message naming the feature or
+class.
 
 A `DerivedFeatureNotifier` watches every object on those paths, and follows the paths again
 when they change. When a watched value changes, the notifier gets the feature's value, and if it

@@ -19,15 +19,20 @@ import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.path.ModelPath.ContainerStep;
+import org.vernacular.edit.path.ModelPath.FeatureStep;
+import org.vernacular.edit.path.ModelPath.Step;
 
 /**
  * A label made of text and model values, such as
  * {@code "{title}[ ({pages} pages)]"}.
  * <ul>
  * <li>{@code {feature}} is the value of a feature of the object.</li>
- * <li>{@code {author.name}} follows single-valued references.</li>
+ * <li>{@code {author.name}} follows single-valued references, and
+ * {@code {^.name}} the object's container, as {@link ModelPath} describes:
+ * {@code {^(Library).name}} where the containers differ.</li>
  * <li>{@code {books#}} is the number of values of a many-valued feature.</li>
  * <li>{@code [ ... ]} is shown only if every value inside it is present: not
  * null, not blank, and not an empty list.</li>
@@ -41,12 +46,12 @@ public final class LabelTemplate {
 
 	private final String source;
 	private final List<Part> parts;
-	private final List<List<EStructuralFeature>> paths;
+	private final List<ModelPath> paths;
 
 	private LabelTemplate(String source, List<Part> parts) {
 		this.source = source;
 		this.parts = parts;
-		List<List<EStructuralFeature>> found = new ArrayList<>();
+		List<ModelPath> found = new ArrayList<>();
 		collectPaths(parts, found);
 		this.paths = Collections.unmodifiableList(found);
 	}
@@ -66,10 +71,11 @@ public final class LabelTemplate {
 	}
 
 	/**
-	 * The feature paths the label depends on, each starting at the labelled
-	 * object's class. A change to any feature on a path can change the label.
+	 * The paths the label depends on, each starting at the labelled object's
+	 * class. A change to any feature on a path, or to which container a
+	 * {@code ^} step reaches, can change the label.
 	 */
-	public List<List<EStructuralFeature>> getPaths() {
+	public List<ModelPath> getPaths() {
 		return paths;
 	}
 
@@ -114,7 +120,7 @@ public final class LabelTemplate {
 		return complete;
 	}
 
-	private static void collectPaths(List<Part> parts, List<List<EStructuralFeature>> found) {
+	private static void collectPaths(List<Part> parts, List<ModelPath> found) {
 		for (Part part : parts) {
 			if (part instanceof Value value) {
 				found.add(value.path());
@@ -133,15 +139,19 @@ public final class LabelTemplate {
 	private record Optional(List<Part> parts) implements Part {
 	}
 
-	private record Value(List<EStructuralFeature> path, boolean count) implements Part {
+	private record Value(ModelPath path, boolean count) implements Part {
 
 		Object resolve(EObject object) {
 			Object current = object;
-			for (EStructuralFeature feature : path) {
+			for (Step step : path.steps()) {
 				if (!(current instanceof EObject eObject)) {
 					return null;
 				}
-				current = eObject.eGet(feature);
+				if (step instanceof ContainerStep container) {
+					current = container.accepts(eObject.eContainer()) ? eObject.eContainer() : null;
+				} else {
+					current = eObject.eGet(((FeatureStep) step).feature());
+				}
 			}
 			if (count) {
 				return current instanceof Collection<?> values ? Integer.valueOf(values.size()) : null;
@@ -226,31 +236,26 @@ public final class LabelTemplate {
 			if (expression.isEmpty()) {
 				throw error("empty '{}' at " + start);
 			}
-			List<EStructuralFeature> path = new ArrayList<>();
-			EClass current = eClass;
-			String[] names = expression.split("\\.", -1);
-			for (int i = 0; i < names.length; i++) {
-				String name = names[i].trim();
-				if (current == null) {
-					throw error("'" + names[i - 1].trim() + "' is not a reference to an object, so '." + name
-							+ "' cannot follow it");
-				}
-				EStructuralFeature feature = current.getEStructuralFeature(name);
-				if (feature == null) {
-					throw error(current.getName() + " has no feature '" + name + "'");
-				}
-				boolean last = i == names.length - 1;
-				if (!last && feature.isMany()) {
-					throw error("'" + name + "' has many values, so '." + names[i + 1].trim()
-							+ "' cannot follow it");
-				}
-				path.add(feature);
-				current = feature instanceof EReference reference ? reference.getEReferenceType() : null;
+			ModelPath path;
+			try {
+				path = ModelPath.parse(eClass, expression);
+			} catch (IllegalArgumentException e) {
+				throw error(e.getMessage());
 			}
-			if (count && !path.get(path.size() - 1).isMany()) {
+			List<Step> steps = path.steps();
+			for (int i = 0; i < steps.size(); i++) {
+				Step step = steps.get(i);
+				if (step.repeated()) {
+					throw error("'" + step + "' is followed any number of times, which a label cannot show");
+				}
+				if (i < steps.size() - 1 && step.isMany()) {
+					throw error("'" + step + "' has many values, so '." + steps.get(i + 1) + "' cannot follow it");
+				}
+			}
+			if (count && !path.last().isMany()) {
 				throw error("'#' counts values, but '" + expression + "' has only one");
 			}
-			return new Value(List.copyOf(path), count);
+			return new Value(path, count);
 		}
 
 		private void flush(StringBuilder literal, List<Part> parts) {
@@ -269,7 +274,13 @@ public final class LabelTemplate {
 	/** Returns the distinct features any path passes through. */
 	public Set<EStructuralFeature> getFeatures() {
 		Set<EStructuralFeature> features = new LinkedHashSet<>();
-		paths.forEach(features::addAll);
+		for (ModelPath path : paths) {
+			for (Step step : path.steps()) {
+				if (step instanceof FeatureStep featureStep) {
+					features.add(featureStep.feature());
+				}
+			}
+		}
 		return features;
 	}
 }

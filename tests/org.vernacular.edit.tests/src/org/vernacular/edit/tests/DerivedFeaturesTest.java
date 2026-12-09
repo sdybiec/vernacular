@@ -36,7 +36,7 @@ import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
 import org.vernacular.edit.derived.DerivedFeatures;
-import org.vernacular.edit.derived.FeaturePath;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.validation.tests.TeamModel;
 
 class DerivedFeaturesTest {
@@ -108,16 +108,16 @@ class DerivedFeaturesTest {
 	@Test
 	void pathsAreCheckedAgainstTheModel() {
 		assertEquals("[members.age, folders.parent*.name]",
-				FeaturePath.parse(m.team, "members.age, folders.parent*.name").toString());
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.person, "first, middle"));
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.person, "first.length"),
+				ModelPath.parseList(m.team, "members.age, folders.parent*.name").toString());
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.person, "first, middle"));
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.person, "first.length"),
 				"attributes end a path");
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.person, "first*"),
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.person, "first*"),
 				"only references repeat");
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.team, "members*"),
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.team, "members*"),
 				"a person has no members");
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.team, "members."));
-		assertThrows(IllegalArgumentException.class, () -> FeaturePath.parse(m.team, " , "));
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.team, "members."));
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parseList(m.team, " , "));
 	}
 
 	@Test

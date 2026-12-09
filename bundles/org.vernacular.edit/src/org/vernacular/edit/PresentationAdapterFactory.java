@@ -33,6 +33,10 @@ import org.eclipse.emf.edit.provider.IItemProviderDecorator;
 import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.path.ModelPath.ContainerStep;
+import org.vernacular.edit.path.ModelPath.FeatureStep;
+import org.vernacular.edit.path.ModelPath.Step;
 
 /**
  * Applies a {@link Presentation} to any EMF item providers by decorating
@@ -247,16 +251,29 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		unwatch(owner);
 		List<Notifier> watched = new ArrayList<>();
 		List<EObject> shown = new ArrayList<>();
-		for (List<EStructuralFeature> path : template.getPaths()) {
+		for (ModelPath path : template.getPaths()) {
 			Object current = owner;
-			for (EStructuralFeature feature : path) {
+			for (Step step : path.steps()) {
 				if (!(current instanceof EObject eObject)) {
 					current = null;
 					break;
 				}
-				watcher(eObject).add(owner, feature);
-				watched.add(eObject);
-				current = eObject.eGet(feature);
+				if (step instanceof ContainerStep container) {
+					EObject parent = eObject.eContainer();
+					if (parent == null) {
+						current = null;
+						break;
+					}
+					// Moving the object out of its container changes what '^' reaches.
+					watcher(parent).add(owner, eObject.eContainmentFeature());
+					watched.add(parent);
+					current = container.accepts(parent) ? parent : null;
+				} else {
+					EStructuralFeature feature = ((FeatureStep) step).feature();
+					watcher(eObject).add(owner, feature);
+					watched.add(eObject);
+					current = eObject.eGet(feature);
+				}
 			}
 			// The last value may be objects shown by their own labels.
 			if (current instanceof EObject object) {

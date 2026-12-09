@@ -30,7 +30,10 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.util.EContentAdapter;
-import org.vernacular.edit.derived.FeaturePath.Step;
+import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.path.ModelPath.ContainerStep;
+import org.vernacular.edit.path.ModelPath.FeatureStep;
+import org.vernacular.edit.path.ModelPath.Step;
 
 /**
  * Notifies changes to derived features of the objects below what it is attached
@@ -174,12 +177,12 @@ public class DerivedFeatureNotifier extends EContentAdapter {
 	private final class Tracker {
 		final EObject owner;
 		final EStructuralFeature feature;
-		final List<FeaturePath> paths;
+		final List<ModelPath> paths;
 		final Set<Watch> watching = new HashSet<>();
 		Object value;
 		boolean updating;
 
-		Tracker(EObject owner, EStructuralFeature feature, List<FeaturePath> paths) {
+		Tracker(EObject owner, EStructuralFeature feature, List<ModelPath> paths) {
 			this.owner = owner;
 			this.feature = feature;
 			this.paths = paths;
@@ -231,7 +234,7 @@ public class DerivedFeatureNotifier extends EContentAdapter {
 		/** Follows the paths again, watching what they reach now. */
 		private void rewatch() {
 			Set<Watch> reached = new HashSet<>();
-			for (FeaturePath path : paths) {
+			for (ModelPath path : paths) {
 				walk(path.steps(), 0, owner, reached, new HashSet<>());
 			}
 			for (Watch gone : new ArrayList<>(watching)) {
@@ -260,14 +263,33 @@ public class DerivedFeatureNotifier extends EContentAdapter {
 				return;
 			}
 			Step step = steps.get(index);
-			if (!object.eClass().getEAllStructuralFeatures().contains(step.feature())) {
+			if (step instanceof ContainerStep container) {
+				EObject parent = object.eContainer();
+				if (parent != null) {
+					// Moving the object out of its container changes what '^' reaches.
+					reached.add(new Watch(parent, object.eContainmentFeature()));
+				}
+				if (container.repeated()) {
+					if (container.type() == null || container.type().isInstance(object)) {
+						walk(steps, index + 1, object, reached, visited);
+					}
+					if (parent != null) {
+						walk(steps, index, parent, reached, visited);
+					}
+				} else if (container.accepts(parent)) {
+					walk(steps, index + 1, parent, reached, visited);
+				}
+				return;
+			}
+			EStructuralFeature feature = ((FeatureStep) step).feature();
+			if (!object.eClass().getEAllStructuralFeatures().contains(feature)) {
 				return; // reached through a subclass's reference, or an object of another class
 			}
-			reached.add(new Watch(object, step.feature()));
+			reached.add(new Watch(object, feature));
 			if (step.repeated()) {
 				walk(steps, index + 1, object, reached, visited);
 			}
-			for (EObject next : values(object, step.feature())) {
+			for (EObject next : values(object, feature)) {
 				walk(steps, step.repeated() ? index : index + 1, next, reached, visited);
 			}
 		}
