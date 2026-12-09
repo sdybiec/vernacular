@@ -208,6 +208,32 @@ public final class ApplicationNames {
 		return packages;
 	}
 
+	/**
+	 * The name of the Vernacular model file that holds a package's presentation in the application's
+	 * {@code model/} folder, such as {@code library.vernacular}.
+	 */
+	public static String presentationFile(GenPackage genPackage) {
+		return genPackage.getEcorePackage().getName() + ".vernacular";
+	}
+
+	/** Text escaped for an XML attribute value. */
+	public static String xml(String text) {
+		return text.replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;");
+	}
+
+	/** The package URI a Vernacular model file names for a package: its nsURI without a model version. */
+	public static String presentationPackageURI(GenPackage genPackage) {
+		String nsURI = genPackage.getNSURI();
+		return modelVersion(genPackage) == null ? nsURI : nsURI.substring(0, nsURI.lastIndexOf('/'));
+	}
+
+	/** A package's model version, the last segment of its nsURI, or {@code null} if it has none. */
+	public static String modelVersion(GenPackage genPackage) {
+		String nsURI = genPackage.getNSURI() == null ? "" : genPackage.getNSURI();
+		int slash = nsURI.lastIndexOf('/');
+		return slash > 0 && nsURI.substring(slash + 1).matches("\\d+(\\.\\d+)*") ? nsURI.substring(slash + 1) : null;
+	}
+
 	/** The prefix of the application's class names, such as {@code Library}. */
 	public static String prefix(GenModel genModel) {
 		GenPackage root = rootPackage(genModel);

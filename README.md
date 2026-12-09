@@ -742,7 +742,10 @@ the perspective and the navigator. By default:
 - the root class is the class that nothing contains;
 - labels, icons and children come from the edit plug-in's item providers;
 - rules come from the model's validation annotations, and the perspective shows the Problems
-  view.
+  view;
+- each package gets a starter Vernacular model file, `model/<package>.vernacular`, naming the
+  package and its current model version, which the model class's `loadPresentation()` loads
+  before the document is made. Presentation you put there wins over the model's annotations.
 
 To change these, add an annotation with source `http://www.vernacular.org/application` to the
 GenModel:
@@ -759,6 +762,9 @@ GenModel:
 Unknown keys and bad values are reported as warnings, and the rest is still generated; an
 unknown root class stops generation. As with validation code, regeneration keeps methods marked
 `@generated NOT` and leaves an edited `MANIFEST.MF`, `build.properties` and `plugin.xml` alone.
+A Vernacular model file is written only when there is none, so it's the application's own
+afterwards; delete it to use the annotations alone. An application generated before files existed
+needs `model/` added to `bin.includes` in its `build.properties`, since that file isn't rewritten.
 The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
 upgrades stay in the model plug-in, where Cambium finds them.
 
