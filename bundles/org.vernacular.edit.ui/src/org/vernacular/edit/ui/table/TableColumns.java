@@ -132,7 +132,12 @@ public final class TableColumns {
 		List<Column> columns = new ArrayList<>();
 		for (org.vernacular.model.Column column : fileColumns) {
 			if (column instanceof org.vernacular.model.FeatureColumn featureColumn) {
-				rowClasses.stream().map(c -> c.getEStructuralFeature(featureColumn.getFeature())).filter(Objects::nonNull)
+				String name = featureColumn.getFeature();
+				if (isPath(name)) {
+					columns.add(pathAmong(rowClasses, name));
+					continue;
+				}
+				rowClasses.stream().map(c -> c.getEStructuralFeature(name)).filter(Objects::nonNull)
 						.findFirst().map(Column::of).ifPresent(columns::add);
 			} else {
 				columns.add(Column.label());
@@ -157,6 +162,15 @@ public final class TableColumns {
 				columns.add(Column.label());
 				continue;
 			}
+			if (isPath(name)) {
+				try {
+					columns.add(Column.path(eClass, name));
+				} catch (IllegalArgumentException e) {
+					throw new IllegalArgumentException("In column '" + name + "' of " + eClass.getName() + ", "
+							+ e.getMessage(), e);
+				}
+				continue;
+			}
 			EStructuralFeature feature = eClass.getEStructuralFeature(name);
 			if (feature == null) {
 				throw new IllegalArgumentException(eClass.getName() + " has no feature '" + name + "' for a column");
@@ -167,6 +181,32 @@ public final class TableColumns {
 			throw new IllegalArgumentException("No columns for " + eClass.getName());
 		}
 		return List.copyOf(columns);
+	}
+
+	/** Whether a column's name is a path, such as {@code author.name} or {@code ^.name}. */
+	static boolean isPath(String name) {
+		return name.indexOf('.') >= 0 || name.startsWith("^");
+	}
+
+	/**
+	 * A path column from the first of some classes the path applies to.
+	 *
+	 * @throws IllegalArgumentException with the first class's problem if it
+	 *                                  applies to none
+	 */
+	static Column pathAmong(List<EClass> classes, String name) {
+		IllegalArgumentException first = null;
+		for (EClass candidate : classes) {
+			try {
+				return Column.path(candidate, name);
+			} catch (IllegalArgumentException e) {
+				if (first == null) {
+					first = e;
+				}
+			}
+		}
+		throw new IllegalArgumentException("In column '" + name + "', "
+				+ (first == null ? "there is no class to start from" : first.getMessage()), first);
 	}
 
 	/** The label, then every stored, changeable attribute and single non-containment reference. */
@@ -258,6 +298,10 @@ public final class TableColumns {
 			}
 			if (name.equals(Column.LABEL)) {
 				columns.add(Column.label());
+				continue;
+			}
+			if (isPath(name)) {
+				columns.add(pathAmong(classes, name));
 				continue;
 			}
 			String featureName = name;

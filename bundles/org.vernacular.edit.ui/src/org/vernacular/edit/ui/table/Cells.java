@@ -22,7 +22,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
+import org.eclipse.jface.viewers.TextCellEditor;
+import org.vernacular.edit.path.ModelPath;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
@@ -102,10 +106,68 @@ final class Cells {
 		return new StyledString(text == null ? "" : text);
 	}
 
-	/** A row's tooltip, shown over its label column. */
+	/**
+	 * A cell's tooltip: the column's own, or over the label column the row's
+	 * tooltip.
+	 */
 	String getToolTipText(Column column, Object row) {
-		return column.isLabel() && rowLabels != null && row instanceof EObject ? rowLabels.getToolTipText(row)
-				: null;
+		if (!(row instanceof EObject object)) {
+			return null;
+		}
+		if (column.toolTip() != null) {
+			return column.toolTip().apply(object);
+		}
+		return column.isLabel() && rowLabels != null ? rowLabels.getToolTipText(row) : null;
+	}
+
+	/** The object and feature a cell shows and edits. */
+	record Target(EObject object, EStructuralFeature feature) {
+	}
+
+	/**
+	 * The object and feature a feature or path column shows for a row: the
+	 * row's own feature, or the last feature of a path from the object the rest
+	 * of the path reaches. {@code null} for the label and computed columns, and
+	 * where a path reaches no single object.
+	 */
+	static Target target(Column column, Object row) {
+		if (column.isPath()) {
+			ModelPath path = column.path();
+			if (!(row instanceof EObject object) || !path.isSingleBeforeLast()) {
+				return null;
+			}
+			List<ModelPath.Step> steps = path.steps();
+			EObject owner = object;
+			if (steps.size() > 1) {
+				List<Object> reached = new ModelPath(steps.subList(0, steps.size() - 1)).reach(object);
+				if (reached.size() != 1 || !(reached.get(0) instanceof EObject one)) {
+					return null;
+				}
+				owner = one;
+			}
+			EStructuralFeature feature = column.feature();
+			return owner.eClass().getEAllStructuralFeatures().contains(feature) ? new Target(owner, feature) : null;
+		}
+		EStructuralFeature feature = featureFor(column, row);
+		return feature == null ? null : new Target((EObject) row, feature);
+	}
+
+	/**
+	 * A cell's value: a computed column's value, the target feature's value,
+	 * or every value a path reaches past a many-valued step.
+	 */
+	static Object value(Column column, Object row) {
+		if (!(row instanceof EObject object) || column.isLabel()) {
+			return null;
+		}
+		if (column.isComputed()) {
+			return column.computed().value().apply(object);
+		}
+		Target target = target(column, row);
+		if (target != null) {
+			return target.object().eGet(target.feature());
+		}
+		return column.isPath() && !column.path().isSingleBeforeLast() ? column.path().reach(object) : null;
 	}
 
 	/**
@@ -116,7 +178,7 @@ final class Cells {
 	 * feature.
 	 */
 	static EStructuralFeature featureFor(Column column, Object row) {
-		if (column.isLabel() || !(row instanceof EObject object)) {
+		if (column.isLabel() || column.isComputed() || column.isPath() || !(row instanceof EObject object)) {
 			return null;
 		}
 		EClass eClass = object.eClass();
@@ -130,11 +192,20 @@ final class Cells {
 		if (column.isLabel()) {
 			return labels.getText(row);
 		}
-		EStructuralFeature feature = featureFor(column, row);
-		if (feature == null) {
-			return "";
+		if (column.isComputed()) {
+			Object value = value(column, row);
+			if (column.computed().text() != null) {
+				String text = column.computed().text().apply(value);
+				return text == null ? "" : text;
+			}
+			return textOf(value);
 		}
-		EObject object = (EObject) row;
+		Target target = target(column, row);
+		if (target == null) {
+			return column.isPath() ? textOf(value(column, row)) : "";
+		}
+		EObject object = target.object();
+		EStructuralFeature feature = target.feature();
 		Object value = object.eGet(feature);
 		if (value instanceof EObject eObject) {
 			return labels.getText(eObject);
@@ -155,13 +226,29 @@ final class Cells {
 		return value == null ? "" : value.toString();
 	}
 
+	/** A value's text: objects' labels, lists' items separated by commas, or {@code toString}. */
+	private String textOf(Object value) {
+		if (value == null) {
+			return "";
+		}
+		if (value instanceof EObject object) {
+			return labels.getText(object);
+		}
+		if (value instanceof Collection<?> values) {
+			return String.join(", ", values.stream().map(this::textOf).toList());
+		}
+		return value.toString();
+	}
+
 	Image getImage(Column column, Object row) {
 		if (column.isLabel()) {
 			return labels.getImage(row);
 		}
-		EStructuralFeature feature = featureFor(column, row);
-		return feature != null && ((EObject) row).eGet(feature) instanceof EObject value ? labels.getImage(value)
-				: null;
+		if (column.isComputed() && column.computed().image() != null) {
+			Object image = row instanceof EObject object ? column.computed().image().apply(object) : null;
+			return image == null ? null : ExtendedImageRegistry.getInstance().getImage(image);
+		}
+		return value(column, row) instanceof EObject value ? labels.getImage(value) : null;
 	}
 
 	/**
@@ -179,6 +266,11 @@ final class Cells {
 				@Override
 				public Image getImage(Object element) {
 					return text.getImage(column, element);
+				}
+
+				@Override
+				public String getToolTipText(Object element) {
+					return Cells.this.getToolTipText(column, element);
 				}
 			};
 		}
@@ -245,6 +337,28 @@ final class Cells {
 	 * A feature's display name: from code or a Vernacular model file, else
 	 * from a sample of a class that has it, else from {@link DisplayNames}.
 	 */
+	/**
+	 * A column's header, for rows of a class: a computed column's own, a
+	 * path's display names one after another, or the feature's display name.
+	 */
+	String getHeader(Column column, EClass rowType) {
+		if (column.isComputed()) {
+			return column.computed().header();
+		}
+		if (column.isPath()) {
+			List<String> names = new java.util.ArrayList<>();
+			for (ModelPath.Step step : column.path().steps()) {
+				if (step instanceof ModelPath.FeatureStep featureStep) {
+					names.add(DisplayNames.name(featureStep.feature()));
+				} else if (step instanceof ModelPath.ContainerStep container && container.type() != null) {
+					names.add(DisplayNames.name(container.type()));
+				}
+			}
+			return String.join(" ", names);
+		}
+		return getHeader(column.feature(), rowType);
+	}
+
 	String getHeader(EStructuralFeature feature, EClass rowType) {
 		String explicit = DisplayNames.explicitName(feature);
 		if (explicit != null) {
@@ -270,11 +384,9 @@ final class Cells {
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	int compare(Column column, Object a, Object b, CellText text) {
-		EStructuralFeature first = featureFor(column, a);
-		EStructuralFeature second = featureFor(column, b);
-		if (first != null && second != null) {
-			Object x = ((EObject) a).eGet(first);
-			Object y = ((EObject) b).eGet(second);
+		if (!column.isLabel()) {
+			Object x = value(column, a);
+			Object y = value(column, b);
 			if (x == null || y == null) {
 				return x == y ? 0 : x == null ? -1 : 1;
 			}
@@ -336,16 +448,20 @@ final class Cells {
 
 			@Override
 			protected boolean canEdit(Object element) {
-				EStructuralFeature feature = featureFor(column, element);
-				if (feature == null) {
+				if (column.isComputed()) {
+					return column.computed().edit() != null && element instanceof EObject object
+							&& !readOnly(object);
+				}
+				Target target = target(column, element);
+				if (target == null || readOnly(target.object())) {
 					return false;
 				}
-				EObject object = (EObject) element;
-				if (object.eResource() != null && domain.isReadOnly(object.eResource())) {
-					return false;
-				}
-				IItemPropertyDescriptor descriptor = getDescriptor(object, feature);
-				return descriptor != null && descriptor.canSetProperty(object);
+				IItemPropertyDescriptor descriptor = getDescriptor(target.object(), target.feature());
+				return descriptor != null && descriptor.canSetProperty(target.object());
+			}
+
+			private boolean readOnly(EObject object) {
+				return object.eResource() != null && domain.isReadOnly(object.eResource());
 			}
 
 			@Override
@@ -353,23 +469,41 @@ final class Cells {
 				if (editor != null) {
 					editor.dispose();
 				}
-				EObject object = (EObject) element;
-				editor = new ModelPropertyDescriptor(object, getDescriptor(object, featureFor(column, element)),
-						editors.get()).createPropertyEditor((Composite) viewer.getControl());
+				if (column.isComputed()) {
+					editor = new TextCellEditor((Composite) viewer.getControl());
+					return editor;
+				}
+				Target target = target(column, element);
+				editor = new ModelPropertyDescriptor(target.object(),
+						getDescriptor(target.object(), target.feature()), editors.get())
+						.createPropertyEditor((Composite) viewer.getControl());
 				return editor;
 			}
 
 			@Override
 			protected Object getValue(Object element) {
-				return ((EObject) element).eGet(featureFor(column, element));
+				if (column.isComputed()) {
+					return getText(column, element);
+				}
+				Target target = target(column, element);
+				return target.object().eGet(target.feature());
 			}
 
 			@Override
 			protected void setValue(Object element, Object value) {
-				EObject object = (EObject) element;
-				EStructuralFeature feature = featureFor(column, element);
-				if (!Objects.equals(object.eGet(feature), value)) {
-					ModelAccess.of(domain).execute(SetCommand.create(domain, object, feature, value));
+				if (column.isComputed()) {
+					if (!Objects.equals(getText(column, element), value)) {
+						Command command = column.computed().edit().apply((EObject) element, (String) value);
+						if (command != null) {
+							ModelAccess.of(domain).execute(command);
+						}
+					}
+					return;
+				}
+				Target target = target(column, element);
+				if (target != null && !Objects.equals(target.object().eGet(target.feature()), value)) {
+					ModelAccess.of(domain).execute(
+							SetCommand.create(domain, target.object(), target.feature(), value));
 				}
 			}
 		};

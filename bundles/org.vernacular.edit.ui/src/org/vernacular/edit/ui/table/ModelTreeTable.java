@@ -206,6 +206,9 @@ public class ModelTreeTable {
 		if (column.isLabel()) {
 			return LABEL_HEADER;
 		}
+		if (column.isComputed() || column.isPath()) {
+			return cells.getHeader(column, null);
+		}
 		EStructuralFeature feature = column.feature();
 		return cells.getHeader(feature, feature.getEContainingClass());
 	}
