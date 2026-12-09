@@ -124,45 +124,97 @@ applications, with both checked in CI.
 | ✅ | Publishing workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
 | ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
 
-## Stage 7: Behavior (draft)
+## Stage 7: Behavior and customization (draft)
 
-Goal: a place for the behavior that annotations can't express, that works the same for
-dynamic and generated models.
+Goal: a place for the behavior and customization that annotations can't express, that works
+the same for dynamic and generated models.
 
 With generated model code, behavior lives in methods marked `@generated NOT`: derived getters,
 operation bodies, setters with side effects. Generated item providers decide, for example,
-which values to offer. A dynamic model has neither, so today it can't compute a derived value or
-run an operation, and a reflective item provider offers every value a reference can reach.
-Stages 1 to 5 give structure and presentation a code fallback wherever there's an annotation;
-this stage does the same for behavior.
+which values to offer, and how drag and drop and copying work. A dynamic model has neither, so
+today it can't compute a derived value or run an operation, and a reflective item provider
+offers every value a reference can reach. Stages 1 to 5 give structure and presentation a code
+fallback wherever there's an annotation; this stage does the same for behavior, and covers the
+customization real applications need.
 
-How applications customize labels, icons, context menus and the provisioning of new objects
-is drafted in [customization.md](customization.md).
+The design is in [customization.md](customization.md): code first, with declarations as
+shortcuts; domain semantics as Ecore annotations, presentation and interaction in a Vernacular
+model file, generator settings on the GenModel; and code winning over the file, which wins
+over annotations. The stage is large, and may be split into several when it is planned.
+
+### Foundations
 
 | | |
 |---|---|
-| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Code wins where an annotation also says something, as for presentation |
+| | The Vernacular model file: an EMF model in the application's bundle, naming classes and features within its package and recording the model version it was checked against. Applications load their files in code, combined in order, later files winning; every reference is checked on load, with suggestions for broken names |
+| | A domain annotation source, `http://www.vernacular.org/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
+| | One dependency engine for labels, tooltips, decorators, computed columns, derived features, enablement and preferences, replacing the two trackers in label templates and `DerivedFeatureNotifier`. Paths gain `^`, a step to the container, checked against every possible container (`^(Library).name` where they differ); notifications are batched per command |
+
+### Model behavior
+
+| | |
+|---|---|
+| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses |
 | | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
-| | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models |
-| | Operations as actions: an operation shown as an action on its class's objects in context menus, as the naked objects pattern does. Parameters are asked for with the initialization wizard's fields; the call is one undoable command |
-| | Reactions: changes that follow a change, such as a date set when a status changes, made in the same undoable command as the change that caused them |
-| | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, before the wizard opens |
-| | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells and wizards, for example a book that can't be edited while it is checked out |
+| | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models. Each operation is also an object action (below), its parameters asked for with the wizard's fields |
+| | Reactions: changes that follow a change, such as a date set when a status changes, in the same undoable change as the change that caused them |
+| | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (below) |
+| | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
 | | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
-| | The Librarian example uses each kind of behavior, and the README says where behavior goes: annotations, `Behavior`, or generated code |
+
+### Presentation
+
+| | |
+|---|---|
+| | Names and localization: display names for classes (singular and plural), features and enumeration values, with descriptions; `%key` names translated from a properties file; falling back to a generated item provider's strings, then the humanized identifier |
+| | Labels computed in code, with their dependencies, beside today's templates; styled labels |
+| | Tooltips: a template or a function with dependencies, per class and per table column |
+| | Icons and decorators: a base image from code or the file, and decorators with a condition, an image, a corner, a priority and dependencies on child or parent state. The validation overlay becomes one decorator. Annotations declare conditions that need no logic |
+| | The navigator's tree: order by a feature, a path, the label or a comparator; filters, which the user can switch; hidden classes. Counts and deletion still see the whole model |
+| | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
+
+### Interaction
+
+| | |
+|---|---|
+| | Object actions: what they apply to (a class or a predicate), one object or several, visibility, enablement with a reason, an undoable command for each case, and placement. Headless, shown as JFace actions in context menus and optionally as Eclipse commands with key bindings. `MenuContribution` stays for other items |
+| | Undo labels: templates for object actions and editing policies, and readable names for EMF's own commands, such as "Change Pages of Dune" |
+| | Editing policies for drop, copy and paste, per class, consulted by Vernacular's item provider decorator before the item provider's own commands. Each result is one undoable command |
+
+### Provisioning new objects
+
+| | |
+|---|---|
+| | Initializers, per class and headless: initial values, a check of the whole form, and on Finish one compound command that also creates or changes related objects |
+| | Wizard pages from feature categories when a class has no `wizard` annotation: the GenModel's categories for generated models, the domain `category` key for dynamic ones. The property sheet groups by the same categories |
+| | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints and conditions. EMF Forms is not a dependency |
+| | Replacing a whole wizard for a class, or one page by its title, with SWT code working on the same initializer |
+
+### Application
+
+| | |
+|---|---|
+| | Save participants: run before a save, refuse it or warn, stamp values in one command just before saving, and optionally refuse while there are validation errors |
+| | Find: a headless search by text or by condition, over a document or a subtree, with results that reveal objects in the navigator; search providers in code |
+| | Import and export: `Importer` and `Exporter` interfaces, File > Import and Export, an import as one undoable command, and reports as exporters. No bundled reporting engine |
+| | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
+
+### Tools and the example
+
+| | |
+|---|---|
+| | Move Presentation to Vernacular Model File, in the IDE and as a headless API: presentation annotations into a file, `onDelete` and `dependsOn` to the domain source, from the current version's `.ecore` only |
+| | Update to Current Model Version: map a file's names through the model's Cambium migrators, the same mapping the data uses, listing what it can't map. Needs a small accessor in Cambium, where part of that mapping is protected |
+| | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
+| | Librarian moves its presentation into a `.vernacular` file and uses each kind of behavior and customization; the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
 
 Open questions:
 
-- **Which behavior has an annotation form.** Simple cases, such as an initial value that is a
-  constant or a feature that can't be changed once set, could be annotations. Anything that
-  needs real logic stays in code. Where to draw that line is undecided.
 - **Generated models.** Generated classes already hold behavior. Whether the generators should
   write `Behavior` registrations for them, or leave such models to their own code, is undecided.
 - **Reactions and undo.** A reaction could run as part of the command that caused it, or after
   it as a command of its own that undo combines with it. The first is simpler; the second also
   covers changes made outside the editing domain.
-- **The behavior old applications needed.** This list comes from what EMF's generated code
-  allows. The applications built on the old frameworks may need kinds of behavior it misses.
 
 ## Decisions
 
