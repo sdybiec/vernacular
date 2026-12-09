@@ -29,6 +29,7 @@ import org.vernacular.model.ClassSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FilterSettings;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.VernacularPackage;
 import org.vernacular.model.WizardPage;
@@ -49,6 +50,8 @@ import org.vernacular.model.WizardPage;
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDescription <em>Description</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getHidden <em>Hidden</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getFilters <em>Filters</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getColumns <em>Columns</em>}</li>
@@ -209,6 +212,36 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected String description = DESCRIPTION_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getHidden() <em>Hidden</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getHidden()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final Boolean HIDDEN_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getHidden() <em>Hidden</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getHidden()
+	 * @generated
+	 * @ordered
+	 */
+	protected Boolean hidden = HIDDEN_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getFilters() <em>Filters</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getFilters()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<FilterSettings> filters;
 
 	/**
 	 * The default value of the '{@link #getGroupReferences() <em>Group References</em>}' attribute.
@@ -479,6 +512,42 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public Boolean getHidden() {
+		return hidden;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setHidden(Boolean newHidden) {
+		Boolean oldHidden = hidden;
+		hidden = newHidden;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__HIDDEN, oldHidden, hidden));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<FilterSettings> getFilters() {
+		if (filters == null) {
+			filters = new EObjectContainmentEList<FilterSettings>(FilterSettings.class, this, VernacularPackage.CLASS_SETTINGS__FILTERS);
+		}
+		return filters;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Boolean getGroupReferences() {
 		return groupReferences;
 	}
@@ -571,6 +640,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 		switch (featureID) {
 			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
 				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+				return ((InternalEList<?>)getFilters()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 				return ((InternalEList<?>)getNavigator()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
@@ -609,6 +680,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getPluralName();
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 				return getDescription();
+			case VernacularPackage.CLASS_SETTINGS__HIDDEN:
+				return getHidden();
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+				return getFilters();
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return getGroupReferences();
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
@@ -658,6 +733,13 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return;
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 				setDescription((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__HIDDEN:
+				setHidden((Boolean)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+				getFilters().clear();
+				getFilters().addAll((Collection<? extends FilterSettings>)newValue);
 				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences((Boolean)newValue);
@@ -718,6 +800,12 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 				setDescription(DESCRIPTION_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_SETTINGS__HIDDEN:
+				setHidden(HIDDEN_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+				getFilters().clear();
+				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences(GROUP_REFERENCES_EDEFAULT);
 				return;
@@ -764,6 +852,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return PLURAL_NAME_EDEFAULT == null ? pluralName != null : !PLURAL_NAME_EDEFAULT.equals(pluralName);
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 				return DESCRIPTION_EDEFAULT == null ? description != null : !DESCRIPTION_EDEFAULT.equals(description);
+			case VernacularPackage.CLASS_SETTINGS__HIDDEN:
+				return HIDDEN_EDEFAULT == null ? hidden != null : !HIDDEN_EDEFAULT.equals(hidden);
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+				return filters != null && !filters.isEmpty();
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return GROUP_REFERENCES_EDEFAULT == null ? groupReferences != null : !GROUP_REFERENCES_EDEFAULT.equals(groupReferences);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
@@ -804,6 +896,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 		result.append(pluralName);
 		result.append(", description: ");
 		result.append(description);
+		result.append(", hidden: ");
+		result.append(hidden);
 		result.append(", groupReferences: ");
 		result.append(groupReferences);
 		result.append(')');

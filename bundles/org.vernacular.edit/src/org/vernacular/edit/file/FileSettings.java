@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.model.Column;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.NavigatorTab;
@@ -47,6 +48,9 @@ public final class FileSettings {
 	final Map<EClass, String> tooltips = new HashMap<>();
 	final Map<EClass, Object> images = new HashMap<>();
 	final Map<EClass, List<Decorator>> decorators = new HashMap<>();
+	final Map<EClass, Boolean> hidden = new HashMap<>();
+	final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
+	final Map<EStructuralFeature, String> orders = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
@@ -120,6 +124,21 @@ public final class FileSettings {
 	/** A class's own decorators, in the order the files give them; never {@code null}. */
 	public List<Decorator> getDecorators(EClass eClass) {
 		return decorators.getOrDefault(eClass, List.of());
+	}
+
+	/** Whether a class itself is hidden from the navigator, or {@code null} if the files do not say. */
+	public Boolean getHidden(EClass eClass) {
+		return hidden.get(eClass);
+	}
+
+	/** A class's own navigator filters; never {@code null}. */
+	public List<TreeFilter> getFilters(EClass eClass) {
+		return filters.getOrDefault(eClass, List.of());
+	}
+
+	/** How the navigator orders a reference's values, as written, or {@code null}. */
+	public String getOrder(EStructuralFeature feature) {
+		return orders.get(feature);
 	}
 
 	/** A class's own tooltip template. */

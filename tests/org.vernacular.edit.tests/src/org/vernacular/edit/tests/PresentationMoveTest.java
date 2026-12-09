@@ -242,4 +242,24 @@ class PresentationMoveTest {
 		assertEquals(org.vernacular.model.Corner.BOTTOM_RIGHT, decorator.getCorner());
 		assertEquals(2, decorator.getPriority());
 	}
+
+	@Test
+	void movesOrdersHiddenClassesAndFilters() {
+		annotate(products, Presentation.SOURCE, Presentation.ORDER, "name descending");
+		annotate(store, Presentation.SOURCE, Presentation.HIDDEN, "true");
+		annotate(product, Presentation.SOURCE, Presentation.FILTERS, "Hide Unnamed when no name on; Coded when code");
+		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
+		PresentationMove.Result result = PresentationMove.move(shop, file);
+		assertTrue(result.moved().containsAll(List.of("Store.products: order", "Store: hidden", "Product: filters")),
+				result.toString());
+		var storeEntry = file.getClasses().stream().filter(c -> c.getName().equals("Store")).findFirst().orElseThrow();
+		assertEquals(Boolean.TRUE, storeEntry.getHidden());
+		assertEquals("name descending", storeEntry.getFeatures().stream().filter(f -> f.getName().equals("products"))
+				.findFirst().orElseThrow().getOrder());
+		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+				.orElseThrow();
+		assertEquals(List.of("Hide Unnamed: no name: true", "Coded: code: false"), productEntry.getFilters().stream()
+				.map(f -> f.getName() + ": " + f.getCondition() + ": " + f.isOn()).toList());
+		VernacularFiles.register(shop, file);
+	}
 }

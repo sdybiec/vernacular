@@ -29,6 +29,7 @@ import org.eclipse.emf.edit.ui.dnd.EditingDomainViewerDropAdapter;
 import org.eclipse.emf.edit.ui.dnd.LocalTransfer;
 import org.eclipse.emf.edit.ui.dnd.ViewerDragAdapter;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.IToolBarManager;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.Action;
@@ -63,6 +64,7 @@ import org.vernacular.app.NavigatorTabs;
 import org.vernacular.app.NavigatorTabs.Tab;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.ui.EditorContextMenu;
 
 /**
@@ -123,6 +125,9 @@ public abstract class ModelNavigator extends ViewPart
 	};
 	private CTabFolder folder;
 	private List<Tab> tabs = List.of();
+	/** The filters the user switched, by name, kept across the models the document opens. */
+	private final Map<String, Boolean> switchedFilters = new HashMap<>();
+	private final List<IAction> filterActions = new ArrayList<>();
 
 	/** The application's document. */
 	protected abstract ModelDocument getDocument();
@@ -221,6 +226,7 @@ public abstract class ModelNavigator extends ViewPart
 			folder.setSelection(0);
 		}
 		getSite().setSelectionProvider(selectionProvider);
+		createFilterMenu();
 		document.addListener(documentListener);
 		setInput(document.getRoot());
 		tabChanged();
@@ -274,6 +280,69 @@ public abstract class ModelNavigator extends ViewPart
 		for (EditorContextMenu menu : menus) {
 			menu.setEditingDomain(getEditingDomain());
 		}
+		PresentationAdapterFactory presentation = presentationFactory();
+		if (presentation != null) {
+			switchedFilters.forEach(presentation::setFilterOn);
+		}
+	}
+
+	/** Offers the presentation's filters for the root's package in the view menu, to switch on and off. */
+	private void createFilterMenu() {
+		PresentationAdapterFactory presentation = presentationFactory();
+		if (presentation == null) {
+			return;
+		}
+		IMenuManager menu = getViewSite().getActionBars().getMenuManager();
+		for (TreeFilter filter : presentation.getPresentation()
+				.getFilters(getDocument().getRootClass().getEPackage())) {
+			IAction action = new Action(filter.name(), IAction.AS_CHECK_BOX) {
+				@Override
+				public void run() {
+					setFilterOn(filter.name(), isChecked());
+				}
+			};
+			action.setId(FILTER_PREFIX + filter.name());
+			action.setChecked(presentation.isFilterOn(filter));
+			menu.add(action);
+			filterActions.add(action);
+		}
+		getViewSite().getActionBars().updateActionBars();
+	}
+
+	/** The view menu's actions switching filters, in the order the presentation declares them. */
+	public List<IAction> getFilterActions() {
+		return List.copyOf(filterActions);
+	}
+
+	/** Switches the filters with a name on or off, and shows the tree again. */
+	public void setFilterOn(String name, boolean on) {
+		switchedFilters.put(name, on);
+		PresentationAdapterFactory presentation = presentationFactory();
+		if (presentation != null) {
+			presentation.setFilterOn(name, on);
+		}
+		for (IAction action : filterActions) {
+			if (action.getId().equals(FILTER_PREFIX + name)) {
+				action.setChecked(on);
+			}
+		}
+		for (TreeViewer viewer : viewers) {
+			if (!viewer.getControl().isDisposed()) {
+				viewer.refresh();
+			}
+		}
+	}
+
+	private static final String FILTER_PREFIX = "org.vernacular.app.ui.navigator.filter.";
+
+	/** The presentation adapter factory under any decorating factories, such as validation's. */
+	private PresentationAdapterFactory presentationFactory() {
+		AdapterFactory factory = adapterFactory();
+		while (!(factory instanceof PresentationAdapterFactory)
+				&& factory instanceof org.eclipse.emf.edit.provider.DecoratorAdapterFactory decorator) {
+			factory = decorator.getDecoratedAdapterFactory();
+		}
+		return factory instanceof PresentationAdapterFactory presentation ? presentation : null;
 	}
 
 	private void open(ISelection selection, TreeViewer viewer) {

@@ -25,6 +25,7 @@ import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.LabelColumn;
@@ -64,6 +65,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass decoratorSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass filterSettingsEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -369,7 +377,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_GroupReferences() {
+	public EAttribute getClassSettings_Hidden() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(8);
 	}
 
@@ -379,7 +387,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Navigator() {
+	public EReference getClassSettings_Filters() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(9);
 	}
 
@@ -389,8 +397,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Columns() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
+	public EAttribute getClassSettings_GroupReferences() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -399,7 +407,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_TreeColumns() {
+	public EReference getClassSettings_Navigator() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
@@ -409,7 +417,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Wizard() {
+	public EReference getClassSettings_Columns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(12);
 	}
 
@@ -419,8 +427,28 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_TreeColumns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(13);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Wizard() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(14);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(15);
 	}
 
 	/**
@@ -471,6 +499,46 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getDecoratorSettings_Priority() {
 		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFilterSettings() {
+		return filterSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_Name() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_Condition() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_On() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -641,6 +709,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getFeatureSettings_Editor() {
 		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Order() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(6);
 	}
 
 	/**
@@ -857,6 +935,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DISPLAY_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__PLURAL_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__HIDDEN);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FILTERS);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__GROUP_REFERENCES);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__NAVIGATOR);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
@@ -869,6 +949,11 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__IMAGE);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CORNER);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__PRIORITY);
+
+		filterSettingsEClass = createEClass(FILTER_SETTINGS);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__NAME);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__CONDITION);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__ON);
 
 		navigatorTabEClass = createEClass(NAVIGATOR_TAB);
 		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__TITLE);
@@ -892,6 +977,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(featureSettingsEClass, FEATURE_SETTINGS__GROUPING);
 		createEReference(featureSettingsEClass, FEATURE_SETTINGS__PARTITIONING);
 		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__EDITOR);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__ORDER);
 
 		groupingEClass = createEClass(GROUPING);
 		createEAttribute(groupingEClass, GROUPING__GROUPED);
@@ -970,6 +1056,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getClassSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Filters(), this.getFilterSettings(), null, "filters", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Navigator(), this.getNavigatorTab(), null, "navigator", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -982,6 +1070,11 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getDecoratorSettings_Image(), ecorePackage.getEString(), "image", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Corner(), this.getCorner(), "corner", "topRight", 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Priority(), ecorePackage.getEInt(), "priority", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(filterSettingsEClass, FilterSettings.class, "FilterSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFilterSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFilterSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFilterSettings_On(), ecorePackage.getEBoolean(), "on", null, 0, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(navigatorTabEClass, NavigatorTab.class, "NavigatorTab", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getNavigatorTab_Title(), ecorePackage.getEString(), "title", null, 0, 1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1005,6 +1098,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getFeatureSettings_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getFeatureSettings_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureSettings_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_Order(), ecorePackage.getEString(), "order", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(groupingEClass, Grouping.class, "Grouping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getGrouping_Grouped(), ecorePackage.getEBoolean(), "grouped", "true", 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1125,6 +1219,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
+		  (getClassSettings_Hidden(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether objects of the class and its subclasses are left out of the navigator. Counts, deletion and the model still see them."
+		   });
+		addAnnotation
+		  (getClassSettings_Filters(),
+		   source,
+		   new String[] {
+			   "documentation", "Filters the user can switch in the navigator, hiding objects of the class and its subclasses that meet a condition."
+		   });
+		addAnnotation
 		  (getClassSettings_GroupReferences(),
 		   source,
 		   new String[] {
@@ -1149,6 +1255,30 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The image, as a path relative to the Vernacular model file or a URI."
 		   });
 		addAnnotation
+		  (filterSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A navigator filter: while it is on, objects that meet its condition are not shown. Filters with the same name are switched together."
+		   });
+		addAnnotation
+		  (getFilterSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The name shown in the navigator\'s menu. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getFilterSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When an object is hidden, written as a decorator\'s condition is."
+		   });
+		addAnnotation
+		  (getFilterSettings_On(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the filter is on when the application starts."
+		   });
+		addAnnotation
 		  (featureSettingsEClass,
 		   source,
 		   new String[] {
@@ -1171,6 +1301,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The name of the property editor for the feature."
+		   });
+		addAnnotation
+		  (getFeatureSettings_Order(),
+		   source,
+		   new String[] {
+			   "documentation", "How the navigator orders a reference\'s values: label, or a path such as title, optionally followed by descending. The model keeps its own order."
 		   });
 		addAnnotation
 		  (groupingEClass,

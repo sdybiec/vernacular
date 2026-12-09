@@ -74,6 +74,7 @@ public class FeatureSettingsItemProvider
 			addDisplayNamePropertyDescriptor(object);
 			addDescriptionPropertyDescriptor(object);
 			addEditorPropertyDescriptor(object);
+			addOrderPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -167,6 +168,28 @@ public class FeatureSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Order feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addOrderPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_FeatureSettings_order_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_FeatureSettings_order_feature", "_UI_FeatureSettings_type"),
+				 VernacularPackage.Literals.FEATURE_SETTINGS__ORDER,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This specifies how to implement {@link #getChildren} and is used to deduce an appropriate feature for an
 	 * {@link org.eclipse.emf.edit.command.AddCommand}, {@link org.eclipse.emf.edit.command.RemoveCommand} or
 	 * {@link org.eclipse.emf.edit.command.MoveCommand} in {@link #createCommand}.
@@ -239,6 +262,7 @@ public class FeatureSettingsItemProvider
 			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
 			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
 			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
+			case VernacularPackage.FEATURE_SETTINGS__ORDER:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
