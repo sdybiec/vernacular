@@ -1,7 +1,7 @@
 # Customization (design draft)
 
-This note describes how applications customize labels, icons, context menus, drag and drop,
-copy and paste, and the provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
+This note describes how applications customize labels, icons, context menus, table columns,
+drag and drop, copy and paste, and the provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
 names are placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
 model itself.
 
@@ -17,6 +17,7 @@ applications also need behavior that annotations can't express:
   parents, in a chosen corner of the icon.
 - **Context menus** whose visibility, enablement, handling of several selected objects, and
   effects are decided in code.
+- **Table columns** whose values are computed in code, not stored in a feature.
 - **Drag and drop, copy and paste** that decide what may be dropped or pasted where, and what
   a copy contains.
 - **Initialization wizards** whose pages and logic go well beyond a field per feature, and
@@ -125,6 +126,30 @@ An object action has two layers:
   Eclipse command with a handler, so it can have a key binding and appear in the main menu and
   toolbar. Key bindings only reach actions through commands.
 
+## Table columns
+
+Today a column shows a feature of the rows or the rows' labels, chosen by a `columns`
+annotation or in code. A value computed in code, such as a writer's number of overdue books,
+needs a derived feature in the model first.
+
+**Design:** a computed column, in code:
+
+```java
+Column.computed("overdue", "Overdue", writer -> overdueCount(writer), "books.loans.due");
+```
+
+- **Value:** a function of the row, with the paths it depends on, so cells refresh through the
+  dependency engine as labels do.
+- **Text and image:** the value's text by default, or functions for both; decorators apply as
+  they do to icons.
+- **Sorting:** by the value where it is comparable, otherwise by its text, with ties broken by
+  the columns sorted before, as today.
+- **Editing:** read-only by default. A column can take an edit function that turns a new value
+  into an EMF command, and the cell editor it uses, so the edit is one undoable change.
+- **Saving:** computed columns have ids like any other, so widths, order and sorting are saved.
+- **Annotations:** `columns` keeps naming features, and gains paths such as `author.name`.
+  Anything that needs logic is a computed column in code.
+
 ## Drag and drop, copy and paste
 
 Generated item providers customize these by overriding `createDragAndDropCommand`,
@@ -178,19 +203,33 @@ Child creates one object with those values.
 ### Declarative layout
 
 Field pages give each field a row. Richer layouts (sections, columns, field groups, a choice of
-widget) are cheaper to declare than to code. The candidates:
+widget) are cheaper to declare than to code.
 
-| Option | For | Against |
-|---|---|---|
-| EMF Forms | Declarative view models made for this | The newest release announcement found is 1.25.0, with Eclipse 2020-09; the project says it will leave the Eclipse release train |
-| EEF (Extended Editing Framework) | Declarative forms and property views, used by Sirius and by Papyrus 7.0 (Eclipse 2025-06) | Brings Sirius-style descriptions and the AQL expression language; built around the Properties view more than wizards; no recent release of its own was found |
-| A small layout model of Vernacular's own | An Ecore model of pages, sections, field order, columns and a widget hint per field, with the same conditions as decorators; no new dependency, and editable with Vernacular itself | Must be kept small, or it becomes another EMF Forms to maintain |
-| Code: Eclipse Forms toolkit and JFace data binding | Part of the platform and maintained | Not declarative; it is what replacement pages are written with anyway |
+**Design:** a small layout model of Vernacular's own, as an Ecore model, so a layout can be
+edited with Vernacular itself.
 
-**Leaning:** a small layout model of Vernacular's own, with category pages as the default
-that needs no layout at all, and replacement pages in code for the rest. EEF is worth a closer
-look if the Properties view should be described the same way later. An application can still
-use EMF Forms for a replacement page if it accepts that dependency.
+- A **layout** is for a class, and inherited by subclasses unless they have their own.
+- It holds **pages**; a page holds **sections**; a section lays out **fields** in one or more
+  columns, in the order given.
+- A **field** names a feature, or a path such as `author.name`, and can give a widget hint (text,
+  multi-line text, check box, drop-down, list, color), a label and help text.
+- A page, section or field can be shown or enabled only when a **condition** holds: the same
+  conditions decorators use in annotations, or a function in code.
+- The same layout can serve the wizard and, later, the property sheet.
+- What a layout can't express stays in code: a replacement page, or the initializer's logic.
+  The model stays small on purpose, so it doesn't become another EMF Forms to maintain.
+
+Without a layout, a wizard has one page per category, as above.
+
+Other options were considered:
+
+| Option | Why not |
+|---|---|
+| EMF Forms | The newest release announcement found is 1.25.0, with Eclipse 2020-09, and the project says it will leave the Eclipse release train |
+| EEF (Extended Editing Framework) | Brings Sirius-style descriptions and the AQL expression language, is built around the Properties view more than wizards, and no recent release of its own was found. Used by Sirius and by Papyrus 7.0 (Eclipse 2025-06), so worth a look if the Properties view should be described declaratively later |
+| Code only (Eclipse Forms toolkit, JFace data binding) | Not declarative; it remains how replacement pages are written |
+
+An application can still use EMF Forms for a replacement page if it accepts that dependency.
 
 ## Decisions
 
@@ -206,15 +245,15 @@ use EMF Forms for a replacement page if it accepts that dependency.
   by Vernacular's item provider decorator before the item provider's own commands.
 - **Wizard pages default to feature categories**: the GenModel's for generated models, a
   `category` annotation for dynamic ones, shared with the property sheet.
-- **EMF Forms is not a dependency.**
+- **EMF Forms is not a dependency.** Declarative layout is a small layout model of
+  Vernacular's own.
+- **Computed table columns are required**: a function of the row with its dependencies,
+  optionally editable through a command.
 
 ## Open questions
 
-- **Declarative layout.** A small layout model of Vernacular's own, EEF, or code only? If our
-  own, where does a layout live: in the Ecore model's annotations, or in a separate layout file
-  next to it?
-- **Computed table columns.** Table columns show a feature or the label; they can't show a
-  value computed in code. Do applications need that?
-- **Other areas.** Labels and icons, menus, drag and drop, copy and paste, and provisioning
-  come from real applications. Property sheet editors can already be chosen in code, per
-  feature, type or name. Other areas may still need the same treatment.
+- **Where layouts live.** In the Ecore model's annotations, or in a separate layout file next
+  to it?
+- **Other areas.** Labels and icons, menus, table columns, drag and drop, copy and paste, and
+  provisioning come from real applications. Property sheet editors can already be chosen in
+  code, per feature, type or name. Other areas may still need the same treatment.
