@@ -21,6 +21,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionPlan;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.delete.SafeDeleteCommand;
@@ -111,8 +112,8 @@ public class SafeDeleteAction extends DeleteAction {
 		boolean othersChange = !plan.getCascades().isEmpty() || !plan.getClearedReferences().isEmpty();
 		boolean ask = confirmation == Confirmation.ALWAYS
 				|| confirmation == Confirmation.WHEN_OTHERS_CHANGE && othersChange;
-		if ((!ask || ask(plan)) && command.canExecute()) {
-			domain.getCommandStack().execute(command);
+		if (!ask || ask(plan)) {
+			ModelAccess.of(domain).execute(command);
 		}
 	}
 

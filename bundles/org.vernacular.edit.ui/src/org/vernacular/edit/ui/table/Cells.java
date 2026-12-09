@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
@@ -38,6 +37,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
 import org.vernacular.edit.ui.properties.PropertyEditors;
 import org.vernacular.edit.ui.table.ModelTable.SortKey;
@@ -273,10 +273,7 @@ final class Cells {
 				EObject object = (EObject) element;
 				EStructuralFeature feature = featureFor(column, element);
 				if (!Objects.equals(object.eGet(feature), value)) {
-					Command command = SetCommand.create(domain, object, feature, value);
-					if (command.canExecute()) {
-						domain.getCommandStack().execute(command);
-					}
+					ModelAccess.of(domain).execute(SetCommand.create(domain, object, feature, value));
 				}
 			}
 		};
