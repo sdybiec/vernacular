@@ -158,7 +158,7 @@ A Vernacular model file (`.vernacular`) keeps an application's presentation apar
 domain model's `.ecore`, so several applications can present one model differently, and a model
 you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
 and holds the same settings as the presentation annotations, each as its own structure: labels,
-tooltips, icons and decorators, hidden classes and tree filters, `groupReferences`, navigator tabs, columns and tree columns,
+tooltips, icons and decorators, hidden classes and tree filters, set-value actions, `groupReferences`, navigator tabs, columns and tree columns,
 wizard pages, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
 [names](#names) for classes, features and enumeration values.
 
@@ -216,7 +216,7 @@ whose model isn't in the workspace gets an information marker and isn't checked.
 **Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE
 (from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
-- `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `groupReferences`,
+- `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
   `navigator`, `columns`, `treeColumns`, `wizard`, `group`, `partition`, `order` and `editor`
   go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
@@ -330,7 +330,7 @@ Conditions without logic are declared:
 
 - `overdue`: a boolean is true; any other feature has a value: not null, not blank, not zero,
   not an empty list.
-- `no author`: the opposite.
+- `no author`, or `not lost`: the opposite.
 - `category = Science`: an enumeration has a value, by name or literal; or a boolean is `true`
   or `false`.
 - `any loans: overdue`: some object a path reaches meets one of the conditions above, so a
@@ -543,6 +543,7 @@ be tested or shown another way.
 `EditorContextMenu` builds a model viewer's context menu each time it opens:
 - New Child and New Sibling, which open the initialization wizard;
 - Undo, Redo, Cut, Copy, Paste and Safe Delete;
+- the [object actions](#object-actions) offered for the selection;
 - items for the selected objects' classes.
 
 A `MenuContribution` registered for a class applies to its subclasses too. It is used for one
@@ -556,6 +557,52 @@ menu.setGlobalActionHandlers(getEditorSite().getActionBars());
 ```
 
 A navigator can limit New Child with a filter, and hide New Sibling.
+
+#### Object actions
+
+An object action is something a user does with selected objects, declared once and offered
+wherever they are selected. It has:
+- an id and a label;
+- what it applies to: a class and its subclasses (`ObjectAction.on`), or a predicate for similar
+  objects that share no class (`ObjectAction.matching`);
+- whether it runs on one object, several, or either (`withSelection`);
+- when it is shown (`visibleWhen`) and when it is enabled (`enabledWhen`), which returns the
+  reason it isn't, shown as the menu item's tooltip;
+- its command for one object and, where different, for several (`command`,
+  `commandForSeveral`); several objects otherwise get one command each, run together;
+- its place: a menu group, an optional submenu, and an order (`placed`).
+
+It runs as one undoable command, labeled with the action's label:
+
+```java
+Interaction interaction = Interaction.fromAnnotations()
+        .action(ObjectAction.on(BOOK, "check-out", "Check Out")
+                .enabledWhen(books -> books.stream().allMatch(Books::onShelf) ? null : "A book is out")
+                .command((domain, book) -> checkOut(domain, book))
+                .placed(EditorContextMenu.GROUP_ADDITIONS, "Circulation", 0));
+menu.setInteraction(interaction);
+```
+
+`EditorContextMenu` uses `Interaction.fromAnnotations()` unless given another. Actions are
+headless, in `org.vernacular.edit`, so they can be tested without a workbench.
+
+Actions that set attributes to fixed values are declared without code. In the Vernacular model
+file:
+
+```xml
+<classes name="Book">
+  <actions label="File Under Science" values="category = Science" condition="category = Fiction"/>
+</classes>
+```
+
+As an annotation, `actions` lists them separated by `;`:
+`Mark as Lost: lost = true, shelf = null when not lost; Found: lost = false when lost`.
+- Values are what the attribute's type reads from text: an enumeration's name or literal, `true`
+  or `false`, a number, or text; `null` clears it. Values can't contain `,` or `;`.
+- The condition is a [decorator condition](#icons-and-decorators) every selected object must
+  meet; without one the action is always enabled.
+- The id is made from the label (`mark-as-lost`), or given with `id` in the file.
+- Code wins over files, and files over annotations, for actions with the same id.
 
 ### Tables
 
@@ -947,6 +994,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - styled labels (`<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`) and book tooltips;
 - a decorator marking books without an author, books sorted by title, and a navigator filter
   that hides books without an author;
+- a File Under Science action in the books' context menu, for fiction;
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
 - the table's columns and the New Book wizard;

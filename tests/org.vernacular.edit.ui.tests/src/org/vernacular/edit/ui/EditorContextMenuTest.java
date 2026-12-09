@@ -22,6 +22,7 @@ import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -42,9 +43,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
+import org.vernacular.edit.Interaction;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.validation.tests.LibraryModel;
@@ -200,6 +203,38 @@ class EditorContextMenuTest {
 		assertEquals(null, action(open(dune, herbert), "Check Out"));
 		assertEquals(null, action(open(books), "Check Out"), "a group node is not a book");
 		assertTrue(submenu(open(dune, emma), "&New Child").isEmpty(), "no New Child for several objects");
+	}
+
+	@Test
+	void objectActionsAreOfferedRunAndExplainWhyTheyAreDisabled() {
+		menu.setInteraction(Interaction.empty()
+				.action(ObjectAction.on(m.book, "check-out", "Check Out")
+						.enabledWhen(objects -> objects.stream().allMatch(b -> (Integer) b.eGet(m.bookPages) > 0) ? null
+								: "Count the pages first")
+						.command((d, book) -> SetCommand.create(d, book, m.bookIsbn, "out")))
+				.action(ObjectAction.on(m.book, "weigh", "Weigh")
+						.command((d, book) -> SetCommand.create(d, book, m.bookPages, 7))
+						.placed(EditorContextMenu.GROUP_NEW, "Circulation", 0))
+				.action(ObjectAction.on(m.writer, "honor", "Honor").command((d, w) -> null)));
+		MenuManager manager = open(dune);
+		List<String> entries = entries(manager);
+		assertTrue(entries.indexOf("Circulation >") < entries.indexOf("--undo"), entries.toString());
+		assertEquals("Check Out", entries.get(entries.size() - 1), entries.toString());
+		assertFalse(entries.contains("Honor"), "only actions that apply to books");
+
+		IAction checkOut = action(manager, "Check Out");
+		assertFalse(checkOut.isEnabled());
+		assertEquals("Count the pages first", checkOut.getToolTipText());
+		submenu(manager, "Circulation").get(0).run();
+		assertEquals(7, dune.eGet(m.bookPages));
+		checkOut = action(open(dune), "Check Out");
+		assertTrue(checkOut.isEnabled());
+		checkOut.run();
+		assertEquals("out", dune.eGet(m.bookIsbn));
+		assertEquals("Check Out", domain.getCommandStack().getUndoCommand().getLabel());
+		domain.getCommandStack().undo();
+		assertEquals(null, dune.eGet(m.bookIsbn));
+		assertEquals(null, action(open(dune, herbert), "Check Out"), "a writer is no book");
 	}
 
 	@Test

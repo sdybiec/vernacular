@@ -20,6 +20,7 @@
       tooltip="{title}[ by {author}][, ISBN {isbn}][ ({category})]">
     <decorators condition="no author" image="icons/no-author.png" corner="bottomRight"/>
     <filters name="Hide Books Without an Author" condition="no author"/>
+    <actions label="File Under Science" values="category = Science" condition="category = Fiction"/>
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>

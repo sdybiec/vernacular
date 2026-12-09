@@ -186,14 +186,15 @@ Labels, icons and what the navigator and tables show, customized in code and in 
 | ✅ | The navigator's tree: order by a feature, a path, the label or a comparator; filters, which the user can switch; hidden classes. Counts and deletion still see the whole model |
 | | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
 
-## Stage 10: Interaction (planned)
+## Stage 10: Interaction (in progress)
 
 What users do with objects: context menus, drag and drop, copy and paste, and what undo says.
 Operations join the object actions in stage 11.
 
 | | |
 |---|---|
-| | Object actions: what they apply to (a class or a predicate), one object or several, visibility, enablement with a reason, an undoable command for each case, and placement. Headless, shown as JFace actions in context menus and optionally as Eclipse commands with key bindings. `MenuContribution` stays for other items |
+| ✅ | Object actions: what they apply to (a class or a predicate), one object or several, visibility, enablement with a reason, an undoable command for each case, and placement. Headless, in an `Interaction` registry, and shown in context menus. Set-value actions are declared in the file or annotations. `MenuContribution` stays for other items |
+| | Object actions as Eclipse commands, with key bindings and main menu or toolbar entries, through a generic handler |
 | | Editing policies for drop, copy and paste, per class, consulted by Vernacular's item provider decorator before the item provider's own commands. Each result is one undoable command |
 | | Undo labels: templates for object actions and editing policies, and readable names for EMF's own commands, such as "Change Pages of Dune" |
 

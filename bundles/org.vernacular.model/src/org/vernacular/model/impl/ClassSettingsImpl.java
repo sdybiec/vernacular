@@ -25,6 +25,7 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 import org.eclipse.emf.ecore.util.EObjectContainmentEList;
 import org.eclipse.emf.ecore.util.InternalEList;
 
+import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.DecoratorSettings;
@@ -52,6 +53,7 @@ import org.vernacular.model.WizardPage;
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDescription <em>Description</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getHidden <em>Hidden</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getFilters <em>Filters</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getActions <em>Actions</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getColumns <em>Columns</em>}</li>
@@ -242,6 +244,16 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected EList<FilterSettings> filters;
+
+	/**
+	 * The cached value of the '{@link #getActions() <em>Actions</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getActions()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<ActionSettings> actions;
 
 	/**
 	 * The default value of the '{@link #getGroupReferences() <em>Group References</em>}' attribute.
@@ -548,6 +560,19 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public EList<ActionSettings> getActions() {
+		if (actions == null) {
+			actions = new EObjectContainmentEList<ActionSettings>(ActionSettings.class, this, VernacularPackage.CLASS_SETTINGS__ACTIONS);
+		}
+		return actions;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Boolean getGroupReferences() {
 		return groupReferences;
 	}
@@ -642,6 +667,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 				return ((InternalEList<?>)getFilters()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
+				return ((InternalEList<?>)getActions()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 				return ((InternalEList<?>)getNavigator()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
@@ -684,6 +711,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getHidden();
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 				return getFilters();
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
+				return getActions();
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return getGroupReferences();
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
@@ -740,6 +769,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 				getFilters().clear();
 				getFilters().addAll((Collection<? extends FilterSettings>)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
+				getActions().clear();
+				getActions().addAll((Collection<? extends ActionSettings>)newValue);
 				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences((Boolean)newValue);
@@ -806,6 +839,9 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 				getFilters().clear();
 				return;
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
+				getActions().clear();
+				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences(GROUP_REFERENCES_EDEFAULT);
 				return;
@@ -856,6 +892,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return HIDDEN_EDEFAULT == null ? hidden != null : !HIDDEN_EDEFAULT.equals(hidden);
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 				return filters != null && !filters.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
+				return actions != null && !actions.isEmpty();
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return GROUP_REFERENCES_EDEFAULT == null ? groupReferences != null : !GROUP_REFERENCES_EDEFAULT.equals(groupReferences);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:

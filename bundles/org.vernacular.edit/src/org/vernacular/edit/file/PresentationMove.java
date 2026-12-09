@@ -27,11 +27,14 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
+import org.vernacular.edit.Interaction;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
+import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.ClassifiedPartitions;
@@ -66,6 +69,7 @@ public final class PresentationMove {
 	/** The presentation keys on a class that move into the file. */
 	public static final List<String> CLASS_KEYS = List.of(Presentation.LABEL, Presentation.TOOLTIP,
 			Presentation.IMAGE, Presentation.DECORATORS, Presentation.HIDDEN, Presentation.FILTERS,
+			Interaction.ACTIONS,
 			Presentation.GROUP_REFERENCES,
 			"navigator", "columns", "treeColumns", "wizard");
 
@@ -231,6 +235,7 @@ public final class PresentationMove {
 					yield free;
 				}
 				case Presentation.FILTERS -> fill(entry.getFilters(), filters(eClass, value));
+				case Interaction.ACTIONS -> fill(entry.getActions(), actions(eClass, value));
 				case Presentation.GROUP_REFERENCES -> {
 					boolean free = entry.getGroupReferences() == null;
 					if (free) {
@@ -252,6 +257,23 @@ public final class PresentationMove {
 			moveFeature(eClass, feature);
 		}
 		removeIfEmpty(eClass);
+	}
+
+	private List<ActionSettings> actions(EClass eClass, String value) {
+		SetValues.parseList(eClass, value);
+		List<ActionSettings> settings = new ArrayList<>();
+		for (String text : value.split(";")) {
+			if (text.isBlank()) {
+				continue;
+			}
+			SetValues.Parts parts = SetValues.split(text.strip());
+			ActionSettings setting = FILES.createActionSettings();
+			setting.setLabel(parts.label());
+			setting.setValues(parts.values());
+			setting.setCondition(parts.condition());
+			settings.add(setting);
+		}
+		return settings;
 	}
 
 	private List<FilterSettings> filters(EClass eClass, String value) {

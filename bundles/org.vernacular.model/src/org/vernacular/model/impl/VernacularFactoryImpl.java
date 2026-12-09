@@ -67,6 +67,7 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.VERNACULAR_MODEL: return createVernacularModel();
 			case VernacularPackage.CLASS_SETTINGS: return createClassSettings();
 			case VernacularPackage.DECORATOR_SETTINGS: return createDecoratorSettings();
+			case VernacularPackage.ACTION_SETTINGS: return createActionSettings();
 			case VernacularPackage.FILTER_SETTINGS: return createFilterSettings();
 			case VernacularPackage.NAVIGATOR_TAB: return createNavigatorTab();
 			case VernacularPackage.LABEL_COLUMN: return createLabelColumn();
@@ -145,6 +146,17 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public DecoratorSettings createDecoratorSettings() {
 		DecoratorSettingsImpl decoratorSettings = new DecoratorSettingsImpl();
 		return decoratorSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ActionSettings createActionSettings() {
+		ActionSettingsImpl actionSettings = new ActionSettingsImpl();
+		return actionSettings;
 	}
 
 	/**

@@ -262,4 +262,21 @@ class PresentationMoveTest {
 				.map(f -> f.getName() + ": " + f.getCondition() + ": " + f.isOn()).toList());
 		VernacularFiles.register(shop, file);
 	}
+
+	@Test
+	void movesActions() {
+		annotate(product, Presentation.SOURCE, org.vernacular.edit.Interaction.ACTIONS,
+				"Clear Code: code = null when code; Name It: name = Thing");
+		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
+		PresentationMove.Result result = PresentationMove.move(shop, file);
+		assertTrue(result.moved().contains("Product: actions"), result.toString());
+		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+				.orElseThrow();
+		assertEquals(List.of("Clear Code: code = null: code", "Name It: name = Thing: null"), productEntry.getActions()
+				.stream().map(a -> a.getLabel() + ": " + a.getValues() + ": " + a.getCondition()).toList());
+		VernacularFiles.register(shop, file);
+		assertEquals(List.of("clear-code", "name-it"), org.vernacular.edit.Interaction.fromAnnotations()
+				.getActions(List.of(org.eclipse.emf.ecore.util.EcoreUtil.create(product))).stream()
+				.map(org.vernacular.edit.action.ObjectAction::getId).toList());
+	}
 }

@@ -36,6 +36,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getHidden <em>Hidden</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getFilters <em>Filters</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getActions <em>Actions</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}</li>
@@ -275,6 +276,21 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	EList<FilterSettings> getFilters();
+
+	/**
+	 * Returns the value of the '<em><b>Actions</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.ActionSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Actions</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Actions()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ActionSettings> getActions();
 
 	/**
 	 * Returns the value of the '<em><b>Group References</b></em>' attribute.

@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.model.Column;
 import org.vernacular.model.Grouping;
@@ -50,6 +51,7 @@ public final class FileSettings {
 	final Map<EClass, List<Decorator>> decorators = new HashMap<>();
 	final Map<EClass, Boolean> hidden = new HashMap<>();
 	final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
+	final Map<EClass, List<ObjectAction>> actions = new HashMap<>();
 	final Map<EStructuralFeature, String> orders = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
@@ -129,6 +131,11 @@ public final class FileSettings {
 	/** Whether a class itself is hidden from the navigator, or {@code null} if the files do not say. */
 	public Boolean getHidden(EClass eClass) {
 		return hidden.get(eClass);
+	}
+
+	/** A class's own set-value actions; never {@code null}. */
+	public List<ObjectAction> getActions(EClass eClass) {
+		return actions.getOrDefault(eClass, List.of());
 	}
 
 	/** A class's own navigator filters; never {@code null}. */
