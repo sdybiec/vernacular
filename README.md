@@ -736,16 +736,25 @@ Eclipse 2025-09, the release Vernacular is built and tested against, choose **He
 Software**, **Add**, **Archive**, and pick the zip. Keep **Contact all update sites during install
 to find required software** checked, so EMF can come from the Eclipse release.
 
+### Building applications against a release
+
+Applications don't need Vernacular's source. [docs/vernacular.target](docs/vernacular.target) is a
+target definition with the Vernacular runtime feature, the Eclipse RCP feature and the launchers,
+from the Eclipse 2025-09 release and a Vernacular release zip. Copy it into your workspace,
+replace `/path/to/vernacular-repository-0.1.0.zip` with the zip you downloaded, and set it as
+the target platform (**Window > Preferences > Plug-in Development > Target Platform**). Tycho
+builds can use the same file. Install Vernacular Tools into the IDE to run Generate Application.
+
 ### Releasing
 
 Pushing a tag `v<version>` that matches the version in `pom.xml` (`v0.1.0` for `0.1.0-SNAPSHOT`)
 builds and tests as usual, checks the install, and creates a GitHub Release with the zipped
-repository.
+repository. Right after a release, every version moves to the next snapshot.
+[docs/releasing.md](docs/releasing.md) has the steps.
 
 Once a release exists, every build compares the exported API packages with it, and fails when a
 package changed without the right version increase or a bundle changed without moving past the
-released version. Right after a release, move all versions to the next snapshot. See
-[docs/api.md](docs/api.md) for what is API and how versions rise.
+released version. See [docs/api.md](docs/api.md) for what is API and how versions rise.
 
 ## Contributing
 

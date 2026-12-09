@@ -121,8 +121,8 @@ applications, published from CI.
 | ⬜ | Build a generated application against the repository as its target platform, in CI |
 | ⬜ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles include `about.html` |
 | ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest release |
-| ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, for `docs/releasing.md` |
-| ⬜ | Documentation: installing from the repository, a target definition for application developers, and the release steps in `docs/releasing.md` |
+| ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
+| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the release steps in [releasing.md](releasing.md) |
 
 ## Decisions
 
