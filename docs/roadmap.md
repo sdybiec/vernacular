@@ -136,6 +136,9 @@ run an operation, and a reflective item provider offers every value a reference 
 Stages 1 to 5 give structure and presentation a code fallback wherever there's an annotation;
 this stage does the same for behavior.
 
+How applications customize labels, icons, context menus and the provisioning of new objects
+is drafted in [customization.md](customization.md).
+
 | | |
 |---|---|
 | | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Code wins where an annotation also says something, as for presentation |
