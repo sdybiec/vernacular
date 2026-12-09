@@ -58,6 +58,7 @@ public abstract class DocumentEditor extends EditorPart
 	private StructuredViewer viewer;
 	private EditorContextMenu menu;
 	private boolean closing;
+	private org.vernacular.edit.Interaction objectInteraction;
 
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
@@ -108,9 +109,25 @@ public abstract class DocumentEditor extends EditorPart
 	/** Hooks the context menu to the viewer. */
 	protected abstract MenuManager hookContextMenu(EditorContextMenu contextMenu);
 
+	private org.vernacular.edit.Interaction interaction() {
+		if (objectInteraction == null) {
+			objectInteraction = getInteraction();
+		}
+		return objectInteraction;
+	}
+
 	/** How new objects are filled in; by default from the model's annotations. */
 	protected Initialization getInitialization() {
 		return Initialization.fromAnnotations();
+	}
+
+	/**
+	 * The object actions offered in context menus and to commands
+	 * ({@link org.vernacular.edit.ui.ObjectActionHandler}); by default from the
+	 * Vernacular model files and annotations.
+	 */
+	protected org.vernacular.edit.Interaction getInteraction() {
+		return org.vernacular.edit.Interaction.fromAnnotations();
 	}
 
 	/** Adds the application's menu contributions to the context menu. */
@@ -122,6 +139,7 @@ public abstract class DocumentEditor extends EditorPart
 		domain = document.getEditingDomain();
 		viewer = createViewer(parent, domain);
 		menu = new EditorContextMenu(domain, getInitialization());
+		menu.setInteraction(interaction());
 		configureMenu(menu);
 		MenuManager manager = hookContextMenu(menu);
 		getSite().registerContextMenu(manager, viewer);
@@ -180,6 +198,9 @@ public abstract class DocumentEditor extends EditorPart
 		}
 		if (type == IPropertySheetPage.class && document != null) {
 			return type.cast(createPropertySheetPage());
+		}
+		if (type == org.vernacular.edit.Interaction.class) {
+			return type.cast(interaction());
 		}
 		EditorValidation validation = document == null ? null : document.getValidation();
 		T adapter = validation == null ? null : validation.getAdapter(type);
