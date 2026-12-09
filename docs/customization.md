@@ -41,7 +41,12 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 **Design:** one dependency engine, used by all of them.
 
 - A dependency is a path from an object: features, references followed one or more times with
-  `*`, and a step to the container, for example `^` (`^.status`, `^*.name`).
+  `*`, and `^`, a step to the object's container (`^.status`, `^*.name`).
+- `^` is checked against every class that can contain the object, worked out from the model's
+  containment references. If those classes don't all have the next feature, the path names
+  the class it means, as in `^(Library).name`; that step is then followed only when the
+  container is a `Library`. Where the model declares the container reference as an opposite,
+  such as `Book.library`, its name works as an ordinary step.
 - Code that computes a value declares the paths it reads. The engine watches every object on
   those paths, follows the paths again when they change, and tells its client which objects
   to recompute.
@@ -74,8 +79,10 @@ An object's icon is its base image plus decorators.
 - **Base image**: from the item provider, an annotation naming an image, or a function in code
   with dependencies, as for labels.
 - **Decorator**: a condition, an image, a corner and dependencies.
-  - The condition is a function of the object, or an annotation for simple cases such as a
-    feature's value.
+  - The condition is a function of the object in code, or an annotation for conditions that
+    need no logic: a boolean feature is true, a feature has a value, a list is empty, or an
+    enumeration has a given literal. Each of these can also be checked across children by a
+    path, such as "any book is overdue". Anything else is written in code.
   - The corner is top-left, top-right, bottom-left or bottom-right, set per decorator and
     changeable by the application.
   - Each corner shows one image. When several decorators apply to the same corner, the one
@@ -107,6 +114,14 @@ contribution repeats the same checks.
 Annotations can declare the simple cases. Model operations (stage 7) become one kind of object
 action. `MenuContribution` stays for items that aren't object actions.
 
+An object action has two layers:
+
+- **Headless**, in `org.vernacular.edit`: everything in the table above, with the effect as an
+  EMF command. It is tested without a workbench.
+- **User interface**: shown as a JFace action in context menus, and optionally registered as an
+  Eclipse command with a handler, so it can have a key binding and appear in the main menu and
+  toolbar. Key bindings only reach actions through commands.
+
 ## Provisioning new objects
 
 Today a wizard is pages of feature fields, checked for type and required values, and New
@@ -119,8 +134,10 @@ Child creates one object with those values.
   - checks the form as a whole, across fields and against the model;
   - on Finish, builds one compound command that creates the object and creates or changes
     related objects, so the model stays consistent and one undo reverses everything.
-- The **wizard** shows the initializer's form. The generated field pages stay the default,
-  and any page can be replaced with one written in SWT.
+- The **wizard** shows the initializer's form. The generated field pages stay the default.
+  An application can replace the whole wizard for a class, or one page, named by its title in
+  the `wizard` annotation, with one written in SWT. Either way the replacement works on the
+  same initializer, so the provisioning logic stays in one place.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 
@@ -137,15 +154,23 @@ Vernacular targets current Eclipse releases, so depending on it risks being held
 written with EMF Forms can still be used as a replacement page by an application that accepts
 that dependency.
 
+## Decisions
+
+- **Object actions are headless, with two user interface layers**: JFace actions in context
+  menus, and optionally Eclipse commands with handlers.
+- **Container paths use `^`, checked against every possible container**, and name a class
+  where the containers differ: `^(Library).name`.
+- **Decorators in annotations cover conditions that need no logic**: a boolean feature, a
+  value present, an empty list or an enumeration literal, also across children by a path.
+- **Wizards can be replaced whole, per class, or one page at a time**, both on the same
+  initializer.
+
 ## Open questions
 
-- **Eclipse commands.** Should object actions also be Eclipse commands with handlers, so they
-  can have key bindings and appear in the main menu and toolbar, or stay JFace actions in
-  context menus?
-- **Container paths.** Is `^` the right notation, and should it follow a specific containment
-  reference rather than any container?
-- **Decorators in annotations.** Which conditions are common enough to declare without code?
-- **Wizard pages.** Does a replacement page plug in per class, per page of the wizard, or
-  both?
 - **Other areas.** Labels and icons, menus and provisioning come from real applications.
-  Other areas, such as property sheet editing or drag and drop, may need the same treatment.
+  Other areas may need the same treatment:
+  - Table columns show a feature or the label; they can't show a value computed in code.
+  - Drag and drop uses EMF's default drop behavior, which applications can't change.
+  - Copy and paste use EMF's defaults, with no hook for, say, new identifiers on paste.
+
+  Property sheet editors can already be chosen in code, per feature, type or name.
