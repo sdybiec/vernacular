@@ -38,6 +38,7 @@ import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.behavior.Behavior;
+import org.vernacular.edit.behavior.Reactions;
 import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
 import org.vernacular.validation.edit.EditorValidation;
@@ -110,6 +111,47 @@ public class ModelDocument {
 		}
 	};
 	private static final ChangeBatches NO_BATCHES = new ChangeBatches();
+	private Reactions reactions;
+	/**
+	 * Tells the reactions when the command stack starts executing, undoing or
+	 * redoing a command; added after the batching, so the reactions it undoes
+	 * are in the batch.
+	 */
+	private final EDocumentCommandStack.ExecutionListener reactionsStarting = new EDocumentCommandStack.ExecutionListener() {
+		@Override
+		public void started(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			Reactions current = reactions;
+			if (current != null) {
+				current.started(kind(execution), command);
+			}
+		}
+	};
+	/**
+	 * Tells the reactions when the command stack has ended executing, undoing
+	 * or redoing a command; added before the batching, so the reactions it
+	 * runs are in the batch.
+	 */
+	private final EDocumentCommandStack.ExecutionListener reactionsEnding = new EDocumentCommandStack.ExecutionListener() {
+		@Override
+		public void ended(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			Reactions current = reactions;
+			if (current != null) {
+				boolean done = command != null && (execution == EDocumentCommandStack.Execution.UNDO
+						? stack.getRedoCommand() == command
+						: stack.getUndoCommand() == command);
+				current.ended(kind(execution), command, done);
+			}
+		}
+	};
+
+	private static Reactions.Kind kind(EDocumentCommandStack.Execution execution) {
+		return switch (execution) {
+		case EXECUTE -> Reactions.Kind.EXECUTE;
+		case UNDO -> Reactions.Kind.UNDO;
+		case REDO -> Reactions.Kind.REDO;
+		};
+	}
+
 	private ChangeBatches batches;
 	private EDocumentEngines engines;
 	private EDocument edocument;
@@ -212,8 +254,9 @@ public class ModelDocument {
 	 * Sets the behavior written in code, such as derived values and
 	 * operations, and installs it for the root's package. Each model opened
 	 * from then on also notifies changes to the derived values it registered
-	 * with paths, and each operation it implements is added to the
-	 * {@linkplain #getInteraction() interaction} as an object action. Returns what
+	 * with paths, each operation it implements is added to the
+	 * {@linkplain #getInteraction() interaction} as an object action, and its
+	 * reactions follow the changes to the open model. Returns what
 	 * couldn't take effect, which is also logged: registrations on generated
 	 * features whose Ecore doesn't declare {@link Behavior#DELEGATE_URI}.
 	 */
@@ -221,10 +264,22 @@ public class ModelDocument {
 		this.behavior = Objects.requireNonNull(behavior);
 		List<String> problems = behavior.install(rootClass.getEPackage());
 		addOperationActions();
+		attachReactions();
 		for (String problem : problems) {
 			EcorePlugin.INSTANCE.log(problem);
 		}
 		return problems;
+	}
+
+	/** Runs the behavior's reactions for the open model, if it has any. */
+	private void attachReactions() {
+		if (reactions != null) {
+			reactions.detach();
+			reactions = null;
+		}
+		if (edocument != null && behavior != null && behavior.hasReactions()) {
+			reactions = Reactions.attach(domain, behavior);
+		}
 	}
 
 	/** Adds the behavior's operation actions to the interaction, unless it already has them. */
@@ -474,7 +529,9 @@ public class ModelDocument {
 		EDocument previous = edocument;
 		if (previous != null) {
 			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
+			previous.getCommandStack().removeExecutionListener(reactionsEnding);
 			previous.getCommandStack().removeExecutionListener(batching);
+			previous.getCommandStack().removeExecutionListener(reactionsStarting);
 		}
 		if (derivedFeatureNotifier != null) {
 			derivedFeatureNotifier.detach();
@@ -491,12 +548,16 @@ public class ModelDocument {
 		if (validation != null) {
 			validation.setEditingDomain(domain);
 		}
+		attachReactions();
 		if (previous != null) {
 			closeQuietly(previous);
 		}
 		if (next != null) {
 			next.getCommandStack().addSaveNeededListener(saveNeededListener);
+			// Around the batching, so the changes reactions make and undo are in the command's batch.
+			next.getCommandStack().addExecutionListener(reactionsEnding);
 			next.getCommandStack().addExecutionListener(batching);
+			next.getCommandStack().addExecutionListener(reactionsStarting);
 			fire(listener -> listener.opened(this));
 		} else {
 			fire(listener -> listener.closed(this));

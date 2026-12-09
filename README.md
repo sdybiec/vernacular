@@ -510,6 +510,38 @@ book"):
 included, and `OperationArguments` holds the arguments of one call without a user interface.
 Librarian adds a book by a writer this way.
 
+#### Reactions
+
+A reaction is a change that follows a change to a feature, such as a date set when a status
+changes. A `Behavior` registers it as a function that returns the command to run, or `null`
+for nothing:
+
+```java
+Behavior.create().react(TASK_STATUS, (domain, task, change) -> "done".equals(change.getNewValue())
+        ? SetCommand.create(domain, task, TASK_DONE_ON, LocalDate.now())
+        : null);
+```
+
+A `ModelDocument` runs its behavior's reactions for the model it has open:
+- While a command executes, the changes it makes are recorded. When it has run, each change's
+  reactions run, each as a command of its own, in the same batch as the command, so labels and
+  derived values update once.
+- The changes a reaction makes are reacted to in turn, for at most 16 rounds. A reaction runs at
+  most once per object in one cascade, so a reaction that changes the feature it reacts to stops
+  after one run.
+- The command stack holds only the command that caused them. Undo first undoes its reactions,
+  last first, then the command; Redo redoes the command, then its reactions. One Undo reverts
+  the lot.
+- Undo and redo cause no reactions, and neither does a loaded model until it changes.
+- A change made outside any command is reacted to at once, and each reaction is executed on the
+  command stack as its own undo entry.
+- A reaction whose command can't run is left out.
+
+`Reactions.attach(domain, behavior)` runs them for any editing domain whose command stack tells
+it when it executes, undoes and redoes a command. A `ReactiveCommandStack`, EMF's basic command
+stack, does that for an EMF-generated editor. Librarian trims the spaces around a book's title
+this way.
+
 ### Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in

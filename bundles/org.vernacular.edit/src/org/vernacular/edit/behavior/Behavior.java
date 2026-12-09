@@ -18,17 +18,21 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
 
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.path.ModelPath;
 
 /**
- * Behavior that EMF runs, written in code: derived values and operations.
+ * Behavior that EMF runs, written in code: derived values, operations and
+ * reactions.
  * <p>
  * A derived value is computed by a function from the object, and declares the
  * paths it is computed from, so a change to any of them notifies a change to
@@ -58,6 +62,11 @@ import org.vernacular.edit.path.ModelPath;
  * annotation, as for derived values. Each registered operation is also an
  * {@linkplain #getActions() object action}.
  * <p>
+ * A <b>reaction</b> is a change that follows a change to a feature, such as a
+ * date set when a status changes. {@link Reactions} runs them: after the
+ * command that caused them, as commands of their own that undo and redo
+ * together with it.
+ * <p>
  * A registration belongs to its feature or operation, so subclasses inherit
  * it. Installing another behavior for the same feature or operation replaces
  * it.
@@ -69,6 +78,19 @@ public final class Behavior {
 
 	private final Map<EStructuralFeature, Derived> derived = new LinkedHashMap<>();
 	private final Map<EOperation, Invocation> operations = new LinkedHashMap<>();
+	private final Map<EStructuralFeature, List<Reaction>> reactions = new LinkedHashMap<>();
+
+	/** A change that follows a change to a feature. */
+	@FunctionalInterface
+	public interface Reaction {
+
+		/**
+		 * The command that follows a change to an object's feature, or
+		 * {@code null} if nothing should. It is executed once the change is
+		 * over, and undone and redone with it.
+		 */
+		Command react(EditingDomain domain, EObject object, Notification change);
+	}
 
 	/** An operation's implementation: what it does to an object with its arguments, and what it returns. */
 	@FunctionalInterface
@@ -134,6 +156,28 @@ public final class Behavior {
 		}
 		operations.put(operation, invocation);
 		return this;
+	}
+
+	/**
+	 * Adds a reaction to changes of a feature, of any object that has it.
+	 * A feature can have several, run in the order they were added.
+	 */
+	public Behavior react(EStructuralFeature feature, Reaction reaction) {
+		Objects.requireNonNull(feature, "feature");
+		Objects.requireNonNull(reaction, "reaction");
+		reactions.computeIfAbsent(feature, f -> new ArrayList<>()).add(reaction);
+		return this;
+	}
+
+	/** The reactions to changes of a feature, in the order they were added; empty if none. */
+	public List<Reaction> getReactions(EStructuralFeature feature) {
+		List<Reaction> registered = reactions.get(feature);
+		return registered == null ? List.of() : List.copyOf(registered);
+	}
+
+	/** Whether any feature has a reaction. */
+	public boolean hasReactions() {
+		return !reactions.isEmpty();
 	}
 
 	/** The operations that have a function, in the order they were registered. */

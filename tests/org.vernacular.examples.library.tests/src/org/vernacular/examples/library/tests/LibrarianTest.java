@@ -141,6 +141,12 @@ class LibrarianTest {
 		assertEquals(2, herbert.eGet(Library.WRITER_BOOK_COUNT));
 		domain.getCommandStack().undo();
 		assertEquals(1, herbert.eGet(Library.WRITER_BOOK_COUNT), "undo removes the book it added");
+		domain.getCommandStack().execute(
+				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("title"), "  Dune Messiah "));
+		assertEquals("Dune Messiah", dune.eGet(Library.BOOK.getEStructuralFeature("title")),
+				"Librarian's reaction trims a title");
+		domain.getCommandStack().undo();
+		assertEquals("Dune", dune.eGet(Library.BOOK.getEStructuralFeature("title")), "one Undo reverts both");
 
 		assertEquals(List.of("Hide Books Without an Author"),
 				navigator.getFilterActions().stream().map(org.eclipse.jface.action.IAction::getText).toList(),
