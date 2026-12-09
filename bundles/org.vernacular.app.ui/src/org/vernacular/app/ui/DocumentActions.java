@@ -84,7 +84,7 @@ public class DocumentActions {
 		this.extensions = List.copyOf(extensions);
 		this.recent = recent;
 		command(newAction, "org.eclipse.ui.newWizard");
-		command(openAction, "org.eclipse.ui.file.open");
+		command(openAction, "org.vernacular.app.ui.open");
 		command(saveAction, "org.eclipse.ui.file.save");
 		command(saveAsAction, "org.eclipse.ui.file.saveAs");
 		command(closeAction, "org.eclipse.ui.file.close");

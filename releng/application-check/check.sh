@@ -40,10 +40,9 @@ set +e
 timeout 45 "$product/eclipse" -nosplash -consoleLog -data "$check/product/target/workspace" > "$log" 2>&1
 status=$?
 set -e
-# Errors in the log, except one known issue: app.ui's Open action uses a command that only
-# org.eclipse.ui.ide defines.
+# Errors in the log.
 errors=$(awk '/^!ENTRY / { error = ($3 == 4); next }
-	/^!MESSAGE / && error && !/org\.eclipse\.ui\.file\.open/ { print }
+	/^!MESSAGE / && error { print }
 	{ error = 0 }' "$log")
 if [ "$status" -ne 124 ] || [ -n "$errors" ] || grep -q "could not be found" "$log"; then
 	echo "The application failed (exit $status, 124 means it kept running):" >&2
