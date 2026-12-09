@@ -4,8 +4,8 @@ This note describes how applications customize what Vernacular shows and does: n
 icons, tooltips, the navigator's tree, context menus, undo labels, table columns, drag and
 drop, copy and paste, the provisioning of new objects, saving, find, import and export, and
 preferences. It is a draft for discussion: nothing in it is built yet, and the names are
-placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
-model itself.
+placeholders. The [roadmap](roadmap.md)'s stages 7 to 13 plan the work, and stage 11
+covers the related behavior of the model itself.
 
 ## Why
 
@@ -271,7 +271,7 @@ contribution repeats the same checks.
 | Effect | An EMF command for one object and, where different, for several; run as one undoable command |
 | Placement | Menu group, submenu and order |
 
-Annotations can declare the simple cases. Model operations (stage 7) become one kind of object
+Annotations can declare the simple cases. Model operations (stage 11) become one kind of object
 action. `MenuContribution` stays for items that aren't object actions.
 
 An object action has two layers:
