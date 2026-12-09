@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
@@ -210,6 +211,14 @@ public class ModelDocument {
 	/** The item providers to label objects with: with problem overlays when validation is enabled. */
 	public AdapterFactory getLabelAdapterFactory() {
 		return validation != null ? validation.getAdapterFactory() : adapterFactory;
+	}
+
+	/**
+	 * How to change and read the open model: commands executed through it can be
+	 * undone, and are one batch of changes each.
+	 */
+	public ModelAccess getModelAccess() {
+		return ModelAccess.of(domain);
 	}
 
 	/** The open model's editing domain; an empty domain while no model is open. */

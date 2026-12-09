@@ -258,6 +258,19 @@ ChangeBatches batches = ChangeBatches.install(editingDomain.getResourceSet());
 batches.run(() -> commandStack.execute(command));
 ```
 
+### Changing the model
+
+Vernacular's own code changes the model through a `ModelAccess`, in
+`org.vernacular.edit.access`, rather than through the command stack: safe delete, table cell
+edits and validation fixes all do. `execute(command)` runs a command as one change that can be
+undone, `change(runnable)` makes a change that isn't undone, such as loading, as one batch, and
+`read(supplier)` reads the model.
+
+`ModelAccess.of(domain)` gives a domain's access: by default a `CommandStackAccess`, which
+executes commands on the domain's command stack as an EMF editor does. `ModelAccess.install`
+gives a domain another one, so how changes are made is decided in one place; an optional
+transactional access is planned. A `ModelDocument` gives its own with `getModelAccess()`.
+
 `DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
 
 ### Deleting safely

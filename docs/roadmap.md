@@ -155,7 +155,7 @@ new file format.
 | | |
 |---|---|
 | ✅ | One dependency engine for labels, tooltips, decorators, computed columns, derived features, enablement and preferences, replacing the two trackers in label templates and `DerivedFeatureNotifier`. Paths gain `^`, a step to the container, checked against every possible container (`^(Library).name` where they differ); notifications are batched per command, with or without EMF Transaction |
-| | A model access interface through which Vernacular's own code changes and reads the model: run a command, run a change without undo (loading, Cambium upgrades), and read. Without transactions it executes commands on the stack as today; stage 14 adds its transactional form |
+| ✅ | A model access interface through which Vernacular's own code changes and reads the model: run a command, run a change without undo (loading, Cambium upgrades), and read. Without transactions it executes commands on the stack as today; stage 14 adds its transactional form |
 | | A domain annotation source, `http://www.vernacular.org/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
 
 ## Stage 8: The Vernacular model file (planned)

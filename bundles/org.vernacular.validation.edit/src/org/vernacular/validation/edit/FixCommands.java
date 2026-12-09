@@ -19,6 +19,7 @@ import org.eclipse.emf.edit.command.DeleteCommand;
 import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.validation.fix.Fix;
 import org.vernacular.validation.fix.ModelChanges;
 
@@ -44,18 +45,13 @@ public final class FixCommands {
 	}
 
 	/**
-	 * Applies a fix on the domain's command stack.
+	 * Applies a fix as one change that can be undone, through the domain's
+	 * {@link ModelAccess}.
 	 *
 	 * @return whether the fix could be applied
 	 */
 	public static boolean execute(EditingDomain domain, Fix fix) {
-		Command command = create(domain, fix);
-		if (!command.canExecute()) {
-			command.dispose();
-			return false;
-		}
-		domain.getCommandStack().execute(command);
-		return true;
+		return ModelAccess.of(domain).execute(create(domain, fix));
 	}
 
 	private record CommandChanges(EditingDomain domain, CompoundCommand command) implements ModelChanges {

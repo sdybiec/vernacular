@@ -113,7 +113,7 @@ class DocumentDerivedFeaturesTest {
 		CompoundCommand rename = new CompoundCommand("Rename");
 		rename.append(SetCommand.create(domain, ann, m.personFirst, "Amy"));
 		rename.append(SetCommand.create(domain, ann, m.personLast, "Long"));
-		domain.getCommandStack().execute(rename);
+		assertTrue(document.getModelAccess().execute(rename));
 		assertEquals(List.of("Amy Long"), fullNames, "no value in between");
 		domain.getCommandStack().undo();
 		assertEquals(List.of("Amy Long", "Ann Lee"), fullNames, "undo is one batch too");
