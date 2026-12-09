@@ -4,8 +4,20 @@ on:
   push:
     branches: [main]
     # A v* tag (v0.1.0) also publishes the p2 repository as a GitHub Release: see the release job.
+    # GitHub ignores the path filter for tags, so a tag always builds.
     tags: ['v*']
+    paths:
+      # Changes to documentation alone don't build. The application check reads the target definition.
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - 'docs/vernacular.target'
   pull_request:
+    paths:
+      - '**'
+      - '!**/*.md'
+      - '!docs/**'
+      - 'docs/vernacular.target'
 
 permissions:
   contents: read
