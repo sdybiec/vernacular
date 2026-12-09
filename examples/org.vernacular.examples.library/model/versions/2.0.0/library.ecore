@@ -61,7 +61,7 @@
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="category" eType="#//Category"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="author" eType="#//Writer" resolveProxies="false"
         eOpposite="#//Writer/books">
-      <eAnnotations source="http://www.vernacular.org/presentation">
+      <eAnnotations source="http://www.vernacular.org/model">
         <details key="onDelete" value="restrict"/>
       </eAnnotations>
     </eStructuralFeatures>

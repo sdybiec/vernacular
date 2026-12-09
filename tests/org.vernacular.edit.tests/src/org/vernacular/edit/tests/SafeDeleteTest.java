@@ -44,6 +44,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.FeatureGroup;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
@@ -364,10 +365,10 @@ class SafeDeleteTest {
 	}
 
 	private static void annotate(EReference reference, String value) {
-		EAnnotation annotation = reference.getEAnnotation(Presentation.SOURCE);
+		EAnnotation annotation = reference.getEAnnotation(ModelAnnotations.SOURCE);
 		if (annotation == null) {
 			annotation = EcoreFactory.eINSTANCE.createEAnnotation();
-			annotation.setSource(Presentation.SOURCE);
+			annotation.setSource(ModelAnnotations.SOURCE);
 			reference.getEAnnotations().add(annotation);
 		}
 		annotation.getDetails().put(DeletionRules.ON_DELETE, value);

@@ -55,6 +55,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.ui.table.ModelTable;
 import org.vernacular.edit.ui.table.TableColumns;
@@ -188,6 +189,23 @@ class PropertySheetTest {
 		assertInstanceOf(SuggestionCellEditor.class, fromDescriptor, "the property sheet asks the same editors");
 		assertInstanceOf(TextCellEditor.class, new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
 				descriptor(first, NOTES), PropertyEditors.empty()).createPropertyEditor(shell));
+	}
+
+	@Test
+	void categoriesComeFromTheDomainAnnotation() {
+		EObject first = edition("Ace", null);
+		EAnnotation category = EcoreFactory.eINSTANCE.createEAnnotation();
+		category.setSource(ModelAnnotations.SOURCE);
+		category.getDetails().put(ModelAnnotations.CATEGORY, " Printing ");
+		NOTES.getEAnnotations().add(category);
+		try {
+			assertEquals("Printing", new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
+					descriptor(first, NOTES), PropertyEditors.empty()).getCategory());
+			assertNull(new ModelPropertySourceProvider.ModelPropertyDescriptor(first, descriptor(first, PUBLISHER),
+					PropertyEditors.empty()).getCategory(), "none given");
+		} finally {
+			NOTES.getEAnnotations().remove(category);
+		}
 	}
 
 	@Test

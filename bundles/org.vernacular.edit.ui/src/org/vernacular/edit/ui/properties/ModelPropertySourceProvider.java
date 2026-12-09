@@ -13,6 +13,7 @@ import java.util.Objects;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
@@ -22,6 +23,7 @@ import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource;
+import org.vernacular.edit.ModelAnnotations;
 
 /**
  * Property sources for a model's objects whose editors come from
@@ -67,6 +69,19 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 					? editors.createEditor(composite, eObject, itemPropertyDescriptor)
 					: null;
 			return editor != null ? editor : super.createPropertyEditor(composite);
+		}
+
+		/**
+		 * The item provider's category, as a generated item provider gives it,
+		 * or else the feature's {@code category} domain annotation.
+		 */
+		@Override
+		public String getCategory() {
+			String category = super.getCategory();
+			if (category == null && itemPropertyDescriptor.getFeature(object) instanceof EStructuralFeature feature) {
+				category = ModelAnnotations.getCategory(feature);
+			}
+			return category;
 		}
 	}
 }
