@@ -76,7 +76,7 @@ class LabelTemplateTest {
 	@Test
 	void reportsItsPaths() {
 		LabelTemplate template = LabelTemplate.compile("{title}[ by {author.name}]", m.book);
-		assertEquals(List.of(List.of(m.bookTitle), List.of(m.bookAuthor, m.writerName)), template.getPaths());
+		assertEquals("[title, author.name]", template.getPaths().toString());
 		assertTrue(template.getFeatures().containsAll(List.of(m.bookTitle, m.bookAuthor, m.writerName)));
 	}
 

@@ -18,6 +18,7 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
@@ -31,6 +32,7 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
 import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
@@ -81,6 +83,30 @@ public class ModelDocument {
 	private final Map<String, Object> options = new HashMap<>();
 	private final EDocumentCommandStack.SaveNeededListener saveNeededListener = (stack,
 			saveNeeded) -> fireDirtyIfChanged();
+	/** Makes each command executed, undone or redone one batch of changes. */
+	private final EDocumentCommandStack.ExecutionListener batching = new EDocumentCommandStack.ExecutionListener() {
+		/** The batches each running command began, so each ends the one it began. */
+		private final java.util.Deque<ChangeBatches> begun = new java.util.ArrayDeque<>();
+
+		@Override
+		public void started(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			ChangeBatches current = batches;
+			if (current != null) {
+				current.begin();
+			}
+			begun.push(current == null ? NO_BATCHES : current);
+		}
+
+		@Override
+		public void ended(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			ChangeBatches started = begun.isEmpty() ? NO_BATCHES : begun.pop();
+			if (started != NO_BATCHES) {
+				started.end();
+			}
+		}
+	};
+	private static final ChangeBatches NO_BATCHES = new ChangeBatches();
+	private ChangeBatches batches;
 	private EDocumentEngines engines;
 	private EDocument edocument;
 	private VernacularEditingDomain domain;
@@ -379,6 +405,7 @@ public class ModelDocument {
 		EDocument previous = edocument;
 		if (previous != null) {
 			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
+			previous.getCommandStack().removeExecutionListener(batching);
 		}
 		if (derivedFeatureNotifier != null) {
 			derivedFeatureNotifier.detach();
@@ -387,6 +414,7 @@ public class ModelDocument {
 		edocument = next;
 		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
 				: (VernacularEditingDomain) next.getEditingDomain();
+		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
 		if (next != null && derivedFeatures.declaresAny(rootClass.getEPackage())) {
 			derivedFeatureNotifier = derivedFeatures.attach(domain.getResourceSet());
 		}
@@ -398,6 +426,7 @@ public class ModelDocument {
 		}
 		if (next != null) {
 			next.getCommandStack().addSaveNeededListener(saveNeededListener);
+			next.getCommandStack().addExecutionListener(batching);
 			fire(listener -> listener.opened(this));
 		} else {
 			fire(listener -> listener.closed(this));

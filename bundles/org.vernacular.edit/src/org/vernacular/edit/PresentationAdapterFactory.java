@@ -19,20 +19,20 @@ import java.util.Set;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.notify.Notification;
-import org.eclipse.emf.common.notify.Notifier;
-import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.common.notify.impl.NotificationImpl;
 import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemProviderDecorator;
 import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.vernacular.edit.dependency.ChangeBatches;
+import org.vernacular.edit.dependency.Dependencies;
 import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.path.ModelPath;
 
 /**
  * Applies a {@link Presentation} to any EMF item providers by decorating
@@ -50,12 +50,12 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	private final Presentation presentation;
 	private final List<FeatureGroup> groups = new ArrayList<>();
-	private final Map<Notifier, Watcher> watchers = new IdentityHashMap<>();
-	private final Map<EObject, List<Notifier>> watchedBy = new IdentityHashMap<>();
+	private final Dependencies dependencies = new Dependencies();
+	/** For each labelled object, what its template's paths reach. */
+	private final Map<EObject, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
 	/** For each object, the objects whose labels show its label. */
 	private final Map<EObject, Set<EObject>> labelDependents = new IdentityHashMap<>();
 	private final Map<EObject, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
-	private final Set<Object> cascading = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 	private final Set<EObject> rendering = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
 	public PresentationAdapterFactory(AdapterFactory decoratedAdapterFactory, Presentation presentation) {
@@ -197,11 +197,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			group.dispose();
 		}
 		groups.clear();
-		for (Watcher watcher : watchers.values()) {
-			watcher.notifier.eAdapters().remove(watcher);
-		}
-		watchers.clear();
-		watchedBy.clear();
+		dependencies.dispose();
+		labelWatches.clear();
 		labelDependents.clear();
 		showsLabelsOf.clear();
 		super.dispose();
@@ -209,7 +206,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	/**
 	 * Passes notifications on, and when an element's label changes, also
-	 * updates the labels that show it.
+	 * updates the labels that show it, once each in the {@link ChangeBatches
+	 * batch}.
 	 */
 	@Override
 	public void fireNotifyChanged(Notification notification) {
@@ -217,15 +215,25 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
 				&& viewer.getElement() instanceof EObject element) {
 			Set<EObject> dependents = labelDependents.get(element);
-			if (dependents != null && cascading.add(element)) {
-				try {
-					for (EObject dependent : new ArrayList<>(dependents)) {
-						fireLabelUpdate(dependent);
-					}
-				} finally {
-					cascading.remove(element);
+			if (dependents != null) {
+				for (EObject dependent : new ArrayList<>(dependents)) {
+					ChangeBatches.of(dependent).updateOnce(new LabelUpdate(this, dependent),
+							() -> fireLabelUpdate(dependent));
 				}
 			}
+		}
+	}
+
+	/** The key of a label update in a batch: one per factory and object. */
+	private record LabelUpdate(PresentationAdapterFactory factory, EObject object) {
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof LabelUpdate update && update.factory == factory && update.object == object;
+		}
+
+		@Override
+		public int hashCode() {
+			return System.identityHashCode(factory) * 31 + System.identityHashCode(object);
 		}
 	}
 
@@ -240,112 +248,46 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		fireNotifyChanged(new ViewerNotification(change, element, false, true));
 	}
 
-	// Label dependencies. For each labelled object, every object on its
-	// template's paths is watched for the features that lead on.
+	// Label dependencies. Each labelled object's template paths are watched
+	// with the dependency engine; the objects whose own labels it shows are
+	// remembered, so that their label updates reach it too.
 
 	private void watch(EObject owner, LabelTemplate template) {
-		unwatch(owner);
-		List<Notifier> watched = new ArrayList<>();
-		List<EObject> shown = new ArrayList<>();
-		for (List<EStructuralFeature> path : template.getPaths()) {
-			Object current = owner;
-			for (EStructuralFeature feature : path) {
-				if (!(current instanceof EObject eObject)) {
-					current = null;
-					break;
+		Dependencies.Watch watch = labelWatches.get(owner);
+		if (watch == null) {
+			labelWatches.put(owner, dependencies.watch(owner, template.getPaths(), () -> {
+				LabelTemplate current = presentation.getLabelTemplate(owner.eClass());
+				if (current != null) {
+					showLabelsOf(owner, current);
 				}
-				watcher(eObject).add(owner, feature);
-				watched.add(eObject);
-				current = eObject.eGet(feature);
-			}
-			// The last value may be objects shown by their own labels.
-			if (current instanceof EObject object) {
-				shown.add(object);
-			} else if (current instanceof Iterable<?> values) {
-				for (Object value : values) {
-					if (value instanceof EObject object) {
-						shown.add(object);
-					}
-				}
-			}
+				fireLabelUpdate(owner);
+			}));
 		}
-		watchedBy.put(owner, watched);
-		for (EObject object : shown) {
-			labelDependents.computeIfAbsent(object, o -> new HashSet<>()).add(owner);
-		}
-		showsLabelsOf.put(owner, shown);
+		showLabelsOf(owner, template);
 	}
 
-	private void unwatch(EObject owner) {
-		List<EObject> shown = showsLabelsOf.remove(owner);
-		if (shown != null) {
-			for (EObject object : shown) {
+	/** Remembers the objects whose own labels the owner's label shows. */
+	private void showLabelsOf(EObject owner, LabelTemplate template) {
+		List<EObject> previous = showsLabelsOf.remove(owner);
+		if (previous != null) {
+			for (EObject object : previous) {
 				Set<EObject> dependents = labelDependents.get(object);
 				if (dependents != null && dependents.remove(owner) && dependents.isEmpty()) {
 					labelDependents.remove(object);
 				}
 			}
 		}
-		List<Notifier> watched = watchedBy.remove(owner);
-		if (watched != null) {
-			for (Notifier notifier : watched) {
-				Watcher watcher = watchers.get(notifier);
-				if (watcher != null && watcher.remove(owner)) {
-					watchers.remove(notifier);
-					notifier.eAdapters().remove(watcher);
+		List<EObject> shown = new ArrayList<>();
+		for (ModelPath path : template.getPaths()) {
+			for (Object value : path.reach(owner)) {
+				if (value instanceof EObject object) {
+					shown.add(object);
 				}
 			}
 		}
-	}
-
-	private Watcher watcher(EObject notifier) {
-		return watchers.computeIfAbsent(notifier, n -> {
-			Watcher watcher = new Watcher(n);
-			n.eAdapters().add(watcher);
-			return watcher;
-		});
-	}
-
-	private final class Watcher extends AdapterImpl {
-		final Notifier notifier;
-		/** Owner labels that depend on each feature of the watched object. */
-		final Map<Object, Set<EObject>> owners = new IdentityHashMap<>();
-
-		Watcher(Notifier notifier) {
-			this.notifier = notifier;
+		for (EObject object : shown) {
+			labelDependents.computeIfAbsent(object, o -> new HashSet<>()).add(owner);
 		}
-
-		void add(EObject owner, EStructuralFeature feature) {
-			owners.computeIfAbsent(feature, f -> new HashSet<>()).add(owner);
-		}
-
-		/** Returns whether nothing is watched any more. */
-		boolean remove(EObject owner) {
-			owners.values().removeIf(set -> set.remove(owner) && set.isEmpty());
-			return owners.isEmpty();
-		}
-
-		@Override
-		public void notifyChanged(Notification notification) {
-			if (notification.isTouch()) {
-				return;
-			}
-			Set<EObject> affected = owners.get(notification.getFeature());
-			if (affected == null) {
-				return;
-			}
-			for (EObject owner : new ArrayList<>(affected)) {
-				LabelTemplate template = presentation.getLabelTemplate(owner.eClass());
-				if (template != null) {
-					watch(owner, template);
-				}
-				fireLabelUpdate(owner);
-			}
-		}
-
-		@Override
-		public boolean isAdapterForType(Object type) {
-			return type == PresentationAdapterFactory.class;
-		}
+		showsLabelsOf.put(owner, shown);
 	}
 }

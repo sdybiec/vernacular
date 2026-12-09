@@ -21,6 +21,7 @@ import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -99,6 +100,25 @@ class DocumentDerivedFeaturesTest {
 		fullNames.clear();
 		set(reopened, m.personLast, "Long");
 		assertEquals(List.of("Ann Long"), fullNames, "the reopened model is watched");
+	}
+
+	@Test
+	void aCommandNotifiesEachDerivedFeatureOnceFromBeforeToAfter() {
+		EObject team = m.newTeam("Crew");
+		EObject ann = m.newPerson("Ann", "Lee", 30);
+		m.members(team).add(ann);
+		ok(document.createNew(file("crew.team"), team));
+		ann.eAdapters().add(recorder);
+		EditingDomain domain = document.getEditingDomain();
+		CompoundCommand rename = new CompoundCommand("Rename");
+		rename.append(SetCommand.create(domain, ann, m.personFirst, "Amy"));
+		rename.append(SetCommand.create(domain, ann, m.personLast, "Long"));
+		domain.getCommandStack().execute(rename);
+		assertEquals(List.of("Amy Long"), fullNames, "no value in between");
+		domain.getCommandStack().undo();
+		assertEquals(List.of("Amy Long", "Ann Lee"), fullNames, "undo is one batch too");
+		domain.getCommandStack().redo();
+		assertEquals(List.of("Amy Long", "Ann Lee", "Amy Long"), fullNames, "and redo");
 	}
 
 	@Test

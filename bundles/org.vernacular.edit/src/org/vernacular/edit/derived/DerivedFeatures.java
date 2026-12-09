@@ -21,6 +21,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.path.ModelPath;
 
 /**
  * What derived features are computed from, so that a change to those values
@@ -38,7 +39,7 @@ import org.vernacular.edit.Presentation;
  * path:       dependsOn = "parent*.name"
  * </pre>
  *
- * See {@link FeaturePath} for the syntax. Then {@link #attach} a
+ * See {@link ModelPath} for the syntax. Then {@link #attach} a
  * {@link DerivedFeatureNotifier} to the resource set; a model document does
  * this itself.
  */
@@ -48,7 +49,7 @@ public final class DerivedFeatures {
 	public static final String DEPENDS_ON = "dependsOn";
 
 	private final boolean annotations;
-	private final Map<EStructuralFeature, List<FeaturePath>> configured = new HashMap<>();
+	private final Map<EStructuralFeature, List<ModelPath>> configured = new HashMap<>();
 
 	private DerivedFeatures(boolean annotations) {
 		this.annotations = annotations;
@@ -72,7 +73,7 @@ public final class DerivedFeatures {
 	 */
 	public DerivedFeatures dependsOn(EStructuralFeature derived, String paths) {
 		checkDerived(derived);
-		configured.put(derived, FeaturePath.parse(derived.getEContainingClass(), paths));
+		configured.put(derived, ModelPath.parseList(derived.getEContainingClass(), paths));
 		return this;
 	}
 
@@ -83,8 +84,8 @@ public final class DerivedFeatures {
 	 * @throws IllegalArgumentException if an annotation is malformed, or on a
 	 *                                  feature that is not derived
 	 */
-	public List<FeaturePath> getDependencies(EStructuralFeature feature) {
-		List<FeaturePath> paths = configured.get(feature);
+	public List<ModelPath> getDependencies(EStructuralFeature feature) {
+		List<ModelPath> paths = configured.get(feature);
 		if (paths != null) {
 			return paths;
 		}
@@ -92,7 +93,7 @@ public final class DerivedFeatures {
 			String spec = EcoreUtil.getAnnotation(feature, Presentation.SOURCE, DEPENDS_ON);
 			if (spec != null) {
 				checkDerived(feature);
-				return FeaturePath.parse(feature.getEContainingClass(), spec);
+				return ModelPath.parseList(feature.getEContainingClass(), spec);
 			}
 		}
 		return List.of();
