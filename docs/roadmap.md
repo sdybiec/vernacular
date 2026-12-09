@@ -154,7 +154,8 @@ new file format.
 
 | | |
 |---|---|
-| | One dependency engine for labels, tooltips, decorators, computed columns, derived features, enablement and preferences, replacing the two trackers in label templates and `DerivedFeatureNotifier`. Paths gain `^`, a step to the container, checked against every possible container (`^(Library).name` where they differ); notifications are batched per command |
+| | One dependency engine for labels, tooltips, decorators, computed columns, derived features, enablement and preferences, replacing the two trackers in label templates and `DerivedFeatureNotifier`. Paths gain `^`, a step to the container, checked against every possible container (`^(Library).name` where they differ); notifications are batched per command, with or without EMF Transaction |
+| | A model access interface through which Vernacular's own code changes and reads the model: run a command, run a change without undo (loading, Cambium upgrades), and read. Without transactions it executes commands on the stack as today; stage 14 adds its transactional form |
 | | A domain annotation source, `http://www.vernacular.org/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
 
 ## Stage 8: The Vernacular model file (planned)
@@ -244,6 +245,27 @@ Saving, finding, moving data in and out, and preferences.
 | | Import and export: `Importer` and `Exporter` interfaces, File > Import and Export, an import as one undoable command, and reports as exporters. No bundled reporting engine |
 | | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
 | | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
+
+## Stage 14: Transactions, optional (planned)
+
+Goal: applications can choose a transactional editing domain from EMF Transaction, for diagrams
+over the same model, background jobs that read or change it, or validation that rolls back a
+bad change. Batching notifications per command doesn't need it: stage 7 already does that. The
+design is in [customization.md](customization.md#transactions-optional).
+
+| | |
+|---|---|
+| | Bindery: the editing domain factory can supply a command stack that is both transactional and an `EDocumentCommandStack`, or engines track saves with a stack listener instead of a stack of their own, partitioned models included |
+| | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use |
+| | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface |
+| | Batches from a post-commit listener; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, optional |
+| | Background jobs read and write through the model access interface in transactions; no transaction held on the user interface thread while waiting on a job, and privileged runnables where a job must reach it |
+| | The test suite runs with both kinds of editing domain, and Librarian can run with either |
+
+Open questions:
+
+- Should the bundle also offer workbench undo through `org.eclipse.emf.workspace`?
+- Does the Eclipse release Vernacular targets still ship EMF Transaction, and at what version?
 
 ## Decisions
 
