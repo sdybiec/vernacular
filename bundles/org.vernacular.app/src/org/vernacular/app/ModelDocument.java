@@ -115,6 +115,7 @@ public class ModelDocument {
 	private EditorValidation validation;
 	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
 	private DerivedFeatureNotifier derivedFeatureNotifier;
+	private org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.fromAnnotations();
 
 	/**
 	 * @param rootClass      the class of the model's root object
@@ -201,6 +202,21 @@ public class ModelDocument {
 
 	public DerivedFeatures getDerivedFeatures() {
 		return derivedFeatures;
+	}
+
+	/**
+	 * Sets the object actions and the drop, copy and paste policies; by
+	 * default {@link org.vernacular.edit.Interaction#fromAnnotations()}. The
+	 * editing domain follows the policies, and the navigator and editors offer
+	 * the actions unless they override {@code getInteraction()}.
+	 */
+	public void setInteraction(org.vernacular.edit.Interaction interaction) {
+		this.interaction = Objects.requireNonNull(interaction);
+		domain.setInteraction(interaction);
+	}
+
+	public org.vernacular.edit.Interaction getInteraction() {
+		return interaction;
 	}
 
 	/** The document's validation, or {@code null} if it is not enabled. */
@@ -406,6 +422,9 @@ public class ModelDocument {
 					}
 				};
 		register(created.getResourceSet(), rootClass.getEPackage());
+		if (interaction != null) {
+			created.setInteraction(interaction);
+		}
 		return created;
 	}
 
