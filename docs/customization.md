@@ -2,8 +2,8 @@
 
 This note describes how applications customize what Vernacular shows and does: names, labels,
 icons, tooltips, the navigator's tree, context menus, undo labels, table columns, drag and
-drop, copy and paste, the provisioning of new objects, saving, find, import and export, and
-preferences. It is a draft for discussion: nothing in it is built yet, and the names are
+drop, copy and paste, value editors and data types, the provisioning of new objects, saving,
+find, import and export, and preferences. It is a draft for discussion: nothing in it is built yet, and the names are
 placeholders. The [roadmap](roadmap.md)'s stages 7 to 13 plan the work, and stage 11
 covers the related behavior of the model itself.
 
@@ -24,6 +24,8 @@ applications also need behavior that annotations can't express:
   a copy contains.
 - **Initialization wizards** whose pages and logic go well beyond a field per feature, and
   that create or change related objects to keep the model consistent.
+- **Field editors** that behave the same in the property sheet, tables and wizards, and
+  **custom data types** that are stored, shown, checked and edited properly.
 - **Names** in the user's terms and language, not identifiers, for classes, features and
   enumeration values.
 - **The navigator's tree**, sorted, filtered, and with some objects hidden.
@@ -340,6 +342,74 @@ Each policy's result is an EMF command, so a drop or a paste is one undoable cha
 generated item provider's own overrides keep working underneath; a policy registered in code
 wins, as presentation does.
 
+## Value editors and data types
+
+Vernacular has two separate editor systems today:
+
+- The property sheet and table cells use `PropertyEditors`, which picks a JFace `CellEditor`
+  by feature, by an `editor` annotation, or by Java type, and otherwise uses EMF's editors from
+  the item property descriptor (`EDataTypeCellEditor`, combo boxes, `FeatureValuesDialog` for
+  lists).
+- The initialization wizard's `InitializationForm` has three kinds of field (`TEXT`, `BOOLEAN`,
+  `CHOICE`), shown as plain SWT controls. It converts values with `EcoreUtil.createFromString`
+  and `convertToString`, as EMF's cell editors do.
+
+So an editor customized for the property sheet, such as the color editor, suggestions or the
+list dialog, never reaches the wizard, and one feature can be edited differently in two places.
+
+### Reusing EMF's cell editors
+
+What EMF's cell editors do with values fits forms; their widgets don't.
+
+- **Reused:** conversion through the `EFactory`, and choices from the item property
+  descriptor. Both work without a user interface.
+- **Not reused as form widgets:**
+  - A cell editor is activated for one edit and committed on Enter or focus loss, and Escape
+    cancels it. A form has every field live at once, committed together on Finish, and a
+    wizard edits an object that is thrown away on Cancel.
+  - Cell editors build controls for a viewer cell, without layout data. Dialog-based ones,
+    such as `ExtendedDialogCellEditor` and Vernacular's list editor, show a label and a button
+    laid out for a table row.
+  - An `ICellEditorValidator` gives one message, which the property sheet shows in the status
+    line. A form needs a marker beside each field, messages as the user types, and page
+    completion.
+  - `PropertyEditors` matches types by Java class. That misses dynamic data types with no
+    instance class, and can't tell apart two data types on the same class, such as an ISBN
+    and a name.
+
+**Design:** a value editor, headless, with two renderings.
+
+- A **value editor** holds conversion, validation, choices or suggestions, display formatting,
+  and a widget kind: text, multi-line text, check box, drop-down, spinner, date, color, or a
+  dialog such as the list dialog.
+- It is rendered as a **`CellEditor`** in the property sheet and tables, as today, and as a
+  **form field** in wizards, layouts and, later, property pages. A dialog-based editor becomes
+  a field with a button that opens the same dialog.
+- **One registry** serves both, looked up by feature, then by name (from the Vernacular model
+  file or an annotation), then by `EDataType`, then by Java class. Looking up by `EDataType`
+  works for dynamic types and tells apart types that share a Java class.
+- The layout model's widget hints choose among the kinds.
+
+### Custom data types
+
+A custom data type needs five things, which live in different places:
+
+| Concern | Where |
+|---|---|
+| **Storage**, the string in the saved file | Generated models: the generated factory's `createXFromString` and `convertXToString`, edited by hand. Dynamic models: EMF's fallback, the instance class's `String` constructor or `valueOf(String)` and `toString()`; where that doesn't round-trip, a conversion delegate installed by `Behavior`, as setting delegates are |
+| **Display**, what the user reads and types | A format per data type, in code or the Vernacular model file, separate from storage. Dates, numbers and money are shown and parsed by locale |
+| **Validation** | EMF's facets (`ExtendedMetaData`: bounds, pattern, length), checked as the user types, and Vernacular's rules |
+| **Widget** | A value editor registered for the `EDataType` |
+| **Empty values** | Whether empty text means null or an empty string; primitive types can't be null |
+
+`EFactoryImpl.createFromString` asks a data type's conversion delegate first, then handles
+enumerations and XML Schema types, then falls back to the constructor or `valueOf`. So
+conversion delegates are where dynamic models plug in custom types, with the same mechanism as
+derived values.
+
+Storage never depends on the locale: the stored string goes into the model file, which must
+read the same on any machine. Localized text belongs to the display format.
+
 ## Provisioning new objects
 
 Today a wizard is pages of feature fields, checked for type and required values, and New
@@ -379,8 +449,9 @@ the presentation.
 - A **layout** is for a class, and inherited by subclasses unless they have their own.
 - It holds **pages**; a page holds **sections**; a section lays out **fields** in one or more
   columns, in the order given.
-- A **field** names a feature, or a path such as `author.name`, and can give a widget hint (text,
-  multi-line text, check box, drop-down, list, color), a label and help text.
+- A **field** names a feature, or a path such as `author.name`, and can give a widget hint, which
+  picks a value editor's kind (text, multi-line text, check box, drop-down, list, color), a
+  label and help text.
 - A page, section or field can be shown or enabled only when a **condition** holds: the same
   conditions decorators use in annotations, or a function in code.
 - The same layout can serve the wizard and, later, the property sheet.
@@ -471,6 +542,14 @@ and opening one reveals it in the navigator. Applications can add search provide
 - **A move tool**, in the IDE and in code, moves an `.ecore`'s presentation annotations into a
   Vernacular model file and its domain keys to the domain source. Presentation annotations are
   not deprecated. Librarian moves to a file.
+- **Value editors are headless, with two renderings**: a `CellEditor` in the property sheet
+  and tables, and a form field in wizards and layouts, from one registry looked up by feature,
+  name, `EDataType` and Java class. EMF's conversion and choices are reused; its cell editor
+  widgets are not used in forms.
+- **Custom data types** are stored through the `EFactory`, with conversion delegates for
+  dynamic models, shown through a locale-aware display format kept apart from storage,
+  validated by EMF's facets and Vernacular's rules, and edited by a value editor registered for
+  the `EDataType`.
 - **Eight more areas need customizing**, from real applications: names and localization, the
   navigator's order and filters, tooltips, undo labels, save hooks, find, import and export
   (with reports as exporters), and preferences. Each has a design above.
