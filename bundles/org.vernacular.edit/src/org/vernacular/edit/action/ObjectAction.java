@@ -76,6 +76,7 @@ public final class ObjectAction {
 	private final String group;
 	private final String submenu;
 	private final int order;
+	private String undoLabel;
 
 	private ObjectAction(String id, String label, EClass eClass, Predicate<? super EObject> matches,
 			Selection selection, Predicate<? super List<EObject>> visible,
@@ -117,8 +118,52 @@ public final class ObjectAction {
 			BiFunction<? super EditingDomain, ? super EObject, ? extends Command> forOne,
 			BiFunction<? super EditingDomain, ? super List<EObject>, ? extends Command> forSeveral, String group,
 			String submenu, int order) {
-		return new ObjectAction(id, label, eClass, matches, selection, visible, disabledReason, forOne, forSeveral,
-				group, submenu, order);
+		ObjectAction copy = new ObjectAction(id, label, eClass, matches, selection, visible, disabledReason, forOne,
+				forSeveral, group, submenu, order);
+		copy.undoLabel = undoLabel;
+		return copy;
+	}
+
+	/**
+	 * This action, naming its command for Undo with a label template on one
+	 * object, such as {@code "Check Out {title}"}; on several objects the name
+	 * is the action's label and how many, such as "Check Out 3 Books". Without
+	 * one, the command is named with the action's label.
+	 */
+	public ObjectAction withUndoLabel(String template) {
+		if (eClass != null) {
+			// Reports a wrong template now rather than when the action runs.
+			org.vernacular.edit.label.LabelTemplate.compile(template, eClass);
+		}
+		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
+		copy.undoLabel = template;
+		return copy;
+	}
+
+	public String getUndoLabel() {
+		return undoLabel;
+	}
+
+	/**
+	 * The name of the action's command on a selection, for Undo.
+	 *
+	 * @throws IllegalArgumentException if the undo label template is wrong for
+	 *                                  the object's class
+	 */
+	public String undoLabel(EditingDomain domain, List<EObject> objects) {
+		if (undoLabel == null || objects.isEmpty()) {
+			return label;
+		}
+		org.vernacular.edit.CommandLabels labels = new org.vernacular.edit.CommandLabels(
+				domain instanceof org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain afed
+						? afed.getAdapterFactory()
+						: new org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory());
+		if (objects.size() > 1) {
+			return label + " " + labels.some(objects);
+		}
+		EObject object = objects.get(0);
+		return org.vernacular.edit.label.LabelTemplate.compile(undoLabel, object.eClass()).render(object,
+				labels::valueText);
 	}
 
 	/** This action, run on one object only, several only, or either. */
@@ -246,7 +291,8 @@ public final class ObjectAction {
 		if (command == null) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		return label.equals(command.getLabel()) ? command : new CommandWrapper(label, null, command);
+		String name = undoLabel(domain, objects);
+		return name.equals(command.getLabel()) ? command : new CommandWrapper(name, null, command);
 	}
 
 	@Override

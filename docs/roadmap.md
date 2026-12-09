@@ -186,7 +186,7 @@ Labels, icons and what the navigator and tables show, customized in code and in 
 | ✅ | The navigator's tree: order by a feature, a path, the label or a comparator; filters, which the user can switch; hidden classes. Counts and deletion still see the whole model |
 | ✅ | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
 
-## Stage 10: Interaction (in progress)
+## Stage 10: Interaction (done)
 
 What users do with objects: context menus, drag and drop, copy and paste, and what undo says.
 Operations join the object actions in stage 11.
@@ -196,7 +196,7 @@ Operations join the object actions in stage 11.
 | ✅ | Object actions: what they apply to (a class or a predicate), one object or several, visibility, enablement with a reason, an undoable command for each case, and placement. Headless, in an `Interaction` registry, and shown in context menus. Set-value actions are declared in the file or annotations. `MenuContribution` stays for other items |
 | ✅ | Object actions as Eclipse commands, with key bindings and main menu or toolbar entries, through a generic handler (`ObjectActionHandler`, naming the action after its class or in a command parameter) |
 | ✅ | Editing policies for drop, copy and paste, per class, consulted by `VernacularEditingDomain` before the item providers' own commands. Each result is one undoable command. Set in code on `Interaction`, which `ModelDocument` shares with its domains, the navigator and the editors |
-| | Undo labels: templates for object actions and editing policies, and readable names for EMF's own commands, such as "Change Pages of Dune" |
+| ✅ | Undo labels: templates for object actions (`withUndoLabel("Check Out {title}")`), and readable names for EMF's own commands, such as "Change Pages of Dune", given by `VernacularEditingDomain`. An editing policy's command keeps the label its code gives it |
 
 ## Stage 11: Model behavior (planned)
 
