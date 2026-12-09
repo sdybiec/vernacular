@@ -1,0 +1,8 @@
+<%@ jet package="org.vernacular.app.codegen.templates" class="VernacularFileTemplate" imports="org.eclipse.emf.codegen.ecore.genmodel.* org.vernacular.app.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenPackage genPackage = (GenPackage)argument;%>
+<%String version = ApplicationNames.modelVersion(genPackage);%>
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:vernacular="http://www.vernacular.org/file/1.0"
+    packageURI="<%=ApplicationNames.xml(ApplicationNames.presentationPackageURI(genPackage))%>"<%if (version != null) {%> modelVersion="<%=version%>"<%}%>/>
