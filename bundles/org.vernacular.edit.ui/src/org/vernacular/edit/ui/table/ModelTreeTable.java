@@ -37,7 +37,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeColumn;
 import org.vernacular.edit.ui.EditorContextMenu;
-import org.vernacular.edit.ui.properties.PropertyEditors;
+import org.vernacular.edit.value.ValueEditors;
 import org.vernacular.edit.ui.table.ModelTable.SortKey;
 
 /**
@@ -72,7 +72,7 @@ public class ModelTreeTable {
 	private final List<SortKey> sortOrder = new ArrayList<>();
 	private final AdapterFactoryContentProvider contentProvider;
 	private EObject root;
-	private PropertyEditors editors = PropertyEditors.fromAnnotations();
+	private ValueEditors editors = ValueEditors.fromAnnotations();
 
 	private final Cells.CellText cellText = new Cells.CellText() {
 		@Override
@@ -104,7 +104,7 @@ public class ModelTreeTable {
 	 *                       cell editors, usually the editing domain's
 	 */
 	public ModelTreeTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
-		this.cells = new Cells(domain, adapterFactory, this::getPropertyEditors);
+		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
 		if (this.columns.isEmpty()) {
 			throw new IllegalArgumentException("A tree table needs a column");
@@ -136,14 +136,14 @@ public class ModelTreeTable {
 	}
 
 	/**
-	 * Sets how cells are edited; by default as {@link PropertyEditors#fromAnnotations()}
+	 * Sets how cells are edited; by default as {@link ValueEditors#fromAnnotations()}
 	 * chooses, the same as the property sheet.
 	 */
-	public void setPropertyEditors(PropertyEditors editors) {
+	public void setValueEditors(ValueEditors editors) {
 		this.editors = Objects.requireNonNull(editors);
 	}
 
-	public PropertyEditors getPropertyEditors() {
+	public ValueEditors getValueEditors() {
 		return editors;
 	}
 

@@ -9,22 +9,19 @@
  */
 package org.vernacular.edit.init;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
@@ -43,6 +40,9 @@ import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditor.Widget;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * The values a user fills in for a new object before it is added to the
@@ -50,16 +50,6 @@ import org.vernacular.edit.init.Initialization.Page;
  * itself as they become valid; {@link #revert()} puts back what it had.
  */
 public final class InitializationForm {
-
-	/** How a field is edited. */
-	public enum Kind {
-		/** Typed as text, converted to the feature's type. */
-		TEXT,
-		/** A check box. */
-		BOOLEAN,
-		/** One of a list of choices: enumeration literals or model objects. */
-		CHOICE
-	}
 
 	/** A page of fields. */
 	public record FormPage(String title, List<Field> fields) {
@@ -72,6 +62,7 @@ public final class InitializationForm {
 	private final List<FormPage> pages = new ArrayList<>();
 	private final Map<EStructuralFeature, Object> original = new HashMap<>();
 	private final Map<EStructuralFeature, Boolean> originallySet = new HashMap<>();
+	private ValueEditors editors = ValueEditors.fromAnnotations();
 
 	/**
 	 * @param object         the new object, not yet in the model
@@ -133,6 +124,15 @@ public final class InitializationForm {
 
 	public EObject getObject() {
 		return object;
+	}
+
+	/** How the fields' values are edited; the default reads names from model files and annotations. */
+	public ValueEditors getValueEditors() {
+		return editors;
+	}
+
+	public void setValueEditors(ValueEditors editors) {
+		this.editors = Objects.requireNonNull(editors);
 	}
 
 	public List<FormPage> getPages() {
@@ -252,12 +252,13 @@ public final class InitializationForm {
 			return behavior == null || behavior.canEdit(object, feature);
 		}
 
-		public Kind getKind() {
-			if (feature instanceof EReference || feature.getEType() instanceof EEnum) {
-				return Kind.CHOICE;
-			}
-			Class<?> type = feature.getEType().getInstanceClass();
-			return type == boolean.class || type == Boolean.class ? Kind.BOOLEAN : Kind.TEXT;
+		/** How the field's value is edited: its widget, display format and facets. */
+		public EditedValue getEditing() {
+			return editors.edit(object, feature);
+		}
+
+		public Widget getWidget() {
+			return getEditing().getWidget();
 		}
 
 		public Object getValue() {
@@ -274,38 +275,35 @@ public final class InitializationForm {
 			}
 		}
 
-		/** The value as text. */
+		/** The value as text: in the display format if it is typed, else as the form shows it. */
 		public String getText() {
 			Object value = getValue();
 			if (value == null) {
 				return "";
 			}
-			if (feature instanceof EAttribute attribute && getKind() == Kind.TEXT) {
-				return EcoreUtil.convertToString(attribute.getEAttributeType(), value);
-			}
-			return InitializationForm.this.getText(value);
+			EditedValue editing = getEditing();
+			return editing.isText() ? editing.toText(value) : InitializationForm.this.getText(value);
 		}
 
 		/**
-		 * Converts text to the feature's type and sets it; empty text unsets
-		 * the feature. Returns the problem, or {@code null} if the text is valid,
-		 * in which case the value is set.
+		 * Reads text in the display format and sets it; empty text unsets the
+		 * feature. Returns the problem, or {@code null} if the text is valid,
+		 * in which case the value is set: a value that cannot be converted, or
+		 * that breaks its type's facets, is not set.
 		 */
 		public String setText(String text) {
-			if (!(feature instanceof EAttribute attribute)) {
+			if (!(feature instanceof EAttribute)) {
 				throw new IllegalStateException(label + " is not typed as text");
 			}
 			if (text == null || text.isEmpty()) {
 				setValue(null);
 				return null;
 			}
-			EDataType type = attribute.getEAttributeType();
 			try {
-				Object value = EcoreUtil.createFromString(type, isString(type) ? text : text.strip());
-				setValue(value);
+				setValue(getEditing().parse(text, label));
 				return null;
-			} catch (RuntimeException e) {
-				error = label + " must be " + describe(type) + ".";
+			} catch (IllegalArgumentException e) {
+				error = e.getMessage();
 				return error;
 			}
 		}
@@ -360,26 +358,5 @@ public final class InitializationForm {
 			}
 		}
 		return found;
-	}
-
-	private static boolean isString(EDataType type) {
-		return type.getInstanceClass() == String.class;
-	}
-
-	private static String describe(EDataType type) {
-		Class<?> instance = type.getInstanceClass();
-		if (instance == int.class || instance == Integer.class || instance == long.class || instance == Long.class
-				|| instance == short.class || instance == Short.class || instance == byte.class
-				|| instance == Byte.class || instance == BigInteger.class) {
-			return "a whole number";
-		}
-		if (instance == double.class || instance == Double.class || instance == float.class
-				|| instance == Float.class || instance == BigDecimal.class) {
-			return "a number";
-		}
-		if (instance == Date.class) {
-			return "a date";
-		}
-		return "a valid " + DisplayNames.name(type).toLowerCase(java.util.Locale.ROOT);
 	}
 }

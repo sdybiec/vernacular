@@ -18,11 +18,13 @@ import org.eclipse.swt.widgets.Composite;
  * Makes the cell editor for one property of one object, in the property sheet
  * or a table cell.
  * <p>
- * Register factories with {@link PropertyEditors}. An item property descriptor
- * can also implement this interface itself, and is then asked first.
+ * Register one with {@link org.vernacular.edit.value.ValueEditors} as
+ * {@link org.vernacular.edit.value.ValueEditor#custom(Object)}. An item
+ * property descriptor can also implement this interface itself, and is then
+ * asked first.
  */
 @FunctionalInterface
-public interface PropertyEditorFactory {
+public interface CellEditorFactory {
 
 	/**
 	 * Returns a new cell editor, or {@code null} for the editor EMF would use.

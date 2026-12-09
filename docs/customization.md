@@ -349,14 +349,14 @@ wins, as presentation does.
 
 ## Value editors and data types
 
-Vernacular has two separate editor systems today:
+Before stage 12, Vernacular had two separate editor systems:
 
-- The property sheet and table cells use `PropertyEditors`, which picks a JFace `CellEditor`
-  by feature, by an `editor` annotation, or by Java type, and otherwise uses EMF's editors from
+- The property sheet and table cells used `PropertyEditors`, which picked a JFace `CellEditor`
+  by feature, by an `editor` annotation, or by Java type, and otherwise used EMF's editors from
   the item property descriptor (`EDataTypeCellEditor`, combo boxes, `FeatureValuesDialog` for
   lists).
-- The initialization wizard's `InitializationForm` has three kinds of field (`TEXT`, `BOOLEAN`,
-  `CHOICE`), shown as plain SWT controls. It converts values with `EcoreUtil.createFromString`
+- The initialization wizard's `InitializationForm` had three kinds of field (`TEXT`, `BOOLEAN`,
+  `CHOICE`), shown as plain SWT controls. It converted values with `EcoreUtil.createFromString`
   and `convertToString`, as EMF's cell editors do.
 
 So an editor customized for the property sheet, such as the color editor, suggestions or the
@@ -379,7 +379,7 @@ What EMF's cell editors do with values fits forms; their widgets don't.
     line. A form needs a marker beside each field, messages as the user types, and page
     completion.
   - `PropertyEditors` matches types by Java class. That misses dynamic data types with no
-    instance class, and can't tell apart two data types on the same class, such as an ISBN
+    instance class, and couldn't tell apart two data types on the same class, such as an ISBN
     and a name.
 
 **Design:** a value editor, headless, with two renderings.
@@ -394,6 +394,14 @@ What EMF's cell editors do with values fits forms; their widgets don't.
   file or an annotation), then by `EDataType`, then by Java class. Looking up by `EDataType`
   works for dynamic types and tells apart types that share a Java class.
 - The layout model's widget hints choose among the kinds.
+
+**Built** (stage 12): `ValueEditor`, `ValueEditors`, `EditedValue`, `DisplayFormat` and
+`Facets` in `org.vernacular.edit.value`; `ValueCellEditors` and `ValueFields` render them. The
+widget kinds are text, multi-line text, text with suggestions, check box, drop-down, color, the
+list dialog, and custom cell editors. A spinner and a date picker are left for later: neither
+SWT control can show an empty value, and the built-in date formats already read dates typed
+in the locale. Display formats are set in code; formats in the Vernacular model file come with
+the layout model.
 
 ### Custom data types
 

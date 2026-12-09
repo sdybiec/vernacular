@@ -45,7 +45,7 @@ import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.behavior.OperationArguments;
 import org.vernacular.edit.behavior.OperationArguments.Argument;
-import org.vernacular.edit.init.InitializationForm.Kind;
+import org.vernacular.edit.value.ValueEditor.Widget;
 
 /** Operations implemented by a {@link Behavior}, and run as object actions. */
 class OperationsTest {
@@ -247,7 +247,7 @@ class OperationsTest {
 		Argument to = fields.get(0);
 		Argument years = fields.get(1);
 		Argument announce = fields.get(2);
-		assertEquals(List.of(Kind.CHOICE, Kind.TEXT, Kind.BOOLEAN), fields.stream().map(Argument::getKind).toList());
+		assertEquals(List.of(Widget.DROP_DOWN, Widget.TEXT, Widget.CHECK_BOX), fields.stream().map(Argument::getWidget).toList());
 		assertTrue(to.isRequired());
 		assertTrue(years.isRequired(), "a primitive always has a value");
 		assertFalse(announce.isRequired() && announce.getValue() == null, "a primitive starts at its default");

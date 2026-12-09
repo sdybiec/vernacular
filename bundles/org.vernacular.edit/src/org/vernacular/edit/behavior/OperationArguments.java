@@ -9,13 +9,9 @@
  */
 package org.vernacular.edit.behavior;
 
-import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -29,7 +25,9 @@ import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EParameter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.DisplayNames;
-import org.vernacular.edit.init.InitializationForm.Kind;
+import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditor.Widget;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * The arguments of one call of an operation, filled in by the user: one
@@ -44,6 +42,7 @@ public final class OperationArguments {
 	private final EOperation operation;
 	private final Function<Object, String> labels;
 	private final List<Argument> arguments = new ArrayList<>();
+	private ValueEditors editors = ValueEditors.fromAnnotations();
 
 	/**
 	 * The arguments for calling an operation on an object, showing objects
@@ -85,6 +84,15 @@ public final class OperationArguments {
 
 	public EOperation getOperation() {
 		return operation;
+	}
+
+	/** How the arguments' values are edited, by the parameters' types. */
+	public ValueEditors getValueEditors() {
+		return editors;
+	}
+
+	public void setValueEditors(ValueEditors editors) {
+		this.editors = Objects.requireNonNull(editors);
 	}
 
 	public List<Argument> getArguments() {
@@ -170,13 +178,13 @@ public final class OperationArguments {
 			return parameter.getLowerBound() >= 1 || instance != null && instance.isPrimitive();
 		}
 
-		public Kind getKind() {
-			EClassifier type = parameter.getEType();
-			if (type instanceof EClass || type instanceof EEnum) {
-				return Kind.CHOICE;
-			}
-			Class<?> instance = type.getInstanceClass();
-			return instance == boolean.class || instance == Boolean.class ? Kind.BOOLEAN : Kind.TEXT;
+		/** How the argument's value is edited: its widget, display format and facets. */
+		public EditedValue getEditing() {
+			return editors.edit(parameter.getEType());
+		}
+
+		public Widget getWidget() {
+			return getEditing().getWidget();
 		}
 
 		public Object getValue() {
@@ -189,36 +197,33 @@ public final class OperationArguments {
 			this.value = value;
 		}
 
-		/** The value as text. */
+		/** The value as text: in the display format if it is typed, else as the dialog shows it. */
 		public String getText() {
 			if (value == null) {
 				return "";
 			}
-			if (getKind() == Kind.TEXT) {
-				return EcoreUtil.convertToString((EDataType) parameter.getEType(), value);
-			}
-			return OperationArguments.this.getText(value);
+			EditedValue editing = getEditing();
+			return editing.isText() ? editing.toText(value) : OperationArguments.this.getText(value);
 		}
 
 		/**
-		 * Converts text to the parameter's type and sets it; empty text clears
-		 * it. Returns the problem, or {@code null} if the text is valid.
+		 * Reads text in the display format and sets it; empty text clears it.
+		 * Returns the problem, or {@code null} if the text is valid.
 		 */
 		public String setText(String text) {
-			if (getKind() != Kind.TEXT) {
+			if (!(parameter.getEType() instanceof EDataType type) || type instanceof EEnum) {
 				throw new IllegalStateException(getLabel() + " is not typed as text");
 			}
-			EDataType type = (EDataType) parameter.getEType();
 			if (text == null || text.isEmpty()) {
 				Class<?> instance = type.getInstanceClass();
 				setValue(instance != null && instance.isPrimitive() ? type.getDefaultValue() : null);
 				return null;
 			}
 			try {
-				setValue(EcoreUtil.createFromString(type, type.getInstanceClass() == String.class ? text : text.strip()));
+				setValue(getEditing().parse(text, getLabel()));
 				return null;
-			} catch (RuntimeException e) {
-				error = getLabel() + " must be " + describe(type) + ".";
+			} catch (IllegalArgumentException e) {
+				error = e.getMessage();
 				return error;
 			}
 		}
@@ -259,22 +264,5 @@ public final class OperationArguments {
 		public String toString() {
 			return "Argument[" + parameter.getName() + "]";
 		}
-	}
-
-	private static String describe(EDataType type) {
-		Class<?> instance = type.getInstanceClass();
-		if (instance == int.class || instance == Integer.class || instance == long.class || instance == Long.class
-				|| instance == short.class || instance == Short.class || instance == byte.class
-				|| instance == Byte.class || instance == BigInteger.class) {
-			return "a whole number";
-		}
-		if (instance == double.class || instance == Double.class || instance == float.class
-				|| instance == Float.class || instance == BigDecimal.class) {
-			return "a number";
-		}
-		if (instance == Date.class) {
-			return "a date";
-		}
-		return "a valid " + DisplayNames.name(type).toLowerCase(Locale.ROOT);
 	}
 }

@@ -42,6 +42,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.validation.tests.TeamModel;
+import org.vernacular.edit.value.ValueEditors;
 
 class FeatureValuesDialogTest {
 
@@ -178,15 +179,15 @@ class FeatureValuesDialogTest {
 
 	@Test
 	void multiValuedPropertiesAreEditedInTheDialog() {
-		PropertyEditors editors = PropertyEditors.fromAnnotations();
+		ValueEditors editors = ValueEditors.fromAnnotations();
 		assertInstanceOf(FeatureValuesCellEditor.class,
-				editors.createEditor(shell, ann, descriptor(ann, m.personFriends)));
+				ValueCellEditors.create(shell, editors, ann, descriptor(ann, m.personFriends)));
 		assertInstanceOf(FeatureValuesCellEditor.class,
-				editors.createEditor(shell, ann, descriptor(ann, m.personScores)));
+				ValueCellEditors.create(shell, editors, ann, descriptor(ann, m.personScores)));
 		EObject team = ann.eContainer();
 		IItemPropertyDescriptor members = new ItemPropertyDescriptor(itemProviders, "Members", "", m.teamMembers);
 		assertTrue(members.canSetProperty(team));
-		assertNull(editors.createEditor(shell, team, members), "containment lists are edited in the tree");
+		assertNull(ValueCellEditors.create(shell, editors, team, members), "containment lists are edited in the tree");
 	}
 
 	@Test

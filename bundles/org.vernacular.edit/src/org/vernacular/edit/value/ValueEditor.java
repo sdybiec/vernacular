@@ -1,0 +1,142 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.value;
+
+import java.util.Collection;
+import java.util.Objects;
+import java.util.function.Function;
+
+import org.eclipse.emf.ecore.EObject;
+
+/**
+ * How one kind of value is edited, independent of any user interface: the
+ * widget that edits it and, for text, the format it is shown and typed in.
+ * The property sheet and tables show a value editor as a cell editor, and
+ * wizards and dialogs as a form field.
+ *
+ * <p>
+ * {@link ValueEditors} chooses the editor for each feature.
+ */
+public final class ValueEditor {
+
+	/** The widget that edits a value. */
+	public enum Widget {
+		/** One line of text, converted with the display format. */
+		TEXT,
+		/** Several lines of text. */
+		MULTI_LINE,
+		/** Text, with values to pick from. */
+		SUGGEST,
+		/** A check box, for booleans. */
+		CHECK_BOX,
+		/** A list to pick one of: enumeration literals or model objects. */
+		DROP_DOWN,
+		/** A color, picked in a dialog; stored as an SWT color or as {@code #RRGGBB} text. */
+		COLOR,
+		/** The values of a many-valued feature, edited in a dialog. */
+		VALUES,
+		/** An editor the user interface supplies itself; see {@link #getCustom()}. */
+		CUSTOM
+	}
+
+	private final Widget widget;
+	private final DisplayFormat format;
+	private final Function<EObject, ? extends Collection<String>> suggestions;
+	private final Object custom;
+
+	private ValueEditor(Widget widget, DisplayFormat format, Function<EObject, ? extends Collection<String>> suggestions,
+			Object custom) {
+		this.widget = Objects.requireNonNull(widget);
+		this.format = format;
+		this.suggestions = suggestions;
+		this.custom = custom;
+	}
+
+	/** One line of text in the value's display format. */
+	public static ValueEditor text() {
+		return new ValueEditor(Widget.TEXT, null, null, null);
+	}
+
+	/** Several lines of text. */
+	public static ValueEditor multiLine() {
+		return new ValueEditor(Widget.MULTI_LINE, null, null, null);
+	}
+
+	/** Text, offering the values a function gives for the object being edited. */
+	public static ValueEditor suggest(Function<EObject, ? extends Collection<String>> suggestions) {
+		return new ValueEditor(Widget.SUGGEST, null, Objects.requireNonNull(suggestions), null);
+	}
+
+	/** Text, offering the values other objects of the model have for the same feature. */
+	public static ValueEditor usedValues() {
+		return new ValueEditor(Widget.SUGGEST, null, null, null);
+	}
+
+	/** A check box. */
+	public static ValueEditor checkBox() {
+		return new ValueEditor(Widget.CHECK_BOX, null, null, null);
+	}
+
+	/** A drop-down list of enumeration literals or model objects. */
+	public static ValueEditor dropDown() {
+		return new ValueEditor(Widget.DROP_DOWN, null, null, null);
+	}
+
+	/** A color dialog. */
+	public static ValueEditor color() {
+		return new ValueEditor(Widget.COLOR, null, null, null);
+	}
+
+	/** A dialog for the values of a many-valued feature. */
+	public static ValueEditor values() {
+		return new ValueEditor(Widget.VALUES, null, null, null);
+	}
+
+	/**
+	 * An editor the user interface supplies: for example, the property sheet
+	 * takes an {@code org.vernacular.edit.ui.properties.CellEditorFactory}.
+	 * Where the user interface cannot show it, the value is edited as text.
+	 */
+	public static ValueEditor custom(Object editor) {
+		return new ValueEditor(Widget.CUSTOM, null, null, Objects.requireNonNull(editor));
+	}
+
+	/** The same editor, showing and reading text in the given format in place of the data type's. */
+	public ValueEditor withFormat(DisplayFormat format) {
+		return new ValueEditor(widget, Objects.requireNonNull(format), suggestions, custom);
+	}
+
+	public Widget getWidget() {
+		return widget;
+	}
+
+	/** The format this editor sets, or {@code null} to use the data type's. */
+	public DisplayFormat getFormat() {
+		return format;
+	}
+
+	/**
+	 * For {@link Widget#SUGGEST}: the values offered for an object, or
+	 * {@code null} for the values other objects have.
+	 */
+	public Function<EObject, ? extends Collection<String>> getSuggestions() {
+		return suggestions;
+	}
+
+	/** For {@link Widget#CUSTOM}: what the user interface supplies. */
+	public Object getCustom() {
+		return custom;
+	}
+
+	@Override
+	public String toString() {
+		return "ValueEditor[" + widget + "]";
+	}
+}

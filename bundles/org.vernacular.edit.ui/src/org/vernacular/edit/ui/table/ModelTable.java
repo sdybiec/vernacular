@@ -47,7 +47,7 @@ import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.dependency.Dependencies;
 import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.ui.EditorContextMenu;
-import org.vernacular.edit.ui.properties.PropertyEditors;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * A table of the objects in one list of a model, such as a library's books:
@@ -87,7 +87,7 @@ public class ModelTable {
 	private final List<ModelPath> columnPaths;
 	private EObject owner;
 	private EReference reference;
-	private PropertyEditors editors = PropertyEditors.fromAnnotations();
+	private ValueEditors editors = ValueEditors.fromAnnotations();
 
 	private final AdapterImpl ownerListener = new AdapterImpl() {
 		@Override
@@ -114,7 +114,7 @@ public class ModelTable {
 	 *                       usually the editing domain's
 	 */
 	public ModelTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
-		this.cells = new Cells(domain, adapterFactory, this::getPropertyEditors);
+		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
 		this.columnPaths = this.columns.stream().flatMap(c -> c.getPaths().stream()).distinct().toList();
 		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
@@ -134,14 +134,14 @@ public class ModelTable {
 	}
 
 	/**
-	 * Sets how cells are edited; by default as {@link PropertyEditors#fromAnnotations()}
+	 * Sets how cells are edited; by default as {@link ValueEditors#fromAnnotations()}
 	 * chooses, the same as the property sheet.
 	 */
-	public void setPropertyEditors(PropertyEditors editors) {
+	public void setValueEditors(ValueEditors editors) {
 		this.editors = Objects.requireNonNull(editors);
 	}
 
-	public PropertyEditors getPropertyEditors() {
+	public ValueEditors getValueEditors() {
 		return editors;
 	}
 

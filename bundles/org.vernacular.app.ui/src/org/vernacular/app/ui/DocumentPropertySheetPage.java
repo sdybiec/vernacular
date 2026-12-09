@@ -20,7 +20,7 @@ import org.eclipse.swt.widgets.Control;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.ui.properties.ModelPropertySheetPage;
-import org.vernacular.edit.ui.properties.PropertyEditors;
+import org.vernacular.edit.value.ValueEditors;
 import org.vernacular.validation.edit.EditorValidation;
 import org.vernacular.validation.tracking.ProblemList;
 import org.vernacular.validation.tracking.ProblemList.Problem;
@@ -60,10 +60,10 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 	};
 
 	public DocumentPropertySheetPage(ModelDocument document) {
-		this(document, PropertyEditors.fromAnnotations());
+		this(document, ValueEditors.fromAnnotations());
 	}
 
-	public DocumentPropertySheetPage(ModelDocument document, PropertyEditors editors) {
+	public DocumentPropertySheetPage(ModelDocument document, ValueEditors editors) {
 		super(document.getEditingDomain(), editors);
 		this.document = document;
 		setProblems(this::problem);

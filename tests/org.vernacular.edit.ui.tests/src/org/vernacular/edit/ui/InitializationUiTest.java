@@ -170,11 +170,18 @@ class InitializationUiTest {
 			assertFalse(wizard.canFinish(), "the title is required");
 			assertNull(first.getErrorMessage(), "no error before the user types");
 
+			assertNull(first.getValueField(titleField).getProblem(), "no marker before the user types");
 			((Text) first.getControl(pagesField)).setText("many");
 			assertEquals("Pages must be a whole number.", first.getErrorMessage());
+			assertEquals("Pages must be a whole number.", first.getValueField(pagesField).getProblem(),
+					"marked beside the field");
+			assertEquals("Title is required.", first.getValueField(titleField).getProblem(),
+					"a missing value is marked once the user has typed");
 			((Text) first.getControl(pagesField)).setText("412");
+			assertNull(first.getValueField(pagesField).getProblem());
 			((Text) first.getControl(titleField)).setText("Dune");
 			assertNull(first.getErrorMessage());
+			assertNull(first.getValueField(titleField).getProblem());
 			assertTrue(wizard.canFinish());
 			assertEquals("Dune", book.eGet(m.bookTitle));
 

@@ -223,14 +223,14 @@ Decided:
 - **Reactions run after the change, and undo combines them with it.** This covers changes made
   outside commands too, which a reaction inside the causing command could not.
 
-## Stage 12: Provisioning new objects (planned)
+## Stage 12: Provisioning new objects (in progress)
 
 Creating objects with their related objects, through initializers and wizards laid out by
 category or by a layout model, with field editors shared with the property sheet and tables.
 
 | | |
 |---|---|
-| | Value editors, headless, with two renderings: a `CellEditor` for the property sheet and tables, and a form field for wizards and layouts. One registry by feature, name, `EDataType` and Java class replaces `PropertyEditors` and the wizard's own field kinds. Display formats per data type, localized and kept apart from storage; EMF's facets checked as the user types; per-field markers and page completion |
+| ✅ | Value editors, headless, with two renderings: a `CellEditor` for the property sheet and tables, and a form field for wizards and layouts. One registry by feature, name, `EDataType` and Java class replaces `PropertyEditors` and the wizard's own field kinds. Display formats per data type, localized and kept apart from storage; EMF's facets checked as the user types; per-field markers and page completion |
 | | Initializers, per class and headless: initial values, a check of the whole form, and on Finish one compound command that also creates or changes related objects |
 | | Wizard pages from feature categories when a class has no `wizard` annotation: the GenModel's categories for generated models, the domain `category` key for dynamic ones. The property sheet groups by the same categories |
 | | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints that pick a value editor's kind, and conditions. EMF Forms is not a dependency |
