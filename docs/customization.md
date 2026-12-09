@@ -27,14 +27,47 @@ With the old framework, much of this lived in generated classes edited by hand, 
 overrides in generated item providers, and the notification gatherer told the user interface
 when to refresh.
 
-## Principle: code first, annotations as shortcuts
+## Principle: code first, declarations as shortcuts
 
-Every customization point has a code form, and the code form can do everything. An annotation
-is a shortcut for the common, simple cases, and is read into the same code form. Where both are
-given, code wins, as it already does for presentation.
+Every customization point has a code form, and the code form can do everything. A declaration,
+in an annotation or a Vernacular model file (below), is a shortcut for the common cases, and is
+read into the same code form. Where both are given, code wins, as it already does for
+presentation.
 
 This keeps one model of each feature: tests, generated code and annotations all go through
 it, and no behavior is only reachable one way.
+
+## Where metadata lives
+
+Vernacular's metadata has three possible homes: the GenModel, as the old framework used;
+annotations in the Ecore model, as Vernacular uses today; and files next to the `.ecore`. Each
+suits a different kind of metadata, so it is split by what it describes.
+
+| Home | Holds | Why there |
+|---|---|---|
+| Ecore annotations | **Domain semantics**: validation rules, `onDelete` integrity, `dependsOn` for derived features, feature categories | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
+| A Vernacular model file next to the `.ecore` | **Presentation and interaction**: labels, icons and decorators, navigator tabs, grouping and partitioning, table columns, object actions, wizards and layouts | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
+| GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
+
+**Precedence:** code wins over the Vernacular model file, which wins over annotations.
+
+**The Vernacular model file:**
+
+- It is an EMF model itself, so it can be edited with Vernacular, and refers to classes and
+  features of the domain model by URI.
+- Every reference is checked when the file loads, and every mistake is listed at once, as
+  `ModelRules` does for validation annotations today.
+- It is not versioned with the model: it describes the current version only.
+
+**Presentation annotations stay supported** as shortcuts, so existing models such as
+Librarian's keep working. The Vernacular model file is the documented home for anything
+beyond a simple label, grouping or column list. In the sections below, "an annotation" for
+presentation means either.
+
+**The cost** is renames. Annotations move with the element they annotate; a separate file
+refers by name, so a renamed class or feature breaks it. Checking on load finds every broken
+reference. Cambium's rename migrators already describe renames between model versions, so they
+could also rewrite the file's references when a model moves to a new version.
 
 ## Dependencies
 
@@ -206,7 +239,8 @@ Field pages give each field a row. Richer layouts (sections, columns, field grou
 widget) are cheaper to declare than to code.
 
 **Design:** a small layout model of Vernacular's own, as an Ecore model, so a layout can be
-edited with Vernacular itself.
+edited with Vernacular itself. Layouts are kept in the Vernacular model file, with the rest of
+the presentation.
 
 - A **layout** is for a class, and inherited by subclasses unless they have their own.
 - It holds **pages**; a page holds **sections**; a section lays out **fields** in one or more
@@ -249,11 +283,20 @@ An application can still use EMF Forms for a replacement page if it accepts that
   Vernacular's own.
 - **Computed table columns are required**: a function of the row with its dependencies,
   optionally editable through a command.
+- **Metadata is split by what it describes**: domain semantics as Ecore annotations,
+  presentation and interaction (layouts included) in a Vernacular model file next to the
+  `.ecore`, and generator settings on the GenModel. Code wins over the file, which wins over
+  annotations; presentation annotations stay supported as shortcuts.
 
 ## Open questions
 
-- **Where layouts live.** In the Ecore model's annotations, or in a separate layout file next
-  to it?
+- **Finding the Vernacular model file.** A naming convention (`library.vernacular` next to
+  `library.ecore`), an extension point, or code that names it? Can one application combine
+  several files, such as a shared base and its own additions?
+- **Renames.** Should Cambium's rename migrators also rewrite the file's references, or should
+  renames be fixed by hand once loading reports them?
+- **Moving existing annotations.** Should a tool move presentation annotations from an
+  `.ecore` into a new Vernacular model file?
 - **Other areas.** Labels and icons, menus, table columns, drag and drop, copy and paste, and
   provisioning come from real applications. Property sheet editors can already be chosen in
   code, per feature, type or name. Other areas may still need the same treatment.
