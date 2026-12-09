@@ -107,13 +107,10 @@ resource set.
 | ✅ | Notifications for derived features: `dependsOn` paths (with `*` for repeated references), a `DerivedFeatureNotifier` that sends `SET` notifications when a computed value changes, attached by `ModelDocument` |
 | ✅ | Editing a multi-valued feature in a dialog: `FeatureValuesDialog` (filtered choices, checked typed values, bounds) as the default editor for multi-valued properties and table cells |
 
-## Stage 6: Release (in progress)
+## Stage 6: Packaging (done)
 
-Goal: Vernacular 0.1.0, installable into an Eclipse IDE and usable as a target platform for
-applications, published from CI.
-
-With every item done, what remains is the release itself: tagging `v0.1.0` as
-[releasing.md](releasing.md) describes.
+Goal: Vernacular installable into an Eclipse IDE and usable as a target platform for
+applications, with both checked in CI.
 
 | | |
 |---|---|
@@ -123,9 +120,46 @@ With every item done, what remains is the release itself: tagging `v0.1.0` as
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
 | ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](vernacular.target), exports it as a product and starts it |
 | ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
-| ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest release |
-| ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
-| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the release steps in [releasing.md](releasing.md) |
+| ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest published version, once there is one |
+| ✅ | Publishing workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
+| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
+
+## Stage 7: Behavior (draft)
+
+Goal: a place for the behavior that annotations can't express, that works the same for
+dynamic and generated models.
+
+With generated model code, behavior lives in methods marked `@generated NOT`: derived getters,
+operation bodies, setters with side effects. Generated item providers decide, for example,
+which values to offer. A dynamic model has neither, so today it can't compute a derived value or
+run an operation, and a reflective item provider offers every value a reference can reach.
+Stages 1 to 5 give structure and presentation a code fallback wherever there's an annotation;
+this stage does the same for behavior.
+
+| | |
+|---|---|
+| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Code wins where an annotation also says something, as for presentation |
+| | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
+| | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models |
+| | Operations as actions: an operation shown as an action on its class's objects in context menus, as the naked objects pattern does. Parameters are asked for with the initialization wizard's fields; the call is one undoable command |
+| | Reactions: changes that follow a change, such as a date set when a status changes, made in the same undoable command as the change that caused them |
+| | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, before the wizard opens |
+| | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells and wizards, for example a book that can't be edited while it is checked out |
+| | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
+| | The Librarian example uses each kind of behavior, and the README says where behavior goes: annotations, `Behavior`, or generated code |
+
+Open questions:
+
+- **Which behavior has an annotation form.** Simple cases, such as an initial value that is a
+  constant or a feature that can't be changed once set, could be annotations. Anything that
+  needs real logic stays in code. Where to draw that line is undecided.
+- **Generated models.** Generated classes already hold behavior. Whether the generators should
+  write `Behavior` registrations for them, or leave such models to their own code, is undecided.
+- **Reactions and undo.** A reaction could run as part of the command that caused it, or after
+  it as a command of its own that undo combines with it. The first is simpler; the second also
+  covers changes made outside the editing domain.
+- **The behavior old applications needed.** This list comes from what EMF's generated code
+  allows. The applications built on the old frameworks may need kinds of behavior it misses.
 
 ## Decisions
 
