@@ -5,4 +5,8 @@
       <factory uri="http://www.vernacular.org/behavior"
             class="org.vernacular.edit.behavior.BehaviorDelegates"/>
    </extension>
+   <extension point="org.eclipse.emf.ecore.invocation_delegate">
+      <factory uri="http://www.vernacular.org/behavior"
+            class="org.vernacular.edit.behavior.BehaviorDelegates"/>
+   </extension>
 </plugin>

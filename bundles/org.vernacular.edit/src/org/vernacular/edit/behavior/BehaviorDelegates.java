@@ -9,31 +9,37 @@
  */
 package org.vernacular.edit.behavior;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
 
+import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.util.BasicSettingDelegate;
 import org.eclipse.emf.ecore.util.EcoreEList;
 
 /**
- * EMF's setting delegate factory for {@value #URI}, registered with EMF by the
- * bundle, so a generated model's Ecore can declare it. Its delegates compute a
- * feature with the {@link Behavior} last installed for it. Applications use
- * {@link Behavior}, not this class.
+ * EMF's setting and invocation delegate factory for {@value #URI}, registered
+ * with EMF by the bundle, so a generated model's Ecore can declare it. Its
+ * delegates compute a feature, or run an operation, with the {@link Behavior}
+ * last installed for it. Applications use {@link Behavior}, not this class.
  */
-public final class BehaviorDelegates implements EStructuralFeature.Internal.SettingDelegate.Factory {
+public final class BehaviorDelegates
+		implements EStructuralFeature.Internal.SettingDelegate.Factory, EOperation.Internal.InvocationDelegate.Factory {
 
 	/** The delegate URI. */
 	public static final String URI = "http://www.vernacular.org/behavior";
 
-	private static final Map<EStructuralFeature, Behavior> INSTALLED = new WeakHashMap<>();
+	private static final Map<Object, Behavior> INSTALLED = new WeakHashMap<>();
 
 	static {
-		EStructuralFeature.Internal.SettingDelegate.Factory.Registry.INSTANCE.putIfAbsent(URI, new BehaviorDelegates());
+		BehaviorDelegates factory = new BehaviorDelegates();
+		EStructuralFeature.Internal.SettingDelegate.Factory.Registry.INSTANCE.putIfAbsent(URI, factory);
+		EOperation.Internal.InvocationDelegate.Factory.Registry.INSTANCE.putIfAbsent(URI, factory);
 	}
 
 	/** For EMF's registry. */
@@ -45,12 +51,48 @@ public final class BehaviorDelegates implements EStructuralFeature.Internal.Sett
 		return new Delegate(feature);
 	}
 
-	static synchronized void register(EStructuralFeature feature, Behavior behavior) {
-		INSTALLED.put(feature, behavior);
+	@Override
+	public EOperation.Internal.InvocationDelegate createInvocationDelegate(EOperation operation) {
+		return new Invoker(operation);
 	}
 
-	static synchronized Behavior installed(EStructuralFeature feature) {
-		return INSTALLED.get(feature);
+	static synchronized void register(Object featureOrOperation, Behavior behavior) {
+		INSTALLED.put(featureOrOperation, behavior);
+	}
+
+	static synchronized Behavior installed(Object featureOrOperation) {
+		return INSTALLED.get(featureOrOperation);
+	}
+
+	/** Gives a dynamic model's operation its delegate. */
+	static void installDirectly(EOperation operation) {
+		EOperation.Internal internal = (EOperation.Internal) operation;
+		if (!(internal.getInvocationDelegate() instanceof Invoker)) {
+			internal.setInvocationDelegate(new Invoker(operation));
+		}
+	}
+
+	/** Runs an operation with the behavior installed for it. */
+	private static final class Invoker implements EOperation.Internal.InvocationDelegate {
+
+		private final EOperation operation;
+
+		Invoker(EOperation operation) {
+			this.operation = operation;
+		}
+
+		@Override
+		public Object dynamicInvoke(InternalEObject target, EList<?> arguments) throws InvocationTargetException {
+			Behavior behavior = installed(operation);
+			if (behavior == null) {
+				throw new IllegalStateException("No behavior is installed for " + Behavior.name(operation));
+			}
+			try {
+				return behavior.invoke(target, operation, arguments);
+			} catch (RuntimeException e) {
+				throw new InvocationTargetException(e);
+			}
+		}
 	}
 
 	/** Gives a dynamic model's feature its delegate. */

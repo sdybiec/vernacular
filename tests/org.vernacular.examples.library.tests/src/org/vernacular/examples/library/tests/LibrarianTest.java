@@ -133,6 +133,14 @@ class LibrarianTest {
 				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("author"), herbert));
 		assertEquals("*city.library - Librarian", window().getShell().getText());
 		assertEquals(1, herbert.eGet(Library.WRITER_BOOK_COUNT), "computed by Librarian's behavior");
+		org.vernacular.edit.action.ObjectAction addBook = document.getInteraction().getAction(
+				"operation:Writer.addBook", List.of(herbert));
+		assertEquals("Add book", addBook.getLabel(), "the behavior's operation, offered as an action");
+		assertTrue(document.getModelAccess()
+				.execute(addBook.createCommand(domain, List.of(herbert), List.of("Children of Dune"))));
+		assertEquals(2, herbert.eGet(Library.WRITER_BOOK_COUNT));
+		domain.getCommandStack().undo();
+		assertEquals(1, herbert.eGet(Library.WRITER_BOOK_COUNT), "undo removes the book it added");
 
 		assertEquals(List.of("Hide Books Without an Author"),
 				navigator.getFilterActions().stream().map(org.eclipse.jface.action.IAction::getText).toList(),

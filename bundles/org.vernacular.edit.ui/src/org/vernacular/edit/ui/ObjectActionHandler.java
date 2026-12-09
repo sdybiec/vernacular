@@ -92,7 +92,16 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 				HandlerUtil.getVariable(event, ISources.ACTIVE_CURRENT_SELECTION_NAME));
 		if (id != null && target != null && target.whyNot(id) == null) {
 			ObjectAction action = target.interaction().getAction(id, target.objects());
-			ModelAccess.of(target.domain()).execute(action.createCommand(target.domain(), target.objects()));
+			if (action.needsArguments()) {
+				List<Object> arguments = OperationArgumentsDialog.ask(HandlerUtil.getActiveShell(event), action,
+						target.objects().get(0), target.domain());
+				if (arguments != null) {
+					ModelAccess.of(target.domain())
+							.execute(action.createCommand(target.domain(), target.objects(), arguments));
+				}
+			} else {
+				ModelAccess.of(target.domain()).execute(action.createCommand(target.domain(), target.objects()));
+			}
 		}
 		return null;
 	}

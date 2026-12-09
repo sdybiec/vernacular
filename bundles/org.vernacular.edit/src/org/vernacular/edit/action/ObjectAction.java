@@ -22,7 +22,11 @@ import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.command.UnexecutableCommand;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.behavior.OperationArguments;
+import org.vernacular.edit.behavior.OperationCommand;
 
 /**
  * Something a user can do with selected model objects, declared once and
@@ -77,6 +81,7 @@ public final class ObjectAction {
 	private final String submenu;
 	private final int order;
 	private String undoLabel;
+	private EOperation operation;
 
 	private ObjectAction(String id, String label, EClass eClass, Predicate<? super EObject> matches,
 			Selection selection, Predicate<? super List<EObject>> visible,
@@ -107,6 +112,24 @@ public final class ObjectAction {
 				null, null, null, null, 0);
 	}
 
+	/**
+	 * An action that runs an operation on objects of its class, named after
+	 * it, as an {@link OperationCommand} that undo reverts. An operation
+	 * without parameters runs on any number of objects, one call each; one
+	 * with parameters runs on one object, with the arguments
+	 * {@link #createCommand(EditingDomain, List, List)} is given, which a user
+	 * interface asks for with {@link OperationArguments}.
+	 */
+	public static ObjectAction forOperation(EOperation operation) {
+		EClass owner = Objects.requireNonNull(operation.getEContainingClass(), "the operation's class");
+		String label = DisplayNames.name(operation);
+		ObjectAction action = on(owner, "operation:" + owner.getName() + "." + operation.getName(), label)
+				.withSelection(operation.getEParameters().isEmpty() ? Selection.ANY : Selection.ONE)
+				.command((domain, object) -> new OperationCommand(object, operation, List.of(), label));
+		action.operation = operation;
+		return action;
+	}
+
 	/** An action on objects a predicate accepts, whatever their class. */
 	public static ObjectAction matching(Predicate<? super EObject> matches, String id, String label) {
 		return new ObjectAction(id, label, null, Objects.requireNonNull(matches, "matches"), Selection.ANY, null,
@@ -121,6 +144,7 @@ public final class ObjectAction {
 		ObjectAction copy = new ObjectAction(id, label, eClass, matches, selection, visible, disabledReason, forOne,
 				forSeveral, group, submenu, order);
 		copy.undoLabel = undoLabel;
+		copy.operation = operation;
 		return copy;
 	}
 
@@ -268,12 +292,44 @@ public final class ObjectAction {
 		return disabledReason == null ? null : disabledReason.apply(objects);
 	}
 
+	/** The operation the action runs, or {@code null} if it is not an operation's action. */
+	public EOperation getOperation() {
+		return operation;
+	}
+
+	/** Whether running the action needs arguments: it runs an operation with parameters. */
+	public boolean needsArguments() {
+		return operation != null && !operation.getEParameters().isEmpty();
+	}
+
+	/**
+	 * The command that runs an operation's action on one object with
+	 * arguments, in the order of the operation's parameters; for any other
+	 * action, the command {@link #createCommand(EditingDomain, List)} gives.
+	 */
+	public Command createCommand(EditingDomain domain, List<EObject> objects, List<?> arguments) {
+		if (!needsArguments()) {
+			return createCommand(domain, objects);
+		}
+		if (objects.size() != 1) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		Command command = new OperationCommand(objects.get(0), operation, arguments, label);
+		String name = undoLabel(domain, objects);
+		return name.equals(command.getLabel()) ? command : new CommandWrapper(name, null, command);
+	}
+
 	/**
 	 * The command that runs the action on a selection, labeled with the
 	 * action's label: the command for one object, the command for several, or
 	 * one per object run together.
+	 *
+	 * @throws IllegalStateException if the action {@linkplain #needsArguments needs arguments}
 	 */
 	public Command createCommand(EditingDomain domain, List<EObject> objects) {
+		if (needsArguments()) {
+			throw new IllegalStateException(id + " needs arguments");
+		}
 		Command command;
 		if (objects.size() > 1 && forSeveral != null) {
 			command = forSeveral.apply(domain, List.copyOf(objects));

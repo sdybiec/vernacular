@@ -14,13 +14,16 @@ import java.util.List;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.action.Action;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.action.ObjectAction;
 
 /**
  * An {@link ObjectAction} as a menu item for one selection: enabled when the
  * action can run, with the reason it can't as its tooltip, and running it as
- * one undoable command.
+ * one undoable command. An operation's action with parameters first asks for
+ * its arguments.
  */
 public class ObjectActionItem extends Action {
 
@@ -52,8 +55,27 @@ public class ObjectActionItem extends Action {
 
 	@Override
 	public void run() {
-		if (isEnabled()) {
+		if (!isEnabled()) {
+			return;
+		}
+		if (action.needsArguments()) {
+			List<Object> arguments = askForArguments(selection.get(0));
+			if (arguments != null) {
+				ModelAccess.of(domain).execute(action.createCommand(domain, selection, arguments));
+			}
+		} else {
 			ModelAccess.of(domain).execute(action.createCommand(domain, selection));
 		}
+	}
+
+	/**
+	 * Asks for the arguments of an operation's action, by default with an
+	 * {@link OperationArgumentsDialog}: their values, or {@code null} to
+	 * cancel.
+	 */
+	protected List<Object> askForArguments(EObject target) {
+		Display display = Display.getCurrent();
+		Shell shell = display == null ? null : display.getActiveShell();
+		return OperationArgumentsDialog.ask(shell, action, target, domain);
 	}
 }
