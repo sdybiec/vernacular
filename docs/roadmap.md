@@ -127,6 +127,43 @@ With every item done, what remains is the release itself: tagging `v0.1.0` as
 | ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
 | ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the release steps in [releasing.md](releasing.md) |
 
+## Stage 7: Behavior (draft)
+
+Goal: a place for the behavior that annotations can't express, that works the same for
+dynamic and generated models.
+
+With generated model code, behavior lives in methods marked `@generated NOT`: derived getters,
+operation bodies, setters with side effects. Generated item providers decide, for example,
+which values to offer. A dynamic model has neither, so today it can't compute a derived value or
+run an operation, and a reflective item provider offers every value a reference can reach.
+Stages 1 to 5 give structure and presentation a code fallback wherever there's an annotation;
+this stage does the same for behavior.
+
+| | |
+|---|---|
+| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Code wins where an annotation also says something, as for presentation |
+| | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
+| | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models |
+| | Operations as actions: an operation shown as an action on its class's objects in context menus, as the naked objects pattern does. Parameters are asked for with the initialization wizard's fields; the call is one undoable command |
+| | Reactions: changes that follow a change, such as a date set when a status changes, made in the same undoable command as the change that caused them |
+| | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, before the wizard opens |
+| | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells and wizards, for example a book that can't be edited while it is checked out |
+| | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
+| | The Librarian example uses each kind of behavior, and the README says where behavior goes: annotations, `Behavior`, or generated code |
+
+Open questions:
+
+- **Which behavior has an annotation form.** Simple cases, such as an initial value that is a
+  constant or a feature that can't be changed once set, could be annotations. Anything that
+  needs real logic stays in code. Where to draw that line is undecided.
+- **Generated models.** Generated classes already hold behavior. Whether the generators should
+  write `Behavior` registrations for them, or leave such models to their own code, is undecided.
+- **Reactions and undo.** A reaction could run as part of the command that caused it, or after
+  it as a command of its own that undo combines with it. The first is simpler; the second also
+  covers changes made outside the editing domain.
+- **The behavior old applications needed.** This list comes from what EMF's generated code
+  allows. The applications built on the old frameworks may need kinds of behavior it misses.
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
