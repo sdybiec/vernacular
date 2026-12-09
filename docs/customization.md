@@ -1,7 +1,7 @@
 # Customization (design draft)
 
-This note describes how applications customize labels, icons, context menus and the
-provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
+This note describes how applications customize labels, icons, context menus, drag and drop,
+copy and paste, and the provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
 names are placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
 model itself.
 
@@ -17,11 +17,14 @@ applications also need behavior that annotations can't express:
   parents, in a chosen corner of the icon.
 - **Context menus** whose visibility, enablement, handling of several selected objects, and
   effects are decided in code.
+- **Drag and drop, copy and paste** that decide what may be dropped or pasted where, and what
+  a copy contains.
 - **Initialization wizards** whose pages and logic go well beyond a field per feature, and
   that create or change related objects to keep the model consistent.
 
-With the old framework, much of this lived in generated classes edited by hand, and the
-notification gatherer told the user interface when to refresh.
+With the old framework, much of this lived in generated classes edited by hand, including
+overrides in generated item providers, and the notification gatherer told the user interface
+when to refresh.
 
 ## Principle: code first, annotations as shortcuts
 
@@ -122,6 +125,29 @@ An object action has two layers:
   Eclipse command with a handler, so it can have a key binding and appear in the main menu and
   toolbar. Key bindings only reach actions through commands.
 
+## Drag and drop, copy and paste
+
+Generated item providers customize these by overriding `createDragAndDropCommand`,
+`createCopyCommand` and `createInitializeCopyCommand`. A dynamic model uses EMF's reflective
+item providers, which have nothing to override, so today it gets EMF's default behavior.
+
+Vernacular already wraps every item provider with a decorator, and its group and partition
+nodes already intercept `createCommand`, as `VernacularEditingDomain` does for Delete. The same
+decorator can consult code first.
+
+**Design:** editing policies, per class, headless, in `org.vernacular.edit`, found through
+subclasses as object actions are:
+
+| Policy | Decides |
+|---|---|
+| Drop | Whether a drop is allowed, which operation it is (move, copy or link), and the command it runs |
+| Copy | What a copy contains (contents, cross-references), and how the copy is set up, such as new identifiers or cleared fields |
+| Paste | Where objects can be pasted, and changes made to them on the way in |
+
+Each policy's result is an EMF command, so a drop or a paste is one undoable change. A
+generated item provider's own overrides keep working underneath; a policy registered in code
+wins, as presentation does.
+
 ## Provisioning new objects
 
 Today a wizard is pages of feature fields, checked for type and required values, and New
@@ -134,25 +160,37 @@ Child creates one object with those values.
   - checks the form as a whole, across fields and against the model;
   - on Finish, builds one compound command that creates the object and creates or changes
     related objects, so the model stays consistent and one undo reverses everything.
-- The **wizard** shows the initializer's form. The generated field pages stay the default.
-  An application can replace the whole wizard for a class, or one page, named by its title in
-  the `wizard` annotation, with one written in SWT. Either way the replacement works on the
+- The **wizard** shows the initializer's form. Without a `wizard` annotation, its pages
+  come from the features' **categories**, as the old framework did: features of one category
+  share a page, in model order, and features without a category go on a first page.
+  - A generated model's GenModel categories reach Vernacular already, through the item
+    provider's `IItemPropertyDescriptor.getCategory()`.
+  - A dynamic model has no GenModel, so a `category` key in the presentation annotation on a
+    feature gives the same.
+  - The property sheet groups by the same categories, so the two views agree.
+  - A `wizard` annotation, or code, still chooses pages explicitly.
+- An application can replace the whole wizard for a class, or one page, named by its title,
+  with one written in SWT. Either way the replacement works on the
   same initializer, so the provisioning logic stays in one place.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 
-### EMF Forms
+### Declarative layout
 
-EMF Forms renders forms from view models and would make richer pages cheaper. It is not
-planned as a dependency:
+Field pages give each field a row. Richer layouts (sections, columns, field groups, a choice of
+widget) are cheaper to declare than to code. The candidates:
 
-- The newest release announcement found is 1.25.0, with Eclipse 2020-09.
-- The project says it will leave the Eclipse release train, and that active development or
-  long-term support is to be asked about on its forum.
+| Option | For | Against |
+|---|---|---|
+| EMF Forms | Declarative view models made for this | The newest release announcement found is 1.25.0, with Eclipse 2020-09; the project says it will leave the Eclipse release train |
+| EEF (Extended Editing Framework) | Declarative forms and property views, used by Sirius and by Papyrus 7.0 (Eclipse 2025-06) | Brings Sirius-style descriptions and the AQL expression language; built around the Properties view more than wizards; no recent release of its own was found |
+| A small layout model of Vernacular's own | An Ecore model of pages, sections, field order, columns and a widget hint per field, with the same conditions as decorators; no new dependency, and editable with Vernacular itself | Must be kept small, or it becomes another EMF Forms to maintain |
+| Code: Eclipse Forms toolkit and JFace data binding | Part of the platform and maintained | Not declarative; it is what replacement pages are written with anyway |
 
-Vernacular targets current Eclipse releases, so depending on it risks being held back. A page
-written with EMF Forms can still be used as a replacement page by an application that accepts
-that dependency.
+**Leaning:** a small layout model of Vernacular's own, with category pages as the default
+that needs no layout at all, and replacement pages in code for the rest. EEF is worth a closer
+look if the Properties view should be described the same way later. An application can still
+use EMF Forms for a replacement page if it accepts that dependency.
 
 ## Decisions
 
@@ -164,13 +202,19 @@ that dependency.
   value present, an empty list or an enumeration literal, also across children by a path.
 - **Wizards can be replaced whole, per class, or one page at a time**, both on the same
   initializer.
+- **Drag and drop, copy and paste are customized by editing policies** per class, consulted
+  by Vernacular's item provider decorator before the item provider's own commands.
+- **Wizard pages default to feature categories**: the GenModel's for generated models, a
+  `category` annotation for dynamic ones, shared with the property sheet.
+- **EMF Forms is not a dependency.**
 
 ## Open questions
 
-- **Other areas.** Labels and icons, menus and provisioning come from real applications.
-  Other areas may need the same treatment:
-  - Table columns show a feature or the label; they can't show a value computed in code.
-  - Drag and drop uses EMF's default drop behavior, which applications can't change.
-  - Copy and paste use EMF's defaults, with no hook for, say, new identifiers on paste.
-
-  Property sheet editors can already be chosen in code, per feature, type or name.
+- **Declarative layout.** A small layout model of Vernacular's own, EEF, or code only? If our
+  own, where does a layout live: in the Ecore model's annotations, or in a separate layout file
+  next to it?
+- **Computed table columns.** Table columns show a feature or the label; they can't show a
+  value computed in code. Do applications need that?
+- **Other areas.** Labels and icons, menus, drag and drop, copy and paste, and provisioning
+  come from real applications. Property sheet editors can already be chosen in code, per
+  feature, type or name. Other areas may still need the same treatment.
