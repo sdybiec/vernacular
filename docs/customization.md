@@ -53,8 +53,11 @@ suits a different kind of metadata, so it is split by what it describes.
 
 **The Vernacular model file:**
 
-- It is an EMF model itself, so it can be edited with Vernacular, and refers to classes and
-  features of the domain model by URI.
+- It is an EMF model itself, so it can be edited with Vernacular.
+- It states its package once and refers to classes, features and paths by name within it
+  (`Writer`, `Writer/name`, `books.loans.due`), not by full URI. Cambium puts the version in
+  each nsURI (`.../library/2.0.0`), so full URIs would break on every new version even
+  without renames.
 - Every reference is checked when the file loads, and every mistake is listed at once, as
   `ModelRules` does for validation annotations today.
 - It is not versioned with the model: it describes the current version only.
@@ -69,8 +72,9 @@ suits a different kind of metadata, so it is split by what it describes.
   or in the generated `.app` plug-in, not beside the domain model's `.ecore`. Presentation is
   the application's choice, several applications can present one model differently, models
   you don't own need no change, and the file doesn't have to pick a model version's folder.
-- **Each file states the nsURI it describes.** Loading checks it against the registered
-  package, so a file written for another model or version fails with a clear message.
+- **Each file states the package it describes, and the model version it was last checked
+  against.** Loading checks the package, so a file written for another model fails with a
+  clear message.
 - **Several files combine in the order given**, and a later file wins per setting, so an
   application can add to a shared base file. Two settings for the same thing within one file
   are an error.
@@ -86,10 +90,28 @@ Librarian's keep working. The Vernacular model file is the documented home for a
 beyond a simple label, grouping or column list. In the sections below, "an annotation" for
 presentation means either.
 
-**The cost** is renames. Annotations move with the element they annotate; a separate file
-refers by name, so a renamed class or feature breaks it. Checking on load finds every broken
-reference. Cambium's rename migrators already describe renames between model versions, so they
-could also rewrite the file's references when a model moves to a new version.
+**Renames.** Annotations move with the element they annotate; a separate file refers by name,
+so a renamed class or feature breaks it. Renames happen two ways, handled differently:
+
+- **A new model version.** Loading against a newer version than the file records is allowed
+  when every name still resolves, with a warning that the file is out of date. To catch up, an
+  **Update to Current Model Version** command maps every name through the model's Cambium
+  migrators, version by version, and records the new version.
+  - It uses the same mapping the data migration uses, so the file follows exactly what happens
+    to the data. Cambium's `NameMatchingVersionCopier` maps each class and feature through its
+    declared renames (`declareClassRename`, `declareFeatureRename`, which
+    `ModelEvolution.renaming(...)` uses) and its code hooks (`mapToDifferentEClass`,
+    `mapToDifferentFeature`). Part of that is protected, so the command needs a small accessor.
+  - Names it can't map, such as those behind a migrator that isn't a copier, are listed for
+    you to fix.
+  - The result is an ordinary change to the file, reviewed before it is committed.
+  - Renames are never applied silently at load time: the file on disk would then say something
+    different from what the application does.
+- **A rename during development**, in the current `.ecore`, with no new version. In the IDE,
+  the tools feature checks `.vernacular` files against the workspace's `.ecore` files as they
+  change, with problem markers and the closest existing name as a suggestion. At run time,
+  loading is the backstop: every broken name is an error, all listed at once, each with a
+  suggestion.
 
 ## Dependencies
 
@@ -310,13 +332,15 @@ An application can still use EMF Forms for a replacement page if it accepts that
   settings on the GenModel. Code wins over the file, which wins over
   annotations; presentation annotations stay supported as shortcuts.
 - **Applications name their Vernacular model files in code.** The files live in the
-  application's bundle, state the nsURI they describe, and combine in order, later files
+  application's bundle, state the package they describe, and combine in order, later files
   winning. No run-time lookup by name and no extension point for now.
+- **Files refer to the model by name within its package**, and record the model version they
+  were last checked against. An **Update to Current Model Version** command maps names
+  through the model's Cambium migrators; renames are never applied at load time. The IDE
+  checks files against the workspace's models as they change.
 
 ## Open questions
 
-- **Renames.** Should Cambium's rename migrators also rewrite the file's references, or should
-  renames be fixed by hand once loading reports them?
 - **Moving existing annotations.** Should a tool move presentation annotations from an
   `.ecore` into a new Vernacular model file?
 - **Other areas.** Labels and icons, menus, table columns, drag and drop, copy and paste, and
