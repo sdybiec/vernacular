@@ -32,6 +32,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.tests.LibraryModel;
 import org.vernacular.validation.tests.TeamModel;
@@ -140,6 +141,33 @@ class DocumentDerivedFeaturesTest {
 		});
 		set(ann, m.personFirst, "Zoe");
 		assertEquals(List.of("initials=ZL"), initials, "only what the code declares");
+	}
+
+	@Test
+	void aBehaviorComputesDerivedValuesAndNotifiesWhatTheyRead() {
+		Behavior behavior = Behavior.create().derived(m.personInitials,
+				p -> initial(p.eGet(m.personFirst)) + initial(p.eGet(m.personLast)), "first, last");
+		assertEquals(List.of(), document.setBehavior(behavior), "a dynamic model takes every registration");
+		assertEquals(behavior, document.getBehavior());
+		EObject team = m.newTeam("Crew");
+		EObject ann = m.newPerson("Ann", "Lee", 30);
+		m.members(team).add(ann);
+		ok(document.createNew(file("crew.team"), team));
+		List<Object> initials = new ArrayList<>();
+		ann.eAdapters().add(new AdapterImpl() {
+			@Override
+			public void notifyChanged(Notification notification) {
+				if (notification.getFeature() == m.personInitials) {
+					initials.add(notification.getNewValue());
+				}
+			}
+		});
+		set(ann, m.personLast, "Kay");
+		assertEquals(List.of("AK"), initials, "the paths it registered are watched");
+	}
+
+	private static String initial(Object name) {
+		return name instanceof String text && !text.isEmpty() ? text.substring(0, 1) : "";
 	}
 
 	@Test

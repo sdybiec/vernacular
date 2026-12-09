@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EClass;
@@ -20,6 +21,7 @@ import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.ModelAnnotations;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.path.ModelPath;
 
 /**
@@ -49,6 +51,7 @@ public final class DerivedFeatures {
 
 	private final boolean annotations;
 	private final Map<EStructuralFeature, List<ModelPath>> configured = new HashMap<>();
+	private Behavior behavior;
 
 	private DerivedFeatures(boolean annotations) {
 		this.annotations = annotations;
@@ -65,6 +68,18 @@ public final class DerivedFeatures {
 	}
 
 	/**
+	 * These dependencies, followed by the paths a behavior's derived values
+	 * declare: code set here first, then the behavior, then annotations. This
+	 * object is left as it is.
+	 */
+	public DerivedFeatures including(Behavior behavior) {
+		DerivedFeatures combined = new DerivedFeatures(annotations);
+		combined.configured.putAll(configured);
+		combined.behavior = Objects.requireNonNull(behavior, "behavior");
+		return combined;
+	}
+
+	/**
 	 * Sets what a derived feature is computed from, in the annotation's syntax.
 	 *
 	 * @throws IllegalArgumentException if the feature is not derived or a path
@@ -78,7 +93,8 @@ public final class DerivedFeatures {
 
 	/**
 	 * Returns the paths a derived feature is computed from: set in code, or
-	 * else from its annotation; empty if neither says.
+	 * else declared by an {@linkplain #including included} behavior, or else
+	 * from its annotation; empty if none says.
 	 *
 	 * @throws IllegalArgumentException if an annotation is malformed, or on a
 	 *                                  feature that is not derived
@@ -87,6 +103,9 @@ public final class DerivedFeatures {
 		List<ModelPath> paths = configured.get(feature);
 		if (paths != null) {
 			return paths;
+		}
+		if (behavior != null && !behavior.getDependencies(feature).isEmpty()) {
+			return behavior.getDependencies(feature);
 		}
 		if (annotations) {
 			String spec = ModelAnnotations.get(feature, DEPENDS_ON);

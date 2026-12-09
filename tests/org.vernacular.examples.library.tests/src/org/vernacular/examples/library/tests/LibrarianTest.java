@@ -132,6 +132,7 @@ class LibrarianTest {
 		domain.getCommandStack().execute(
 				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("author"), herbert));
 		assertEquals("*city.library - Librarian", window().getShell().getText());
+		assertEquals(1, herbert.eGet(Library.WRITER_BOOK_COUNT), "computed by Librarian's behavior");
 
 		assertEquals(List.of("Hide Books Without an Author"),
 				navigator.getFilterActions().stream().map(org.eclipse.jface.action.IAction::getText).toList(),

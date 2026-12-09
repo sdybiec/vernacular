@@ -439,6 +439,38 @@ A `ModelDocument` attaches the notifier to every model it opens whose package de
 DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
 ```
 
+`DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
+
+#### Computing derived values in code
+
+A `Behavior`, in `org.vernacular.edit.behavior`, computes a derived feature with a function, and
+declares the paths it reads in the same syntax as `dependsOn`:
+
+```java
+Behavior behavior = Behavior.create()
+        .derived(WRITER_BOOK_COUNT, writer -> ((List<?>) writer.eGet(WRITER_BOOKS)).size(), "books");
+document.setBehavior(behavior);
+```
+
+`setBehavior` installs the functions as EMF setting delegates for the root's package, so `eGet`
+computes the value, and each model the document opens notifies changes to it as if `dependsOn`
+were declared. A multi-valued feature's function returns a collection, which `eGet` gives as an
+unmodifiable `EList`. The feature must be derived; registering a function for a feature that
+isn't, or a path that doesn't exist, fails at once.
+
+- **Dynamic models** use every registration.
+- **Generated models** call a delegate only if the Ecore declared it before generation: the
+  package lists `http://www.vernacular.org/behavior` in its `settingDelegates` annotation, and
+  the feature has an annotation with that source. Everywhere else the generated getter runs, as
+  edited by hand. `setBehavior` returns a message for each registration that has no effect, and
+  logs it.
+
+The application generator writes an empty `createBehavior()` in the generated model class, which
+`getDocument()` passes to `setBehavior`. Register functions there and mark it
+`@generated NOT`. Librarian computes a writer's `bookCount` this way. Outside a document,
+`behavior.install(ePackage)` installs the functions, and
+`DerivedFeatures.fromAnnotations().including(behavior)` watches the paths they declare.
+
 ### Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in
@@ -470,8 +502,6 @@ undone, `change(runnable)` makes a change that isn't undone, such as loading, as
 executes commands on the domain's command stack as an EMF editor does. `ModelAccess.install`
 gives a domain another one, so how changes are made is decided in one place; an optional
 transactional access is planned. A `ModelDocument` gives its own with `getModelAccess()`.
-
-`DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
 
 ### Deleting safely
 
