@@ -53,6 +53,7 @@ public final class FileSettings {
 	final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
 	final Map<EClass, List<ObjectAction>> actions = new HashMap<>();
 	final Map<EStructuralFeature, String> orders = new HashMap<>();
+	final Map<EStructuralFeature, String> readOnlyWhen = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
@@ -141,6 +142,11 @@ public final class FileSettings {
 	/** A class's own navigator filters; never {@code null}. */
 	public List<TreeFilter> getFilters(EClass eClass) {
 		return filters.getOrDefault(eClass, List.of());
+	}
+
+	/** The condition under which a feature can't be changed, as written, or {@code null}. */
+	public String getReadOnlyWhen(EStructuralFeature feature) {
+		return readOnlyWhen.get(feature);
 	}
 
 	/** How the navigator orders a reference's values, as written, or {@code null}. */

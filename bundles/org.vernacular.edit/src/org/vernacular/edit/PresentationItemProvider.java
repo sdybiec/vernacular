@@ -23,6 +23,7 @@ import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemColorProvider;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
 import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
@@ -94,13 +95,17 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		return object instanceof EObject eObject ? factory.arrangedParent(eObject, parent) : parent;
 	}
 
-	/** New children of grouped references are offered on their group node instead. */
+	/**
+	 * New children of grouped references are offered on their group node
+	 * instead. Each new child has its behavior's initial values.
+	 */
 	@Override
 	public Collection<?> getNewChildDescriptors(Object object, EditingDomain editingDomain, Object sibling) {
 		Collection<?> descriptors = super.getNewChildDescriptors(object, editingDomain, sibling);
 		if (!(object instanceof EObject owner)) {
 			return descriptors;
 		}
+		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
 		List<Object> kept = new ArrayList<>();
 		for (Object descriptor : descriptors) {
 			if (descriptor instanceof CommandParameter parameter
@@ -116,6 +121,26 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 	private boolean isGrouped(EObject owner, EReference reference) {
 		Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
 		return grouping != null && grouping.isGrouped();
+	}
+
+	@Override
+	public List<IItemPropertyDescriptor> getPropertyDescriptors(Object object) {
+		List<IItemPropertyDescriptor> descriptors = super.getPropertyDescriptors(object);
+		if (!(object instanceof EObject eObject) || descriptors == null) {
+			return descriptors;
+		}
+		List<IItemPropertyDescriptor> shaped = new ArrayList<>(descriptors.size());
+		for (IItemPropertyDescriptor descriptor : descriptors) {
+			shaped.add(factory.shape(eObject, descriptor));
+		}
+		return shaped;
+	}
+
+	@Override
+	public IItemPropertyDescriptor getPropertyDescriptor(Object object, Object propertyId) {
+		IItemPropertyDescriptor descriptor = super.getPropertyDescriptor(object, propertyId);
+		return object instanceof EObject eObject && descriptor != null ? factory.shape(eObject, descriptor)
+				: descriptor;
 	}
 
 	@Override

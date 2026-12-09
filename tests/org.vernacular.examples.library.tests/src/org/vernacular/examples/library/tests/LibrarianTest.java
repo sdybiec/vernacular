@@ -147,6 +147,14 @@ class LibrarianTest {
 				"Librarian's reaction trims a title");
 		domain.getCommandStack().undo();
 		assertEquals("Dune", dune.eGet(Library.BOOK.getEStructuralFeature("title")), "one Undo reverts both");
+		org.vernacular.edit.behavior.Behavior behavior = org.vernacular.edit.behavior.Behavior.of(dune);
+		EObject untitled = EcoreUtil.create(Library.BOOK);
+		behavior.initialize(untitled, library);
+		assertEquals("Untitled", untitled.eGet(Library.BOOK.getEStructuralFeature("title")), "an initial value");
+		EObject elsewhere = EcoreUtil.create(Library.WRITER);
+		EcoreUtil.create(Library.LIBRARY).eSet(Library.LIBRARY_WRITERS, List.of(elsewhere));
+		assertEquals(List.of(herbert), List.copyOf(behavior.getChoices(dune, Library.BOOK.getEStructuralFeature("author"),
+				List.of(herbert, elsewhere))), "authors are chosen from the book's own library");
 
 		assertEquals(List.of("Hide Books Without an Author"),
 				navigator.getFilterActions().stream().map(org.eclipse.jface.action.IAction::getText).toList(),

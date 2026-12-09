@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -261,6 +262,21 @@ class PresentationMoveTest {
 		assertEquals(List.of("Hide Unnamed: no name: true", "Coded: code: false"), productEntry.getFilters().stream()
 				.map(f -> f.getName() + ": " + f.getCondition() + ": " + f.isOn()).toList());
 		VernacularFiles.register(shop, file);
+	}
+
+	@Test
+	void movesReadOnlyConditions() {
+		EStructuralFeature name = product.getEStructuralFeature("name");
+		annotate(name, Presentation.SOURCE, Presentation.READ_ONLY_WHEN, "code");
+		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
+		PresentationMove.Result result = PresentationMove.move(shop, file);
+		assertTrue(result.moved().contains("Product.name: readOnlyWhen"), result.toString());
+		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+				.orElseThrow();
+		assertEquals("code", productEntry.getFeatures().stream().filter(f -> f.getName().equals("name"))
+				.findFirst().orElseThrow().getReadOnlyWhen());
+		VernacularFiles.register(shop, file);
+		assertEquals("code", Presentation.fromAnnotations().getReadOnlyWhen(name).getSource());
 	}
 
 	@Test

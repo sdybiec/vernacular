@@ -795,6 +795,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getFeatureSettings_ReadOnlyWhen() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getGrouping() {
 		return groupingEClass;
 	}
@@ -1053,6 +1063,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(featureSettingsEClass, FEATURE_SETTINGS__PARTITIONING);
 		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__EDITOR);
 		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__ORDER);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__READ_ONLY_WHEN);
 
 		groupingEClass = createEClass(GROUPING);
 		createEAttribute(groupingEClass, GROUPING__GROUPED);
@@ -1181,6 +1192,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getFeatureSettings_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureSettings_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureSettings_Order(), ecorePackage.getEString(), "order", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_ReadOnlyWhen(), ecorePackage.getEString(), "readOnlyWhen", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(groupingEClass, Grouping.class, "Grouping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getGrouping_Grouped(), ecorePackage.getEBoolean(), "grouped", "true", 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1425,6 +1437,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "How the navigator orders a reference\'s values: label, or a path such as title, optionally followed by descending. The model keeps its own order."
+		   });
+		addAnnotation
+		  (getFeatureSettings_ReadOnlyWhen(),
+		   source,
+		   new String[] {
+			   "documentation", "A condition of the object, as for decorators, under which the feature can\'t be changed, such as checkedOut or status = lost."
 		   });
 		addAnnotation
 		  (groupingEClass,

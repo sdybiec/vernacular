@@ -78,6 +78,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureSettings/partitioning"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureSettings/editor"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureSettings/order"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureSettings/readOnlyWhen"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//Grouping">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Grouping/grouped"/>

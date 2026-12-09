@@ -38,6 +38,7 @@ import org.vernacular.model.VernacularPackage;
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getPartitioning <em>Partitioning</em>}</li>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getEditor <em>Editor</em>}</li>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getOrder <em>Order</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getReadOnlyWhen <em>Read Only When</em>}</li>
  * </ul>
  *
  * @generated
@@ -162,6 +163,26 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected String order = ORDER_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getReadOnlyWhen() <em>Read Only When</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getReadOnlyWhen()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String READ_ONLY_WHEN_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getReadOnlyWhen() <em>Read Only When</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getReadOnlyWhen()
+	 * @generated
+	 * @ordered
+	 */
+	protected String readOnlyWhen = READ_ONLY_WHEN_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -393,6 +414,29 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public String getReadOnlyWhen() {
+		return readOnlyWhen;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setReadOnlyWhen(String newReadOnlyWhen) {
+		String oldReadOnlyWhen = readOnlyWhen;
+		readOnlyWhen = newReadOnlyWhen;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__READ_ONLY_WHEN, oldReadOnlyWhen, readOnlyWhen));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
@@ -425,6 +469,8 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 				return getEditor();
 			case VernacularPackage.FEATURE_SETTINGS__ORDER:
 				return getOrder();
+			case VernacularPackage.FEATURE_SETTINGS__READ_ONLY_WHEN:
+				return getReadOnlyWhen();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -457,6 +503,9 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 				return;
 			case VernacularPackage.FEATURE_SETTINGS__ORDER:
 				setOrder((String)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__READ_ONLY_WHEN:
+				setReadOnlyWhen((String)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -491,6 +540,9 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.FEATURE_SETTINGS__ORDER:
 				setOrder(ORDER_EDEFAULT);
 				return;
+			case VernacularPackage.FEATURE_SETTINGS__READ_ONLY_WHEN:
+				setReadOnlyWhen(READ_ONLY_WHEN_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -517,6 +569,8 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 				return EDITOR_EDEFAULT == null ? editor != null : !EDITOR_EDEFAULT.equals(editor);
 			case VernacularPackage.FEATURE_SETTINGS__ORDER:
 				return ORDER_EDEFAULT == null ? order != null : !ORDER_EDEFAULT.equals(order);
+			case VernacularPackage.FEATURE_SETTINGS__READ_ONLY_WHEN:
+				return READ_ONLY_WHEN_EDEFAULT == null ? readOnlyWhen != null : !READ_ONLY_WHEN_EDEFAULT.equals(readOnlyWhen);
 		}
 		return super.eIsSet(featureID);
 	}
@@ -541,6 +595,8 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		result.append(editor);
 		result.append(", order: ");
 		result.append(order);
+		result.append(", readOnlyWhen: ");
+		result.append(readOnlyWhen);
 		result.append(')');
 		return result.toString();
 	}
