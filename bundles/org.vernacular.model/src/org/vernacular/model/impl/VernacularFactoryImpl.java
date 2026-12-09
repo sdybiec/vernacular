@@ -74,6 +74,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.NO_PARTITIONS: return createNoPartitions();
 			case VernacularPackage.FIXED_SIZE_PARTITIONS: return createFixedSizePartitions();
 			case VernacularPackage.CLASSIFIED_PARTITIONS: return createClassifiedPartitions();
+			case VernacularPackage.ENUM_SETTINGS: return createEnumSettings();
+			case VernacularPackage.LITERAL_SETTINGS: return createLiteralSettings();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -198,6 +200,28 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public ClassifiedPartitions createClassifiedPartitions() {
 		ClassifiedPartitionsImpl classifiedPartitions = new ClassifiedPartitionsImpl();
 		return classifiedPartitions;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EnumSettings createEnumSettings() {
+		EnumSettingsImpl enumSettings = new EnumSettingsImpl();
+		return enumSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public LiteralSettings createLiteralSettings() {
+		LiteralSettingsImpl literalSettings = new LiteralSettingsImpl();
+		return literalSettings;
 	}
 
 	/**

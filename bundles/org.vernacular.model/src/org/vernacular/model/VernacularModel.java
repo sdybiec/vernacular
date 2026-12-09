@@ -29,6 +29,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.VernacularModel#getPackageURI <em>Package URI</em>}</li>
  *   <li>{@link org.vernacular.model.VernacularModel#getModelVersion <em>Model Version</em>}</li>
  *   <li>{@link org.vernacular.model.VernacularModel#getClasses <em>Classes</em>}</li>
+ *   <li>{@link org.vernacular.model.VernacularModel#getEnums <em>Enums</em>}</li>
  * </ul>
  *
  * @see org.vernacular.model.VernacularPackage#getVernacularModel()
@@ -97,5 +98,17 @@ public interface VernacularModel extends EObject {
 	 * @generated
 	 */
 	EList<ClassSettings> getClasses();
+
+	/**
+	 * Returns the value of the '<em><b>Enums</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.EnumSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Enums</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getVernacularModel_Enums()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<EnumSettings> getEnums();
 
 } // VernacularModel

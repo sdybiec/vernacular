@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -35,9 +36,9 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.Partition;
-import org.vernacular.edit.Presentation;
 import org.vernacular.edit.init.Initialization.Page;
 
 /**
@@ -110,6 +111,10 @@ public final class InitializationForm {
 	}
 
 	private String label(EStructuralFeature feature, AdapterFactory adapterFactory) {
+		String explicit = DisplayNames.explicitName(feature);
+		if (explicit != null) {
+			return explicit;
+		}
 		if (adapterFactory != null
 				&& adapterFactory.adapt(object, IItemPropertySource.class) instanceof IItemPropertySource source) {
 			IItemPropertyDescriptor descriptor = source.getPropertyDescriptor(object, feature);
@@ -117,7 +122,7 @@ public final class InitializationForm {
 				return descriptor.getDisplayName(object);
 			}
 		}
-		return Presentation.humanize(feature.getName());
+		return DisplayNames.name(feature);
 	}
 
 	public EObject getObject() {
@@ -178,12 +183,26 @@ public final class InitializationForm {
 			return "";
 		}
 		if (value instanceof Enumerator enumerator) {
-			return enumerator.getLiteral();
+			String name = DisplayNames.enumerator(enumOf(enumerator), enumerator);
+			return name != null ? name : enumerator.getLiteral();
 		}
 		if (value instanceof EObject && labels != null) {
 			return labels.getText(value);
 		}
 		return String.valueOf(value);
+	}
+
+	/** The enumeration a value belongs to: its own, or that of a feature of the object of its class. */
+	private EEnum enumOf(Enumerator enumerator) {
+		if (enumerator instanceof EEnumLiteral literal) {
+			return literal.getEEnum();
+		}
+		for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
+			if (feature.getEType() instanceof EEnum eEnum && eEnum.getInstanceClass() == enumerator.getClass()) {
+				return eEnum;
+			}
+		}
+		return null;
 	}
 
 	/** One feature to fill in. */
@@ -204,6 +223,11 @@ public final class InitializationForm {
 
 		public String getLabel() {
 			return label;
+		}
+
+		/** The feature's description, shown as help, or {@code null}. */
+		public String getDescription() {
+			return DisplayNames.description(feature);
 		}
 
 		public boolean isRequired() {
@@ -334,6 +358,6 @@ public final class InitializationForm {
 		if (instance == Date.class) {
 			return "a date";
 		}
-		return "a valid " + Presentation.humanize(type.getName()).toLowerCase(java.util.Locale.ROOT);
+		return "a valid " + DisplayNames.name(type).toLowerCase(java.util.Locale.ROOT);
 	}
 }

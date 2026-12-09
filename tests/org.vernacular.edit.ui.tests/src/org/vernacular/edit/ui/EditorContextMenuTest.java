@@ -40,6 +40,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
@@ -145,6 +146,18 @@ class EditorContextMenuTest {
 		newBook.run();
 		assertEquals(2, m.books(library).size());
 		assertTrue(menu.getUndoAction().isEnabled(), "the creation can be undone");
+	}
+
+	@Test
+	void newChildEntriesUseDisplayNames() {
+		try {
+			DisplayNames.setName(m.novel, "Story");
+			List<String> texts = submenu(open(books), "&New Child").stream().map(IAction::getText).toList();
+			assertTrue(texts.contains("Story"), texts.toString());
+			assertTrue(texts.stream().anyMatch(t -> t.contains("Book")), texts.toString());
+		} finally {
+			DisplayNames.setName(m.novel, null);
+		}
 	}
 
 	@Test

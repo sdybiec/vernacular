@@ -332,6 +332,52 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.EnumSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected EnumSettingsItemProvider enumSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.EnumSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createEnumSettingsAdapter() {
+		if (enumSettingsItemProvider == null) {
+			enumSettingsItemProvider = new EnumSettingsItemProvider(this);
+		}
+
+		return enumSettingsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.LiteralSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected LiteralSettingsItemProvider literalSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.LiteralSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createLiteralSettingsAdapter() {
+		if (literalSettingsItemProvider == null) {
+			literalSettingsItemProvider = new LiteralSettingsItemProvider(this);
+		}
+
+		return literalSettingsItemProvider;
+	}
+
+	/**
 	 * This returns the root adapter factory that contains this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -447,6 +493,8 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (noPartitionsItemProvider != null) noPartitionsItemProvider.dispose();
 		if (fixedSizePartitionsItemProvider != null) fixedSizePartitionsItemProvider.dispose();
 		if (classifiedPartitionsItemProvider != null) classifiedPartitionsItemProvider.dispose();
+		if (enumSettingsItemProvider != null) enumSettingsItemProvider.dispose();
+		if (literalSettingsItemProvider != null) literalSettingsItemProvider.dispose();
 	}
 
 }

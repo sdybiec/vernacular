@@ -128,6 +128,24 @@ public interface VernacularFactory extends EFactory {
 	ClassifiedPartitions createClassifiedPartitions();
 
 	/**
+	 * Returns a new object of class '<em>Enum Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Enum Settings</em>'.
+	 * @generated
+	 */
+	EnumSettings createEnumSettings();
+
+	/**
+	 * Returns a new object of class '<em>Literal Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Literal Settings</em>'.
+	 * @generated
+	 */
+	LiteralSettings createLiteralSettings();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

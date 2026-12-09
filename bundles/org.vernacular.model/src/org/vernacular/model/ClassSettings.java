@@ -28,6 +28,9 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}</li>
@@ -87,6 +90,81 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	void setLabel(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Display Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The singular name shown for the class, such as in wizards and New Child menus. A name starting with % is a key looked up in the properties file beside the Vernacular model file.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Display Name</em>' attribute.
+	 * @see #setDisplayName(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_DisplayName()
+	 * @model
+	 * @generated
+	 */
+	String getDisplayName();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Display Name</em>' attribute.
+	 * @see #getDisplayName()
+	 * @generated
+	 */
+	void setDisplayName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Plural Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The plural name shown for the class, such as on group nodes. A name starting with % is a key looked up in the properties file beside the Vernacular model file.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Plural Name</em>' attribute.
+	 * @see #setPluralName(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_PluralName()
+	 * @model
+	 * @generated
+	 */
+	String getPluralName();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Plural Name</em>' attribute.
+	 * @see #getPluralName()
+	 * @generated
+	 */
+	void setPluralName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Description</em>' attribute.
+	 * @see #setDescription(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Description()
+	 * @model
+	 * @generated
+	 */
+	String getDescription();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Description</em>' attribute.
+	 * @see #getDescription()
+	 * @generated
+	 */
+	void setDescription(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Group References</b></em>' attribute.

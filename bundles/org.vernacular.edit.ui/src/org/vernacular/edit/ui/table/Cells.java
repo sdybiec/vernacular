@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -36,6 +37,7 @@ import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
@@ -99,6 +101,12 @@ final class Cells {
 		if (value instanceof Collection<?> values && feature instanceof EReference) {
 			return String.join(", ", values.stream().map(labels::getText).toList());
 		}
+		if (feature.getEType() instanceof EEnum eEnum && !feature.isMany()) {
+			String name = DisplayNames.explicitEnumerator(eEnum, value);
+			if (name != null) {
+				return name;
+			}
+		}
 		IItemPropertyDescriptor descriptor = getDescriptor(object, feature);
 		if (descriptor != null) {
 			return descriptor.getLabelProvider(object).getText(value);
@@ -151,8 +159,15 @@ final class Cells {
 		return null;
 	}
 
-	/** A feature's display name, from a sample of a class that has it, or its name capitalized. */
+	/**
+	 * A feature's display name: from code or a Vernacular model file, else
+	 * from a sample of a class that has it, else from {@link DisplayNames}.
+	 */
 	String getHeader(EStructuralFeature feature, EClass rowType) {
+		String explicit = DisplayNames.explicitName(feature);
+		if (explicit != null) {
+			return explicit;
+		}
 		if (!rowType.isAbstract() && !rowType.isInterface()) {
 			EObject sample = EcoreUtil.create(rowType);
 			try {
@@ -164,8 +179,7 @@ final class Cells {
 				sample.eAdapters().clear();
 			}
 		}
-		String name = feature.getName();
-		return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		return DisplayNames.name(feature);
 	}
 
 	/**

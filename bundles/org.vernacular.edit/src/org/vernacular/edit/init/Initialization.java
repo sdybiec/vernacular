@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.file.FileSettings;
 import org.vernacular.model.WizardPage;
@@ -129,7 +130,7 @@ public class Initialization {
 			WizardPage filePage = filePages.get(i);
 			String title = filePage.getTitle();
 			if (title == null || title.isBlank()) {
-				title = Presentation.humanize(eClass.getName());
+				title = DisplayNames.name(eClass);
 				if (filePages.size() > 1) {
 					title = title + " (" + (i + 1) + " of " + filePages.size() + ")";
 				}
@@ -155,7 +156,7 @@ public class Initialization {
 		String[] parts = spec.split("\\|");
 		for (int i = 0; i < parts.length; i++) {
 			String part = parts[i].strip();
-			String title = Presentation.humanize(eClass.getName());
+			String title = DisplayNames.name(eClass);
 			int colon = part.indexOf(':');
 			if (colon >= 0) {
 				title = part.substring(0, colon).strip();

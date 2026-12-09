@@ -142,6 +142,7 @@ public class Presentation {
 	private final Map<String, PartitionClassifier> classifiers = new HashMap<>();
 	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
 	private static final String UNGROUPED = new String("ungrouped");
+	private static final String DEFAULT_LABEL = new String("default");
 
 	/**
 	 * A presentation read from the Vernacular model files registered on the
@@ -161,6 +162,30 @@ public class Presentation {
 		classifiers.put(FIRST_LETTER, PartitionClassifier.byFirstLetter(0));
 	}
 
+	/**
+	 * Sets the name shown for a class, feature or enumeration value, as
+	 * {@link DisplayNames#setName} does: for every view of its package.
+	 */
+	public Presentation name(org.eclipse.emf.ecore.ENamedElement element, String name) {
+		DisplayNames.setName(element, name);
+		return changed();
+	}
+
+	/** Sets the plural name shown for a class, as {@link DisplayNames#setPlural} does. */
+	public Presentation plural(EClass eClass, String plural) {
+		DisplayNames.setPlural(eClass, plural);
+		return changed();
+	}
+
+	/**
+	 * Sets the description of a class, feature or enumeration value, as
+	 * {@link DisplayNames#setDescription} does.
+	 */
+	public Presentation description(org.eclipse.emf.ecore.ENamedElement element, String description) {
+		DisplayNames.setDescription(element, description);
+		return changed();
+	}
+
 	/** Sets the label template for a class and its subclasses. */
 	public Presentation label(EClass eClass, String template) {
 		LabelTemplate.compile(template, eClass); // fail early
@@ -172,12 +197,12 @@ public class Presentation {
 	/**
 	 * Shows a many-valued containment reference's values under a group node.
 	 *
-	 * @param label the group node's name, or {@code null} for the reference's
-	 *              name
+	 * @param label the group node's name, or {@code null} for
+	 *              {@link DisplayNames#groupLabel the reference's default}
 	 */
 	public Presentation group(EReference reference, String label) {
 		checkGroupable(reference);
-		groupLabels.put(reference, label != null ? label : humanize(reference.getName()));
+		groupLabels.put(reference, label != null ? label : DEFAULT_LABEL);
 		return changed();
 	}
 
@@ -274,16 +299,16 @@ public class Presentation {
 			if (fileGrouping != null) {
 				label = !fileGrouping.isGrouped() ? UNGROUPED
 						: fileGrouping.getLabel() != null && !fileGrouping.getLabel().isBlank() ? fileGrouping.getLabel()
-								: humanize(reference.getName());
+								: DisplayNames.groupLabel(reference);
 			}
 			if (label == null) {
 				String group = annotation(reference, GROUP);
 				label = group == null ? null
 						: "false".equalsIgnoreCase(group) ? UNGROUPED
-								: "true".equalsIgnoreCase(group) ? humanize(reference.getName()) : group;
+								: "true".equalsIgnoreCase(group) ? DisplayNames.groupLabel(reference) : group;
 			}
-			if (label == null && groupByDefault) {
-				label = humanize(reference.getName());
+			if (label == DEFAULT_LABEL || label == null && groupByDefault) {
+				label = DisplayNames.groupLabel(reference);
 			}
 			Partitioning partitioning = partitionings.get(reference);
 			if (partitioning == null) {

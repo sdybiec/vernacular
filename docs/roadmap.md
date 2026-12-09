@@ -173,13 +173,13 @@ annotations already give, so it is tested against existing behavior.
 | ✅ | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
 | ✅ | Librarian moves its presentation into a `.vernacular` file, and its `onDelete` to the domain source |
 
-## Stage 9: Presentation (planned)
+## Stage 9: Presentation (in progress)
 
 Labels, icons and what the navigator and tables show, customized in code and in the file.
 
 | | |
 |---|---|
-| | Names and localization: display names for classes (singular and plural), features and enumeration values, with descriptions; `%key` names translated from a properties file; falling back to a generated item provider's strings, then the humanized identifier |
+| ✅ | Names and localization: display names for classes (singular and plural), features and enumeration values, with descriptions; `%key` names translated from a properties file; falling back to a generated item provider's strings, then the humanized identifier |
 | | Labels computed in code, with their dependencies, beside today's templates; styled labels |
 | | Tooltips: a template or a function with dependencies, per class and per table column |
 | | Icons and decorators: a base image from code or the file, and decorators with a condition, an image, a corner, a priority and dependencies on child or parent state. The validation overlay becomes one decorator. Annotations declare conditions that need no logic |

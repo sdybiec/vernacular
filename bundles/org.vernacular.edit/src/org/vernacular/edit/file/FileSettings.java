@@ -15,7 +15,10 @@ import java.util.Map;
 
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.model.Column;
@@ -48,6 +51,9 @@ public final class FileSettings {
 	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
 	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
 	final Map<EStructuralFeature, String> editors = new HashMap<>();
+	final Map<ENamedElement, String> names = new HashMap<>();
+	final Map<EClass, String> plurals = new HashMap<>();
+	final Map<ENamedElement, String> descriptions = new HashMap<>();
 
 	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
 		this.ePackage = ePackage;
@@ -75,8 +81,11 @@ public final class FileSettings {
 		if (element instanceof EPackage ePackage) {
 			return ePackage;
 		}
-		if (element instanceof EClass eClass) {
-			return eClass.getEPackage();
+		if (element instanceof EClassifier classifier) {
+			return classifier.getEPackage();
+		}
+		if (element instanceof EEnumLiteral literal && literal.getEEnum() != null) {
+			return literal.getEEnum().getEPackage();
 		}
 		if (element instanceof EStructuralFeature feature && feature.getEContainingClass() != null) {
 			return feature.getEContainingClass().getEPackage();
@@ -137,6 +146,27 @@ public final class FileSettings {
 	/** The name of a feature's property editor. */
 	public String getEditor(EStructuralFeature feature) {
 		return editors.get(feature);
+	}
+
+	/**
+	 * The display name a file gives a class, feature or enumeration value,
+	 * already translated, or {@code null} if none does.
+	 */
+	public String getName(ENamedElement element) {
+		return names.get(element);
+	}
+
+	/** The plural name a file gives a class, already translated, or {@code null}. */
+	public String getPlural(EClass eClass) {
+		return plurals.get(eClass);
+	}
+
+	/**
+	 * The description a file gives a class, feature or enumeration value,
+	 * already translated, or {@code null} if none does.
+	 */
+	public String getDescription(ENamedElement element) {
+		return descriptions.get(element);
 	}
 
 	void register() {

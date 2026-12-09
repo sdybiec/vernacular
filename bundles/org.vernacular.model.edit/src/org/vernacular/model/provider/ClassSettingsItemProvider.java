@@ -72,6 +72,9 @@ public class ClassSettingsItemProvider
 
 			addNamePropertyDescriptor(object);
 			addLabelPropertyDescriptor(object);
+			addDisplayNamePropertyDescriptor(object);
+			addPluralNamePropertyDescriptor(object);
+			addDescriptionPropertyDescriptor(object);
 			addGroupReferencesPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
@@ -113,6 +116,72 @@ public class ClassSettingsItemProvider
 				 getString("_UI_ClassSettings_label_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_label_feature", "_UI_ClassSettings_type"),
 				 VernacularPackage.Literals.CLASS_SETTINGS__LABEL,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Display Name feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDisplayNamePropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassSettings_displayName_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_displayName_feature", "_UI_ClassSettings_type"),
+				 VernacularPackage.Literals.CLASS_SETTINGS__DISPLAY_NAME,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Plural Name feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addPluralNamePropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassSettings_pluralName_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_pluralName_feature", "_UI_ClassSettings_type"),
+				 VernacularPackage.Literals.CLASS_SETTINGS__PLURAL_NAME,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Description feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDescriptionPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassSettings_description_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_description_feature", "_UI_ClassSettings_type"),
+				 VernacularPackage.Literals.CLASS_SETTINGS__DESCRIPTION,
 				 true,
 				 false,
 				 false,
@@ -217,6 +286,9 @@ public class ClassSettingsItemProvider
 		switch (notification.getFeatureID(ClassSettings.class)) {
 			case VernacularPackage.CLASS_SETTINGS__NAME:
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
+			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
+			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
+			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;

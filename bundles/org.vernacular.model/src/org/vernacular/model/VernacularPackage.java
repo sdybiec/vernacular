@@ -104,13 +104,22 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__CLASSES = 2;
 
 	/**
+	 * The feature id for the '<em><b>Enums</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__ENUMS = 3;
+
+	/**
 	 * The number of structural features of the '<em>Model</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL_FEATURE_COUNT = 3;
+	int VERNACULAR_MODEL_FEATURE_COUNT = 4;
 
 	/**
 	 * The number of operations of the '<em>Model</em>' class.
@@ -150,13 +159,40 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS__LABEL = 1;
 
 	/**
+	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__DISPLAY_NAME = 2;
+
+	/**
+	 * The feature id for the '<em><b>Plural Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__PLURAL_NAME = 3;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__DESCRIPTION = 4;
+
+	/**
 	 * The feature id for the '<em><b>Group References</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__GROUP_REFERENCES = 2;
+	int CLASS_SETTINGS__GROUP_REFERENCES = 5;
 
 	/**
 	 * The feature id for the '<em><b>Navigator</b></em>' containment reference list.
@@ -165,7 +201,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__NAVIGATOR = 3;
+	int CLASS_SETTINGS__NAVIGATOR = 6;
 
 	/**
 	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
@@ -174,7 +210,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__COLUMNS = 4;
+	int CLASS_SETTINGS__COLUMNS = 7;
 
 	/**
 	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
@@ -183,7 +219,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__TREE_COLUMNS = 5;
+	int CLASS_SETTINGS__TREE_COLUMNS = 8;
 
 	/**
 	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
@@ -192,7 +228,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__WIZARD = 6;
+	int CLASS_SETTINGS__WIZARD = 9;
 
 	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
@@ -201,7 +237,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 7;
+	int CLASS_SETTINGS__FEATURES = 10;
 
 	/**
 	 * The number of structural features of the '<em>Class Settings</em>' class.
@@ -210,7 +246,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 8;
+	int CLASS_SETTINGS_FEATURE_COUNT = 11;
 
 	/**
 	 * The number of operations of the '<em>Class Settings</em>' class.
@@ -426,13 +462,31 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_SETTINGS__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__DISPLAY_NAME = 1;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__DESCRIPTION = 2;
+
+	/**
 	 * The feature id for the '<em><b>Grouping</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_SETTINGS__GROUPING = 1;
+	int FEATURE_SETTINGS__GROUPING = 3;
 
 	/**
 	 * The feature id for the '<em><b>Partitioning</b></em>' containment reference.
@@ -441,7 +495,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_SETTINGS__PARTITIONING = 2;
+	int FEATURE_SETTINGS__PARTITIONING = 4;
 
 	/**
 	 * The feature id for the '<em><b>Editor</b></em>' attribute.
@@ -450,7 +504,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_SETTINGS__EDITOR = 3;
+	int FEATURE_SETTINGS__EDITOR = 5;
 
 	/**
 	 * The number of structural features of the '<em>Feature Settings</em>' class.
@@ -459,7 +513,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_SETTINGS_FEATURE_COUNT = 4;
+	int FEATURE_SETTINGS_FEATURE_COUNT = 6;
 
 	/**
 	 * The number of operations of the '<em>Feature Settings</em>' class.
@@ -648,6 +702,108 @@ public interface VernacularPackage extends EPackage {
 
 
 	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.EnumSettingsImpl <em>Enum Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.EnumSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
+	 * @generated
+	 */
+	int ENUM_SETTINGS = 13;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Literals</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_SETTINGS__LITERALS = 1;
+
+	/**
+	 * The number of structural features of the '<em>Enum Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_SETTINGS_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Enum Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.LiteralSettingsImpl <em>Literal Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.LiteralSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
+	 * @generated
+	 */
+	int LITERAL_SETTINGS = 14;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_SETTINGS__DISPLAY_NAME = 1;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_SETTINGS__DESCRIPTION = 2;
+
+	/**
+	 * The number of structural features of the '<em>Literal Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_SETTINGS_FEATURE_COUNT = 3;
+
+	/**
+	 * The number of operations of the '<em>Literal Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_SETTINGS_OPERATION_COUNT = 0;
+
+
+	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.VernacularModel <em>Model</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -691,6 +847,17 @@ public interface VernacularPackage extends EPackage {
 	EReference getVernacularModel_Classes();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.VernacularModel#getEnums <em>Enums</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Enums</em>'.
+	 * @see org.vernacular.model.VernacularModel#getEnums()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Enums();
+
+	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.ClassSettings <em>Class Settings</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -721,6 +888,39 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getClassSettings_Label();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Display Name</em>'.
+	 * @see org.vernacular.model.ClassSettings#getDisplayName()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_DisplayName();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Plural Name</em>'.
+	 * @see org.vernacular.model.ClassSettings#getPluralName()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_PluralName();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.vernacular.model.ClassSettings#getDescription()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_Description();
 
 	/**
 	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}'.
@@ -915,6 +1115,28 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getFeatureSettings_Name();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureSettings#getDisplayName <em>Display Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Display Name</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getDisplayName()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EAttribute getFeatureSettings_DisplayName();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureSettings#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getDescription()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EAttribute getFeatureSettings_Description();
+
+	/**
 	 * Returns the meta object for the containment reference '{@link org.vernacular.model.FeatureSettings#getGrouping <em>Grouping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1042,6 +1264,81 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getClassifiedPartitions_Classifier();
 
 	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.EnumSettings <em>Enum Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Enum Settings</em>'.
+	 * @see org.vernacular.model.EnumSettings
+	 * @generated
+	 */
+	EClass getEnumSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EnumSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.EnumSettings#getName()
+	 * @see #getEnumSettings()
+	 * @generated
+	 */
+	EAttribute getEnumSettings_Name();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.EnumSettings#getLiterals <em>Literals</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Literals</em>'.
+	 * @see org.vernacular.model.EnumSettings#getLiterals()
+	 * @see #getEnumSettings()
+	 * @generated
+	 */
+	EReference getEnumSettings_Literals();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.LiteralSettings <em>Literal Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Literal Settings</em>'.
+	 * @see org.vernacular.model.LiteralSettings
+	 * @generated
+	 */
+	EClass getLiteralSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.LiteralSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.LiteralSettings#getName()
+	 * @see #getLiteralSettings()
+	 * @generated
+	 */
+	EAttribute getLiteralSettings_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.LiteralSettings#getDisplayName <em>Display Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Display Name</em>'.
+	 * @see org.vernacular.model.LiteralSettings#getDisplayName()
+	 * @see #getLiteralSettings()
+	 * @generated
+	 */
+	EAttribute getLiteralSettings_DisplayName();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.LiteralSettings#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see org.vernacular.model.LiteralSettings#getDescription()
+	 * @see #getLiteralSettings()
+	 * @generated
+	 */
+	EAttribute getLiteralSettings_Description();
+
+	/**
 	 * Returns the factory that creates the instances of the model.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1099,6 +1396,14 @@ public interface VernacularPackage extends EPackage {
 		EReference VERNACULAR_MODEL__CLASSES = eINSTANCE.getVernacularModel_Classes();
 
 		/**
+		 * The meta object literal for the '<em><b>Enums</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__ENUMS = eINSTANCE.getVernacularModel_Enums();
+
+		/**
 		 * The meta object literal for the '{@link org.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1123,6 +1428,30 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute CLASS_SETTINGS__LABEL = eINSTANCE.getClassSettings_Label();
+
+		/**
+		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__DISPLAY_NAME = eINSTANCE.getClassSettings_DisplayName();
+
+		/**
+		 * The meta object literal for the '<em><b>Plural Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__PLURAL_NAME = eINSTANCE.getClassSettings_PluralName();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__DESCRIPTION = eINSTANCE.getClassSettings_Description();
 
 		/**
 		 * The meta object literal for the '<em><b>Group References</b></em>' attribute feature.
@@ -1281,6 +1610,22 @@ public interface VernacularPackage extends EPackage {
 		EAttribute FEATURE_SETTINGS__NAME = eINSTANCE.getFeatureSettings_Name();
 
 		/**
+		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_SETTINGS__DISPLAY_NAME = eINSTANCE.getFeatureSettings_DisplayName();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_SETTINGS__DESCRIPTION = eINSTANCE.getFeatureSettings_Description();
+
+		/**
 		 * The meta object literal for the '<em><b>Grouping</b></em>' containment reference feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1385,6 +1730,66 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute CLASSIFIED_PARTITIONS__CLASSIFIER = eINSTANCE.getClassifiedPartitions_Classifier();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.EnumSettingsImpl <em>Enum Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.EnumSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
+		 * @generated
+		 */
+		EClass ENUM_SETTINGS = eINSTANCE.getEnumSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute ENUM_SETTINGS__NAME = eINSTANCE.getEnumSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Literals</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ENUM_SETTINGS__LITERALS = eINSTANCE.getEnumSettings_Literals();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.LiteralSettingsImpl <em>Literal Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.LiteralSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
+		 * @generated
+		 */
+		EClass LITERAL_SETTINGS = eINSTANCE.getLiteralSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LITERAL_SETTINGS__NAME = eINSTANCE.getLiteralSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LITERAL_SETTINGS__DISPLAY_NAME = eINSTANCE.getLiteralSettings_DisplayName();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LITERAL_SETTINGS__DESCRIPTION = eINSTANCE.getLiteralSettings_Description();
 
 	}
 

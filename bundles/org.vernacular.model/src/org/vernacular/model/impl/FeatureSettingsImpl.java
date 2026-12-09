@@ -32,6 +32,8 @@ import org.vernacular.model.VernacularPackage;
  * </p>
  * <ul>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getName <em>Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getDisplayName <em>Display Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getDescription <em>Description</em>}</li>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getGrouping <em>Grouping</em>}</li>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getPartitioning <em>Partitioning</em>}</li>
  *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getEditor <em>Editor</em>}</li>
@@ -59,6 +61,46 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDisplayName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DISPLAY_NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDisplayName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String displayName = DISPLAY_NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDescription() <em>Description</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDescription()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DESCRIPTION_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDescription() <em>Description</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDescription()
+	 * @generated
+	 * @ordered
+	 */
+	protected String description = DESCRIPTION_EDEFAULT;
 
 	/**
 	 * The cached value of the '{@link #getGrouping() <em>Grouping</em>}' containment reference.
@@ -140,6 +182,52 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		name = newName;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__NAME, oldName, name));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getDisplayName() {
+		return displayName;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDisplayName(String newDisplayName) {
+		String oldDisplayName = displayName;
+		displayName = newDisplayName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME, oldDisplayName, displayName));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getDescription() {
+		return description;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDescription(String newDescription) {
+		String oldDescription = description;
+		description = newDescription;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__DESCRIPTION, oldDescription, description));
 	}
 
 	/**
@@ -281,6 +369,10 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.FEATURE_SETTINGS__NAME:
 				return getName();
+			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
+				return getDisplayName();
+			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
+				return getDescription();
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
 				return getGrouping();
 			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
@@ -301,6 +393,12 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.FEATURE_SETTINGS__NAME:
 				setName((String)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
+				setDisplayName((String)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
+				setDescription((String)newValue);
 				return;
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
 				setGrouping((Grouping)newValue);
@@ -326,6 +424,12 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.FEATURE_SETTINGS__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
+				setDisplayName(DISPLAY_NAME_EDEFAULT);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
+				setDescription(DESCRIPTION_EDEFAULT);
+				return;
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
 				setGrouping((Grouping)null);
 				return;
@@ -349,6 +453,10 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.FEATURE_SETTINGS__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
+				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
+			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
+				return DESCRIPTION_EDEFAULT == null ? description != null : !DESCRIPTION_EDEFAULT.equals(description);
 			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
 				return grouping != null;
 			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
@@ -371,6 +479,10 @@ public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (name: ");
 		result.append(name);
+		result.append(", displayName: ");
+		result.append(displayName);
+		result.append(", description: ");
+		result.append(description);
 		result.append(", editor: ");
 		result.append(editor);
 		result.append(')');

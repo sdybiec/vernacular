@@ -167,7 +167,7 @@ public class FeatureGroup extends ItemProviderAdapter
 	public String getText(Object object) {
 		Grouping grouping = getGrouping();
 		return grouping != null && grouping.isGrouped() ? grouping.groupLabel()
-				: Presentation.humanize(reference.getName());
+				: DisplayNames.groupLabel(reference);
 	}
 
 	@Override

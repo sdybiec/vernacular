@@ -27,9 +27,9 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.ECrossReferenceAdapter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.Partition;
-import org.vernacular.edit.Presentation;
 import org.vernacular.edit.delete.DeletionRules.Action;
 
 /**
@@ -249,6 +249,6 @@ public final class DeletionPlan {
 	}
 
 	private static String name(EReference reference) {
-		return Presentation.humanize(reference.getName()).toLowerCase(java.util.Locale.ROOT);
+		return DisplayNames.name(reference).toLowerCase(java.util.Locale.ROOT);
 	}
 }
