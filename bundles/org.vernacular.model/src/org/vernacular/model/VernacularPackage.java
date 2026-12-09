@@ -1,0 +1,1391 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+
+/**
+ * <!-- begin-user-doc -->
+ * The <b>Package</b> for the model.
+ * It contains accessors for the meta objects to represent
+ * <ul>
+ *   <li>each class,</li>
+ *   <li>each feature of each class,</li>
+ *   <li>each operation of each class,</li>
+ *   <li>each enum,</li>
+ *   <li>and each data type</li>
+ * </ul>
+ * <!-- end-user-doc -->
+ * <!-- begin-model-doc -->
+ * A Vernacular model file: how an application presents a domain model and how users interact with it, kept apart from the model's .ecore. Classes and features are named within the described package, so a new model version only breaks the file if names change.
+ * <!-- end-model-doc -->
+ * @see org.vernacular.model.VernacularFactory
+ * @model kind="package"
+ * @generated
+ */
+public interface VernacularPackage extends EPackage {
+	/**
+	 * The package name.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	String eNAME = "model";
+
+	/**
+	 * The package namespace URI.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	String eNS_URI = "http://www.vernacular.org/file/1.0";
+
+	/**
+	 * The package namespace name.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	String eNS_PREFIX = "vernacular";
+
+	/**
+	 * The singleton instance of the package.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	VernacularPackage eINSTANCE = org.vernacular.model.impl.VernacularPackageImpl.init();
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.VernacularModelImpl <em>Model</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.VernacularModelImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getVernacularModel()
+	 * @generated
+	 */
+	int VERNACULAR_MODEL = 0;
+
+	/**
+	 * The feature id for the '<em><b>Package URI</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__PACKAGE_URI = 0;
+
+	/**
+	 * The feature id for the '<em><b>Model Version</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__MODEL_VERSION = 1;
+
+	/**
+	 * The feature id for the '<em><b>Classes</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__CLASSES = 2;
+
+	/**
+	 * The number of structural features of the '<em>Model</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL_FEATURE_COUNT = 3;
+
+	/**
+	 * The number of operations of the '<em>Model</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.ClassSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassSettings()
+	 * @generated
+	 */
+	int CLASS_SETTINGS = 1;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__LABEL = 1;
+
+	/**
+	 * The feature id for the '<em><b>Group References</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__GROUP_REFERENCES = 2;
+
+	/**
+	 * The feature id for the '<em><b>Navigator</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__NAVIGATOR = 3;
+
+	/**
+	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__COLUMNS = 4;
+
+	/**
+	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__TREE_COLUMNS = 5;
+
+	/**
+	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__WIZARD = 6;
+
+	/**
+	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__FEATURES = 7;
+
+	/**
+	 * The number of structural features of the '<em>Class Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS_FEATURE_COUNT = 8;
+
+	/**
+	 * The number of operations of the '<em>Class Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.NavigatorTabImpl <em>Navigator Tab</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.NavigatorTabImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNavigatorTab()
+	 * @generated
+	 */
+	int NAVIGATOR_TAB = 2;
+
+	/**
+	 * The feature id for the '<em><b>Title</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAVIGATOR_TAB__TITLE = 0;
+
+	/**
+	 * The feature id for the '<em><b>References</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAVIGATOR_TAB__REFERENCES = 1;
+
+	/**
+	 * The number of structural features of the '<em>Navigator Tab</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAVIGATOR_TAB_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Navigator Tab</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAVIGATOR_TAB_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.ColumnImpl <em>Column</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.ColumnImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getColumn()
+	 * @generated
+	 */
+	int COLUMN = 3;
+
+	/**
+	 * The number of structural features of the '<em>Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int COLUMN_FEATURE_COUNT = 0;
+
+	/**
+	 * The number of operations of the '<em>Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int COLUMN_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.LabelColumnImpl <em>Label Column</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.LabelColumnImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLabelColumn()
+	 * @generated
+	 */
+	int LABEL_COLUMN = 4;
+
+	/**
+	 * The number of structural features of the '<em>Label Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LABEL_COLUMN_FEATURE_COUNT = COLUMN_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of operations of the '<em>Label Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LABEL_COLUMN_OPERATION_COUNT = COLUMN_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.FeatureColumnImpl <em>Feature Column</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.FeatureColumnImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureColumn()
+	 * @generated
+	 */
+	int FEATURE_COLUMN = 5;
+
+	/**
+	 * The feature id for the '<em><b>Feature</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN__FEATURE = COLUMN_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Feature Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN_FEATURE_COUNT = COLUMN_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Feature Column</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN_OPERATION_COUNT = COLUMN_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.WizardPageImpl <em>Wizard Page</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.WizardPageImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getWizardPage()
+	 * @generated
+	 */
+	int WIZARD_PAGE = 6;
+
+	/**
+	 * The feature id for the '<em><b>Title</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE__TITLE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Features</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE__FEATURES = 1;
+
+	/**
+	 * The number of structural features of the '<em>Wizard Page</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Wizard Page</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.FeatureSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
+	 * @generated
+	 */
+	int FEATURE_SETTINGS = 7;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Grouping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__GROUPING = 1;
+
+	/**
+	 * The feature id for the '<em><b>Partitioning</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__PARTITIONING = 2;
+
+	/**
+	 * The feature id for the '<em><b>Editor</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS__EDITOR = 3;
+
+	/**
+	 * The number of structural features of the '<em>Feature Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Feature Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.GroupingImpl <em>Grouping</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.GroupingImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getGrouping()
+	 * @generated
+	 */
+	int GROUPING = 8;
+
+	/**
+	 * The feature id for the '<em><b>Grouped</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int GROUPING__GROUPED = 0;
+
+	/**
+	 * The feature id for the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int GROUPING__LABEL = 1;
+
+	/**
+	 * The number of structural features of the '<em>Grouping</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int GROUPING_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Grouping</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int GROUPING_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.PartitioningImpl <em>Partitioning</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.PartitioningImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
+	 * @generated
+	 */
+	int PARTITIONING = 9;
+
+	/**
+	 * The number of structural features of the '<em>Partitioning</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PARTITIONING_FEATURE_COUNT = 0;
+
+	/**
+	 * The number of operations of the '<em>Partitioning</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PARTITIONING_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.NoPartitionsImpl <em>No Partitions</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.NoPartitionsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
+	 * @generated
+	 */
+	int NO_PARTITIONS = 10;
+
+	/**
+	 * The number of structural features of the '<em>No Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NO_PARTITIONS_FEATURE_COUNT = PARTITIONING_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of operations of the '<em>No Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NO_PARTITIONS_OPERATION_COUNT = PARTITIONING_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.FixedSizePartitionsImpl <em>Fixed Size Partitions</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.FixedSizePartitionsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
+	 * @generated
+	 */
+	int FIXED_SIZE_PARTITIONS = 11;
+
+	/**
+	 * The feature id for the '<em><b>Size</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIXED_SIZE_PARTITIONS__SIZE = PARTITIONING_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Fixed Size Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIXED_SIZE_PARTITIONS_FEATURE_COUNT = PARTITIONING_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Fixed Size Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIXED_SIZE_PARTITIONS_OPERATION_COUNT = PARTITIONING_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.ClassifiedPartitionsImpl <em>Classified Partitions</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.ClassifiedPartitionsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
+	 * @generated
+	 */
+	int CLASSIFIED_PARTITIONS = 12;
+
+	/**
+	 * The feature id for the '<em><b>Classifier</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASSIFIED_PARTITIONS__CLASSIFIER = PARTITIONING_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Classified Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASSIFIED_PARTITIONS_FEATURE_COUNT = PARTITIONING_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Classified Partitions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASSIFIED_PARTITIONS_OPERATION_COUNT = PARTITIONING_OPERATION_COUNT + 0;
+
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.VernacularModel <em>Model</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Model</em>'.
+	 * @see org.vernacular.model.VernacularModel
+	 * @generated
+	 */
+	EClass getVernacularModel();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.VernacularModel#getPackageURI <em>Package URI</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Package URI</em>'.
+	 * @see org.vernacular.model.VernacularModel#getPackageURI()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EAttribute getVernacularModel_PackageURI();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.VernacularModel#getModelVersion <em>Model Version</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Model Version</em>'.
+	 * @see org.vernacular.model.VernacularModel#getModelVersion()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EAttribute getVernacularModel_ModelVersion();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.VernacularModel#getClasses <em>Classes</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Classes</em>'.
+	 * @see org.vernacular.model.VernacularModel#getClasses()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Classes();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.ClassSettings <em>Class Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Settings</em>'.
+	 * @see org.vernacular.model.ClassSettings
+	 * @generated
+	 */
+	EClass getClassSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.ClassSettings#getName()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Label</em>'.
+	 * @see org.vernacular.model.ClassSettings#getLabel()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_Label();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Group References</em>'.
+	 * @see org.vernacular.model.ClassSettings#getGroupReferences()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_GroupReferences();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Navigator</em>'.
+	 * @see org.vernacular.model.ClassSettings#getNavigator()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Navigator();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Columns</em>'.
+	 * @see org.vernacular.model.ClassSettings#getColumns()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Columns();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getTreeColumns <em>Tree Columns</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Tree Columns</em>'.
+	 * @see org.vernacular.model.ClassSettings#getTreeColumns()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_TreeColumns();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getWizard <em>Wizard</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Wizard</em>'.
+	 * @see org.vernacular.model.ClassSettings#getWizard()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Wizard();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Features</em>'.
+	 * @see org.vernacular.model.ClassSettings#getFeatures()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Features();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.NavigatorTab <em>Navigator Tab</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Navigator Tab</em>'.
+	 * @see org.vernacular.model.NavigatorTab
+	 * @generated
+	 */
+	EClass getNavigatorTab();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NavigatorTab#getTitle <em>Title</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Title</em>'.
+	 * @see org.vernacular.model.NavigatorTab#getTitle()
+	 * @see #getNavigatorTab()
+	 * @generated
+	 */
+	EAttribute getNavigatorTab_Title();
+
+	/**
+	 * Returns the meta object for the attribute list '{@link org.vernacular.model.NavigatorTab#getReferences <em>References</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute list '<em>References</em>'.
+	 * @see org.vernacular.model.NavigatorTab#getReferences()
+	 * @see #getNavigatorTab()
+	 * @generated
+	 */
+	EAttribute getNavigatorTab_References();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.Column <em>Column</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Column</em>'.
+	 * @see org.vernacular.model.Column
+	 * @generated
+	 */
+	EClass getColumn();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.LabelColumn <em>Label Column</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Label Column</em>'.
+	 * @see org.vernacular.model.LabelColumn
+	 * @generated
+	 */
+	EClass getLabelColumn();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.FeatureColumn <em>Feature Column</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Column</em>'.
+	 * @see org.vernacular.model.FeatureColumn
+	 * @generated
+	 */
+	EClass getFeatureColumn();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureColumn#getFeature <em>Feature</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Feature</em>'.
+	 * @see org.vernacular.model.FeatureColumn#getFeature()
+	 * @see #getFeatureColumn()
+	 * @generated
+	 */
+	EAttribute getFeatureColumn_Feature();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.WizardPage <em>Wizard Page</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Wizard Page</em>'.
+	 * @see org.vernacular.model.WizardPage
+	 * @generated
+	 */
+	EClass getWizardPage();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.WizardPage#getTitle <em>Title</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Title</em>'.
+	 * @see org.vernacular.model.WizardPage#getTitle()
+	 * @see #getWizardPage()
+	 * @generated
+	 */
+	EAttribute getWizardPage_Title();
+
+	/**
+	 * Returns the meta object for the attribute list '{@link org.vernacular.model.WizardPage#getFeatures <em>Features</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute list '<em>Features</em>'.
+	 * @see org.vernacular.model.WizardPage#getFeatures()
+	 * @see #getWizardPage()
+	 * @generated
+	 */
+	EAttribute getWizardPage_Features();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.FeatureSettings <em>Feature Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Settings</em>'.
+	 * @see org.vernacular.model.FeatureSettings
+	 * @generated
+	 */
+	EClass getFeatureSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getName()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EAttribute getFeatureSettings_Name();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.vernacular.model.FeatureSettings#getGrouping <em>Grouping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Grouping</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getGrouping()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EReference getFeatureSettings_Grouping();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link org.vernacular.model.FeatureSettings#getPartitioning <em>Partitioning</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Partitioning</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getPartitioning()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EReference getFeatureSettings_Partitioning();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FeatureSettings#getEditor <em>Editor</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Editor</em>'.
+	 * @see org.vernacular.model.FeatureSettings#getEditor()
+	 * @see #getFeatureSettings()
+	 * @generated
+	 */
+	EAttribute getFeatureSettings_Editor();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.Grouping <em>Grouping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Grouping</em>'.
+	 * @see org.vernacular.model.Grouping
+	 * @generated
+	 */
+	EClass getGrouping();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Grouping#isGrouped <em>Grouped</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Grouped</em>'.
+	 * @see org.vernacular.model.Grouping#isGrouped()
+	 * @see #getGrouping()
+	 * @generated
+	 */
+	EAttribute getGrouping_Grouped();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Grouping#getLabel <em>Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Label</em>'.
+	 * @see org.vernacular.model.Grouping#getLabel()
+	 * @see #getGrouping()
+	 * @generated
+	 */
+	EAttribute getGrouping_Label();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.Partitioning <em>Partitioning</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Partitioning</em>'.
+	 * @see org.vernacular.model.Partitioning
+	 * @generated
+	 */
+	EClass getPartitioning();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.NoPartitions <em>No Partitions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>No Partitions</em>'.
+	 * @see org.vernacular.model.NoPartitions
+	 * @generated
+	 */
+	EClass getNoPartitions();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.FixedSizePartitions <em>Fixed Size Partitions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Fixed Size Partitions</em>'.
+	 * @see org.vernacular.model.FixedSizePartitions
+	 * @generated
+	 */
+	EClass getFixedSizePartitions();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.FixedSizePartitions#getSize <em>Size</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Size</em>'.
+	 * @see org.vernacular.model.FixedSizePartitions#getSize()
+	 * @see #getFixedSizePartitions()
+	 * @generated
+	 */
+	EAttribute getFixedSizePartitions_Size();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.ClassifiedPartitions <em>Classified Partitions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Classified Partitions</em>'.
+	 * @see org.vernacular.model.ClassifiedPartitions
+	 * @generated
+	 */
+	EClass getClassifiedPartitions();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassifiedPartitions#getClassifier <em>Classifier</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Classifier</em>'.
+	 * @see org.vernacular.model.ClassifiedPartitions#getClassifier()
+	 * @see #getClassifiedPartitions()
+	 * @generated
+	 */
+	EAttribute getClassifiedPartitions_Classifier();
+
+	/**
+	 * Returns the factory that creates the instances of the model.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the factory that creates the instances of the model.
+	 * @generated
+	 */
+	VernacularFactory getVernacularFactory();
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * Defines literals for the meta objects that represent
+	 * <ul>
+	 *   <li>each class,</li>
+	 *   <li>each feature of each class,</li>
+	 *   <li>each operation of each class,</li>
+	 *   <li>each enum,</li>
+	 *   <li>and each data type</li>
+	 * </ul>
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	interface Literals {
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.VernacularModelImpl <em>Model</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.VernacularModelImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getVernacularModel()
+		 * @generated
+		 */
+		EClass VERNACULAR_MODEL = eINSTANCE.getVernacularModel();
+
+		/**
+		 * The meta object literal for the '<em><b>Package URI</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute VERNACULAR_MODEL__PACKAGE_URI = eINSTANCE.getVernacularModel_PackageURI();
+
+		/**
+		 * The meta object literal for the '<em><b>Model Version</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute VERNACULAR_MODEL__MODEL_VERSION = eINSTANCE.getVernacularModel_ModelVersion();
+
+		/**
+		 * The meta object literal for the '<em><b>Classes</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__CLASSES = eINSTANCE.getVernacularModel_Classes();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.ClassSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassSettings()
+		 * @generated
+		 */
+		EClass CLASS_SETTINGS = eINSTANCE.getClassSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__NAME = eINSTANCE.getClassSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__LABEL = eINSTANCE.getClassSettings_Label();
+
+		/**
+		 * The meta object literal for the '<em><b>Group References</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__GROUP_REFERENCES = eINSTANCE.getClassSettings_GroupReferences();
+
+		/**
+		 * The meta object literal for the '<em><b>Navigator</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__NAVIGATOR = eINSTANCE.getClassSettings_Navigator();
+
+		/**
+		 * The meta object literal for the '<em><b>Columns</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__COLUMNS = eINSTANCE.getClassSettings_Columns();
+
+		/**
+		 * The meta object literal for the '<em><b>Tree Columns</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__TREE_COLUMNS = eINSTANCE.getClassSettings_TreeColumns();
+
+		/**
+		 * The meta object literal for the '<em><b>Wizard</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__WIZARD = eINSTANCE.getClassSettings_Wizard();
+
+		/**
+		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__FEATURES = eINSTANCE.getClassSettings_Features();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.NavigatorTabImpl <em>Navigator Tab</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.NavigatorTabImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getNavigatorTab()
+		 * @generated
+		 */
+		EClass NAVIGATOR_TAB = eINSTANCE.getNavigatorTab();
+
+		/**
+		 * The meta object literal for the '<em><b>Title</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NAVIGATOR_TAB__TITLE = eINSTANCE.getNavigatorTab_Title();
+
+		/**
+		 * The meta object literal for the '<em><b>References</b></em>' attribute list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NAVIGATOR_TAB__REFERENCES = eINSTANCE.getNavigatorTab_References();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.ColumnImpl <em>Column</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.ColumnImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getColumn()
+		 * @generated
+		 */
+		EClass COLUMN = eINSTANCE.getColumn();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.LabelColumnImpl <em>Label Column</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.LabelColumnImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getLabelColumn()
+		 * @generated
+		 */
+		EClass LABEL_COLUMN = eINSTANCE.getLabelColumn();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.FeatureColumnImpl <em>Feature Column</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.FeatureColumnImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureColumn()
+		 * @generated
+		 */
+		EClass FEATURE_COLUMN = eINSTANCE.getFeatureColumn();
+
+		/**
+		 * The meta object literal for the '<em><b>Feature</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_COLUMN__FEATURE = eINSTANCE.getFeatureColumn_Feature();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.WizardPageImpl <em>Wizard Page</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.WizardPageImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getWizardPage()
+		 * @generated
+		 */
+		EClass WIZARD_PAGE = eINSTANCE.getWizardPage();
+
+		/**
+		 * The meta object literal for the '<em><b>Title</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute WIZARD_PAGE__TITLE = eINSTANCE.getWizardPage_Title();
+
+		/**
+		 * The meta object literal for the '<em><b>Features</b></em>' attribute list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute WIZARD_PAGE__FEATURES = eINSTANCE.getWizardPage_Features();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.FeatureSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
+		 * @generated
+		 */
+		EClass FEATURE_SETTINGS = eINSTANCE.getFeatureSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_SETTINGS__NAME = eINSTANCE.getFeatureSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Grouping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_SETTINGS__GROUPING = eINSTANCE.getFeatureSettings_Grouping();
+
+		/**
+		 * The meta object literal for the '<em><b>Partitioning</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_SETTINGS__PARTITIONING = eINSTANCE.getFeatureSettings_Partitioning();
+
+		/**
+		 * The meta object literal for the '<em><b>Editor</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_SETTINGS__EDITOR = eINSTANCE.getFeatureSettings_Editor();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.GroupingImpl <em>Grouping</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.GroupingImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getGrouping()
+		 * @generated
+		 */
+		EClass GROUPING = eINSTANCE.getGrouping();
+
+		/**
+		 * The meta object literal for the '<em><b>Grouped</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute GROUPING__GROUPED = eINSTANCE.getGrouping_Grouped();
+
+		/**
+		 * The meta object literal for the '<em><b>Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute GROUPING__LABEL = eINSTANCE.getGrouping_Label();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.PartitioningImpl <em>Partitioning</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.PartitioningImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
+		 * @generated
+		 */
+		EClass PARTITIONING = eINSTANCE.getPartitioning();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.NoPartitionsImpl <em>No Partitions</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.NoPartitionsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
+		 * @generated
+		 */
+		EClass NO_PARTITIONS = eINSTANCE.getNoPartitions();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.FixedSizePartitionsImpl <em>Fixed Size Partitions</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.FixedSizePartitionsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
+		 * @generated
+		 */
+		EClass FIXED_SIZE_PARTITIONS = eINSTANCE.getFixedSizePartitions();
+
+		/**
+		 * The meta object literal for the '<em><b>Size</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIXED_SIZE_PARTITIONS__SIZE = eINSTANCE.getFixedSizePartitions_Size();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.ClassifiedPartitionsImpl <em>Classified Partitions</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.ClassifiedPartitionsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
+		 * @generated
+		 */
+		EClass CLASSIFIED_PARTITIONS = eINSTANCE.getClassifiedPartitions();
+
+		/**
+		 * The meta object literal for the '<em><b>Classifier</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASSIFIED_PARTITIONS__CLASSIFIER = eINSTANCE.getClassifiedPartitions_Classifier();
+
+	}
+
+} //VernacularPackage

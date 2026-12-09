@@ -1,0 +1,17 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: %pluginName
+Bundle-SymbolicName: org.vernacular.model.edit;singleton:=true
+Bundle-Version: 0.1.0.qualifier
+Bundle-Vendor: %providerName
+Bundle-License: EPL-2.0
+Bundle-Localization: plugin
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: org.vernacular.model.edit
+Bundle-ClassPath: .
+Bundle-Activator: org.vernacular.model.provider.VernacularEditPlugin$Implementation
+Export-Package: org.vernacular.model.provider;version="0.1.0"
+Require-Bundle: org.eclipse.core.runtime,
+ org.vernacular.model;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:=reexport
+Bundle-ActivationPolicy: lazy

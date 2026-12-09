@@ -32,6 +32,7 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.FileSettings;
 
 /**
  * Chooses the cell editor for a property, in the property sheet and in table
@@ -69,7 +70,7 @@ public final class PropertyEditors {
 		byType.put(RGB.class, color());
 	}
 
-	/** Editors chosen by annotations on the model, and by type. */
+	/** Editors chosen by the model's Vernacular model files, then its annotations, and by type. */
 	public static PropertyEditors fromAnnotations() {
 		return new PropertyEditors(true);
 	}
@@ -150,6 +151,10 @@ public final class PropertyEditors {
 	}
 
 	private static String annotation(EStructuralFeature feature) {
+		FileSettings settings = FileSettings.of(feature);
+		if (settings != null && settings.getEditor(feature) != null) {
+			return settings.getEditor(feature);
+		}
 		EAnnotation annotation = feature.getEAnnotation(Presentation.SOURCE);
 		String value = annotation == null ? null : annotation.getDetails().get(EDITOR);
 		return value == null || value.isBlank() ? null : value.trim();

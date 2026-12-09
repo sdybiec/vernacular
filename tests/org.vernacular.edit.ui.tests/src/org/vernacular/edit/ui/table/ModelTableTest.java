@@ -47,8 +47,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.ui.EditorContextMenu;
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.FeatureColumn;
+import org.vernacular.model.VernacularFactory;
+import org.vernacular.model.VernacularModel;
 import org.vernacular.validation.tests.LibraryModel;
 
 class ModelTableTest {
@@ -120,6 +125,38 @@ class ModelTableTest {
 				TableColumns.defaults(m.book).stream().map(Column::id).toList());
 		assertEquals(List.of("label", "title", "isbn", "pages", "author", "genre"),
 				TableColumns.defaults(m.novel).stream().map(Column::id).toList());
+	}
+
+	@Test
+	void aFileGivesTheSameColumnsAsTheEquivalentAnnotations() {
+		VernacularFactory files = VernacularFactory.eINSTANCE;
+		VernacularModel file = files.createVernacularModel();
+		file.setPackageURI(m.book.getEPackage().getNsURI());
+		ClassSettings bookEntry = files.createClassSettings();
+		bookEntry.setName("Book");
+		bookEntry.getColumns().add(files.createLabelColumn());
+		FeatureColumn pages = files.createFeatureColumn();
+		pages.setFeature("pages");
+		bookEntry.getColumns().add(pages);
+		ClassSettings libraryEntry = files.createClassSettings();
+		libraryEntry.setName("Library");
+		FeatureColumn genre = files.createFeatureColumn();
+		genre.setFeature("genre");
+		libraryEntry.getTreeColumns().add(genre);
+		libraryEntry.getTreeColumns().add(files.createLabelColumn());
+		file.getClasses().addAll(List.of(bookEntry, libraryEntry));
+		VernacularFiles.register(m.book.getEPackage(), file);
+		try {
+			TableColumns columns = TableColumns.fromAnnotations();
+			assertEquals(TableColumns.parse(m.book, "label, pages"), columns.getColumns(m.book));
+			assertEquals(TableColumns.parse(m.book, "label, pages"), columns.getColumns(m.novel), "inherited");
+			assertEquals(TableColumns.parseTree(m.library, "genre, label"), columns.getTreeColumns(m.library));
+			assertEquals(TableColumns.defaults(m.book), TableColumns.empty().getColumns(m.book), "files ignored");
+			assertEquals(List.of(Column.of(m.bookTitle)), columns.columns(m.book, "title").getColumns(m.book),
+					"code wins");
+		} finally {
+			VernacularFiles.unregister(m.book.getEPackage());
+		}
 	}
 
 	@Test

@@ -1,0 +1,44 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model.impl;
+
+import org.eclipse.emf.ecore.EClass;
+
+import org.vernacular.model.NoPartitions;
+import org.vernacular.model.VernacularPackage;
+
+/**
+ * <!-- begin-user-doc -->
+ * An implementation of the model object '<em><b>No Partitions</b></em>'.
+ * <!-- end-user-doc -->
+ *
+ * @generated
+ */
+public class NoPartitionsImpl extends PartitioningImpl implements NoPartitions {
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected NoPartitionsImpl() {
+		super();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected EClass eStaticClass() {
+		return VernacularPackage.Literals.NO_PARTITIONS;
+	}
+
+} //NoPartitionsImpl

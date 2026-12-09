@@ -1,0 +1,495 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model.impl;
+
+import java.util.Collection;
+
+import org.eclipse.emf.common.notify.Notification;
+import org.eclipse.emf.common.notify.NotificationChain;
+
+import org.eclipse.emf.common.util.EList;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.InternalEObject;
+
+import org.eclipse.emf.ecore.impl.ENotificationImpl;
+import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
+
+import org.eclipse.emf.ecore.util.EObjectContainmentEList;
+import org.eclipse.emf.ecore.util.InternalEList;
+
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.Column;
+import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.VernacularPackage;
+import org.vernacular.model.WizardPage;
+
+/**
+ * <!-- begin-user-doc -->
+ * An implementation of the model object '<em><b>Class Settings</b></em>'.
+ * <!-- end-user-doc -->
+ * <p>
+ * The following features are implemented:
+ * </p>
+ * <ul>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getName <em>Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getGroupReferences <em>Group References</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getNavigator <em>Navigator</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getColumns <em>Columns</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getTreeColumns <em>Tree Columns</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getWizard <em>Wizard</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getFeatures <em>Features</em>}</li>
+ * </ul>
+ *
+ * @generated
+ */
+public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements ClassSettings {
+	/**
+	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getLabel() <em>Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String LABEL_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getLabel() <em>Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected String label = LABEL_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getGroupReferences() <em>Group References</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getGroupReferences()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final Boolean GROUP_REFERENCES_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getGroupReferences() <em>Group References</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getGroupReferences()
+	 * @generated
+	 * @ordered
+	 */
+	protected Boolean groupReferences = GROUP_REFERENCES_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getNavigator() <em>Navigator</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getNavigator()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<NavigatorTab> navigator;
+
+	/**
+	 * The cached value of the '{@link #getColumns() <em>Columns</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getColumns()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<Column> columns;
+
+	/**
+	 * The cached value of the '{@link #getTreeColumns() <em>Tree Columns</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTreeColumns()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<Column> treeColumns;
+
+	/**
+	 * The cached value of the '{@link #getWizard() <em>Wizard</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getWizard()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<WizardPage> wizard;
+
+	/**
+	 * The cached value of the '{@link #getFeatures() <em>Features</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getFeatures()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<FeatureSettings> features;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassSettingsImpl() {
+		super();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected EClass eStaticClass() {
+		return VernacularPackage.Literals.CLASS_SETTINGS;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setName(String newName) {
+		String oldName = name;
+		name = newName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__NAME, oldName, name));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getLabel() {
+		return label;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setLabel(String newLabel) {
+		String oldLabel = label;
+		label = newLabel;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__LABEL, oldLabel, label));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Boolean getGroupReferences() {
+		return groupReferences;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setGroupReferences(Boolean newGroupReferences) {
+		Boolean oldGroupReferences = groupReferences;
+		groupReferences = newGroupReferences;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES, oldGroupReferences, groupReferences));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<NavigatorTab> getNavigator() {
+		if (navigator == null) {
+			navigator = new EObjectContainmentEList<NavigatorTab>(NavigatorTab.class, this, VernacularPackage.CLASS_SETTINGS__NAVIGATOR);
+		}
+		return navigator;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<Column> getColumns() {
+		if (columns == null) {
+			columns = new EObjectContainmentEList<Column>(Column.class, this, VernacularPackage.CLASS_SETTINGS__COLUMNS);
+		}
+		return columns;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<Column> getTreeColumns() {
+		if (treeColumns == null) {
+			treeColumns = new EObjectContainmentEList<Column>(Column.class, this, VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS);
+		}
+		return treeColumns;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<WizardPage> getWizard() {
+		if (wizard == null) {
+			wizard = new EObjectContainmentEList<WizardPage>(WizardPage.class, this, VernacularPackage.CLASS_SETTINGS__WIZARD);
+		}
+		return wizard;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<FeatureSettings> getFeatures() {
+		if (features == null) {
+			features = new EObjectContainmentEList<FeatureSettings>(FeatureSettings.class, this, VernacularPackage.CLASS_SETTINGS__FEATURES);
+		}
+		return features;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
+		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
+				return ((InternalEList<?>)getNavigator()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
+				return ((InternalEList<?>)getColumns()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
+				return ((InternalEList<?>)getTreeColumns()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__WIZARD:
+				return ((InternalEList<?>)getWizard()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__FEATURES:
+				return ((InternalEList<?>)getFeatures()).basicRemove(otherEnd, msgs);
+		}
+		return super.eInverseRemove(otherEnd, featureID, msgs);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Object eGet(int featureID, boolean resolve, boolean coreType) {
+		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__NAME:
+				return getName();
+			case VernacularPackage.CLASS_SETTINGS__LABEL:
+				return getLabel();
+			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
+				return getGroupReferences();
+			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
+				return getNavigator();
+			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
+				return getColumns();
+			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
+				return getTreeColumns();
+			case VernacularPackage.CLASS_SETTINGS__WIZARD:
+				return getWizard();
+			case VernacularPackage.CLASS_SETTINGS__FEATURES:
+				return getFeatures();
+		}
+		return super.eGet(featureID, resolve, coreType);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@SuppressWarnings("unchecked")
+	@Override
+	public void eSet(int featureID, Object newValue) {
+		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__NAME:
+				setName((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__LABEL:
+				setLabel((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
+				setGroupReferences((Boolean)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
+				getNavigator().clear();
+				getNavigator().addAll((Collection<? extends NavigatorTab>)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
+				getColumns().clear();
+				getColumns().addAll((Collection<? extends Column>)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
+				getTreeColumns().clear();
+				getTreeColumns().addAll((Collection<? extends Column>)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__WIZARD:
+				getWizard().clear();
+				getWizard().addAll((Collection<? extends WizardPage>)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__FEATURES:
+				getFeatures().clear();
+				getFeatures().addAll((Collection<? extends FeatureSettings>)newValue);
+				return;
+		}
+		super.eSet(featureID, newValue);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void eUnset(int featureID) {
+		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__NAME:
+				setName(NAME_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__LABEL:
+				setLabel(LABEL_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
+				setGroupReferences(GROUP_REFERENCES_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
+				getNavigator().clear();
+				return;
+			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
+				getColumns().clear();
+				return;
+			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
+				getTreeColumns().clear();
+				return;
+			case VernacularPackage.CLASS_SETTINGS__WIZARD:
+				getWizard().clear();
+				return;
+			case VernacularPackage.CLASS_SETTINGS__FEATURES:
+				getFeatures().clear();
+				return;
+		}
+		super.eUnset(featureID);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean eIsSet(int featureID) {
+		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__NAME:
+				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.CLASS_SETTINGS__LABEL:
+				return LABEL_EDEFAULT == null ? label != null : !LABEL_EDEFAULT.equals(label);
+			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
+				return GROUP_REFERENCES_EDEFAULT == null ? groupReferences != null : !GROUP_REFERENCES_EDEFAULT.equals(groupReferences);
+			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
+				return navigator != null && !navigator.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
+				return columns != null && !columns.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
+				return treeColumns != null && !treeColumns.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__WIZARD:
+				return wizard != null && !wizard.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__FEATURES:
+				return features != null && !features.isEmpty();
+		}
+		return super.eIsSet(featureID);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String toString() {
+		if (eIsProxy()) return super.toString();
+
+		StringBuilder result = new StringBuilder(super.toString());
+		result.append(" (name: ");
+		result.append(name);
+		result.append(", label: ");
+		result.append(label);
+		result.append(", groupReferences: ");
+		result.append(groupReferences);
+		result.append(')');
+		return result.toString();
+	}
+
+} //ClassSettingsImpl

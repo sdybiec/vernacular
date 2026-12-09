@@ -1,0 +1,812 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model.impl;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+
+import org.eclipse.emf.ecore.impl.EPackageImpl;
+
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.ClassifiedPartitions;
+import org.vernacular.model.Column;
+import org.vernacular.model.FeatureColumn;
+import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FixedSizePartitions;
+import org.vernacular.model.Grouping;
+import org.vernacular.model.LabelColumn;
+import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.NoPartitions;
+import org.vernacular.model.Partitioning;
+import org.vernacular.model.VernacularFactory;
+import org.vernacular.model.VernacularModel;
+import org.vernacular.model.VernacularPackage;
+import org.vernacular.model.WizardPage;
+
+/**
+ * <!-- begin-user-doc -->
+ * An implementation of the model <b>Package</b>.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class VernacularPackageImpl extends EPackageImpl implements VernacularPackage {
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass vernacularModelEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass navigatorTabEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass columnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass labelColumnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureColumnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass wizardPageEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass groupingEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass partitioningEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass noPartitionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass fixedSizePartitionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classifiedPartitionsEClass = null;
+
+	/**
+	 * Creates an instance of the model <b>Package</b>, registered with
+	 * {@link org.eclipse.emf.ecore.EPackage.Registry EPackage.Registry} by the package
+	 * package URI value.
+	 * <p>Note: the correct way to create the package is via the static
+	 * factory method {@link #init init()}, which also performs
+	 * initialization of the package, or returns the registered package,
+	 * if one already exists.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.emf.ecore.EPackage.Registry
+	 * @see org.vernacular.model.VernacularPackage#eNS_URI
+	 * @see #init()
+	 * @generated
+	 */
+	private VernacularPackageImpl() {
+		super(eNS_URI, VernacularFactory.eINSTANCE);
+	}
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private static boolean isInited = false;
+
+	/**
+	 * Creates, registers, and initializes the <b>Package</b> for this model, and for any others upon which it depends.
+	 *
+	 * <p>This method is used to initialize {@link VernacularPackage#eINSTANCE} when that field is accessed.
+	 * Clients should not invoke it directly. Instead, they should simply access that field to obtain the package.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #eNS_URI
+	 * @see #createPackageContents()
+	 * @see #initializePackageContents()
+	 * @generated
+	 */
+	public static VernacularPackage init() {
+		if (isInited) return (VernacularPackage)EPackage.Registry.INSTANCE.getEPackage(VernacularPackage.eNS_URI);
+
+		// Obtain or create and register package
+		Object registeredVernacularPackage = EPackage.Registry.INSTANCE.get(eNS_URI);
+		VernacularPackageImpl theVernacularPackage = registeredVernacularPackage instanceof VernacularPackageImpl ? (VernacularPackageImpl)registeredVernacularPackage : new VernacularPackageImpl();
+
+		isInited = true;
+
+		// Create package meta-data objects
+		theVernacularPackage.createPackageContents();
+
+		// Initialize created meta-data
+		theVernacularPackage.initializePackageContents();
+
+		// Mark meta-data to indicate it can't be changed
+		theVernacularPackage.freeze();
+
+		// Update the registry and return the package
+		EPackage.Registry.INSTANCE.put(VernacularPackage.eNS_URI, theVernacularPackage);
+		return theVernacularPackage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getVernacularModel() {
+		return vernacularModelEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getVernacularModel_PackageURI() {
+		return (EAttribute)vernacularModelEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getVernacularModel_ModelVersion() {
+		return (EAttribute)vernacularModelEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Classes() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassSettings() {
+		return classSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Name() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Label() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_GroupReferences() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Navigator() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Columns() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_TreeColumns() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Wizard() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNavigatorTab() {
+		return navigatorTabEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNavigatorTab_Title() {
+		return (EAttribute)navigatorTabEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNavigatorTab_References() {
+		return (EAttribute)navigatorTabEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getColumn() {
+		return columnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getLabelColumn() {
+		return labelColumnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureColumn() {
+		return featureColumnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureColumn_Feature() {
+		return (EAttribute)featureColumnEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getWizardPage() {
+		return wizardPageEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Title() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Features() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureSettings() {
+		return featureSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Name() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureSettings_Grouping() {
+		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureSettings_Partitioning() {
+		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Editor() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getGrouping() {
+		return groupingEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getGrouping_Grouped() {
+		return (EAttribute)groupingEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getGrouping_Label() {
+		return (EAttribute)groupingEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getPartitioning() {
+		return partitioningEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNoPartitions() {
+		return noPartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFixedSizePartitions() {
+		return fixedSizePartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFixedSizePartitions_Size() {
+		return (EAttribute)fixedSizePartitionsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassifiedPartitions() {
+		return classifiedPartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassifiedPartitions_Classifier() {
+		return (EAttribute)classifiedPartitionsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public VernacularFactory getVernacularFactory() {
+		return (VernacularFactory)getEFactoryInstance();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private boolean isCreated = false;
+
+	/**
+	 * Creates the meta-model objects for the package.  This method is
+	 * guarded to have no affect on any invocation but its first.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public void createPackageContents() {
+		if (isCreated) return;
+		isCreated = true;
+
+		// Create classes and their features
+		vernacularModelEClass = createEClass(VERNACULAR_MODEL);
+		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__PACKAGE_URI);
+		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__MODEL_VERSION);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__CLASSES);
+
+		classSettingsEClass = createEClass(CLASS_SETTINGS);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__LABEL);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__GROUP_REFERENCES);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__NAVIGATOR);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
+
+		navigatorTabEClass = createEClass(NAVIGATOR_TAB);
+		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__TITLE);
+		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__REFERENCES);
+
+		columnEClass = createEClass(COLUMN);
+
+		labelColumnEClass = createEClass(LABEL_COLUMN);
+
+		featureColumnEClass = createEClass(FEATURE_COLUMN);
+		createEAttribute(featureColumnEClass, FEATURE_COLUMN__FEATURE);
+
+		wizardPageEClass = createEClass(WIZARD_PAGE);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__TITLE);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__FEATURES);
+
+		featureSettingsEClass = createEClass(FEATURE_SETTINGS);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__NAME);
+		createEReference(featureSettingsEClass, FEATURE_SETTINGS__GROUPING);
+		createEReference(featureSettingsEClass, FEATURE_SETTINGS__PARTITIONING);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__EDITOR);
+
+		groupingEClass = createEClass(GROUPING);
+		createEAttribute(groupingEClass, GROUPING__GROUPED);
+		createEAttribute(groupingEClass, GROUPING__LABEL);
+
+		partitioningEClass = createEClass(PARTITIONING);
+
+		noPartitionsEClass = createEClass(NO_PARTITIONS);
+
+		fixedSizePartitionsEClass = createEClass(FIXED_SIZE_PARTITIONS);
+		createEAttribute(fixedSizePartitionsEClass, FIXED_SIZE_PARTITIONS__SIZE);
+
+		classifiedPartitionsEClass = createEClass(CLASSIFIED_PARTITIONS);
+		createEAttribute(classifiedPartitionsEClass, CLASSIFIED_PARTITIONS__CLASSIFIER);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private boolean isInitialized = false;
+
+	/**
+	 * Complete the initialization of the package and its meta-model.  This
+	 * method is guarded to have no affect on any invocation but its first.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public void initializePackageContents() {
+		if (isInitialized) return;
+		isInitialized = true;
+
+		// Initialize package
+		setName(eNAME);
+		setNsPrefix(eNS_PREFIX);
+		setNsURI(eNS_URI);
+
+		// Create type parameters
+
+		// Set bounds for type parameters
+
+		// Add supertypes to classes
+		labelColumnEClass.getESuperTypes().add(this.getColumn());
+		featureColumnEClass.getESuperTypes().add(this.getColumn());
+		noPartitionsEClass.getESuperTypes().add(this.getPartitioning());
+		fixedSizePartitionsEClass.getESuperTypes().add(this.getPartitioning());
+		classifiedPartitionsEClass.getESuperTypes().add(this.getPartitioning());
+
+		// Initialize classes, features, and operations; add parameters
+		initEClass(vernacularModelEClass, VernacularModel.class, "VernacularModel", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getVernacularModel_PackageURI(), ecorePackage.getEString(), "packageURI", null, 1, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getVernacularModel_ModelVersion(), ecorePackage.getEString(), "modelVersion", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Classes(), this.getClassSettings(), null, "classes", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classSettingsEClass, ClassSettings.class, "ClassSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Navigator(), this.getNavigatorTab(), null, "navigator", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(navigatorTabEClass, NavigatorTab.class, "NavigatorTab", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getNavigatorTab_Title(), ecorePackage.getEString(), "title", null, 0, 1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNavigatorTab_References(), ecorePackage.getEString(), "references", null, 1, -1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(columnEClass, Column.class, "Column", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(labelColumnEClass, LabelColumn.class, "LabelColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(featureColumnEClass, FeatureColumn.class, "FeatureColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureColumn_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, FeatureColumn.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(wizardPageEClass, WizardPage.class, "WizardPage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getWizardPage_Title(), ecorePackage.getEString(), "title", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWizardPage_Features(), ecorePackage.getEString(), "features", null, 1, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureSettingsEClass, FeatureSettings.class, "FeatureSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureSettings_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureSettings_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(groupingEClass, Grouping.class, "Grouping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getGrouping_Grouped(), ecorePackage.getEBoolean(), "grouped", "true", 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getGrouping_Label(), ecorePackage.getEString(), "label", null, 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(partitioningEClass, Partitioning.class, "Partitioning", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(noPartitionsEClass, NoPartitions.class, "NoPartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(fixedSizePartitionsEClass, FixedSizePartitions.class, "FixedSizePartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFixedSizePartitions_Size(), ecorePackage.getEInt(), "size", null, 1, 1, FixedSizePartitions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classifiedPartitionsEClass, ClassifiedPartitions.class, "ClassifiedPartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassifiedPartitions_Classifier(), ecorePackage.getEString(), "classifier", null, 1, 1, ClassifiedPartitions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		// Create resource
+		createResource(eNS_URI);
+
+		// Create annotations
+		// http://www.eclipse.org/emf/2002/GenModel
+		createGenModelAnnotations();
+	}
+
+	/**
+	 * Initializes the annotations for <b>http://www.eclipse.org/emf/2002/GenModel</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGenModelAnnotations() {
+		String source = "http://www.eclipse.org/emf/2002/GenModel";
+		addAnnotation
+		  (this,
+		   source,
+		   new String[] {
+			   "documentation", "A Vernacular model file: how an application presents a domain model and how users interact with it, kept apart from the model\'s .ecore. Classes and features are named within the described package, so a new model version only breaks the file if names change."
+		   });
+		addAnnotation
+		  (vernacularModelEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The root of a Vernacular model file."
+		   });
+		addAnnotation
+		  (getVernacularModel_PackageURI(),
+		   source,
+		   new String[] {
+			   "documentation", "The nsURI of the package the file describes, without the model version segment that Cambium adds."
+		   });
+		addAnnotation
+		  (getVernacularModel_ModelVersion(),
+		   source,
+		   new String[] {
+			   "documentation", "The model version the file was last checked against, such as 2.0.0."
+		   });
+		addAnnotation
+		  (classSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one class of the described package. A setting left unset leaves the class as declarations elsewhere make it."
+		   });
+		addAnnotation
+		  (getClassSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The label template for the class and its subclasses."
+		   });
+		addAnnotation
+		  (getClassSettings_GroupReferences(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the class groups those of its many-valued containment references that have no grouping of their own."
+		   });
+		addAnnotation
+		  (featureSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one feature that its class declares."
+		   });
+		addAnnotation
+		  (getFeatureSettings_Editor(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the property editor for the feature."
+		   });
+		addAnnotation
+		  (groupingEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Whether a many-valued containment reference\'s values are shown under a group node."
+		   });
+		addAnnotation
+		  (getGrouping_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The group node\'s name; the reference\'s name when unset."
+		   });
+	}
+
+} //VernacularPackageImpl

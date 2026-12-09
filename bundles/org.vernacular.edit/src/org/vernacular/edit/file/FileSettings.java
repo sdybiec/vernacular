@@ -1,0 +1,163 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.file;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.eclipse.emf.common.notify.impl.AdapterImpl;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.model.Column;
+import org.vernacular.model.Grouping;
+import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.Partitioning;
+import org.vernacular.model.WizardPage;
+
+/**
+ * The settings of one or more Vernacular model files, combined and checked
+ * against the package they describe. Files are combined in the order they
+ * were loaded: a later file's setting replaces an earlier file's setting for
+ * the same thing, and leaves its other settings alone.
+ * <p>
+ * Each getter returns only what the files set for that class or feature
+ * itself, not what it inherits: the readers that use these settings look up
+ * supertypes themselves, as they do for annotations. A getter returns
+ * {@code null}, or an empty list, when no file sets it.
+ */
+public final class FileSettings {
+
+	private final EPackage ePackage;
+	private final List<FileProblem> warnings;
+	final Map<EClass, String> labels = new HashMap<>();
+	final Map<EClass, Boolean> groupReferences = new HashMap<>();
+	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
+	final Map<EClass, List<Column>> columns = new HashMap<>();
+	final Map<EClass, List<Column>> treeColumns = new HashMap<>();
+	final Map<EClass, List<WizardPage>> wizards = new HashMap<>();
+	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
+	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
+	final Map<EStructuralFeature, String> editors = new HashMap<>();
+
+	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
+		this.ePackage = ePackage;
+		this.warnings = List.copyOf(warnings);
+	}
+
+	/**
+	 * Returns the settings registered on the package of a class or feature,
+	 * or {@code null} if no files are registered there.
+	 */
+	public static FileSettings of(EModelElement element) {
+		EPackage ePackage = packageOf(element);
+		if (ePackage == null) {
+			return null;
+		}
+		for (Object adapter : ePackage.eAdapters()) {
+			if (adapter instanceof Registration registration) {
+				return registration.settings;
+			}
+		}
+		return null;
+	}
+
+	private static EPackage packageOf(EModelElement element) {
+		if (element instanceof EPackage ePackage) {
+			return ePackage;
+		}
+		if (element instanceof EClass eClass) {
+			return eClass.getEPackage();
+		}
+		if (element instanceof EStructuralFeature feature && feature.getEContainingClass() != null) {
+			return feature.getEContainingClass().getEPackage();
+		}
+		return null;
+	}
+
+	/** The package these settings describe. */
+	public EPackage getPackage() {
+		return ePackage;
+	}
+
+	/** The warnings found when the files were loaded, such as a file older than the model. */
+	public List<FileProblem> getWarnings() {
+		return warnings;
+	}
+
+	/** A class's own label template. */
+	public String getLabel(EClass eClass) {
+		return labels.get(eClass);
+	}
+
+	/** Whether a class groups its containment references, as its own setting. */
+	public Boolean getGroupReferences(EClass eClass) {
+		return groupReferences.get(eClass);
+	}
+
+	/** A root class's navigator tabs. */
+	public List<NavigatorTab> getNavigator(EClass eClass) {
+		return navigators.getOrDefault(eClass, List.of());
+	}
+
+	/** A class's table columns. */
+	public List<Column> getColumns(EClass eClass) {
+		return columns.getOrDefault(eClass, List.of());
+	}
+
+	/** The columns of a tree table rooted at a class. */
+	public List<Column> getTreeColumns(EClass eClass) {
+		return treeColumns.getOrDefault(eClass, List.of());
+	}
+
+	/** The pages of the wizard for a new object of a class. */
+	public List<WizardPage> getWizard(EClass eClass) {
+		return wizards.getOrDefault(eClass, List.of());
+	}
+
+	/** Whether a many-valued containment reference's values are under a group node. */
+	public Grouping getGrouping(EStructuralFeature feature) {
+		return groupings.get(feature);
+	}
+
+	/** How a many-valued containment reference's values are split into partitions. */
+	public Partitioning getPartitioning(EStructuralFeature feature) {
+		return partitionings.get(feature);
+	}
+
+	/** The name of a feature's property editor. */
+	public String getEditor(EStructuralFeature feature) {
+		return editors.get(feature);
+	}
+
+	void register() {
+		unregister(ePackage);
+		ePackage.eAdapters().add(new Registration(this));
+	}
+
+	static void unregister(EPackage ePackage) {
+		ePackage.eAdapters().removeIf(Registration.class::isInstance);
+	}
+
+	private static final class Registration extends AdapterImpl {
+		final FileSettings settings;
+
+		Registration(FileSettings settings) {
+			this.settings = settings;
+		}
+
+		@Override
+		public boolean isAdapterForType(Object type) {
+			return type == FileSettings.class;
+		}
+	}
+}

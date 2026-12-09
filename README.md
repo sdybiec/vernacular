@@ -140,10 +140,10 @@ and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, mon
 
 `org.vernacular.edit` shows a model in the user's terms without changing its item providers.
 `PresentationAdapterFactory` decorates any item providers, generated or reflective. It reads
-its settings from Ecore annotations with source `http://www.vernacular.org/presentation`, or
-from code, which wins where both are given. Facts about the model itself, which any application
-would want, use the domain source `http://www.vernacular.org/model` instead: `dependsOn`,
-`onDelete` and `category`, below.
+its settings from Vernacular model files (below), from Ecore annotations with source
+`http://www.vernacular.org/presentation`, or from code. Code wins over files, and files win over
+annotations. Facts about the model itself, which any application would want, use the domain
+source `http://www.vernacular.org/model` instead: `dependsOn`, `onDelete` and `category`, below.
 
 ```java
 Presentation presentation = Presentation.fromAnnotations()
@@ -151,6 +151,55 @@ Presentation presentation = Presentation.fromAnnotations()
         .partition(LibraryPackage.Literals.LIBRARY__BOOKS, 50);
 AdapterFactory adapterFactory = new PresentationAdapterFactory(itemProviders, presentation);
 ```
+
+### Vernacular model files
+
+A Vernacular model file (`.vernacular`) keeps an application's presentation apart from the
+domain model's `.ecore`, so several applications can present one model differently, and a model
+you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
+and holds the same settings as the presentation annotations, each as its own structure: labels,
+`groupReferences`, navigator tabs, columns and tree columns, wizard pages, and per feature its
+grouping, partitioning and property editor.
+
+```xml
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.vernacular.org/file/1.0"
+    packageURI="http://www.example.org/library" modelVersion="2.0.0">
+  <classes name="Book" label="{title}[ by {author}]">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+  </classes>
+  <classes name="Library">
+    <features name="books">
+      <grouping label="Holdings"/>
+      <partitioning xsi:type="vernacular:FixedSizePartitions" size="50"/>
+    </features>
+  </classes>
+</vernacular:VernacularModel>
+```
+
+A file names classes and features within its package. Its `packageURI` is the package's nsURI
+without the version segment that model versions add, and `modelVersion` records the version it
+was last checked against, so a new model version breaks nothing unless names change. A feature's
+settings go in the entry for the class that declares it.
+
+An application loads its files once, at startup, from its own bundle:
+
+```java
+VernacularFiles.load(LibraryPackage.eINSTANCE,
+        URI.createPlatformPluginURI("/my.app/model/library.vernacular", true));
+```
+
+Loading checks every name against the package and lists every mistake at once, each with the
+closest existing name as a suggestion. Nothing is used until all are fixed. A file older than the
+model loads with a warning (`FileSettings.getWarnings()`); one written for a newer model doesn't
+load. Several files combine in the order given: a later file's setting replaces an earlier
+file's setting for the same thing and leaves its other settings alone. Two entries for the same
+class, or the same feature, in one file are a mistake. The combined settings are registered on
+the package, where every reader made with `fromAnnotations()` finds them (`Presentation`,
+`TableColumns`, `NavigatorTabs`, `Initialization`, `PropertyEditors`); readers made with
+`empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
 
 ### Labels
 
@@ -726,6 +775,16 @@ mvn verify -Dvernacular.updateTemplates=true
 
 ```bash
 mvn verify -Dvernacular.updateSnapshots=true
+```
+
+The Java code in `org.vernacular.model` and `org.vernacular.model.edit` is generated from
+`bundles/org.vernacular.model/model/vernacular.genmodel`. After changing `vernacular.ecore`,
+reload the GenModel and generate its model and edit code in Eclipse, or headless with EMF's
+generator application:
+
+```bash
+eclipse -nosplash -application org.eclipse.emf.codegen.ecore.Generator -projects bundles \
+    -model -edit bundles/org.vernacular.model/model/vernacular.genmodel
 ```
 
 The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09

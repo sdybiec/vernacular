@@ -22,6 +22,11 @@ import org.junit.jupiter.api.Test;
 import org.vernacular.app.NavigatorTabs;
 import org.vernacular.app.NavigatorTabs.Tab;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.VernacularFiles;
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.VernacularFactory;
+import org.vernacular.model.VernacularModel;
 import org.vernacular.validation.tests.LibraryModel;
 
 class NavigatorTabsTest {
@@ -50,6 +55,30 @@ class NavigatorTabsTest {
 				assertThrows(IllegalArgumentException.class, () -> NavigatorTabs.parse("name", m.library))
 						.getMessage());
 		assertThrows(IllegalArgumentException.class, () -> NavigatorTabs.parse("A: writers | B:", m.library));
+	}
+
+	@Test
+	void aFileGivesTheSameTabsAsTheEquivalentAnnotation() {
+		VernacularFactory files = VernacularFactory.eINSTANCE;
+		VernacularModel file = files.createVernacularModel();
+		file.setPackageURI(m.library.getEPackage().getNsURI());
+		ClassSettings entry = files.createClassSettings();
+		entry.setName("Library");
+		NavigatorTab all = files.createNavigatorTab();
+		all.setTitle("All");
+		all.getReferences().addAll(List.of("books", "writers"));
+		NavigatorTab writers = files.createNavigatorTab();
+		writers.getReferences().add("writers");
+		entry.getNavigator().addAll(List.of(all, writers));
+		file.getClasses().add(entry);
+		VernacularFiles.register(m.library.getEPackage(), file);
+		try {
+			assertEquals(NavigatorTabs.parse("All: books, writers | writers", m.library),
+					NavigatorTabs.fromAnnotations().getTabs(m.library));
+			assertEquals(2, NavigatorTabs.empty().getTabs(m.library).size(), "files not read");
+		} finally {
+			VernacularFiles.unregister(m.library.getEPackage());
+		}
 	}
 
 	@Test

@@ -20,6 +20,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.FileSettings;
 
 /**
  * The model navigator's tabs: one per bounded context, each showing some of
@@ -51,7 +52,7 @@ public class NavigatorTabs {
 	private final boolean useAnnotations;
 	private final Map<EClass, String> specs = new HashMap<>();
 
-	/** Tabs read from the model's annotations. */
+	/** Tabs read from the model's Vernacular model files, then its annotations. */
 	public static NavigatorTabs fromAnnotations() {
 		return new NavigatorTabs(true);
 	}
@@ -84,6 +85,18 @@ public class NavigatorTabs {
 	 */
 	public List<Tab> getTabs(EClass rootClass) {
 		String spec = specs.get(rootClass);
+		FileSettings settings = spec == null && useAnnotations ? FileSettings.of(rootClass) : null;
+		if (settings != null && !settings.getNavigator(rootClass).isEmpty()) {
+			List<Tab> tabs = new ArrayList<>();
+			for (org.vernacular.model.NavigatorTab tab : settings.getNavigator(rootClass)) {
+				List<EReference> references = tab.getReferences().stream()
+						.map(name -> (EReference) rootClass.getEStructuralFeature(name)).toList();
+				String title = tab.getTitle();
+				tabs.add(new Tab(title != null && !title.isBlank() ? title
+						: Presentation.humanize(references.get(0).getName()), references));
+			}
+			return List.copyOf(tabs);
+		}
 		if (spec == null && useAnnotations) {
 			EAnnotation annotation = rootClass.getEAnnotation(Presentation.SOURCE);
 			String value = annotation == null ? null : annotation.getDetails().get(NAVIGATOR);

@@ -57,6 +57,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.edit.ui.table.ModelTable;
 import org.vernacular.edit.ui.table.TableColumns;
 import org.vernacular.validation.tests.LibraryModel;
@@ -189,6 +190,36 @@ class PropertySheetTest {
 		assertInstanceOf(SuggestionCellEditor.class, fromDescriptor, "the property sheet asks the same editors");
 		assertInstanceOf(TextCellEditor.class, new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
 				descriptor(first, NOTES), PropertyEditors.empty()).createPropertyEditor(shell));
+	}
+
+	@Test
+	void aFileChoosesEditorsBeforeAnnotations() {
+		EObject first = edition("Ace", null);
+		org.vernacular.model.VernacularModel file = org.vernacular.model.VernacularFactory.eINSTANCE
+				.createVernacularModel();
+		file.setPackageURI("test:editions");
+		org.vernacular.model.ClassSettings entry = org.vernacular.model.VernacularFactory.eINSTANCE
+				.createClassSettings();
+		entry.setName("Edition");
+		file.getClasses().add(entry);
+		for (String[] setting : new String[][] { { "notes", "suggest" }, { "cover", "suggest" } }) {
+			org.vernacular.model.FeatureSettings feature = org.vernacular.model.VernacularFactory.eINSTANCE
+					.createFeatureSettings();
+			feature.setName(setting[0]);
+			feature.setEditor(setting[1]);
+			entry.getFeatures().add(feature);
+		}
+		VernacularFiles.register(EDITIONS, file);
+		try {
+			PropertyEditors editors = PropertyEditors.fromAnnotations();
+			assertInstanceOf(SuggestionCellEditor.class, editors.createEditor(shell, first, descriptor(first, NOTES)),
+					"set by the file");
+			assertInstanceOf(SuggestionCellEditor.class, editors.createEditor(shell, first, descriptor(first, COVER)),
+					"the file wins over the color annotation");
+			assertNull(PropertyEditors.empty().createEditor(shell, first, descriptor(first, NOTES)), "files ignored");
+		} finally {
+			VernacularFiles.unregister(EDITIONS);
+		}
 	}
 
 	@Test

@@ -1,0 +1,176 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model;
+
+import org.eclipse.emf.common.util.EList;
+
+import org.eclipse.emf.ecore.EObject;
+
+/**
+ * <!-- begin-user-doc -->
+ * A representation of the model object '<em><b>Class Settings</b></em>'.
+ * <!-- end-user-doc -->
+ *
+ * <!-- begin-model-doc -->
+ * The settings for one class of the described package. A setting left unset leaves the class as declarations elsewhere make it.
+ * <!-- end-model-doc -->
+ *
+ * <p>
+ * The following features are supported:
+ * </p>
+ * <ul>
+ *   <li>{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getTreeColumns <em>Tree Columns</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getWizard <em>Wizard</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}</li>
+ * </ul>
+ *
+ * @see org.vernacular.model.VernacularPackage#getClassSettings()
+ * @model
+ * @generated
+ */
+public interface ClassSettings extends EObject {
+	/**
+	 * Returns the value of the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Name</em>' attribute.
+	 * @see #setName(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Name()
+	 * @model required="true"
+	 * @generated
+	 */
+	String getName();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Name</em>' attribute.
+	 * @see #getName()
+	 * @generated
+	 */
+	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The label template for the class and its subclasses.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Label</em>' attribute.
+	 * @see #setLabel(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Label()
+	 * @model
+	 * @generated
+	 */
+	String getLabel();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Label</em>' attribute.
+	 * @see #getLabel()
+	 * @generated
+	 */
+	void setLabel(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Group References</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Whether the class groups those of its many-valued containment references that have no grouping of their own.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Group References</em>' attribute.
+	 * @see #setGroupReferences(Boolean)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_GroupReferences()
+	 * @model
+	 * @generated
+	 */
+	Boolean getGroupReferences();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Group References</em>' attribute.
+	 * @see #getGroupReferences()
+	 * @generated
+	 */
+	void setGroupReferences(Boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Navigator</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.NavigatorTab}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Navigator</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Navigator()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<NavigatorTab> getNavigator();
+
+	/**
+	 * Returns the value of the '<em><b>Columns</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.Column}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Columns</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Columns()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<Column> getColumns();
+
+	/**
+	 * Returns the value of the '<em><b>Tree Columns</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.Column}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Tree Columns</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_TreeColumns()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<Column> getTreeColumns();
+
+	/**
+	 * Returns the value of the '<em><b>Wizard</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.WizardPage}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Wizard</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Wizard()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<WizardPage> getWizard();
+
+	/**
+	 * Returns the value of the '<em><b>Features</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.FeatureSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Features</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Features()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<FeatureSettings> getFeatures();
+
+} // ClassSettings

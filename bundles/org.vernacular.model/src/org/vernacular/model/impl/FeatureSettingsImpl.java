@@ -1,0 +1,380 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model.impl;
+
+import org.eclipse.emf.common.notify.Notification;
+import org.eclipse.emf.common.notify.NotificationChain;
+
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.InternalEObject;
+
+import org.eclipse.emf.ecore.impl.ENotificationImpl;
+import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
+
+import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.Grouping;
+import org.vernacular.model.Partitioning;
+import org.vernacular.model.VernacularPackage;
+
+/**
+ * <!-- begin-user-doc -->
+ * An implementation of the model object '<em><b>Feature Settings</b></em>'.
+ * <!-- end-user-doc -->
+ * <p>
+ * The following features are implemented:
+ * </p>
+ * <ul>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getName <em>Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getGrouping <em>Grouping</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getPartitioning <em>Partitioning</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.FeatureSettingsImpl#getEditor <em>Editor</em>}</li>
+ * </ul>
+ *
+ * @generated
+ */
+public class FeatureSettingsImpl extends MinimalEObjectImpl.Container implements FeatureSettings {
+	/**
+	 * The default value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getName() <em>Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getGrouping() <em>Grouping</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getGrouping()
+	 * @generated
+	 * @ordered
+	 */
+	protected Grouping grouping;
+
+	/**
+	 * The cached value of the '{@link #getPartitioning() <em>Partitioning</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPartitioning()
+	 * @generated
+	 * @ordered
+	 */
+	protected Partitioning partitioning;
+
+	/**
+	 * The default value of the '{@link #getEditor() <em>Editor</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getEditor()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String EDITOR_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getEditor() <em>Editor</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getEditor()
+	 * @generated
+	 * @ordered
+	 */
+	protected String editor = EDITOR_EDEFAULT;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeatureSettingsImpl() {
+		super();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected EClass eStaticClass() {
+		return VernacularPackage.Literals.FEATURE_SETTINGS;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getName() {
+		return name;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setName(String newName) {
+		String oldName = name;
+		name = newName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__NAME, oldName, name));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Grouping getGrouping() {
+		return grouping;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetGrouping(Grouping newGrouping, NotificationChain msgs) {
+		Grouping oldGrouping = grouping;
+		grouping = newGrouping;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__GROUPING, oldGrouping, newGrouping);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setGrouping(Grouping newGrouping) {
+		if (newGrouping != grouping) {
+			NotificationChain msgs = null;
+			if (grouping != null)
+				msgs = ((InternalEObject)grouping).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.FEATURE_SETTINGS__GROUPING, null, msgs);
+			if (newGrouping != null)
+				msgs = ((InternalEObject)newGrouping).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.FEATURE_SETTINGS__GROUPING, null, msgs);
+			msgs = basicSetGrouping(newGrouping, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__GROUPING, newGrouping, newGrouping));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Partitioning getPartitioning() {
+		return partitioning;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetPartitioning(Partitioning newPartitioning, NotificationChain msgs) {
+		Partitioning oldPartitioning = partitioning;
+		partitioning = newPartitioning;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__PARTITIONING, oldPartitioning, newPartitioning);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setPartitioning(Partitioning newPartitioning) {
+		if (newPartitioning != partitioning) {
+			NotificationChain msgs = null;
+			if (partitioning != null)
+				msgs = ((InternalEObject)partitioning).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.FEATURE_SETTINGS__PARTITIONING, null, msgs);
+			if (newPartitioning != null)
+				msgs = ((InternalEObject)newPartitioning).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.FEATURE_SETTINGS__PARTITIONING, null, msgs);
+			msgs = basicSetPartitioning(newPartitioning, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__PARTITIONING, newPartitioning, newPartitioning));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getEditor() {
+		return editor;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setEditor(String newEditor) {
+		String oldEditor = editor;
+		editor = newEditor;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.FEATURE_SETTINGS__EDITOR, oldEditor, editor));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
+		switch (featureID) {
+			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
+				return basicSetGrouping(null, msgs);
+			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
+				return basicSetPartitioning(null, msgs);
+		}
+		return super.eInverseRemove(otherEnd, featureID, msgs);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Object eGet(int featureID, boolean resolve, boolean coreType) {
+		switch (featureID) {
+			case VernacularPackage.FEATURE_SETTINGS__NAME:
+				return getName();
+			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
+				return getGrouping();
+			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
+				return getPartitioning();
+			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
+				return getEditor();
+		}
+		return super.eGet(featureID, resolve, coreType);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void eSet(int featureID, Object newValue) {
+		switch (featureID) {
+			case VernacularPackage.FEATURE_SETTINGS__NAME:
+				setName((String)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
+				setGrouping((Grouping)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
+				setPartitioning((Partitioning)newValue);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
+				setEditor((String)newValue);
+				return;
+		}
+		super.eSet(featureID, newValue);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void eUnset(int featureID) {
+		switch (featureID) {
+			case VernacularPackage.FEATURE_SETTINGS__NAME:
+				setName(NAME_EDEFAULT);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
+				setGrouping((Grouping)null);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
+				setPartitioning((Partitioning)null);
+				return;
+			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
+				setEditor(EDITOR_EDEFAULT);
+				return;
+		}
+		super.eUnset(featureID);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean eIsSet(int featureID) {
+		switch (featureID) {
+			case VernacularPackage.FEATURE_SETTINGS__NAME:
+				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.FEATURE_SETTINGS__GROUPING:
+				return grouping != null;
+			case VernacularPackage.FEATURE_SETTINGS__PARTITIONING:
+				return partitioning != null;
+			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
+				return EDITOR_EDEFAULT == null ? editor != null : !EDITOR_EDEFAULT.equals(editor);
+		}
+		return super.eIsSet(featureID);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String toString() {
+		if (eIsProxy()) return super.toString();
+
+		StringBuilder result = new StringBuilder(super.toString());
+		result.append(" (name: ");
+		result.append(name);
+		result.append(", editor: ");
+		result.append(editor);
+		result.append(')');
+		return result.toString();
+	}
+
+} //FeatureSettingsImpl

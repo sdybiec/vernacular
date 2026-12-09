@@ -18,13 +18,15 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EReference;
+import org.vernacular.edit.file.FileSettings;
 import org.vernacular.edit.label.LabelTemplate;
 
 /**
  * How a model is shown to its users: label templates, and group and partition
- * nodes that are shown in a tree but are not part of the model. Declare it on
- * the Ecore model with annotations whose source is {@link #SOURCE}, or in code;
- * code wins where both say something.
+ * nodes that are shown in a tree but are not part of the model. Declare it in
+ * a Vernacular model file (see {@link org.vernacular.edit.file.VernacularFiles}),
+ * on the Ecore model with annotations whose source is {@link #SOURCE}, or in
+ * code. Code wins over files, and files win over annotations.
  * <p>
  * Annotation keys:
  * <ul>
@@ -141,7 +143,10 @@ public class Presentation {
 	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
 	private static final String UNGROUPED = new String("ungrouped");
 
-	/** A presentation read from the model's annotations. */
+	/**
+	 * A presentation read from the Vernacular model files registered on the
+	 * model's package, and from its annotations.
+	 */
 	public static Presentation fromAnnotations() {
 		return new Presentation(true);
 	}
@@ -265,6 +270,12 @@ public class Presentation {
 				continue;
 			}
 			String label = groupLabels.get(reference);
+			org.vernacular.model.Grouping fileGrouping = label != null ? null : fileSettings(reference, s -> s.getGrouping(reference));
+			if (fileGrouping != null) {
+				label = !fileGrouping.isGrouped() ? UNGROUPED
+						: fileGrouping.getLabel() != null && !fileGrouping.getLabel().isBlank() ? fileGrouping.getLabel()
+								: humanize(reference.getName());
+			}
 			if (label == null) {
 				String group = annotation(reference, GROUP);
 				label = group == null ? null
@@ -275,6 +286,9 @@ public class Presentation {
 				label = humanize(reference.getName());
 			}
 			Partitioning partitioning = partitionings.get(reference);
+			if (partitioning == null) {
+				partitioning = toPartitioning(fileSettings(reference, s -> s.getPartitioning(reference)));
+			}
 			if (partitioning == null) {
 				String partition = annotation(reference, PARTITION);
 				partitioning = partition == null ? Partitioning.NONE : parsePartitioning(partition);
@@ -313,8 +327,22 @@ public class Presentation {
 		if (group != null) {
 			return group;
 		}
+		group = fileSettings(eClass, s -> s.getGroupReferences(eClass));
+		if (group != null) {
+			return group;
+		}
 		String value = annotation(eClass, GROUP_REFERENCES);
 		return value == null ? null : Boolean.valueOf(value.strip());
+	}
+
+	private Partitioning toPartitioning(org.vernacular.model.Partitioning partitioning) {
+		if (partitioning instanceof org.vernacular.model.FixedSizePartitions fixed) {
+			return new FixedSize(fixed.getSize());
+		}
+		if (partitioning instanceof org.vernacular.model.ClassifiedPartitions classified) {
+			return parsePartitioning("classifier:" + classified.getClassifier());
+		}
+		return partitioning == null ? null : Partitioning.NONE;
 	}
 
 	/**
@@ -395,7 +423,22 @@ public class Presentation {
 
 	private String ownLabel(EClass eClass) {
 		String template = labels.get(eClass);
+		if (template == null) {
+			template = fileSettings(eClass, s -> s.getLabel(eClass));
+		}
 		return template != null ? template : annotation(eClass, LABEL);
+	}
+
+	/**
+	 * Returns a setting from the Vernacular model files registered on an
+	 * element's package, or {@code null} if files are not used or do not set it.
+	 */
+	protected <T> T fileSettings(EModelElement element, java.util.function.Function<FileSettings, T> setting) {
+		if (!useAnnotations) {
+			return null;
+		}
+		FileSettings settings = FileSettings.of(element);
+		return settings == null ? null : setting.apply(settings);
 	}
 
 	/** Returns an annotation detail, or {@code null} if annotations are not used or absent. */

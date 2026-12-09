@@ -12,5 +12,6 @@ Require-Bundle: org.vernacular.edit,
  org.vernacular.validation.edit
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.function;version="[5.10.0,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.10.0,6.0.0)",
  org.junit.jupiter.params;version="[5.10.0,6.0.0)",
  org.junit.jupiter.params.provider;version="[5.10.0,6.0.0)"
