@@ -436,6 +436,62 @@ and opening one reveals it in the navigator. Applications can add search provide
 - Conditions, labels and behavior can read a preference, and the dependency engine watches it,
   so changing one refreshes everything that depends on it.
 
+## Transactions (optional)
+
+Real applications have used EMF Transaction mainly for one thing: the notifications of one
+command arrive as one batch, so views refresh once per change. Other applications need more of
+it: a diagram over the same model (Sirius and GMF require a transactional editing domain),
+background jobs that read or change the model, or validation that rolls back a bad change.
+
+Vernacular can't use EMF Transaction today, even through Bindery's editing domain factory:
+
+- A transactional editing domain needs a `TransactionalCommandStack`, but Bindery creates the
+  stack itself and passes the factory an `EDocumentCommandStack`, which tracks whether a save
+  is needed. For a partitioned model it is the XMI engine's own `PartitionedCommandStack`. One
+  stack can't be both.
+- Vernacular adds its deletion rules by subclassing the editing domain
+  (`VernacularEditingDomain`), and a transactional domain has its own superclass.
+
+**Design:** batching in Vernacular itself, and transactions in an optional bundle.
+
+- **Batching without transactions.** The dependency engine receives changes in batches, one
+  per command executed on the stack, whether or not transactions are used. So the benefit
+  applications have relied on doesn't need EMF Transaction. A change made outside a command
+  is a batch of its own.
+- **One way to read and write.** Vernacular's own code changes the model only through a small
+  model access interface: run a command, run a change without undo (loading, Cambium
+  upgrades), and read. Without transactions it executes commands on the stack as today; with
+  them it opens the matching transaction. The old framework's transactional command runners
+  are the precedent.
+- **An optional bundle, `org.vernacular.transaction`,** supplies a transactional editing
+  domain and that interface's transactional form. Only this bundle depends on EMF
+  Transaction.
+  - Batches come from a post-commit listener, so they hold exactly what the transaction
+    committed.
+  - Reactions (stage 11) run as triggers before commit and join the transaction. The user sees
+    the same undo either way: one step for a change and its reactions. With transactions
+    there are no changes outside commands to react to.
+  - Validation on commit can be turned on, to roll back a change that breaks an error-level
+    rule.
+  - Background jobs read and write through the same interface, in transactions.
+- **What it needs first:**
+  - Bindery lets the factory supply a command stack that is both transactional and an
+    `EDocumentCommandStack`, or engines track saves with a stack listener rather than a stack
+    of their own. Partitioned models need the same.
+  - The deletion rules move out of the editing domain subclass, into a command factory both
+    kinds of domain use.
+- **User interface rules.** No code holds a transaction on the user interface thread while
+  waiting for a job that needs that thread. Where a job must touch the user interface during a
+  transaction, it uses EMF Transaction's privileged runnables.
+- **Tests** run with both kinds of editing domain.
+
+**Not chosen:**
+
+- Always using transactions gives one code path, but every application carries the dependency
+  and the threading rules, and most need only batching.
+- Supporting no transactions at all rules out diagrams over the same model and safe background
+  writes.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
@@ -474,8 +530,19 @@ and opening one reveals it in the navigator. Applications can add search provide
 - **Eight more areas need customizing**, from real applications: names and localization, the
   navigator's order and filters, tooltips, undo labels, save hooks, find, import and export
   (with reports as exporters), and preferences. Each has a design above.
+- **Transactions are optional.** Vernacular batches notifications per command itself, and
+  writes only through a model access interface. An optional bundle,
+  `org.vernacular.transaction`, supplies a transactional editing domain, with reactions as
+  triggers and optional validation on commit. It needs a Bindery change to its command stack,
+  and the deletion rules moved out of `VernacularEditingDomain`.
 
 ## Open questions
 
-None at the moment. Every area in this note comes from real applications; new ones are added
-as applications need them.
+- **Workbench undo with transactions:** should the transactional bundle also offer
+  `org.eclipse.emf.workspace`, so undo joins the Eclipse operation history, or keep EMF's
+  command stack undo?
+- **EMF Transaction's availability:** confirm that the Eclipse release Vernacular targets still
+  ships EMF Transaction, and at what version.
+
+Every area in this note comes from real applications; new ones are added as applications need
+them.
