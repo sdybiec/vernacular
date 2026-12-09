@@ -346,6 +346,46 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void actionsComeFromFilesAndBadOnesAreReported() {
+		VernacularModel model = file("1.2.0");
+		org.vernacular.model.ActionSettings free = FILES.createActionSettings();
+		free.setLabel("Make Free");
+		free.setValues("price = 0");
+		free.setCondition("price");
+		entry(model, "Product").getActions().add(free);
+		org.vernacular.model.ActionSettings rename = FILES.createActionSettings();
+		rename.setId("clear-name");
+		rename.setLabel("Clear Name");
+		rename.setValues("name = null");
+		entry(model, "Item").getActions().add(rename);
+		VernacularFiles.register(shop, model);
+		org.eclipse.emf.ecore.EObject boat = org.eclipse.emf.ecore.util.EcoreUtil.create(product);
+		boat.eSet(price, 5);
+		List<org.vernacular.edit.action.ObjectAction> actions = org.vernacular.edit.Interaction.fromAnnotations()
+				.getActions(List.of(boat));
+		assertEquals(List.of("clear-name", "make-free"),
+				actions.stream().map(org.vernacular.edit.action.ObjectAction::getId).toList(), "inherited from Item");
+		assertEquals(null, actions.get(1).whyDisabled(List.of(boat)));
+		VernacularFiles.unregister(shop);
+
+		VernacularModel bad = file("1.2.0");
+		org.vernacular.model.ActionSettings wrong = FILES.createActionSettings();
+		wrong.setLabel("Odd");
+		wrong.setValues("prise = 1");
+		ClassSettings badProduct = entry(bad, "Product");
+		badProduct.getActions().add(wrong);
+		org.vernacular.model.ActionSettings unlabeled = FILES.createActionSettings();
+		unlabeled.setValues("price = 1");
+		badProduct.getActions().add(unlabeled);
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, bad));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's action 'Odd': Product has no single")),
+				messages.toString());
+		assertTrue(messages.contains("Product's action has no label"), messages.toString());
+	}
+
+	@Test
 	void badOrdersAndFiltersAreReported() {
 		VernacularModel model = file("1.2.0");
 		ClassSettings productEntry = entry(model, "Product");

@@ -32,6 +32,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/description"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/hidden"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/filters"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/actions"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/groupReferences"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/navigator"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/columns"/>
@@ -44,6 +45,12 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/image"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/corner"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/priority"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//ActionSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/id"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/label"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/values"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/condition"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//FilterSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FilterSettings/name"/>

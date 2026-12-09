@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EReference;
 
 import org.eclipse.emf.ecore.impl.EPackageImpl;
 
+import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
@@ -65,6 +66,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass decoratorSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass actionSettingsEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -397,8 +405,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getClassSettings_Actions() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EAttribute getClassSettings_GroupReferences() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(10);
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
 	/**
@@ -408,16 +426,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EReference getClassSettings_Navigator() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(11);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getClassSettings_Columns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(12);
 	}
 
@@ -427,7 +435,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_TreeColumns() {
+	public EReference getClassSettings_Columns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(13);
 	}
 
@@ -437,7 +445,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Wizard() {
+	public EReference getClassSettings_TreeColumns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(14);
 	}
 
@@ -447,8 +455,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_Wizard() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(15);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(16);
 	}
 
 	/**
@@ -499,6 +517,56 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getDecoratorSettings_Priority() {
 		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getActionSettings() {
+		return actionSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Id() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Label() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Values() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Condition() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -937,6 +1005,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__HIDDEN);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__FILTERS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__ACTIONS);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__GROUP_REFERENCES);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__NAVIGATOR);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
@@ -949,6 +1018,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__IMAGE);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CORNER);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__PRIORITY);
+
+		actionSettingsEClass = createEClass(ACTION_SETTINGS);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__ID);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__LABEL);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__VALUES);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__CONDITION);
 
 		filterSettingsEClass = createEClass(FILTER_SETTINGS);
 		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__NAME);
@@ -1058,6 +1133,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Filters(), this.getFilterSettings(), null, "filters", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Actions(), this.getActionSettings(), null, "actions", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Navigator(), this.getNavigatorTab(), null, "navigator", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1070,6 +1146,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getDecoratorSettings_Image(), ecorePackage.getEString(), "image", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Corner(), this.getCorner(), "corner", "topRight", 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Priority(), ecorePackage.getEInt(), "priority", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(actionSettingsEClass, ActionSettings.class, "ActionSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getActionSettings_Id(), ecorePackage.getEString(), "id", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Label(), ecorePackage.getEString(), "label", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Values(), ecorePackage.getEString(), "values", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(filterSettingsEClass, FilterSettings.class, "FilterSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFilterSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1231,6 +1313,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Filters the user can switch in the navigator, hiding objects of the class and its subclasses that meet a condition."
 		   });
 		addAnnotation
+		  (getClassSettings_Actions(),
+		   source,
+		   new String[] {
+			   "documentation", "Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."
+		   });
+		addAnnotation
 		  (getClassSettings_GroupReferences(),
 		   source,
 		   new String[] {
@@ -1253,6 +1341,36 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The image, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (actionSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "An action that sets attributes of the selected objects to fixed values, on one object or several at once."
+		   });
+		addAnnotation
+		  (getActionSettings_Id(),
+		   source,
+		   new String[] {
+			   "documentation", "The action\'s id, which Eclipse commands name it by; made from the label if not given, as in mark-as-lost."
+		   });
+		addAnnotation
+		  (getActionSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The text in the menu. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getActionSettings_Values(),
+		   source,
+		   new String[] {
+			   "documentation", "What it sets: FEATURE = VALUE separated by commas, such as lost = true, shelf = null."
+		   });
+		addAnnotation
+		  (getActionSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "A decorator condition every selected object must meet for the action to be enabled, such as not lost; always enabled if not given."
 		   });
 		addAnnotation
 		  (filterSettingsEClass,

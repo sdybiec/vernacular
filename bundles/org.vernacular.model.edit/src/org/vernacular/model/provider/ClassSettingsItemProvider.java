@@ -295,6 +295,7 @@ public class ClassSettingsItemProvider
 			super.getChildrenFeatures(object);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__DECORATORS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__FILTERS);
+			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__ACTIONS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__NAVIGATOR);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__COLUMNS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__TREE_COLUMNS);
@@ -368,6 +369,7 @@ public class ClassSettingsItemProvider
 				return;
 			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
 			case VernacularPackage.CLASS_SETTINGS__FILTERS:
+			case VernacularPackage.CLASS_SETTINGS__ACTIONS:
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
 			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
@@ -399,6 +401,11 @@ public class ClassSettingsItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.CLASS_SETTINGS__FILTERS,
 				 VernacularFactory.eINSTANCE.createFilterSettings()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.CLASS_SETTINGS__ACTIONS,
+				 VernacularFactory.eINSTANCE.createActionSettings()));
 
 		newChildDescriptors.add
 			(createChildParameter

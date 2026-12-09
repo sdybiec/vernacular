@@ -115,6 +115,11 @@ class LibrarianTest {
 		assertNotNull(decorators.get(0).apply(anonymous), "a book without an author is marked");
 		assertTrue(org.eclipse.emf.ecore.resource.URIConverter.INSTANCE.exists(
 				(URI) decorators.get(0).decoration().image(), null), "the image is packaged");
+		List<org.vernacular.edit.action.ObjectAction> actions = org.vernacular.edit.Interaction.fromAnnotations()
+				.getActions(List.of(anonymous));
+		assertEquals(List.of("File Under Science"),
+				actions.stream().map(org.vernacular.edit.action.ObjectAction::getLabel).toList());
+		assertEquals(null, actions.get(0).whyDisabled(List.of(anonymous)), "a new book is fiction");
 
 		EditingDomain domain = document.getEditingDomain();
 		EObject library = document.getRoot();

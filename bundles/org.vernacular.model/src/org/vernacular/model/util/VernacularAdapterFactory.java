@@ -87,6 +87,10 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createDecoratorSettingsAdapter();
 			}
 			@Override
+			public Adapter caseActionSettings(ActionSettings object) {
+				return createActionSettingsAdapter();
+			}
+			@Override
 			public Adapter caseFilterSettings(FilterSettings object) {
 				return createFilterSettingsAdapter();
 			}
@@ -201,6 +205,20 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createDecoratorSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.ActionSettings <em>Action Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.ActionSettings
+	 * @generated
+	 */
+	public Adapter createActionSettingsAdapter() {
 		return null;
 	}
 

@@ -49,6 +49,8 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
 import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.Interaction;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.init.Initialization;
 
 /**
@@ -57,8 +59,9 @@ import org.vernacular.edit.init.Initialization;
  * <li>New Child and New Sibling, which let the user fill in new objects
  * ({@link InitializingCreateChildAction});</li>
  * <li>Undo, Redo, Cut, Copy, Paste, and a {@link SafeDeleteAction};</li>
- * <li>the items of {@link MenuContribution}s for the selected objects'
- * classes.</li>
+ * <li>the {@link ObjectAction}s offered for the selection by its
+ * {@link Interaction}, then the items of {@link MenuContribution}s for the
+ * selected objects' classes.</li>
  * </ul>
  * The edit actions follow the viewer's selection, and can also handle the
  * workbench's global Undo, Delete and so on:
@@ -85,6 +88,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 
 	private EditingDomain domain;
 	private final Initialization initialization;
+	private Interaction interaction = Interaction.fromAnnotations();
 	private final Map<EClass, List<MenuContribution>> contributions = new LinkedHashMap<>();
 	private final UndoAction undoAction;
 	private final RedoAction redoAction;
@@ -118,6 +122,19 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		}
 		domain.getCommandStack().addCommandStackListener(commandStackListener);
 		update();
+	}
+
+	/**
+	 * Sets the object actions offered for the selection; by default those of
+	 * {@link Interaction#fromAnnotations()}.
+	 */
+	public EditorContextMenu setInteraction(Interaction interaction) {
+		this.interaction = java.util.Objects.requireNonNull(interaction);
+		return this;
+	}
+
+	public Interaction getInteraction() {
+		return interaction;
 	}
 
 	/** Adds items for selections of a class's objects, after any added before. */
@@ -308,6 +325,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		if (objects.isEmpty()) {
 			return;
 		}
+		addObjectActions(menu, objects);
 		contributions.forEach((eClass, list) -> {
 			if (objects.stream().allMatch(eClass::isInstance)) {
 				for (MenuContribution contribution : list) {
@@ -317,6 +335,27 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 				}
 			}
 		});
+	}
+
+	/**
+	 * Adds the object actions offered for the selection, each in its group and
+	 * submenu.
+	 */
+	private void addObjectActions(IMenuManager menu, List<EObject> objects) {
+		Map<String, MenuManager> submenus = new HashMap<>();
+		for (ObjectAction action : interaction.getActions(objects)) {
+			String group = action.getGroup() == null ? GROUP_ADDITIONS : action.getGroup();
+			IAction item = new ObjectActionItem(action, objects, domain);
+			if (action.getSubmenu() == null) {
+				add(menu, group, item);
+			} else {
+				submenus.computeIfAbsent(group + "/" + action.getSubmenu(), key -> {
+					MenuManager submenu = new MenuManager(action.getSubmenu());
+					add(menu, group, submenu);
+					return submenu;
+				}).add(item);
+			}
+		}
 	}
 
 	private static void add(IMenuManager menu, String group, Object item) {

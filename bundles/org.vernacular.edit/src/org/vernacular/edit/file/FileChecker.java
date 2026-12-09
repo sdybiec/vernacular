@@ -31,12 +31,15 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
+import org.vernacular.edit.action.ObjectAction;
+import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.LabelTemplate;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
+import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.DecoratorSettings;
@@ -290,6 +293,30 @@ final class FileChecker {
 		Boolean hidden = entry.getHidden();
 		if (hidden != null) {
 			setting(() -> result.hidden.put(eClass, hidden));
+		}
+		if (!entry.getActions().isEmpty()) {
+			List<ObjectAction> actions = new ArrayList<>();
+			boolean ok = true;
+			for (ActionSettings action : entry.getActions()) {
+				String where = eClass.getName() + "'s action " + quote(action.getLabel());
+				String actionLabel = text(where + "'s label", action.getLabel());
+				if (actionLabel == null) {
+					error(eClass.getName() + "'s action has no label");
+					ok = false;
+					continue;
+				}
+				try {
+					actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
+							action.getCondition()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+					ok = false;
+				}
+			}
+			if (ok) {
+				List<ObjectAction> checked = List.copyOf(actions);
+				setting(() -> result.actions.put(eClass, checked));
+			}
 		}
 		if (!entry.getFilters().isEmpty()) {
 			List<TreeFilter> filters = new ArrayList<>();

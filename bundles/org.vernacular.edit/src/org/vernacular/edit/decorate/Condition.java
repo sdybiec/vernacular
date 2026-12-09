@@ -32,7 +32,7 @@ import org.vernacular.edit.path.ModelPath.Step;
  * <ul>
  * <li>{@code overdue}: a boolean is true; for any other feature, it has a value
  * (not null, not blank, not zero, not an empty list).</li>
- * <li>{@code no loans}: the opposite: false, or no value.</li>
+ * <li>{@code no loans}, or {@code not lost}: the opposite: false, or no value.</li>
  * <li>{@code category = science}: an enumeration has a value, named by its name
  * or literal; or a boolean is {@code true} or {@code false}.</li>
  * <li>{@code any books: overdue}: some object a path reaches meets one of the
@@ -90,8 +90,8 @@ public final class Condition implements Predicate<EObject> {
 					return false;
 				}, paths);
 			}
-			if (source.startsWith("no ")) {
-				ModelPath path = ModelPath.parse(eClass, source.substring(3).strip());
+			if (source.startsWith("no ") || source.startsWith("not ")) {
+				ModelPath path = ModelPath.parse(eClass, source.substring(source.indexOf(' ') + 1).strip());
 				return new Condition(source, object -> !holds(path.reach(object)), List.of(path));
 			}
 			int equals = source.indexOf('=');
