@@ -547,9 +547,25 @@ Vernacular can't use EMF Transaction today, even through Bindery's editing domai
   - Reactions (stage 11) run as triggers before commit and join the transaction. The user sees
     the same undo either way: one step for a change and its reactions. With transactions
     there are no changes outside commands to react to.
-  - Validation on commit can be turned on, to roll back a change that breaks an error-level
+  - Validation on commit is off by default, and Vernacular's validation runs after each
+    commit and reports problems, as without transactions. The old framework turned rollback
+    off for the same reason: a rule broken in the middle of the user's work threw the change
+    away. An application can still turn it on, to roll back a change that breaks an error-level
     rule.
   - Background jobs read and write through the same interface, in transactions.
+  - **Workbench undo** is an option, off by default. With it, the bundle creates its domain
+    through EMF Workspace, so commands also go into the Eclipse operation history: a history
+    shared with non-EMF operations, and what GMF diagrams require. The old framework always
+    worked this way.
+    - One undo context per document, not EMF Workspace's default of one per resource: Undo
+      in any view of a document undoes that document's last change, as without transactions,
+      and a partitioned document's resources share it. A change that touches two documents
+      belongs to both contexts.
+    - Vernacular's Undo and Redo come from the document rather than being built from EMF's
+      actions directly, so they use the workbench's undo handlers with the document's
+      context when the option is on.
+    - Commands still run through a `CommandStack`, so Bindery's save tracking works once it
+      uses a stack listener (below).
 - **What it needs first:**
   - Bindery lets the factory supply a command stack that is both transactional and an
     `EDocumentCommandStack`, or engines track saves with a stack listener rather than a stack
@@ -620,14 +636,12 @@ bundle in stage 14.
 - **Transactions are optional.** Vernacular batches notifications per command itself, and
   writes only through a model access interface. An optional bundle,
   `org.vernacular.transaction`, supplies a transactional editing domain, with reactions as
-  triggers and optional validation on commit. It needs a Bindery change to its command stack,
-  and the deletion rules moved out of `VernacularEditingDomain`.
+  triggers. Validation on commit is off by default; validation runs after commit. Workbench
+  undo through EMF Workspace is an option, off by default, with one undo context per
+  document. It needs a Bindery change to its command stack, and the deletion rules moved out
+  of `VernacularEditingDomain`.
 
 ## Open questions
 
-- **Workbench undo with transactions:** should the transactional bundle also offer
-  `org.eclipse.emf.workspace`, so undo joins the Eclipse operation history, or keep EMF's
-  command stack undo?
-
-Every area in this note comes from real applications; new ones are added as applications need
-them.
+None at the moment. Every area in this note comes from real applications; new ones are added
+as applications need them.
