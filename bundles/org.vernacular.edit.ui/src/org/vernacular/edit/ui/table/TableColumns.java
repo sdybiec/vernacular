@@ -29,6 +29,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.FileSettings;
 
 /**
  * Which columns a table of a class's objects shows.
@@ -67,7 +68,7 @@ public final class TableColumns {
 		this.annotations = annotations;
 	}
 
-	/** Columns read from the model's annotations. */
+	/** Columns read from the model's Vernacular model files, then its annotations. */
 	public static TableColumns fromAnnotations() {
 		return new TableColumns(true);
 	}
@@ -111,6 +112,12 @@ public final class TableColumns {
 		}
 		if (annotations) {
 			for (EClass candidate : classes) {
+				FileSettings settings = FileSettings.of(candidate);
+				if (settings != null && !settings.getColumns(candidate).isEmpty()) {
+					return fromFile(settings.getColumns(candidate), List.of(eClass));
+				}
+			}
+			for (EClass candidate : classes) {
 				String spec = EcoreUtil.getAnnotation(candidate, Presentation.SOURCE, COLUMNS);
 				if (spec != null) {
 					return parse(eClass, spec);
@@ -118,6 +125,20 @@ public final class TableColumns {
 			}
 		}
 		return defaults(eClass);
+	}
+
+	/** Columns from a Vernacular model file, finding each feature among the row classes. */
+	private static List<Column> fromFile(List<org.vernacular.model.Column> fileColumns, List<EClass> rowClasses) {
+		List<Column> columns = new ArrayList<>();
+		for (org.vernacular.model.Column column : fileColumns) {
+			if (column instanceof org.vernacular.model.FeatureColumn featureColumn) {
+				rowClasses.stream().map(c -> c.getEStructuralFeature(featureColumn.getFeature())).filter(Objects::nonNull)
+						.findFirst().map(Column::of).ifPresent(columns::add);
+			} else {
+				columns.add(Column.label());
+			}
+		}
+		return List.copyOf(columns);
 	}
 
 	/**
@@ -204,6 +225,12 @@ public final class TableColumns {
 			}
 		}
 		if (annotations) {
+			for (EClass candidate : classes) {
+				FileSettings settings = FileSettings.of(candidate);
+				if (settings != null && !settings.getTreeColumns(candidate).isEmpty()) {
+					return fromFile(settings.getTreeColumns(candidate), descendants(rootType));
+				}
+			}
 			for (EClass candidate : classes) {
 				String spec = EcoreUtil.getAnnotation(candidate, Presentation.SOURCE, TREE_COLUMNS);
 				if (spec != null) {

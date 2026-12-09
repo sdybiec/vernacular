@@ -50,4 +50,6 @@ The tests also use JUnit 5 and the JUnit Platform (EPL-2.0), with opentest4j and
 ### Icons
 
 The icons in `org.vernacular.validation.edit/icons`, `org.vernacular.validation.ui/icons` and
-`org.vernacular.edit/icons` were drawn for this project.
+`org.vernacular.edit/icons` were drawn for this project. The icons in
+`org.vernacular.model.edit/icons` were made by EMF's code generator (EPL-2.0), with the rest of
+that bundle's generated code.

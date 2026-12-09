@@ -20,6 +20,8 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.file.FileSettings;
+import org.vernacular.model.WizardPage;
 
 /**
  * Which of a new object's features the user fills in when creating it, page
@@ -53,7 +55,7 @@ public class Initialization {
 	private final Map<EClass, String> specs = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
 
-	/** Pages read from the model's annotations. */
+	/** Pages read from the model's Vernacular model files, then its annotations. */
 	public static Initialization fromAnnotations() {
 		return new Initialization(true);
 	}
@@ -97,19 +99,47 @@ public class Initialization {
 	}
 
 	private List<Page> find(EClass eClass) {
-		String spec = own(eClass);
-		List<EClass> superTypes = eClass.getEAllSuperTypes();
-		for (int i = superTypes.size() - 1; spec == null && i >= 0; i--) {
-			spec = own(superTypes.get(i));
+		List<EClass> classes = new ArrayList<>(eClass.getEAllSuperTypes());
+		classes.add(eClass);
+		for (int i = classes.size() - 1; i >= 0; i--) {
+			List<Page> pages = own(classes.get(i), eClass);
+			if (pages != null) {
+				return pages;
+			}
 		}
-		return spec == null ? List.of() : parse(spec, eClass);
+		return List.of();
 	}
 
-	private String own(EClass eClass) {
-		String spec = specs.get(eClass);
-		if (spec != null || !useAnnotations) {
-			return spec;
+	/** The pages a class sets itself, for a new object of a class: in code, in a file, or by annotation. */
+	private List<Page> own(EClass owner, EClass eClass) {
+		String spec = specs.get(owner);
+		if (spec == null && useAnnotations) {
+			FileSettings settings = FileSettings.of(owner);
+			if (settings != null && !settings.getWizard(owner).isEmpty()) {
+				return fromFile(settings.getWizard(owner), eClass);
+			}
+			spec = annotation(owner);
 		}
+		return spec == null ? null : parse(spec, eClass);
+	}
+
+	private static List<Page> fromFile(List<WizardPage> filePages, EClass eClass) {
+		List<Page> pages = new ArrayList<>();
+		for (int i = 0; i < filePages.size(); i++) {
+			WizardPage filePage = filePages.get(i);
+			String title = filePage.getTitle();
+			if (title == null || title.isBlank()) {
+				title = Presentation.humanize(eClass.getName());
+				if (filePages.size() > 1) {
+					title = title + " (" + (i + 1) + " of " + filePages.size() + ")";
+				}
+			}
+			pages.add(new Page(title, filePage.getFeatures().stream().map(eClass::getEStructuralFeature).toList()));
+		}
+		return List.copyOf(pages);
+	}
+
+	private static String annotation(EClass eClass) {
 		EAnnotation annotation = eClass.getEAnnotation(Presentation.SOURCE);
 		String value = annotation == null ? null : annotation.getDetails().get(WIZARD);
 		return value == null || value.isBlank() ? null : value;

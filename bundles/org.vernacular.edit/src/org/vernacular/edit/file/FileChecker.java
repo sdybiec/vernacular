@@ -1,0 +1,376 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.file;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.ClassifiedPartitions;
+import org.vernacular.model.Column;
+import org.vernacular.model.FeatureColumn;
+import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FixedSizePartitions;
+import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.VernacularModel;
+import org.vernacular.model.WizardPage;
+
+/**
+ * Checks Vernacular model files against a package and combines them,
+ * collecting every mistake before giving up.
+ */
+final class FileChecker {
+
+	private static final Pattern VERSION = Pattern.compile("\\d+(\\.\\d+)*");
+
+	private final EPackage ePackage;
+	private final String packageBase;
+	private final String packageVersion;
+	private final List<FileProblem> problems = new ArrayList<>();
+	private final List<FileProblem> warnings = new ArrayList<>();
+	private final List<Runnable> settings = new ArrayList<>();
+	private FileSettings result;
+	private URI file;
+
+	FileChecker(EPackage ePackage) {
+		this.ePackage = ePackage;
+		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
+		int slash = nsURI.lastIndexOf('/');
+		if (slash > 0 && VERSION.matcher(nsURI.substring(slash + 1)).matches()) {
+			packageBase = nsURI.substring(0, slash);
+			packageVersion = nsURI.substring(slash + 1);
+		} else {
+			packageBase = nsURI;
+			packageVersion = null;
+		}
+	}
+
+	void add(VernacularModel model) {
+		file = model.eResource() == null ? null : model.eResource().getURI();
+		if (!packageBase.equals(model.getPackageURI())) {
+			error("describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
+			return;
+		}
+		checkVersion(model.getModelVersion());
+		Set<String> classNames = new HashSet<>();
+		for (ClassSettings entry : model.getClasses()) {
+			String name = entry.getName();
+			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
+			if (!(classifier instanceof EClass eClass)) {
+				error("there is no class " + quote(name) + " in " + ePackage.getName()
+						+ suggestion(name, classes(ePackage)));
+				continue;
+			}
+			if (!classNames.add(name)) {
+				error("class " + name + " has two entries");
+				continue;
+			}
+			addClass(entry, eClass);
+		}
+	}
+
+	private void checkVersion(String fileVersion) {
+		if (packageVersion == null || fileVersion == null || fileVersion.isBlank()) {
+			return;
+		}
+		int order = compareVersions(fileVersion.strip(), packageVersion);
+		if (order < 0) {
+			warning("was checked against model version " + fileVersion.strip() + ", but the model is at "
+					+ packageVersion + "; update the file to the current model version");
+		} else if (order > 0) {
+			error("is for model version " + fileVersion.strip() + ", newer than the model's " + packageVersion);
+		}
+	}
+
+	private void addClass(ClassSettings entry, EClass eClass) {
+		String label = blankToNull(entry.getLabel());
+		if (label != null) {
+			try {
+				LabelTemplate.compile(label, eClass);
+				setting(() -> result.labels.put(eClass, label));
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s label: " + e.getMessage());
+			}
+		}
+		Boolean groupReferences = entry.getGroupReferences();
+		if (groupReferences != null) {
+			setting(() -> result.groupReferences.put(eClass, groupReferences));
+		}
+		if (!entry.getNavigator().isEmpty()) {
+			checkNavigator(entry.getNavigator(), eClass);
+		}
+		if (!entry.getColumns().isEmpty()) {
+			checkColumns(entry.getColumns(), eClass, List.of(eClass), "columns",
+					columns -> result.columns.put(eClass, columns));
+		}
+		if (!entry.getTreeColumns().isEmpty()) {
+			checkColumns(entry.getTreeColumns(), eClass, descendants(eClass), "tree columns",
+					columns -> result.treeColumns.put(eClass, columns));
+		}
+		if (!entry.getWizard().isEmpty()) {
+			checkWizard(entry.getWizard(), eClass);
+		}
+		Set<String> featureNames = new HashSet<>();
+		for (FeatureSettings featureEntry : entry.getFeatures()) {
+			String name = featureEntry.getName();
+			EStructuralFeature feature = name == null ? null : eClass.getEStructuralFeature(name);
+			if (feature == null) {
+				error(eClass.getName() + " has no feature " + quote(name)
+						+ suggestion(name, eClass.getEAllStructuralFeatures()));
+			} else if (feature.getEContainingClass() != eClass) {
+				error(eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
+						+ ": set it in " + feature.getEContainingClass().getName() + "'s entry");
+			} else if (!featureNames.add(name)) {
+				error(eClass.getName() + "." + name + " has two entries");
+			} else {
+				addFeature(featureEntry, feature);
+			}
+		}
+	}
+
+	private void checkNavigator(List<NavigatorTab> tabs, EClass eClass) {
+		boolean ok = true;
+		for (int i = 0; i < tabs.size(); i++) {
+			NavigatorTab tab = tabs.get(i);
+			if (tab.getReferences().isEmpty()) {
+				error(eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
+				ok = false;
+			}
+			for (String name : tab.getReferences()) {
+				EStructuralFeature feature = eClass.getEStructuralFeature(name);
+				if (!(feature instanceof EReference reference) || !reference.isContainment()) {
+					error(eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
+							+ suggestion(name, eClass.getEAllContainments()));
+					ok = false;
+				}
+			}
+		}
+		if (ok) {
+			List<NavigatorTab> copy = List.copyOf(tabs);
+			setting(() -> result.navigators.put(eClass, copy));
+		}
+	}
+
+	private void checkColumns(List<Column> columns, EClass eClass, List<EClass> rowClasses, String what,
+			Consumer<List<Column>> put) {
+		boolean ok = true;
+		for (Column column : columns) {
+			if (column instanceof FeatureColumn featureColumn) {
+				String name = featureColumn.getFeature();
+				if (name == null || rowClasses.stream().noneMatch(c -> c.getEStructuralFeature(name) != null)) {
+					List<EStructuralFeature> candidates = new ArrayList<>();
+					rowClasses.forEach(c -> candidates.addAll(c.getEAllStructuralFeatures()));
+					error(eClass.getName() + "'s " + what + ": " + (rowClasses.size() == 1 && rowClasses.get(0) == eClass
+							? eClass.getName() + " has no feature " : "nothing below " + eClass.getName() + " has a feature ")
+							+ quote(name) + suggestion(name, candidates));
+					ok = false;
+				}
+			}
+		}
+		if (ok) {
+			List<Column> copy = List.copyOf(columns);
+			setting(() -> put.accept(copy));
+		}
+	}
+
+	private void checkWizard(List<WizardPage> pages, EClass eClass) {
+		boolean ok = true;
+		for (int i = 0; i < pages.size(); i++) {
+			WizardPage page = pages.get(i);
+			if (page.getFeatures().isEmpty()) {
+				error(eClass.getName() + "'s wizard page " + (i + 1) + " has no features");
+				ok = false;
+			}
+			for (String name : page.getFeatures()) {
+				EStructuralFeature feature = eClass.getEStructuralFeature(name);
+				if (feature == null) {
+					error(eClass.getName() + "'s wizard: no feature named " + quote(name)
+							+ suggestion(name, eClass.getEAllStructuralFeatures()));
+					ok = false;
+				} else if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
+						|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
+					error(eClass.getName() + "'s wizard: " + quote(name)
+							+ " cannot be filled in: only changeable, single-valued attributes and references can");
+					ok = false;
+				}
+			}
+		}
+		if (ok) {
+			List<WizardPage> copy = List.copyOf(pages);
+			setting(() -> result.wizards.put(eClass, copy));
+		}
+	}
+
+	private void addFeature(FeatureSettings entry, EStructuralFeature feature) {
+		String name = feature.getEContainingClass().getName() + "." + feature.getName();
+		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
+		if (entry.getGrouping() != null || entry.getPartitioning() != null) {
+			if (!groupable) {
+				error(name + ": only many-valued containment references can be grouped or partitioned");
+			} else {
+				var grouping = entry.getGrouping();
+				if (grouping != null) {
+					setting(() -> result.groupings.put(feature, grouping));
+				}
+				var partitioning = entry.getPartitioning();
+				if (partitioning instanceof FixedSizePartitions fixed && fixed.getSize() < 1) {
+					error(name + ": partitions must hold at least 1 value, not " + fixed.getSize());
+				} else if (partitioning instanceof ClassifiedPartitions classified
+						&& blankToNull(classified.getClassifier()) == null) {
+					error(name + ": partitioning by classifier names no classifier");
+				} else if (partitioning != null) {
+					setting(() -> result.partitionings.put(feature, partitioning));
+				}
+			}
+		}
+		String editor = blankToNull(entry.getEditor());
+		if (editor != null) {
+			setting(() -> result.editors.put(feature, editor.strip()));
+		}
+	}
+
+	FileSettings result() {
+		if (!problems.isEmpty()) {
+			List<FileProblem> all = new ArrayList<>(problems);
+			all.addAll(warnings);
+			throw new VernacularFileException(all);
+		}
+		result = new FileSettings(ePackage, warnings);
+		settings.forEach(Runnable::run);
+		return result;
+	}
+
+	private void setting(Runnable put) {
+		settings.add(put);
+	}
+
+	private void error(String message) {
+		problems.add(new FileProblem(file, FileProblem.Severity.ERROR, message));
+	}
+
+	private void warning(String message) {
+		warnings.add(new FileProblem(file, FileProblem.Severity.WARNING, message));
+	}
+
+	private static String blankToNull(String text) {
+		return text == null || text.isBlank() ? null : text;
+	}
+
+	private static String quote(String name) {
+		return name == null ? "(no name)" : "'" + name + "'";
+	}
+
+	private static List<EClass> classes(EPackage ePackage) {
+		return ePackage.getEClassifiers().stream().filter(EClass.class::isInstance).map(EClass.class::cast).toList();
+	}
+
+	/** "; did you mean 'x'?" for the closest name, if one is close enough. */
+	static String suggestion(String name, Collection<? extends ENamedElement> candidates) {
+		if (name == null) {
+			return "";
+		}
+		String best = null;
+		int bestDistance = Integer.MAX_VALUE;
+		for (ENamedElement candidate : candidates) {
+			int distance = distance(name.toLowerCase(), candidate.getName().toLowerCase());
+			if (distance < bestDistance) {
+				best = candidate.getName();
+				bestDistance = distance;
+			}
+		}
+		return best != null && bestDistance <= Math.max(2, name.length() / 3) ? "; did you mean '" + best + "'?" : "";
+	}
+
+	private static int distance(String a, String b) {
+		int[] previous = new int[b.length() + 1];
+		int[] current = new int[b.length() + 1];
+		for (int j = 0; j <= b.length(); j++) {
+			previous[j] = j;
+		}
+		for (int i = 1; i <= a.length(); i++) {
+			current[0] = i;
+			for (int j = 1; j <= b.length(); j++) {
+				int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+				current[j] = Math.min(Math.min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
+			}
+			int[] swap = previous;
+			previous = current;
+			current = swap;
+		}
+		return previous[b.length()];
+	}
+
+	/** Compares dotted version numbers, such as 1.10.0 and 1.9.2. */
+	static int compareVersions(String a, String b) {
+		String[] left = a.split("\\.");
+		String[] right = b.split("\\.");
+		for (int i = 0; i < Math.max(left.length, right.length); i++) {
+			int l = i < left.length ? number(left[i]) : 0;
+			int r = i < right.length ? number(right[i]) : 0;
+			if (l != r) {
+				return Integer.compare(l, r);
+			}
+		}
+		return 0;
+	}
+
+	private static int number(String text) {
+		try {
+			return Integer.parseInt(text.strip());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	/**
+	 * The classes whose objects can be below an object of a class, as rows of
+	 * a tree table rooted at it.
+	 */
+	private static List<EClass> descendants(EClass rootType) {
+		Set<EClass> found = new LinkedHashSet<>();
+		Deque<EClass> queue = new ArrayDeque<>(List.of(rootType));
+		while (!queue.isEmpty()) {
+			EClass eClass = queue.removeFirst();
+			for (EReference containment : eClass.getEAllContainments()) {
+				EClass type = containment.getEReferenceType();
+				List<EClass> types = new ArrayList<>(List.of(type));
+				if (type.getEPackage() != null) {
+					for (EClassifier classifier : type.getEPackage().getEClassifiers()) {
+						if (classifier instanceof EClass subclass && type.isSuperTypeOf(subclass) && subclass != type) {
+							types.add(subclass);
+						}
+					}
+				}
+				for (EClass candidate : types) {
+					if (found.add(candidate)) {
+						queue.addLast(candidate);
+					}
+				}
+			}
+		}
+		return List.copyOf(found);
+	}
+}

@@ -1,0 +1,139 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.model;
+
+import org.eclipse.emf.ecore.EFactory;
+
+/**
+ * <!-- begin-user-doc -->
+ * The <b>Factory</b> for the model.
+ * It provides a create method for each non-abstract class of the model.
+ * <!-- end-user-doc -->
+ * @see org.vernacular.model.VernacularPackage
+ * @generated
+ */
+public interface VernacularFactory extends EFactory {
+	/**
+	 * The singleton instance of the factory.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	VernacularFactory eINSTANCE = org.vernacular.model.impl.VernacularFactoryImpl.init();
+
+	/**
+	 * Returns a new object of class '<em>Model</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Model</em>'.
+	 * @generated
+	 */
+	VernacularModel createVernacularModel();
+
+	/**
+	 * Returns a new object of class '<em>Class Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Settings</em>'.
+	 * @generated
+	 */
+	ClassSettings createClassSettings();
+
+	/**
+	 * Returns a new object of class '<em>Navigator Tab</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Navigator Tab</em>'.
+	 * @generated
+	 */
+	NavigatorTab createNavigatorTab();
+
+	/**
+	 * Returns a new object of class '<em>Label Column</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Label Column</em>'.
+	 * @generated
+	 */
+	LabelColumn createLabelColumn();
+
+	/**
+	 * Returns a new object of class '<em>Feature Column</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Column</em>'.
+	 * @generated
+	 */
+	FeatureColumn createFeatureColumn();
+
+	/**
+	 * Returns a new object of class '<em>Wizard Page</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Wizard Page</em>'.
+	 * @generated
+	 */
+	WizardPage createWizardPage();
+
+	/**
+	 * Returns a new object of class '<em>Feature Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Settings</em>'.
+	 * @generated
+	 */
+	FeatureSettings createFeatureSettings();
+
+	/**
+	 * Returns a new object of class '<em>Grouping</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Grouping</em>'.
+	 * @generated
+	 */
+	Grouping createGrouping();
+
+	/**
+	 * Returns a new object of class '<em>No Partitions</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>No Partitions</em>'.
+	 * @generated
+	 */
+	NoPartitions createNoPartitions();
+
+	/**
+	 * Returns a new object of class '<em>Fixed Size Partitions</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Fixed Size Partitions</em>'.
+	 * @generated
+	 */
+	FixedSizePartitions createFixedSizePartitions();
+
+	/**
+	 * Returns a new object of class '<em>Classified Partitions</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Classified Partitions</em>'.
+	 * @generated
+	 */
+	ClassifiedPartitions createClassifiedPartitions();
+
+	/**
+	 * Returns the package supported by this factory.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the package supported by this factory.
+	 * @generated
+	 */
+	VernacularPackage getVernacularPackage();
+
+} //VernacularFactory
