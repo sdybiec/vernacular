@@ -11,6 +11,7 @@ package org.vernacular.model;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 
@@ -168,13 +169,31 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS__TOOLTIP = 2;
 
 	/**
+	 * The feature id for the '<em><b>Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__IMAGE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Decorators</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__DECORATORS = 4;
+
+	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DISPLAY_NAME = 3;
+	int CLASS_SETTINGS__DISPLAY_NAME = 5;
 
 	/**
 	 * The feature id for the '<em><b>Plural Name</b></em>' attribute.
@@ -183,7 +202,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__PLURAL_NAME = 4;
+	int CLASS_SETTINGS__PLURAL_NAME = 6;
 
 	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
@@ -192,7 +211,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DESCRIPTION = 5;
+	int CLASS_SETTINGS__DESCRIPTION = 7;
 
 	/**
 	 * The feature id for the '<em><b>Group References</b></em>' attribute.
@@ -201,7 +220,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__GROUP_REFERENCES = 6;
+	int CLASS_SETTINGS__GROUP_REFERENCES = 8;
 
 	/**
 	 * The feature id for the '<em><b>Navigator</b></em>' containment reference list.
@@ -210,7 +229,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__NAVIGATOR = 7;
+	int CLASS_SETTINGS__NAVIGATOR = 9;
 
 	/**
 	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
@@ -219,7 +238,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__COLUMNS = 8;
+	int CLASS_SETTINGS__COLUMNS = 10;
 
 	/**
 	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
@@ -228,7 +247,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__TREE_COLUMNS = 9;
+	int CLASS_SETTINGS__TREE_COLUMNS = 11;
 
 	/**
 	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
@@ -237,7 +256,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__WIZARD = 10;
+	int CLASS_SETTINGS__WIZARD = 12;
 
 	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
@@ -246,7 +265,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 11;
+	int CLASS_SETTINGS__FEATURES = 13;
 
 	/**
 	 * The number of structural features of the '<em>Class Settings</em>' class.
@@ -255,7 +274,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 12;
+	int CLASS_SETTINGS_FEATURE_COUNT = 14;
 
 	/**
 	 * The number of operations of the '<em>Class Settings</em>' class.
@@ -267,6 +286,70 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.DecoratorSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getDecoratorSettings()
+	 * @generated
+	 */
+	int DECORATOR_SETTINGS = 2;
+
+	/**
+	 * The feature id for the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS__CONDITION = 0;
+
+	/**
+	 * The feature id for the '<em><b>Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS__IMAGE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Corner</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS__CORNER = 2;
+
+	/**
+	 * The feature id for the '<em><b>Priority</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS__PRIORITY = 3;
+
+	/**
+	 * The number of structural features of the '<em>Decorator Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Decorator Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.vernacular.model.impl.NavigatorTabImpl <em>Navigator Tab</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -274,7 +357,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNavigatorTab()
 	 * @generated
 	 */
-	int NAVIGATOR_TAB = 2;
+	int NAVIGATOR_TAB = 3;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -320,7 +403,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getColumn()
 	 * @generated
 	 */
-	int COLUMN = 3;
+	int COLUMN = 4;
 
 	/**
 	 * The number of structural features of the '<em>Column</em>' class.
@@ -348,7 +431,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLabelColumn()
 	 * @generated
 	 */
-	int LABEL_COLUMN = 4;
+	int LABEL_COLUMN = 5;
 
 	/**
 	 * The number of structural features of the '<em>Label Column</em>' class.
@@ -376,7 +459,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureColumn()
 	 * @generated
 	 */
-	int FEATURE_COLUMN = 5;
+	int FEATURE_COLUMN = 6;
 
 	/**
 	 * The feature id for the '<em><b>Feature</b></em>' attribute.
@@ -413,7 +496,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getWizardPage()
 	 * @generated
 	 */
-	int WIZARD_PAGE = 6;
+	int WIZARD_PAGE = 7;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -459,7 +542,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
 	 * @generated
 	 */
-	int FEATURE_SETTINGS = 7;
+	int FEATURE_SETTINGS = 8;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -541,7 +624,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getGrouping()
 	 * @generated
 	 */
-	int GROUPING = 8;
+	int GROUPING = 9;
 
 	/**
 	 * The feature id for the '<em><b>Grouped</b></em>' attribute.
@@ -587,7 +670,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
 	 * @generated
 	 */
-	int PARTITIONING = 9;
+	int PARTITIONING = 10;
 
 	/**
 	 * The number of structural features of the '<em>Partitioning</em>' class.
@@ -615,7 +698,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
 	 * @generated
 	 */
-	int NO_PARTITIONS = 10;
+	int NO_PARTITIONS = 11;
 
 	/**
 	 * The number of structural features of the '<em>No Partitions</em>' class.
@@ -643,7 +726,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
 	 * @generated
 	 */
-	int FIXED_SIZE_PARTITIONS = 11;
+	int FIXED_SIZE_PARTITIONS = 12;
 
 	/**
 	 * The feature id for the '<em><b>Size</b></em>' attribute.
@@ -680,7 +763,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
 	 * @generated
 	 */
-	int CLASSIFIED_PARTITIONS = 12;
+	int CLASSIFIED_PARTITIONS = 13;
 
 	/**
 	 * The feature id for the '<em><b>Classifier</b></em>' attribute.
@@ -718,7 +801,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
 	 * @generated
 	 */
-	int ENUM_SETTINGS = 13;
+	int ENUM_SETTINGS = 14;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -764,7 +847,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
 	 * @generated
 	 */
-	int LITERAL_SETTINGS = 14;
+	int LITERAL_SETTINGS = 15;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -810,6 +893,17 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int LITERAL_SETTINGS_OPERATION_COUNT = 0;
+
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.Corner
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getCorner()
+	 * @generated
+	 */
+	int CORNER = 16;
 
 
 	/**
@@ -910,6 +1004,28 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getClassSettings_Tooltip();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getImage <em>Image</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Image</em>'.
+	 * @see org.vernacular.model.ClassSettings#getImage()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_Image();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getDecorators <em>Decorators</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Decorators</em>'.
+	 * @see org.vernacular.model.ClassSettings#getDecorators()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Decorators();
+
+	/**
 	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1007,6 +1123,60 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getClassSettings_Features();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.DecoratorSettings <em>Decorator Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Decorator Settings</em>'.
+	 * @see org.vernacular.model.DecoratorSettings
+	 * @generated
+	 */
+	EClass getDecoratorSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DecoratorSettings#getCondition <em>Condition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Condition</em>'.
+	 * @see org.vernacular.model.DecoratorSettings#getCondition()
+	 * @see #getDecoratorSettings()
+	 * @generated
+	 */
+	EAttribute getDecoratorSettings_Condition();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DecoratorSettings#getImage <em>Image</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Image</em>'.
+	 * @see org.vernacular.model.DecoratorSettings#getImage()
+	 * @see #getDecoratorSettings()
+	 * @generated
+	 */
+	EAttribute getDecoratorSettings_Image();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DecoratorSettings#getCorner <em>Corner</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Corner</em>'.
+	 * @see org.vernacular.model.DecoratorSettings#getCorner()
+	 * @see #getDecoratorSettings()
+	 * @generated
+	 */
+	EAttribute getDecoratorSettings_Corner();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DecoratorSettings#getPriority <em>Priority</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Priority</em>'.
+	 * @see org.vernacular.model.DecoratorSettings#getPriority()
+	 * @see #getDecoratorSettings()
+	 * @generated
+	 */
+	EAttribute getDecoratorSettings_Priority();
 
 	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.NavigatorTab <em>Navigator Tab</em>}'.
@@ -1359,6 +1529,16 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getLiteralSettings_Description();
 
 	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.Corner <em>Corner</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Corner</em>'.
+	 * @see org.vernacular.model.Corner
+	 * @generated
+	 */
+	EEnum getCorner();
+
+	/**
 	 * Returns the factory that creates the instances of the model.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1458,6 +1638,22 @@ public interface VernacularPackage extends EPackage {
 		EAttribute CLASS_SETTINGS__TOOLTIP = eINSTANCE.getClassSettings_Tooltip();
 
 		/**
+		 * The meta object literal for the '<em><b>Image</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__IMAGE = eINSTANCE.getClassSettings_Image();
+
+		/**
+		 * The meta object literal for the '<em><b>Decorators</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__DECORATORS = eINSTANCE.getClassSettings_Decorators();
+
+		/**
 		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1528,6 +1724,48 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_SETTINGS__FEATURES = eINSTANCE.getClassSettings_Features();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.DecoratorSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getDecoratorSettings()
+		 * @generated
+		 */
+		EClass DECORATOR_SETTINGS = eINSTANCE.getDecoratorSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Condition</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DECORATOR_SETTINGS__CONDITION = eINSTANCE.getDecoratorSettings_Condition();
+
+		/**
+		 * The meta object literal for the '<em><b>Image</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DECORATOR_SETTINGS__IMAGE = eINSTANCE.getDecoratorSettings_Image();
+
+		/**
+		 * The meta object literal for the '<em><b>Corner</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DECORATOR_SETTINGS__CORNER = eINSTANCE.getDecoratorSettings_Corner();
+
+		/**
+		 * The meta object literal for the '<em><b>Priority</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DECORATOR_SETTINGS__PRIORITY = eINSTANCE.getDecoratorSettings_Priority();
 
 		/**
 		 * The meta object literal for the '{@link org.vernacular.model.impl.NavigatorTabImpl <em>Navigator Tab</em>}' class.
@@ -1818,6 +2056,16 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute LITERAL_SETTINGS__DESCRIPTION = eINSTANCE.getLiteralSettings_Description();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.Corner
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getCorner()
+		 * @generated
+		 */
+		EEnum CORNER = eINSTANCE.getCorner();
 
 	}
 

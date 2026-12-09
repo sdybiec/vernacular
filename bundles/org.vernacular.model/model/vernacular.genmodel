@@ -9,6 +9,12 @@
   <foreignModel>vernacular.ecore</foreignModel>
   <genPackages prefix="Vernacular" basePackage="org.vernacular" disposableProviderFactory="true"
       fileExtensions="vernacular" ecorePackage="vernacular.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//Corner">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/topLeft"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/topRight"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomLeft"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomRight"/>
+    </genEnums>
     <genClasses ecoreClass="vernacular.ecore#//VernacularModel">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/packageURI"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/modelVersion"/>
@@ -19,6 +25,8 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/name"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/label"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/tooltip"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/image"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/decorators"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/displayName"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/pluralName"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/description"/>
@@ -28,6 +36,12 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/treeColumns"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/wizard"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/features"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//DecoratorSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/condition"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/image"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/corner"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/priority"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//NavigatorTab">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NavigatorTab/title"/>

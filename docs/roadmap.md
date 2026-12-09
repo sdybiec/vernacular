@@ -182,7 +182,7 @@ Labels, icons and what the navigator and tables show, customized in code and in 
 | ✅ | Names and localization: display names for classes (singular and plural), features and enumeration values, with descriptions; `%key` names translated from a properties file; falling back to a generated item provider's strings, then the humanized identifier |
 | ✅ | Labels computed in code, with their dependencies, beside today's templates; styled labels |
 | ✅ | Tooltips per class: a template or a function, in code, the file or an annotation (per table column with computed columns, below) |
-| | Icons and decorators: a base image from code or the file, and decorators with a condition, an image, a corner, a priority and dependencies on child or parent state. The validation overlay becomes one decorator. Annotations declare conditions that need no logic |
+| ✅ | Icons and decorators: a base image from code or the file, and decorators with a condition, an image, a corner, a priority and dependencies on child or parent state. The validation overlay becomes one decorator. Annotations declare conditions that need no logic |
 | | The navigator's tree: order by a feature, a path, the label or a comparator; filters, which the user can switch; hidden classes. Counts and deletion still see the whole model |
 | | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
 

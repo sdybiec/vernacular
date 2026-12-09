@@ -31,9 +31,13 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
+import org.vernacular.edit.decorate.Condition;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.LabelTemplate;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
+import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.Column;
@@ -61,6 +65,7 @@ final class FileChecker {
 	private FileSettings result;
 	private URI file;
 	private Translations translations;
+	private URIConverter converter;
 
 	FileChecker(EPackage ePackage) {
 		this.ePackage = ePackage;
@@ -83,7 +88,7 @@ final class FileChecker {
 
 	void add(VernacularModel model) {
 		file = model.eResource() == null ? null : model.eResource().getURI();
-		URIConverter converter = model.eResource() != null && model.eResource().getResourceSet() != null
+		converter = model.eResource() != null && model.eResource().getResourceSet() != null
 				? model.eResource().getResourceSet().getURIConverter()
 				: URIConverter.INSTANCE;
 		translations = Translations.beside(file, converter, Locale.getDefault());
@@ -202,6 +207,58 @@ final class FileChecker {
 		}
 	}
 
+	private void checkDecorators(List<DecoratorSettings> entries, EClass eClass) {
+		List<Decorator> decorators = new ArrayList<>();
+		boolean ok = true;
+		for (DecoratorSettings entry : entries) {
+			String where = eClass.getName() + "'s decorator " + quote(entry.getCondition());
+			Condition condition = null;
+			try {
+				condition = Condition.parse(eClass, entry.getCondition() == null ? "" : entry.getCondition());
+			} catch (IllegalArgumentException e) {
+				error(where + ": " + e.getMessage());
+			}
+			Object image = null;
+			if (blankToNull(entry.getImage()) == null) {
+				error(where + " has no image");
+			} else {
+				image = image(where + "'s image", entry.getImage());
+			}
+			if (condition == null || image == null) {
+				ok = false;
+				continue;
+			}
+			decorators.add(Decorator.when(condition, image, Corner.parse(entry.getCorner().getLiteral()),
+					entry.getPriority()));
+		}
+		if (ok) {
+			List<Decorator> checked = List.copyOf(decorators);
+			setting(() -> result.decorators.put(eClass, checked));
+		}
+	}
+
+	/**
+	 * Resolves an image path against the file, reporting it if nothing is
+	 * there; returns the URI, or {@code null} after reporting.
+	 */
+	private Object image(String where, String path) {
+		URI uri;
+		try {
+			uri = URI.createURI(path.strip());
+		} catch (IllegalArgumentException e) {
+			error(where + ": " + quote(path) + " is not a path or URI");
+			return null;
+		}
+		if (uri.isRelative() && file != null && !file.isRelative()) {
+			uri = uri.resolve(file);
+		}
+		if (!uri.isRelative() && !converter.exists(uri, null)) {
+			error(where + ": there is no image at " + uri);
+			return null;
+		}
+		return uri;
+	}
+
 	private void addClass(ClassSettings entry, EClass eClass) {
 		names(eClass, eClass.getName(), entry.getDisplayName(), entry.getDescription());
 		String plural = text(eClass.getName() + "'s plural name", entry.getPluralName());
@@ -216,6 +273,16 @@ final class FileChecker {
 			} catch (IllegalArgumentException e) {
 				error(eClass.getName() + "'s label: " + e.getMessage());
 			}
+		}
+		String image = blankToNull(entry.getImage());
+		if (image != null) {
+			Object uri = image(eClass.getName() + "'s image", image);
+			if (uri != null) {
+				setting(() -> result.images.put(eClass, uri));
+			}
+		}
+		if (!entry.getDecorators().isEmpty()) {
+			checkDecorators(entry.getDecorators(), eClass);
 		}
 		String tooltip = blankToNull(entry.getTooltip());
 		if (tooltip != null) {

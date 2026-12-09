@@ -125,6 +125,29 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.DecoratorSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected DecoratorSettingsItemProvider decoratorSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.DecoratorSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createDecoratorSettingsAdapter() {
+		if (decoratorSettingsItemProvider == null) {
+			decoratorSettingsItemProvider = new DecoratorSettingsItemProvider(this);
+		}
+
+		return decoratorSettingsItemProvider;
+	}
+
+	/**
 	 * This keeps track of the one adapter used for all {@link org.vernacular.model.NavigatorTab} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -484,6 +507,7 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	public void dispose() {
 		if (vernacularModelItemProvider != null) vernacularModelItemProvider.dispose();
 		if (classSettingsItemProvider != null) classSettingsItemProvider.dispose();
+		if (decoratorSettingsItemProvider != null) decoratorSettingsItemProvider.dispose();
 		if (navigatorTabItemProvider != null) navigatorTabItemProvider.dispose();
 		if (labelColumnItemProvider != null) labelColumnItemProvider.dispose();
 		if (featureColumnItemProvider != null) featureColumnItemProvider.dispose();

@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -37,12 +38,16 @@ import org.vernacular.edit.Partition;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.DecoratedImage;
+import org.vernacular.edit.decorate.Decoration;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.ClassValidator;
 import org.vernacular.validation.Rules;
 import org.vernacular.validation.ValidatorRegistry;
 import org.vernacular.validation.edit.EditorValidation;
 import org.vernacular.validation.edit.ItemProviderLabels;
+import org.vernacular.validation.edit.ValidationDecoratorAdapterFactory;
 import org.vernacular.validation.tests.LibraryModel;
 
 /** Validation overlays on top of a presentation, as an editor sets them up. */
@@ -133,5 +138,26 @@ class PresentationValidationTest {
 	void problemsUseThePresentationsLabels() {
 		ItemProviderLabels labels = new ItemProviderLabels(presentation);
 		assertEquals("Dune", labels.objectLabel(dune));
+	}
+
+	@Test
+	void theProblemOverlayAndDeclaredDecoratorsShareCornersByPriority() {
+		presentation.getPresentation().decorate(m.book, "title", "titled", Corner.TOP_RIGHT, 0).decorate(m.book,
+				book -> true, "flag", Corner.BOTTOM_LEFT, 500);
+		ValidationDecoratorAdapterFactory overlays = (ValidationDecoratorAdapterFactory) validation.getAdapterFactory();
+		Object error = overlays.getOverlay(Diagnostic.ERROR);
+
+		DecoratedImage untitledImage = assertInstanceOf(DecoratedImage.class, labels(untitled).getImage(untitled));
+		assertEquals(Map.of(Corner.BOTTOM_LEFT, new Decoration("flag", Corner.BOTTOM_LEFT, 500)),
+				untitledImage.getDecorations(), "the flag outranks the overlay in its corner");
+		assertEquals(Corner.BOTTOM_LEFT, overlays.getOverlayCorner());
+
+		overlays.setOverlayCorner(Corner.TOP_LEFT, 100);
+		untitledImage = assertInstanceOf(DecoratedImage.class, labels(untitled).getImage(untitled));
+		assertEquals(Map.of(Corner.BOTTOM_LEFT, new Decoration("flag", Corner.BOTTOM_LEFT, 500), Corner.TOP_LEFT,
+				new Decoration(error, Corner.TOP_LEFT, 100)), untitledImage.getDecorations());
+		DecoratedImage duneImage = assertInstanceOf(DecoratedImage.class, labels(dune).getImage(dune));
+		assertEquals(Map.of(Corner.BOTTOM_LEFT, new Decoration("flag", Corner.BOTTOM_LEFT, 500), Corner.TOP_RIGHT,
+				new Decoration("titled", Corner.TOP_RIGHT, 0)), duneImage.getDecorations(), "nothing wrong with Dune");
 	}
 }

@@ -85,6 +85,12 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.DECORATOR_SETTINGS: {
+				DecoratorSettings decoratorSettings = (DecoratorSettings)theEObject;
+				T result = caseDecoratorSettings(decoratorSettings);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case VernacularPackage.NAVIGATOR_TAB: {
 				NavigatorTab navigatorTab = (NavigatorTab)theEObject;
 				T result = caseNavigatorTab(navigatorTab);
@@ -199,6 +205,21 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseClassSettings(ClassSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Decorator Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Decorator Settings</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseDecoratorSettings(DecoratorSettings object) {
 		return null;
 	}
 

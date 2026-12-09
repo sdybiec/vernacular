@@ -33,6 +33,10 @@ import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.dependency.Dependencies;
+import org.vernacular.edit.decorate.ComputedImage;
+import org.vernacular.edit.decorate.DecoratedImage;
+import org.vernacular.edit.decorate.Decoration;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.path.ModelPath;
 
@@ -55,6 +59,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Dependencies dependencies = new Dependencies();
 	/** For each labelled object, what its template's paths reach. */
 	private final Map<EObject, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
+	/** For each object with a computed icon or decorators, what their paths reach. */
+	private final Map<EObject, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
 	/** For each object, the objects whose labels show its label. */
 	private final Map<EObject, Set<EObject>> labelDependents = new IdentityHashMap<>();
 	private final Map<EObject, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
@@ -230,6 +236,52 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		return null;
 	}
 
+	/**
+	 * Returns the object's icon: the image its {@link Presentation} gives,
+	 * else the decorated item provider's, with the decorations whose
+	 * conditions hold drawn in its corners.
+	 */
+	public Object getImage(Object object) {
+		Object image = null;
+		if (object instanceof EObject eObject) {
+			ComputedImage computed = presentation.getImage(eObject.eClass());
+			List<Decorator> decorators = presentation.getDecorators(eObject.eClass());
+			watchImage(eObject, computed, decorators);
+			if (computed != null) {
+				image = computed.imageOf(eObject);
+			}
+			if (image == null) {
+				image = providerImage(object);
+			}
+			List<Decoration> decorations = new ArrayList<>();
+			for (Decorator decorator : decorators) {
+				Decoration decoration = decorator.apply(eObject);
+				if (decoration != null) {
+					decorations.add(decoration);
+				}
+			}
+			return DecoratedImage.decorate(image, decorations);
+		}
+		return providerImage(object);
+	}
+
+	private Object providerImage(Object object) {
+		Object provider = decoratedAdapterFactory.adapt(object, IItemLabelProvider.class);
+		return provider instanceof IItemLabelProvider labels ? labels.getImage(object) : null;
+	}
+
+	private void watchImage(EObject owner, ComputedImage computed, List<Decorator> decorators) {
+		if (imageWatches.containsKey(owner) || (computed == null && decorators.isEmpty())) {
+			return;
+		}
+		List<ModelPath> paths = new ArrayList<>(computed == null ? List.of() : computed.paths());
+		for (Decorator decorator : decorators) {
+			paths.addAll(decorator.paths());
+		}
+		imageWatches.put(owner, dependencies.watch(owner, paths, () -> ChangeBatches.of(owner)
+				.updateOnce(new LabelUpdate(this, owner), () -> fireLabelUpdate(owner))));
+	}
+
 	private StyledString computedLabel(Object object) {
 		if (object instanceof EObject eObject) {
 			ComputedText label = presentation.getLabel(eObject.eClass());
@@ -275,6 +327,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		groups.clear();
 		dependencies.dispose();
 		labelWatches.clear();
+		imageWatches.clear();
 		labelDependents.clear();
 		showsLabelsOf.clear();
 		super.dispose();

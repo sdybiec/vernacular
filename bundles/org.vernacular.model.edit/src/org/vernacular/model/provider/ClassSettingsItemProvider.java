@@ -73,6 +73,7 @@ public class ClassSettingsItemProvider
 			addNamePropertyDescriptor(object);
 			addLabelPropertyDescriptor(object);
 			addTooltipPropertyDescriptor(object);
+			addImagePropertyDescriptor(object);
 			addDisplayNamePropertyDescriptor(object);
 			addPluralNamePropertyDescriptor(object);
 			addDescriptionPropertyDescriptor(object);
@@ -139,6 +140,28 @@ public class ClassSettingsItemProvider
 				 getString("_UI_ClassSettings_tooltip_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_tooltip_feature", "_UI_ClassSettings_type"),
 				 VernacularPackage.Literals.CLASS_SETTINGS__TOOLTIP,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Image feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addImagePropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassSettings_image_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_image_feature", "_UI_ClassSettings_type"),
+				 VernacularPackage.Literals.CLASS_SETTINGS__IMAGE,
 				 true,
 				 false,
 				 false,
@@ -247,6 +270,7 @@ public class ClassSettingsItemProvider
 	public Collection<? extends EStructuralFeature> getChildrenFeatures(Object object) {
 		if (childrenFeatures == null) {
 			super.getChildrenFeatures(object);
+			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__DECORATORS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__NAVIGATOR);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__COLUMNS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__TREE_COLUMNS);
@@ -310,12 +334,14 @@ public class ClassSettingsItemProvider
 			case VernacularPackage.CLASS_SETTINGS__NAME:
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
+			case VernacularPackage.CLASS_SETTINGS__IMAGE:
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
 			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
@@ -337,6 +363,11 @@ public class ClassSettingsItemProvider
 	@Override
 	protected void collectNewChildDescriptors(Collection<Object> newChildDescriptors, Object object) {
 		super.collectNewChildDescriptors(newChildDescriptors, object);
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.CLASS_SETTINGS__DECORATORS,
+				 VernacularFactory.eINSTANCE.createDecoratorSettings()));
 
 		newChildDescriptors.add
 			(createChildParameter
