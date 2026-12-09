@@ -485,6 +485,9 @@ Vernacular can't use EMF Transaction today, even through Bindery's editing domai
   transaction, it uses EMF Transaction's privileged runnables.
 - **Tests** run with both kinds of editing domain.
 
+The roadmap plans the batching and the model access interface in stage 7, and the optional
+bundle in stage 14.
+
 **Not chosen:**
 
 - Always using transactions gives one code path, but every application carries the dependency
