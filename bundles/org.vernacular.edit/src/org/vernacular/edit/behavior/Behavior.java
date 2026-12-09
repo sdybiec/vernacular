@@ -24,6 +24,8 @@ import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
@@ -86,6 +88,10 @@ import org.vernacular.edit.path.ModelPath;
  * behavior for an object, so the property sheet, table cells,
  * {@code FeatureValuesDialog}, initialization wizards and new objects use it.
  * <p>
+ * A <b>conversion</b> stores a data type's values as text with functions,
+ * where its instance class doesn't convert them itself: see
+ * {@link #conversion}.
+ * <p>
  * A registration belongs to its feature or operation, so subclasses inherit
  * it. Installing another behavior for the same feature or operation replaces
  * it.
@@ -101,6 +107,7 @@ public final class Behavior {
 	private final Map<EStructuralFeature, Initial> initials = new LinkedHashMap<>();
 	private final Map<EStructuralFeature, List<Predicate<? super EObject>>> editable = new LinkedHashMap<>();
 	private final Map<EStructuralFeature, List<Choices>> choices = new LinkedHashMap<>();
+	private final Map<EDataType, Conversion> conversions = new LinkedHashMap<>();
 
 	/** The behavior installed for each package. */
 	private static final Map<EPackage, Behavior> INSTALLED = new WeakHashMap<>();
@@ -116,6 +123,18 @@ public final class Behavior {
 		 * @param parent the object it is created in, or {@code null} if not known
 		 */
 		Object value(EObject object, EObject parent);
+	}
+
+	/**
+	 * How a data type's values are stored as text: parsed from and formatted
+	 * to the string saved in a model file.
+	 */
+	public record Conversion(Function<String, ?> parse, Function<Object, String> format) {
+
+		public Conversion {
+			Objects.requireNonNull(parse, "parse");
+			Objects.requireNonNull(format, "format");
+		}
 	}
 
 	/** Narrows the values offered for an object's feature. */
@@ -358,6 +377,40 @@ public final class Behavior {
 		}
 	}
 
+	/**
+	 * Stores a data type's values as text with functions, where its instance
+	 * class's {@code String} constructor or {@code valueOf} and
+	 * {@code toString} don't round-trip, or it has none. Once installed, EMF's
+	 * factory uses them for {@code createFromString} and
+	 * {@code convertToString}, so saving, loading, the property sheet and
+	 * wizards all do. {@code null} is never passed to them: it stays
+	 * {@code null}.
+	 * <p>
+	 * The text is what the model file stores, so it must not depend on the
+	 * locale: a format for people to read belongs to the value's display.
+	 *
+	 * @param parse the value a stored string stands for; throws
+	 *            {@link IllegalArgumentException} for one that stands for none
+	 * @param format the stored string for a value, which {@code parse} turns
+	 *            back into an equal value
+	 */
+	public <T> Behavior conversion(EDataType type, Function<String, ? extends T> parse,
+			Function<? super T, String> format) {
+		Objects.requireNonNull(type, "type");
+		if (type instanceof EEnum) {
+			throw new IllegalArgumentException(type.getName() + " is an enumeration, stored by its literals");
+		}
+		@SuppressWarnings("unchecked")
+		Function<Object, String> anyFormat = value -> format.apply((T) value);
+		conversions.put(type, new Conversion(parse, anyFormat));
+		return this;
+	}
+
+	/** The data types whose values are stored by functions here. */
+	public Set<EDataType> getConvertedTypes() {
+		return Set.copyOf(conversions.keySet());
+	}
+
 	/** The reactions to changes of a feature, in the order they were added; empty if none. */
 	public List<Reaction> getReactions(EStructuralFeature feature) {
 		List<Reaction> registered = reactions.get(feature);
@@ -471,6 +524,16 @@ public final class Behavior {
 			} else {
 				BehaviorDelegates.register(operation, this);
 				BehaviorDelegates.installDirectly(operation);
+			}
+		}
+		for (EClassifier classifier : ePackage.getEClassifiers()) {
+			if (classifier instanceof EDataType type && !(type instanceof EEnum)) {
+				Conversion conversion = conversions.get(type);
+				if (conversion != null) {
+					BehaviorDelegates.installConversion(type, conversion);
+				} else {
+					BehaviorDelegates.removeConversion(type);
+				}
 			}
 		}
 		for (EPackage subpackage : ePackage.getESubpackages()) {

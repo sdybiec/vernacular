@@ -576,6 +576,25 @@ decorators use: `presentation.readOnlyWhen(BOOK_TITLE, "checkedOut")`; in the Ve
 file `<features name="title" readOnlyWhen="checkedOut"/>`; or as the annotation
 `readOnlyWhen = "checkedOut"` on the feature.
 
+#### Storing custom data types
+
+EMF stores a data type's value as text in the model file. In a dynamic model it uses the
+instance class's `String` constructor or `valueOf(String)` to read it and `toString()` to write
+it. Where those don't exist or don't round-trip, a `Behavior` gives the functions:
+
+```java
+Behavior.create().conversion(ID, UUID::fromString, UUID::toString);
+```
+
+Once installed, EMF's factory uses them for `createFromString` and `convertToString`, so
+saving, loading, the property sheet and wizards all do. `null` stays `null`, and a value of the
+wrong type is refused. A generated model's factory calls them too, unless its
+`createXFromString` or `convertXToString` was edited by hand; enumerations keep their literals.
+
+The stored text goes into the model file, so it must not depend on the locale: a format for
+people to read belongs to the value's display (see
+[Value editors and data types](docs/customization.md#value-editors-and-data-types)).
+
 ### Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in
