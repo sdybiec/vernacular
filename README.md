@@ -156,7 +156,7 @@ An EClass's `label` annotation is a template such as `{title}[ by {author}]`. `{
 shown as the author's own label, `{books#}` counts a list, and `[...]` is left out when a value
 in it is empty. `{^.name}` shows the container's name, with the same paths as `dependsOn`
 below. Subclasses inherit templates. Labels refresh when anything they show changes,
-including another object's label.
+including another object's label, once per command however much it changed.
 
 ### Grouping and partitioning
 
@@ -226,17 +226,36 @@ The paths are checked against the model, so a typo fails with a message naming t
 class.
 
 A `DerivedFeatureNotifier` watches every object on those paths, and follows the paths again
-when they change. When a watched value changes, the notifier gets the feature's value, and if it
-differs, the object sends a `SET` notification of the feature from the old value to the new one.
-Anything that shows the feature then updates as it would for a stored feature, including a
-label template such as `{fullName}`. A feature derived from another derived feature is notified
-after it.
+when they change. When a watched value changes, the notifier gets the feature's value once the
+change is over, and if it differs, the object sends a `SET` notification of the feature from the
+old value to the new one. Anything that shows the feature then updates as it would for a stored
+feature, including a label template such as `{fullName}`. A feature derived from another derived
+feature is notified after it.
 
 A `ModelDocument` attaches the notifier to every model it opens whose package declares any
 `dependsOn`. In an EMF-generated editor, attach it yourself:
 
 ```java
 DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
+```
+
+### Once per command
+
+Labels and derived features are kept up to date by one dependency engine, in
+`org.vernacular.edit.dependency`. `Dependencies` watches what a set of paths reaches, and
+`ChangeBatches` holds the updates that depend on a change until the change is over, then runs
+each one once.
+
+A `ModelDocument` makes each command it executes, undoes or redoes one batch. A command that
+changes a person's first and last names sends one notification of `fullName`, from the name
+before the command to the name after, and refreshes each label that shows it once. Changes made
+outside a command, or to a model with no batches installed, update at once, as before. To batch
+the changes of an EMF-generated editor, install batches on its resource set and open one around
+each command, undo and redo:
+
+```java
+ChangeBatches batches = ChangeBatches.install(editingDomain.getResourceSet());
+batches.run(() -> commandStack.execute(command));
 ```
 
 `DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
