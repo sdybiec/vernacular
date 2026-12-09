@@ -209,6 +209,7 @@ models.
 | | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (stage 12) |
 | | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
 | | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
+| | Conversion delegates for custom data types in dynamic models, installed by `Behavior`, where the instance class's `String` constructor or `valueOf` and `toString` don't round-trip. Storage never depends on the locale; see [Value editors and data types](customization.md#value-editors-and-data-types) |
 
 Decided:
 
@@ -222,13 +223,14 @@ Decided:
 ## Stage 12: Provisioning new objects (planned)
 
 Creating objects with their related objects, through initializers and wizards laid out by
-category or by a layout model.
+category or by a layout model, with field editors shared with the property sheet and tables.
 
 | | |
 |---|---|
+| | Value editors, headless, with two renderings: a `CellEditor` for the property sheet and tables, and a form field for wizards and layouts. One registry by feature, name, `EDataType` and Java class replaces `PropertyEditors` and the wizard's own field kinds. Display formats per data type, localized and kept apart from storage; EMF's facets checked as the user types; per-field markers and page completion |
 | | Initializers, per class and headless: initial values, a check of the whole form, and on Finish one compound command that also creates or changes related objects |
 | | Wizard pages from feature categories when a class has no `wizard` annotation: the GenModel's categories for generated models, the domain `category` key for dynamic ones. The property sheet groups by the same categories |
-| | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints and conditions. EMF Forms is not a dependency |
+| | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints that pick a value editor's kind, and conditions. EMF Forms is not a dependency |
 | | Replacing a whole wizard for a class, or one page by its title, with SWT code working on the same initializer |
 
 ## Stage 13: Application (planned)
