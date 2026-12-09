@@ -46,7 +46,7 @@ public class ModelTemplate
   protected final String TEXT_28 = ".register(registry);";
   protected final String TEXT_29 = NL + "\t\treturn registry;";
   protected final String TEXT_30 = NL + "\t}";
-  protected final String TEXT_31 = NL + "" + NL + "\t/**" + NL + "\t * The behavior written in code, such as functions that compute derived features. A generated feature" + NL + "\t * uses it only if its Ecore declares the setting delegate {@code http://www.vernacular.org/behavior};" + NL + "\t * the others are computed by their generated code. Register behavior here and mark this method" + NL + "\t * {@code @generated NOT}." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static Behavior createBehavior()" + NL + "\t{" + NL + "\t\treturn Behavior.create();" + NL + "\t}" + NL + "" + NL + "}";
+  protected final String TEXT_31 = NL + NL + "\t/**" + NL + "\t * The behavior written in code, such as functions that compute derived features. A generated feature" + NL + "\t * uses it only if its Ecore declares the setting delegate {@code http://www.vernacular.org/behavior};" + NL + "\t * the others are computed by their generated code. Register behavior here and mark this method" + NL + "\t * {@code @generated NOT}." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static Behavior createBehavior()" + NL + "\t{" + NL + "\t\treturn Behavior.create();" + NL + "\t}" + NL + "" + NL + "}";
   protected final String TEXT_32 = NL;
 
   public String generate(Object argument)
