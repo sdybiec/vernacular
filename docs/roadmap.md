@@ -198,7 +198,7 @@ Operations join the object actions in stage 11.
 | ✅ | Editing policies for drop, copy and paste, per class, consulted by `VernacularEditingDomain` before the item providers' own commands. Each result is one undoable command. Set in code on `Interaction`, which `ModelDocument` shares with its domains, the navigator and the editors |
 | ✅ | Undo labels: templates for object actions (`withUndoLabel("Check Out {title}")`), and readable names for EMF's own commands, such as "Change Pages of Dune", given by `VernacularEditingDomain`. An editing policy's command keeps the label its code gives it |
 
-## Stage 11: Model behavior (in progress)
+## Stage 11: Model behavior (done)
 
 Behavior that EMF runs: computed values, operations and reactions, for dynamic and generated
 models.
@@ -212,7 +212,7 @@ models.
 | ✅ | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (stage 12) |
 | ✅ | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
 | ✅ | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
-| | Conversion delegates for custom data types in dynamic models, installed by `Behavior`, where the instance class's `String` constructor or `valueOf` and `toString` don't round-trip. Storage never depends on the locale; see [Value editors and data types](customization.md#value-editors-and-data-types) |
+| ✅ | Conversion delegates for custom data types in dynamic models, installed by `Behavior`, where the instance class's `String` constructor or `valueOf` and `toString` don't round-trip. Storage never depends on the locale; see [Value editors and data types](customization.md#value-editors-and-data-types) |
 
 Decided:
 

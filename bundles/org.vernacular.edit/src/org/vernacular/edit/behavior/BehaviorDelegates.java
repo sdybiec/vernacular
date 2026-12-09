@@ -16,6 +16,7 @@ import java.util.Objects;
 import java.util.WeakHashMap;
 
 import org.eclipse.emf.common.util.EList;
+import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
@@ -26,7 +27,8 @@ import org.eclipse.emf.ecore.util.EcoreEList;
  * EMF's setting and invocation delegate factory for {@value #URI}, registered
  * with EMF by the bundle, so a generated model's Ecore can declare it. Its
  * delegates compute a feature, or run an operation, with the {@link Behavior}
- * last installed for it. Applications use {@link Behavior}, not this class.
+ * last installed for it. It also installs the conversion delegates that store
+ * data types' values. Applications use {@link Behavior}, not this class.
  */
 public final class BehaviorDelegates
 		implements EStructuralFeature.Internal.SettingDelegate.Factory, EOperation.Internal.InvocationDelegate.Factory {
@@ -62,6 +64,51 @@ public final class BehaviorDelegates
 
 	static synchronized Behavior installed(Object featureOrOperation) {
 		return INSTALLED.get(featureOrOperation);
+	}
+
+	/** Makes EMF store a data type's values with a conversion, replacing one installed before. */
+	static void installConversion(EDataType type, Behavior.Conversion conversion) {
+		((EDataType.Internal) type).setConversionDelegate(new Converter(type, conversion));
+	}
+
+	/** Takes away a conversion installed by a behavior; leaves any other delegate. */
+	static void removeConversion(EDataType type) {
+		EDataType.Internal internal = (EDataType.Internal) type;
+		if (internal.getConversionDelegate() instanceof Converter) {
+			internal.setConversionDelegate(null);
+		}
+	}
+
+	/** Stores a data type's values with a behavior's functions. */
+	private static final class Converter implements EDataType.Internal.ConversionDelegate {
+
+		private final EDataType type;
+		private final Behavior.Conversion conversion;
+
+		Converter(EDataType type, Behavior.Conversion conversion) {
+			this.type = type;
+			this.conversion = conversion;
+		}
+
+		@Override
+		public String convertToString(Object value) {
+			return value == null ? null : conversion.format().apply(value);
+		}
+
+		@Override
+		public Object createFromString(String literal) {
+			if (literal == null) {
+				return null;
+			}
+			Object value = conversion.parse().apply(literal);
+			Class<?> instanceClass = type.getInstanceClass();
+			if (value != null && instanceClass != null && !instanceClass.isPrimitive()
+					&& !instanceClass.isInstance(value)) {
+				throw new IllegalArgumentException("'" + literal + "' was read as " + value.getClass().getName()
+						+ ", not a " + type.getName());
+			}
+			return value;
+		}
 	}
 
 	/** Gives a dynamic model's operation its delegate. */
