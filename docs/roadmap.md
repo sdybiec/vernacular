@@ -107,13 +107,10 @@ resource set.
 | ✅ | Notifications for derived features: `dependsOn` paths (with `*` for repeated references), a `DerivedFeatureNotifier` that sends `SET` notifications when a computed value changes, attached by `ModelDocument` |
 | ✅ | Editing a multi-valued feature in a dialog: `FeatureValuesDialog` (filtered choices, checked typed values, bounds) as the default editor for multi-valued properties and table cells |
 
-## Stage 6: Release (in progress)
+## Stage 6: Packaging (done)
 
-Goal: Vernacular 0.1.0, installable into an Eclipse IDE and usable as a target platform for
-applications, published from CI.
-
-With every item done, what remains is the release itself: tagging `v0.1.0` as
-[releasing.md](releasing.md) describes.
+Goal: Vernacular installable into an Eclipse IDE and usable as a target platform for
+applications, with both checked in CI.
 
 | | |
 |---|---|
@@ -123,9 +120,9 @@ With every item done, what remains is the release itself: tagging `v0.1.0` as
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
 | ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](vernacular.target), exports it as a product and starts it |
 | ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
-| ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check against 0.1.0 for later releases. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest release |
-| ✅ | Release workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
-| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the release steps in [releasing.md](releasing.md) |
+| ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest published version, once there is one |
+| ✅ | Publishing workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
+| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
 
 ## Stage 7: Behavior (draft)
 
