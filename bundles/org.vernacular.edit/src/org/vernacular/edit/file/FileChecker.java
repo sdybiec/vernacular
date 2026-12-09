@@ -35,6 +35,7 @@ import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
 import org.vernacular.model.ClassSettings;
@@ -389,6 +390,14 @@ final class FileChecker {
 		for (Column column : columns) {
 			if (column instanceof FeatureColumn featureColumn) {
 				String name = featureColumn.getFeature();
+				if (name != null && (name.indexOf('.') >= 0 || name.startsWith("^"))) {
+					String problem = pathProblem(rowClasses, name);
+					if (problem != null) {
+						error(eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
+						ok = false;
+					}
+					continue;
+				}
 				if (name == null || rowClasses.stream().noneMatch(c -> c.getEStructuralFeature(name) != null)) {
 					List<EStructuralFeature> candidates = new ArrayList<>();
 					rowClasses.forEach(c -> candidates.addAll(c.getEAllStructuralFeatures()));
@@ -403,6 +412,28 @@ final class FileChecker {
 			List<Column> copy = List.copyOf(columns);
 			setting(() -> put.accept(copy));
 		}
+	}
+
+	/**
+	 * Why a column's path applies to none of the row classes, or {@code null}
+	 * if it applies to one and ends with a feature.
+	 */
+	private static String pathProblem(List<EClass> rowClasses, String text) {
+		String first = null;
+		for (EClass rowClass : rowClasses) {
+			try {
+				ModelPath path = ModelPath.parse(rowClass, text);
+				if (path.last() instanceof ModelPath.FeatureStep last && !last.repeated()) {
+					return null;
+				}
+				return "a column's path must end with a feature";
+			} catch (IllegalArgumentException e) {
+				if (first == null) {
+					first = e.getMessage();
+				}
+			}
+		}
+		return first;
 	}
 
 	private void checkWizard(List<WizardPage> pages, EClass eClass) {

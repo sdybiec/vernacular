@@ -365,6 +365,23 @@ class VernacularFilesTest {
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's filter 'Odd': ")), messages.toString());
 	}
 
+	@Test
+	void columnPathsAreChecked() {
+		VernacularModel model = file("1.2.0");
+		ClassSettings storeEntry = entry(model, "Store");
+		for (String path : List.of("products.name", "products.nmae", "^")) {
+			org.vernacular.model.FeatureColumn column = FILES.createFeatureColumn();
+			column.setFeature(path);
+			storeEntry.getColumns().add(column);
+		}
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, model));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertEquals(2, messages.size(), messages.toString());
+		assertTrue(messages.get(0).startsWith("Store's columns: in 'products.nmae', "), messages.toString());
+		assertTrue(messages.get(1).startsWith("Store's columns: in '^', "), messages.toString());
+	}
+
 	private String tooltipOf(Presentation presentation) {
 		return ((org.vernacular.edit.label.LabelTemplate) presentation.getTooltip(product)).getSource();
 	}

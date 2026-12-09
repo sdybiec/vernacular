@@ -173,7 +173,7 @@ annotations already give, so it is tested against existing behavior.
 | ✅ | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
 | ✅ | Librarian moves its presentation into a `.vernacular` file, and its `onDelete` to the domain source |
 
-## Stage 9: Presentation (in progress)
+## Stage 9: Presentation (done)
 
 Labels, icons and what the navigator and tables show, customized in code and in the file.
 
@@ -184,7 +184,7 @@ Labels, icons and what the navigator and tables show, customized in code and in 
 | ✅ | Tooltips per class: a template or a function, in code, the file or an annotation (per table column with computed columns, below) |
 | ✅ | Icons and decorators: a base image from code or the file, and decorators with a condition, an image, a corner, a priority and dependencies on child or parent state. The validation overlay becomes one decorator. Annotations declare conditions that need no logic |
 | ✅ | The navigator's tree: order by a feature, a path, the label or a comparator; filters, which the user can switch; hidden classes. Counts and deletion still see the whole model |
-| | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
+| ✅ | Computed table columns: a function of the row with its dependencies, sorted by value, optionally editable through a command. `columns` annotations gain paths such as `author.name` |
 
 ## Stage 10: Interaction (planned)
 

@@ -584,6 +584,46 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 
+#### Path and computed columns
+
+A column can show what a **path** reaches from each row. In a `columns` or `treeColumns` spec, in
+the Vernacular model file's `feature`, or in code:
+
+```
+columns = "label, title, author.name, ^.name"
+```
+
+```java
+Column.path(LibraryPackage.Literals.BOOK, "author.name")
+```
+
+Its header is the path's display names, such as "Author Name". Where every step but the last
+reaches one object, the cell shows and edits that object's feature, so editing a book's author
+name renames the writer; past a many-valued step it lists every value reached and can't be
+edited. Mistakes in a path are reported with the column, when the spec is read or the file is
+loaded.
+
+A **computed** column finds its cells in code. It names the paths its function reads, so cells
+refresh when anything on them changes:
+
+```java
+Column.computed(BOOK, "due", "Due", book -> nextDue(book), "loans.due")
+        .withText(due -> due == null ? "" : due.format(DATE))
+        .withImage(book -> overdue(book) ? lateIcon : null)
+        .withEdit((book, text) -> renewCommand(book, LocalDate.parse(text, DATE)))
+```
+
+- Sorting compares values of the same comparable type by value, and anything else by text.
+- Objects show their labels and icons, lists their items separated by commas, anything else
+  its `toString`, unless `withText` says otherwise.
+- `withImage` returns anything EMF's image registry accepts.
+- `withEdit` edits the cell as text and returns the one command that applies it, run as one
+  undoable change; `null` changes nothing. Without it the column can't be edited.
+- The column's id is what `saveState` saves, so keep it stable.
+
+Any column can also have **tooltips** of its own: `Column.of(PAGES).withToolTip(book -> …)`.
+The label column shows the rows' tooltips unless given its own.
+
 #### Tree tables
 
 `ModelTreeTable` shows everything below one object as a tree, the way the navigator does (with its

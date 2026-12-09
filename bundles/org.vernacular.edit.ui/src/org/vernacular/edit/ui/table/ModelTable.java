@@ -11,8 +11,10 @@ package org.vernacular.edit.ui.table;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 
@@ -42,6 +44,8 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.vernacular.edit.Presentation.Grouping;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.dependency.Dependencies;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.ui.EditorContextMenu;
 import org.vernacular.edit.ui.properties.PropertyEditors;
 
@@ -78,6 +82,9 @@ public class ModelTable {
 	private final List<TableColumn> tableColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
 	private final Set<EObject> watched = new HashSet<>();
+	private final Dependencies dependencies = new Dependencies();
+	private final Map<EObject, Dependencies.Watch> pathWatches = new HashMap<>();
+	private final List<ModelPath> columnPaths;
 	private EObject owner;
 	private EReference reference;
 	private PropertyEditors editors = PropertyEditors.fromAnnotations();
@@ -109,6 +116,7 @@ public class ModelTable {
 	public ModelTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
 		this.cells = new Cells(domain, adapterFactory, this::getPropertyEditors);
 		this.columns = List.copyOf(columns);
+		this.columnPaths = this.columns.stream().flatMap(c -> c.getPaths().stream()).distinct().toList();
 		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		Table table = viewer.getTable();
 		table.setHeaderVisible(true);
@@ -236,7 +244,7 @@ public class ModelTable {
 		if (column.isLabel()) {
 			return rowType.getName();
 		}
-		return cells.getHeader(column.feature(), rowType);
+		return cells.getHeader(column, rowType);
 	}
 
 	/** A cell's text: the label, or the feature's value as the property sheet shows it. */
@@ -285,13 +293,33 @@ public class ModelTable {
 			if (!rows.contains(gone)) {
 				gone.eAdapters().remove(rowListener);
 				watched.remove(gone);
+				Dependencies.Watch watch = pathWatches.remove(gone);
+				if (watch != null) {
+					watch.stop();
+				}
 			}
 		}
 		for (EObject row : rows) {
 			if (watched.add(row)) {
 				row.eAdapters().add(rowListener);
+				watchPaths(row);
 			}
 		}
+	}
+
+	/** Refreshes a row when anything its columns' paths reach changes. */
+	private void watchPaths(EObject row) {
+		List<ModelPath> paths = columnPaths.stream()
+				.filter(path -> startsFrom(path, row.eClass())).toList();
+		if (!paths.isEmpty()) {
+			pathWatches.put(row, dependencies.watch(row, paths, () -> rowChanged(row)));
+		}
+	}
+
+	/** Whether a path's first step applies to objects of a class. */
+	private static boolean startsFrom(ModelPath path, EClass eClass) {
+		return !(path.steps().get(0) instanceof ModelPath.FeatureStep first)
+				|| eClass.getEAllStructuralFeatures().contains(first.feature());
 	}
 
 	private void unwatch() {
@@ -302,6 +330,8 @@ public class ModelTable {
 			row.eAdapters().remove(rowListener);
 		}
 		watched.clear();
+		pathWatches.values().forEach(Dependencies.Watch::stop);
+		pathWatches.clear();
 	}
 
 	// Sorting
