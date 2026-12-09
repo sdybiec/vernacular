@@ -41,10 +41,23 @@ jobs:
         # Writes the p2 repository that Vernacular's root pom points to (bindery.repository).
         working-directory: bindery
         run: mvn -B -ntp package -DskipTests
+      - name: Download the last release for the API baseline
+        # Exported packages are compared with the latest GitHub Release (the api-baseline profile in
+        # pom.xml). Until there is a release, the check is off.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if out=$(gh release download --repo "$GITHUB_REPOSITORY" --pattern 'vernacular-repository-*.zip' --dir baseline 2>&1); then
+            zip=$(ls "$PWD"/baseline/vernacular-repository-*.zip)
+            echo "Baseline: $zip"
+            echo "BASELINE_ARG=-Dbaseline.repository=jar:file:$zip!/" >> "$GITHUB_ENV"
+          else
+            echo "No baseline, so the API baseline check is off: $out"
+          fi
       - name: Build and test
         # The SWT tests need a display.
         working-directory: vernacular
-        run: xvfb-run -a mvn -B -ntp verify
+        run: xvfb-run -a mvn -B -ntp verify $BASELINE_ARG
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4

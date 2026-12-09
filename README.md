@@ -742,6 +742,11 @@ Pushing a tag `v<version>` that matches the version in `pom.xml` (`v0.1.0` for `
 builds and tests as usual, checks the install, and creates a GitHub Release with the zipped
 repository.
 
+Once a release exists, every build compares the exported API packages with it, and fails when a
+package changed without the right version increase or a bundle changed without moving past the
+released version. Right after a release, move all versions to the next snapshot. See
+[docs/api.md](docs/api.md) for what is API and how versions rise.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).

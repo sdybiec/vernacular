@@ -13,5 +13,7 @@ Require-Bundle: org.eclipse.core.runtime,
  org.eclipse.emf.codegen.ecore;bundle-version="[2.38.0,3.0.0)";visibility:=reexport,
  org.eclipse.core.resources;bundle-version="[3.20.0,4.0.0)",
  org.eclipse.jdt.core;bundle-version="[3.40.0,4.0.0)"
-Export-Package: org.vernacular.app.codegen;version="0.1.0",
+Export-Package: org.vernacular.app.codegen;version="0.1.0";
+ x-friends:="org.vernacular.app.codegen.ui,
+  org.vernacular.app.codegen.tests",
  org.vernacular.app.codegen.templates;version="0.1.0";x-internal:=true
