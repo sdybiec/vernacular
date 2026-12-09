@@ -154,10 +154,10 @@ over annotations. The stage is large, and may be split into several when it is p
 
 | | |
 |---|---|
-| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses |
+| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Installed as EMF delegates: directly for dynamic models; for generated models, only on features and operations whose Ecore declares Vernacular's delegate, so their generated code calls it. Elsewhere a generated model's own code runs, and a registration that can't take effect is reported. The application generator writes an empty `createBehavior()` in the generated model class for hand-written registrations, and writes no behavior itself |
 | | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
 | | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models. Each operation is also an object action (below), its parameters asked for with the wizard's fields |
-| | Reactions: changes that follow a change, such as a date set when a status changes, in the same undoable change as the change that caused them |
+| | Reactions: changes that follow a change, such as a date set when a status changes. Each reaction is its own command, executed after the change that caused it, and undo combines them: undoing the change undoes its reactions, and redo replays both as recorded. Reactions also follow changes made outside commands, as their own undo entries. They don't run during undo, redo, loading or model upgrades; cascades have cycle detection and a depth limit |
 | | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (below) |
 | | Conditional editing: whether a feature can be changed, decided per object, for the property sheet, table cells, wizards and layouts, for example a book that can't be edited while it is checked out |
 | | Value choices: narrow the values offered for a reference or attribute per object, for drop-downs, the property sheet and `FeatureValuesDialog`, without a generated item provider |
@@ -208,13 +208,14 @@ over annotations. The stage is large, and may be split into several when it is p
 | | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
 | | Librarian moves its presentation into a `.vernacular` file and uses each kind of behavior and customization; the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
 
-Open questions:
+Decided:
 
-- **Generated models.** Generated classes already hold behavior. Whether the generators should
-  write `Behavior` registrations for them, or leave such models to their own code, is undecided.
-- **Reactions and undo.** A reaction could run as part of the command that caused it, or after
-  it as a command of its own that undo combines with it. The first is simpler; the second also
-  covers changes made outside the editing domain.
+- **Generated models use `Behavior` where their Ecore declares Vernacular's delegate.** EMF's
+  generated code calls setting and invocation delegates only when the model declares them
+  before generation; otherwise the generated method runs, edited by hand as today. Generators
+  write only the `createBehavior()` hook, never behavior.
+- **Reactions run after the change, and undo combines them with it.** This covers changes made
+  outside commands too, which a reaction inside the causing command could not.
 
 ## Decisions
 
