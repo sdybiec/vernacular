@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
 
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.Column;
+import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.FeatureSettings;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.VernacularPackage;
@@ -43,6 +44,8 @@ import org.vernacular.model.WizardPage;
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getLabel <em>Label</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getTooltip <em>Tooltip</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getImage <em>Image</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDecorators <em>Decorators</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDescription <em>Description</em>}</li>
@@ -116,6 +119,36 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected String tooltip = TOOLTIP_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getImage() <em>Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getImage()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String IMAGE_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getImage() <em>Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getImage()
+	 * @generated
+	 * @ordered
+	 */
+	protected String image = IMAGE_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getDecorators() <em>Decorators</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDecorators()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<DecoratorSettings> decorators;
 
 	/**
 	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
@@ -341,6 +374,42 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public String getImage() {
+		return image;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setImage(String newImage) {
+		String oldImage = image;
+		image = newImage;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__IMAGE, oldImage, image));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EList<DecoratorSettings> getDecorators() {
+		if (decorators == null) {
+			decorators = new EObjectContainmentEList<DecoratorSettings>(DecoratorSettings.class, this, VernacularPackage.CLASS_SETTINGS__DECORATORS);
+		}
+		return decorators;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getDisplayName() {
 		return displayName;
 	}
@@ -500,6 +569,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 				return ((InternalEList<?>)getNavigator()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
@@ -528,6 +599,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getLabel();
 			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
 				return getTooltip();
+			case VernacularPackage.CLASS_SETTINGS__IMAGE:
+				return getImage();
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+				return getDecorators();
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				return getDisplayName();
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
@@ -567,6 +642,13 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return;
 			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
 				setTooltip((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__IMAGE:
+				setImage((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+				getDecorators().clear();
+				getDecorators().addAll((Collection<? extends DecoratorSettings>)newValue);
 				return;
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				setDisplayName((String)newValue);
@@ -621,6 +703,12 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
 				setTooltip(TOOLTIP_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_SETTINGS__IMAGE:
+				setImage(IMAGE_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+				getDecorators().clear();
+				return;
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				setDisplayName(DISPLAY_NAME_EDEFAULT);
 				return;
@@ -666,6 +754,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return LABEL_EDEFAULT == null ? label != null : !LABEL_EDEFAULT.equals(label);
 			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
 				return TOOLTIP_EDEFAULT == null ? tooltip != null : !TOOLTIP_EDEFAULT.equals(tooltip);
+			case VernacularPackage.CLASS_SETTINGS__IMAGE:
+				return IMAGE_EDEFAULT == null ? image != null : !IMAGE_EDEFAULT.equals(image);
+			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+				return decorators != null && !decorators.isEmpty();
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
@@ -704,6 +796,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 		result.append(label);
 		result.append(", tooltip: ");
 		result.append(tooltip);
+		result.append(", image: ");
+		result.append(image);
 		result.append(", displayName: ");
 		result.append(displayName);
 		result.append(", pluralName: ");

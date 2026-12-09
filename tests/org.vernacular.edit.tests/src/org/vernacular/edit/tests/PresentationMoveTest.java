@@ -212,4 +212,34 @@ class PresentationMoveTest {
 		assertEquals(saved, Files.getLastModifiedTime(folder.resolve("shop.ecore")).toMillis(),
 				"a model with nothing to move is not saved");
 	}
+
+	@Test
+	void movesImagesAndDecoratorsKeepingImagePathsPointingAtTheSameFiles() throws IOException {
+		Files.createDirectories(folder.resolve("model/icons"));
+		Files.write(folder.resolve("model/icons/product.png"), new byte[] { 1 });
+		Files.write(folder.resolve("model/icons/sale.png"), new byte[] { 2 });
+		annotate(product, Presentation.SOURCE, Presentation.IMAGE, "icons/product.png");
+		annotate(product, Presentation.SOURCE, Presentation.DECORATORS,
+				"icons/sale.png when code at bottomRight priority 2");
+		URI ecore = URI.createFileURI(folder.resolve("model/shop.ecore").toString());
+		Resource resource = new ResourceSetImpl().createResource(ecore);
+		resource.getContents().add(shop);
+		resource.save(Map.of());
+		URI vernacular = URI.createFileURI(folder.resolve("presentation/shop.vernacular").toString());
+
+		PresentationMove.Checked moved = PresentationMove.moveFiles(ecore, vernacular);
+		assertTrue(moved.result().moved().containsAll(List.of("Product: image", "Product: decorators")),
+				moved.toString());
+		assertEquals(List.of(), moved.problems());
+		VernacularModel file = (VernacularModel) VernacularFiles.newResourceSet().getResource(vernacular, true)
+				.getContents().get(0);
+		var entry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst().orElseThrow();
+		assertEquals("../model/icons/product.png", entry.getImage());
+		assertEquals(1, entry.getDecorators().size());
+		var decorator = entry.getDecorators().get(0);
+		assertEquals("code", decorator.getCondition());
+		assertEquals("../model/icons/sale.png", decorator.getImage());
+		assertEquals(org.vernacular.model.Corner.BOTTOM_RIGHT, decorator.getCorner());
+		assertEquals(2, decorator.getPriority());
+	}
 }

@@ -10,6 +10,7 @@
 package org.vernacular.model.impl;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 
@@ -65,6 +66,7 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 		switch (eClass.getClassifierID()) {
 			case VernacularPackage.VERNACULAR_MODEL: return createVernacularModel();
 			case VernacularPackage.CLASS_SETTINGS: return createClassSettings();
+			case VernacularPackage.DECORATOR_SETTINGS: return createDecoratorSettings();
 			case VernacularPackage.NAVIGATOR_TAB: return createNavigatorTab();
 			case VernacularPackage.LABEL_COLUMN: return createLabelColumn();
 			case VernacularPackage.FEATURE_COLUMN: return createFeatureColumn();
@@ -78,6 +80,36 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.LITERAL_SETTINGS: return createLiteralSettings();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
+		}
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Object createFromString(EDataType eDataType, String initialValue) {
+		switch (eDataType.getClassifierID()) {
+			case VernacularPackage.CORNER:
+				return createCornerFromString(eDataType, initialValue);
+			default:
+				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
+		}
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String convertToString(EDataType eDataType, Object instanceValue) {
+		switch (eDataType.getClassifierID()) {
+			case VernacularPackage.CORNER:
+				return convertCornerToString(eDataType, instanceValue);
+			default:
+				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
 	}
 
@@ -101,6 +133,17 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public ClassSettings createClassSettings() {
 		ClassSettingsImpl classSettings = new ClassSettingsImpl();
 		return classSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public DecoratorSettings createDecoratorSettings() {
+		DecoratorSettingsImpl decoratorSettings = new DecoratorSettingsImpl();
+		return decoratorSettings;
 	}
 
 	/**
@@ -222,6 +265,26 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public LiteralSettings createLiteralSettings() {
 		LiteralSettingsImpl literalSettings = new LiteralSettingsImpl();
 		return literalSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public Corner createCornerFromString(EDataType eDataType, String initialValue) {
+		Corner result = Corner.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertCornerToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
 	}
 
 	/**

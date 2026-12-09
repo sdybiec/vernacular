@@ -30,7 +30,9 @@ import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,12 +42,16 @@ import org.vernacular.edit.Presentation;
 import org.vernacular.edit.Presentation.Classified;
 import org.vernacular.edit.Presentation.FixedSize;
 import org.vernacular.edit.Presentation.Grouping;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.Decoration;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.file.FileProblem;
 import org.vernacular.edit.file.FileSettings;
 import org.vernacular.edit.file.VernacularFileException;
 import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.model.ClassSettings;
+import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.FeatureSettings;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
@@ -261,6 +267,56 @@ class VernacularFilesTest {
 		VernacularFiles.register(shop, model);
 		assertEquals("filed {name}", tooltipOf(Presentation.fromAnnotations()), "files win over annotations");
 		assertEquals("coded {name}", tooltipOf(Presentation.fromAnnotations().tooltip(item, "coded {name}")));
+	}
+
+	@Test
+	void imagesAndDecoratorsComeFromFilesRelativeToTheFile() throws IOException {
+		Files.createDirectories(folder.resolve("icons"));
+		Files.write(folder.resolve("icons/item.png"), new byte[] { 1 });
+		Files.write(folder.resolve("icons/sale.png"), new byte[] { 2 });
+		VernacularModel model = file("1.2.0");
+		ClassSettings itemEntry = entry(model, "Item");
+		itemEntry.setImage("icons/item.png");
+		DecoratorSettings sale = FILES.createDecoratorSettings();
+		sale.setCondition("price");
+		sale.setImage("icons/sale.png");
+		sale.setCorner(org.vernacular.model.Corner.BOTTOM_RIGHT);
+		sale.setPriority(3);
+		entry(model, "Product").getDecorators().add(sale);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFiles.load(shop, saved);
+
+		Presentation presentation = Presentation.fromAnnotations();
+		URI itemIcon = URI.createURI("icons/item.png").resolve(saved);
+		assertEquals(itemIcon, presentation.getImage(product).imageOf(EcoreUtil.create(product)), "inherited");
+		List<Decorator> decorators = presentation.getDecorators(product);
+		assertEquals(1, decorators.size());
+		assertEquals(new Decoration(URI.createURI("icons/sale.png").resolve(saved), Corner.BOTTOM_RIGHT, 3),
+				decorators.get(0).decoration());
+		EObject priced = EcoreUtil.create(product);
+		assertEquals(null, decorators.get(0).apply(priced));
+		priced.eSet(price, 12);
+		assertEquals(decorators.get(0).decoration(), decorators.get(0).apply(priced));
+		assertEquals("coded.png", Presentation.fromAnnotations().image(item, "coded.png").getImage(product)
+				.imageOf(priced), "code wins over files");
+	}
+
+	@Test
+	void missingImagesAndBadDecoratorsAreReported() throws IOException {
+		VernacularModel model = file("1.2.0");
+		entry(model, "Item").setImage("icons/missing.png");
+		DecoratorSettings bad = FILES.createDecoratorSettings();
+		bad.setCondition("prise");
+		bad.setImage("icons/sale.png");
+		entry(model, "Product").getDecorators().add(bad);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.load(shop, saved));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Item's image: there is no image at ")), messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's decorator 'prise': ")), messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's decorator 'prise''s image: there is no image")),
+				messages.toString());
 	}
 
 	private String tooltipOf(Presentation presentation) {

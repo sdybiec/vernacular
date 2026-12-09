@@ -19,6 +19,10 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.vernacular.edit.decorate.ComputedImage;
+import org.vernacular.edit.decorate.Condition;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.file.FileSettings;
 import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.label.LabelTemplate;
@@ -138,12 +142,27 @@ public class Presentation {
 	/** Annotation key for an EClass's tooltip template. */
 	public static final String TOOLTIP = "tooltip";
 
+	/** Annotation key for an EClass's icon: a path relative to the model's file, or a URI. */
+	public static final String IMAGE = "image";
+
+	/**
+	 * Annotation key for an EClass's decorators: entries separated by {@code ;},
+	 * each {@code IMAGE when CONDITION [at CORNER] [priority N]}.
+	 *
+	 * @see Decorator#parseList
+	 */
+	public static final String DECORATORS = "decorators";
+
 	private final boolean useAnnotations;
 	/** Labels set in code: a template's source, or a {@link ComputedText}. */
 	private final Map<EClass, Object> labels = new HashMap<>();
 	private final Map<EClass, Object> tooltips = new HashMap<>();
 	private final Map<EClass, java.util.Optional<ComputedText>> compiled = new HashMap<>();
 	private final Map<EClass, java.util.Optional<ComputedText>> compiledTooltips = new HashMap<>();
+	private final Map<EClass, ComputedImage> images = new HashMap<>();
+	private final Map<EClass, List<Decorator>> decorators = new HashMap<>();
+	private final Map<EClass, java.util.Optional<ComputedImage>> compiledImages = new HashMap<>();
+	private final Map<EClass, List<Decorator>> compiledDecorators = new HashMap<>();
 	private final Map<EReference, String> groupLabels = new HashMap<>();
 	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
@@ -473,6 +492,133 @@ public class Presentation {
 			}
 		}
 		return text.toString();
+	}
+
+	/**
+	 * Sets the icon of a class and its subclasses: anything EMF's image
+	 * registry accepts, such as a URL, an EMF URI or an SWT image.
+	 */
+	public Presentation image(EClass eClass, Object image) {
+		images.put(Objects.requireNonNull(eClass), ComputedImage.fixed(image));
+		compiledImages.clear();
+		return this;
+	}
+
+	/**
+	 * Computes the icon of a class and its subclasses in code.
+	 *
+	 * @param function returns the image, or {@code null} for the item provider's
+	 * @param paths    the paths the function reads; icons are refreshed when
+	 *                 anything on them changes
+	 */
+	public Presentation image(EClass eClass, java.util.function.Function<? super EObject, ?> function,
+			String... paths) {
+		images.put(Objects.requireNonNull(eClass), ComputedImage.of(eClass, function, paths));
+		compiledImages.clear();
+		return this;
+	}
+
+	/**
+	 * Draws an image in a corner of the icons of a class and its subclasses
+	 * while a declared condition holds, such as {@code "overdue"} or
+	 * {@code "any loans: overdue"}. In each corner, the decorator with the
+	 * highest priority whose condition holds is drawn.
+	 *
+	 * @see Condition#parse
+	 */
+	public Presentation decorate(EClass eClass, String condition, Object image, Corner corner, int priority) {
+		return decorate(eClass, Decorator.when(Condition.parse(eClass, condition), image, corner, priority));
+	}
+
+	/**
+	 * Draws an image in a corner of the icons of a class and its subclasses
+	 * while a condition computed in code holds.
+	 *
+	 * @param paths the paths the condition reads; icons are refreshed when
+	 *              anything on them changes
+	 */
+	public Presentation decorate(EClass eClass, java.util.function.Predicate<? super EObject> condition, Object image,
+			Corner corner, int priority, String... paths) {
+		return decorate(eClass, Decorator.when(eClass, condition, image, corner, priority, paths));
+	}
+
+	/** Adds a decorator to a class and its subclasses. */
+	public Presentation decorate(EClass eClass, Decorator decorator) {
+		decorators.computeIfAbsent(Objects.requireNonNull(eClass), c -> new java.util.ArrayList<>())
+				.add(Objects.requireNonNull(decorator));
+		compiledDecorators.clear();
+		return this;
+	}
+
+	/**
+	 * Returns how a class's icons are found: by its own image, else the nearest
+	 * inherited one, else {@code null} for the item provider's. For each class,
+	 * code wins over files and files over annotations.
+	 */
+	public ComputedImage getImage(EClass eClass) {
+		return compiledImages.computeIfAbsent(eClass, c -> {
+			ComputedImage found = ownImage(c);
+			List<EClass> superTypes = c.getEAllSuperTypes();
+			for (int i = superTypes.size() - 1; found == null && i >= 0; i--) {
+				found = ownImage(superTypes.get(i));
+			}
+			return java.util.Optional.ofNullable(found);
+		}).orElse(null);
+	}
+
+	/**
+	 * Returns every decorator for a class: its own, then those of its
+	 * supertypes, nearest first, each class's from code, files and annotations.
+	 */
+	public List<Decorator> getDecorators(EClass eClass) {
+		return compiledDecorators.computeIfAbsent(eClass, c -> {
+			List<Decorator> all = new java.util.ArrayList<>(ownDecorators(c));
+			List<EClass> superTypes = c.getEAllSuperTypes();
+			for (int i = superTypes.size() - 1; i >= 0; i--) {
+				all.addAll(ownDecorators(superTypes.get(i)));
+			}
+			return List.copyOf(all);
+		});
+	}
+
+	private ComputedImage ownImage(EClass eClass) {
+		ComputedImage image = images.get(eClass);
+		if (image == null) {
+			Object file = fileSettings(eClass, s -> s.getImage(eClass));
+			if (file != null) {
+				image = ComputedImage.fixed(file);
+			}
+		}
+		if (image == null) {
+			String annotation = annotation(eClass, IMAGE);
+			if (annotation != null) {
+				image = ComputedImage.fixed(resolve(eClass, annotation));
+			}
+		}
+		return image;
+	}
+
+	private List<Decorator> ownDecorators(EClass eClass) {
+		List<Decorator> own = new java.util.ArrayList<>(decorators.getOrDefault(eClass, List.of()));
+		List<Decorator> file = fileSettings(eClass, s -> s.getDecorators(eClass));
+		if (file != null) {
+			own.addAll(file);
+		}
+		String annotation = annotation(eClass, DECORATORS);
+		if (annotation != null) {
+			own.addAll(Decorator.parseList(eClass, annotation, path -> resolve(eClass, path)));
+		}
+		return own;
+	}
+
+	/** Resolves an image path in an annotation against the model's file. */
+	private static Object resolve(EClass eClass, String path) {
+		org.eclipse.emf.common.util.URI uri = org.eclipse.emf.common.util.URI.createURI(path.strip());
+		org.eclipse.emf.ecore.resource.Resource resource = eClass.eResource();
+		if (uri.isRelative() && resource != null && resource.getURI() != null && !resource.getURI().isRelative()) {
+			uri = uri.resolve(resource.getURI());
+		}
+		return uri;
 	}
 
 	/**

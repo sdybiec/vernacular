@@ -25,7 +25,6 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.emf.edit.provider.ComposedImage;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemColorProvider;
@@ -44,6 +43,9 @@ import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import org.vernacular.edit.IItemToolTipProvider;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.DecoratedImage;
+import org.vernacular.edit.decorate.Decoration;
 import org.vernacular.validation.tracking.ValidationListener;
 import org.vernacular.validation.tracking.ValidationTracker;
 
@@ -68,6 +70,8 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 
 	private final ValidationTracker tracker;
 	private final Map<Integer, Object> overlays = new ConcurrentHashMap<>();
+	private volatile Corner overlayCorner = Corner.BOTTOM_LEFT;
+	private volatile int overlayPriority = 100;
 
 	public ValidationDecoratorAdapterFactory(AdapterFactory decoratedAdapterFactory, ValidationTracker tracker) {
 		super(decoratedAdapterFactory);
@@ -101,6 +105,27 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 		return overlays.get(severity);
 	}
 
+	/** Returns the corner the overlay is drawn in; bottom left unless set. */
+	public Corner getOverlayCorner() {
+		return overlayCorner;
+	}
+
+	/**
+	 * Sets the corner the overlay is drawn in, and its priority there against
+	 * the {@link org.vernacular.edit.Presentation#decorate decorators} the
+	 * application declares: the decoration with the highest priority is drawn
+	 * in each corner. The priority is 100 unless set.
+	 */
+	public void setOverlayCorner(Corner corner, int priority) {
+		overlayCorner = Objects.requireNonNull(corner, "corner");
+		overlayPriority = priority;
+	}
+
+	/** Returns the overlay's priority in its corner. */
+	public int getOverlayPriority() {
+		return overlayPriority;
+	}
+
 	/**
 	 * Returns the worst severity to show for a tree element: from the tracker for
 	 * model objects, and from the children for intermediaries.
@@ -110,15 +135,17 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 	}
 
 	/**
-	 * Returns an image with the overlay for a severity on top, or the image
-	 * itself when there is no overlay.
+	 * Returns an image with the overlay for a severity drawn in the
+	 * {@link #getOverlayCorner() overlay's corner}, or the image itself when
+	 * there is no overlay. Decorations already on the image stay in their
+	 * corners.
 	 */
 	public Object overlay(Object image, int severity) {
 		Object overlay = overlays.get(severity);
 		if (image == null || overlay == null) {
 			return image;
 		}
-		return new ComposedImage(List.of(image, overlay));
+		return DecoratedImage.decorate(image, List.of(new Decoration(overlay, overlayCorner, overlayPriority)));
 	}
 
 	@Override

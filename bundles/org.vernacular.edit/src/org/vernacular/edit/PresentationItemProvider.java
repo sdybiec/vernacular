@@ -123,6 +123,16 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		return columnIndex == 0 ? getText(object) : super.getColumnText(object, columnIndex);
 	}
 
+	@Override
+	public Object getImage(Object object) {
+		return factory.getImage(object);
+	}
+
+	@Override
+	public Object getColumnImage(Object object, int columnIndex) {
+		return columnIndex == 0 ? getImage(object) : super.getColumnImage(object, columnIndex);
+	}
+
 	// Adapter is implemented only because DecoratorAdapterFactory.adapt(Notifier, Object)
 	// casts its result to Adapter. The decorator is never attached to a notifier.
 

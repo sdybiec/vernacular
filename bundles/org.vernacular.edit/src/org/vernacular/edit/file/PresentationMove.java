@@ -29,7 +29,9 @@ import org.eclipse.emf.ecore.xmi.XMLResource;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.model.ClassSettings;
+import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
@@ -60,7 +62,7 @@ public final class PresentationMove {
 
 	/** The presentation keys on a class that move into the file. */
 	public static final List<String> CLASS_KEYS = List.of(Presentation.LABEL, Presentation.TOOLTIP,
-			Presentation.GROUP_REFERENCES,
+			Presentation.IMAGE, Presentation.DECORATORS, Presentation.GROUP_REFERENCES,
 			"navigator", "columns", "treeColumns", "wizard");
 
 	/** The presentation keys on a feature that move into the file. */
@@ -208,6 +210,14 @@ public final class PresentationMove {
 					}
 					yield free;
 				}
+				case Presentation.IMAGE -> {
+					boolean free = entry.getImage() == null;
+					if (free) {
+						entry.setImage(relocate(value.strip()));
+					}
+					yield free;
+				}
+				case Presentation.DECORATORS -> fill(entry.getDecorators(), decorators(eClass, value));
 				case Presentation.GROUP_REFERENCES -> {
 					boolean free = entry.getGroupReferences() == null;
 					if (free) {
@@ -229,6 +239,35 @@ public final class PresentationMove {
 			moveFeature(eClass, feature);
 		}
 		removeIfEmpty(eClass);
+	}
+
+	private List<DecoratorSettings> decorators(EClass eClass, String value) {
+		Decorator.parseList(eClass, value, path -> path); // fail on a bad condition
+		List<DecoratorSettings> settings = new ArrayList<>();
+		for (Decorator.Entry decorator : Decorator.parseEntries(value)) {
+			DecoratorSettings setting = FILES.createDecoratorSettings();
+			setting.setCondition(decorator.condition());
+			setting.setImage(relocate(decorator.image()));
+			setting.setCorner(org.vernacular.model.Corner.get(decorator.corner().id()));
+			setting.setPriority(decorator.priority());
+			settings.add(setting);
+		}
+		return settings;
+	}
+
+	/**
+	 * Rewrites an image path relative to the model's file as one relative to the
+	 * Vernacular model file, when both have locations.
+	 */
+	private String relocate(String path) {
+		URI uri = URI.createURI(path);
+		Resource from = ePackage.eResource();
+		Resource to = file.eResource();
+		if (!uri.isRelative() || from == null || to == null || from.getURI() == null || to.getURI() == null
+				|| from.getURI().isRelative() || to.getURI().isRelative()) {
+			return path;
+		}
+		return uri.resolve(from.getURI()).deresolve(to.getURI(), true, true, true).toString();
 	}
 
 	private void moveFeature(EClass eClass, EStructuralFeature feature) {

@@ -21,6 +21,7 @@ import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.model.Column;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.NavigatorTab;
@@ -44,6 +45,8 @@ public final class FileSettings {
 	private final List<FileProblem> warnings;
 	final Map<EClass, String> labels = new HashMap<>();
 	final Map<EClass, String> tooltips = new HashMap<>();
+	final Map<EClass, Object> images = new HashMap<>();
+	final Map<EClass, List<Decorator>> decorators = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
@@ -107,6 +110,16 @@ public final class FileSettings {
 	/** A class's own label template. */
 	public String getLabel(EClass eClass) {
 		return labels.get(eClass);
+	}
+
+	/** A class's own icon, a URI resolved against the file it was read from. */
+	public Object getImage(EClass eClass) {
+		return images.get(eClass);
+	}
+
+	/** A class's own decorators, in the order the files give them; never {@code null}. */
+	public List<Decorator> getDecorators(EClass eClass) {
+		return decorators.getOrDefault(eClass, List.of());
 	}
 
 	/** A class's own tooltip template. */

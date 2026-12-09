@@ -29,6 +29,8 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.ClassSettings#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getLabel <em>Label</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getTooltip <em>Tooltip</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getImage <em>Image</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getDecorators <em>Decorators</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}</li>
@@ -116,6 +118,46 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	void setTooltip(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The icon for the class and its subclasses, as a path relative to the Vernacular model file or a URI.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Image</em>' attribute.
+	 * @see #setImage(String)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Image()
+	 * @model
+	 * @generated
+	 */
+	String getImage();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getImage <em>Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Image</em>' attribute.
+	 * @see #getImage()
+	 * @generated
+	 */
+	void setImage(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Decorators</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.DecoratorSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Decorators</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Decorators()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<DecoratorSettings> getDecorators();
 
 	/**
 	 * Returns the value of the '<em><b>Display Name</b></em>' attribute.

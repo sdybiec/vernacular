@@ -108,6 +108,13 @@ class LibrarianTest {
 		assertNull(Library.BOOK.getEAnnotation(org.vernacular.edit.Presentation.SOURCE),
 				"the presentation is in model/library.vernacular, not annotations");
 		assertEquals(List.of(), org.vernacular.edit.file.FileSettings.of(Library.PACKAGE).getWarnings());
+		List<org.vernacular.edit.decorate.Decorator> decorators = org.vernacular.edit.Presentation.fromAnnotations()
+				.getDecorators(Library.BOOK);
+		assertEquals(1, decorators.size(), "the no-author decorator in model/library.vernacular");
+		EObject anonymous = EcoreUtil.create(Library.BOOK);
+		assertNotNull(decorators.get(0).apply(anonymous), "a book without an author is marked");
+		assertTrue(org.eclipse.emf.ecore.resource.URIConverter.INSTANCE.exists(
+				(URI) decorators.get(0).decoration().image(), null), "the image is packaged");
 
 		EditingDomain domain = document.getEditingDomain();
 		EObject library = document.getRoot();

@@ -11,6 +11,7 @@ package org.vernacular.model.impl;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 
@@ -19,6 +20,8 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
+import org.vernacular.model.Corner;
+import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
@@ -54,6 +57,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass classSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass decoratorSettingsEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -145,6 +155,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass literalSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum cornerEEnum = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -302,7 +319,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_DisplayName() {
+	public EAttribute getClassSettings_Image() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -312,8 +329,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_PluralName() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(4);
+	public EReference getClassSettings_Decorators() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -322,7 +339,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Description() {
+	public EAttribute getClassSettings_DisplayName() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -332,7 +349,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_GroupReferences() {
+	public EAttribute getClassSettings_PluralName() {
 		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -342,27 +359,27 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getClassSettings_Description() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_GroupReferences() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getClassSettings_Navigator() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(7);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getClassSettings_Columns() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(8);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getClassSettings_TreeColumns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(9);
 	}
 
@@ -372,7 +389,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Wizard() {
+	public EReference getClassSettings_Columns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
 	}
 
@@ -382,8 +399,78 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_TreeColumns() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Wizard() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(13);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getDecoratorSettings() {
+		return decoratorSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Condition() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Image() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Corner() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Priority() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -722,6 +809,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EEnum getCorner() {
+		return cornerEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public VernacularFactory getVernacularFactory() {
 		return (VernacularFactory)getEFactoryInstance();
 	}
@@ -755,6 +852,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__LABEL);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__TOOLTIP);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__IMAGE);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__DECORATORS);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DISPLAY_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__PLURAL_NAME);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
@@ -764,6 +863,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
+
+		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CONDITION);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__IMAGE);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CORNER);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__PRIORITY);
 
 		navigatorTabEClass = createEClass(NAVIGATOR_TAB);
 		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__TITLE);
@@ -810,6 +915,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__NAME);
 		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DISPLAY_NAME);
 		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DESCRIPTION);
+
+		// Create enums
+		cornerEEnum = createEEnum(CORNER);
 	}
 
 	/**
@@ -857,6 +965,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Tooltip(), ecorePackage.getEString(), "tooltip", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -866,6 +976,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDecoratorSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Image(), ecorePackage.getEString(), "image", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Corner(), this.getCorner(), "corner", "topRight", 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Priority(), ecorePackage.getEInt(), "priority", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(navigatorTabEClass, NavigatorTab.class, "NavigatorTab", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getNavigatorTab_Title(), ecorePackage.getEString(), "title", null, 0, 1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -912,6 +1028,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getLiteralSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getLiteralSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getLiteralSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		// Initialize enums and add enum literals
+		initEEnum(cornerEEnum, Corner.class, "Corner");
+		addEEnumLiteral(cornerEEnum, Corner.TOP_LEFT);
+		addEEnumLiteral(cornerEEnum, Corner.TOP_RIGHT);
+		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_LEFT);
+		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_RIGHT);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -972,6 +1095,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects."
 		   });
 		addAnnotation
+		  (getClassSettings_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon for the class and its subclasses, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getClassSettings_Decorators(),
+		   source,
+		   new String[] {
+			   "documentation", "Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own."
+		   });
+		addAnnotation
 		  (getClassSettings_DisplayName(),
 		   source,
 		   new String[] {
@@ -994,6 +1129,24 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Whether the class groups those of its many-valued containment references that have no grouping of their own."
+		   });
+		addAnnotation
+		  (decoratorSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "An image drawn in a corner of an icon while a condition holds. Of the decorators whose conditions hold, the one with the highest priority is drawn in each corner."
+		   });
+		addAnnotation
+		  (getDecoratorSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the image is drawn: PATH (a boolean is true or a value is set), no PATH, PATH = LITERAL, or any PATH: CONDITION."
+		   });
+		addAnnotation
+		  (getDecoratorSettings_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The image, as a path relative to the Vernacular model file or a URI."
 		   });
 		addAnnotation
 		  (featureSettingsEClass,
