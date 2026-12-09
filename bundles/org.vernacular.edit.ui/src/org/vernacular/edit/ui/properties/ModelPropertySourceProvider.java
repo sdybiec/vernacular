@@ -12,6 +12,7 @@ package org.vernacular.edit.ui.properties;
 import java.util.Objects;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
@@ -20,9 +21,13 @@ import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import org.eclipse.emf.edit.ui.provider.PropertyDescriptor;
 import org.eclipse.emf.edit.ui.provider.PropertySource;
 import org.eclipse.jface.viewers.CellEditor;
+import org.eclipse.jface.viewers.ILabelProvider;
+import org.eclipse.jface.viewers.LabelProvider;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.ModelAnnotations;
 
 /**
@@ -52,7 +57,12 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 		};
 	}
 
-	/** EMF's property descriptor, with its editor chosen by {@link PropertyEditors}. */
+	/**
+	 * EMF's property descriptor, with its editor chosen by
+	 * {@link PropertyEditors}, and the names and descriptions that code or a
+	 * Vernacular model file give its feature and enumeration values
+	 * ({@link DisplayNames}).
+	 */
 	public static class ModelPropertyDescriptor extends PropertyDescriptor {
 
 		private final PropertyEditors editors;
@@ -69,6 +79,54 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 					? editors.createEditor(composite, eObject, itemPropertyDescriptor)
 					: null;
 			return editor != null ? editor : super.createPropertyEditor(composite);
+		}
+
+		@Override
+		public String getDisplayName() {
+			String name = feature() != null ? DisplayNames.explicitName(feature()) : null;
+			return name != null ? name : super.getDisplayName();
+		}
+
+		@Override
+		public String getDescription() {
+			String description = feature() != null ? DisplayNames.explicitDescription(feature()) : null;
+			return description != null ? description : super.getDescription();
+		}
+
+		@Override
+		public ILabelProvider getLabelProvider() {
+			return names(super.getLabelProvider());
+		}
+
+		@Override
+		protected ILabelProvider getEditLabelProvider() {
+			return names(super.getEditLabelProvider());
+		}
+
+		private EStructuralFeature feature() {
+			return itemPropertyDescriptor.getFeature(object) instanceof EStructuralFeature feature ? feature : null;
+		}
+
+		/** A label provider that shows enumeration values by their display names. */
+		private ILabelProvider names(ILabelProvider labels) {
+			EStructuralFeature feature = feature();
+			if (feature == null || feature.isMany() || !(feature.getEType() instanceof EEnum eEnum)) {
+				return labels;
+			}
+			return new LabelProvider() {
+				@Override
+				public String getText(Object element) {
+					Object value = element instanceof IItemPropertySource source ? source.getEditableValue(element)
+							: element;
+					String name = DisplayNames.explicitEnumerator(eEnum, value);
+					return name != null ? name : labels.getText(element);
+				}
+
+				@Override
+				public Image getImage(Object element) {
+					return labels.getImage(element);
+				}
+			};
 		}
 
 		/**

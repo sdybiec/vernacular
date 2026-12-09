@@ -16,6 +16,7 @@ import java.util.Deque;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -23,13 +24,18 @@ import java.util.regex.Pattern;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.resource.URIConverter;
 import org.vernacular.edit.label.LabelTemplate;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
+import org.vernacular.model.EnumSettings;
+import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
@@ -54,6 +60,7 @@ final class FileChecker {
 	private final List<Runnable> settings = new ArrayList<>();
 	private FileSettings result;
 	private URI file;
+	private Translations translations;
 
 	FileChecker(EPackage ePackage) {
 		this.ePackage = ePackage;
@@ -76,6 +83,10 @@ final class FileChecker {
 
 	void add(VernacularModel model) {
 		file = model.eResource() == null ? null : model.eResource().getURI();
+		URIConverter converter = model.eResource() != null && model.eResource().getResourceSet() != null
+				? model.eResource().getResourceSet().getURIConverter()
+				: URIConverter.INSTANCE;
+		translations = Translations.beside(file, converter, Locale.getDefault());
 		if (!packageBase.equals(model.getPackageURI())) {
 			error("describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
 			return;
@@ -96,6 +107,86 @@ final class FileChecker {
 			}
 			addClass(entry, eClass);
 		}
+		Set<String> enumNames = new HashSet<>();
+		for (EnumSettings entry : model.getEnums()) {
+			String name = entry.getName();
+			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
+			if (!(classifier instanceof EEnum eEnum)) {
+				error("there is no enumeration " + quote(name) + " in " + ePackage.getName()
+						+ suggestion(name, enums(ePackage)));
+			} else if (!enumNames.add(name)) {
+				error("enumeration " + name + " has two entries");
+			} else {
+				addEnum(entry, eEnum);
+			}
+		}
+	}
+
+	private void addEnum(EnumSettings entry, EEnum eEnum) {
+		Set<String> literalNames = new HashSet<>();
+		for (LiteralSettings literalEntry : entry.getLiterals()) {
+			String name = literalEntry.getName();
+			EEnumLiteral literal = name == null ? null : eEnum.getEEnumLiteral(name);
+			if (literal == null) {
+				error(eEnum.getName() + " has no value " + quote(name) + suggestion(name, eEnum.getELiterals()));
+			} else if (!literalNames.add(name)) {
+				error(eEnum.getName() + "." + name + " has two entries");
+			} else {
+				String what = eEnum.getName() + "." + name;
+				names(literal, what, literalEntry.getDisplayName(), literalEntry.getDescription());
+			}
+		}
+	}
+
+	/** Records a display name and description, translating {@code %key} texts. */
+	private void names(ENamedElement element, String what, String displayName, String description) {
+		String name = text(what + "'s name", displayName);
+		if (name != null) {
+			setting(() -> result.names.put(element, name));
+		}
+		String help = text(what + "'s description", description);
+		if (help != null) {
+			setting(() -> result.descriptions.put(element, help));
+		}
+	}
+
+	/**
+	 * A name or description as shown: the text itself, or for {@code %key}
+	 * the key's translation. A missing translation is reported.
+	 */
+	private String text(String what, String value) {
+		String text = blankToNull(value);
+		if (text == null) {
+			return null;
+		}
+		text = text.strip();
+		if (!text.startsWith("%")) {
+			return text;
+		}
+		String key = text.substring(1).strip();
+		if (key.isEmpty()) {
+			error(what + ": '%' names no key");
+			return null;
+		}
+		if (!translations.found()) {
+			error(what + " uses " + text + ", but there is no " + translations.fileName() + " beside the file");
+			return null;
+		}
+		String translated = translations.get(key);
+		if (translated == null) {
+			error(what + ": " + translations.fileName() + " has no key " + quote(key));
+		}
+		return translated;
+	}
+
+	private static List<EEnum> enums(EPackage ePackage) {
+		List<EEnum> enums = new ArrayList<>();
+		for (EClassifier classifier : ePackage.getEClassifiers()) {
+			if (classifier instanceof EEnum eEnum) {
+				enums.add(eEnum);
+			}
+		}
+		return enums;
 	}
 
 	private void checkVersion(String fileVersion) {
@@ -112,6 +203,11 @@ final class FileChecker {
 	}
 
 	private void addClass(ClassSettings entry, EClass eClass) {
+		names(eClass, eClass.getName(), entry.getDisplayName(), entry.getDescription());
+		String plural = text(eClass.getName() + "'s plural name", entry.getPluralName());
+		if (plural != null) {
+			setting(() -> result.plurals.put(eClass, plural));
+		}
 		String label = blankToNull(entry.getLabel());
 		if (label != null) {
 			try {
@@ -232,6 +328,7 @@ final class FileChecker {
 
 	private void addFeature(FeatureSettings entry, EStructuralFeature feature) {
 		String name = feature.getEContainingClass().getName() + "." + feature.getName();
+		names(feature, name, entry.getDisplayName(), entry.getDescription());
 		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
 		if (entry.getGrouping() != null || entry.getPartitioning() != null) {
 			if (!groupable) {

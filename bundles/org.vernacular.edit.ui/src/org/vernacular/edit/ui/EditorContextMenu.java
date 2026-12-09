@@ -11,6 +11,7 @@ package org.vernacular.edit.ui;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import java.util.function.Predicate;
 import org.eclipse.emf.common.command.CommandStackListener;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -46,6 +48,7 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.init.Initialization;
 
 /**
@@ -204,20 +207,25 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		if (parent != null) {
 			IStructuredSelection parentSelection = new StructuredSelection(parent);
 			List<IAction> children = new ArrayList<>();
+			List<Object> childDescriptors = new ArrayList<>();
 			for (Object descriptor : domain.getNewChildDescriptors(parent, null)) {
 				if (!(descriptor instanceof CommandParameter parameter) || childFilter.test(parameter)) {
 					children.add(withImage(createChildAction(descriptor, parentSelection), descriptor));
+					childDescriptors.add(descriptor);
 				}
 			}
+			renameNewObjects(children, childDescriptors);
 			addSubmenu(menu, "&New Child", children);
 		}
 		if (selection.size() == 1) {
 			Object selected = selection.getFirstElement();
 			if (siblingsShown) {
 				List<IAction> siblings = new ArrayList<>();
-				for (Object descriptor : domain.getNewChildDescriptors(null, selected)) {
+				List<Object> siblingDescriptors = new ArrayList<>(domain.getNewChildDescriptors(null, selected));
+				for (Object descriptor : siblingDescriptors) {
 					siblings.add(withImage(createSiblingAction(descriptor), descriptor));
 				}
+				renameNewObjects(siblings, siblingDescriptors);
 				addSubmenu(menu, "N&ew Sibling", siblings);
 			}
 		}
@@ -242,6 +250,37 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	/** Makes a New Sibling action; override to make another kind. */
 	protected IAction createSiblingAction(Object descriptor) {
 		return new InitializingCreateSiblingAction(domain, selection, descriptor, initialization);
+	}
+
+	/**
+	 * Names New Child and New Sibling entries by the singular display name
+	 * of the class they create, where code or a Vernacular model file names
+	 * the class or the feature; an entry whose class appears more than once
+	 * adds the feature's name. Other entries keep the item provider's text.
+	 */
+	static void renameNewObjects(List<IAction> actions, List<?> descriptors) {
+		Map<EClass, Integer> counts = new HashMap<>();
+		for (Object descriptor : descriptors) {
+			if (descriptor instanceof CommandParameter parameter && parameter.getValue() instanceof EObject child) {
+				counts.merge(child.eClass(), 1, Integer::sum);
+			}
+		}
+		for (int i = 0; i < actions.size(); i++) {
+			if (descriptors.get(i) instanceof CommandParameter parameter
+					&& parameter.getValue() instanceof EObject child) {
+				EStructuralFeature feature = parameter.getEStructuralFeature();
+				boolean ambiguous = counts.get(child.eClass()) > 1 && feature != null;
+				if (DisplayNames.explicitName(child.eClass()) == null
+						&& (!ambiguous || DisplayNames.explicitName(feature) == null)) {
+					continue;
+				}
+				String text = DisplayNames.name(child.eClass());
+				if (ambiguous) {
+					text = text + " (" + DisplayNames.name(feature) + ")";
+				}
+				actions.get(i).setText(text);
+			}
+		}
 	}
 
 	private IAction withImage(IAction action, Object descriptor) {

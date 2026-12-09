@@ -90,6 +90,11 @@ public class InitializationWizard extends Wizard {
 				case CHOICE -> choice(composite, field);
 				};
 				GridDataFactory.fillDefaults().grab(true, false).applyTo(control);
+				String description = field.getDescription();
+				if (description != null) {
+					label.setToolTipText(description);
+					control.setToolTipText(description);
+				}
 				controls.put(field, control);
 			}
 			setControl(composite);

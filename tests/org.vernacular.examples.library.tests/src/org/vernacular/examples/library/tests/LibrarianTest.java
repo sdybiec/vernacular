@@ -128,6 +128,8 @@ class LibrarianTest {
 		ModelTableEditor table = (ModelTableEditor) editors[0].getEditor(true);
 		assertEquals("Books", table.getPartName());
 		assertEquals("Dune by Frank Herbert", table.getTable().getViewer().getTable().getItem(0).getText(0));
+		assertEquals("ISBN", table.getTable().getViewer().getTable().getColumn(1).getText(),
+				"named in model/library.properties");
 		assertEquals("Frank Herbert", table.getTable().getText(
 				org.vernacular.edit.ui.table.Column.label(), herbert));
 
@@ -157,7 +159,8 @@ class LibrarianTest {
 
 		settle();
 		List<String> messages = problems.getTable().getShownProblems().stream().map(p -> p.message()).sorted().toList();
-		assertEquals(List.of("Isbn should be 13 digits.", "Title must not be blank."), messages);
+		assertEquals(List.of("ISBN should be 13 digits.", "Title must not be blank."), messages,
+				"the file names the ISBN");
 
 		TreeViewer table = problems.getTable().getViewer();
 		table.setSelection(new StructuredSelection(problems.getTable().getShownProblems().get(0)));

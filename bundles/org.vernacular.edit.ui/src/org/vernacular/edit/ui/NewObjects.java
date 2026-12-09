@@ -20,7 +20,7 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Display;
-import org.vernacular.edit.Presentation;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.Initialization.Page;
 import org.vernacular.edit.init.InitializationForm;
@@ -57,7 +57,7 @@ final class NewObjects {
 
 	/** Opens an {@link InitializationWizard} for a form; returns whether the user chose Finish. */
 	static boolean openWizard(InitializationForm form) {
-		String title = "New " + Presentation.humanize(form.getObject().eClass().getName());
+		String title = "New " + DisplayNames.name(form.getObject().eClass());
 		Display display = Display.getCurrent();
 		WizardDialog dialog = new WizardDialog(display == null ? null : display.getActiveShell(),
 				new InitializationWizard(form, title));

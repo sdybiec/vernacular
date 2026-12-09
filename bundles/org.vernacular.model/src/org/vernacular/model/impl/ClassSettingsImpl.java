@@ -42,6 +42,9 @@ import org.vernacular.model.WizardPage;
  * <ul>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDisplayName <em>Display Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getPluralName <em>Plural Name</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDescription <em>Description</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getColumns <em>Columns</em>}</li>
@@ -92,6 +95,66 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected String label = LABEL_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDisplayName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DISPLAY_NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDisplayName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String displayName = DISPLAY_NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getPluralName() <em>Plural Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPluralName()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String PLURAL_NAME_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getPluralName() <em>Plural Name</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPluralName()
+	 * @generated
+	 * @ordered
+	 */
+	protected String pluralName = PLURAL_NAME_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDescription() <em>Description</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDescription()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DESCRIPTION_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDescription() <em>Description</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDescription()
+	 * @generated
+	 * @ordered
+	 */
+	protected String description = DESCRIPTION_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getGroupReferences() <em>Group References</em>}' attribute.
@@ -234,6 +297,75 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public String getDisplayName() {
+		return displayName;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDisplayName(String newDisplayName) {
+		String oldDisplayName = displayName;
+		displayName = newDisplayName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME, oldDisplayName, displayName));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getPluralName() {
+		return pluralName;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setPluralName(String newPluralName) {
+		String oldPluralName = pluralName;
+		pluralName = newPluralName;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__PLURAL_NAME, oldPluralName, pluralName));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getDescription() {
+		return description;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDescription(String newDescription) {
+		String oldDescription = description;
+		description = newDescription;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__DESCRIPTION, oldDescription, description));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Boolean getGroupReferences() {
 		return groupReferences;
 	}
@@ -350,6 +482,12 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getName();
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				return getLabel();
+			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
+				return getDisplayName();
+			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
+				return getPluralName();
+			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
+				return getDescription();
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return getGroupReferences();
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
@@ -380,6 +518,15 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return;
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				setLabel((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
+				setDisplayName((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
+				setPluralName((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
+				setDescription((String)newValue);
 				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences((Boolean)newValue);
@@ -422,6 +569,15 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				setLabel(LABEL_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
+				setDisplayName(DISPLAY_NAME_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
+				setPluralName(PLURAL_NAME_EDEFAULT);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
+				setDescription(DESCRIPTION_EDEFAULT);
+				return;
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				setGroupReferences(GROUP_REFERENCES_EDEFAULT);
 				return;
@@ -456,6 +612,12 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				return LABEL_EDEFAULT == null ? label != null : !LABEL_EDEFAULT.equals(label);
+			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
+				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
+			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
+				return PLURAL_NAME_EDEFAULT == null ? pluralName != null : !PLURAL_NAME_EDEFAULT.equals(pluralName);
+			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
+				return DESCRIPTION_EDEFAULT == null ? description != null : !DESCRIPTION_EDEFAULT.equals(description);
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				return GROUP_REFERENCES_EDEFAULT == null ? groupReferences != null : !GROUP_REFERENCES_EDEFAULT.equals(groupReferences);
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
@@ -486,6 +648,12 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 		result.append(name);
 		result.append(", label: ");
 		result.append(label);
+		result.append(", displayName: ");
+		result.append(displayName);
+		result.append(", pluralName: ");
+		result.append(pluralName);
+		result.append(", description: ");
+		result.append(description);
 		result.append(", groupReferences: ");
 		result.append(groupReferences);
 		result.append(')');

@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.file.FileSettings;
 
@@ -93,7 +94,7 @@ public class NavigatorTabs {
 						.map(name -> (EReference) rootClass.getEStructuralFeature(name)).toList();
 				String title = tab.getTitle();
 				tabs.add(new Tab(title != null && !title.isBlank() ? title
-						: Presentation.humanize(references.get(0).getName()), references));
+						: DisplayNames.name(references.get(0)), references));
 			}
 			return List.copyOf(tabs);
 		}
@@ -107,7 +108,7 @@ public class NavigatorTabs {
 		}
 		List<Tab> tabs = new ArrayList<>();
 		for (EReference reference : rootClass.getEAllContainments()) {
-			tabs.add(new Tab(Presentation.humanize(reference.getName()), List.of(reference)));
+			tabs.add(new Tab(DisplayNames.name(reference), List.of(reference)));
 		}
 		return tabs;
 	}
@@ -138,7 +139,7 @@ public class NavigatorTabs {
 				throw problem(spec, rootClass, "tab " + (i + 1) + " shows no references");
 			}
 			tabs.add(new Tab(title != null && !title.isEmpty() ? title
-					: Presentation.humanize(references.get(0).getName()), references));
+					: DisplayNames.name(references.get(0)), references));
 		}
 		return List.copyOf(tabs);
 	}

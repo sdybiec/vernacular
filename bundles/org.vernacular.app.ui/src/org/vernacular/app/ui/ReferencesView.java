@@ -27,7 +27,7 @@ import org.eclipse.jface.viewers.ILabelProvider;
 import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.swt.graphics.Image;
-import org.vernacular.edit.Presentation;
+import org.vernacular.edit.DisplayNames;
 
 /**
  * The References view: the objects that refer to the selected one, grouped by
@@ -118,6 +118,10 @@ public class ReferencesView extends ModelSelectionView {
 
 	/** A reference's display name from its item property descriptor, or from its name. */
 	private String name(EObject referrer, EReference reference) {
+		String explicit = DisplayNames.explicitName(reference);
+		if (explicit != null) {
+			return explicit;
+		}
 		if (adapterFactory != null
 				&& adapterFactory.adapt(referrer, IItemPropertySource.class) instanceof IItemPropertySource source) {
 			IItemPropertyDescriptor descriptor = source.getPropertyDescriptor(referrer, reference);
@@ -125,6 +129,6 @@ public class ReferencesView extends ModelSelectionView {
 				return descriptor.getDisplayName(referrer);
 			}
 		}
-		return Presentation.humanize(reference.getName());
+		return DisplayNames.name(reference);
 	}
 }

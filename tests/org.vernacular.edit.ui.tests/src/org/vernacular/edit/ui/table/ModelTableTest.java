@@ -45,6 +45,7 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.file.VernacularFiles;
@@ -192,6 +193,17 @@ class ModelTableTest {
 		assertEquals(List.of("412", "474"), column(table, 3));
 		assertEquals(List.of("Frank Herbert", ""), column(table, 4));
 		assertThrows(IllegalArgumentException.class, () -> table.setInput(library, m.bookAuthor));
+	}
+
+	@Test
+	void headersUseDisplayNames() {
+		try {
+			DisplayNames.setName(m.bookIsbn, "ISBN");
+			Table control = table().getViewer().getTable();
+			assertEquals("ISBN", control.getColumn(2).getText());
+		} finally {
+			DisplayNames.setName(m.bookIsbn, null);
+		}
 	}
 
 	@Test

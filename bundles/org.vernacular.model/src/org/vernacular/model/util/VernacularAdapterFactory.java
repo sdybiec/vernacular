@@ -127,6 +127,14 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createClassifiedPartitionsAdapter();
 			}
 			@Override
+			public Adapter caseEnumSettings(EnumSettings object) {
+				return createEnumSettingsAdapter();
+			}
+			@Override
+			public Adapter caseLiteralSettings(LiteralSettings object) {
+				return createLiteralSettingsAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -325,6 +333,34 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createClassifiedPartitionsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.EnumSettings <em>Enum Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.EnumSettings
+	 * @generated
+	 */
+	public Adapter createEnumSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.LiteralSettings <em>Literal Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.LiteralSettings
+	 * @generated
+	 */
+	public Adapter createLiteralSettingsAdapter() {
 		return null;
 	}
 

@@ -31,5 +31,9 @@
       <features>category</features>
       <features>author</features>
     </wizard>
+    <features name="isbn" displayName="%isbn" description="%isbn.description"/>
   </classes>
+  <enums name="Category">
+    <literals name="Science" displayName="%category.science"/>
+  </enums>
 </vernacular:VernacularModel>

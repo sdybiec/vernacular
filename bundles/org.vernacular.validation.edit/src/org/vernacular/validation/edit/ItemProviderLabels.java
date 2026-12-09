@@ -17,14 +17,16 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.validation.Labels;
 
 /**
  * {@link Labels} taken from item providers, so problem messages use the same
  * words as the navigator and property sheet: an object's label is its item
  * provider text, and a feature's label is its property descriptor's display
- * name. Falls back to another {@link Labels} where an item provider has nothing
- * to say.
+ * name, unless code or a Vernacular model file names the feature
+ * ({@link DisplayNames}). Falls back to another {@link Labels} where an item
+ * provider has nothing to say.
  */
 public class ItemProviderLabels implements Labels {
 
@@ -54,6 +56,10 @@ public class ItemProviderLabels implements Labels {
 
 	@Override
 	public String featureLabel(EObject owner, EStructuralFeature feature) {
+		String explicit = feature == null ? null : DisplayNames.explicitName(feature);
+		if (explicit != null) {
+			return explicit;
+		}
 		if (owner != null
 				&& adapterFactory.adapt(owner, IItemPropertySource.class) instanceof IItemPropertySource source) {
 			var descriptors = source.getPropertyDescriptors(owner);
@@ -68,6 +74,7 @@ public class ItemProviderLabels implements Labels {
 				}
 			}
 		}
-		return fallback.featureLabel(owner, feature);
+		return feature != null && fallback == Labels.DEFAULT ? DisplayNames.name(feature)
+				: fallback.featureLabel(owner, feature);
 	}
 }

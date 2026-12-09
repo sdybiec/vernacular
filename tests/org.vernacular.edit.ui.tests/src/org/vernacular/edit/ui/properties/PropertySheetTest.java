@@ -55,6 +55,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.file.VernacularFiles;
@@ -130,6 +131,26 @@ class PropertySheetTest {
 	void tearDown() {
 		shell.dispose();
 		itemProviders.dispose();
+	}
+
+	@Test
+	void showsDisplayNamesAndDescriptions() {
+		try {
+			DisplayNames.setName(m.bookPages, "Page count");
+			DisplayNames.setDescription(m.bookPages, "Printed pages, not counting covers.");
+			ModelPropertySheetPage page = page();
+			page.selectionChanged(null, new StructuredSelection(dune));
+			assertEquals(List.of("Title", "Isbn", "Page count", "Author"), names(page));
+			ModelPropertySourceProvider provider = new ModelPropertySourceProvider(itemProviders,
+					PropertyEditors.empty());
+			org.eclipse.ui.views.properties.IPropertyDescriptor pages = java.util.Arrays
+					.stream(provider.getPropertySource(dune).getPropertyDescriptors())
+					.filter(d -> "Page count".equals(d.getDisplayName())).findFirst().orElseThrow();
+			assertEquals("Printed pages, not counting covers.", pages.getDescription());
+		} finally {
+			DisplayNames.setName(m.bookPages, null);
+			DisplayNames.setDescription(m.bookPages, null);
+		}
 	}
 
 	@Test

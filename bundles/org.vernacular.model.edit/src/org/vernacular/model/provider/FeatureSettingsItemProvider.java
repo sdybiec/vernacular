@@ -71,6 +71,8 @@ public class FeatureSettingsItemProvider
 			super.getPropertyDescriptors(object);
 
 			addNamePropertyDescriptor(object);
+			addDisplayNamePropertyDescriptor(object);
+			addDescriptionPropertyDescriptor(object);
 			addEditorPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
@@ -90,6 +92,50 @@ public class FeatureSettingsItemProvider
 				 getString("_UI_FeatureSettings_name_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_FeatureSettings_name_feature", "_UI_FeatureSettings_type"),
 				 VernacularPackage.Literals.FEATURE_SETTINGS__NAME,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Display Name feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDisplayNamePropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_FeatureSettings_displayName_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_FeatureSettings_displayName_feature", "_UI_FeatureSettings_type"),
+				 VernacularPackage.Literals.FEATURE_SETTINGS__DISPLAY_NAME,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Description feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDescriptionPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_FeatureSettings_description_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_FeatureSettings_description_feature", "_UI_FeatureSettings_type"),
+				 VernacularPackage.Literals.FEATURE_SETTINGS__DESCRIPTION,
 				 true,
 				 false,
 				 false,
@@ -190,6 +236,8 @@ public class FeatureSettingsItemProvider
 
 		switch (notification.getFeatureID(FeatureSettings.class)) {
 			case VernacularPackage.FEATURE_SETTINGS__NAME:
+			case VernacularPackage.FEATURE_SETTINGS__DISPLAY_NAME:
+			case VernacularPackage.FEATURE_SETTINGS__DESCRIPTION:
 			case VernacularPackage.FEATURE_SETTINGS__EDITOR:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;

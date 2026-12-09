@@ -159,7 +159,8 @@ domain model's `.ecore`, so several applications can present one model different
 you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
 and holds the same settings as the presentation annotations, each as its own structure: labels,
 `groupReferences`, navigator tabs, columns and tree columns, wizard pages, and per feature its
-grouping, partitioning and property editor.
+grouping, partitioning and property editor. It also holds what annotations can't, such as
+[names](#names) for classes, features and enumeration values.
 
 ```xml
 <vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
@@ -226,6 +227,43 @@ version of the model exists. Afterwards it checks the file and lists what it mov
 found wrong. Your application still needs the load call above. The same move is available in
 code as `PresentationMove.move(ePackage, file)`, or `PresentationMove.moveFiles(ecore, file)` to
 load, move, check and save in one step.
+
+### Names
+
+Users see a name for every class, feature and enumeration value: in wizards, group nodes,
+navigator tabs, New Child menus, the property sheet, table headers and problem messages. A name
+comes from the first of:
+1. code: `DisplayNames.setName(element, name)`, `setPlural` and `setDescription`, or the same
+   as `presentation.name(...)`, `.plural(...)` and `.description(...)`. Names set in code apply
+   to the whole package, in every view;
+2. the Vernacular model files registered on the package;
+3. a generated model's item provider strings, from its `plugin.properties`;
+4. the identifier itself, humanized: `unitPrice` becomes "Unit price". An enumeration value
+   keeps its literal.
+
+A file names classes, with a singular and a plural, and features, each with a description shown
+as help in the property sheet and as a tooltip in wizards. It names enumeration values in an
+entry of their own:
+
+```xml
+<classes name="Book" displayName="Title" pluralName="Titles">
+  <features name="isbn" displayName="%isbn" description="%isbn.description"/>
+</classes>
+<enums name="Category">
+  <literals name="Science" displayName="Science and nature"/>
+</enums>
+```
+
+A name or description that starts with `%` is a key, translated from the properties files beside
+the Vernacular model file, with the same name: `library.properties`, `library_de.properties`
+and so on, read as UTF-8. The most specific file for the default locale wins, key by key, when
+the files are loaded. A key with no translation, or a `%` name with no properties file beside
+it, is a mistake that loading reports.
+
+Group nodes show the reference's name from code or a file, else its type's plural, else the
+reference's name. Wizards and New Child menus use the singular. `DisplayNames.name(element)`,
+`plural(eClass)`, `description(element)` and `groupLabel(reference)` give the name any view
+should show.
 
 ### Labels
 
@@ -771,6 +809,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
 - the table's columns and the New Book wizard;
+- names translated from `model/library.properties`, such as "ISBN" for `isbn`;
 - the rule that a writer can't be deleted while a book names them;
 - validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
   share a title. A Problems view lists the problems.

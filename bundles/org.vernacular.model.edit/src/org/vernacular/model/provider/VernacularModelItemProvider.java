@@ -133,6 +133,7 @@ public class VernacularModelItemProvider
 		if (childrenFeatures == null) {
 			super.getChildrenFeatures(object);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__CLASSES);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ENUMS);
 		}
 		return childrenFeatures;
 	}
@@ -193,6 +194,7 @@ public class VernacularModelItemProvider
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.VERNACULAR_MODEL__CLASSES:
+			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
 		}
@@ -214,6 +216,11 @@ public class VernacularModelItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.VERNACULAR_MODEL__CLASSES,
 				 VernacularFactory.eINSTANCE.createClassSettings()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__ENUMS,
+				 VernacularFactory.eINSTANCE.createEnumSettings()));
 	}
 
 	/**
