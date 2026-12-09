@@ -12,6 +12,7 @@ package org.vernacular.examples.library.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -104,6 +105,9 @@ class LibrarianTest {
 
 		LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
 		assertEquals(List.of("People", "Holdings"), navigator.getTabs().stream().map(Tab::title).toList());
+		assertNull(Library.BOOK.getEAnnotation(org.vernacular.edit.Presentation.SOURCE),
+				"the presentation is in model/library.vernacular, not annotations");
+		assertEquals(List.of(), org.vernacular.edit.file.FileSettings.of(Library.PACKAGE).getWarnings());
 
 		EditingDomain domain = document.getEditingDomain();
 		EObject library = document.getRoot();

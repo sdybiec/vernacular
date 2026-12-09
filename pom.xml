@@ -57,6 +57,7 @@
     <module>bundles/org.vernacular.app.ui</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>
+    <module>bundles/org.vernacular.file.ui</module>
     <module>features/org.vernacular.bindery.feature</module>
     <module>features/org.vernacular.feature</module>
     <module>features/org.vernacular.tools.feature</module>
@@ -70,6 +71,7 @@
     <module>tests/org.vernacular.app.tests</module>
     <module>tests/org.vernacular.app.ui.tests</module>
     <module>tests/org.vernacular.app.codegen.tests</module>
+    <module>tests/org.vernacular.file.ui.tests</module>
     <module>tests/org.vernacular.examples.library.tests</module>
   </modules>
 

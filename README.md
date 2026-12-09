@@ -201,6 +201,23 @@ the package, where every reader made with `fromAnnotations()` finds them (`Prese
 `TableColumns`, `NavigatorTabs`, `Initialization`, `PropertyEditors`); readers made with
 `empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
 
+#### Moving annotations into a file
+
+**Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE
+(from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
+into a new or existing `.vernacular` file in a project you choose:
+- `label`, `groupReferences`, `navigator`, `columns`, `treeColumns`, `wizard`, `group`,
+  `partition` and `editor` go into the file, as their typed settings;
+- `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
+- where the file already sets the same thing, the file's setting stays, and the annotation is
+  removed and listed as dropped; a malformed annotation is left in place and listed.
+
+It changes only the `.ecore` it's run on, and refuses an earlier version folder when a newer
+version of the model exists. Afterwards it checks the file and lists what it moved, dropped and
+found wrong. Your application still needs the load call above. The same move is available in
+code as `PresentationMove.move(ePackage, file)`, or `PresentationMove.moveFiles(ecore, file)` to
+load, move, check and save in one step.
+
 ### Labels
 
 An EClass's `label` annotation is a template such as `{title}[ by {author}]`. `{author}` is
@@ -739,8 +756,8 @@ upgrades stay in the model plug-in, where Cambium finds them.
 ## Example: Librarian
 
 `examples/org.vernacular.examples.library` is a complete application with no generated code. It
-consists of an annotated `library.ecore`, EMF's reflective item providers, and four small
-classes. Its annotations set up:
+consists of `library.ecore`, a Vernacular model file `model/library.vernacular`, EMF's
+reflective item providers, and four small classes. Its file and annotations set up:
 - labels (`{title}[ by {author}]`);
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;

@@ -19,6 +19,7 @@ import org.vernacular.app.ModelEvolution;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.validation.ModelRules;
 import org.vernacular.validation.VernacularValidator;
 
@@ -26,9 +27,9 @@ import org.vernacular.validation.VernacularValidator;
  * The example's model and its one document.
  * <p>
  * The model is {@code model/versions/2.0.0/library.ecore}, used without
- * generated code: its annotations give the labels, navigator tabs, table
- * columns, wizards, deletion rules and validation rules, and EMF's reflective
- * item providers do the rest.
+ * generated code: its annotations give the deletion and validation rules,
+ * {@code model/library.vernacular} gives the labels, navigator tabs, table
+ * columns and wizards, and EMF's reflective item providers do the rest.
  */
 public final class Library {
 
@@ -48,8 +49,8 @@ public final class Library {
 	 */
 	public static final ModelEvolution EVOLUTION = evolve();
 
-	/** The model's current package. */
-	public static final EPackage PACKAGE = EVOLUTION.getCurrentPackage();
+	/** The model's current package, with its Vernacular model file loaded. */
+	public static final EPackage PACKAGE = withPresentation(EVOLUTION.getCurrentPackage());
 
 	public static final EClass LIBRARY = (EClass) PACKAGE.getEClassifier("Library");
 	public static final EClass WRITER = (EClass) PACKAGE.getEClassifier("Writer");
@@ -60,6 +61,12 @@ public final class Library {
 	private static ModelDocument document;
 
 	private Library() {
+	}
+
+	private static EPackage withPresentation(EPackage ePackage) {
+		VernacularFiles.load(ePackage,
+				URI.createPlatformPluginURI("/org.vernacular.examples.library/model/library.vernacular", true));
+		return ePackage;
 	}
 
 	private static ModelEvolution evolve() {

@@ -57,15 +57,21 @@ final class FileChecker {
 
 	FileChecker(EPackage ePackage) {
 		this.ePackage = ePackage;
+		packageBase = packageBase(ePackage);
+		packageVersion = packageVersion(ePackage);
+	}
+
+	/** A package's nsURI without its model version segment, as files name it. */
+	static String packageBase(EPackage ePackage) {
+		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
+		return packageVersion(ePackage) == null ? nsURI : nsURI.substring(0, nsURI.lastIndexOf('/'));
+	}
+
+	/** A package's model version, the last segment of its nsURI, or {@code null} if it has none. */
+	static String packageVersion(EPackage ePackage) {
 		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
 		int slash = nsURI.lastIndexOf('/');
-		if (slash > 0 && VERSION.matcher(nsURI.substring(slash + 1)).matches()) {
-			packageBase = nsURI.substring(0, slash);
-			packageVersion = nsURI.substring(slash + 1);
-		} else {
-			packageBase = nsURI;
-			packageVersion = null;
-		}
+		return slash > 0 && VERSION.matcher(nsURI.substring(slash + 1)).matches() ? nsURI.substring(slash + 1) : null;
 	}
 
 	void add(VernacularModel model) {

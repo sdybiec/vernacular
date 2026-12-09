@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vernacular="http://www.vernacular.org/file/1.0" packageURI="http://www.vernacular.org/library" modelVersion="2.0.0">
+  <classes name="Library" label="{name}">
+    <navigator title="People">
+      <references>writers</references>
+    </navigator>
+    <navigator title="Holdings">
+      <references>books</references>
+    </navigator>
+    <features name="books">
+      <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
+    </features>
+  </classes>
+  <classes name="Writer" label="{name}">
+    <wizard title="Writer">
+      <features>name</features>
+    </wizard>
+  </classes>
+  <classes name="Book" label="{title}[ by {author}]">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="category"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
+    <wizard title="Book">
+      <features>title</features>
+      <features>isbn</features>
+    </wizard>
+    <wizard title="Details">
+      <features>pages</features>
+      <features>category</features>
+      <features>author</features>
+    </wizard>
+  </classes>
+</vernacular:VernacularModel>
