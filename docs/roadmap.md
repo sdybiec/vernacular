@@ -198,15 +198,15 @@ Operations join the object actions in stage 11.
 | ✅ | Editing policies for drop, copy and paste, per class, consulted by `VernacularEditingDomain` before the item providers' own commands. Each result is one undoable command. Set in code on `Interaction`, which `ModelDocument` shares with its domains, the navigator and the editors |
 | ✅ | Undo labels: templates for object actions (`withUndoLabel("Check Out {title}")`), and readable names for EMF's own commands, such as "Change Pages of Dune", given by `VernacularEditingDomain`. An editing policy's command keeps the label its code gives it |
 
-## Stage 11: Model behavior (planned)
+## Stage 11: Model behavior (in progress)
 
 Behavior that EMF runs: computed values, operations and reactions, for dynamic and generated
 models.
 
 | | |
 |---|---|
-| | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Installed as EMF delegates: directly for dynamic models; for generated models, only on features and operations whose Ecore declares Vernacular's delegate, so their generated code calls it. Elsewhere a generated model's own code runs, and a registration that can't take effect is reported. The application generator writes an empty `createBehavior()` in the generated model class for hand-written registrations, and writes no behavior itself |
-| | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
+| ✅ | A `Behavior` registry per package, in code: behavior for a class, a feature or an operation, inherited by subclasses. Installed as EMF delegates: directly for dynamic models; for generated models, only on features and operations whose Ecore declares Vernacular's delegate, so their generated code calls it. Elsewhere a generated model's own code runs, and a registration that can't take effect is reported. The application generator writes an empty `createBehavior()` in the generated model class for hand-written registrations, and writes no behavior itself |
+| ✅ | Derived values: compute a derived feature with a function, installed as EMF's setting delegate, so `eGet` works on dynamic and generated models alike. `dependsOn` keeps notifying as before |
 | | Operations: implement an `EOperation` with a function, installed as EMF's invocation delegate, so `eInvoke` works on dynamic models. Each operation is also an object action (stage 10), its parameters asked for with the wizard's fields |
 | | Reactions: changes that follow a change, such as a date set when a status changes. Each reaction is its own command, executed after the change that caused it, and undo combines them: undoing the change undoes its reactions, and redo replays both as recorded. Reactions also follow changes made outside commands, as their own undo entries. They don't run during undo, redo, loading or model upgrades; cascades have cycle detection and a depth limit |
 | | Initial values: computed values for new objects, such as today's date, a generated identifier or a value taken from the parent, used by initializers (stage 12) |

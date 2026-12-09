@@ -27,6 +27,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.plugin.EcorePlugin;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -35,6 +36,7 @@ import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
 import org.vernacular.validation.edit.EditorValidation;
@@ -114,6 +116,7 @@ public class ModelDocument {
 	private boolean lastDirty;
 	private EditorValidation validation;
 	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
+	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
 	private org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.fromAnnotations();
 
@@ -202,6 +205,27 @@ public class ModelDocument {
 
 	public DerivedFeatures getDerivedFeatures() {
 		return derivedFeatures;
+	}
+
+	/**
+	 * Sets the behavior written in code, such as derived values, and installs
+	 * it for the root's package. Each model opened from then on also notifies
+	 * changes to the derived values it registered with paths. Returns what
+	 * couldn't take effect, which is also logged: registrations on generated
+	 * features whose Ecore doesn't declare {@link Behavior#DELEGATE_URI}.
+	 */
+	public List<String> setBehavior(Behavior behavior) {
+		this.behavior = Objects.requireNonNull(behavior);
+		List<String> problems = behavior.install(rootClass.getEPackage());
+		for (String problem : problems) {
+			EcorePlugin.INSTANCE.log(problem);
+		}
+		return problems;
+	}
+
+	/** The behavior written in code, or {@code null} if none was set. */
+	public Behavior getBehavior() {
+		return behavior;
 	}
 
 	/**
@@ -443,8 +467,9 @@ public class ModelDocument {
 		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
 				: (VernacularEditingDomain) next.getEditingDomain();
 		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
-		if (next != null && derivedFeatures.declaresAny(rootClass.getEPackage())) {
-			derivedFeatureNotifier = derivedFeatures.attach(domain.getResourceSet());
+		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
+		if (next != null && watched.declaresAny(rootClass.getEPackage())) {
+			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
 		}
 		if (validation != null) {
 			validation.setEditingDomain(domain);

@@ -27,7 +27,7 @@ public class ModelTemplate
   protected final String TEXT_9 = ";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tprivate static ModelDocument document;" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tprivate ";
   protected final String TEXT_10 = "()" + NL + "\t{" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * The application's document, shared by the navigator, editors and actions." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static synchronized ModelDocument getDocument()" + NL + "\t{" + NL + "\t\tif (document == null)" + NL + "\t\t{" + NL + "\t\t\tloadPresentation();" + NL + "\t\t\tdocument = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders()," + NL + "\t\t\t\t\tPresentation.fromAnnotations()), DeletionRules.fromAnnotations());";
   protected final String TEXT_11 = NL + "\t\t\tdocument.enableValidation(new VernacularValidator(createValidators()));";
-  protected final String TEXT_12 = NL + "\t\t}" + NL + "\t\treturn document;" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * Loads the Vernacular model files in the application's {@code model/} folder onto the model's packages," + NL + "\t * so the presentation they hold is used. A file that isn't there is left out." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static void loadPresentation()" + NL + "\t{";
+  protected final String TEXT_12 = NL + "\t\t\tdocument.setBehavior(createBehavior());" + NL + "\t\t}" + NL + "\t\treturn document;" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * Loads the Vernacular model files in the application's {@code model/} folder onto the model's packages," + NL + "\t * so the presentation they hold is used. A file that isn't there is left out." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static void loadPresentation()" + NL + "\t{";
   protected final String TEXT_13 = NL + "\t\tloadPresentation(";
   protected final String TEXT_14 = ".eINSTANCE, \"";
   protected final String TEXT_15 = "\");";
@@ -46,7 +46,7 @@ public class ModelTemplate
   protected final String TEXT_28 = ".register(registry);";
   protected final String TEXT_29 = NL + "\t\treturn registry;";
   protected final String TEXT_30 = NL + "\t}";
-  protected final String TEXT_31 = NL + NL + "}";
+  protected final String TEXT_31 = NL + NL + "\t/**" + NL + "\t * The behavior written in code, such as functions that compute derived features. A generated feature" + NL + "\t * uses it only if its Ecore declares the setting delegate {@code http://www.vernacular.org/behavior};" + NL + "\t * the others are computed by their generated code. Register behavior here and mark this method" + NL + "\t * {@code @generated NOT}." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static Behavior createBehavior()" + NL + "\t{" + NL + "\t\treturn Behavior.create();" + NL + "\t}" + NL + "" + NL + "}";
   protected final String TEXT_32 = NL;
 
   public String generate(Object argument)
@@ -79,6 +79,7 @@ public class ModelTemplate
     genModel.addImport("org.vernacular.app.ModelDocument");
     genModel.addImport("org.vernacular.edit.Presentation");
     genModel.addImport("org.vernacular.edit.PresentationAdapterFactory");
+    genModel.addImport("org.vernacular.edit.behavior.Behavior");
     genModel.addImport("org.vernacular.edit.delete.DeletionRules");
     genModel.addImport("org.vernacular.edit.file.VernacularFiles");
     if (validation != ApplicationNames.Validation.NONE) {

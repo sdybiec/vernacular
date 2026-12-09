@@ -9,7 +9,10 @@
  */
 package org.vernacular.examples.library;
 
+import java.util.List;
+
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -18,6 +21,7 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ModelEvolution;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.validation.ModelRules;
@@ -57,6 +61,8 @@ public final class Library {
 	public static final EClass BOOK = (EClass) PACKAGE.getEClassifier("Book");
 	public static final EReference LIBRARY_WRITERS = (EReference) LIBRARY.getEStructuralFeature("writers");
 	public static final EReference LIBRARY_BOOKS = (EReference) LIBRARY.getEStructuralFeature("books");
+	public static final EReference WRITER_BOOKS = (EReference) WRITER.getEStructuralFeature("books");
+	public static final EAttribute WRITER_BOOK_COUNT = (EAttribute) WRITER.getEStructuralFeature("bookCount");
 
 	private static ModelDocument document;
 
@@ -79,6 +85,12 @@ public final class Library {
 		return evolution;
 	}
 
+	/** Behavior written in code: a writer's {@code bookCount} counts their books. */
+	public static Behavior createBehavior() {
+		return Behavior.create().derived(WRITER_BOOK_COUNT, writer -> ((List<?>) writer.eGet(WRITER_BOOKS)).size(),
+				"books");
+	}
+
 	/** The application's document, shared by the navigator, editors and actions. */
 	public static synchronized ModelDocument getDocument() {
 		if (document == null) {
@@ -86,6 +98,7 @@ public final class Library {
 					new ReflectiveItemProviderAdapterFactory(), Presentation.fromAnnotations());
 			document = new ModelDocument(LIBRARY, adapterFactory, DeletionRules.fromAnnotations());
 			document.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGE)));
+			document.setBehavior(createBehavior());
 		}
 		return document;
 	}
