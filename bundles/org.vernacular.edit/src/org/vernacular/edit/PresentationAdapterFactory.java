@@ -39,6 +39,8 @@ import org.vernacular.edit.decorate.Decoration;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.tree.TreeFilter;
+import org.vernacular.edit.tree.TreeOrder;
 
 /**
  * Applies a {@link Presentation} to any EMF item providers by decorating
@@ -61,6 +63,10 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Map<EObject, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
 	/** For each object with a computed icon or decorators, what their paths reach. */
 	private final Map<EObject, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
+	/** For each value whose place in the tree depends on an order or a filter, what they read. */
+	private final Map<EObject, Dependencies.Watch> treeWatches = new IdentityHashMap<>();
+	/** Filters the user switched, by name; the others are as declared. */
+	private final Map<String, Boolean> switchedFilters = new java.util.concurrent.ConcurrentHashMap<>();
 	/** For each object, the objects whose labels show its label. */
 	private final Map<EObject, Set<EObject>> labelDependents = new IdentityHashMap<>();
 	private final Map<EObject, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
@@ -101,6 +107,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * references replaced by their nodes.
 	 */
 	List<Object> arrangeChildren(EObject owner, Collection<?> children) {
+		children = filterAndOrder(owner, children);
 		List<EReference> references = presentation.getGroupedReferences(owner.eClass());
 		if (references.isEmpty()) {
 			return new ArrayList<>(children);
@@ -129,6 +136,144 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		}
 		placeBefore(owner, order.size(), references, order, placed, arranged);
 		return arranged;
+	}
+
+	/**
+	 * Returns whether a filter is on: as the user last switched it, else as
+	 * declared.
+	 */
+	public boolean isFilterOn(TreeFilter filter) {
+		return switchedFilters.getOrDefault(filter.name(), filter.on());
+	}
+
+	/**
+	 * Switches the filters with a name on or off. Viewers showing the tree must
+	 * be refreshed afterwards.
+	 */
+	public void setFilterOn(String name, boolean on) {
+		switchedFilters.put(name, on);
+	}
+
+	/** Whether the navigator shows an object: its class is not hidden and no filter that is on hides it. */
+	public boolean isShown(EObject object) {
+		if (presentation.isHidden(object.eClass())) {
+			return false;
+		}
+		for (TreeFilter filter : presentation.getFilters(object.eClass())) {
+			if (isFilterOn(filter) && filter.hides(object)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/**
+	 * Returns the values of an owner's reference as the navigator shows them:
+	 * without hidden objects, in the reference's {@link Presentation#getOrder
+	 * order}.
+	 */
+	public List<EObject> shownValues(EObject owner, EReference reference, List<EObject> values) {
+		List<EObject> shown = new ArrayList<>();
+		for (EObject value : values) {
+			watchPlace(value);
+			if (isShown(value)) {
+				shown.add(value);
+			}
+		}
+		TreeOrder order = presentation.getOrder(reference);
+		return order == null ? shown : order.sort(shown, this::getText);
+	}
+
+	/** Leaves hidden objects out of an owner's children, and orders each ordered reference's run of values. */
+	private List<Object> filterAndOrder(EObject owner, Collection<?> children) {
+		List<Object> result = new ArrayList<>();
+		EReference run = null;
+		List<EObject> values = new ArrayList<>();
+		for (Object child : children) {
+			Object value = AdapterFactoryEditingDomain.unwrap(child);
+			EReference reference = value instanceof EObject eObject && eObject.eContainer() == owner
+					&& child == value && presentation.getOrder(eObject.eContainmentFeature()) != null
+							? eObject.eContainmentFeature()
+							: null;
+			if (reference != run && run != null) {
+				result.addAll(shownValues(owner, run, values));
+				values.clear();
+			}
+			run = reference;
+			if (reference != null) {
+				values.add((EObject) value);
+			} else if (!(value instanceof EObject eObject) || shownChild(eObject)) {
+				result.add(child);
+			}
+		}
+		if (run != null) {
+			result.addAll(shownValues(owner, run, values));
+		}
+		return result;
+	}
+
+	private boolean shownChild(EObject object) {
+		watchPlace(object);
+		return isShown(object);
+	}
+
+	/**
+	 * Watches what decides where a value is shown, its filters' and its
+	 * containing reference's order's paths, refreshing its container's
+	 * children when one changes.
+	 */
+	private void watchPlace(EObject value) {
+		if (treeWatches.containsKey(value)) {
+			return;
+		}
+		List<ModelPath> paths = new ArrayList<>();
+		for (TreeFilter filter : presentation.getFilters(value.eClass())) {
+			paths.addAll(filter.paths());
+		}
+		TreeOrder order = value.eContainmentFeature() == null ? null
+				: presentation.getOrder(value.eContainmentFeature());
+		if (order != null) {
+			paths.addAll(order.getPaths());
+		}
+		if (paths.isEmpty()) {
+			return;
+		}
+		treeWatches.put(value, dependencies.watch(value, paths, () -> refreshPlaceOf(value)));
+	}
+
+	/** Refreshes the children of the object that contains a value, once in the batch. */
+	private void refreshPlaceOf(EObject value) {
+		EObject container = value.eContainer();
+		Object element = container != null ? container : value.eResource();
+		if (element != null) {
+			ChangeBatches.of(value).updateOnce(new ContentRefresh(this, element),
+					() -> fireContentRefresh(element));
+		}
+	}
+
+	/** The key of a content refresh in a batch: one per factory and element. */
+	private record ContentRefresh(PresentationAdapterFactory factory, Object element) {
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof ContentRefresh refresh && refresh.factory == factory
+					&& refresh.element == element;
+		}
+
+		@Override
+		public int hashCode() {
+			return System.identityHashCode(factory) * 31 + System.identityHashCode(element);
+		}
+	}
+
+	/** Tells viewers that an element's children may have changed. */
+	protected void fireContentRefresh(Object element) {
+		Notification change = new NotificationImpl(Notification.SET, null, null) {
+			@Override
+			public Object getNotifier() {
+				return element;
+			}
+		};
+		fireNotifyChanged(new ViewerNotification(change, element, true, false));
 	}
 
 	private void placeBefore(EObject owner, int position, List<EReference> references, List<EReference> order,
@@ -328,6 +473,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		dependencies.dispose();
 		labelWatches.clear();
 		imageWatches.clear();
+		treeWatches.clear();
 		labelDependents.clear();
 		showsLabelsOf.clear();
 		super.dispose();
@@ -341,6 +487,13 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	@Override
 	public void fireNotifyChanged(Notification notification) {
 		super.fireNotifyChanged(notification);
+		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
+				&& viewer.getElement() instanceof EObject element && element.eContainmentFeature() != null) {
+			TreeOrder order = presentation.getOrder(element.eContainmentFeature());
+			if (order != null && order.isByLabel()) {
+				refreshPlaceOf(element);
+			}
+		}
 		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
 				&& viewer.getElement() instanceof EObject element) {
 			Set<EObject> dependents = labelDependents.get(element);

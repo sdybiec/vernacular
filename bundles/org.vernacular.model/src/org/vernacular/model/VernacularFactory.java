@@ -56,6 +56,15 @@ public interface VernacularFactory extends EFactory {
 	DecoratorSettings createDecoratorSettings();
 
 	/**
+	 * Returns a new object of class '<em>Filter Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Filter Settings</em>'.
+	 * @generated
+	 */
+	FilterSettings createFilterSettings();
+
+	/**
 	 * Returns a new object of class '<em>Navigator Tab</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

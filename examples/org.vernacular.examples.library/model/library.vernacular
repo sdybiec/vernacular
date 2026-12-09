@@ -7,7 +7,7 @@
     <navigator title="Holdings">
       <references>books</references>
     </navigator>
-    <features name="books">
+    <features name="books" order="title">
       <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
     </features>
   </classes>
@@ -19,6 +19,7 @@
   <classes name="Book" label="&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]"
       tooltip="{title}[ by {author}][, ISBN {isbn}][ ({category})]">
     <decorators condition="no author" image="icons/no-author.png" corner="bottomRight"/>
+    <filters name="Hide Books Without an Author" condition="no author"/>
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>

@@ -53,6 +53,7 @@ import org.vernacular.edit.init.Initialization;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FilterSettings;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.WizardPage;
@@ -317,6 +318,51 @@ class VernacularFilesTest {
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's decorator 'prise': ")), messages.toString());
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's decorator 'prise''s image: there is no image")),
 				messages.toString());
+	}
+
+	@Test
+	void navigatorOrdersHiddenClassesAndFiltersComeFromFiles() {
+		VernacularModel model = file("1.2.0");
+		feature(entry(model, "Store"), "products").setOrder("name descending");
+		entry(model, "Supplier").setHidden(true);
+		FilterSettings unnamed = FILES.createFilterSettings();
+		unnamed.setName("Hide Unnamed");
+		unnamed.setCondition("no name");
+		unnamed.setOn(true);
+		entry(model, "Item").getFilters().add(unnamed);
+		VernacularFiles.register(shop, model);
+
+		Presentation presentation = Presentation.fromAnnotations();
+		assertEquals("name descending", presentation.getOrder(products).getSource());
+		assertTrue(presentation.isHidden((EClass) shop.getEClassifier("Supplier")));
+		assertFalse(presentation.isHidden(product));
+		List<org.vernacular.edit.tree.TreeFilter> filters = presentation.getFilters(product);
+		assertEquals(1, filters.size(), "inherited from Item");
+		assertTrue(filters.get(0).on());
+		assertEquals(List.of("Hide Unnamed"),
+				presentation.getFilters(shop).stream().map(org.vernacular.edit.tree.TreeFilter::name).toList());
+		assertFalse(Presentation.fromAnnotations().hide((EClass) shop.getEClassifier("Supplier"), false)
+				.isHidden((EClass) shop.getEClassifier("Supplier")), "code wins over files");
+	}
+
+	@Test
+	void badOrdersAndFiltersAreReported() {
+		VernacularModel model = file("1.2.0");
+		ClassSettings productEntry = entry(model, "Product");
+		feature(productEntry, "price").setOrder("label");
+		feature(entry(model, "Store"), "products").setOrder("nmae");
+		FilterSettings bad = FILES.createFilterSettings();
+		bad.setName("Odd");
+		bad.setCondition("prise");
+		productEntry.getFilters().add(bad);
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, model));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.contains("Product.price's order: only a many-valued reference's values can be ordered"),
+				messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Store.products's order: Order for Product: ")),
+				messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's filter 'Odd': ")), messages.toString());
 	}
 
 	private String tooltipOf(Presentation presentation) {

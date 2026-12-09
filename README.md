@@ -158,8 +158,8 @@ A Vernacular model file (`.vernacular`) keeps an application's presentation apar
 domain model's `.ecore`, so several applications can present one model differently, and a model
 you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
 and holds the same settings as the presentation annotations, each as its own structure: labels,
-tooltips, icons and decorators, `groupReferences`, navigator tabs, columns and tree columns, wizard pages, and per feature its
-grouping, partitioning and property editor. It also holds what annotations can't, such as
+tooltips, icons and decorators, hidden classes and tree filters, `groupReferences`, navigator tabs, columns and tree columns,
+wizard pages, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
 [names](#names) for classes, features and enumeration values.
 
 ```xml
@@ -216,8 +216,9 @@ whose model isn't in the workspace gets an information marker and isn't checked.
 **Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE
 (from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
-- `label`, `tooltip`, `image`, `decorators`, `groupReferences`, `navigator`, `columns`,
-  `treeColumns`, `wizard`, `group`, `partition` and `editor` go into the file, as their typed
+- `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `groupReferences`,
+  `navigator`, `columns`, `treeColumns`, `wizard`, `group`, `partition`, `order` and `editor`
+  go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
 - where the file already sets the same thing, the file's setting stays, and the annotation is
@@ -762,6 +763,50 @@ public class LibraryNavigator extends ModelNavigator {
 navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
 ```
 
+#### Order, filters and hidden classes
+
+A many-valued reference's objects can be **ordered** in the tree by the label, by a feature or
+path, or by a comparator in code; add ` descending` to reverse. Text compares without regard to
+case or accents, empty values come last, and enumerations follow their declared order:
+
+```java
+presentation.order(LIBRARY__BOOKS, "title");
+presentation.order(LIBRARY__WRITERS, "label descending");
+presentation.order(LIBRARY__LOANS, Comparator.comparing(Loan::getDue), "due");
+```
+
+The tree re-sorts when anything on the order's path changes, or the label when ordering by label.
+The order applies inside groups and partitions too. An ordered list can't be reordered by
+dragging, since the order would undo it at once.
+
+A **filter** hides the objects of a class while its condition holds. It has a name and a
+[decorator condition](#icons-and-decorators) or a predicate in code, and is on or off at first.
+The navigator's view menu has a check box for each, so the user can switch it:
+
+```java
+presentation.filter(BOOK, "Hide Books Without an Author", "no author", false);
+presentation.filter(LOAN, "Hide Returned Loans", loan -> loan.getReturned() != null, true, "returned");
+```
+
+A **hidden** class (`presentation.hide(NOTE, true)`) never appears in the tree, nor do its
+subclasses.
+
+Order, filters and hidden classes only change what the tree shows: counts such as `{books#}`,
+tables, and deletion still see every object. In the Vernacular model file:
+
+```xml
+<classes name="Library">
+  <features name="books" order="title"/>
+</classes>
+<classes name="Book">
+  <filters name="Hide Books Without an Author" condition="no author"/>
+</classes>
+<classes name="Note" hidden="true"/>
+```
+
+As annotations: `order = "title"` on the reference, and on the class `hidden = "true"` and
+`filters = "Hide Books Without an Author when no author; Hide Drafts when draft on"`.
+
 ### Table editors
 
 `ModelTableEditor` shows one list of the document in a `ModelTable`. It edits the same model
@@ -900,7 +945,8 @@ upgrades stay in the model plug-in, where Cambium finds them.
 consists of `library.ecore`, a Vernacular model file `model/library.vernacular`, EMF's
 reflective item providers, and four small classes. Its file and annotations set up:
 - styled labels (`<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`) and book tooltips;
-- a decorator marking books without an author;
+- a decorator marking books without an author, books sorted by title, and a navigator filter
+  that hides books without an author;
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
 - the table's columns and the New Book wizard;

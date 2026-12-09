@@ -35,6 +35,8 @@ import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.tree.TreeFilter;
+import org.vernacular.edit.tree.TreeOrder;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.DecoratorSettings;
@@ -43,6 +45,7 @@ import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.VernacularModel;
@@ -284,6 +287,34 @@ final class FileChecker {
 		if (!entry.getDecorators().isEmpty()) {
 			checkDecorators(entry.getDecorators(), eClass);
 		}
+		Boolean hidden = entry.getHidden();
+		if (hidden != null) {
+			setting(() -> result.hidden.put(eClass, hidden));
+		}
+		if (!entry.getFilters().isEmpty()) {
+			List<TreeFilter> filters = new ArrayList<>();
+			boolean ok = true;
+			for (FilterSettings filter : entry.getFilters()) {
+				String where = eClass.getName() + "'s filter " + quote(filter.getName());
+				String name = text(where + "'s name", filter.getName());
+				if (name == null) {
+					error(eClass.getName() + "'s filter has no name");
+					ok = false;
+					continue;
+				}
+				try {
+					filters.add(TreeFilter.when(name, eClass, filter.getCondition() == null ? "" : filter.getCondition(),
+							filter.isOn()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+					ok = false;
+				}
+			}
+			if (ok) {
+				List<TreeFilter> checked = List.copyOf(filters);
+				setting(() -> result.filters.put(eClass, checked));
+			}
+		}
 		String tooltip = blankToNull(entry.getTooltip());
 		if (tooltip != null) {
 			try {
@@ -428,6 +459,20 @@ final class FileChecker {
 		String editor = blankToNull(entry.getEditor());
 		if (editor != null) {
 			setting(() -> result.editors.put(feature, editor.strip()));
+		}
+		String order = blankToNull(entry.getOrder());
+		if (order != null) {
+			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";
+			if (!(feature instanceof EReference reference) || !reference.isMany()) {
+				error(where + ": only a many-valued reference's values can be ordered");
+			} else {
+				try {
+					TreeOrder.parse(reference.getEReferenceType(), order);
+					setting(() -> result.orders.put(reference, order.strip()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+				}
+			}
 		}
 	}
 

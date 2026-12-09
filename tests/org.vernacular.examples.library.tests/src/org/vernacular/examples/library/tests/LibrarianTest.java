@@ -128,6 +128,21 @@ class LibrarianTest {
 				SetCommand.create(domain, dune, Library.BOOK.getEStructuralFeature("author"), herbert));
 		assertEquals("*city.library - Librarian", window().getShell().getText());
 
+		assertEquals(List.of("Hide Books Without an Author"),
+				navigator.getFilterActions().stream().map(org.eclipse.jface.action.IAction::getText).toList(),
+				"the filter in model/library.vernacular, in the navigator's view menu");
+		EObject unattributed = EcoreUtil.create(Library.BOOK);
+		unattributed.eSet(Library.BOOK.getEStructuralFeature("title"), "Anonymous");
+		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_BOOKS, unattributed));
+		navigator.showTab(navigator.getTabs().get(1));
+		assertTrue(treeTexts(navigator).contains("Anonymous"), treeTexts(navigator).toString());
+		navigator.setFilterOn("Hide Books Without an Author", true);
+		assertFalse(treeTexts(navigator).contains("Anonymous"), treeTexts(navigator).toString());
+		assertTrue(treeTexts(navigator).contains("Dune by Frank Herbert"), treeTexts(navigator).toString());
+		assertTrue(navigator.getFilterActions().get(0).isChecked());
+		navigator.setFilterOn("Hide Books Without an Author", false);
+		domain.getCommandStack().undo();
+
 		navigator.showTab(navigator.getTabs().get(1));
 		navigator.getOpenInTableAction().run();
 		IEditorReference[] editors = page().getEditorReferences();
@@ -217,5 +232,21 @@ class LibrarianTest {
 
 		document.save();
 		assertTrue(Files.readString(file).contains(Library.VERSION_2));
+	}
+
+	/** The texts of every item in the navigator's showing tree, fully expanded. */
+	private static List<String> treeTexts(LibraryNavigator navigator) {
+		TreeViewer viewer = navigator.getViewer();
+		viewer.expandAll();
+		List<String> texts = new ArrayList<>();
+		collect(viewer.getTree().getItems(), texts);
+		return texts;
+	}
+
+	private static void collect(org.eclipse.swt.widgets.TreeItem[] items, List<String> texts) {
+		for (org.eclipse.swt.widgets.TreeItem item : items) {
+			texts.add(item.getText());
+			collect(item.getItems(), texts);
+		}
 	}
 }

@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.FeatureSettings#getGrouping <em>Grouping</em>}</li>
  *   <li>{@link org.vernacular.model.FeatureSettings#getPartitioning <em>Partitioning</em>}</li>
  *   <li>{@link org.vernacular.model.FeatureSettings#getEditor <em>Editor</em>}</li>
+ *   <li>{@link org.vernacular.model.FeatureSettings#getOrder <em>Order</em>}</li>
  * </ul>
  *
  * @see org.vernacular.model.VernacularPackage#getFeatureSettings()
@@ -177,5 +178,30 @@ public interface FeatureSettings extends EObject {
 	 * @generated
 	 */
 	void setEditor(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Order</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * How the navigator orders a reference's values: label, or a path such as title, optionally followed by descending. The model keeps its own order.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Order</em>' attribute.
+	 * @see #setOrder(String)
+	 * @see org.vernacular.model.VernacularPackage#getFeatureSettings_Order()
+	 * @model
+	 * @generated
+	 */
+	String getOrder();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.FeatureSettings#getOrder <em>Order</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Order</em>' attribute.
+	 * @see #getOrder()
+	 * @generated
+	 */
+	void setOrder(String value);
 
 } // FeatureSettings

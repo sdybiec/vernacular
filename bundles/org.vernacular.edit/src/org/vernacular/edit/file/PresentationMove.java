@@ -30,12 +30,15 @@ import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.tree.TreeFilter;
+import org.vernacular.edit.tree.TreeOrder;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.NavigatorTab;
@@ -62,11 +65,13 @@ public final class PresentationMove {
 
 	/** The presentation keys on a class that move into the file. */
 	public static final List<String> CLASS_KEYS = List.of(Presentation.LABEL, Presentation.TOOLTIP,
-			Presentation.IMAGE, Presentation.DECORATORS, Presentation.GROUP_REFERENCES,
+			Presentation.IMAGE, Presentation.DECORATORS, Presentation.HIDDEN, Presentation.FILTERS,
+			Presentation.GROUP_REFERENCES,
 			"navigator", "columns", "treeColumns", "wizard");
 
 	/** The presentation keys on a feature that move into the file. */
-	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor");
+	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
+			Presentation.ORDER);
 
 	/** The domain keys that move from the presentation source to the domain source. */
 	public static final List<String> DOMAIN_KEYS = List.of(ModelAnnotations.ON_DELETE, ModelAnnotations.DEPENDS_ON);
@@ -218,6 +223,14 @@ public final class PresentationMove {
 					yield free;
 				}
 				case Presentation.DECORATORS -> fill(entry.getDecorators(), decorators(eClass, value));
+				case Presentation.HIDDEN -> {
+					boolean free = entry.getHidden() == null;
+					if (free) {
+						entry.setHidden(Boolean.valueOf(value.strip()));
+					}
+					yield free;
+				}
+				case Presentation.FILTERS -> fill(entry.getFilters(), filters(eClass, value));
 				case Presentation.GROUP_REFERENCES -> {
 					boolean free = entry.getGroupReferences() == null;
 					if (free) {
@@ -239,6 +252,18 @@ public final class PresentationMove {
 			moveFeature(eClass, feature);
 		}
 		removeIfEmpty(eClass);
+	}
+
+	private List<FilterSettings> filters(EClass eClass, String value) {
+		List<FilterSettings> settings = new ArrayList<>();
+		for (TreeFilter filter : TreeFilter.parseList(eClass, value)) {
+			FilterSettings setting = FILES.createFilterSettings();
+			setting.setName(filter.name());
+			setting.setCondition(((org.vernacular.edit.decorate.Condition) filter.condition()).getSource());
+			setting.setOn(filter.on());
+			settings.add(setting);
+		}
+		return settings;
 	}
 
 	private List<DecoratorSettings> decorators(EClass eClass, String value) {
@@ -291,6 +316,17 @@ public final class PresentationMove {
 					boolean free = entry.getPartitioning() == null;
 					if (free) {
 						entry.setPartitioning(partitioning(value));
+					}
+					yield free;
+				}
+				case Presentation.ORDER -> {
+					if (!(feature instanceof org.eclipse.emf.ecore.EReference reference)) {
+						throw new IllegalArgumentException("only a reference's values can be ordered");
+					}
+					TreeOrder.parse(reference.getEReferenceType(), value); // fail early
+					boolean free = entry.getOrder() == null;
+					if (free) {
+						entry.setOrder(value.strip());
 					}
 					yield free;
 				}

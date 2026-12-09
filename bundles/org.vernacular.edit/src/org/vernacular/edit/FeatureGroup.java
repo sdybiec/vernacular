@@ -96,7 +96,7 @@ public class FeatureGroup extends ItemProviderAdapter
 	 * themselves.
 	 */
 	public List<Object> getNodes() {
-		List<EObject> values = getValues();
+		List<EObject> values = factory.shownValues(owner, reference, getValues());
 		Grouping grouping = getGrouping();
 		Partitioning partitioning = grouping == null ? Partitioning.NONE : grouping.partitioning();
 		Map<Object, Partition> kept = new LinkedHashMap<>();
@@ -187,7 +187,7 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	@Override
 	public boolean hasChildren(Object object) {
-		return !getValues().isEmpty();
+		return !getNodes().isEmpty();
 	}
 
 	@Override

@@ -34,6 +34,8 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getDescription <em>Description</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getHidden <em>Hidden</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getFilters <em>Filters</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}</li>
@@ -233,6 +235,46 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	void setDescription(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Hidden</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Whether objects of the class and its subclasses are left out of the navigator. Counts, deletion and the model still see them.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Hidden</em>' attribute.
+	 * @see #setHidden(Boolean)
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Hidden()
+	 * @model
+	 * @generated
+	 */
+	Boolean getHidden();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.ClassSettings#getHidden <em>Hidden</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Hidden</em>' attribute.
+	 * @see #getHidden()
+	 * @generated
+	 */
+	void setHidden(Boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Filters</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.FilterSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Filters the user can switch in the navigator, hiding objects of the class and its subclasses that meet a condition.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Filters</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Filters()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<FilterSettings> getFilters();
 
 	/**
 	 * Returns the value of the '<em><b>Group References</b></em>' attribute.

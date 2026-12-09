@@ -77,6 +77,7 @@ public class ClassSettingsItemProvider
 			addDisplayNamePropertyDescriptor(object);
 			addPluralNamePropertyDescriptor(object);
 			addDescriptionPropertyDescriptor(object);
+			addHiddenPropertyDescriptor(object);
 			addGroupReferencesPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
@@ -237,6 +238,28 @@ public class ClassSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Hidden feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addHiddenPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassSettings_hidden_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassSettings_hidden_feature", "_UI_ClassSettings_type"),
+				 VernacularPackage.Literals.CLASS_SETTINGS__HIDDEN,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This adds a property descriptor for the Group References feature.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -271,6 +294,7 @@ public class ClassSettingsItemProvider
 		if (childrenFeatures == null) {
 			super.getChildrenFeatures(object);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__DECORATORS);
+			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__FILTERS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__NAVIGATOR);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__COLUMNS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__TREE_COLUMNS);
@@ -338,10 +362,12 @@ public class ClassSettingsItemProvider
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
 			case VernacularPackage.CLASS_SETTINGS__DESCRIPTION:
+			case VernacularPackage.CLASS_SETTINGS__HIDDEN:
 			case VernacularPackage.CLASS_SETTINGS__GROUP_REFERENCES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.CLASS_SETTINGS__DECORATORS:
+			case VernacularPackage.CLASS_SETTINGS__FILTERS:
 			case VernacularPackage.CLASS_SETTINGS__NAVIGATOR:
 			case VernacularPackage.CLASS_SETTINGS__COLUMNS:
 			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
@@ -368,6 +394,11 @@ public class ClassSettingsItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.CLASS_SETTINGS__DECORATORS,
 				 VernacularFactory.eINSTANCE.createDecoratorSettings()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.CLASS_SETTINGS__FILTERS,
+				 VernacularFactory.eINSTANCE.createFilterSettings()));
 
 		newChildDescriptors.add
 			(createChildParameter

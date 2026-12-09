@@ -123,6 +123,21 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		return columnIndex == 0 ? getText(object) : super.getColumnText(object, columnIndex);
 	}
 
+	/**
+	 * The navigator shows an ordered reference in its own order, so its values
+	 * are not moved within it, such as by dragging.
+	 */
+	@Override
+	public org.eclipse.emf.common.command.Command createCommand(Object object, EditingDomain domain,
+			Class<? extends org.eclipse.emf.common.command.Command> commandClass, CommandParameter parameter) {
+		if (commandClass == org.eclipse.emf.edit.command.MoveCommand.class
+				&& parameter.getEStructuralFeature() instanceof EReference reference
+				&& factory.getPresentation().getOrder(reference) != null) {
+			return org.eclipse.emf.common.command.UnexecutableCommand.INSTANCE;
+		}
+		return super.createCommand(object, domain, commandClass, parameter);
+	}
+
 	@Override
 	public Object getImage(Object object) {
 		return factory.getImage(object);

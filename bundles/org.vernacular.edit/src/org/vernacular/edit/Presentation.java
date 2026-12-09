@@ -26,6 +26,8 @@ import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.file.FileSettings;
 import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.label.LabelTemplate;
+import org.vernacular.edit.tree.TreeFilter;
+import org.vernacular.edit.tree.TreeOrder;
 
 /**
  * How a model is shown to its users: label templates, and group and partition
@@ -153,6 +155,25 @@ public class Presentation {
 	 */
 	public static final String DECORATORS = "decorators";
 
+	/**
+	 * Annotation key for the order of a reference's values in the navigator:
+	 * {@code label} or a path, optionally followed by {@code descending}.
+	 *
+	 * @see TreeOrder#parse
+	 */
+	public static final String ORDER = "order";
+
+	/** Annotation key on an EClass: {@code true} keeps its objects out of the navigator. */
+	public static final String HIDDEN = "hidden";
+
+	/**
+	 * Annotation key for an EClass's navigator filters: entries separated by
+	 * {@code ;}, each {@code NAME when CONDITION [on]}.
+	 *
+	 * @see TreeFilter#parseList
+	 */
+	public static final String FILTERS = "filters";
+
 	private final boolean useAnnotations;
 	/** Labels set in code: a template's source, or a {@link ComputedText}. */
 	private final Map<EClass, Object> labels = new HashMap<>();
@@ -163,6 +184,11 @@ public class Presentation {
 	private final Map<EClass, List<Decorator>> decorators = new HashMap<>();
 	private final Map<EClass, java.util.Optional<ComputedImage>> compiledImages = new HashMap<>();
 	private final Map<EClass, List<Decorator>> compiledDecorators = new HashMap<>();
+	private final Map<EReference, TreeOrder> orders = new HashMap<>();
+	private final Map<EReference, java.util.Optional<TreeOrder>> compiledOrders = new HashMap<>();
+	private final Map<EClass, Boolean> hidden = new HashMap<>();
+	private final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
+	private final Map<EClass, List<TreeFilter>> compiledFilters = new HashMap<>();
 	private final Map<EReference, String> groupLabels = new HashMap<>();
 	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
@@ -335,6 +361,162 @@ public class Presentation {
 	private Presentation changed() {
 		resolvedGroupings.clear();
 		return this;
+	}
+
+	/**
+	 * Orders a reference's values in the navigator: {@code "label"}, or a path
+	 * such as {@code "title"} or {@code "author.name descending"}. The model
+	 * keeps its own order, and the user cannot reorder the values by dragging.
+	 *
+	 * @see TreeOrder#parse
+	 */
+	public Presentation order(EReference reference, String order) {
+		return order(reference, TreeOrder.parse(reference.getEReferenceType(), order));
+	}
+
+	/**
+	 * Orders a reference's values in the navigator in code.
+	 *
+	 * @param paths the paths, from a value, the comparator reads
+	 */
+	public Presentation order(EReference reference, java.util.Comparator<? super EObject> comparator,
+			String... paths) {
+		return order(reference, TreeOrder.of(reference.getEReferenceType(), comparator, paths));
+	}
+
+	private Presentation order(EReference reference, TreeOrder order) {
+		orders.put(Objects.requireNonNull(reference), order);
+		compiledOrders.clear();
+		return this;
+	}
+
+	/**
+	 * Returns how the navigator orders a reference's values, or {@code null}
+	 * for the model's order. Code wins over files and files over annotations.
+	 */
+	public TreeOrder getOrder(EReference reference) {
+		return compiledOrders.computeIfAbsent(reference, r -> {
+			TreeOrder order = orders.get(r);
+			if (order == null) {
+				String text = fileSettings(r, s -> s.getOrder(r));
+				if (text == null) {
+					text = annotation(r, ORDER);
+				}
+				order = text == null ? null : TreeOrder.parse(r.getEReferenceType(), text);
+			}
+			return java.util.Optional.ofNullable(order);
+		}).orElse(null);
+	}
+
+	/**
+	 * Keeps the objects of a class and its subclasses out of the navigator, or
+	 * shows them again. Counts, deletion and the model still see them.
+	 */
+	public Presentation hide(EClass eClass, boolean hide) {
+		hidden.put(Objects.requireNonNull(eClass), hide);
+		return this;
+	}
+
+	/** Whether the navigator leaves out objects of a class: the class or a supertype is hidden. */
+	public boolean isHidden(EClass eClass) {
+		if (ownHidden(eClass)) {
+			return true;
+		}
+		for (EClass superType : eClass.getEAllSuperTypes()) {
+			if (ownHidden(superType)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private boolean ownHidden(EClass eClass) {
+		Boolean own = hidden.get(eClass);
+		if (own == null) {
+			own = fileSettings(eClass, s -> s.getHidden(eClass));
+		}
+		if (own == null) {
+			String annotation = annotation(eClass, HIDDEN);
+			own = annotation != null && Boolean.parseBoolean(annotation.strip());
+		}
+		return own;
+	}
+
+	/**
+	 * Adds a navigator filter the user can switch, for a class and its
+	 * subclasses, with a condition written without code.
+	 *
+	 * @param on whether it is on when the application starts
+	 * @see TreeFilter
+	 */
+	public Presentation filter(EClass eClass, String name, String condition, boolean on) {
+		return filter(TreeFilter.when(name, eClass, condition, on));
+	}
+
+	/**
+	 * Adds a navigator filter the user can switch, whose condition is code.
+	 *
+	 * @param paths the paths the condition reads
+	 */
+	public Presentation filter(EClass eClass, String name, java.util.function.Predicate<? super EObject> condition,
+			boolean on, String... paths) {
+		return filter(TreeFilter.when(name, eClass, condition, on, paths));
+	}
+
+	/** Adds a navigator filter. */
+	public Presentation filter(TreeFilter filter) {
+		filters.computeIfAbsent(filter.eClass(), c -> new java.util.ArrayList<>()).add(filter);
+		compiledFilters.clear();
+		return this;
+	}
+
+	/**
+	 * Returns the filters that apply to objects of a class: its own and its
+	 * supertypes', from code, files and annotations.
+	 */
+	public List<TreeFilter> getFilters(EClass eClass) {
+		return compiledFilters.computeIfAbsent(eClass, c -> {
+			List<TreeFilter> all = new java.util.ArrayList<>(ownFilters(c));
+			for (EClass superType : c.getEAllSuperTypes()) {
+				all.addAll(ownFilters(superType));
+			}
+			return List.copyOf(all);
+		});
+	}
+
+	/**
+	 * Returns the filters declared on the classes of a package, and in code on
+	 * any class, one per name, in the order they were declared: what the
+	 * navigator offers the user to switch.
+	 */
+	public List<TreeFilter> getFilters(org.eclipse.emf.ecore.EPackage ePackage) {
+		Map<String, TreeFilter> byName = new java.util.LinkedHashMap<>();
+		for (List<TreeFilter> coded : filters.values()) {
+			for (TreeFilter filter : coded) {
+				byName.putIfAbsent(filter.name(), filter);
+			}
+		}
+		for (org.eclipse.emf.ecore.EClassifier classifier : ePackage.getEClassifiers()) {
+			if (classifier instanceof EClass eClass) {
+				for (TreeFilter filter : ownFilters(eClass)) {
+					byName.putIfAbsent(filter.name(), filter);
+				}
+			}
+		}
+		return List.copyOf(byName.values());
+	}
+
+	private List<TreeFilter> ownFilters(EClass eClass) {
+		List<TreeFilter> own = new java.util.ArrayList<>(filters.getOrDefault(eClass, List.of()));
+		List<TreeFilter> file = fileSettings(eClass, s -> s.getFilters(eClass));
+		if (file != null) {
+			own.addAll(file);
+		}
+		String annotation = annotation(eClass, FILTERS);
+		if (annotation != null) {
+			own.addAll(TreeFilter.parseList(eClass, annotation));
+		}
+		return own;
 	}
 
 	/**
