@@ -21,6 +21,7 @@ import org.eclipse.core.runtime.Path;
 import org.eclipse.emf.codegen.ecore.Generator;
 import org.eclipse.emf.codegen.ecore.generator.GeneratorAdapterFactory;
 import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
+import org.eclipse.emf.codegen.ecore.genmodel.GenPackage;
 import org.eclipse.emf.codegen.ecore.genmodel.generator.GenBaseGeneratorAdapter;
 import org.eclipse.emf.common.EMFPlugin;
 import org.eclipse.emf.common.util.BasicDiagnostic;
@@ -49,7 +50,8 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			new JETEmitterDescriptor("Model.javajet", TEMPLATES_PACKAGE + "ModelTemplate"),
 			new JETEmitterDescriptor("Application.javajet", TEMPLATES_PACKAGE + "ApplicationTemplate"),
 			new JETEmitterDescriptor("Perspective.javajet", TEMPLATES_PACKAGE + "PerspectiveTemplate"),
-			new JETEmitterDescriptor("Navigator.javajet", TEMPLATES_PACKAGE + "NavigatorTemplate") };
+			new JETEmitterDescriptor("Navigator.javajet", TEMPLATES_PACKAGE + "NavigatorTemplate"),
+			new JETEmitterDescriptor("vernacular.jet", TEMPLATES_PACKAGE + "VernacularFileTemplate") };
 
 	GenModelApplicationGeneratorAdapter(GeneratorAdapterFactory factory) {
 		super(factory);
@@ -77,7 +79,8 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			return diagnostic(Diagnostic.ERROR, "No application was generated for " + genModel.getModelName() + ".",
 					problems);
 		}
-		monitor.beginTask("", 8);
+		List<GenPackage> packages = ApplicationNames.packages(genModel);
+		monitor.beginTask("", 8 + packages.size());
 		try {
 			String project = ApplicationNames.projectDirectory(genModel);
 			monitor.subTask("Creating the application project " + project);
@@ -88,6 +91,12 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 					createMonitor(monitor, 1));
 			generateText(project + "/plugin.xml", getJETEmitter(TEMPLATES, 2), null, false, "UTF-8",
 					createMonitor(monitor, 1));
+			for (GenPackage genPackage : packages) {
+				// A starter for the package's presentation, written only once: the application's own file afterwards.
+				generateText(project + "/model/" + ApplicationNames.presentationFile(genPackage),
+						getJETEmitter(TEMPLATES, 7), new Object[] { genPackage }, false, "UTF-8",
+						createMonitor(monitor, 1));
+			}
 			String source = ApplicationNames.sourceDirectory(genModel);
 			String packageName = ApplicationNames.packageName(genModel);
 			String[] classes = { ApplicationNames.modelClassName(genModel),
