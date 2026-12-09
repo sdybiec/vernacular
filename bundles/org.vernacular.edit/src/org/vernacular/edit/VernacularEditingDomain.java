@@ -14,19 +14,25 @@ import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.AbstractCommand;
 import org.eclipse.emf.common.command.CommandStack;
+import org.eclipse.emf.common.command.UnexecutableCommand;
 import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.command.CopyCommand;
 import org.eclipse.emf.edit.command.DeleteCommand;
 import org.eclipse.emf.edit.command.DragAndDropCommand;
 import org.eclipse.emf.edit.command.InitializeCopyCommand;
+import org.eclipse.emf.edit.command.MoveCommand;
 import org.eclipse.emf.edit.command.PasteFromClipboardCommand;
+import org.eclipse.emf.edit.command.RemoveCommand;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.vernacular.edit.delete.DeletionPlan;
 import org.vernacular.edit.delete.DeletionRules;
@@ -80,6 +86,48 @@ public class VernacularEditingDomain extends AdapterFactoryEditingDomain {
 
 	@Override
 	public Command createCommand(Class<? extends Command> commandClass, CommandParameter commandParameter) {
+		Command command = doCreateCommand(commandClass, commandParameter);
+		label(command, commandClass, commandParameter);
+		return command;
+	}
+
+	/**
+	 * Names EMF's own Set, Add, Remove, Move and Delete commands from display
+	 * names and labels, for Undo and Redo. Shared commands, such as
+	 * {@link UnexecutableCommand#INSTANCE}, keep theirs.
+	 */
+	private void label(Command command, Class<? extends Command> commandClass, CommandParameter parameter) {
+		// UnexecutableCommand and IdentityCommand are shared, so never renamed.
+		if (!(command instanceof AbstractCommand labeled) || command instanceof UnexecutableCommand
+				|| command instanceof org.eclipse.emf.common.command.IdentityCommand) {
+			return;
+		}
+		CommandLabels labels = new CommandLabels(getAdapterFactory());
+		EObject owner = ownerOf(parameter.getOwner());
+		Collection<?> collection = parameter.getCollection() == null ? List.of()
+				: hasNodes(parameter.getCollection()) ? DeletionPlan.expand(parameter.getCollection())
+						: parameter.getCollection();
+		String text = null;
+		if (commandClass == SetCommand.class && owner != null) {
+			EStructuralFeature feature = referenceOf(parameter.getOwner()) != null
+					? referenceOf(parameter.getOwner())
+					: parameter.getFeature() instanceof EStructuralFeature f ? f : null;
+			text = feature == null ? null : labels.set(owner, feature);
+		} else if (commandClass == AddCommand.class && !collection.isEmpty()) {
+			text = labels.add(owner, collection);
+		} else if (commandClass == RemoveCommand.class && !collection.isEmpty()) {
+			text = labels.remove(owner, collection);
+		} else if (commandClass == MoveCommand.class && parameter.getValue() != null) {
+			text = labels.move(parameter.getValue());
+		} else if (commandClass == DeleteCommand.class && !collection.isEmpty()) {
+			text = labels.delete(collection);
+		}
+		if (text != null) {
+			labeled.setLabel(text);
+		}
+	}
+
+	private Command doCreateCommand(Class<? extends Command> commandClass, CommandParameter commandParameter) {
 		if (commandClass == DeleteCommand.class) {
 			return new SafeDeleteCommand(this, commandParameter.getCollection(), deletionRules);
 		}

@@ -295,6 +295,10 @@ The Undo and Redo menus show EMF's generic command names, such as "Undo Set".
 - Vernacular's editing domain names EMF's own commands from display names and labels: "Change
   Pages of Dune", "Add Book to Library", "Delete Frank Herbert".
 
+As built: the domain renames the commands it creates rather than wrapping them, so code that
+looks for EMF's command classes, such as cut and paste, sees them as before. An editing
+policy's command keeps the label its code gives it.
+
 ## Table columns
 
 Today a column shows a feature of the rows or the rows' labels, chosen by a `columns`

@@ -671,6 +671,35 @@ document.setInteraction(interaction);
 and editors use the same `Interaction` for object actions unless they override
 `getInteraction()`.
 
+#### Undo labels
+
+Undo and Redo say what a change did. `VernacularEditingDomain` names EMF's own commands from
+display names and labels as it creates them:
+
+| Command | Undo says |
+|---|---|
+| Set | Undo Change Pages of Dune |
+| Add | Undo Add Book to City, Undo Add 3 Books to City |
+| Remove | Undo Remove Dune from City |
+| Move | Undo Move Dune |
+| Delete | Undo Delete Frank Herbert, Undo Delete 2 Writers |
+
+- An object without a label is named by its class: "Change Pages of Book".
+- Several objects are counted with their class's plural, or a regular English plural when it
+  has none: "3 Books", "2 Libraries"; objects of different classes are "Objects".
+- The commands keep their classes; the domain renames them rather than wrapping them.
+
+An object action is named with its label, or with an undo label template on one object:
+
+```java
+ObjectAction.on(BOOK, "check-out", "Check Out")
+        .command((domain, book) -> checkOut(domain, book))
+        .withUndoLabel("Check Out {title}");   // "Undo Check Out Dune", "Undo Check Out 3 Books"
+```
+
+An editing policy's command keeps the label its code gives it, such as
+`new CompoundCommand("Attribute")`.
+
 ### Tables
 
 `ModelTable` shows one list of a model, such as a library's books, with a row per object.
