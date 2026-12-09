@@ -42,6 +42,7 @@ import org.vernacular.model.WizardPage;
  * <ul>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getName <em>Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getLabel <em>Label</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getTooltip <em>Tooltip</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getPluralName <em>Plural Name</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDescription <em>Description</em>}</li>
@@ -95,6 +96,26 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected String label = LABEL_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getTooltip() <em>Tooltip</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTooltip()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String TOOLTIP_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getTooltip() <em>Tooltip</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTooltip()
+	 * @generated
+	 * @ordered
+	 */
+	protected String tooltip = TOOLTIP_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
@@ -297,6 +318,29 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public String getTooltip() {
+		return tooltip;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTooltip(String newTooltip) {
+		String oldTooltip = tooltip;
+		tooltip = newTooltip;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_SETTINGS__TOOLTIP, oldTooltip, tooltip));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getDisplayName() {
 		return displayName;
 	}
@@ -482,6 +526,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getName();
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				return getLabel();
+			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
+				return getTooltip();
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				return getDisplayName();
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
@@ -518,6 +564,9 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return;
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				setLabel((String)newValue);
+				return;
+			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
+				setTooltip((String)newValue);
 				return;
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				setDisplayName((String)newValue);
@@ -569,6 +618,9 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				setLabel(LABEL_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
+				setTooltip(TOOLTIP_EDEFAULT);
+				return;
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				setDisplayName(DISPLAY_NAME_EDEFAULT);
 				return;
@@ -612,6 +664,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
 			case VernacularPackage.CLASS_SETTINGS__LABEL:
 				return LABEL_EDEFAULT == null ? label != null : !LABEL_EDEFAULT.equals(label);
+			case VernacularPackage.CLASS_SETTINGS__TOOLTIP:
+				return TOOLTIP_EDEFAULT == null ? tooltip != null : !TOOLTIP_EDEFAULT.equals(tooltip);
 			case VernacularPackage.CLASS_SETTINGS__DISPLAY_NAME:
 				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
 			case VernacularPackage.CLASS_SETTINGS__PLURAL_NAME:
@@ -648,6 +702,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 		result.append(name);
 		result.append(", label: ");
 		result.append(label);
+		result.append(", tooltip: ");
+		result.append(tooltip);
 		result.append(", displayName: ");
 		result.append(displayName);
 		result.append(", pluralName: ");

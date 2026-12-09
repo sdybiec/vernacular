@@ -246,6 +246,28 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void tooltipsComeFromFilesAndAnnotations() {
+		annotate(item, Presentation.TOOLTIP, "annotated {name}");
+		assertEquals("annotated {name}", tooltipOf(Presentation.fromAnnotations()));
+
+		VernacularModel wrong = file("1.2.0");
+		entry(wrong, "Item").setTooltip("{nmae}");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, wrong));
+		assertTrue(e.getProblems().get(0).message().startsWith("Item's tooltip"), e.getMessage());
+
+		VernacularModel model = file("1.2.0");
+		entry(model, "Item").setTooltip("filed {name}");
+		VernacularFiles.register(shop, model);
+		assertEquals("filed {name}", tooltipOf(Presentation.fromAnnotations()), "files win over annotations");
+		assertEquals("coded {name}", tooltipOf(Presentation.fromAnnotations().tooltip(item, "coded {name}")));
+	}
+
+	private String tooltipOf(Presentation presentation) {
+		return ((org.vernacular.edit.label.LabelTemplate) presentation.getTooltip(product)).getSource();
+	}
+
+	@Test
 	void laterFilesWinSettingBySetting() {
 		VernacularModel base = file("1.2.0");
 		ClassSettings baseItem = entry(base, "Item");

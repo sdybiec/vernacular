@@ -144,4 +144,22 @@ class NavigatorProblemsTest {
 			shell.dispose();
 		}
 	}
+
+	@Test
+	void theNavigatorShowsStyledLabelsAndTooltipsThroughTheProblemOverlays() throws Exception {
+		factory.getPresentation().label(m.book, "<bold>{title}</bold>").tooltip(m.book, "{title}, {pages} pages");
+		TestNavigator navigator = (TestNavigator) page.showView("org.vernacular.app.ui.tests.navigator");
+		EditingDomain domain = document.getEditingDomain();
+		EObject dune = m.newBook("Dune");
+		dune.eSet(m.bookPages, 412);
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), m.libraryBooks, dune));
+		settle();
+
+		org.vernacular.edit.ui.ModelLabelProvider labels = assertInstanceOf(
+				org.vernacular.edit.ui.ModelLabelProvider.class, navigator.getViewer().getLabelProvider());
+		assertEquals("Dune", labels.getText(dune));
+		assertEquals("Dune, 412 pages", labels.getToolTipText(dune));
+		org.eclipse.jface.viewers.StyledString styled = labels.getStyledStringProvider().getStyledText(dune);
+		assertEquals(1, styled.getStyleRanges().length, "the title is bold");
+	}
 }

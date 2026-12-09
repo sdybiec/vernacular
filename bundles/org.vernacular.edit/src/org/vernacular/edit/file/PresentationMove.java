@@ -59,7 +59,8 @@ import org.vernacular.model.WizardPage;
 public final class PresentationMove {
 
 	/** The presentation keys on a class that move into the file. */
-	public static final List<String> CLASS_KEYS = List.of(Presentation.LABEL, Presentation.GROUP_REFERENCES,
+	public static final List<String> CLASS_KEYS = List.of(Presentation.LABEL, Presentation.TOOLTIP,
+			Presentation.GROUP_REFERENCES,
 			"navigator", "columns", "treeColumns", "wizard");
 
 	/** The presentation keys on a feature that move into the file. */
@@ -197,6 +198,13 @@ public final class PresentationMove {
 					boolean free = entry.getLabel() == null;
 					if (free) {
 						entry.setLabel(value);
+					}
+					yield free;
+				}
+				case Presentation.TOOLTIP -> {
+					boolean free = entry.getTooltip() == null;
+					if (free) {
+						entry.setTooltip(value);
 					}
 					yield free;
 				}

@@ -159,13 +159,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS__LABEL = 1;
 
 	/**
+	 * The feature id for the '<em><b>Tooltip</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__TOOLTIP = 2;
+
+	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DISPLAY_NAME = 2;
+	int CLASS_SETTINGS__DISPLAY_NAME = 3;
 
 	/**
 	 * The feature id for the '<em><b>Plural Name</b></em>' attribute.
@@ -174,7 +183,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__PLURAL_NAME = 3;
+	int CLASS_SETTINGS__PLURAL_NAME = 4;
 
 	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
@@ -183,7 +192,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DESCRIPTION = 4;
+	int CLASS_SETTINGS__DESCRIPTION = 5;
 
 	/**
 	 * The feature id for the '<em><b>Group References</b></em>' attribute.
@@ -192,7 +201,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__GROUP_REFERENCES = 5;
+	int CLASS_SETTINGS__GROUP_REFERENCES = 6;
 
 	/**
 	 * The feature id for the '<em><b>Navigator</b></em>' containment reference list.
@@ -201,7 +210,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__NAVIGATOR = 6;
+	int CLASS_SETTINGS__NAVIGATOR = 7;
 
 	/**
 	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
@@ -210,7 +219,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__COLUMNS = 7;
+	int CLASS_SETTINGS__COLUMNS = 8;
 
 	/**
 	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
@@ -219,7 +228,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__TREE_COLUMNS = 8;
+	int CLASS_SETTINGS__TREE_COLUMNS = 9;
 
 	/**
 	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
@@ -228,7 +237,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__WIZARD = 9;
+	int CLASS_SETTINGS__WIZARD = 10;
 
 	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
@@ -237,7 +246,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 10;
+	int CLASS_SETTINGS__FEATURES = 11;
 
 	/**
 	 * The number of structural features of the '<em>Class Settings</em>' class.
@@ -246,7 +255,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 11;
+	int CLASS_SETTINGS_FEATURE_COUNT = 12;
 
 	/**
 	 * The number of operations of the '<em>Class Settings</em>' class.
@@ -890,6 +899,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getClassSettings_Label();
 
 	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getTooltip <em>Tooltip</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tooltip</em>'.
+	 * @see org.vernacular.model.ClassSettings#getTooltip()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EAttribute getClassSettings_Tooltip();
+
+	/**
 	 * Returns the meta object for the attribute '{@link org.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1428,6 +1448,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute CLASS_SETTINGS__LABEL = eINSTANCE.getClassSettings_Label();
+
+		/**
+		 * The meta object literal for the '<em><b>Tooltip</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_SETTINGS__TOOLTIP = eINSTANCE.getClassSettings_Tooltip();
 
 		/**
 		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.

@@ -29,7 +29,13 @@ import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.viewers.CellEditor;
+import org.eclipse.jface.viewers.CellLabelProvider;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
+import org.eclipse.jface.viewers.ColumnViewer;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
+import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
+import org.eclipse.jface.viewers.ILabelProviderListener;
+import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
@@ -40,6 +46,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.access.ModelAccess;
+import org.vernacular.edit.ui.ModelLabelProvider;
 import org.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
 import org.vernacular.edit.ui.properties.PropertyEditors;
 import org.vernacular.edit.ui.table.ModelTable.SortKey;
@@ -63,8 +70,42 @@ final class Cells {
 		this.editors = editors;
 	}
 
+	private ModelLabelProvider rowLabels;
+
 	void dispose() {
 		labels.dispose();
+		if (rowLabels != null) {
+			rowLabels.dispose();
+		}
+	}
+
+	/**
+	 * Gives the label column styled labels and every row tooltips, in the
+	 * viewer's fonts and colors.
+	 */
+	void showIn(ColumnViewer viewer) {
+		rowLabels = new ModelLabelProvider(adapterFactory, viewer);
+		ColumnViewerToolTipSupport.enableFor(viewer);
+	}
+
+	/**
+	 * The label column's styled text: the object's styled label, unless the
+	 * table shows other text for it.
+	 */
+	StyledString getStyledText(Column column, Object row, String text) {
+		if (column.isLabel() && rowLabels != null && row instanceof EObject) {
+			StyledString styled = rowLabels.getStyledStringProvider().getStyledText(row);
+			if (styled != null && styled.getString().equals(text)) {
+				return styled;
+			}
+		}
+		return new StyledString(text == null ? "" : text);
+	}
+
+	/** A row's tooltip, shown over its label column. */
+	String getToolTipText(Column column, Object row) {
+		return column.isLabel() && rowLabels != null && row instanceof EObject ? rowLabels.getToolTipText(row)
+				: null;
 	}
 
 	/**
@@ -123,17 +164,58 @@ final class Cells {
 				: null;
 	}
 
-	/** A label provider for one column, asking the owner for text and icons. */
-	static ColumnLabelProvider labelProvider(CellText text, Column column) {
-		return new ColumnLabelProvider() {
+	/**
+	 * A label provider for one column, asking the owner for text and icons; the
+	 * label column also shows styled labels and tooltips.
+	 */
+	CellLabelProvider labelProvider(CellText text, Column column) {
+		if (!column.isLabel()) {
+			return new ColumnLabelProvider() {
+				@Override
+				public String getText(Object element) {
+					return text.getText(column, element);
+				}
+
+				@Override
+				public Image getImage(Object element) {
+					return text.getImage(column, element);
+				}
+			};
+		}
+		return new DelegatingStyledCellLabelProvider(new DelegatingStyledCellLabelProvider.IStyledLabelProvider() {
 			@Override
-			public String getText(Object element) {
-				return text.getText(column, element);
+			public StyledString getStyledText(Object element) {
+				return Cells.this.getStyledText(column, element, text.getText(column, element));
 			}
 
 			@Override
 			public Image getImage(Object element) {
 				return text.getImage(column, element);
+			}
+
+			@Override
+			public void addListener(ILabelProviderListener listener) {
+				// Cells are refreshed by the table.
+			}
+
+			@Override
+			public void removeListener(ILabelProviderListener listener) {
+				// Cells are refreshed by the table.
+			}
+
+			@Override
+			public boolean isLabelProperty(Object element, String property) {
+				return false;
+			}
+
+			@Override
+			public void dispose() {
+				// The row labels are disposed of with the cells.
+			}
+		}) {
+			@Override
+			public String getToolTipText(Object element) {
+				return Cells.this.getToolTipText(column, element);
 			}
 		};
 	}

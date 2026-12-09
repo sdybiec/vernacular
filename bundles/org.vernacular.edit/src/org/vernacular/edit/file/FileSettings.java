@@ -43,6 +43,7 @@ public final class FileSettings {
 	private final EPackage ePackage;
 	private final List<FileProblem> warnings;
 	final Map<EClass, String> labels = new HashMap<>();
+	final Map<EClass, String> tooltips = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
@@ -106,6 +107,11 @@ public final class FileSettings {
 	/** A class's own label template. */
 	public String getLabel(EClass eClass) {
 		return labels.get(eClass);
+	}
+
+	/** A class's own tooltip template. */
+	public String getTooltip(EClass eClass) {
+		return tooltips.get(eClass);
 	}
 
 	/** Whether a class groups its containment references, as its own setting. */

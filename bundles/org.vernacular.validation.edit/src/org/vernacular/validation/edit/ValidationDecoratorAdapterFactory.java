@@ -38,8 +38,12 @@ import org.eclipse.emf.edit.provider.ITableItemColorProvider;
 import org.eclipse.emf.edit.provider.ITableItemFontProvider;
 import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
 import org.eclipse.emf.edit.provider.ItemProviderDecorator;
+import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.vernacular.edit.IItemToolTipProvider;
+import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.validation.tracking.ValidationListener;
 import org.vernacular.validation.tracking.ValidationTracker;
 
@@ -184,6 +188,20 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 		fireNotifyChanged(new ViewerNotification(change, element, false, true));
 	}
 
+	@Override
+	public boolean isFactoryForType(Object type) {
+		return PresentationAdapterFactory.isLabelExtension(type) || super.isFactoryForType(type);
+	}
+
+	@Override
+	public Object adapt(Object target, Object type) {
+		if (PresentationAdapterFactory.isLabelExtension(type)) {
+			Object adapter = super.adapt(target, IItemLabelProvider.class);
+			return ((Class<?>) type).isInstance(adapter) ? adapter : null;
+		}
+		return super.adapt(target, type);
+	}
+
 	private static URL icon(String name) {
 		return ValidationDecoratorAdapterFactory.class.getResource("/icons/ovr16/" + name);
 	}
@@ -194,7 +212,7 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 	static final class Decorator extends ItemProviderDecorator implements IEditingDomainItemProvider,
 			IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 			ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
-			ITableItemFontProvider, Adapter {
+			ITableItemFontProvider, IItemStyledLabelProvider, IItemToolTipProvider, Adapter {
 
 		private final ValidationDecoratorAdapterFactory factory;
 
@@ -219,6 +237,18 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 		@Override
 		public boolean isAdapterForType(Object type) {
 			return factory.isFactoryForType(type);
+		}
+
+		@Override
+		public Object getStyledText(Object object) {
+			return decoratedItemProvider instanceof IItemStyledLabelProvider styled ? styled.getStyledText(object)
+					: new StyledString(getText(object));
+		}
+
+		@Override
+		public String getToolTipText(Object object) {
+			return decoratedItemProvider instanceof IItemToolTipProvider tooltips ? tooltips.getToolTipText(object)
+					: null;
 		}
 
 		@Override

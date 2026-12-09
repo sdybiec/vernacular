@@ -17,8 +17,10 @@ import java.util.Objects;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.vernacular.edit.file.FileSettings;
+import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.label.LabelTemplate;
 
 /**
@@ -32,6 +34,8 @@ import org.vernacular.edit.label.LabelTemplate;
  * <ul>
  * <li>on an EClass, {@code label}: a {@link LabelTemplate}, such as
  * {@code "{title}[ ({pages} pages)]"}. Subclasses inherit it.</li>
+ * <li>on an EClass, {@code tooltip}: a {@link LabelTemplate} for the text
+ * shown when the pointer rests on an object. Subclasses inherit it.</li>
  * <li>on an EClass, {@code groupReferences}: {@code true} or {@code false},
  * whether its many-valued containment references are grouped when they do not
  * say so themselves. Without it, they are grouped when the class has more than
@@ -131,11 +135,15 @@ public class Presentation {
 		}
 	}
 
-	private static final LabelTemplate NONE = null;
+	/** Annotation key for an EClass's tooltip template. */
+	public static final String TOOLTIP = "tooltip";
 
 	private final boolean useAnnotations;
-	private final Map<EClass, String> labels = new HashMap<>();
-	private final Map<EClass, java.util.Optional<LabelTemplate>> compiled = new HashMap<>();
+	/** Labels set in code: a template's source, or a {@link ComputedText}. */
+	private final Map<EClass, Object> labels = new HashMap<>();
+	private final Map<EClass, Object> tooltips = new HashMap<>();
+	private final Map<EClass, java.util.Optional<ComputedText>> compiled = new HashMap<>();
+	private final Map<EClass, java.util.Optional<ComputedText>> compiledTooltips = new HashMap<>();
 	private final Map<EReference, String> groupLabels = new HashMap<>();
 	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
@@ -191,6 +199,51 @@ public class Presentation {
 		LabelTemplate.compile(template, eClass); // fail early
 		labels.put(Objects.requireNonNull(eClass), template);
 		compiled.clear();
+		return this;
+	}
+
+	/**
+	 * Computes the label of a class and its subclasses in code, for labels a
+	 * template cannot express.
+	 *
+	 * @param function returns the label: a {@link String}, or an EMF
+	 *                 {@link org.eclipse.emf.edit.provider.StyledString} for a
+	 *                 styled label
+	 * @param paths    the {@link org.vernacular.edit.path.ModelPath paths} the
+	 *                 function reads, such as {@code "title"} or
+	 *                 {@code "loans.due"}; when a value on one changes, the
+	 *                 label is refreshed
+	 * @throws IllegalArgumentException if a path does not fit the class
+	 */
+	public Presentation label(EClass eClass, java.util.function.Function<? super EObject, ?> function,
+			String... paths) {
+		labels.put(Objects.requireNonNull(eClass), ComputedText.of(eClass, function, paths));
+		compiled.clear();
+		return this;
+	}
+
+	/**
+	 * Sets the tooltip template for a class and its subclasses: the text shown
+	 * when the pointer rests on one of its objects.
+	 */
+	public Presentation tooltip(EClass eClass, String template) {
+		LabelTemplate.compile(template, eClass); // fail early
+		tooltips.put(Objects.requireNonNull(eClass), template);
+		compiledTooltips.clear();
+		return this;
+	}
+
+	/**
+	 * Computes the tooltip of a class and its subclasses in code.
+	 *
+	 * @param function returns the text, or {@code null} for no tooltip
+	 * @param paths    the paths the function reads; tooltips are computed when
+	 *                 shown, so these are only checked
+	 */
+	public Presentation tooltip(EClass eClass, java.util.function.Function<? super EObject, ?> function,
+			String... paths) {
+		tooltips.put(Objects.requireNonNull(eClass), ComputedText.of(eClass, function, paths));
+		compiledTooltips.clear();
 		return this;
 	}
 
@@ -424,34 +477,59 @@ public class Presentation {
 
 	/**
 	 * Returns the label template for a class: its own, else the nearest
-	 * inherited one, else {@code null}.
+	 * inherited one, else {@code null}. A label computed in code is not a
+	 * template: see {@link #getLabel}.
 	 */
 	public LabelTemplate getLabelTemplate(EClass eClass) {
-		return compiled.computeIfAbsent(eClass, c -> java.util.Optional.ofNullable(findLabel(c))).orElse(NONE);
+		return getLabel(eClass) instanceof LabelTemplate template ? template : null;
 	}
 
-	private LabelTemplate findLabel(EClass eClass) {
-		String template = ownLabel(eClass);
-		if (template != null) {
-			return LabelTemplate.compile(template, eClass);
-		}
+	/**
+	 * Returns how a class's labels are computed: by its own label, else the
+	 * nearest inherited one, else {@code null} for the item provider's text.
+	 * For each class, code wins over files and files over annotations.
+	 */
+	public ComputedText getLabel(EClass eClass) {
+		return compiled.computeIfAbsent(eClass, c -> java.util.Optional.ofNullable(find(c, this::ownLabel)))
+				.orElse(null);
+	}
+
+	/**
+	 * Returns how a class's tooltips are computed, found as {@link #getLabel}
+	 * finds labels, or {@code null} for none.
+	 */
+	public ComputedText getTooltip(EClass eClass) {
+		return compiledTooltips
+				.computeIfAbsent(eClass, c -> java.util.Optional.ofNullable(find(c, this::ownTooltip))).orElse(null);
+	}
+
+	private static ComputedText find(EClass eClass, java.util.function.Function<EClass, Object> own) {
+		Object found = own.apply(eClass);
 		// Nearest supertypes come last in getEAllSuperTypes().
 		List<EClass> superTypes = eClass.getEAllSuperTypes();
-		for (int i = superTypes.size() - 1; i >= 0; i--) {
-			template = ownLabel(superTypes.get(i));
-			if (template != null) {
-				return LabelTemplate.compile(template, eClass);
-			}
+		for (int i = superTypes.size() - 1; found == null && i >= 0; i--) {
+			found = own.apply(superTypes.get(i));
 		}
-		return null;
+		if (found instanceof String template) {
+			return LabelTemplate.compile(template, eClass);
+		}
+		return (ComputedText) found;
 	}
 
-	private String ownLabel(EClass eClass) {
-		String template = labels.get(eClass);
-		if (template == null) {
-			template = fileSettings(eClass, s -> s.getLabel(eClass));
+	private Object ownLabel(EClass eClass) {
+		Object label = labels.get(eClass);
+		if (label == null) {
+			label = fileSettings(eClass, s -> s.getLabel(eClass));
 		}
-		return template != null ? template : annotation(eClass, LABEL);
+		return label != null ? label : annotation(eClass, LABEL);
+	}
+
+	private Object ownTooltip(EClass eClass) {
+		Object tooltip = tooltips.get(eClass);
+		if (tooltip == null) {
+			tooltip = fileSettings(eClass, s -> s.getTooltip(eClass));
+		}
+		return tooltip != null ? tooltip : annotation(eClass, TOOLTIP);
 	}
 
 	/**
