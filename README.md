@@ -201,6 +201,15 @@ the package, where every reader made with `fromAnnotations()` finds them (`Prese
 `TableColumns`, `NavigatorTabs`, `Initialization`, `PropertyEditors`); readers made with
 `empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
 
+#### Checking files in the IDE
+
+With the tools feature installed, the IDE checks every `.vernacular` file in the workspace
+against the `.ecore` whose package it names, at the newest model version in the workspace. It
+checks a file again when it changes, and every file when an `.ecore` changes. Each mistake that
+loading would report is a problem marker on the line of the class or feature it is about, with
+the closest existing name as a suggestion. A file older than the model gets a warning. A file
+whose model isn't in the workspace gets an information marker and isn't checked.
+
 #### Moving annotations into a file
 
 **Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE

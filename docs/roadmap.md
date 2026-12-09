@@ -169,7 +169,7 @@ annotations already give, so it is tested against existing behavior.
 | ✅ | The file holds today's presentation settings: labels, grouping, partitioning, navigator tabs, columns, wizards and property editors, with the same results as the annotations |
 | ✅ | Move Presentation to Vernacular Model File, in the IDE and as a headless API: presentation annotations into a file, `onDelete` and `dependsOn` to the domain source, from the current version's `.ecore` only |
 | | Update to Current Model Version: map a file's names through the model's Cambium migrators, the same mapping the data uses, listing what it can't map. Needs a small accessor in Cambium, where part of that mapping is protected |
-| | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
+| ✅ | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
 | ✅ | Librarian moves its presentation into a `.vernacular` file, and its `onDelete` to the domain source |
 
 ## Stage 9: Presentation (planned)

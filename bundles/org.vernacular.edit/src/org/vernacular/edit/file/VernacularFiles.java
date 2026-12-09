@@ -117,6 +117,33 @@ public final class VernacularFiles {
 		return checker.result();
 	}
 
+	/**
+	 * The package URI a Vernacular model file names for a package: its nsURI
+	 * without the model version segment that model versions add.
+	 */
+	public static String packageURI(EPackage ePackage) {
+		return FileChecker.packageBase(ePackage);
+	}
+
+	/**
+	 * A package's model version, the last segment of its nsURI, or
+	 * {@code null} if it has none.
+	 */
+	public static String modelVersion(EPackage ePackage) {
+		return FileChecker.packageVersion(ePackage);
+	}
+
+	/**
+	 * Compares two model versions such as {@code 1.10.0} and {@code 1.9},
+	 * number by number.
+	 *
+	 * @return negative, zero or positive as {@code a} is older than, the same
+	 *         as, or newer than {@code b}
+	 */
+	public static int compareVersions(String a, String b) {
+		return FileChecker.compareVersions(a, b);
+	}
+
 	/** Removes the files registered on a package, so only code and annotations are used. */
 	public static void unregister(EPackage ePackage) {
 		FileSettings.unregister(ePackage);
