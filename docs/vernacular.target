@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?pde version="3.8"?>
+<!-- A target platform for applications built on Vernacular: copy it into your workspace, point
+     the second repository at the Vernacular release you downloaded, and set it as the active
+     target (Window > Preferences > Plug-in Development > Target Platform). See the README,
+     "Building applications against a release". -->
+<target name="Vernacular 0.1.0 on Eclipse 2025-09">
+  <locations>
+    <location includeAllPlatforms="false" includeConfigurePhase="true" includeMode="planner" includeSource="true" type="InstallableUnit">
+      <repository location="https://download.eclipse.org/releases/2025-09/"/>
+      <!-- The zip attached to the GitHub Release. Replace the path with yours. -->
+      <repository location="jar:file:/path/to/vernacular-repository-0.1.0.zip!/"/>
+      <!-- Vernacular's runtime, with Bindery, Cambium, Tessera and the EMF and workbench bundles
+           they require. -->
+      <unit id="org.vernacular.feature.feature.group" version="0.0.0"/>
+      <!-- The rest of an Eclipse RCP application, and launchers for exported products. -->
+      <unit id="org.eclipse.rcp.feature.group" version="0.0.0"/>
+      <unit id="org.eclipse.equinox.executable.feature.group" version="0.0.0"/>
+    </location>
+  </locations>
+  <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
+</target>
