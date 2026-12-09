@@ -7,3 +7,4 @@ pom.tycho
 .idea/
 *.iml
 .DS_Store
+.tycho-consumer-pom.xml
