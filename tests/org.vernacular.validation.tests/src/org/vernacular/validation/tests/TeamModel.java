@@ -47,12 +47,12 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
  * </pre>
  *
  * The dependencies are {@code dependsOn} annotations of source
- * {@link #PRESENTATION}.
+ * {@link #MODEL}.
  */
 public final class TeamModel {
 
-	/** The presentation annotations' source. */
-	public static final String PRESENTATION = "http://www.vernacular.org/presentation";
+	/** The domain annotations' source. */
+	public static final String MODEL = "http://www.vernacular.org/model";
 
 	public static final TeamModel INSTANCE = new TeamModel();
 
@@ -187,7 +187,7 @@ public final class TeamModel {
 		attribute.setChangeable(false);
 		if (dependsOn != null) {
 			EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
-			annotation.setSource(PRESENTATION);
+			annotation.setSource(MODEL);
 			annotation.getDetails().put("dependsOn", dependsOn);
 			attribute.getEAnnotations().add(annotation);
 		}

@@ -19,8 +19,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.vernacular.edit.Presentation;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.path.ModelPath;
 
 /**
@@ -31,7 +30,7 @@ import org.vernacular.edit.path.ModelPath;
  * generated getter computes it each time, and labels, tables and the property
  * sheet that show it are left stale. Declare the paths it is computed from
  * with a {@code dependsOn} annotation on the feature (source
- * {@link Presentation#SOURCE}), or in code, which wins:
+ * {@link ModelAnnotations#SOURCE}), or in code, which wins:
  *
  * <pre>
  * fullName:   dependsOn = "firstName, lastName"
@@ -46,7 +45,7 @@ import org.vernacular.edit.path.ModelPath;
 public final class DerivedFeatures {
 
 	/** Annotation key for what a derived feature is computed from. */
-	public static final String DEPENDS_ON = "dependsOn";
+	public static final String DEPENDS_ON = ModelAnnotations.DEPENDS_ON;
 
 	private final boolean annotations;
 	private final Map<EStructuralFeature, List<ModelPath>> configured = new HashMap<>();
@@ -90,7 +89,7 @@ public final class DerivedFeatures {
 			return paths;
 		}
 		if (annotations) {
-			String spec = EcoreUtil.getAnnotation(feature, Presentation.SOURCE, DEPENDS_ON);
+			String spec = ModelAnnotations.get(feature, DEPENDS_ON);
 			if (spec != null) {
 				checkDerived(feature);
 				return ModelPath.parseList(feature.getEContainingClass(), spec);

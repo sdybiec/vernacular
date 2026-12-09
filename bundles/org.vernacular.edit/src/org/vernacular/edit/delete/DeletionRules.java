@@ -14,9 +14,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EReference;
-import org.vernacular.edit.Presentation;
+import org.vernacular.edit.ModelAnnotations;
 
 /**
  * What happens to an object when an object it refers to is deleted. The rule
@@ -24,7 +23,7 @@ import org.vernacular.edit.Presentation;
  * what happens to the book when its author is deleted.
  * <p>
  * Declare rules with an {@code onDelete} annotation on the EReference (source
- * {@link Presentation#SOURCE}), whose value is {@code clear}, {@code cascade}
+ * {@link ModelAnnotations#SOURCE}), whose value is {@code clear}, {@code cascade}
  * or {@code restrict}, or in code, which wins. References without a rule are
  * cleared. Containment references have no rule: an object's contents are
  * always deleted with it.
@@ -32,7 +31,7 @@ import org.vernacular.edit.Presentation;
 public class DeletionRules {
 
 	/** Annotation key for a reference's deletion rule. */
-	public static final String ON_DELETE = "onDelete";
+	public static final String ON_DELETE = ModelAnnotations.ON_DELETE;
 
 	/** What happens to a referring object when an object it refers to is deleted. */
 	public enum Action {
@@ -86,8 +85,7 @@ public class DeletionRules {
 		if (!useAnnotations || reference.isContainment() || reference.isContainer()) {
 			return Action.CLEAR;
 		}
-		EAnnotation annotation = reference.getEAnnotation(Presentation.SOURCE);
-		String value = annotation == null ? null : annotation.getDetails().get(ON_DELETE);
+		String value = ModelAnnotations.get(reference, ON_DELETE);
 		if (value == null || value.isBlank()) {
 			return Action.CLEAR;
 		}

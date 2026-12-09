@@ -141,7 +141,9 @@ and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, mon
 `org.vernacular.edit` shows a model in the user's terms without changing its item providers.
 `PresentationAdapterFactory` decorates any item providers, generated or reflective. It reads
 its settings from Ecore annotations with source `http://www.vernacular.org/presentation`, or
-from code, which wins where both are given:
+from code, which wins where both are given. Facts about the model itself, which any application
+would want, use the domain source `http://www.vernacular.org/model` instead: `dependsOn`,
+`onDelete` and `category`, below.
 
 ```java
 Presentation presentation = Presentation.fromAnnotations()
@@ -204,7 +206,7 @@ presentation.classifier("decade", new PartitionClassifier() {
 EMF sends no notification when a derived feature's value changes. The getter computes the
 value each time it is called, so labels, tables and the property sheet that show it go stale.
 To fix that, declare what the feature is computed from with a `dependsOn` annotation on the
-feature:
+feature, with the domain source `http://www.vernacular.org/model`:
 
 ```
 fullName:   dependsOn = "firstName, lastName"
@@ -276,8 +278,9 @@ transactional access is planned. A `ModelDocument` gives its own with `getModelA
 ### Deleting safely
 
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
-action follows the model's deletion rules. A reference's `onDelete` annotation says what
-happens to an object when the object it refers to is deleted:
+action follows the model's deletion rules. A reference's `onDelete` annotation, with the domain
+source `http://www.vernacular.org/model`, says what happens to an object when the object it
+refers to is deleted:
 
 | Value | Behavior |
 |---|---|
@@ -418,7 +421,10 @@ properties, Restore Default Value and Copy actions. On top of these:
 - properties are listed in the order the model declares them, not alphabetically;
 - a property with an error or warning has a marker on its value's icon, and the problem's
   message appears in the status line;
-- editors come from `PropertyEditors`, which table cells use too.
+- editors come from `PropertyEditors`, which table cells use too;
+- a property's category is the item provider's, as a generated item provider gives it from the
+  GenModel, or else the feature's `category` annotation, with the domain source
+  `http://www.vernacular.org/model`.
 
 `PropertyEditors` chooses a property's cell editor from, in order:
 1. the item property descriptor, if it implements `PropertyEditorFactory`;
