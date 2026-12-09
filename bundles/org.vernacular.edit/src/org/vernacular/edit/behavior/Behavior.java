@@ -20,13 +20,15 @@ import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.path.ModelPath;
 
 /**
- * Behavior that EMF runs, written in code: for now, derived values.
+ * Behavior that EMF runs, written in code: derived values and operations.
  * <p>
  * A derived value is computed by a function from the object, and declares the
  * paths it is computed from, so a change to any of them notifies a change to
@@ -50,8 +52,15 @@ import org.vernacular.edit.path.ModelPath;
  * here; on any other, the generated code runs, and {@code install} reports
  * the registration as having no effect.</li>
  * </ul>
- * A registration belongs to its feature, so subclasses inherit it. Installing
- * another behavior for the same feature replaces it.
+ * An <b>operation</b> is implemented by a function of the object and its
+ * arguments, installed as EMF's invocation delegate, so {@code eInvoke} runs
+ * it; a generated model's Ecore declares it in its {@code invocationDelegates}
+ * annotation, as for derived values. Each registered operation is also an
+ * {@linkplain #getActions() object action}.
+ * <p>
+ * A registration belongs to its feature or operation, so subclasses inherit
+ * it. Installing another behavior for the same feature or operation replaces
+ * it.
  */
 public final class Behavior {
 
@@ -59,6 +68,19 @@ public final class Behavior {
 	public static final String DELEGATE_URI = BehaviorDelegates.URI;
 
 	private final Map<EStructuralFeature, Derived> derived = new LinkedHashMap<>();
+	private final Map<EOperation, Invocation> operations = new LinkedHashMap<>();
+
+	/** An operation's implementation: what it does to an object with its arguments, and what it returns. */
+	@FunctionalInterface
+	public interface Invocation {
+
+		/**
+		 * Runs the operation on an object with its arguments, in the order of
+		 * its parameters, and returns its result, or {@code null} for an
+		 * operation without one.
+		 */
+		Object invoke(EObject object, List<Object> arguments);
+	}
 
 	private Behavior() {
 	}
@@ -100,6 +122,48 @@ public final class Behavior {
 		return this;
 	}
 
+	/**
+	 * Implements an operation with a function. Its parameters are those of
+	 * the {@link EOperation}; the function gets their values in order.
+	 */
+	public Behavior operation(EOperation operation, Invocation invocation) {
+		Objects.requireNonNull(operation, "operation");
+		Objects.requireNonNull(invocation, "invocation");
+		if (operation.getEContainingClass() == null) {
+			throw new IllegalArgumentException(operation.getName() + " belongs to no class");
+		}
+		operations.put(operation, invocation);
+		return this;
+	}
+
+	/** The operations that have a function, in the order they were registered. */
+	public List<EOperation> getOperations() {
+		return List.copyOf(operations.keySet());
+	}
+
+	/**
+	 * Runs an operation's registered function, as {@code eInvoke} would once
+	 * installed.
+	 *
+	 * @throws IllegalArgumentException if no function is registered for it
+	 */
+	public Object invoke(EObject object, EOperation operation, List<?> arguments) {
+		Invocation invocation = operations.get(operation);
+		if (invocation == null) {
+			throw new IllegalArgumentException("No function implements " + name(operation));
+		}
+		return invocation.invoke(object, arguments == null ? List.of() : new ArrayList<>(arguments));
+	}
+
+	/**
+	 * An object action for each registered operation, in the order they were
+	 * registered: see {@link ObjectAction#forOperation}.
+	 */
+	public List<ObjectAction> getActions() {
+		return operations.keySet().stream().filter(OperationArguments::supports).map(ObjectAction::forOperation)
+				.toList();
+	}
+
 	/** The derived features that have a function. */
 	public Set<EStructuralFeature> getDerivedFeatures() {
 		return Set.copyOf(derived.keySet());
@@ -126,11 +190,11 @@ public final class Behavior {
 	}
 
 	/**
-	 * Puts this behavior in place for the features of a package and its
-	 * subpackages, and returns what couldn't take effect: one message per
-	 * registration on a generated feature whose Ecore doesn't declare
-	 * {@value #DELEGATE_URI}. Registrations for other packages are left for
-	 * their own {@code install}.
+	 * Puts this behavior in place for the features and operations of a
+	 * package and its subpackages, and returns what couldn't take effect: one
+	 * message per registration on a generated feature or operation whose Ecore
+	 * doesn't declare {@value #DELEGATE_URI}. Registrations for other packages
+	 * are left for their own {@code install}.
 	 */
 	public List<String> install(EPackage ePackage) {
 		List<String> problems = new ArrayList<>();
@@ -156,12 +220,29 @@ public final class Behavior {
 				BehaviorDelegates.installDirectly(feature);
 			}
 		}
+		for (EOperation operation : operations.keySet()) {
+			if (operation.getEContainingClass().getEPackage() != ePackage) {
+				continue;
+			}
+			if (operation.getEContainingClass().getInstanceClassName() != null) {
+				if (!declaresDelegate(operation)) {
+					problems.add(name(operation) + " is implemented by its generated code, so its function has no"
+							+ " effect: declare the invocation delegate " + DELEGATE_URI
+							+ " in the Ecore and regenerate");
+					continue;
+				}
+				BehaviorDelegates.register(operation, this);
+			} else {
+				BehaviorDelegates.register(operation, this);
+				BehaviorDelegates.installDirectly(operation);
+			}
+		}
 		for (EPackage subpackage : ePackage.getESubpackages()) {
 			install(subpackage, problems);
 		}
 	}
 
-	/** Whether any class of a package or its subpackages has a feature with a function here. */
+	/** Whether any class of a package or its subpackages has a derived feature with a function here. */
 	public boolean declaresAny(EPackage ePackage) {
 		for (EStructuralFeature feature : derived.keySet()) {
 			for (EPackage p = feature.getEContainingClass().getEPackage(); p != null; p = p.getESuperPackage()) {
@@ -185,6 +266,13 @@ public final class Behavior {
 				&& EcoreUtil.getSettingDelegates(ePackage).contains(DELEGATE_URI);
 	}
 
+	/** Whether an operation's Ecore declares this behavior's invocation delegate. */
+	static boolean declaresDelegate(EOperation operation) {
+		EPackage ePackage = operation.getEContainingClass().getEPackage();
+		return operation.getEAnnotation(DELEGATE_URI) != null
+				&& EcoreUtil.getInvocationDelegates(ePackage).contains(DELEGATE_URI);
+	}
+
 	/** The value an installed delegate gives: the function's result, as EMF expects it. */
 	Object value(EObject object, EStructuralFeature feature) {
 		Object value = compute(object, feature);
@@ -197,6 +285,11 @@ public final class Behavior {
 	static String name(EStructuralFeature feature) {
 		EClassifier owner = feature.getEContainingClass();
 		return (owner == null ? "?" : owner.getName()) + "." + feature.getName();
+	}
+
+	static String name(EOperation operation) {
+		EClassifier owner = operation.getEContainingClass();
+		return (owner == null ? "?" : owner.getName()) + "." + operation.getName() + "()";
 	}
 
 	private record Derived(Function<? super EObject, ?> compute, List<ModelPath> paths) {

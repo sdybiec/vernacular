@@ -36,6 +36,7 @@ import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
@@ -208,19 +209,34 @@ public class ModelDocument {
 	}
 
 	/**
-	 * Sets the behavior written in code, such as derived values, and installs
-	 * it for the root's package. Each model opened from then on also notifies
-	 * changes to the derived values it registered with paths. Returns what
+	 * Sets the behavior written in code, such as derived values and
+	 * operations, and installs it for the root's package. Each model opened
+	 * from then on also notifies changes to the derived values it registered
+	 * with paths, and each operation it implements is added to the
+	 * {@linkplain #getInteraction() interaction} as an object action. Returns what
 	 * couldn't take effect, which is also logged: registrations on generated
 	 * features whose Ecore doesn't declare {@link Behavior#DELEGATE_URI}.
 	 */
 	public List<String> setBehavior(Behavior behavior) {
 		this.behavior = Objects.requireNonNull(behavior);
 		List<String> problems = behavior.install(rootClass.getEPackage());
+		addOperationActions();
 		for (String problem : problems) {
 			EcorePlugin.INSTANCE.log(problem);
 		}
 		return problems;
+	}
+
+	/** Adds the behavior's operation actions to the interaction, unless it already has them. */
+	private void addOperationActions() {
+		if (behavior == null) {
+			return;
+		}
+		for (ObjectAction action : behavior.getActions()) {
+			if (interaction.getActions().stream().noneMatch(a -> a.getId().equals(action.getId()))) {
+				interaction.action(action);
+			}
+		}
 	}
 
 	/** The behavior written in code, or {@code null} if none was set. */
@@ -236,6 +252,7 @@ public class ModelDocument {
 	 */
 	public void setInteraction(org.vernacular.edit.Interaction interaction) {
 		this.interaction = Objects.requireNonNull(interaction);
+		addOperationActions();
 		domain.setInteraction(interaction);
 	}
 

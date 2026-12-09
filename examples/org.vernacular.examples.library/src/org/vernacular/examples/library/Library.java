@@ -14,8 +14,11 @@ import java.util.List;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ModelEvolution;
@@ -63,6 +66,7 @@ public final class Library {
 	public static final EReference LIBRARY_BOOKS = (EReference) LIBRARY.getEStructuralFeature("books");
 	public static final EReference WRITER_BOOKS = (EReference) WRITER.getEStructuralFeature("books");
 	public static final EAttribute WRITER_BOOK_COUNT = (EAttribute) WRITER.getEStructuralFeature("bookCount");
+	public static final EOperation WRITER_ADD_BOOK = WRITER.getEOperations().get(0);
 
 	private static ModelDocument document;
 
@@ -85,10 +89,26 @@ public final class Library {
 		return evolution;
 	}
 
-	/** Behavior written in code: a writer's {@code bookCount} counts their books. */
+	/**
+	 * Behavior written in code: a writer's {@code bookCount} counts their
+	 * books, and {@code addBook(title)} adds a book by them to the library,
+	 * which the navigator offers as "Add book".
+	 */
 	public static Behavior createBehavior() {
-		return Behavior.create().derived(WRITER_BOOK_COUNT, writer -> ((List<?>) writer.eGet(WRITER_BOOKS)).size(),
-				"books");
+		return Behavior.create()
+				.derived(WRITER_BOOK_COUNT, writer -> ((List<?>) writer.eGet(WRITER_BOOKS)).size(), "books")
+				.operation(WRITER_ADD_BOOK, (writer, arguments) -> {
+					EObject book = EcoreUtil.create(BOOK);
+					book.eSet(BOOK.getEStructuralFeature("title"), arguments.get(0));
+					books(writer.eContainer()).add(book);
+					book.eSet(BOOK.getEStructuralFeature("author"), writer);
+					return null;
+				});
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<EObject> books(EObject library) {
+		return (List<EObject>) library.eGet(LIBRARY_BOOKS);
 	}
 
 	/** The application's document, shared by the navigator, editors and actions. */

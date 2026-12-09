@@ -471,6 +471,45 @@ The application generator writes an empty `createBehavior()` in the generated mo
 `behavior.install(ePackage)` installs the functions, and
 `DerivedFeatures.fromAnnotations().including(behavior)` watches the paths they declare.
 
+#### Operations in code
+
+A `Behavior` also implements an `EOperation` with a function of the object and its arguments,
+in the order of its parameters:
+
+```java
+Behavior.create().operation(WRITER_ADD_BOOK, (writer, arguments) -> {
+    EObject book = EcoreUtil.create(BOOK);
+    book.eSet(BOOK_TITLE, arguments.get(0));
+    ...
+    return null;
+});
+```
+
+Installed, it is EMF's invocation delegate, so `eInvoke` runs it. As for derived values, a
+generated model uses it only where its Ecore declares `http://www.vernacular.org/behavior`, in
+the package's `invocationDelegates` annotation and on the operation; otherwise the generated
+method runs and `install` reports it. An exception from the function reaches `eInvoke`'s caller
+as the cause of an `InvocationTargetException`.
+
+Each operation is also an object action, which `setBehavior` adds to the document's
+interaction, so the context menus offer it, named after the operation (`addBook` is "Add
+book"):
+- It runs as an `OperationCommand`, which records what the operation changes so that Undo
+  reverts it and Redo replays it.
+- An operation without parameters runs on any number of selected objects, once on each.
+- An operation with parameters runs on one object. Before it runs, a dialog asks for the
+  arguments with the same kinds of field as the new-object wizard: text converted to the
+  parameter's type, a check box for a boolean, and a drop-down for an enumeration or for the
+  objects of a class in the model. A parameter with a lower bound of one, or of a primitive
+  type, is required. In code, `ObjectAction.createCommand(domain, objects, arguments)` passes
+  the arguments directly.
+- An operation with a many-valued parameter, or one of a data type without a Java class, can't
+  be asked for, so it isn't offered as an action; it can still be called in code.
+
+`ObjectAction.forOperation(operation)` makes the action for any operation, generated ones
+included, and `OperationArguments` holds the arguments of one call without a user interface.
+Librarian adds a book by a writer this way.
+
 ### Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in
