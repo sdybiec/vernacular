@@ -262,10 +262,10 @@ design is in [customization.md](customization.md#transactions-optional).
 | | Background jobs read and write through the model access interface in transactions; no transaction held on the user interface thread while waiting on a job, and privileged runnables where a job must reach it |
 | | The test suite runs with both kinds of editing domain, and Librarian can run with either |
 
-Open questions:
+Eclipse 2025-09 ships EMF Transaction 1.10.0, EMF Validation 1.9.0 (which EMF Transaction
+requires) and EMF Workspace 1.6.0, all from the release repository Vernacular already uses.
 
-- Should the bundle also offer workbench undo through `org.eclipse.emf.workspace`?
-- Does the Eclipse release Vernacular targets still ship EMF Transaction, and at what version?
+Open question: should the bundle also offer workbench undo through `org.eclipse.emf.workspace`?
 
 ## Decisions
 

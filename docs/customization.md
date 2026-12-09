@@ -537,6 +537,11 @@ Vernacular can't use EMF Transaction today, even through Bindery's editing domai
 - **An optional bundle, `org.vernacular.transaction`,** supplies a transactional editing
   domain and that interface's transactional form. Only this bundle depends on EMF
   Transaction.
+  - EMF Transaction requires EMF Validation, so the bundle brings in both. Eclipse 2025-09,
+    which Vernacular targets, ships EMF Transaction 1.10.0 (feature 1.14.1), EMF Validation
+    1.9.0 and EMF Workspace 1.6.0, so no other update site is needed. These are 2024 builds
+    that each release carries forward unchanged: they work with current Eclipse, but fixes
+    come slowly.
   - Batches come from a post-commit listener, so they hold exactly what the transaction
     committed.
   - Reactions (stage 11) run as triggers before commit and join the transaction. The user sees
@@ -623,8 +628,6 @@ bundle in stage 14.
 - **Workbench undo with transactions:** should the transactional bundle also offer
   `org.eclipse.emf.workspace`, so undo joins the Eclipse operation history, or keep EMF's
   command stack undo?
-- **EMF Transaction's availability:** confirm that the Eclipse release Vernacular targets still
-  ships EMF Transaction, and at what version.
 
 Every area in this note comes from real applications; new ones are added as applications need
 them.
