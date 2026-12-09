@@ -1,6 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?eclipse version="3.4"?>
 <plugin>
+   <!-- org.eclipse.ui.file.open is only defined by org.eclipse.ui.ide, which applications need not include. -->
+   <extension point="org.eclipse.ui.commands">
+      <command
+            id="org.vernacular.app.ui.open"
+            categoryId="org.eclipse.ui.category.file"
+            name="Open"
+            description="Open a model"/>
+   </extension>
+   <extension point="org.eclipse.ui.bindings">
+      <key
+            commandId="org.vernacular.app.ui.open"
+            contextId="org.eclipse.ui.contexts.window"
+            schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"
+            sequence="M1+O"/>
+   </extension>
    <extension point="org.eclipse.ui.editors">
       <editor
             id="org.vernacular.app.ui.tableEditor"
