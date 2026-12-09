@@ -45,7 +45,7 @@ suits a different kind of metadata, so it is split by what it describes.
 
 | Home | Holds | Why there |
 |---|---|---|
-| Ecore annotations | **Domain semantics**: validation rules, `onDelete` integrity, `dependsOn` for derived features, feature categories | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
+| Ecore annotations | **Domain semantics**: validation rules (source `http://www.vernacular.org/validation`); `onDelete` integrity, `dependsOn` for derived features and feature categories (source `http://www.vernacular.org/model`) | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
 | A Vernacular model file, in the application's bundle | **Presentation and interaction**: labels, icons and decorators, navigator tabs, grouping and partitioning, table columns, object actions, wizards and layouts | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
 | GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
 
@@ -85,10 +85,34 @@ suits a different kind of metadata, so it is split by what it describes.
   need to contribute presentation, an extension point can be added on top of the same loading
   code.
 
-**Presentation annotations stay supported** as shortcuts, so existing models such as
-Librarian's keep working. The Vernacular model file is the documented home for anything
-beyond a simple label, grouping or column list. In the sections below, "an annotation" for
-presentation means either.
+**Presentation annotations stay supported** as shortcuts, under the source
+`http://www.vernacular.org/presentation`, so existing models keep working; they are not
+deprecated. The Vernacular model file is the documented home for anything beyond a simple
+label, grouping or column list. In the sections below, "an annotation" for presentation means
+either.
+
+**Moving existing annotations:**
+
+- **Domain semantics get their own source.** Today `onDelete` (read by `DeletionRules`) and
+  `dependsOn` (read by `DerivedFeatures`) sit under the presentation source. They move to
+  `http://www.vernacular.org/model`, with the new `category` key. Vernacular still reads them
+  from the presentation source, with a warning pointing at the new one, so existing models
+  don't break.
+- **A move tool, in the IDE and in code.** "Move Presentation to Vernacular Model File" on an
+  `.ecore`, with the same operation as a headless API:
+  - it writes the presentation keys (`label`, `group`, `partition`, `groupReferences`,
+    `navigator`, `columns`, `treeColumns`, `wizard`, `editor`) into a new or existing
+    `.vernacular` file in a bundle you choose;
+  - it moves `onDelete` and `dependsOn` to the domain source;
+  - it removes the moved keys from the current version's `.ecore` only, and leaves older
+    version files alone, since only the current version's presentation is read;
+  - where the file already sets something the `.ecore` also sets, the file's setting is kept,
+    as it would win anyway, and the tool lists the annotations it dropped;
+  - it runs headless, so it is tested without a workbench, and the result is an ordinary change
+    to review.
+- **Librarian moves** to show the documented home: its presentation goes into a `.vernacular`
+  file in its bundle, and its `onDelete` moves to the domain source. The README still shows
+  annotations as shortcuts.
 
 **Renames.** Annotations move with the element they annotate; a separate file refers by name,
 so a renamed class or feature breaks it. Renames happen two ways, handled differently:
@@ -267,8 +291,8 @@ Child creates one object with those values.
   share a page, in model order, and features without a category go on a first page.
   - A generated model's GenModel categories reach Vernacular already, through the item
     provider's `IItemPropertyDescriptor.getCategory()`.
-  - A dynamic model has no GenModel, so a `category` key in the presentation annotation on a
-    feature gives the same.
+  - A dynamic model has no GenModel, so a `category` key in the domain annotation
+    (`http://www.vernacular.org/model`) on a feature gives the same.
   - The property sheet groups by the same categories, so the two views agree.
   - A `wizard` annotation, or code, still chooses pages explicitly.
 - An application can replace the whole wizard for a class, or one page, named by its title,
@@ -322,7 +346,7 @@ An application can still use EMF Forms for a replacement page if it accepts that
 - **Drag and drop, copy and paste are customized by editing policies** per class, consulted
   by Vernacular's item provider decorator before the item provider's own commands.
 - **Wizard pages default to feature categories**: the GenModel's for generated models, a
-  `category` annotation for dynamic ones, shared with the property sheet.
+  `category` key in the domain annotation for dynamic ones, shared with the property sheet.
 - **EMF Forms is not a dependency.** Declarative layout is a small layout model of
   Vernacular's own.
 - **Computed table columns are required**: a function of the row with its dependencies,
@@ -338,11 +362,15 @@ An application can still use EMF Forms for a replacement page if it accepts that
   were last checked against. An **Update to Current Model Version** command maps names
   through the model's Cambium migrators; renames are never applied at load time. The IDE
   checks files against the workspace's models as they change.
+- **Domain semantics have their own annotation source**, `http://www.vernacular.org/model`:
+  `onDelete`, `dependsOn` and `category`. The presentation source is still read for the first
+  two, with a warning.
+- **A move tool**, in the IDE and in code, moves an `.ecore`'s presentation annotations into a
+  Vernacular model file and its domain keys to the domain source. Presentation annotations are
+  not deprecated. Librarian moves to a file.
 
 ## Open questions
 
-- **Moving existing annotations.** Should a tool move presentation annotations from an
-  `.ecore` into a new Vernacular model file?
 - **Other areas.** Labels and icons, menus, table columns, drag and drop, copy and paste, and
   provisioning come from real applications. Property sheet editors can already be chosen in
   code, per feature, type or name. Other areas may still need the same treatment.
