@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:vernacular="http://www.vernacular.org/file/1.0"
+    packageURI="http://test.vernacular.org/lib.run"/>

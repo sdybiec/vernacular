@@ -270,6 +270,10 @@ class ApplicationGeneratorTest {
 		Files.writeString(navigator, source.substring(0, source.lastIndexOf('}')) + custom, StandardCharsets.UTF_8);
 		Path manifest = app.resolve("META-INF/MANIFEST.MF");
 		Files.writeString(manifest, read(manifest) + "Bundle-Localization: plugin\n", StandardCharsets.UTF_8);
+		Path presentation = app.resolve("model/library.vernacular");
+		String ownPresentation = read(presentation).replace("/>", ">\n  <classes name=\"Book\" label=\"{title}\"/>\n"
+				+ "</vernacular:VernacularModel>");
+		Files.writeString(presentation, ownPresentation, StandardCharsets.UTF_8);
 		root.getProject("lib.merge.app").refreshLocal(IProject.DEPTH_INFINITE, null);
 
 		model.configure(Map.of("name", "Librarian"));
@@ -280,6 +284,17 @@ class ApplicationGeneratorTest {
 				+ "/app/LibraryApplication.java"));
 		assertTrue(application.contains("NAME = \"Librarian\""), application);
 		assertTrue(read(manifest).contains("Bundle-Localization: plugin"));
+		assertEquals(ownPresentation, read(presentation), "the application's own presentation file is kept");
+	}
+
+	@Test
+	void startsAPresentationFileForTheModelsCurrentVersion() throws Exception {
+		LibraryGenModel model = new LibraryGenModel("lib.versioned");
+		model.ePackage.setNsURI("http://test.vernacular.org/lib.versioned/2.10.0");
+		ApplicationGenerator.generate(model.genModel, new BasicMonitor());
+		String presentation = read(location("lib.versioned.app").resolve("model/library.vernacular"));
+		assertTrue(presentation.contains(
+				"packageURI=\"http://test.vernacular.org/lib.versioned\" modelVersion=\"2.10.0\"/>"), presentation);
 	}
 
 	private void generate(LibraryGenModel model, String projectType) {

@@ -34,7 +34,7 @@ class TemplateCompilationTest {
 	static Stream<String> templates() {
 		return Stream.of("Model.javajet", "Application.javajet", "Perspective.javajet", "Navigator.javajet",
 				"manifest.mfjet", "plugin.xmljet",
-				"build.propertiesjet");
+				"build.propertiesjet", "vernacular.jet");
 	}
 
 	@ParameterizedTest

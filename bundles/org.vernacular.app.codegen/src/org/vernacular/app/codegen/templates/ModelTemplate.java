@@ -25,24 +25,29 @@ public class ModelTemplate
   protected final String TEXT_7 = NL + "{" + NL + "\t/**" + NL + "\t * The file extension of the application's models." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final String EXTENSION = \"";
   protected final String TEXT_8 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * The class each document holds one of." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final EClass ROOT_CLASS = ";
   protected final String TEXT_9 = ";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tprivate static ModelDocument document;" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tprivate ";
-  protected final String TEXT_10 = "()" + NL + "\t{" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * The application's document, shared by the navigator, editors and actions." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static synchronized ModelDocument getDocument()" + NL + "\t{" + NL + "\t\tif (document == null)" + NL + "\t\t{" + NL + "\t\t\tdocument = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders()," + NL + "\t\t\t\t\tPresentation.fromAnnotations()), DeletionRules.fromAnnotations());";
+  protected final String TEXT_10 = "()" + NL + "\t{" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * The application's document, shared by the navigator, editors and actions." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static synchronized ModelDocument getDocument()" + NL + "\t{" + NL + "\t\tif (document == null)" + NL + "\t\t{" + NL + "\t\t\tloadPresentation();" + NL + "\t\t\tdocument = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders()," + NL + "\t\t\t\t\tPresentation.fromAnnotations()), DeletionRules.fromAnnotations());";
   protected final String TEXT_11 = NL + "\t\t\tdocument.enableValidation(new VernacularValidator(createValidators()));";
-  protected final String TEXT_12 = NL + "\t\t}" + NL + "\t\treturn document;" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * The item providers that give the model's labels, icons, children and properties." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static AdapterFactory createItemProviders()" + NL + "\t{" + NL + "\t\tComposedAdapterFactory itemProviders = new ComposedAdapterFactory();" + NL + "\t\titemProviders.addAdapterFactory(new ResourceItemProviderAdapterFactory());";
-  protected final String TEXT_13 = NL + "\t\titemProviders.addAdapterFactory(new ";
-  protected final String TEXT_14 = "());";
-  protected final String TEXT_15 = NL + "\t\titemProviders.addAdapterFactory(new ReflectiveItemProviderAdapterFactory());" + NL + "\t\treturn itemProviders;" + NL + "\t}";
-  protected final String TEXT_16 = NL + NL + "\t/**" + NL + "\t * The validators of the model's classes." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static ValidatorRegistry createValidators()" + NL + "\t{";
-  protected final String TEXT_17 = NL + "\t\treturn ModelRules.registry(";
-  protected final String TEXT_18 = ".eINSTANCE";
-  protected final String TEXT_19 = ", ";
-  protected final String TEXT_20 = ");";
-  protected final String TEXT_21 = NL + "\t\tValidatorRegistry registry = new ValidatorRegistry();";
-  protected final String TEXT_22 = NL + "\t\t";
-  protected final String TEXT_23 = ".register(registry);";
-  protected final String TEXT_24 = NL + "\t\treturn registry;";
-  protected final String TEXT_25 = NL + "\t}";
-  protected final String TEXT_26 = NL + NL + "}";
-  protected final String TEXT_27 = NL;
+  protected final String TEXT_12 = NL + "\t\t}" + NL + "\t\treturn document;" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * Loads the Vernacular model files in the application's {@code model/} folder onto the model's packages," + NL + "\t * so the presentation they hold is used. A file that isn't there is left out." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static void loadPresentation()" + NL + "\t{";
+  protected final String TEXT_13 = NL + "\t\tloadPresentation(";
+  protected final String TEXT_14 = ".eINSTANCE, \"";
+  protected final String TEXT_15 = "\");";
+  protected final String TEXT_16 = NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tprivate static void loadPresentation(EPackage ePackage, String file)" + NL + "\t{" + NL + "\t\tURI uri = URI.createPlatformPluginURI(\"/";
+  protected final String TEXT_17 = "/model/\" + file, true);" + NL + "\t\tif (URIConverter.INSTANCE.exists(uri, null))" + NL + "\t\t{" + NL + "\t\t\tVernacularFiles.load(ePackage, uri);" + NL + "\t\t}" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * The item providers that give the model's labels, icons, children and properties." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static AdapterFactory createItemProviders()" + NL + "\t{" + NL + "\t\tComposedAdapterFactory itemProviders = new ComposedAdapterFactory();" + NL + "\t\titemProviders.addAdapterFactory(new ResourceItemProviderAdapterFactory());";
+  protected final String TEXT_18 = NL + "\t\titemProviders.addAdapterFactory(new ";
+  protected final String TEXT_19 = "());";
+  protected final String TEXT_20 = NL + "\t\titemProviders.addAdapterFactory(new ReflectiveItemProviderAdapterFactory());" + NL + "\t\treturn itemProviders;" + NL + "\t}";
+  protected final String TEXT_21 = NL + NL + "\t/**" + NL + "\t * The validators of the model's classes." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static ValidatorRegistry createValidators()" + NL + "\t{";
+  protected final String TEXT_22 = NL + "\t\treturn ModelRules.registry(";
+  protected final String TEXT_23 = ".eINSTANCE";
+  protected final String TEXT_24 = ", ";
+  protected final String TEXT_25 = ");";
+  protected final String TEXT_26 = NL + "\t\tValidatorRegistry registry = new ValidatorRegistry();";
+  protected final String TEXT_27 = NL + "\t\t";
+  protected final String TEXT_28 = ".register(registry);";
+  protected final String TEXT_29 = NL + "\t\treturn registry;";
+  protected final String TEXT_30 = NL + "\t}";
+  protected final String TEXT_31 = NL + NL + "}";
+  protected final String TEXT_32 = NL;
 
   public String generate(Object argument)
   {
@@ -64,7 +69,10 @@ public class ModelTemplate
     stringBuffer.append(TEXT_4);
     genModel.markImportLocation(stringBuffer);
     genModel.addImport("org.eclipse.emf.common.notify.AdapterFactory");
+    genModel.addImport("org.eclipse.emf.common.util.URI");
     genModel.addImport("org.eclipse.emf.ecore.EClass");
+    genModel.addImport("org.eclipse.emf.ecore.EPackage");
+    genModel.addImport("org.eclipse.emf.ecore.resource.URIConverter");
     genModel.addImport("org.eclipse.emf.edit.provider.ComposedAdapterFactory");
     genModel.addImport("org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory");
     genModel.addImport("org.eclipse.emf.edit.provider.resource.ResourceItemProviderAdapterFactory");
@@ -72,6 +80,7 @@ public class ModelTemplate
     genModel.addImport("org.vernacular.edit.Presentation");
     genModel.addImport("org.vernacular.edit.PresentationAdapterFactory");
     genModel.addImport("org.vernacular.edit.delete.DeletionRules");
+    genModel.addImport("org.vernacular.edit.file.VernacularFiles");
     if (validation != ApplicationNames.Validation.NONE) {
     genModel.addImport("org.vernacular.validation.ValidatorRegistry");
     genModel.addImport("org.vernacular.validation.VernacularValidator");
@@ -94,39 +103,49 @@ public class ModelTemplate
     stringBuffer.append(TEXT_11);
     }
     stringBuffer.append(TEXT_12);
-    if (generatedItemProviders) {
     for (GenPackage genPackage : packages) {
     stringBuffer.append(TEXT_13);
-    stringBuffer.append(genModel.getImportedName(genPackage.getQualifiedItemProviderAdapterFactoryClassName()));
+    stringBuffer.append(genPackage.getImportedPackageInterfaceName());
     stringBuffer.append(TEXT_14);
-    }
-    }
+    stringBuffer.append(ApplicationNames.presentationFile(genPackage));
     stringBuffer.append(TEXT_15);
-    if (validation != ApplicationNames.Validation.NONE) {
+    }
     stringBuffer.append(TEXT_16);
-    if (validation == ApplicationNames.Validation.ANNOTATIONS) {
+    stringBuffer.append(ApplicationNames.pluginId(genModel));
     stringBuffer.append(TEXT_17);
+    if (generatedItemProviders) {
+    for (GenPackage genPackage : packages) {
+    stringBuffer.append(TEXT_18);
+    stringBuffer.append(genModel.getImportedName(genPackage.getQualifiedItemProviderAdapterFactoryClassName()));
+    stringBuffer.append(TEXT_19);
+    }
+    }
+    stringBuffer.append(TEXT_20);
+    if (validation != ApplicationNames.Validation.NONE) {
+    stringBuffer.append(TEXT_21);
+    if (validation == ApplicationNames.Validation.ANNOTATIONS) {
+    stringBuffer.append(TEXT_22);
     for (Iterator<GenPackage> i = packages.iterator(); i.hasNext();) { GenPackage genPackage = i.next();
     stringBuffer.append(genPackage.getImportedPackageInterfaceName());
-    stringBuffer.append(TEXT_18);
-    if (i.hasNext()) {
-    stringBuffer.append(TEXT_19);
-    }}
-    stringBuffer.append(TEXT_20);
-    } else {
-    stringBuffer.append(TEXT_21);
-    for (GenPackage genPackage : packages) {
-    stringBuffer.append(TEXT_22);
-    stringBuffer.append(genModel.getImportedName(ApplicationNames.validatorsPackage(genPackage) + "." + ApplicationNames.validatorsClassName(genPackage)));
     stringBuffer.append(TEXT_23);
-    }
+    if (i.hasNext()) {
     stringBuffer.append(TEXT_24);
-    }
+    }}
     stringBuffer.append(TEXT_25);
-    }
+    } else {
     stringBuffer.append(TEXT_26);
-    genModel.emitSortedImports();
+    for (GenPackage genPackage : packages) {
     stringBuffer.append(TEXT_27);
+    stringBuffer.append(genModel.getImportedName(ApplicationNames.validatorsPackage(genPackage) + "." + ApplicationNames.validatorsClassName(genPackage)));
+    stringBuffer.append(TEXT_28);
+    }
+    stringBuffer.append(TEXT_29);
+    }
+    stringBuffer.append(TEXT_30);
+    }
+    stringBuffer.append(TEXT_31);
+    genModel.emitSortedImports();
+    stringBuffer.append(TEXT_32);
     return stringBuffer.toString();
   }
 }
