@@ -179,4 +179,46 @@
       </plugin>
     </plugins>
   </build>
+
+  <profiles>
+    <profile>
+      <!-- API baseline: compares each bundle with the last release and fails when an exported
+           package changed without the right version increase. Active when a baseline repository
+           is given, as CI does with the latest GitHub Release:
+             mvn verify -Dbaseline.repository=jar:file:/path/to/vernacular-repository-0.1.0.zip!/
+           Packages marked x-internal or x-friends are not compared. -->
+      <id>api-baseline</id>
+      <activation>
+        <property>
+          <name>baseline.repository</name>
+        </property>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.eclipse.tycho</groupId>
+            <artifactId>tycho-baseline-plugin</artifactId>
+            <version>${tycho.version}</version>
+            <executions>
+              <execution>
+                <id>api-baseline</id>
+                <goals>
+                  <goal>verify</goal>
+                </goals>
+                <configuration>
+                  <baselines>
+                    <repository>
+                      <url>${baseline.repository}</url>
+                    </repository>
+                  </baselines>
+                  <mode>fail</mode>
+                  <extensions>true</extensions>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+  </profiles>
 </project>

@@ -26,12 +26,12 @@ import org.vernacular.edit.Partition;
  * references. A tab that shows a single grouped reference shows the group's
  * contents directly, without the group node above them.
  */
-public class TabContentProvider extends AdapterFactoryContentProvider {
+class TabContentProvider extends AdapterFactoryContentProvider {
 
 	private final Tab tab;
 	private Object root;
 
-	public TabContentProvider(AdapterFactory adapterFactory, Tab tab) {
+	TabContentProvider(AdapterFactory adapterFactory, Tab tab) {
 		super(adapterFactory);
 		this.tab = tab;
 	}

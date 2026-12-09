@@ -14,4 +14,7 @@ Require-Bundle: org.vernacular.validation.codegen;bundle-version="[0.1.0,1.0.0)"
  org.eclipse.core.expressions,
  org.eclipse.ui,
  org.eclipse.emf.common.ui;bundle-version="[2.20.0,3.0.0)"
-Export-Package: org.vernacular.validation.codegen.ui;version="0.1.0"
+Export-Package: org.vernacular.validation.codegen.ui;version="0.1.0";
+ x-friends:="org.vernacular.app.codegen.ui,
+  org.vernacular.validation.codegen.tests,
+  org.vernacular.app.codegen.tests"
