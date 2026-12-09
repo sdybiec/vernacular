@@ -1,9 +1,11 @@
 # Customization (design draft)
 
-This note describes how applications customize labels, icons, context menus and the
-provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
-names are placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
-model itself.
+This note describes how applications customize what Vernacular shows and does: names, labels,
+icons, tooltips, the navigator's tree, context menus, undo labels, table columns, drag and
+drop, copy and paste, the provisioning of new objects, saving, find, import and export, and
+preferences. It is a draft for discussion: nothing in it is built yet, and the names are
+placeholders. The [roadmap](roadmap.md)'s stages 7 to 13 plan the work, and stage 11
+covers the related behavior of the model itself.
 
 ## Why
 
@@ -17,20 +19,134 @@ applications also need behavior that annotations can't express:
   parents, in a chosen corner of the icon.
 - **Context menus** whose visibility, enablement, handling of several selected objects, and
   effects are decided in code.
+- **Table columns** whose values are computed in code, not stored in a feature.
+- **Drag and drop, copy and paste** that decide what may be dropped or pasted where, and what
+  a copy contains.
 - **Initialization wizards** whose pages and logic go well beyond a field per feature, and
   that create or change related objects to keep the model consistent.
+- **Names** in the user's terms and language, not identifiers, for classes, features and
+  enumeration values.
+- **The navigator's tree**, sorted, filtered, and with some objects hidden.
+- **Tooltips** computed from the object.
+- **Undo labels** that say what a change did.
+- **Saving** that stamps values or refuses to save.
+- **Find**, by text or by condition.
+- **Import, export and reports.**
+- **Preferences** that affect presentation and behavior.
 
-With the old framework, much of this lived in generated classes edited by hand, and the
-notification gatherer told the user interface when to refresh.
+With the old framework, much of this lived in generated classes edited by hand, including
+overrides in generated item providers, and the notification gatherer told the user interface
+when to refresh.
 
-## Principle: code first, annotations as shortcuts
+## Principle: code first, declarations as shortcuts
 
-Every customization point has a code form, and the code form can do everything. An annotation
-is a shortcut for the common, simple cases, and is read into the same code form. Where both are
-given, code wins, as it already does for presentation.
+Every customization point has a code form, and the code form can do everything. A declaration,
+in an annotation or a Vernacular model file (below), is a shortcut for the common cases, and is
+read into the same code form. Where both are given, code wins, as it already does for
+presentation.
 
 This keeps one model of each feature: tests, generated code and annotations all go through
 it, and no behavior is only reachable one way.
+
+## Where metadata lives
+
+Vernacular's metadata has three possible homes: the GenModel, as the old framework used;
+annotations in the Ecore model, as Vernacular uses today; and separate files. Each
+suits a different kind of metadata, so it is split by what it describes.
+
+| Home | Holds | Why there |
+|---|---|---|
+| Ecore annotations | **Domain semantics**: validation rules (source `http://www.vernacular.org/validation`); `onDelete` integrity, `dependsOn` for derived features and feature categories (source `http://www.vernacular.org/model`) | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
+| A Vernacular model file, in the application's bundle | **Presentation and interaction**: display names and their translations, labels, tooltips, icons and decorators, navigator tabs, grouping, partitioning, order and filters, table columns, object actions, wizards and layouts, preferences | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
+| GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
+
+**Precedence:** code wins over the Vernacular model file, which wins over annotations.
+
+**The Vernacular model file:**
+
+- It is an EMF model itself, so it can be edited with Vernacular.
+- It states its package once and refers to classes, features and paths by name within it
+  (`Writer`, `Writer/name`, `books.loans.due`), not by full URI. Cambium puts the version in
+  each nsURI (`.../library/2.0.0`), so full URIs would break on every new version even
+  without renames.
+- Every reference is checked when the file loads, and every mistake is listed at once, as
+  `ModelRules` does for validation annotations today.
+- It is not versioned with the model: it describes the current version only.
+
+**Finding it:**
+
+- **Code names the files.** An application loads its files explicitly, as it already wires
+  presentation and model versions, for example `Presentation.load(baseUri, ownUri)`. The
+  application generator writes that call into the generated model class. Plain Java tests load
+  files the same way, without OSGi.
+- **The file belongs to the application**, in its bundle (for example `model/library.vernacular`)
+  or in the generated `.app` plug-in, not beside the domain model's `.ecore`. Presentation is
+  the application's choice, several applications can present one model differently, models
+  you don't own need no change, and the file doesn't have to pick a model version's folder.
+- **Each file states the package it describes, and the model version it was last checked
+  against.** Loading checks the package, so a file written for another model fails with a
+  clear message.
+- **Several files combine in the order given**, and a later file wins per setting, so an
+  application can add to a shared base file. Two settings for the same thing within one file
+  are an error.
+- **A naming convention is only a tooling default**: where a new file is created, such as
+  `<package>.vernacular`. Nothing looks files up by name at run time.
+- **No extension point for now.** It would add discovery that a single-application product
+  doesn't need, and wouldn't work in plain Java tests. If separately installed bundles ever
+  need to contribute presentation, an extension point can be added on top of the same loading
+  code.
+
+**Presentation annotations stay supported** as shortcuts, under the source
+`http://www.vernacular.org/presentation`, so existing models keep working; they are not
+deprecated. The Vernacular model file is the documented home for anything beyond a simple
+label, grouping or column list. In the sections below, "an annotation" for presentation means
+either.
+
+**Moving existing annotations:**
+
+- **Domain semantics get their own source.** Today `onDelete` (read by `DeletionRules`) and
+  `dependsOn` (read by `DerivedFeatures`) sit under the presentation source. They move to
+  `http://www.vernacular.org/model`, with the new `category` key. Vernacular still reads them
+  from the presentation source, with a warning pointing at the new one, so existing models
+  don't break.
+- **A move tool, in the IDE and in code.** "Move Presentation to Vernacular Model File" on an
+  `.ecore`, with the same operation as a headless API:
+  - it writes the presentation keys (`label`, `group`, `partition`, `groupReferences`,
+    `navigator`, `columns`, `treeColumns`, `wizard`, `editor`) into a new or existing
+    `.vernacular` file in a bundle you choose;
+  - it moves `onDelete` and `dependsOn` to the domain source;
+  - it removes the moved keys from the current version's `.ecore` only, and leaves older
+    version files alone, since only the current version's presentation is read;
+  - where the file already sets something the `.ecore` also sets, the file's setting is kept,
+    as it would win anyway, and the tool lists the annotations it dropped;
+  - it runs headless, so it is tested without a workbench, and the result is an ordinary change
+    to review.
+- **Librarian moves** to show the documented home: its presentation goes into a `.vernacular`
+  file in its bundle, and its `onDelete` moves to the domain source. The README still shows
+  annotations as shortcuts.
+
+**Renames.** Annotations move with the element they annotate; a separate file refers by name,
+so a renamed class or feature breaks it. Renames happen two ways, handled differently:
+
+- **A new model version.** Loading against a newer version than the file records is allowed
+  when every name still resolves, with a warning that the file is out of date. To catch up, an
+  **Update to Current Model Version** command maps every name through the model's Cambium
+  migrators, version by version, and records the new version.
+  - It uses the same mapping the data migration uses, so the file follows exactly what happens
+    to the data. Cambium's `NameMatchingVersionCopier` maps each class and feature through its
+    declared renames (`declareClassRename`, `declareFeatureRename`, which
+    `ModelEvolution.renaming(...)` uses) and its code hooks (`mapToDifferentEClass`,
+    `mapToDifferentFeature`). Part of that is protected, so the command needs a small accessor.
+  - Names it can't map, such as those behind a migrator that isn't a copier, are listed for
+    you to fix.
+  - The result is an ordinary change to the file, reviewed before it is committed.
+  - Renames are never applied silently at load time: the file on disk would then say something
+    different from what the application does.
+- **A rename during development**, in the current `.ecore`, with no new version. In the IDE,
+  the tools feature checks `.vernacular` files against the workspace's `.ecore` files as they
+  change, with problem markers and the closest existing name as a suggestion. At run time,
+  loading is the backstop: every broken name is an error, all listed at once, each with a
+  suggestion.
 
 ## Dependencies
 
@@ -41,7 +157,12 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 **Design:** one dependency engine, used by all of them.
 
 - A dependency is a path from an object: features, references followed one or more times with
-  `*`, and a step to the container, for example `^` (`^.status`, `^*.name`).
+  `*`, and `^`, a step to the object's container (`^.status`, `^*.name`).
+- `^` is checked against every class that can contain the object, worked out from the model's
+  containment references. If those classes don't all have the next feature, the path names
+  the class it means, as in `^(Library).name`; that step is then followed only when the
+  container is a `Library`. Where the model declares the container reference as an opposite,
+  such as `Book.library`, its name works as an ordinary step.
 - Code that computes a value declares the paths it reads. The engine watches every object on
   those paths, follows the paths again when they change, and tells its client which objects
   to recompute.
@@ -50,8 +171,29 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 - Paths are checked against the model when they are declared, so a typo fails with a message
   naming the feature, as `dependsOn` does today.
 - Notifications are batched per command, so one undoable change refreshes each label once.
+- A **preference** can be watched like a feature, so changing one refreshes whatever depends
+  on it (see Preferences).
 
 `dependsOn` and label templates become clients of the engine and keep their syntax.
+
+## Names and localization
+
+Today a dynamic model shows its identifiers, humanized by `Presentation.humanize(...)`: class
+names in wizards, feature names on fields and group nodes. Enumeration values show their raw
+literals. A generated model gets names from its `plugin.properties`, which can be translated;
+a dynamic model can't.
+
+**Design:**
+
+- The Vernacular model file gives display names to classes (singular and plural, such as
+  "Book" and "Books"), features and enumeration values, and a description for each, used as
+  help text in wizards and the property sheet.
+- Any name or description can be a `%key`, looked up in a properties file next to the model
+  file and translated by locale, as `plugin.properties` is.
+- A name comes from the file first, then from a generated item provider's strings, then from
+  the humanized identifier as today.
+- Group nodes use the plural, wizards and the New Child menu the singular, and undo labels
+  both.
 
 ## Labels
 
@@ -67,6 +209,13 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 
 Labels are recomputed only for objects the engine reports, and only once per command.
 
+## Tooltips
+
+Tree items and table cells have no hover text today.
+
+**Design:** a tooltip is a template or a function with its dependencies, as a label is, for a
+class; a table column can have its own, for its cells. With neither, there is no tooltip.
+
 ## Icons and decorators
 
 An object's icon is its base image plus decorators.
@@ -74,8 +223,10 @@ An object's icon is its base image plus decorators.
 - **Base image**: from the item provider, an annotation naming an image, or a function in code
   with dependencies, as for labels.
 - **Decorator**: a condition, an image, a corner and dependencies.
-  - The condition is a function of the object, or an annotation for simple cases such as a
-    feature's value.
+  - The condition is a function of the object in code, or an annotation for conditions that
+    need no logic: a boolean feature is true, a feature has a value, a list is empty, or an
+    enumeration has a given literal. Each of these can also be checked across children by a
+    path, such as "any book is overdue". Anything else is written in code.
   - The corner is top-left, top-right, bottom-left or bottom-right, set per decorator and
     changeable by the application.
   - Each corner shows one image. When several decorators apply to the same corner, the one
@@ -86,6 +237,22 @@ An object's icon is its base image plus decorators.
   severity, which already follows children.
 
 Decorated images are cached by base image and decorators, so equal icons share one image.
+
+## The navigator's tree
+
+The navigator's children can be grouped and partitioned, but they always appear in model
+order, and nothing can be filtered or hidden. Tables sort by their headers.
+
+**Design,** per reference or group node:
+
+- **Order:** by a feature or path, by label, or by a comparator in code. A sorted list can't be
+  reordered by dragging, since its order comes from the sort.
+- **Filters:** a condition, as decorators use, or a predicate in code. A filter can be marked
+  switchable, so the user turns it on and off in the view menu.
+- **Hidden classes:** objects of these classes don't appear in the tree.
+
+Filters and hidden classes change only what the tree shows. Counts such as `{books#}` and the
+deletion plan still see the whole model.
 
 ## Context menus
 
@@ -104,8 +271,74 @@ contribution repeats the same checks.
 | Effect | An EMF command for one object and, where different, for several; run as one undoable command |
 | Placement | Menu group, submenu and order |
 
-Annotations can declare the simple cases. Model operations (stage 7) become one kind of object
+Annotations can declare the simple cases. Model operations (stage 11) become one kind of object
 action. `MenuContribution` stays for items that aren't object actions.
+
+An object action has two layers:
+
+- **Headless**, in `org.vernacular.edit`: everything in the table above, with the effect as an
+  EMF command. It is tested without a workbench.
+- **User interface**: shown as a JFace action in context menus, and optionally registered as an
+  Eclipse command with a handler, so it can have a key binding and appear in the main menu and
+  toolbar. Key bindings only reach actions through commands.
+
+## Undo labels
+
+The Undo and Redo menus show EMF's generic command names, such as "Undo Set".
+
+**Design:**
+
+- Object actions and editing policies label their commands with a template, such as
+  "Check Out {title}".
+- Vernacular's editing domain names EMF's own commands from display names and labels: "Change
+  Pages of Dune", "Add Book to Library", "Delete Frank Herbert".
+
+## Table columns
+
+Today a column shows a feature of the rows or the rows' labels, chosen by a `columns`
+annotation or in code. A value computed in code, such as a writer's number of overdue books,
+needs a derived feature in the model first.
+
+**Design:** a computed column, in code:
+
+```java
+Column.computed("overdue", "Overdue", writer -> overdueCount(writer), "books.loans.due");
+```
+
+- **Value:** a function of the row, with the paths it depends on, so cells refresh through the
+  dependency engine as labels do.
+- **Text and image:** the value's text by default, or functions for both; decorators apply as
+  they do to icons.
+- **Sorting:** by the value where it is comparable, otherwise by its text, with ties broken by
+  the columns sorted before, as today.
+- **Editing:** read-only by default. A column can take an edit function that turns a new value
+  into an EMF command, and the cell editor it uses, so the edit is one undoable change.
+- **Saving:** computed columns have ids like any other, so widths, order and sorting are saved.
+- **Annotations:** `columns` keeps naming features, and gains paths such as `author.name`.
+  Anything that needs logic is a computed column in code.
+
+## Drag and drop, copy and paste
+
+Generated item providers customize these by overriding `createDragAndDropCommand`,
+`createCopyCommand` and `createInitializeCopyCommand`. A dynamic model uses EMF's reflective
+item providers, which have nothing to override, so today it gets EMF's default behavior.
+
+Vernacular already wraps every item provider with a decorator, and its group and partition
+nodes already intercept `createCommand`, as `VernacularEditingDomain` does for Delete. The same
+decorator can consult code first.
+
+**Design:** editing policies, per class, headless, in `org.vernacular.edit`, found through
+subclasses as object actions are:
+
+| Policy | Decides |
+|---|---|
+| Drop | Whether a drop is allowed, which operation it is (move, copy or link), and the command it runs |
+| Copy | What a copy contains (contents, cross-references), and how the copy is set up, such as new identifiers or cleared fields |
+| Paste | Where objects can be pasted, and changes made to them on the way in |
+
+Each policy's result is an EMF command, so a drop or a paste is one undoable change. A
+generated item provider's own overrides keep working underneath; a policy registered in code
+wins, as presentation does.
 
 ## Provisioning new objects
 
@@ -119,33 +352,130 @@ Child creates one object with those values.
   - checks the form as a whole, across fields and against the model;
   - on Finish, builds one compound command that creates the object and creates or changes
     related objects, so the model stays consistent and one undo reverses everything.
-- The **wizard** shows the initializer's form. The generated field pages stay the default,
-  and any page can be replaced with one written in SWT.
+- The **wizard** shows the initializer's form. Without a `wizard` annotation, its pages
+  come from the features' **categories**, as the old framework did: features of one category
+  share a page, in model order, and features without a category go on a first page.
+  - A generated model's GenModel categories reach Vernacular already, through the item
+    provider's `IItemPropertyDescriptor.getCategory()`.
+  - A dynamic model has no GenModel, so a `category` key in the domain annotation
+    (`http://www.vernacular.org/model`) on a feature gives the same.
+  - The property sheet groups by the same categories, so the two views agree.
+  - A `wizard` annotation, or code, still chooses pages explicitly.
+- An application can replace the whole wizard for a class, or one page, named by its title,
+  with one written in SWT. Either way the replacement works on the
+  same initializer, so the provisioning logic stays in one place.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 
-### EMF Forms
+### Declarative layout
 
-EMF Forms renders forms from view models and would make richer pages cheaper. It is not
-planned as a dependency:
+Field pages give each field a row. Richer layouts (sections, columns, field groups, a choice of
+widget) are cheaper to declare than to code.
 
-- The newest release announcement found is 1.25.0, with Eclipse 2020-09.
-- The project says it will leave the Eclipse release train, and that active development or
-  long-term support is to be asked about on its forum.
+**Design:** a small layout model of Vernacular's own, as an Ecore model, so a layout can be
+edited with Vernacular itself. Layouts are kept in the Vernacular model file, with the rest of
+the presentation.
 
-Vernacular targets current Eclipse releases, so depending on it risks being held back. A page
-written with EMF Forms can still be used as a replacement page by an application that accepts
-that dependency.
+- A **layout** is for a class, and inherited by subclasses unless they have their own.
+- It holds **pages**; a page holds **sections**; a section lays out **fields** in one or more
+  columns, in the order given.
+- A **field** names a feature, or a path such as `author.name`, and can give a widget hint (text,
+  multi-line text, check box, drop-down, list, color), a label and help text.
+- A page, section or field can be shown or enabled only when a **condition** holds: the same
+  conditions decorators use in annotations, or a function in code.
+- The same layout can serve the wizard and, later, the property sheet.
+- What a layout can't express stays in code: a replacement page, or the initializer's logic.
+  The model stays small on purpose, so it doesn't become another EMF Forms to maintain.
+
+Without a layout, a wizard has one page per category, as above.
+
+Other options were considered:
+
+| Option | Why not |
+|---|---|
+| EMF Forms | The newest release announcement found is 1.25.0, with Eclipse 2020-09, and the project says it will leave the Eclipse release train |
+| EEF (Extended Editing Framework) | Brings Sirius-style descriptions and the AQL expression language, is built around the Properties view more than wizards, and no recent release of its own was found. Used by Sirius and by Papyrus 7.0 (Eclipse 2025-06), so worth a look if the Properties view should be described declaratively later |
+| Code only (Eclipse Forms toolkit, JFace data binding) | Not declarative; it remains how replacement pages are written |
+
+An application can still use EMF Forms for a replacement page if it accepts that dependency.
+
+## Saving
+
+`DocumentListener` reports that a document was opened, saved, closing, closed or became dirty,
+but nothing can act before a save.
+
+**Design:** a save participant, registered with the document, runs before each save. It can:
+
+- refuse the save with a message, or warn and let the user decide;
+- make changes, such as stamping who changed the model and when, as one command executed just
+  before the save, so the saved document is clean;
+- refuse to save while there are validation errors, as an option.
+
+## Find
+
+**Design:** a headless search over a document or a selected subtree, by text in labels and
+attributes, or by a condition, as decorators use. Results are listed in a Find view or dialog,
+and opening one reveals it in the navigator. Applications can add search providers in code.
+
+## Import, export and reports
+
+**Design:**
+
+- `Importer` and `Exporter` interfaces, in code, registered by the application. Vernacular
+  provides File > Import and File > Export and the wizard around them.
+- An import is one undoable command, so it can be undone whole.
+- A report is an exporter, for example to HTML or PDF, written by the application. Vernacular
+  doesn't bundle a reporting engine.
+
+## Preferences
+
+**Design:**
+
+- Typed settings (name, type, default, category) are declared in the Vernacular model file,
+  and Vernacular builds the preference page from them. Code can add its own pages.
+- Conditions, labels and behavior can read a preference, and the dependency engine watches it,
+  so changing one refreshes everything that depends on it.
+
+## Decisions
+
+- **Object actions are headless, with two user interface layers**: JFace actions in context
+  menus, and optionally Eclipse commands with handlers.
+- **Container paths use `^`, checked against every possible container**, and name a class
+  where the containers differ: `^(Library).name`.
+- **Decorators in annotations cover conditions that need no logic**: a boolean feature, a
+  value present, an empty list or an enumeration literal, also across children by a path.
+- **Wizards can be replaced whole, per class, or one page at a time**, both on the same
+  initializer.
+- **Drag and drop, copy and paste are customized by editing policies** per class, consulted
+  by Vernacular's item provider decorator before the item provider's own commands.
+- **Wizard pages default to feature categories**: the GenModel's for generated models, a
+  `category` key in the domain annotation for dynamic ones, shared with the property sheet.
+- **EMF Forms is not a dependency.** Declarative layout is a small layout model of
+  Vernacular's own.
+- **Computed table columns are required**: a function of the row with its dependencies,
+  optionally editable through a command.
+- **Metadata is split by what it describes**: domain semantics as Ecore annotations,
+  presentation and interaction (layouts included) in a Vernacular model file, and generator
+  settings on the GenModel. Code wins over the file, which wins over
+  annotations; presentation annotations stay supported as shortcuts.
+- **Applications name their Vernacular model files in code.** The files live in the
+  application's bundle, state the package they describe, and combine in order, later files
+  winning. No run-time lookup by name and no extension point for now.
+- **Files refer to the model by name within its package**, and record the model version they
+  were last checked against. An **Update to Current Model Version** command maps names
+  through the model's Cambium migrators; renames are never applied at load time. The IDE
+  checks files against the workspace's models as they change.
+- **Domain semantics have their own annotation source**, `http://www.vernacular.org/model`:
+  `onDelete`, `dependsOn` and `category`. The presentation source is still read for the first
+  two, with a warning.
+- **A move tool**, in the IDE and in code, moves an `.ecore`'s presentation annotations into a
+  Vernacular model file and its domain keys to the domain source. Presentation annotations are
+  not deprecated. Librarian moves to a file.
+- **Eight more areas need customizing**, from real applications: names and localization, the
+  navigator's order and filters, tooltips, undo labels, save hooks, find, import and export
+  (with reports as exporters), and preferences. Each has a design above.
 
 ## Open questions
 
-- **Eclipse commands.** Should object actions also be Eclipse commands with handlers, so they
-  can have key bindings and appear in the main menu and toolbar, or stay JFace actions in
-  context menus?
-- **Container paths.** Is `^` the right notation, and should it follow a specific containment
-  reference rather than any container?
-- **Decorators in annotations.** Which conditions are common enough to declare without code?
-- **Wizard pages.** Does a replacement page plug in per class, per page of the wizard, or
-  both?
-- **Other areas.** Labels and icons, menus and provisioning come from real applications.
-  Other areas, such as property sheet editing or drag and drop, may need the same treatment.
+None at the moment. Every area in this note comes from real applications; new ones are added
+as applications need them.
