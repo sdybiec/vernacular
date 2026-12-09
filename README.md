@@ -583,8 +583,10 @@ Interaction interaction = Interaction.fromAnnotations()
 menu.setInteraction(interaction);
 ```
 
-`EditorContextMenu` uses `Interaction.fromAnnotations()` unless given another. Actions are
-headless, in `org.vernacular.edit`, so they can be tested without a workbench.
+`EditorContextMenu` uses `Interaction.fromAnnotations()` unless given another. In an
+application, override `getInteraction()` in the navigator or an editor; the part's menus use it
+and the part adapts to it. Actions are headless, in `org.vernacular.edit`, so they can be tested
+without a workbench.
 
 Actions that set attributes to fixed values are declared without code. In the Vernacular model
 file:
@@ -603,6 +605,33 @@ As an annotation, `actions` lists them separated by `;`:
   meet; without one the action is always enabled.
 - The id is made from the label (`mark-as-lost`), or given with `id` in the file.
 - Code wins over files, and files over annotations, for actions with the same id.
+
+An action becomes an Eclipse command, with a key binding and a place in the main menu or
+toolbar, by declaring the command in the application's `plugin.xml` with
+`ObjectActionHandler` as its handler, naming the action's id after a colon:
+
+```xml
+<extension point="org.eclipse.ui.commands">
+   <command id="org.example.library.fileUnderScience" name="File Under Science"/>
+</extension>
+<extension point="org.eclipse.ui.handlers">
+   <handler commandId="org.example.library.fileUnderScience"
+         class="org.vernacular.edit.ui.ObjectActionHandler:file-under-science"/>
+</extension>
+<extension point="org.eclipse.ui.bindings">
+   <key commandId="org.example.library.fileUnderScience" sequence="M1+M3+F"
+         contextId="org.eclipse.ui.contexts.window"
+         schemeId="org.eclipse.ui.defaultAcceleratorConfiguration"/>
+</extension>
+```
+
+- The command runs the action on the active part's selection, through the part's editing domain
+  and its `Interaction` (or `Interaction.fromAnnotations()`), as one undoable command.
+- It is enabled when the action is offered for the selection, enabled, and the model isn't
+  read-only.
+- One handler can serve several actions instead: leave out the colon and the id, and give the
+  command an `org.vernacular.edit.ui.objectAction` parameter. The command is then enabled
+  whenever model objects are selected, and the action is checked when it runs.
 
 ### Tables
 

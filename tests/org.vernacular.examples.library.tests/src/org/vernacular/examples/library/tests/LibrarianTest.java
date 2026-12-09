@@ -148,6 +148,21 @@ class LibrarianTest {
 		navigator.setFilterOn("Hide Books Without an Author", false);
 		domain.getCommandStack().undo();
 
+		String fileUnderScience = "org.vernacular.examples.library.fileUnderScience";
+		assertNotNull(window().getService(org.eclipse.ui.keys.IBindingService.class)
+				.getBestActiveBindingFormattedFor(fileUnderScience), "the action's key binding");
+		org.eclipse.emf.ecore.EStructuralFeature category = Library.BOOK.getEStructuralFeature("category");
+		page().activate(navigator);
+		navigator.showTab(navigator.getTabs().get(1));
+		navigator.getViewer().setSelection(new StructuredSelection(dune));
+		settle();
+		window().getService(org.eclipse.ui.handlers.IHandlerService.class).executeCommand(fileUnderScience, null);
+		assertEquals("Science", ((org.eclipse.emf.common.util.Enumerator) dune.eGet(category)).getName(),
+				"the command ran the object action on the selected book");
+		assertEquals("File Under Science", domain.getCommandStack().getUndoCommand().getLabel());
+		domain.getCommandStack().undo();
+		assertEquals("Fiction", ((org.eclipse.emf.common.util.Enumerator) dune.eGet(category)).getName());
+
 		navigator.showTab(navigator.getTabs().get(1));
 		navigator.getOpenInTableAction().run();
 		IEditorReference[] editors = page().getEditorReferences();

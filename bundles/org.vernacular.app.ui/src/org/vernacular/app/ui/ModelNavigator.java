@@ -128,9 +128,17 @@ public abstract class ModelNavigator extends ViewPart
 	/** The filters the user switched, by name, kept across the models the document opens. */
 	private final Map<String, Boolean> switchedFilters = new HashMap<>();
 	private final List<IAction> filterActions = new ArrayList<>();
+	private org.vernacular.edit.Interaction objectInteraction;
 
 	/** The application's document. */
 	protected abstract ModelDocument getDocument();
+
+	private org.vernacular.edit.Interaction interaction() {
+		if (objectInteraction == null) {
+			objectInteraction = getInteraction();
+		}
+		return objectInteraction;
+	}
 
 	/** The tabs; by default from the root class's annotations. */
 	protected NavigatorTabs getNavigatorTabs() {
@@ -140,6 +148,15 @@ public abstract class ModelNavigator extends ViewPart
 	/** How new objects are filled in; by default from the model's annotations. */
 	protected Initialization getInitialization() {
 		return Initialization.fromAnnotations();
+	}
+
+	/**
+	 * The object actions offered in context menus and to commands
+	 * ({@link org.vernacular.edit.ui.ObjectActionHandler}); by default from the
+	 * Vernacular model files and annotations.
+	 */
+	protected org.vernacular.edit.Interaction getInteraction() {
+		return org.vernacular.edit.Interaction.fromAnnotations();
 	}
 
 	/** Adds the application's menu contributions to a tab's context menu. */
@@ -234,6 +251,7 @@ public abstract class ModelNavigator extends ViewPart
 
 	private void hookMenu(TreeViewer viewer, Tab tab) {
 		EditorContextMenu menu = new EditorContextMenu(getEditingDomain(), getInitialization());
+		menu.setInteraction(interaction());
 		menu.setEmptySelectionTarget(() -> emptySelectionTarget(tab, viewer));
 		// The root's references that other tabs show are not offered here.
 		menu.setChildFilter(descriptor -> {
@@ -412,6 +430,9 @@ public abstract class ModelNavigator extends ViewPart
 		}
 		if (type == IPropertySheetPage.class && getDocument() != null) {
 			return type.cast(createPropertySheetPage());
+		}
+		if (type == org.vernacular.edit.Interaction.class) {
+			return type.cast(interaction());
 		}
 		EditorValidation validation = getDocument().getValidation();
 		T adapter = validation == null ? null : validation.getAdapter(type);
