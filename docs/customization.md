@@ -1,8 +1,10 @@
 # Customization (design draft)
 
-This note describes how applications customize labels, icons, context menus, table columns,
-drag and drop, copy and paste, and the provisioning of new objects. It is a draft for discussion: nothing in it is built yet, and the
-names are placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
+This note describes how applications customize what Vernacular shows and does: names, labels,
+icons, tooltips, the navigator's tree, context menus, undo labels, table columns, drag and
+drop, copy and paste, the provisioning of new objects, saving, find, import and export, and
+preferences. It is a draft for discussion: nothing in it is built yet, and the names are
+placeholders. The [roadmap](roadmap.md)'s stage 7 covers the related behavior of the
 model itself.
 
 ## Why
@@ -22,6 +24,15 @@ applications also need behavior that annotations can't express:
   a copy contains.
 - **Initialization wizards** whose pages and logic go well beyond a field per feature, and
   that create or change related objects to keep the model consistent.
+- **Names** in the user's terms and language, not identifiers, for classes, features and
+  enumeration values.
+- **The navigator's tree**, sorted, filtered, and with some objects hidden.
+- **Tooltips** computed from the object.
+- **Undo labels** that say what a change did.
+- **Saving** that stamps values or refuses to save.
+- **Find**, by text or by condition.
+- **Import, export and reports.**
+- **Preferences** that affect presentation and behavior.
 
 With the old framework, much of this lived in generated classes edited by hand, including
 overrides in generated item providers, and the notification gatherer told the user interface
@@ -46,7 +57,7 @@ suits a different kind of metadata, so it is split by what it describes.
 | Home | Holds | Why there |
 |---|---|---|
 | Ecore annotations | **Domain semantics**: validation rules (source `http://www.vernacular.org/validation`); `onDelete` integrity, `dependsOn` for derived features and feature categories (source `http://www.vernacular.org/model`) | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
-| A Vernacular model file, in the application's bundle | **Presentation and interaction**: labels, icons and decorators, navigator tabs, grouping and partitioning, table columns, object actions, wizards and layouts | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
+| A Vernacular model file, in the application's bundle | **Presentation and interaction**: display names and their translations, labels, tooltips, icons and decorators, navigator tabs, grouping, partitioning, order and filters, table columns, object actions, wizards and layouts, preferences | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
 | GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
 
 **Precedence:** code wins over the Vernacular model file, which wins over annotations.
@@ -160,8 +171,29 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 - Paths are checked against the model when they are declared, so a typo fails with a message
   naming the feature, as `dependsOn` does today.
 - Notifications are batched per command, so one undoable change refreshes each label once.
+- A **preference** can be watched like a feature, so changing one refreshes whatever depends
+  on it (see Preferences).
 
 `dependsOn` and label templates become clients of the engine and keep their syntax.
+
+## Names and localization
+
+Today a dynamic model shows its identifiers, humanized by `Presentation.humanize(...)`: class
+names in wizards, feature names on fields and group nodes. Enumeration values show their raw
+literals. A generated model gets names from its `plugin.properties`, which can be translated;
+a dynamic model can't.
+
+**Design:**
+
+- The Vernacular model file gives display names to classes (singular and plural, such as
+  "Book" and "Books"), features and enumeration values, and a description for each, used as
+  help text in wizards and the property sheet.
+- Any name or description can be a `%key`, looked up in a properties file next to the model
+  file and translated by locale, as `plugin.properties` is.
+- A name comes from the file first, then from a generated item provider's strings, then from
+  the humanized identifier as today.
+- Group nodes use the plural, wizards and the New Child menu the singular, and undo labels
+  both.
 
 ## Labels
 
@@ -176,6 +208,13 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 - Styled labels, with fonts and colors, could use the same two forms, returning styled text.
 
 Labels are recomputed only for objects the engine reports, and only once per command.
+
+## Tooltips
+
+Tree items and table cells have no hover text today.
+
+**Design:** a tooltip is a template or a function with its dependencies, as a label is, for a
+class; a table column can have its own, for its cells. With neither, there is no tooltip.
 
 ## Icons and decorators
 
@@ -198,6 +237,22 @@ An object's icon is its base image plus decorators.
   severity, which already follows children.
 
 Decorated images are cached by base image and decorators, so equal icons share one image.
+
+## The navigator's tree
+
+The navigator's children can be grouped and partitioned, but they always appear in model
+order, and nothing can be filtered or hidden. Tables sort by their headers.
+
+**Design,** per reference or group node:
+
+- **Order:** by a feature or path, by label, or by a comparator in code. A sorted list can't be
+  reordered by dragging, since its order comes from the sort.
+- **Filters:** a condition, as decorators use, or a predicate in code. A filter can be marked
+  switchable, so the user turns it on and off in the view menu.
+- **Hidden classes:** objects of these classes don't appear in the tree.
+
+Filters and hidden classes change only what the tree shows. Counts such as `{books#}` and the
+deletion plan still see the whole model.
 
 ## Context menus
 
@@ -226,6 +281,17 @@ An object action has two layers:
 - **User interface**: shown as a JFace action in context menus, and optionally registered as an
   Eclipse command with a handler, so it can have a key binding and appear in the main menu and
   toolbar. Key bindings only reach actions through commands.
+
+## Undo labels
+
+The Undo and Redo menus show EMF's generic command names, such as "Undo Set".
+
+**Design:**
+
+- Object actions and editing policies label their commands with a template, such as
+  "Check Out {title}".
+- Vernacular's editing domain names EMF's own commands from display names and labels: "Change
+  Pages of Dune", "Add Book to Library", "Delete Frank Herbert".
 
 ## Table columns
 
@@ -333,6 +399,43 @@ Other options were considered:
 
 An application can still use EMF Forms for a replacement page if it accepts that dependency.
 
+## Saving
+
+`DocumentListener` reports that a document was opened, saved, closing, closed or became dirty,
+but nothing can act before a save.
+
+**Design:** a save participant, registered with the document, runs before each save. It can:
+
+- refuse the save with a message, or warn and let the user decide;
+- make changes, such as stamping who changed the model and when, as one command executed just
+  before the save, so the saved document is clean;
+- refuse to save while there are validation errors, as an option.
+
+## Find
+
+**Design:** a headless search over a document or a selected subtree, by text in labels and
+attributes, or by a condition, as decorators use. Results are listed in a Find view or dialog,
+and opening one reveals it in the navigator. Applications can add search providers in code.
+
+## Import, export and reports
+
+**Design:**
+
+- `Importer` and `Exporter` interfaces, in code, registered by the application. Vernacular
+  provides File > Import and File > Export and the wizard around them.
+- An import is one undoable command, so it can be undone whole.
+- A report is an exporter, for example to HTML or PDF, written by the application. Vernacular
+  doesn't bundle a reporting engine.
+
+## Preferences
+
+**Design:**
+
+- Typed settings (name, type, default, category) are declared in the Vernacular model file,
+  and Vernacular builds the preference page from them. Code can add its own pages.
+- Conditions, labels and behavior can read a preference, and the dependency engine watches it,
+  so changing one refreshes everything that depends on it.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
@@ -368,9 +471,11 @@ An application can still use EMF Forms for a replacement page if it accepts that
 - **A move tool**, in the IDE and in code, moves an `.ecore`'s presentation annotations into a
   Vernacular model file and its domain keys to the domain source. Presentation annotations are
   not deprecated. Librarian moves to a file.
+- **Eight more areas need customizing**, from real applications: names and localization, the
+  navigator's order and filters, tooltips, undo labels, save hooks, find, import and export
+  (with reports as exporters), and preferences. Each has a design above.
 
 ## Open questions
 
-- **Other areas.** Labels and icons, menus, table columns, drag and drop, copy and paste, and
-  provisioning come from real applications. Property sheet editors can already be chosen in
-  code, per feature, type or name. Other areas may still need the same treatment.
+None at the moment. Every area in this note comes from real applications; new ones are added
+as applications need them.
