@@ -57,6 +57,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		register(documentActions.getSaveAction());
 		register(documentActions.getSaveAsAction());
 		register(documentActions.getCloseAction());
+		register(documentActions.getFindAction());
 		quit = register(ActionFactory.QUIT.create(window));
 		undo = register(ActionFactory.UNDO.create(window));
 		redo = register(ActionFactory.REDO.create(window));
@@ -92,6 +93,8 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		edit.add(new Separator());
 		edit.add(delete);
 		edit.add(selectAll);
+		edit.add(new Separator());
+		edit.add(documentActions.getFindAction());
 		edit.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
 		menuBar.add(edit);
 

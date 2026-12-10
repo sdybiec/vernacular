@@ -544,6 +544,10 @@ the validation option, and `Interaction.confirmSave` asks the user in the applic
 attributes, or by a condition, as decorators use. Results are listed in a Find view or dialog,
 and opening one reveals it in the navigator. Applications can add search providers in code.
 
+**Built** (stage 13): `Finder`, `FindQuery`, `FindResult`, `FindMatch` and `SearchProvider` in
+`org.vernacular.edit.find`, with a `Finder` on each `ModelDocument`. Edit > Find opens
+`FindDialog` through `Interaction.askFind`, and `FindView` lists the matches.
+
 ## Import, export and reports
 
 **Design:**

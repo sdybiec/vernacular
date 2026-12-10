@@ -12,8 +12,12 @@ package org.vernacular.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.GroupMarker;
@@ -21,11 +25,19 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.Separator;
+import org.eclipse.jface.viewers.ISelectionProvider;
+import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.window.IShellProvider;
+import org.eclipse.ui.IWorkbenchPart;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.CompoundContributionItem;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.Interaction.Answer;
+import org.vernacular.edit.find.FindQuery;
+import org.vernacular.edit.find.FindResult;
 
 /**
  * The application's File actions on its document: New, Open, Save, Save As,
@@ -48,6 +60,7 @@ public class DocumentActions {
 	private final IAction saveAction = action("&Save", this::save);
 	private final IAction saveAsAction = action("Save &As...", this::saveAs);
 	private final IAction closeAction = action("&Close", this::close);
+	private final IAction findAction = action("&Find...", this::find);
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -88,6 +101,8 @@ public class DocumentActions {
 		command(saveAction, "org.eclipse.ui.file.save");
 		command(saveAsAction, "org.eclipse.ui.file.saveAs");
 		command(closeAction, "org.eclipse.ui.file.close");
+		// Ctrl+F, unless the active part handles Find itself.
+		command(findAction, "org.eclipse.ui.edit.findReplace");
 		document.addListener(listener);
 		// Bindery's questions partway through an action, such as whether to upgrade an old model, are asked here.
 		document.setWarningHandler(warning -> interaction.answerWarning(shell.getShell(), warning));
@@ -122,6 +137,7 @@ public class DocumentActions {
 		saveAction.setEnabled(document.isOpen() && document.isDirty());
 		saveAsAction.setEnabled(document.isOpen());
 		closeAction.setEnabled(document.isOpen());
+		findAction.setEnabled(document.isOpen());
 	}
 
 	public IAction getNewAction() {
@@ -142,6 +158,65 @@ public class DocumentActions {
 
 	public IAction getCloseAction() {
 		return closeAction;
+	}
+
+	/** Edit &gt; Find: asks what to find and lists the matches in the Find view. */
+	public IAction getFindAction() {
+		return findAction;
+	}
+
+	private void find() {
+		if (!document.isOpen()) {
+			return;
+		}
+		EObject selected = selectedObject();
+		String label = null;
+		if (selected != null) {
+			AdapterFactoryLabelProvider labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+			label = labels.getText(selected);
+			labels.dispose();
+		}
+		FindDialog.Request request = interaction.askFind(shell.getShell(), label);
+		if (request != null) {
+			find(request.query(), request.inSelection() && selected != null ? selected : document.getRoot());
+		}
+	}
+
+	/**
+	 * Searches the document from {@code scope}, which it contains, and shows
+	 * the matches in the Find view, opening it if the workbench is running.
+	 */
+	public FindResult find(FindQuery query, EObject scope) {
+		FindResult result = document.getFinder().find(scope, query, document.getLabelAdapterFactory());
+		IWorkbenchWindow window = PlatformUI.isWorkbenchRunning()
+				? PlatformUI.getWorkbench().getActiveWorkbenchWindow()
+				: null;
+		if (window != null && window.getActivePage() != null) {
+			try {
+				FindView view = (FindView) window.getActivePage().showView(FindView.ID);
+				view.show(document, result);
+			} catch (PartInitException e) {
+				interaction.showError(shell.getShell(), "Find",
+						new BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
+			}
+		}
+		return result;
+	}
+
+	/** The object selected in the active part, if it is in the document. */
+	private EObject selectedObject() {
+		IWorkbenchWindow window = PlatformUI.isWorkbenchRunning()
+				? PlatformUI.getWorkbench().getActiveWorkbenchWindow()
+				: null;
+		IWorkbenchPart part = window == null || window.getActivePage() == null ? null
+				: window.getActivePage().getActivePart();
+		ISelectionProvider provider = part == null ? null : part.getSite().getSelectionProvider();
+		if (provider != null && provider.getSelection() instanceof IStructuredSelection selection
+				&& selection.getFirstElement() instanceof EObject object && document.getRoot() != null
+				&& EcoreUtil.isAncestor(document.getRoot(), object)) {
+			return object;
+		}
+		return null;
 	}
 
 	/** Adds the actions and the recent models to a File menu. */

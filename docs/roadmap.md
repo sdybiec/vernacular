@@ -243,7 +243,7 @@ Saving, finding, moving data in and out, and preferences.
 | | |
 |---|---|
 | ✅ | Save participants: run before a save, refuse it or warn, stamp values in one command just before saving, and optionally refuse while there are validation errors |
-| | Find: a headless search by text or by condition, over a document or a subtree, with results that reveal objects in the navigator; search providers in code |
+| ✅ | Find: a headless search by text or by condition, over a document or a subtree, with results that reveal objects in the navigator; search providers in code |
 | | Import and export: `Importer` and `Exporter` interfaces, File > Import and Export, an import as one undoable command, and reports as exporters. No bundled reporting engine |
 | | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
 | | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
