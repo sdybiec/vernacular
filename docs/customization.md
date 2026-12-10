@@ -3,9 +3,9 @@
 This note describes how applications customize what Vernacular shows and does: names, labels,
 icons, tooltips, the navigator's tree, context menus, undo labels, table columns, drag and
 drop, copy and paste, value editors and data types, the provisioning of new objects, saving,
-find, import and export, and preferences. It is a draft for discussion: nothing in it is built yet, and the names are
-placeholders. The [roadmap](roadmap.md)'s stages 7 to 13 plan the work, and stage 11
-covers the related behavior of the model itself.
+find, import and export, preferences, and forms for existing objects. It is a draft for discussion: nothing in it is built yet, and the names are
+placeholders. The [roadmap](roadmap.md)'s stages 7 to 13 plan the work, stage 11
+covers the related behavior of the model itself; stage 15 lays out existing objects.
 
 ## Why
 
@@ -398,10 +398,10 @@ What EMF's cell editors do with values fits forms; their widgets don't.
 **Built** (stage 12): `ValueEditor`, `ValueEditors`, `EditedValue`, `DisplayFormat` and
 `Facets` in `org.vernacular.edit.value`; `ValueCellEditors` and `ValueFields` render them. The
 widget kinds are text, multi-line text, text with suggestions, check box, drop-down, color, the
-list dialog, and custom cell editors. A spinner and a date picker are left for later: neither
-SWT control can show an empty value, and the built-in date formats already read dates typed
-in the locale. Display formats are set in code; formats in the Vernacular model file come with
-the layout model.
+list dialog, and custom cell editors. A spinner and a date picker are left for later ([More
+value editors](#more-value-editors), stage 15): neither SWT control can show an empty value,
+and the built-in date formats already read dates typed in the locale. Display formats are set
+in code; formats in the Vernacular model file come with the layout model.
 
 ### Custom data types
 
@@ -488,7 +488,8 @@ the presentation.
   label and help text.
 - A page, section or field can be shown or enabled only when a **condition** holds: the same
   conditions decorators use in annotations, or a function in code.
-- The same layout can serve the wizard and, later, the property sheet.
+- The same layout can serve the wizard and, later, existing objects ([Forms for existing
+  objects](#forms-for-existing-objects)).
 - What a layout can't express stays in code: a replacement page, or the initializer's logic.
   The model stays small on purpose, so it doesn't become another EMF Forms to maintain.
 
@@ -509,7 +510,7 @@ element of its own and is inherited as pages already were.
   A hidden field keeps any value the user gave it.
 - The file checker reports pages with nothing on them, sections without fields or columns,
   features that can't be filled in, bad paths and conditions, and missing translations.
-- The property sheet doesn't use layouts yet.
+- The property sheet doesn't use layouts; stage 15 lays out existing objects in a Form view.
 
 Other options were considered:
 
@@ -520,6 +521,79 @@ Other options were considered:
 | Code only (Eclipse Forms toolkit, JFace data binding) | Not declarative; it remains how replacement pages are written |
 
 An application can still use EMF Forms for a replacement page if it accepts that dependency.
+
+## Forms for existing objects
+
+A wizard lays out a new object; the property sheet shows an existing one as a flat, sorted list
+of features. Applications with many features per object want the existing object laid out the
+same way: grouped in pages and sections, with fields shown and enabled by conditions.
+
+**Design:** a **Form view**, beside the property sheet, that follows the selection and lays out
+the selected object as its layout says.
+
+- **Pages are tabs**, each with its features one per row and then its sections. Sections keep
+  their titles and columns, and fields their widgets, labels and help, as in wizards.
+- **Each field changes the model at once**, through one command, so Undo takes it back and the
+  document's dirty state follows. A field whose value changes elsewhere, by another view, Undo
+  or a reaction, shows the new value. A field that doesn't convert or breaks a facet changes
+  nothing and says why, as in the wizard.
+- **Conditions are checked again** after each change: pages, sections and fields are shown or
+  hidden, and fields enabled or disabled, as the object changes. A feature that conditional
+  editing makes read-only (stage 11) is disabled whatever its layout says.
+- **Problems.** A field shows the validation problems of its feature with a marker, as the
+  property sheet does.
+- **Path fields**, such as `author.name`, show their value and can't be edited, as in wizards.
+- **The same value editors** as wizards and the property sheet, so a widget declared once
+  serves all three.
+- **Headless first.** What the form shows, its conditions and its binding to the model live
+  in `org.vernacular.edit`, tested without a workbench; the view in `org.vernacular.app.ui`
+  only renders it. Applications without the view can show the form in a view or editor of their
+  own.
+
+**Which layout.** By default, a class's form uses its wizard layout, so one layout serves
+both. A class can declare a separate **form layout** when the two should differ, for example
+when its wizard asks for only a few features: a `form` element beside `wizard` in the Vernacular
+model file, the same key among the presentation annotations, or `Initialization.form(EClass,
+List<Page>)` in code. It is inherited by subclasses as the wizard layout is, and checked by the
+file checker. Without either, the form has one page per category, as wizards do.
+
+**Not chosen:**
+
+| Option | Why not |
+|---|---|
+| Eclipse's tabbed Properties view | The standard look, in the Properties view itself, but its tabs and sections are declared per contributor in `plugin.xml`, and a layout that varies by class and condition needs a tab descriptor provider and section classes of its own. A Form view needs neither, and the property sheet stays for the features a layout leaves out |
+| A form inside the document editor | Ties the form to one editor; a view serves the navigator, tables and editors alike, and an application can still embed the headless form in its editor |
+| Always the same layout as the wizard | A wizard often asks for less than the form should show |
+| Always a separate layout | Most classes would declare the same layout twice |
+
+### More value editors
+
+Stage 12 left out a spinner and a date picker, because neither SWT control can show an empty
+value. Applications also need choosers, check lists and masked text.
+
+- **Date:** the text field, as today, with a button beside it that opens a pop-up calendar.
+  Empty text is no value, and dates typed in the locale still work.
+- **Spinner:** only for a number that always has a value, a primitive or a required feature,
+  within its facet bounds. An optional number keeps the text field, which can be empty.
+- **Slider or scale:** for a bounded number, such as a rating or a percentage, with the same
+  rule as the spinner.
+- **File or folder chooser:** text with a Browse button, for a path or a URI, with a choice of
+  file or folder and the file name patterns to offer.
+- **Checklist:** check boxes for a many-valued enumeration or reference with a short list of
+  choices, instead of the list dialog.
+- **Password:** masked text, for a value that shouldn't be shown.
+
+Each is a widget kind of `ValueEditor`, named for the Vernacular model file and annotations
+(`date`, `spinner`, `slider`, `file`, `folder`, `checklist`, `password`), and rendered as a
+form field in wizards and the Form view, and as a cell editor in the property sheet and tables
+where one fits. A dialog-based editor in a table cell opens the same dialog.
+
+**Not chosen:**
+
+| Option | Why not |
+|---|---|
+| A "no value" check box beside every spinner and date picker | Doubles the controls for the common case; a text field already shows an empty value |
+| Spinner and date picker for required values only, with no calendar for optional dates | Optional dates are the common case in real models |
 
 ## Saving
 
