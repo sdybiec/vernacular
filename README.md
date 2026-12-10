@@ -1635,6 +1635,8 @@ the perspective and the navigator. By default:
 - labels, icons and children come from the edit plug-in's item providers;
 - rules come from the model's validation annotations, and the perspective shows the Problems
   view;
+- the perspective shows the Properties and Form views below the editors, and Window > Show
+  View offers the Find view, which Edit > Find also opens;
 - each package gets a starter Vernacular model file, `model/<package>.vernacular`, naming the
   package and its current model version, which the model class's `loadPresentation()` loads
   before the document is made. Presentation you put there wins over the model's annotations.
@@ -1645,6 +1647,8 @@ the perspective and the navigator. By default:
   - its table columns: the label, then each stored, single-valued feature that has a property;
   - its wizard pages, where any of those features has a property category: the uncategorized
     features on a page named after the class, then a page per category.
+  - one example preference, `example`, used by nothing, so Window > Preferences shows the
+    application's preference page from the start; rename it and use it, or delete it.
 - a `<Model>Customization` class holds the application's code hooks: `createBehavior()`,
   `createInteraction()`, `createInitialization()` and `configure(document)`, for save
   participants, importers and exporters. Each starts empty; mark the ones you fill in

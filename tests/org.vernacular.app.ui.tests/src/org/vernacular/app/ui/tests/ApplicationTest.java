@@ -44,6 +44,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.NavigatorTabs;
 import org.vernacular.app.ui.ContentsView;
+import org.vernacular.app.ui.FindView;
 import org.vernacular.app.ui.FormView;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.app.ui.ModelActionBarAdvisor;
@@ -126,7 +127,7 @@ class ApplicationTest {
 			assertNotNull(page.findView("org.vernacular.app.ui.tests.other"));
 			assertTrue(page.isEditorAreaVisible());
 			assertEquals(List.of("org.vernacular.app.ui.tests.other", ContentsView.ID, ReferencesView.ID,
-					FormView.ID, IPageLayout.ID_PROP_SHEET), List.of(page.getShowViewShortcuts()));
+					FormView.ID, FindView.ID, IPageLayout.ID_PROP_SHEET), List.of(page.getShowViewShortcuts()));
 		} finally {
 			page.closePerspective(perspective, false, false);
 			page.setPerspective(original);

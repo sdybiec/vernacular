@@ -8,16 +8,17 @@ package <%=ApplicationNames.packageName(genModel)%>;
 
 <%genModel.markImportLocation(stringBuffer);%>
 <%genModel.addImport("org.vernacular.app.ui.ModelPerspective");%>
-<%if (problems) {%>
 <%genModel.addImport("java.util.List");%>
 <%genModel.addImport("org.eclipse.ui.IPageLayout");%>
+<%genModel.addImport("org.vernacular.app.ui.FormView");%>
+<%if (problems) {%>
 <%genModel.addImport("org.vernacular.validation.ui.ProblemsView");%>
 <%}%>
 
 /**
  * <!-- begin-user-doc -->
- * The <%=ApplicationNames.applicationName(genModel)%> perspective: the navigator on the left, editors above<%if (problems) {%> and
- * the Problems view below<%}%>.
+ * The <%=ApplicationNames.applicationName(genModel)%> perspective: the navigator on the left, editors above, and
+ * <%if (problems) {%>the Problems view, <%}%>the Properties view and the Form view below.
  * <!-- end-user-doc -->
  * @generated
  */
@@ -41,7 +42,6 @@ public class <%=className%> extends ModelPerspective
 	{
 		return <%=ApplicationNames.navigatorClassName(genModel)%>.ID;
 	}
-<%if (problems) {%>
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -51,9 +51,8 @@ public class <%=className%> extends ModelPerspective
 	@Override
 	protected List<String> getBottomViewIds()
 	{
-		return List.of(ProblemsView.ID, IPageLayout.ID_PROP_SHEET);
+		return List.of(<%if (problems) {%>ProblemsView.ID, <%}%>IPageLayout.ID_PROP_SHEET, FormView.ID);
 	}
-<%}%>
 
 }
 <%genModel.emitSortedImports();%>

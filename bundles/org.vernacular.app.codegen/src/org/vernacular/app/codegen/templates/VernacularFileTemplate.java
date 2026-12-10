@@ -19,10 +19,10 @@ public class VernacularFileTemplate
   protected final String TEXT_2 = ", written out from the GenModel once and never" + NL + "  overwritten: change it here. Each class's label shows its label feature, its table lists the" + NL + "  features that have properties, and features with a property category go on wizard pages by" + NL + "  category. See the README's \"Where each customization goes\" for what else a class can declare." + NL + "-->" + NL + "<vernacular:VernacularModel xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\"" + NL + "    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"" + NL + "    xmlns:vernacular=\"http://www.vernacular.org/file/1.0\"" + NL + "    packageURI=\"";
   protected final String TEXT_3 = "\"";
   protected final String TEXT_4 = " modelVersion=\"";
-  protected final String TEXT_5 = "/>";
-  protected final String TEXT_6 = ">";
-  protected final String TEXT_7 = NL + "  <classes name=\"";
-  protected final String TEXT_8 = " label=\"";
+  protected final String TEXT_5 = ">";
+  protected final String TEXT_6 = NL + "  <classes name=\"";
+  protected final String TEXT_7 = " label=\"";
+  protected final String TEXT_8 = "/>";
   protected final String TEXT_9 = NL + "    <columns xsi:type=\"vernacular:LabelColumn\"/>";
   protected final String TEXT_10 = NL + "    <columns xsi:type=\"vernacular:FeatureColumn\" feature=\"";
   protected final String TEXT_11 = "\"/>";
@@ -32,7 +32,7 @@ public class VernacularFileTemplate
   protected final String TEXT_15 = "</features>";
   protected final String TEXT_16 = NL + "    </wizard>";
   protected final String TEXT_17 = NL + "  </classes>";
-  protected final String TEXT_18 = NL + "</vernacular:VernacularModel>";
+  protected final String TEXT_18 = NL + "  <!-- An example preference, used by nothing yet, to show the form: it appears under" + NL + "       Window > Preferences, and a condition or label template reads it as $example." + NL + "       Rename it and use it, or delete it. -->" + NL + "  <preferences name=\"example\" type=\"boolean\" defaultValue=\"false\" label=\"Example setting\"/>" + NL + "</vernacular:VernacularModel>";
   protected final String TEXT_19 = NL;
 
   public String generate(Object argument)
@@ -51,23 +51,20 @@ public class VernacularFileTemplate
     stringBuffer.append(version);
     stringBuffer.append(TEXT_3);
     }
-    if (entries.isEmpty()) {
     stringBuffer.append(TEXT_5);
-    } else {
-    stringBuffer.append(TEXT_6);
     for (StarterFile.ClassEntry entry : entries) {
-    stringBuffer.append(TEXT_7);
+    stringBuffer.append(TEXT_6);
     stringBuffer.append(ApplicationNames.xml(entry.name()));
     stringBuffer.append(TEXT_3);
     if (entry.label() != null) {
-    stringBuffer.append(TEXT_8);
+    stringBuffer.append(TEXT_7);
     stringBuffer.append(ApplicationNames.xml(entry.label()));
     stringBuffer.append(TEXT_3);
     }
     if (entry.columns().isEmpty() && entry.pages().isEmpty()) {
-    stringBuffer.append(TEXT_5);
+    stringBuffer.append(TEXT_8);
     } else {
-    stringBuffer.append(TEXT_6);
+    stringBuffer.append(TEXT_5);
     if (!entry.columns().isEmpty()) {
     stringBuffer.append(TEXT_9);
     for (String column : entry.columns()) {
@@ -91,7 +88,6 @@ public class VernacularFileTemplate
     }
     }
     stringBuffer.append(TEXT_18);
-    }
     stringBuffer.append(TEXT_19);
     return stringBuffer.toString();
   }
