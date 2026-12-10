@@ -16,7 +16,9 @@ import java.util.concurrent.Executor;
 
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
+import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.swt.widgets.Display;
@@ -24,10 +26,14 @@ import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+import org.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentConflicts;
 import com.humanfactor.bindery.core.EDocumentEngine;
 import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentError;
+import com.humanfactor.bindery.core.EDocumentException;
 import com.humanfactor.bindery.core.EDocumentListener;
 import com.humanfactor.bindery.engine.cdo.CdoDocument;
 import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
@@ -37,7 +43,10 @@ import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
  * object's state and locks as overlays on its icon
  * ({@link SharedStateAdapterFactory}), Commit and Rollback in the File menu
  * after Save As... and in the toolbar after Save, and File &gt; Open Shared...
- * after Open..., which asks with Bindery's location dialog.
+ * after Open..., which asks with Bindery's location dialog. When another
+ * user's commit leaves objects in conflict, or Commit is refused because of
+ * one (EDOC-701), it asks what to keep with a {@link ConflictDialog}; File &gt;
+ * Resolve Conflicts... asks again.
  * <p>
  * An application installs it once, when it creates its workbench advisor and
  * before the workbench window opens:
@@ -60,6 +69,12 @@ public final class SharedModels {
 	private final IAction openSharedAction = action("Open S&hared...", this::openShared);
 	private final IAction commitAction = action("Co&mmit", this::commit);
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
+	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
+
+	private ConflictResolver resolver = ConflictResolver.dialog();
+	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
+	private boolean resolving;
+	private boolean resolvePending;
 
 	private CommandStack stack;
 	private EDocument followed;
@@ -109,6 +124,16 @@ public final class SharedModels {
 		@Override
 		public void conflictsChanged(ModelDocument changed, boolean conflicts) {
 			refresh();
+			// Another user's commit left objects in conflict: ask what to keep, once the event is over.
+			if (conflicts && !resolving && !resolvePending) {
+				resolvePending = true;
+				display.execute(() -> {
+					resolvePending = false;
+					if (document.hasConflicts()) {
+						resolveConflicts();
+					}
+				});
+			}
 		}
 	};
 
@@ -119,6 +144,7 @@ public final class SharedModels {
 		openSharedAction.setId("org.vernacular.cdo.ui.openShared");
 		commitAction.setId("org.vernacular.cdo.ui.commit");
 		rollbackAction.setId("org.vernacular.cdo.ui.rollback");
+		resolveAction.setId("org.vernacular.cdo.ui.resolveConflicts");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, document::getEDocument);
 			layers.add(layer);
@@ -127,6 +153,7 @@ public final class SharedModels {
 		actions.addOpenAction(openSharedAction);
 		actions.addSaveAction(commitAction);
 		actions.addSaveAction(rollbackAction);
+		actions.addSaveAction(resolveAction);
 		document.addListener(listener);
 		follow();
 		update();
@@ -167,6 +194,23 @@ public final class SharedModels {
 		return rollbackAction;
 	}
 
+	/** Resolve Conflicts...: asks again what to keep for the objects in conflict. */
+	public IAction getResolveConflictsAction() {
+		return resolveAction;
+	}
+
+	/** Asks about conflicts another way, such as in tests. */
+	public SharedModels setConflictResolver(ConflictResolver resolver) {
+		this.resolver = Objects.requireNonNull(resolver, "resolver");
+		return this;
+	}
+
+	/** Turns values into text in the conflict dialog as these value editors do; by default from annotations. */
+	public SharedModels setValueEditors(ValueEditors editors) {
+		this.valueEditors = Objects.requireNonNull(editors, "editors");
+		return this;
+	}
+
 	/** The state overlay layers, one for each set of item providers below, such as to move an overlay. */
 	public List<SharedStateAdapterFactory> getStateLayers() {
 		return List.copyOf(layers);
@@ -177,6 +221,7 @@ public final class SharedModels {
 		boolean writable = document.isOpen() && document.isShared() && !document.isReadOnly();
 		commitAction.setEnabled(writable && document.isDirty());
 		rollbackAction.setEnabled(writable && document.isDirty());
+		resolveAction.setEnabled(writable && document.hasConflicts());
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
 	}
 
@@ -227,9 +272,47 @@ public final class SharedModels {
 
 	private void commit() {
 		if (document.isDirty()) {
-			actions.saveDocument();
+			Diagnostic committed = document.save();
+			if (committed.getCode() == EDocumentError.COMMIT_REFUSED.getNumber() && document.hasConflicts()) {
+				// Refused because objects are in conflict (EDOC-701): ask what to keep; then the user commits again.
+				resolveConflicts();
+			} else if (committed.getSeverity() >= Diagnostic.ERROR && committed.getSeverity() != Diagnostic.CANCEL) {
+				// Such as EDOC-704, which names the locked object and the user holding it.
+				actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
+			}
 		}
 		refresh();
+	}
+
+	/** Shows the objects in conflict and resolves them as the user chooses, or rolls back. */
+	private void resolveConflicts() {
+		EDocument shared = document.getEDocument();
+		EDocumentConflicts conflicts = shared == null ? null : shared.getConflicts();
+		if (resolving || conflicts == null || conflicts.getConflicts().isEmpty()) {
+			return;
+		}
+		resolving = true;
+		try {
+			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors);
+			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
+					shared.getDisplayName());
+			if (outcome == ConflictChoices.Outcome.RESOLVE) {
+				conflicts.resolve(choices.getChoices(), null);
+			} else if (outcome == ConflictChoices.Outcome.ROLL_BACK && shared instanceof CdoDocument cdo) {
+				cdo.rollback();
+			}
+		} catch (EDocumentException e) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Resolve Failed",
+					e.getDiagnostic());
+		} finally {
+			resolving = false;
+		}
+		refresh();
+	}
+
+	private String label(Object object) {
+		Object provider = document.getLabelAdapterFactory().adapt(object, IItemLabelProvider.class);
+		return provider instanceof IItemLabelProvider labels ? labels.getText(object) : String.valueOf(object);
 	}
 
 	private void rollback() {

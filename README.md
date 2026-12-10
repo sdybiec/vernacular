@@ -1719,6 +1719,15 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   Save; Rollback asks first, through `Interaction.confirmRollback`.
 - **File > Open Shared...** follows Open... and asks with Bindery's location dialog
   (`Interaction.chooseShared`).
+- **Conflicts.** When another user's commit leaves objects in conflict, or Commit is refused for
+  them (EDOC-701), the conflict dialog lists each object with its conflicting features, my value
+  and theirs. For each object the user keeps mine (the default: their changes, with mine reapplied
+  on top) or theirs; an object they deleted can only keep theirs. **Roll Back** discards every
+  uncommitted change, and Cancel leaves the conflicts for **File > Resolve Conflicts...**. Values
+  are shown with the value editors' text, and passwords stay hidden. Replace the dialog with
+  `setConflictResolver`, which gets a `ConflictChoices` to fill in. A commit refused because
+  another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
+  user.
 
 ## Where each customization goes
 
@@ -1869,7 +1878,7 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
-| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback and Open Shared... |
+| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared... and the conflict dialog |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
@@ -1886,7 +1895,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
-| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared... |
+| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 
