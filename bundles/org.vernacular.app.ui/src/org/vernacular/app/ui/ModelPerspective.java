@@ -31,11 +31,11 @@ public abstract class ModelPerspective implements IPerspectiveFactory {
 
 	/**
 	 * Views offered in Window &gt; Show View: by default the views below the
-	 * editors, the Contents, References and Form views, and the Properties view.
+	 * editors, the Contents, References, Form and Find views, and the Properties view.
 	 */
 	protected List<String> getShowViewIds() {
 		List<String> ids = new ArrayList<>(getBottomViewIds());
-		for (String id : List.of(ContentsView.ID, ReferencesView.ID, FormView.ID, IPageLayout.ID_PROP_SHEET)) {
+		for (String id : List.of(ContentsView.ID, ReferencesView.ID, FormView.ID, FindView.ID, IPageLayout.ID_PROP_SHEET)) {
 			if (!ids.contains(id)) {
 				ids.add(id);
 			}
