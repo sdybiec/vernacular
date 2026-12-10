@@ -124,7 +124,7 @@ applications, with both checked in CI.
 | ✅ | Publishing workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
 | ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
 
-## Stages 7 to 13: Behavior and customization (draft)
+## Stages 7 to 13: Behavior and customization
 
 Goal: a place for the behavior and customization that annotations can't express, that works
 the same for dynamic and generated models.
@@ -284,6 +284,35 @@ stage 12 left out and applications need. The design is in
 
 Each value editor works in wizards and the Form view, and as a cell editor in the property sheet
 and tables where one fits, and is named for the Vernacular model file and annotations.
+
+## Stage 16: Generated applications (planned)
+
+Goal: a generated application that starts with every place a customization goes, and the
+pieces stage 15 left out. The design is in
+[customization.md](customization.md#generated-applications).
+
+| | |
+|---|---|
+| | A starter Vernacular model file written out from the GenModel: label templates, table columns and wizard pages from categories |
+| | A generated `<Model>Customization` class with empty `Behavior`, `Interaction`, `Initialization`, value editor and save participant registrations, replacing `createBehavior()` |
+| | The Form and Find views in the generated perspective, a preference page, and an example preference in the starter file |
+| | CI generates an application from Librarian's GenModel, builds it and runs the application check |
+| | Calendar and spinner cell editors; passwords hidden from label templates, tooltips and Find; file name patterns in the model file and annotations |
+
+## Stage 17: Shared models (planned)
+
+Goal: Vernacular applications that show and work with a model shared through Bindery's CDO
+engine. The design is in [customization.md](customization.md#shared-models), and its details
+come with the stage's first pull request.
+
+| | |
+|---|---|
+| | Design: how element state, other users' commits, conflicts and locks reach Vernacular's views and dependency engine |
+| | Element state: decorators for new, changed and conflicting objects; Commit and Rollback in the File menu and toolbar |
+| | Live updates: other users' commits refresh labels, derived values, decorations, tables and forms, without running reactions |
+| | Conflict resolution: a dialog listing objects in conflict, mine and theirs, to keep theirs or roll back and reapply |
+| | Explicit locks: Lock and Unlock object actions; objects others lock are read-only |
+| | CDO documents use the plain editing domain; the transactional option is refused with a message |
 
 ## Decisions
 
