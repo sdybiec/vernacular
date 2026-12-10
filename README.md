@@ -1197,7 +1197,8 @@ document.setRefuseSaveWithErrors(true);  // no save while validation finds error
   error listing each reason.
 - Warnings go to the document's save confirmer, which says yes unless one is set. In the
   application, `DocumentActions` sets one that asks "Save Anyway?" through `Interaction`. If the
-  user says no, `save()` returns `CANCEL` and nothing changes. If yes, the model is saved and
+  user says no, `save()` returns `CANCEL` with the code `ModelDocument.SAVE_DECLINED`, and
+  nothing changes. If yes, the model is saved and
   `save()` returns a warning listing them.
 - Then every participant's change runs, as one command, so one Undo reverses them all, and the
   saved document is clean.

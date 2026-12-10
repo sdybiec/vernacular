@@ -104,7 +104,9 @@ class SaveParticipantTest {
 			asked.add(warnings);
 			return false;
 		});
-		assertEquals(Diagnostic.CANCEL, document.save().getSeverity());
+		Diagnostic declined = document.save();
+		assertEquals(Diagnostic.CANCEL, declined.getSeverity());
+		assertEquals(ModelDocument.SAVE_DECLINED, declined.getCode());
 		assertEquals(List.of(List.of("The library has no books.")), asked);
 		assertTrue(document.isDirty());
 

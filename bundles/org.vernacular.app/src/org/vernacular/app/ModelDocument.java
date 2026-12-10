@@ -84,6 +84,13 @@ public class ModelDocument {
 	/** The source of this class's own diagnostics; Bindery's have Bindery's source. */
 	public static final String DIAGNOSTIC_SOURCE = "org.vernacular.app";
 
+	/**
+	 * The code of the {@link Diagnostic#CANCEL} that {@link #save()} and
+	 * {@link #saveAs(URI)} return when the save confirmer declines the
+	 * participants' warnings: the user chose not to save, so nothing failed.
+	 */
+	public static final int SAVE_DECLINED = 1;
+
 	private final EClass rootClass;
 	private final AdapterFactory adapterFactory;
 	private final DeletionRules deletionRules;
@@ -517,10 +524,10 @@ public class ModelDocument {
 			}
 		}
 		if (!refusals.isEmpty()) {
-			return list(Diagnostic.ERROR, "The model was not saved.", refusals);
+			return list(Diagnostic.ERROR, 0, "The model was not saved.", refusals);
 		}
 		if (!warnings.isEmpty() && !saveConfirmer.test(List.copyOf(warnings))) {
-			return list(Diagnostic.CANCEL, "The model was not saved.", warnings);
+			return list(Diagnostic.CANCEL, SAVE_DECLINED, "The model was not saved.", warnings);
 		}
 		List<Command> changes = new ArrayList<>();
 		for (SaveParticipant participant : saveParticipants) {
@@ -535,11 +542,11 @@ public class ModelDocument {
 				return error("The changes to make before saving could not be made; the model was not saved.");
 			}
 		}
-		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, "Saved despite warnings.", warnings);
+		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, 0, "Saved despite warnings.", warnings);
 	}
 
-	private static Diagnostic list(int severity, String message, List<String> reasons) {
-		BasicDiagnostic diagnostic = new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, message, null);
+	private static Diagnostic list(int severity, int code, String message, List<String> reasons) {
+		BasicDiagnostic diagnostic = new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, code, message, null);
 		for (String reason : reasons) {
 			diagnostic.add(new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, reason, null));
 		}
