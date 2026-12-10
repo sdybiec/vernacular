@@ -558,6 +558,11 @@ and opening one reveals it in the navigator. Applications can add search provide
 - A report is an exporter, for example to HTML or PDF, written by the application. Vernacular
   doesn't bundle a reporting engine.
 
+**Built** (stage 13): `Importer` and `Exporter` in `org.vernacular.app`, registered with
+`ModelDocument.addImporter` and `addExporter`; `importFrom` runs an import as one command
+through `ModelAccess`. File > Import and Export open `TransferWizard` through
+`Interaction.askImport` and `askExport`, and appear only when there is something to list.
+
 ## Preferences
 
 **Design:**

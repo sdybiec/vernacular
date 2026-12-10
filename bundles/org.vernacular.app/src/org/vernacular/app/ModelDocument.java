@@ -9,6 +9,7 @@
  */
 package org.vernacular.app;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -21,6 +22,7 @@ import java.util.function.Predicate;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandStack;
+import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
@@ -170,6 +172,8 @@ public class ModelDocument {
 	private boolean lastDirty;
 	private EditorValidation validation;
 	private final Finder finder = new Finder();
+	private final List<Importer> importers = new CopyOnWriteArrayList<>();
+	private final List<Exporter> exporters = new CopyOnWriteArrayList<>();
 	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
 	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
@@ -336,6 +340,72 @@ public class ModelDocument {
 	 */
 	public Finder getFinder() {
 		return finder;
+	}
+
+	/** Adds an importer, which File &gt; Import lists. */
+	public void addImporter(Importer importer) {
+		importers.add(Objects.requireNonNull(importer, "importer"));
+	}
+
+	public void removeImporter(Importer importer) {
+		importers.remove(importer);
+	}
+
+	/** The importers, in the order they were added. */
+	public List<Importer> getImporters() {
+		return List.copyOf(importers);
+	}
+
+	/** Adds an exporter, which File &gt; Export lists. */
+	public void addExporter(Exporter exporter) {
+		exporters.add(Objects.requireNonNull(exporter, "exporter"));
+	}
+
+	public void removeExporter(Exporter exporter) {
+		exporters.remove(exporter);
+	}
+
+	/** The exporters, in the order they were added. */
+	public List<Exporter> getExporters() {
+		return List.copyOf(exporters);
+	}
+
+	/**
+	 * Imports {@code source} into the open model with an importer, as one
+	 * command labeled "Import from" the file, so one Undo reverses it.
+	 */
+	public Diagnostic importFrom(Importer importer, URI source) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		Command command;
+		try {
+			command = importer.read(this, source);
+		} catch (IOException | RuntimeException e) {
+			return error(source.lastSegment() + " could not be imported: " + e.getMessage());
+		}
+		if (command == null) {
+			return error(source.lastSegment() + " has nothing to import.");
+		}
+		Command labeled = new CommandWrapper("Import from " + source.lastSegment(), importer.getName(), command);
+		if (!getModelAccess().execute(labeled)) {
+			return error(source.lastSegment() + " could not be imported: the model may be read-only, or the "
+					+ "import doesn't fit it.");
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/** Exports the open model to {@code target} with an exporter. */
+	public Diagnostic exportTo(Exporter exporter, URI target) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		try {
+			exporter.write(this, target);
+		} catch (IOException | RuntimeException e) {
+			return error(target.lastSegment() + " could not be written: " + e.getMessage());
+		}
+		return Diagnostic.OK_INSTANCE;
 	}
 
 	/** The document's validation, or {@code null} if it is not enabled. */

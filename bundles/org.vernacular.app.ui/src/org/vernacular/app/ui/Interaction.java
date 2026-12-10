@@ -17,9 +17,12 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
+import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Shell;
+import org.vernacular.app.Exporter;
+import org.vernacular.app.Importer;
 
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
@@ -84,6 +87,26 @@ public interface Interaction {
 	default FindDialog.Request askFind(Shell shell, String selectionLabel) {
 		FindDialog dialog = new FindDialog(shell, selectionLabel);
 		return dialog.open() == FindDialog.OK ? dialog.getRequest() : null;
+	}
+
+	/**
+	 * Asks which importer to use and the file to read, by default with a
+	 * {@link TransferWizard}; {@code null} if the user cancels.
+	 */
+	default TransferWizard.Request<Importer> askImport(Shell shell, List<Importer> importers) {
+		TransferWizard<Importer> wizard = new TransferWizard<>(true, importers, Importer::getName,
+				Importer::getExtensions);
+		return new WizardDialog(shell, wizard).open() == WizardDialog.OK ? wizard.getRequest() : null;
+	}
+
+	/**
+	 * Asks which exporter to use and the file to write, by default with a
+	 * {@link TransferWizard}; {@code null} if the user cancels.
+	 */
+	default TransferWizard.Request<Exporter> askExport(Shell shell, List<Exporter> exporters) {
+		TransferWizard<Exporter> wizard = new TransferWizard<>(false, exporters, Exporter::getName,
+				Exporter::getExtensions);
+		return new WizardDialog(shell, wizard).open() == WizardDialog.OK ? wizard.getRequest() : null;
 	}
 
 	/** Asks with file dialogs and message boxes. */

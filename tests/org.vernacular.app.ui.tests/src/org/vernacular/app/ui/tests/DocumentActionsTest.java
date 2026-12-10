@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
@@ -22,9 +23,11 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -38,11 +41,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.vernacular.app.Exporter;
+import org.vernacular.app.Importer;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.Interaction;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.app.ui.RecentDocuments;
+import org.vernacular.app.ui.TransferWizard;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -86,6 +92,21 @@ class DocumentActionsTest {
 		public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
 			asked.add(warning.getError().getCode());
 			return warnings.isEmpty() ? Decision.CANCEL : warnings.pop();
+		}
+
+		TransferWizard.Request<Importer> importRequest;
+		TransferWizard.Request<Exporter> exportRequest;
+
+		@Override
+		public TransferWizard.Request<Importer> askImport(Shell shell, List<Importer> importers) {
+			asked.add("import " + importers.stream().map(Importer::getName).toList());
+			return importRequest;
+		}
+
+		@Override
+		public TransferWizard.Request<Exporter> askExport(Shell shell, List<Exporter> exporters) {
+			asked.add("export " + exporters.stream().map(Exporter::getName).toList());
+			return exportRequest;
 		}
 	}
 
@@ -271,5 +292,91 @@ class DocumentActionsTest {
 		for (IContributionItem item : menu.getItems()) {
 			item.dispose();
 		}
+	}
+
+	@Test
+	void importAndExportRunWhatTheUserChose() throws Exception {
+		Importer books = new Importer() {
+			@Override
+			public String getName() {
+				return "Books";
+			}
+
+			@Override
+			public Command read(ModelDocument d, URI source) {
+				return AddCommand.create(d.getEditingDomain(), d.getRoot(), m.libraryBooks, m.newBook(source.lastSegment()));
+			}
+		};
+		List<URI> written = new ArrayList<>();
+		Exporter report = new Exporter() {
+			@Override
+			public String getName() {
+				return "Report";
+			}
+
+			@Override
+			public void write(ModelDocument d, URI target) throws IOException {
+				if (target.lastSegment().startsWith("bad")) {
+					throw new IOException("disk full");
+				}
+				written.add(target);
+			}
+		};
+		assertFalse(actions.getImportAction().isEnabled(), "no model is open");
+		document.addImporter(books);
+		document.addExporter(report);
+		document.createNew(file("city.library"));
+		assertTrue(actions.getImportAction().isEnabled());
+		assertTrue(actions.getExportAction().isEnabled());
+
+		script.importRequest = new TransferWizard.Request<>(books, file("dune.txt"));
+		actions.getImportAction().run();
+		assertEquals("dune.txt", m.books(document.getRoot()).get(0).eGet(m.bookTitle));
+
+		script.exportRequest = new TransferWizard.Request<>(report, file("report.html"));
+		actions.getExportAction().run();
+		assertEquals(List.of(file("report.html")), written);
+		assertEquals(List.of("import [Books]", "export [Report]"), script.asked.stream()
+				.filter(a -> a.startsWith("import") || a.startsWith("export")).toList());
+		assertEquals(List.of(), script.errors);
+
+		script.exportRequest = new TransferWizard.Request<>(report, file("bad.html"));
+		actions.getExportAction().run();
+		assertEquals(List.of("Export Failed"), script.errors);
+
+		script.importRequest = null;
+		actions.getImportAction().run();
+		assertEquals(1, m.books(document.getRoot()).size(), "cancelled");
+	}
+
+	@Test
+	void importAndExportAreDisabledWithoutImportersOrExporters() {
+		document.createNew(file("city.library"));
+		assertFalse(actions.getImportAction().isEnabled());
+		assertFalse(actions.getExportAction().isEnabled());
+	}
+
+	@Test
+	void theFileMenuShowsImportAndExportOnlyWhenThereAreSome() {
+		document.addExporter(new Exporter() {
+			@Override
+			public String getName() {
+				return "Report";
+			}
+
+			@Override
+			public void write(ModelDocument d, URI target) {
+			}
+		});
+		MenuManager menu = new MenuManager("&File");
+		actions.fillFileMenu(menu);
+		menu.createContextMenu(shell);
+		menu.updateAll(true);
+		List<String> texts = new ArrayList<>();
+		for (org.eclipse.swt.widgets.MenuItem item : menu.getMenu().getItems()) {
+			texts.add(item.getText().replaceAll("\t.*", ""));
+		}
+		assertEquals(List.of("&New...", "&Open...", "", "&Close", "", "&Save", "Save &As...", "", "&Export...", ""),
+				texts);
 	}
 }
