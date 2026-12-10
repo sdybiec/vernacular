@@ -450,6 +450,14 @@ Child creates one object with those values.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 
+**Built** (stage 12): `Initializer` in `org.vernacular.edit.init`, registered per class with
+`Initialization.initializer` and inherited by subclasses. Initial values stay on `Behavior`;
+the initializer's `prepare` runs after them. `check` returns problems beside fields or for the
+form, and `relate` returns the command for related objects, which `CreationCommand` runs after
+the command that adds the object, inside the same undo. Building the related command once the
+object is in the model, instead of before, lets it use the object's container and siblings.
+New Child and New Sibling use the initializer with or without wizard pages.
+
 ### Declarative layout
 
 Field pages give each field a row. Richer layouts (sections, columns, field groups, a choice of

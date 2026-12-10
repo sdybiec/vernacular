@@ -23,7 +23,10 @@ import org.eclipse.swt.widgets.Display;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.init.Creation;
+import org.vernacular.edit.init.CreationCommand;
 import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.Initializer;
 
 /** What the New Child and New Sibling actions share. */
 final class NewObjects {
@@ -32,27 +35,36 @@ final class NewObjects {
 	}
 
 	/**
-	 * Lets the user fill in a new object if its class has wizard pages.
-	 * Returns whether to go ahead and create it.
+	 * Prepares a new object with its class's initializer, lets the user fill
+	 * it in if its class has wizard pages, and returns the command to run:
+	 * the given one, or with an initializer one that also creates or changes
+	 * related objects. Returns {@code null} if the user cancelled.
 	 *
 	 * @param anchor where the object goes: its parent, or its sibling
 	 */
-	static boolean initialize(EObject child, Object anchor, Command command, Initialization initialization,
+	static Command initialize(EObject child, Object anchor, Command command, Initialization initialization,
 			EditingDomain domain, Predicate<InitializationForm> initialize) {
-		List<Page> pages = child == null || command == null || !command.canExecute() ? List.of()
-				: initialization.getPages(child.eClass());
-		if (pages.isEmpty()) {
-			return true;
+		if (child == null || command == null || !command.canExecute()) {
+			return command;
 		}
-		AdapterFactory adapterFactory = domain instanceof AdapterFactoryEditingDomain adapterDomain
-				? adapterDomain.getAdapterFactory()
-				: null;
-		InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
-		if (initialize.test(form)) {
-			return true;
+		Initializer initializer = initialization.getInitializer(child.eClass());
+		Creation creation = new Creation(child, anchor, domain);
+		if (initializer != null) {
+			initializer.prepare(creation);
 		}
-		form.revert();
-		return false;
+		List<Page> pages = initialization.getPages(child.eClass());
+		if (!pages.isEmpty()) {
+			AdapterFactory adapterFactory = domain instanceof AdapterFactoryEditingDomain adapterDomain
+					? adapterDomain.getAdapterFactory()
+					: null;
+			InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
+			form.setInitializer(initializer, creation);
+			if (!initialize.test(form)) {
+				form.revert();
+				return null;
+			}
+		}
+		return initializer == null ? command : new CreationCommand(command, initializer, creation);
 	}
 
 	/** Opens an {@link InitializationWizard} for a form; returns whether the user chose Finish. */

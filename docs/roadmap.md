@@ -231,7 +231,7 @@ category or by a layout model, with field editors shared with the property sheet
 | | |
 |---|---|
 | ✅ | Value editors, headless, with two renderings: a `CellEditor` for the property sheet and tables, and a form field for wizards and layouts. One registry by feature, name, `EDataType` and Java class replaces `PropertyEditors` and the wizard's own field kinds. Display formats per data type, localized and kept apart from storage; EMF's facets checked as the user types; per-field markers and page completion |
-| | Initializers, per class and headless: initial values, a check of the whole form, and on Finish one compound command that also creates or changes related objects |
+| ✅ | Initializers, per class and headless: initial values, a check of the whole form, and on Finish one compound command that also creates or changes related objects |
 | | Wizard pages from feature categories when a class has no `wizard` annotation: the GenModel's categories for generated models, the domain `category` key for dynamic ones. The property sheet groups by the same categories |
 | | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints that pick a value editor's kind, and conditions. EMF Forms is not a dependency |
 | | Replacing a whole wizard for a class, or one page by its title, with SWT code working on the same initializer |

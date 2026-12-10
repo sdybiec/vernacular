@@ -55,6 +55,7 @@ public class Initialization {
 	private final boolean useAnnotations;
 	private final Map<EClass, String> specs = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
+	private final Map<EClass, Initializer> initializers = new HashMap<>();
 
 	/** Pages read from the model's Vernacular model files, then its annotations. */
 	public static Initialization fromAnnotations() {
@@ -81,6 +82,31 @@ public class Initialization {
 		specs.put(Objects.requireNonNull(eClass), pages);
 		resolved.clear();
 		return this;
+	}
+
+	/** Provisions new objects of a class and its subclasses with code; see {@link Initializer}. */
+	public Initialization initializer(EClass eClass, Initializer initializer) {
+		initializers.put(Objects.requireNonNull(eClass), Objects.requireNonNull(initializer));
+		return this;
+	}
+
+	/**
+	 * The initializer for new objects of a class: its own, or the nearest
+	 * superclass's; {@code null} if none.
+	 */
+	public Initializer getInitializer(EClass eClass) {
+		Initializer own = initializers.get(eClass);
+		if (own != null) {
+			return own;
+		}
+		List<EClass> supertypes = eClass.getEAllSuperTypes();
+		for (int i = supertypes.size() - 1; i >= 0; i--) {
+			Initializer inherited = initializers.get(supertypes.get(i));
+			if (inherited != null) {
+				return inherited;
+			}
+		}
+		return null;
 	}
 
 	/**

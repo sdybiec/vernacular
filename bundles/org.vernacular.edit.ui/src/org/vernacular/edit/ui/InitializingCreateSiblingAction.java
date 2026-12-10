@@ -58,7 +58,10 @@ public class InitializingCreateSiblingAction extends CreateSiblingAction {
 
 	@Override
 	public void run() {
-		if (NewObjects.initialize(getChild(), sibling, command, initialization, editingDomain, this::initialize)) {
+		Command toRun = NewObjects.initialize(getChild(), sibling, command, initialization, editingDomain,
+				this::initialize);
+		if (toRun != null) {
+			command = toRun;
 			super.run();
 		}
 	}

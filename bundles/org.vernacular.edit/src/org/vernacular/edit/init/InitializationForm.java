@@ -63,6 +63,9 @@ public final class InitializationForm {
 	private final Map<EStructuralFeature, Object> original = new HashMap<>();
 	private final Map<EStructuralFeature, Boolean> originallySet = new HashMap<>();
 	private ValueEditors editors = ValueEditors.fromAnnotations();
+	private final Object parent;
+	private Initializer initializer;
+	private Creation creation;
 
 	/**
 	 * @param object         the new object, not yet in the model
@@ -74,6 +77,7 @@ public final class InitializationForm {
 	 */
 	public InitializationForm(EObject object, Object parent, List<Page> pages, AdapterFactory adapterFactory) {
 		this.object = object;
+		this.parent = parent;
 		this.scope = scope(parent);
 		this.labels = adapterFactory == null ? null : new AdapterFactoryItemDelegator(adapterFactory);
 		this.presentation = adapterFactory instanceof PresentationAdapterFactory shown ? shown.getPresentation()
@@ -126,6 +130,43 @@ public final class InitializationForm {
 		return object;
 	}
 
+	/** What the new object is added to, as given to the constructor. */
+	public Object getParent() {
+		return parent;
+	}
+
+	/**
+	 * Checks the form as a whole with an initializer, as the user types:
+	 * its problems keep the form from completing.
+	 */
+	public void setInitializer(Initializer initializer, Creation creation) {
+		this.initializer = initializer;
+		this.creation = initializer == null ? null : Objects.requireNonNull(creation);
+	}
+
+	public Initializer getInitializer() {
+		return initializer;
+	}
+
+	/** The initializer's problems with the form as it stands; empty without one. */
+	public List<Initializer.Problem> check() {
+		if (initializer == null) {
+			return List.of();
+		}
+		List<Initializer.Problem> problems = initializer.check(creation);
+		return problems == null ? List.of() : problems;
+	}
+
+	/** The initializer's problem beside a field, or {@code null}. */
+	public String getCheckProblem(Field field) {
+		for (Initializer.Problem problem : check()) {
+			if (problem.feature() == field.getFeature()) {
+				return problem.message();
+			}
+		}
+		return null;
+	}
+
 	/** How the fields' values are edited; the default reads names from model files and annotations. */
 	public ValueEditors getValueEditors() {
 		return editors;
@@ -149,6 +190,31 @@ public final class InitializationForm {
 		for (Field field : page.fields()) {
 			if (field.isMissing() && field.isEditable()) {
 				return field.getLabel() + " is required.";
+			}
+		}
+		return checkProblem(page);
+	}
+
+	/**
+	 * The initializer's first problem for a page: one beside a field on it,
+	 * or, on the last page, one for the form or for a feature no page shows.
+	 */
+	private String checkProblem(FormPage page) {
+		List<Initializer.Problem> problems = check();
+		if (problems.isEmpty()) {
+			return null;
+		}
+		for (Initializer.Problem problem : problems) {
+			if (page.fields().stream().anyMatch(field -> field.getFeature() == problem.feature())) {
+				return problem.message();
+			}
+		}
+		if (page == pages.get(pages.size() - 1)) {
+			for (Initializer.Problem problem : problems) {
+				if (pages.stream().flatMap(each -> each.fields().stream())
+						.noneMatch(field -> field.getFeature() == problem.feature())) {
+					return problem.message();
+				}
 			}
 		}
 		return null;

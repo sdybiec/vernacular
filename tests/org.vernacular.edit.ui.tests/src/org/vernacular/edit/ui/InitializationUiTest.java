@@ -20,8 +20,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.CommandParameter;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -39,9 +43,11 @@ import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.init.Creation;
 import org.vernacular.edit.init.Initialization;
-import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
+import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.Initializer;
 import org.vernacular.edit.ui.InitializationWizard.FieldsPage;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -132,6 +138,42 @@ class InitializationUiTest {
 		domain.getCommandStack().redo();
 		assertEquals("Dune", m.books(library).get(0).eGet(m.bookTitle));
 		assertSame(library, ((org.eclipse.emf.ecore.EObject) book).eContainer());
+	}
+
+	@Test
+	void anInitializerPreparesTheObjectAndCreatesRelatedOnes() {
+		List<String> prepared = new ArrayList<>();
+		initialization.initializer(m.book, new Initializer() {
+			@Override
+			public void prepare(Creation creation) {
+				creation.object().eSet(m.bookIsbn, "000");
+			}
+
+			@Override
+			public List<Problem> check(Creation creation) {
+				prepared.add((String) creation.object().eGet(m.bookIsbn));
+				return List.of();
+			}
+
+			@Override
+			public Command relate(Creation creation) {
+				EObject writer = m.newWriter("Anonymous");
+				CompoundCommand related = new CompoundCommand();
+				related.append(AddCommand.create(domain, library, m.libraryWriters, writer));
+				related.append(SetCommand.create(domain, creation.object(), m.bookAuthor, writer));
+				return related;
+			}
+		});
+		FillingAction action = new FillingAction(descriptor(m.book));
+		action.title = "Beowulf";
+		action.run();
+		assertEquals("000", prepared.get(0), "prepared before the user fills it in");
+		EObject book = m.books(library).get(0);
+		assertEquals("Anonymous", ((EObject) book.eGet(m.bookAuthor)).eGet(m.writerName));
+		assertEquals(2, m.writers(library).size());
+		domain.getCommandStack().undo();
+		assertTrue(m.books(library).isEmpty());
+		assertEquals(1, m.writers(library).size(), "one undo reverses the related changes too");
 	}
 
 	@Test
