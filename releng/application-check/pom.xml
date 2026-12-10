@@ -22,9 +22,9 @@
   <!-- The model, edit and application plug-ins that the application generator test exports
        (-Dvernacular.generatedApplication), then the product. -->
   <modules>
-    <module>generated/lib.run</module>
-    <module>generated/lib.run.edit</module>
-    <module>generated/lib.run.app</module>
+    <module>generated/librarian</module>
+    <module>generated/librarian.edit</module>
+    <module>generated/librarian.app</module>
     <module>product</module>
   </modules>
 

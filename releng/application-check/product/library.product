@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?pde version="3.5"?>
-<!-- The generated application's product (lib.run.app.product, from its plugin.xml) with the
-     Vernacular and Eclipse RCP features. -->
-<product name="Library" uid="lib.run.app.product" id="lib.run.app.product" application="lib.run.app.application" version="1.0.0.qualifier" type="mixed" includeLaunchers="true" autoIncludeRequirements="true">
+<!-- The application generated from Librarian's model: its product (librarian.app.product,
+     from its plugin.xml) with the Vernacular and Eclipse RCP features. -->
+<product name="Library" uid="librarian.app.product" id="librarian.app.product" application="librarian.app.application" version="1.0.0.qualifier" type="mixed" includeLaunchers="true" autoIncludeRequirements="true">
    <launcherArgs>
       <vmArgs>-Dosgi.requiredJavaVersion=21</vmArgs>
    </launcherArgs>
    <plugins>
-      <plugin id="lib.run"/>
-      <plugin id="lib.run.edit"/>
-      <plugin id="lib.run.app"/>
+      <plugin id="librarian"/>
+      <plugin id="librarian.edit"/>
+      <plugin id="librarian.app"/>
    </plugins>
    <features>
       <feature id="org.eclipse.rcp" installMode="root"/>

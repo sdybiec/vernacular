@@ -1786,8 +1786,10 @@ checks Bindery out at the commit it pins.
 zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
 Tools features with their sources, and Bindery, Cambium and Tessera, which the Vernacular feature
 requires. EMF and the rest come from the Eclipse 2025-09 release, which the repository references.
-CI installs both features from it into a bare Eclipse platform. It also builds the application
-that the generator test produces against the repository, using
+CI installs both features from it into a bare Eclipse platform. It also builds an application
+against the repository: the generator test generates the model, edit and application plug-ins
+from Librarian's own current model (`model/versions/2.0.0/library.ecore`, with EMF's default
+GenModel), and the check builds them using
 [docs/vernacular.target](docs/vernacular.target) as an application developer would, exports it as
 a product and starts it (`releng/application-check`). To run that check locally:
 

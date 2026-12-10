@@ -27,6 +27,11 @@ final class CodegenBundle {
 		return find("tests/org.vernacular.app.codegen.tests", "snapshots");
 	}
 
+	/** Librarian's example bundle, whose current model the application check generates from. */
+	static Path librarianDirectory() {
+		return find("examples/org.vernacular.examples.library", "model");
+	}
+
 	private static Path find(String relative, String marker) {
 		String root = System.getProperty("vernacular.root");
 		Path start = root != null ? Paths.get(root) : Paths.get("").toAbsolutePath();
