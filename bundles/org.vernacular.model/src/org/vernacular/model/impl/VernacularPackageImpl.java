@@ -35,6 +35,8 @@ import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.NoPartitions;
 import org.vernacular.model.Partitioning;
+import org.vernacular.model.PreferenceKind;
+import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.Section;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
@@ -193,7 +195,21 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass preferenceSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EEnum cornerEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum preferenceKindEEnum = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -303,6 +319,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EReference getVernacularModel_Enums() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Preferences() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -1121,8 +1147,88 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EClass getPreferenceSettings() {
+		return preferenceSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Name() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Type() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_DefaultValue() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Label() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Category() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Choices() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getCorner() {
 		return cornerEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getPreferenceKind() {
+		return preferenceKindEEnum;
 	}
 
 	/**
@@ -1159,6 +1265,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__MODEL_VERSION);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__CLASSES);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ENUMS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PREFERENCES);
 
 		classSettingsEClass = createEClass(CLASS_SETTINGS);
 		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
@@ -1260,8 +1367,17 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DISPLAY_NAME);
 		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DESCRIPTION);
 
+		preferenceSettingsEClass = createEClass(PREFERENCE_SETTINGS);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__NAME);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__TYPE);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__DEFAULT_VALUE);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__LABEL);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CATEGORY);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CHOICES);
+
 		// Create enums
 		cornerEEnum = createEEnum(CORNER);
+		preferenceKindEEnum = createEEnum(PREFERENCE_KIND);
 	}
 
 	/**
@@ -1304,6 +1420,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getVernacularModel_ModelVersion(), ecorePackage.getEString(), "modelVersion", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Classes(), this.getClassSettings(), null, "classes", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Enums(), this.getEnumSettings(), null, "enums", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Preferences(), this.getPreferenceSettings(), null, "preferences", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classSettingsEClass, ClassSettings.class, "ClassSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1405,12 +1522,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getLiteralSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getLiteralSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
+		initEClass(preferenceSettingsEClass, PreferenceSettings.class, "PreferenceSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getPreferenceSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Type(), this.getPreferenceKind(), "type", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_DefaultValue(), ecorePackage.getEString(), "defaultValue", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Category(), ecorePackage.getEString(), "category", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Choices(), ecorePackage.getEString(), "choices", null, 0, -1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
 		// Initialize enums and add enum literals
 		initEEnum(cornerEEnum, Corner.class, "Corner");
 		addEEnumLiteral(cornerEEnum, Corner.TOP_LEFT);
 		addEEnumLiteral(cornerEEnum, Corner.TOP_RIGHT);
 		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_LEFT);
 		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_RIGHT);
+
+		initEEnum(preferenceKindEEnum, PreferenceKind.class, "PreferenceKind");
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.BOOLEAN);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.STRING);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.INTEGER);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.CHOICE);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -1451,6 +1582,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The model version the file was last checked against, such as 2.0.0."
+		   });
+		addAnnotation
+		  (getVernacularModel_Preferences(),
+		   source,
+		   new String[] {
+			   "documentation", "The application\'s preferences, which its preference page shows and conditions and label templates read as $name."
 		   });
 		addAnnotation
 		  (classSettingsEClass,
@@ -1745,6 +1882,42 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (preferenceSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A typed setting the user can change on the application\'s preference page."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The name conditions and label templates use, after $: a Java identifier."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_DefaultValue(),
+		   source,
+		   new String[] {
+			   "documentation", "Its value until the user changes it, as text; unset means false, 0, empty or the first choice."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "What the preference page calls it; unset, a name made from its name. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Category(),
+		   source,
+		   new String[] {
+			   "documentation", "The preference page it is on; unset, the application\'s main page."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Choices(),
+		   source,
+		   new String[] {
+			   "documentation", "The values a choice offers."
 		   });
 	}
 

@@ -155,6 +155,10 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createLiteralSettingsAdapter();
 			}
 			@Override
+			public Adapter casePreferenceSettings(PreferenceSettings object) {
+				return createPreferenceSettingsAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -451,6 +455,20 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createLiteralSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.PreferenceSettings <em>Preference Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.PreferenceSettings
+	 * @generated
+	 */
+	public Adapter createPreferenceSettingsAdapter() {
 		return null;
 	}
 

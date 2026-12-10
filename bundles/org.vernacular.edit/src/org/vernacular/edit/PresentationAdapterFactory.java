@@ -44,6 +44,7 @@ import org.vernacular.edit.decorate.Decoration;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.ComputedText;
 import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.preference.Preferences;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
 
@@ -135,6 +136,28 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	public PresentationAdapterFactory(AdapterFactory decoratedAdapterFactory, Presentation presentation) {
 		super(decoratedAdapterFactory);
 		this.presentation = presentation;
+		Preferences.getDefault().addListener(preferenceListener);
+	}
+
+	/**
+	 * When a preference changes, labels, images, decorations and the tree's
+	 * filters may read it, so every object shown is refreshed.
+	 */
+	private final java.util.function.Consumer<String> preferenceListener = name -> refreshAll();
+
+	private void refreshAll() {
+		Set<EObject> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+		shown.addAll(labelWatches.keySet());
+		shown.addAll(imageWatches.keySet());
+		shown.addAll(treeWatches.keySet());
+		Set<EObject> roots = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+		for (EObject object : shown) {
+			fireLabelUpdate(object);
+			roots.add(org.eclipse.emf.ecore.util.EcoreUtil.getRootContainer(object));
+		}
+		for (EObject root : roots) {
+			fireContentRefresh(root);
+		}
 	}
 
 	public Presentation getPresentation() {
@@ -526,6 +549,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	@Override
 	public void dispose() {
+		Preferences.getDefault().removeListener(preferenceListener);
 		for (FeatureGroup group : groups) {
 			group.dispose();
 		}

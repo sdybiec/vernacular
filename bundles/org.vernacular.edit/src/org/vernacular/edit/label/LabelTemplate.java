@@ -25,6 +25,8 @@ import org.eclipse.emf.edit.provider.IItemFontProvider;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.StyledString.Style;
 import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.preference.Preference;
+import org.vernacular.edit.preference.Preferences;
 import org.vernacular.edit.path.ModelPath.ContainerStep;
 import org.vernacular.edit.path.ModelPath.FeatureStep;
 import org.vernacular.edit.path.ModelPath.Step;
@@ -148,6 +150,13 @@ public final class LabelTemplate implements ComputedText {
 				} else {
 					append(text, rendered, font, color);
 				}
+			} else if (part instanceof PreferenceValue preference) {
+				String rendered = Preferences.getDefault().getString(preference.name());
+				if (rendered == null || rendered.isBlank()) {
+					complete = false;
+				} else {
+					append(text, rendered, font, color);
+				}
 			} else if (part instanceof Optional optional) {
 				StyledString inner = new StyledString();
 				if (render(optional.parts(), object, valueText, inner, font, color)) {
@@ -219,6 +228,25 @@ public final class LabelTemplate implements ComputedText {
 		}
 	}
 
+	/** The names of the preferences the template shows, as {@code {$name}}. */
+	public Set<String> getPreferences() {
+		Set<String> found = new java.util.LinkedHashSet<>();
+		collectPreferences(parts, found);
+		return found;
+	}
+
+	private static void collectPreferences(List<Part> parts, Set<String> found) {
+		for (Part part : parts) {
+			if (part instanceof PreferenceValue preference) {
+				found.add(preference.name());
+			} else if (part instanceof Optional optional) {
+				collectPreferences(optional.parts(), found);
+			} else if (part instanceof Styled styled) {
+				collectPreferences(styled.parts(), found);
+			}
+		}
+	}
+
 	private static void collectPaths(List<Part> parts, List<ModelPath> found) {
 		for (Part part : parts) {
 			if (part instanceof Value value) {
@@ -231,7 +259,7 @@ public final class LabelTemplate implements ComputedText {
 		}
 	}
 
-	private sealed interface Part permits Literal, Value, Optional, Styled {
+	private sealed interface Part permits Literal, Value, PreferenceValue, Optional, Styled {
 	}
 
 	private record Styled(StyleName style, List<Part> parts) implements Part {
@@ -241,6 +269,10 @@ public final class LabelTemplate implements ComputedText {
 	}
 
 	private record Optional(List<Part> parts) implements Part {
+	}
+
+	/** {@code {$name}}: a preference's value. */
+	private record PreferenceValue(String name) implements Part {
 	}
 
 	private record Value(ModelPath path, boolean count) implements Part {
@@ -410,6 +442,13 @@ public final class LabelTemplate implements ComputedText {
 			}
 			if (expression.isEmpty()) {
 				throw error("empty '{}' at " + start);
+			}
+			if (expression.startsWith("$")) {
+				String name = expression.substring(1).strip();
+				if (count || !Preference.isName(name)) {
+					throw error("'{" + expression + (count ? "#" : "") + "}' is not a preference");
+				}
+				return new PreferenceValue(name);
 			}
 			ModelPath path;
 			try {

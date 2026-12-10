@@ -39,6 +39,8 @@ import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.label.LabelTemplate;
 import org.vernacular.edit.path.ModelPath;
+import org.vernacular.edit.preference.Preference;
+import org.vernacular.edit.preference.PreferenceType;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
 import org.vernacular.model.ActionSettings;
@@ -54,6 +56,7 @@ import org.vernacular.model.Field;
 import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.Section;
 import org.vernacular.model.WizardPage;
@@ -134,6 +137,36 @@ final class FileChecker {
 			} else {
 				addEnum(entry, eEnum);
 			}
+		}
+		Set<String> preferenceNames = new HashSet<>();
+		for (PreferenceSettings entry : model.getPreferences()) {
+			addPreference(entry, preferenceNames);
+		}
+	}
+
+	private void addPreference(PreferenceSettings entry, Set<String> names) {
+		String name = entry.getName();
+		if (!Preference.isName(name)) {
+			error("preference " + quote(name) + ": a preference's name must be a Java identifier");
+			return;
+		}
+		if (!names.add(name)) {
+			error("preference " + name + " has two entries");
+			return;
+		}
+		PreferenceType type = switch (entry.getType()) {
+		case BOOLEAN -> PreferenceType.BOOLEAN;
+		case STRING -> PreferenceType.STRING;
+		case INTEGER -> PreferenceType.INTEGER;
+		case CHOICE -> PreferenceType.CHOICE;
+		};
+		try {
+			Preference preference = new Preference(name, type, blankToNull(entry.getDefaultValue()),
+					text("preference " + name + " label", entry.getLabel()), blankToNull(entry.getCategory()),
+					entry.getChoices());
+			setting(() -> result.preferences.add(preference));
+		} catch (IllegalArgumentException e) {
+			error(e.getMessage());
 		}
 	}
 

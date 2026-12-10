@@ -164,6 +164,8 @@ class ApplicationTest {
 			assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
 			MenuManager windowMenu = (MenuManager) menuBar.find(IWorkbenchActionConstants.M_WINDOW);
 			assertEquals("Show &View", ((MenuManager) windowMenu.getItems()[0]).getMenuText());
+			IContributionItem preferencesItem = windowMenu.getItems()[windowMenu.getItems().length - 1];
+			assertFalse(preferencesItem.isVisible(), "Preferences shows only when some are declared");
 			List<String> file = new ArrayList<>();
 			for (IContributionItem item : ((MenuManager) menuBar.getItems()[0]).getItems()) {
 				if (item instanceof ActionContributionItem action) {

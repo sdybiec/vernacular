@@ -191,6 +191,15 @@ public interface VernacularFactory extends EFactory {
 	LiteralSettings createLiteralSettings();
 
 	/**
+	 * Returns a new object of class '<em>Preference Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Preference Settings</em>'.
+	 * @generated
+	 */
+	PreferenceSettings createPreferenceSettings();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

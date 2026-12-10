@@ -11,7 +11,9 @@ package org.vernacular.edit.decorate;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.common.util.Enumerator;
@@ -25,6 +27,8 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.path.ModelPath.FeatureStep;
 import org.vernacular.edit.path.ModelPath.Step;
+import org.vernacular.edit.preference.Preference;
+import org.vernacular.edit.preference.Preferences;
 
 /**
  * A condition on an object written without code, for decorators declared in a
@@ -38,6 +42,11 @@ import org.vernacular.edit.path.ModelPath.Step;
  * <li>{@code any books: overdue}: some object a path reaches meets one of the
  * conditions above. The path may be many-valued, and {@code books*} follows
  * any depth.</li>
+ * <li>{@code $showLost}: a {@linkplain Preferences preference} is true, or has
+ * a value; {@code not $showLost}, or {@code $currency = EUR}, compare it.</li>
+ * <li>{@code not lost or $showLost}, {@code overdue and not lost}: conditions
+ * combined; {@code and} binds tighter than {@code or}. Inside {@code any},
+ * they apply to the objects reached.</li>
  * </ul>
  * Paths are {@link ModelPath paths}, so {@code author.name} and {@code ^.open}
  * work too. Conditions are checked against a class when they are read, and
@@ -49,11 +58,17 @@ public final class Condition implements Predicate<EObject> {
 	private final String source;
 	private final Predicate<EObject> test;
 	private final List<ModelPath> paths;
+	private final Set<String> preferences;
 
 	private Condition(String source, Predicate<EObject> test, List<ModelPath> paths) {
+		this(source, test, paths, Set.of());
+	}
+
+	private Condition(String source, Predicate<EObject> test, List<ModelPath> paths, Set<String> preferences) {
 		this.source = source;
 		this.test = test;
 		this.paths = List.copyOf(paths);
+		this.preferences = Set.copyOf(preferences);
 	}
 
 	/**
@@ -64,6 +79,18 @@ public final class Condition implements Predicate<EObject> {
 	public static Condition parse(EClass eClass, String text) {
 		String source = text.strip();
 		try {
+			if (!source.startsWith("any ")) {
+				Condition combined = combine(eClass, source, " or ", false);
+				if (combined == null) {
+					combined = combine(eClass, source, " and ", true);
+				}
+				if (combined != null) {
+					return combined;
+				}
+			}
+			if (source.startsWith("$") || source.startsWith("not $") || source.startsWith("no $")) {
+				return preference(source);
+			}
 			if (source.startsWith("any ")) {
 				int colon = source.indexOf(':');
 				if (colon < 0) {
@@ -88,7 +115,7 @@ public final class Condition implements Predicate<EObject> {
 						}
 					}
 					return false;
-				}, paths);
+				}, paths, inner.preferences);
 			}
 			if (source.startsWith("no ") || source.startsWith("not ")) {
 				ModelPath path = ModelPath.parse(eClass, source.substring(source.indexOf(' ') + 1).strip());
@@ -118,6 +145,53 @@ public final class Condition implements Predicate<EObject> {
 			}
 			throw new IllegalArgumentException("Condition '" + source + "' for " + eClass.getName() + ": " + e.getMessage(), e);
 		}
+	}
+
+	/**
+	 * Conditions joined by {@code or} or {@code and}, or {@code null} if the
+	 * source has no such word.
+	 */
+	private static Condition combine(EClass eClass, String source, String word, boolean all) {
+		String[] parts = source.split(java.util.regex.Pattern.quote(word));
+		if (parts.length < 2) {
+			return null;
+		}
+		List<Condition> conditions = new ArrayList<>();
+		List<ModelPath> paths = new ArrayList<>();
+		Set<String> preferences = new HashSet<>();
+		for (String part : parts) {
+			if (part.isBlank()) {
+				throw new IllegalArgumentException("'" + word.strip() + "' needs a condition on each side");
+			}
+			Condition condition = parse(eClass, part);
+			conditions.add(condition);
+			paths.addAll(condition.paths);
+			preferences.addAll(condition.preferences);
+		}
+		Predicate<EObject> test = all ? object -> conditions.stream().allMatch(c -> c.test(object))
+				: object -> conditions.stream().anyMatch(c -> c.test(object));
+		return new Condition(source, test, paths, preferences);
+	}
+
+	/** {@code $name}, {@code not $name} or {@code $name = value}. */
+	private static Condition preference(String source) {
+		boolean negated = !source.startsWith("$");
+		String term = negated ? source.substring(source.indexOf('$')) : source;
+		int equals = term.indexOf('=');
+		String name = (equals < 0 ? term.substring(1) : term.substring(1, equals)).strip();
+		if (!Preference.isName(name)) {
+			throw new IllegalArgumentException("'$" + name + "' is not a preference name");
+		}
+		if (equals >= 0) {
+			if (negated) {
+				throw new IllegalArgumentException("'not' can't be used with '=' on a preference");
+			}
+			String expected = term.substring(equals + 1).strip();
+			return new Condition(source,
+					object -> expected.equals(Preferences.getDefault().getString(name)), List.of(), Set.of(name));
+		}
+		return new Condition(source, object -> isSet(Preferences.getDefault().get(name)) != negated, List.of(),
+				Set.of(name));
 	}
 
 	/** Whether any value reached is true, or present. */
@@ -171,6 +245,14 @@ public final class Condition implements Predicate<EObject> {
 	}
 
 	/** The paths the condition reads, each starting at its class. */
+	/**
+	 * The names of the preferences the condition reads, so that what it decides
+	 * is checked again when one changes.
+	 */
+	public Set<String> getPreferences() {
+		return preferences;
+	}
+
 	public List<ModelPath> getPaths() {
 		return paths;
 	}

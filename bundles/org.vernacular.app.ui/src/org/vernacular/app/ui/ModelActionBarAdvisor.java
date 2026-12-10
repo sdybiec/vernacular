@@ -9,6 +9,7 @@
  */
 package org.vernacular.app.ui;
 
+import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.GroupMarker;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.ICoolBarManager;
@@ -25,6 +26,7 @@ import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.actions.ActionFactory.IWorkbenchAction;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
+import org.vernacular.edit.preference.Preferences;
 
 /**
  * The application's menus and tool bar: File with the document's actions,
@@ -43,6 +45,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 	private IWorkbenchAction delete;
 	private IWorkbenchAction selectAll;
 	private IWorkbenchAction about;
+	private IWorkbenchAction preferences;
 	private IContributionItem views;
 
 	public ModelActionBarAdvisor(IActionBarConfigurer configurer, DocumentActions documentActions) {
@@ -69,6 +72,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		delete = register(ActionFactory.DELETE.create(window));
 		selectAll = register(ActionFactory.SELECT_ALL.create(window));
 		about = register(ActionFactory.ABOUT.create(window));
+		preferences = register(ActionFactory.PREFERENCES.create(window));
 		views = ContributionItemFactory.VIEWS_SHORTLIST.create(window);
 	}
 
@@ -106,6 +110,10 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		MenuManager showView = new MenuManager("Show &View");
 		showView.add(views);
 		window.add(showView);
+		ActionContributionItem preferencesItem = new ActionContributionItem(preferences);
+		preferencesItem.setVisible(!Preferences.getDefault().getDeclared().isEmpty());
+		window.add(new Separator());
+		window.add(preferencesItem);
 		menuBar.add(window);
 
 		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);

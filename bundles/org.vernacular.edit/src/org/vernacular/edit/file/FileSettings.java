@@ -23,6 +23,8 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.decorate.Decorator;
 import org.vernacular.edit.action.ObjectAction;
+import org.vernacular.edit.preference.Preference;
+import org.vernacular.edit.preference.Preferences;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.model.Column;
 import org.vernacular.model.Grouping;
@@ -64,6 +66,7 @@ public final class FileSettings {
 	final Map<EStructuralFeature, String> editors = new HashMap<>();
 	final Map<ENamedElement, String> names = new HashMap<>();
 	final Map<EClass, String> plurals = new HashMap<>();
+	final List<Preference> preferences = new java.util.ArrayList<>();
 	final Map<ENamedElement, String> descriptions = new HashMap<>();
 
 	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
@@ -220,13 +223,27 @@ public final class FileSettings {
 		return descriptions.get(element);
 	}
 
+	/**
+	 * The preferences the files declare, which registering them declares in
+	 * {@link Preferences#getDefault()}.
+	 */
+	public List<Preference> getPreferences() {
+		return List.copyOf(preferences);
+	}
+
 	void register() {
 		unregister(ePackage);
 		ePackage.eAdapters().add(new Registration(this));
+		preferences.forEach(Preferences.getDefault()::declare);
 	}
 
 	static void unregister(EPackage ePackage) {
-		ePackage.eAdapters().removeIf(Registration.class::isInstance);
+		for (org.eclipse.emf.common.notify.Adapter adapter : List.copyOf(ePackage.eAdapters())) {
+			if (adapter instanceof Registration registration) {
+				registration.settings.preferences.forEach(p -> Preferences.getDefault().undeclare(p.name()));
+				ePackage.eAdapters().remove(adapter);
+			}
+		}
 	}
 
 	private static final class Registration extends AdapterImpl {

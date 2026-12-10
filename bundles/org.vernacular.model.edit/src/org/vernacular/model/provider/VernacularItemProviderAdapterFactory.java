@@ -493,6 +493,29 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.PreferenceSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected PreferenceSettingsItemProvider preferenceSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.PreferenceSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createPreferenceSettingsAdapter() {
+		if (preferenceSettingsItemProvider == null) {
+			preferenceSettingsItemProvider = new PreferenceSettingsItemProvider(this);
+		}
+
+		return preferenceSettingsItemProvider;
+	}
+
+	/**
 	 * This returns the root adapter factory that contains this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -615,6 +638,7 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (classifiedPartitionsItemProvider != null) classifiedPartitionsItemProvider.dispose();
 		if (enumSettingsItemProvider != null) enumSettingsItemProvider.dispose();
 		if (literalSettingsItemProvider != null) literalSettingsItemProvider.dispose();
+		if (preferenceSettingsItemProvider != null) preferenceSettingsItemProvider.dispose();
 	}
 
 }

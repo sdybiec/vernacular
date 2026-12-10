@@ -114,13 +114,22 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__ENUMS = 3;
 
 	/**
+	 * The feature id for the '<em><b>Preferences</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__PREFERENCES = 4;
+
+	/**
 	 * The number of structural features of the '<em>Model</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL_FEATURE_COUNT = 4;
+	int VERNACULAR_MODEL_FEATURE_COUNT = 5;
 
 	/**
 	 * The number of operations of the '<em>Model</em>' class.
@@ -1224,6 +1233,88 @@ public interface VernacularPackage extends EPackage {
 
 
 	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.PreferenceSettingsImpl <em>Preference Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.PreferenceSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPreferenceSettings()
+	 * @generated
+	 */
+	int PREFERENCE_SETTINGS = 20;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Type</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__TYPE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Default Value</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__DEFAULT_VALUE = 2;
+
+	/**
+	 * The feature id for the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__LABEL = 3;
+
+	/**
+	 * The feature id for the '<em><b>Category</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__CATEGORY = 4;
+
+	/**
+	 * The feature id for the '<em><b>Choices</b></em>' attribute list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS__CHOICES = 5;
+
+	/**
+	 * The number of structural features of the '<em>Preference Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS_FEATURE_COUNT = 6;
+
+	/**
+	 * The number of operations of the '<em>Preference Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PREFERENCE_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1231,7 +1322,18 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 20;
+	int CORNER = 21;
+
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.PreferenceKind <em>Preference Kind</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.PreferenceKind
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
+	 * @generated
+	 */
+	int PREFERENCE_KIND = 22;
 
 
 	/**
@@ -1287,6 +1389,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getVernacularModel_Enums();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Preferences</em>'.
+	 * @see org.vernacular.model.VernacularModel#getPreferences()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Preferences();
 
 	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.ClassSettings <em>Class Settings</em>}'.
@@ -2161,6 +2274,82 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getLiteralSettings_Description();
 
 	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.PreferenceSettings <em>Preference Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Preference Settings</em>'.
+	 * @see org.vernacular.model.PreferenceSettings
+	 * @generated
+	 */
+	EClass getPreferenceSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.PreferenceSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getName()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.PreferenceSettings#getType <em>Type</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Type</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getType()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_Type();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.PreferenceSettings#getDefaultValue <em>Default Value</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Default Value</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getDefaultValue()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_DefaultValue();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.PreferenceSettings#getLabel <em>Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Label</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getLabel()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_Label();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.PreferenceSettings#getCategory <em>Category</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Category</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getCategory()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_Category();
+
+	/**
+	 * Returns the meta object for the attribute list '{@link org.vernacular.model.PreferenceSettings#getChoices <em>Choices</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute list '<em>Choices</em>'.
+	 * @see org.vernacular.model.PreferenceSettings#getChoices()
+	 * @see #getPreferenceSettings()
+	 * @generated
+	 */
+	EAttribute getPreferenceSettings_Choices();
+
+	/**
 	 * Returns the meta object for enum '{@link org.vernacular.model.Corner <em>Corner</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2169,6 +2358,16 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EEnum getCorner();
+
+	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.PreferenceKind <em>Preference Kind</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Preference Kind</em>'.
+	 * @see org.vernacular.model.PreferenceKind
+	 * @generated
+	 */
+	EEnum getPreferenceKind();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -2234,6 +2433,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference VERNACULAR_MODEL__ENUMS = eINSTANCE.getVernacularModel_Enums();
+
+		/**
+		 * The meta object literal for the '<em><b>Preferences</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__PREFERENCES = eINSTANCE.getVernacularModel_Preferences();
 
 		/**
 		 * The meta object literal for the '{@link org.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
@@ -2922,6 +3129,64 @@ public interface VernacularPackage extends EPackage {
 		EAttribute LITERAL_SETTINGS__DESCRIPTION = eINSTANCE.getLiteralSettings_Description();
 
 		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.PreferenceSettingsImpl <em>Preference Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.PreferenceSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getPreferenceSettings()
+		 * @generated
+		 */
+		EClass PREFERENCE_SETTINGS = eINSTANCE.getPreferenceSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__NAME = eINSTANCE.getPreferenceSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Type</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__TYPE = eINSTANCE.getPreferenceSettings_Type();
+
+		/**
+		 * The meta object literal for the '<em><b>Default Value</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__DEFAULT_VALUE = eINSTANCE.getPreferenceSettings_DefaultValue();
+
+		/**
+		 * The meta object literal for the '<em><b>Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__LABEL = eINSTANCE.getPreferenceSettings_Label();
+
+		/**
+		 * The meta object literal for the '<em><b>Category</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__CATEGORY = eINSTANCE.getPreferenceSettings_Category();
+
+		/**
+		 * The meta object literal for the '<em><b>Choices</b></em>' attribute list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PREFERENCE_SETTINGS__CHOICES = eINSTANCE.getPreferenceSettings_Choices();
+
+		/**
 		 * The meta object literal for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -2930,6 +3195,16 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EEnum CORNER = eINSTANCE.getCorner();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.PreferenceKind <em>Preference Kind</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.PreferenceKind
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
+		 * @generated
+		 */
+		EEnum PREFERENCE_KIND = eINSTANCE.getPreferenceKind();
 
 	}
 

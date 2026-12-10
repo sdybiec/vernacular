@@ -82,6 +82,7 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.CLASSIFIED_PARTITIONS: return createClassifiedPartitions();
 			case VernacularPackage.ENUM_SETTINGS: return createEnumSettings();
 			case VernacularPackage.LITERAL_SETTINGS: return createLiteralSettings();
+			case VernacularPackage.PREFERENCE_SETTINGS: return createPreferenceSettings();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -97,6 +98,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 		switch (eDataType.getClassifierID()) {
 			case VernacularPackage.CORNER:
 				return createCornerFromString(eDataType, initialValue);
+			case VernacularPackage.PREFERENCE_KIND:
+				return createPreferenceKindFromString(eDataType, initialValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -112,6 +115,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 		switch (eDataType.getClassifierID()) {
 			case VernacularPackage.CORNER:
 				return convertCornerToString(eDataType, instanceValue);
+			case VernacularPackage.PREFERENCE_KIND:
+				return convertPreferenceKindToString(eDataType, instanceValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -320,6 +325,17 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@Override
+	public PreferenceSettings createPreferenceSettings() {
+		PreferenceSettingsImpl preferenceSettings = new PreferenceSettingsImpl();
+		return preferenceSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	public Corner createCornerFromString(EDataType eDataType, String initialValue) {
 		Corner result = Corner.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
@@ -332,6 +348,26 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	public String convertCornerToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public PreferenceKind createPreferenceKindFromString(EDataType eDataType, String initialValue) {
+		PreferenceKind result = PreferenceKind.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertPreferenceKindToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 
