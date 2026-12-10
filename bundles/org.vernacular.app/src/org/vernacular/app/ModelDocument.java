@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.find.Finder;
 import org.vernacular.edit.dependency.ChangeBatches;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
 import org.vernacular.edit.action.ObjectAction;
@@ -168,6 +169,7 @@ public class ModelDocument {
 	private VernacularEditingDomain domain;
 	private boolean lastDirty;
 	private EditorValidation validation;
+	private final Finder finder = new Finder();
 	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
 	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
@@ -326,6 +328,14 @@ public class ModelDocument {
 
 	public org.vernacular.edit.Interaction getInteraction() {
 		return interaction;
+	}
+
+	/**
+	 * The document's search, which Edit &gt; Find uses; add
+	 * {@linkplain Finder#addProvider search providers} to it.
+	 */
+	public Finder getFinder() {
+		return finder;
 	}
 
 	/** The document's validation, or {@code null} if it is not enabled. */

@@ -74,6 +74,18 @@ public interface Interaction {
 				String.join("\n\n", warnings) + "\n\nSave anyway?");
 	}
 
+	/**
+	 * Asks what to find, by default with a {@link FindDialog}; {@code null} if
+	 * the user cancels.
+	 *
+	 * @param selectionLabel the selected object's label, offered as the place to
+	 *                       search, or {@code null}
+	 */
+	default FindDialog.Request askFind(Shell shell, String selectionLabel) {
+		FindDialog dialog = new FindDialog(shell, selectionLabel);
+		return dialog.open() == FindDialog.OK ? dialog.getRequest() : null;
+	}
+
 	/** Asks with file dialogs and message boxes. */
 	static Interaction dialogs() {
 		return new Interaction() {

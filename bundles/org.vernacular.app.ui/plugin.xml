@@ -35,5 +35,9 @@
             id="org.vernacular.app.ui.references"
             name="References"
             class="org.vernacular.app.ui.ReferencesView"/>
+      <view
+            id="org.vernacular.app.ui.find"
+            name="Find"
+            class="org.vernacular.app.ui.FindView"/>
    </extension>
 </plugin>
