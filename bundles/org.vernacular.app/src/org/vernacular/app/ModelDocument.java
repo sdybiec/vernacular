@@ -56,6 +56,7 @@ import com.humanfactor.bindery.core.EDocumentCommandStack;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentListener;
 import com.humanfactor.bindery.core.EDocumentStackOperation;
 import com.humanfactor.bindery.core.EDocumentException;
 import com.humanfactor.bindery.core.EDocumentWarningHandler;
@@ -175,6 +176,65 @@ public class ModelDocument {
 	}
 
 	private ChangeBatches batches;
+	/** Runs the events of a shared model's incoming commits: by default at once, in a workbench on the display thread. */
+	private java.util.concurrent.Executor sharedEvents = Runnable::run;
+	/** Whether objects of the shared model are in conflict with other users' commits. */
+	private volatile boolean conflicts;
+
+	/**
+	 * Treats each commit another user makes to a shared model as one change
+	 * batch, in which reactions don't run: that user's application ran them
+	 * (SPI-11: {@code updating} comes before the commit's notifications and
+	 * {@code updated} after them, both on the engine's thread).
+	 */
+	private final EDocumentListener incoming = new EDocumentListener() {
+		@Override
+		public void updating(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			Reactions current = reactions;
+			if (current != null) {
+				current.setPaused(true);
+			}
+			ChangeBatches current2 = batches;
+			if (current2 != null) {
+				current2.begin();
+			}
+		}
+
+		@Override
+		public void updated(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			try {
+				ChangeBatches current = batches;
+				if (current != null && current.isOpen()) {
+					current.end();
+				}
+			} finally {
+				Reactions current = reactions;
+				if (current != null) {
+					current.setPaused(false);
+				}
+			}
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					updateConflicts();
+					fire(listener -> listener.changedByOthers(ModelDocument.this));
+				}
+			});
+		}
+	};
+
+	/** Notices conflicts resolved by Rollback, which empties the command stack. */
+	private final org.eclipse.emf.common.command.CommandStackListener conflictWatch = event -> {
+		if (conflicts) {
+			sharedEvents.execute(this::updateConflicts);
+		}
+	};
+
 	private EDocumentEngines engines;
 	private EDocument edocument;
 	private AdapterFactoryEditingDomain domain;
@@ -259,6 +319,44 @@ public class ModelDocument {
 	 */
 	public EDocumentEngines getEngines() {
 		return engines != null ? engines : EDocumentEngines.getDefault();
+	}
+
+	/**
+	 * Runs the events of a shared model's incoming commits, the listeners'
+	 * {@link DocumentListener#changedByOthers changedByOthers} and
+	 * {@link DocumentListener#conflictsChanged conflictsChanged}, with an
+	 * executor: a workbench application gives the display's {@code asyncExec}.
+	 * By default they run at once, on the engine's thread.
+	 */
+	public void setSharedEventExecutor(java.util.concurrent.Executor executor) {
+		this.sharedEvents = Objects.requireNonNull(executor, "executor");
+	}
+
+	/** Whether the open model is shared through a server, so other users' commits change it. */
+	public boolean isShared() {
+		return edocument != null && edocument.getConflicts() != null;
+	}
+
+	/**
+	 * Whether objects of the shared model are in conflict with other users'
+	 * commits. While they are, Undo and Redo are off.
+	 */
+	public boolean hasConflicts() {
+		return conflicts;
+	}
+
+	/** Checks the shared model's conflicts again and tells the listeners if that changed. */
+	private void updateConflicts() {
+		EDocument current = edocument;
+		boolean now = current != null && current.getConflicts() != null
+				&& !current.getConflicts().getConflicts().isEmpty();
+		if (now != conflicts) {
+			conflicts = now;
+			if (current != null && current.getCommandStack() instanceof UndoBlocking blocking) {
+				blocking.setUndoBlocked(now);
+			}
+			fire(listener -> listener.conflictsChanged(this, now));
+		}
 	}
 
 	/** Stores models with other engines, such as in tests. Change it while no model is open. */
@@ -547,11 +645,17 @@ public class ModelDocument {
 			return error("The root of a new model must be a " + rootClass.getName() + ", not a "
 					+ root.eClass().getName() + ".");
 		}
+		EDocument created;
 		try {
-			replace(bindery(null, () -> getEngines().create(uri, root, actionOptions(), null)));
+			created = bindery(null, () -> getEngines().create(uri, root, actionOptions(), null));
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
+		if (created.getConflicts() != null && !domains.supportsSharedModels()) {
+			closeQuietly(created);
+			return unshareable(created);
+		}
+		replace(created);
 		return Diagnostic.OK_INSTANCE;
 	}
 
@@ -587,6 +691,10 @@ public class ModelDocument {
 			opened = bindery(null, () -> getEngines().open(uri, openOptions, null));
 		} catch (EDocumentException e) {
 			return failure(e);
+		}
+		if (opened.getConflicts() != null && !domains.supportsSharedModels()) {
+			closeQuietly(opened);
+			return unshareable(opened);
 		}
 		EObject root = opened.getRoot();
 		if (root == null || !rootClass.isInstance(root)) {
@@ -799,7 +907,10 @@ public class ModelDocument {
 			previous.getCommandStack().removeExecutionListener(reactionsEnding);
 			previous.getCommandStack().removeExecutionListener(batching);
 			previous.getCommandStack().removeExecutionListener(reactionsStarting);
+			previous.removeListener(incoming);
+			previous.getCommandStack().removeCommandStackListener(conflictWatch);
 		}
+		conflicts = false;
 		if (derivedFeatureNotifier != null) {
 			derivedFeatureNotifier.detach();
 			derivedFeatureNotifier = null;
@@ -825,6 +936,10 @@ public class ModelDocument {
 			next.getCommandStack().addExecutionListener(reactionsEnding);
 			next.getCommandStack().addExecutionListener(batching);
 			next.getCommandStack().addExecutionListener(reactionsStarting);
+			if (next.getConflicts() != null) {
+				next.addListener(incoming);
+				next.getCommandStack().addCommandStackListener(conflictWatch);
+			}
 			fire(listener -> listener.opened(this));
 		} else {
 			fire(listener -> listener.closed(this));
@@ -896,6 +1011,12 @@ public class ModelDocument {
 				diagnostic.getCode(), diagnostic.getMessage(), new Object[] { diagnostic });
 		cancelled.add(diagnostic);
 		return cancelled;
+	}
+
+	/** Why a shared model can't be opened with this document's domains. */
+	private static Diagnostic unshareable(EDocument shared) {
+		return error(shared.getDisplayName() + " is shared through a server, and this application's editing "
+				+ "domains can't follow other users' changes. Open it with the standard domains.");
 	}
 
 	private static Diagnostic error(String message) {

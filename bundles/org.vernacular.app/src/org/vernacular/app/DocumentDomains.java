@@ -21,7 +21,6 @@ import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
 
-import com.humanfactor.bindery.core.BasicEDocumentCommandStack;
 import com.humanfactor.bindery.core.EDocumentCommandStack;
 import com.humanfactor.bindery.core.EDocumentStackOperation;
 
@@ -39,7 +38,7 @@ public interface DocumentDomains {
 	DocumentDomains STANDARD = new DocumentDomains() {
 		@Override
 		public EDocumentCommandStack createCommandStack(EDocumentStackOperation operation) {
-			return new BasicEDocumentCommandStack(operation);
+			return new SharedModelCommandStack(operation);
 		}
 
 		@Override
@@ -76,6 +75,16 @@ public interface DocumentDomains {
 	 */
 	AdapterFactoryEditingDomain createDomain(AdapterFactory adapterFactory, EDocumentCommandStack stack,
 			ResourceSet resourceSet, DeletionRules deletionRules, Predicate<Resource> readOnly);
+
+	/**
+	 * Whether these domains work with a model shared through a server, whose
+	 * engine changes the objects outside commands when other users commit. The
+	 * standard domains do; a model document refuses to open a shared model with
+	 * domains that don't.
+	 */
+	default boolean supportsSharedModels() {
+		return true;
+	}
 
 	/**
 	 * How Vernacular reads and changes the model in {@code domain}; by

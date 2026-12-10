@@ -958,9 +958,11 @@ applications on Bindery's CDO engine get them too. Vernacular then moves its Bin
 
 ### Incoming changes in Vernacular
 
-An optional bundle, `org.vernacular.cdo`, with a feature of its own, as `org.vernacular.transaction`
-has, holds the headless part, so applications that don't share models carry no CDO. When a
-`ModelDocument` opens a CDO document:
+The headless part uses only Bindery's core API (`EDocumentListener.updating` and `updated`,
+`getConflicts()`), so it lives in `ModelDocument` in `org.vernacular.app` and works for any engine
+that shares models; it costs nothing for one that doesn't. CDO itself comes in an optional
+feature, `org.vernacular.cdo.feature`, which installs Bindery's CDO engine, so applications that
+don't share models carry no CDO. When a `ModelDocument` opens a shared document:
 
 - **One batch per incoming commit.** On `updating` it opens a change batch (stage 7's
   `ChangeBatches`) and on `updated` closes it, so a commit that changes a person's first and last

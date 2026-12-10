@@ -88,6 +88,12 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 		public void closed(ModelDocument closed) {
 			show(closed, null);
 		}
+
+		@Override
+		public void changedByOthers(ModelDocument changed) {
+			// Shows another user's changes, or clears if they deleted the object shown.
+			scheduleRefresh();
+		}
 	};
 
 	/** The layouts forms are made from; by default from annotations and loaded Vernacular model files. */

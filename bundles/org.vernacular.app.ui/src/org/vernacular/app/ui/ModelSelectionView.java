@@ -88,6 +88,12 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 			listenTo(closed.getEditingDomain().getCommandStack());
 			show(closed, null, null);
 		}
+
+		@Override
+		public void changedByOthers(ModelDocument changed) {
+			// Shows another user's changes, or clears if they deleted the object shown.
+			scheduleRefresh();
+		}
 	};
 
 	/**

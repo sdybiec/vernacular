@@ -65,6 +65,7 @@
     <module>features/org.vernacular.feature</module>
     <module>features/org.vernacular.tools.feature</module>
     <module>features/org.vernacular.transaction.feature</module>
+    <module>features/org.vernacular.cdo.feature</module>
     <module>releng/org.vernacular.repository</module>
     <module>examples/org.vernacular.examples.library</module>
     <module>tests/org.vernacular.validation.tests</module>
@@ -75,6 +76,7 @@
     <module>tests/org.vernacular.app.tests</module>
     <module>tests/org.vernacular.app.ui.tests</module>
     <module>tests/org.vernacular.transaction.tests</module>
+    <module>tests/org.vernacular.cdo.tests</module>
     <module>tests/org.vernacular.app.codegen.tests</module>
     <module>tests/org.vernacular.file.ui.tests</module>
     <module>tests/org.vernacular.examples.library.tests</module>

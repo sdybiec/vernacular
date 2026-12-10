@@ -45,7 +45,8 @@ import org.vernacular.validation.edit.EditorValidation;
  * It edits the document everything else shares: its changes show in the
  * navigator at once, Undo undoes them in either, and saving saves the
  * document. It closes when the document closes, when another model is opened,
- * or when the object it shows is removed. It has the editing context menu and
+ * or when the object it shows is removed, by this user or, in a shared model,
+ * by another. It has the editing context menu and
  * the Edit menu's actions, answers the Properties view with a
  * {@link DocumentPropertySheetPage}, and the Model Problems view with the
  * document's validation.
@@ -74,6 +75,14 @@ public abstract class DocumentEditor extends EditorPart
 		@Override
 		public void dirtyChanged(ModelDocument changed, boolean dirty) {
 			firePropertyChange(PROP_DIRTY);
+		}
+
+		@Override
+		public void changedByOthers(ModelDocument changed) {
+			// Another user deleted the object shown.
+			if (getSubject().eResource() == null) {
+				getSite().getShell().getDisplay().asyncExec(DocumentEditor.this::close);
+			}
 		}
 	};
 

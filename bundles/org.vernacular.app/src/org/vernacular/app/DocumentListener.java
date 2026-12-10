@@ -9,7 +9,10 @@
  */
 package org.vernacular.app;
 
-/** Hears about a {@link ModelDocument}'s life: opening, saving, closing, and becoming dirty. */
+/**
+ * Hears about a {@link ModelDocument}'s life: opening, saving, closing, becoming
+ * dirty, and, for a shared model, other users' commits.
+ */
 public interface DocumentListener {
 
 	/** A model was opened or created. */
@@ -30,5 +33,24 @@ public interface DocumentListener {
 
 	/** The model started or stopped needing to be saved. */
 	default void dirtyChanged(ModelDocument document, boolean dirty) {
+	}
+
+	/**
+	 * Another user's commit changed the shared model: its changes have reached
+	 * the objects, and the updates that depend on them have run. Called through
+	 * the document's {@linkplain ModelDocument#setSharedEventExecutor shared
+	 * event executor}: in a Vernacular workbench application, on the display
+	 * thread. An object another user deleted has left its resource
+	 * ({@code eResource()} is {@code null}).
+	 */
+	default void changedByOthers(ModelDocument document) {
+	}
+
+	/**
+	 * Objects of the shared model came into conflict, or stopped being in
+	 * conflict, with other users' commits. While any is, Undo and Redo are off.
+	 * Called as {@link #changedByOthers} is.
+	 */
+	default void conflictsChanged(ModelDocument document, boolean conflicts) {
 	}
 }

@@ -128,6 +128,15 @@ public class TransactionalDomains implements DocumentDomains {
 	}
 
 	/**
+	 * Transactional domains don't work with a shared model: its engine changes
+	 * the objects outside any transaction when other users commit.
+	 */
+	@Override
+	public boolean supportsSharedModels() {
+		return false;
+	}
+
+	/**
 	 * The undo context of a document's commands in the operation history, for
 	 * the workbench's undo and redo action handlers; {@code null} when its
 	 * commands are not in the history.
