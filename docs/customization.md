@@ -897,7 +897,7 @@ engines, but show none of this. They should:
   Reactions don't run for it: the user who made the change already ran them.
 - **Resolve conflicts.** When a commit is refused, or an incoming change conflicts with an
   uncommitted one, a dialog lists the objects in conflict with their values, mine and theirs,
-  and lets the user keep theirs for each, or roll back and reapply their own.
+  and lets the user keep theirs or keep mine for each, or roll back.
 - **Lock objects.** Lock and Unlock object actions take and release CDO write locks, so a user
   can reserve objects before editing them. Objects another user has locked show the lock
   decorator and can't be edited.
@@ -944,8 +944,9 @@ What Bindery doesn't give yet, and a Bindery pull request adds before Vernacular
   the document has any lock, and takes none.
 - **Conflict details and resolution.** For each object in conflict, the features that conflict
   with my value and theirs, and per object either keep theirs (drop my changes to it) or keep
-  both where they don't overlap (take theirs, then reapply mine), built on CDO's conflict
-  resolvers.
+  mine (take theirs, then reapply mine on top), by rolling back and reapplying the transaction's
+  change set. A prototype against a CDO test server showed this works: the result commits and
+  other users see it.
 
 These are engine features, so they belong to Bindery as the existing ones do, and other
 applications on Bindery's CDO engine get them too. Vernacular then moves its Bindery pin.
@@ -1009,11 +1010,12 @@ feature with my value and theirs, shown with the value editors' text. For each o
 chooses:
 
 - **Keep theirs:** drop my changes to the object.
-- **Keep both:** take theirs, then reapply my changes to features they didn't change.
+- **Keep mine** (the default): take theirs, then reapply my changes on top, so where both users
+  changed a feature my value wins, and their changes to other features stay.
 
-Or **Roll Back** discards every uncommitted change. After the dialog the user commits again; an
-object both users changed in the same feature can only keep theirs, or be changed again after
-taking theirs. A commit refused with EDOC-704 names the locked object and its holder instead.
+An object another user deleted can only keep theirs. Or **Roll Back** discards every
+uncommitted change. My changes to objects not in conflict, my new objects and my locks are kept.
+After the dialog the user commits again. A commit refused with EDOC-704 names the locked object and its holder instead.
 
 ### Locks
 

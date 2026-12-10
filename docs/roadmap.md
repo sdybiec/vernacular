@@ -307,10 +307,10 @@ engine. The design is in [customization.md](customization.md#shared-models).
 | | |
 |---|---|
 | ✅ | Design: how element state, other users' commits, conflicts and locks reach Vernacular's views and dependency engine |
-| | Bindery: passive update mode `CHANGES`; `updating` and `updated` around each incoming commit's notifications, and detachment notifications; lock state per object, with lock and unlock; conflict details with keep theirs and keep both. Then a Vernacular pull request moves the Bindery pin |
+| | Bindery: passive update mode `CHANGES`; `updating` and `updated` around each incoming commit's notifications, and detachment notifications; lock state per object, with lock and unlock; conflict details with keep theirs and keep mine. Then a Vernacular pull request moves the Bindery pin |
 | | `org.vernacular.cdo` and its feature: each incoming commit is one change batch, without reactions or an undo entry, with views updating on the display thread; Undo and Redo off while objects are in conflict; objects deleted by another user leave editors and the selection; the transactional option refused for CDO documents |
 | | `org.vernacular.cdo.ui`: element state and lock decorators through the decorator layer; Commit and Rollback in the File menu and toolbar through `DocumentActions`; File > Open Shared... with Bindery's location dialog |
-| | The conflict dialog: each object in conflict with my value and theirs, keep theirs or keep both, or Roll Back; EDOC-704 names the locked object and its holder |
+| | The conflict dialog: each object in conflict with my value and theirs, keep theirs or keep mine, or Roll Back; EDOC-704 names the locked object and its holder |
 | | Lock and Unlock object actions; objects another user has locked are read-only, through conditional editing, and refuse Delete, drop and paste |
 
 Each pull request tests against an embedded CDO server, as Bindery's CDO tests do.
