@@ -78,6 +78,13 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	public void initialize(IWorkbenchConfigurer configurer) {
 		configurer.setSaveAndRestore(true);
 		PreferencePages.useWorkbenchStore(preferenceQualifier(applicationName));
+		// Other users' commits to a shared model reach the views on the display thread.
+		org.eclipse.swt.widgets.Display display = configurer.getWorkbench().getDisplay();
+		document.setSharedEventExecutor(runnable -> {
+			if (!display.isDisposed()) {
+				display.asyncExec(runnable);
+			}
+		});
 	}
 
 	/** The preference node an application's values are kept under. */

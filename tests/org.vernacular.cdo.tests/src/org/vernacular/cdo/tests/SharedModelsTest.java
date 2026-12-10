@@ -1,0 +1,299 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.cdo.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.provider.IChangeNotifier;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.swt.widgets.Shell;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.app.DocumentListener;
+import org.vernacular.app.ModelDocument;
+import org.vernacular.app.ui.DocumentActions;
+import org.vernacular.app.ui.Interaction;
+import org.vernacular.cdo.ui.SharedModels;
+import org.vernacular.cdo.ui.SharedStateAdapterFactory;
+import org.vernacular.cdo.ui.SharedStateAdapterFactory.Overlay;
+import org.vernacular.edit.decorate.DecoratedImage;
+import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.validation.tests.TeamModel;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentEngine;
+import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+
+/** The overlays, Commit, Rollback and Open Shared... of {@link SharedModels}. */
+class SharedModelsTest {
+
+	private static final TeamModel M = TeamModel.INSTANCE;
+
+	private CdoTestServer server;
+	private URI uri;
+	private EDocumentEngines mine;
+	private EDocumentEngines theirs;
+	private ModelDocument document;
+	private DocumentActions actions;
+	private SharedModels shared;
+	private EDocument other;
+	private CountDownLatch changed;
+
+	/** What the questions are answered with, and what they were asked. */
+	private boolean rollBack;
+	private URI chosen;
+	private final List<String> asked = new CopyOnWriteArrayList<>();
+	private final List<EDocumentEngine> offered = new CopyOnWriteArrayList<>();
+
+	@BeforeAll
+	static void registerModel() {
+		EPackage.Registry.INSTANCE.put(M.ePackage.getNsURI(), M.ePackage);
+	}
+
+	@BeforeEach
+	void setUp() {
+		server = new CdoTestServer("repo");
+		uri = server.uri("repo/Crew.team");
+		mine = CdoTestServer.client();
+		theirs = CdoTestServer.client();
+		document = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(), DeletionRules.fromAnnotations());
+		document.setEngines(mine);
+		changed = new CountDownLatch(1);
+		document.addListener(new DocumentListener() {
+			@Override
+			public void changedByOthers(ModelDocument d) {
+				changed.countDown();
+			}
+		});
+		actions = new DocumentActions(document, () -> null, List.of("team"), null).setInteraction(new Answers());
+		shared = SharedModels.install(document, actions, Runnable::run);
+	}
+
+	@AfterEach
+	void tearDown() {
+		shared.dispose();
+		actions.dispose();
+		document.close();
+		if (other != null && other.isOpen()) {
+			try {
+				other.close(EDocument.UnsavedChanges.DISCARD, null, null);
+			} catch (Exception e) {
+				// Closing on the way out
+			}
+		}
+		CdoTestServer.dispose(mine);
+		CdoTestServer.dispose(theirs);
+		server.close();
+	}
+
+	private final class Answers implements Interaction {
+		@Override
+		public URI chooseToOpen(Shell shell, List<String> extensions) {
+			return null;
+		}
+
+		@Override
+		public URI chooseToSave(Shell shell, List<String> extensions, URI current) {
+			return null;
+		}
+
+		@Override
+		public Answer askToSave(Shell shell, String name) {
+			return Answer.DISCARD;
+		}
+
+		@Override
+		public void showError(Shell shell, String title, Diagnostic diagnostic) {
+			asked.add("error " + title + ": " + diagnostic.getMessage());
+		}
+
+		@Override
+		public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
+			return Decision.CONTINUE;
+		}
+
+		@Override
+		public URI chooseShared(Shell shell, List<EDocumentEngine> engines) {
+			offered.addAll(engines);
+			return chosen;
+		}
+
+		@Override
+		public boolean confirmRollback(Shell shell, String question) {
+			asked.add(question);
+			return rollBack;
+		}
+	}
+
+	/** Sam creates the shared crew with Ann Lee in it. */
+	private EObject shareAnn() {
+		EObject team = M.newTeam("Crew");
+		M.members(team).add(M.newPerson("Ann", "Lee", 30));
+		Diagnostic created = document.createNew(uri, team);
+		assertTrue(created.getSeverity() < Diagnostic.ERROR, created.getMessage());
+		return M.members(document.getRoot()).get(0);
+	}
+
+	private void set(EObject object, EStructuralFeature feature, Object value) {
+		document.getEditingDomain().getCommandStack()
+				.execute(SetCommand.create(document.getEditingDomain(), object, feature, value));
+	}
+
+	private SharedStateAdapterFactory layer() {
+		document.getLabelAdapterFactory();
+		return shared.getStateLayers().get(0);
+	}
+
+	private Object image(EObject object) {
+		return ((IItemLabelProvider) document.getLabelAdapterFactory().adapt(object, IItemLabelProvider.class))
+				.getImage(object);
+	}
+
+	private static List<String> ids(MenuManager menu) {
+		List<String> ids = new ArrayList<>();
+		for (IContributionItem item : menu.getItems()) {
+			if (item instanceof ActionContributionItem action && action.getAction().getId() != null) {
+				ids.add(action.getAction().getId());
+			}
+		}
+		return ids;
+	}
+
+	@Test
+	void theActionsJoinTheFileMenuAfterOpenAndSaveAs() {
+		MenuManager menu = new MenuManager();
+		actions.fillFileMenu(menu);
+
+		List<String> ids = ids(menu);
+		assertEquals(ids.indexOf("org.vernacular.app.ui.open") + 1, ids.indexOf("org.vernacular.cdo.ui.openShared"));
+		int saveAs = ids.indexOf("org.eclipse.ui.file.saveAs");
+		assertEquals(List.of("org.vernacular.cdo.ui.commit", "org.vernacular.cdo.ui.rollback"),
+				ids.subList(saveAs + 1, saveAs + 3));
+		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction()), actions.getSaveActions());
+	}
+
+	@Test
+	void changedAndNewObjectsShowTheirStateUntilCommitted() {
+		EObject ann = shareAnn();
+		assertEquals(Set.of(), layer().getOverlays(ann));
+		assertFalse(shared.getCommitAction().isEnabled(), "nothing to commit");
+
+		set(ann, M.personLast, "Kay");
+		EObject bo = M.newPerson("Bo", "Ray", 40);
+		document.getEditingDomain().getCommandStack().execute(
+				AddCommand.create(document.getEditingDomain(), document.getRoot(), M.teamMembers, bo));
+
+		assertEquals(Set.of(Overlay.CHANGED), layer().getOverlays(ann));
+		assertEquals(Set.of(Overlay.NEW), layer().getOverlays(bo));
+		assertInstanceOf(DecoratedImage.class, image(ann), "the icon carries the overlay");
+		assertTrue(shared.getCommitAction().isEnabled());
+		assertTrue(shared.getRollbackAction().isEnabled());
+
+		List<Object> updated = new CopyOnWriteArrayList<>();
+		((IChangeNotifier) document.getLabelAdapterFactory()).addListener(notification -> {
+			if (notification instanceof ViewerNotification viewer && viewer.isLabelUpdate()) {
+				updated.add(viewer.getElement());
+			}
+		});
+		image(bo);
+		shared.getCommitAction().run();
+
+		assertFalse(document.isDirty(), "Commit saves");
+		assertEquals(Set.of(), layer().getOverlays(ann));
+		assertEquals(Set.of(), layer().getOverlays(bo));
+		assertTrue(updated.contains(ann) && updated.contains(bo), "their labels are updated: " + updated);
+		assertFalse(shared.getCommitAction().isEnabled());
+	}
+
+	@Test
+	void anObjectInConflictShowsIt() throws Exception {
+		EObject ann = shareAnn();
+		other = theirs.open(uri, Map.of(), null);
+		set(ann, M.personFirst, "Mine");
+		EObject theirAnn = M.members(other.getRoot()).get(0);
+		other.getCommandStack().execute(SetCommand.create(other.getEditingDomain(), theirAnn, M.personFirst, "Theirs"));
+		other.save(null, null);
+		assertTrue(changed.await(10, TimeUnit.SECONDS));
+
+		assertEquals(Set.of(Overlay.CONFLICT), layer().getOverlays(ann));
+	}
+
+	@Test
+	void anObjectYouLockShowsIt() throws Exception {
+		EObject ann = shareAnn();
+
+		document.getEDocument().getLocks().lock(List.of(ann), null);
+
+		assertEquals(Set.of(Overlay.LOCKED_BY_YOU), layer().getOverlays(ann));
+	}
+
+	@Test
+	void rollbackAsksFirstThenDiscardsTheUncommittedChanges() {
+		EObject ann = shareAnn();
+		set(ann, M.personLast, "Kay");
+
+		rollBack = false;
+		shared.getRollbackAction().run();
+		assertEquals("Kay", ann.eGet(M.personLast), "kept when the user says no");
+		assertEquals(1, asked.size());
+		assertTrue(asked.get(0).startsWith("Discard the uncommitted changes to "), asked.get(0));
+
+		rollBack = true;
+		shared.getRollbackAction().run();
+
+		assertEquals("Lee", ann.eGet(M.personLast));
+		assertFalse(document.isDirty());
+		assertEquals(Set.of(), layer().getOverlays(ann));
+		assertFalse(shared.getRollbackAction().isEnabled());
+	}
+
+	@Test
+	void openSharedOpensWhatTheUserChoosesOnTheServer() throws Exception {
+		EDocument created = mine.create(uri, M.newTeam("Crew"), Map.of(), null);
+		created.close(EDocument.UnsavedChanges.DISCARD, null, null);
+		assertTrue(shared.getOpenSharedAction().isEnabled());
+
+		chosen = uri;
+		shared.getOpenSharedAction().run();
+
+		assertEquals(List.of(), asked);
+		assertTrue(document.isOpen() && document.isShared());
+		assertEquals(1, offered.size());
+		assertNotNull(document.getRoot());
+	}
+}

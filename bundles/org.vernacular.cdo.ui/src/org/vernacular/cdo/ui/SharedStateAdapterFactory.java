@@ -1,0 +1,283 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.cdo.ui;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.WeakHashMap;
+import java.util.function.Supplier;
+
+import org.eclipse.emf.common.notify.Adapter;
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.notify.Notification;
+import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.common.notify.impl.NotificationImpl;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
+import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
+import org.eclipse.emf.edit.provider.IItemColorProvider;
+import org.eclipse.emf.edit.provider.IItemFontProvider;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.emf.edit.provider.IItemProviderDecorator;
+import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
+import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
+import org.eclipse.emf.edit.provider.ITableItemColorProvider;
+import org.eclipse.emf.edit.provider.ITableItemFontProvider;
+import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
+import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ItemProviderDecorator;
+import org.eclipse.emf.edit.provider.StyledString;
+import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.vernacular.edit.IItemToolTipProvider;
+import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.decorate.Corner;
+import org.vernacular.edit.decorate.DecoratedImage;
+import org.vernacular.edit.decorate.Decoration;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentLocks;
+import com.humanfactor.bindery.core.EDocumentObjectState;
+import com.humanfactor.bindery.ui.EDocumentImages;
+
+/**
+ * Adds Bindery's state overlays to the icons of a shared model's objects: New
+ * and Changed in the top left, Conflict in the top right, and the lock overlays
+ * in the bottom right, as a Bindery editor draws them. They join the
+ * application's decorators and validation's overlay through the decorator
+ * layer, one decoration per corner by priority, and each can be moved with
+ * {@link #setOverlay}. Objects in a model that isn't shared, and objects not
+ * yet loaded, get none.
+ * <p>
+ * A state changes without a notification, such as when Commit makes every
+ * object clean, so {@link #refresh()} checks the objects shown so far again and
+ * updates the labels of those whose overlays changed.
+ */
+public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
+
+	/** The overlays drawn. */
+	public enum Overlay {
+		/** Created and not yet committed. */
+		NEW,
+		/** Changed and not yet committed. */
+		CHANGED,
+		/** Changed by another user as well. */
+		CONFLICT,
+		/** Locked by this user. */
+		LOCKED_BY_YOU,
+		/** Locked by another user; outranks {@link #LOCKED_BY_YOU}. */
+		LOCKED_BY_OTHERS
+	}
+
+	/** Above validation's overlay, so a shared state shows in a corner they share. */
+	public static final int DEFAULT_PRIORITY = 150;
+
+	private record Placement(Object image, Corner corner, int priority) {
+	}
+
+	private final Supplier<EDocument> document;
+	private final Map<Overlay, Placement> placements = Collections.synchronizedMap(new EnumMap<>(Overlay.class));
+	private final Map<EObject, Set<Overlay>> shown = Collections.synchronizedMap(new WeakHashMap<>());
+
+	/**
+	 * @param decorated the item providers below
+	 * @param document  the open Bindery document, or {@code null} while none is
+	 *                  open
+	 */
+	public SharedStateAdapterFactory(AdapterFactory decorated, Supplier<EDocument> document) {
+		super(decorated);
+		this.document = Objects.requireNonNull(document, "document");
+		EDocumentImages images = EDocumentImages.getDefault();
+		place(Overlay.NEW, images.getOverlay(EDocumentObjectState.NEW), Corner.TOP_LEFT);
+		place(Overlay.CHANGED, images.getOverlay(EDocumentObjectState.CHANGED), Corner.TOP_LEFT);
+		place(Overlay.CONFLICT, images.getOverlay(EDocumentObjectState.CONFLICT), Corner.TOP_RIGHT);
+		place(Overlay.LOCKED_BY_YOU, images.get("ovr_locked_by_you"), Corner.BOTTOM_RIGHT);
+		place(Overlay.LOCKED_BY_OTHERS, images.get("ovr_locked_by_others"), Corner.BOTTOM_RIGHT);
+	}
+
+	private void place(Overlay overlay, Object image, Corner corner) {
+		placements.put(overlay, new Placement(image, corner, DEFAULT_PRIORITY));
+	}
+
+	/**
+	 * Draws an overlay with another image, in another corner or with another
+	 * priority; a {@code null} image draws none.
+	 */
+	public void setOverlay(Overlay overlay, Object image, Corner corner, int priority) {
+		placements.put(Objects.requireNonNull(overlay, "overlay"),
+				new Placement(image, Objects.requireNonNull(corner, "corner"), priority));
+		refreshAll();
+	}
+
+	/** @return the overlays an object shows now; none for anything but a shared model's object */
+	public Set<Overlay> getOverlays(Object object) {
+		EDocument shared = document.get();
+		if (!(object instanceof EObject eObject) || shared == null || !shared.isOpen()
+				|| shared.getConflicts() == null) {
+			return Set.of();
+		}
+		Set<Overlay> overlays = EnumSet.noneOf(Overlay.class);
+		EDocumentObjectState state = shared.getObjectState(eObject);
+		if (state == EDocumentObjectState.NEW) {
+			overlays.add(Overlay.NEW);
+		} else if (state == EDocumentObjectState.CHANGED) {
+			overlays.add(Overlay.CHANGED);
+		} else if (state == EDocumentObjectState.CONFLICT) {
+			overlays.add(Overlay.CONFLICT);
+		}
+		EDocumentLocks locks = shared.getLocks();
+		EDocumentLocks.LockState lock = locks == null ? EDocumentLocks.LockState.NONE : locks.getLockState(eObject);
+		if (lock == EDocumentLocks.LockState.OTHERS) {
+			overlays.add(Overlay.LOCKED_BY_OTHERS);
+		} else if (lock == EDocumentLocks.LockState.YOURS) {
+			overlays.add(Overlay.LOCKED_BY_YOU);
+		}
+		return overlays;
+	}
+
+	/** Adds an object's overlays to its icon, and remembers them for {@link #refresh()}. */
+	public Object decorate(Object image, Object object) {
+		Set<Overlay> overlays = getOverlays(object);
+		if (object instanceof EObject eObject) {
+			if (overlays.isEmpty()) {
+				shown.putIfAbsent(eObject, overlays);
+			} else {
+				shown.put(eObject, overlays);
+			}
+		}
+		if (image == null || overlays.isEmpty()) {
+			return image;
+		}
+		List<Decoration> decorations = new ArrayList<>();
+		for (Overlay overlay : overlays) {
+			Placement placement = placements.get(overlay);
+			if (placement != null && placement.image() != null) {
+				decorations.add(new Decoration(placement.image(), placement.corner(), placement.priority()));
+			}
+		}
+		return DecoratedImage.decorate(image, decorations);
+	}
+
+	/**
+	 * Checks the objects shown so far again, and updates the label of each one
+	 * whose overlays changed, such as after Commit, Rollback or another user's
+	 * commit. Call it on the display thread.
+	 */
+	public void refresh() {
+		List<EObject> changed = new ArrayList<>();
+		synchronized (shown) {
+			for (Map.Entry<EObject, Set<Overlay>> entry : shown.entrySet()) {
+				Set<Overlay> now = getOverlays(entry.getKey());
+				if (!now.equals(entry.getValue())) {
+					entry.setValue(now);
+					changed.add(entry.getKey());
+				}
+			}
+		}
+		changed.forEach(this::fireLabelUpdate);
+	}
+
+	private void refreshAll() {
+		List<EObject> all;
+		synchronized (shown) {
+			all = new ArrayList<>(shown.keySet());
+		}
+		all.forEach(this::fireLabelUpdate);
+	}
+
+	private void fireLabelUpdate(Object element) {
+		Notification change = new NotificationImpl(Notification.SET, null, null) {
+			@Override
+			public Object getNotifier() {
+				return element;
+			}
+		};
+		fireNotifyChanged(new ViewerNotification(change, element, false, true));
+	}
+
+	@Override
+	protected IItemProviderDecorator createItemProviderDecorator(Object target, Object type) {
+		return new Decorator(this);
+	}
+
+	@Override
+	public boolean isFactoryForType(Object type) {
+		return PresentationAdapterFactory.isLabelExtension(type) || super.isFactoryForType(type);
+	}
+
+	@Override
+	public Object adapt(Object target, Object type) {
+		if (PresentationAdapterFactory.isLabelExtension(type)) {
+			Object adapter = super.adapt(target, IItemLabelProvider.class);
+			return ((Class<?>) type).isInstance(adapter) ? adapter : null;
+		}
+		return super.adapt(target, type);
+	}
+
+	/** Adds the state overlays to the decorated item provider's image. */
+	static final class Decorator extends ItemProviderDecorator implements IEditingDomainItemProvider,
+			IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
+			ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
+			ITableItemFontProvider, IItemStyledLabelProvider, IItemToolTipProvider, Adapter {
+
+		private final SharedStateAdapterFactory factory;
+
+		Decorator(SharedStateAdapterFactory factory) {
+			super(factory);
+			this.factory = factory;
+		}
+
+		// Adapter is implemented only because DecoratorAdapterFactory.adapt(Notifier, Object)
+		// casts its result to Adapter. The decorator is never attached to a notifier.
+		@Override
+		public Notifier getTarget() {
+			return null;
+		}
+
+		@Override
+		public void setTarget(Notifier newTarget) {
+			// Not attached to notifiers.
+		}
+
+		@Override
+		public boolean isAdapterForType(Object type) {
+			return factory.isFactoryForType(type);
+		}
+
+		@Override
+		public Object getStyledText(Object object) {
+			return decoratedItemProvider instanceof IItemStyledLabelProvider styled ? styled.getStyledText(object)
+					: new StyledString(getText(object));
+		}
+
+		@Override
+		public String getToolTipText(Object object) {
+			return decoratedItemProvider instanceof IItemToolTipProvider tooltips ? tooltips.getToolTipText(object)
+					: null;
+		}
+
+		@Override
+		public Object getImage(Object object) {
+			return factory.decorate(super.getImage(object), object);
+		}
+
+		@Override
+		public Object getColumnImage(Object object, int columnIndex) {
+			Object image = super.getColumnImage(object, columnIndex);
+			return columnIndex == 0 ? factory.decorate(image, object) : image;
+		}
+	}
+}

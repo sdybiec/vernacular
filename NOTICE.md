@@ -28,6 +28,12 @@ built and tested with:
 | `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 1.2.1 | Human Factor | EPL-2.0 |
 | `com.humanfactor.emf.partitioning` | Tessera 2.0.0 | Human Factor | EPL-2.0 |
 
+`org.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+
 ### Required, but not included
 
 Vernacular's features also require these. Installing takes them from the Eclipse 2025-09
@@ -41,11 +47,13 @@ release, which the p2 repository references, or from the Eclipse installation it
 | Eclipse JDT Core, Debug and Launching | Vernacular Tools | EPL-2.0 |
 | Nebula CDateTime and CWT | EMF Edit UI | EPL-2.0 |
 | SLF4J API 2.0 | Cambium | MIT |
+| Eclipse CDO Model Repository: CDO and Net4j, with Net4j's TCP transport | Vernacular Shared Models (Bindery's CDO engine) | EPL-2.0 |
 
 ### Tests
 
 The tests also use JUnit 5 and the JUnit Platform (EPL-2.0), with opentest4j and apiguardian
-(Apache-2.0). None of them are shipped.
+(Apache-2.0), and a CDO server in memory with Net4j's in-process transport (EPL-2.0). None of
+them are shipped.
 
 ### Icons
 

@@ -44,6 +44,9 @@ import org.eclipse.emf.edit.domain.EditingDomain;
  * <li>A change made outside any command is reacted to at once, each
  * reaction executed on the domain's command stack as its own undo
  * entry.</li>
+ * <li>While {@linkplain #setPaused(boolean) paused}, changes cause no
+ * reactions: a shared model's document pauses them while another user's
+ * commit arrives, whose reactions that user's application already ran.</li>
  * </ul>
  * Objects already in the models when it is attached, such as a loaded model,
  * cause no reactions until they change.
@@ -66,6 +69,7 @@ public final class Reactions {
 	private int depth;
 	private boolean replaying;
 	private boolean reacting;
+	private volatile boolean paused;
 
 	private Reactions(EditingDomain domain, Behavior behavior) {
 		this.domain = domain;
@@ -85,6 +89,19 @@ public final class Reactions {
 		domain.getResourceSet().eAdapters().remove(recorder);
 		pending.clear();
 		reactionsOf.clear();
+	}
+
+	/**
+	 * Pauses or resumes reactions: while paused, changes are neither reacted to
+	 * nor recorded for the command that makes them.
+	 */
+	public void setPaused(boolean paused) {
+		this.paused = paused;
+	}
+
+	/** Whether reactions are paused. */
+	public boolean isPaused() {
+		return paused;
 	}
 
 	/** The reactions executed after a command, in the order they ran; empty if none. */
@@ -207,7 +224,7 @@ public final class Reactions {
 		@Override
 		public void notifyChanged(Notification notification) {
 			super.notifyChanged(notification);
-			if (notification.isTouch() || replaying || !(notification.getNotifier() instanceof EObject)
+			if (notification.isTouch() || replaying || paused || !(notification.getNotifier() instanceof EObject)
 					|| !(notification.getFeature() instanceof EStructuralFeature feature)
 					|| behavior.getReactions(feature).isEmpty()) {
 				return;

@@ -1679,6 +1679,47 @@ needs `model/` added to `bin.includes` in its `build.properties`, since that fil
 The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
 upgrades stay in the model plug-in, where Cambium finds them.
 
+### Shared models
+
+A document that Bindery's CDO engine opens from a server is shared: other users commit to the same
+model while it's open. Add the optional `org.vernacular.cdo.feature` feature, which installs
+Bindery's CDO engine and brings CDO and Net4j from the Eclipse release; `ModelDocument` needs
+nothing more:
+
+- **Other users' commits** arrive as one change batch each, as a local command does: each label,
+  derived value and decoration they affect updates once. Reactions don't run for them, since the
+  committing user's application already ran them, and they put nothing on the command stack or
+  mark the document dirty. `DocumentListener.changedByOthers` follows each, on the display thread
+  in a workbench application (`setSharedEventExecutor` elsewhere).
+- **Conflicts.** While any object is in conflict, Undo and Redo are off and
+  `DocumentListener.conflictsChanged` says so; resolving the conflicts through Bindery's
+  `getConflicts()` turns them back on.
+- **Deleted by another user.** An editor showing an object another user deleted closes, and the
+  Form view and views that follow the selection drop it.
+- **Editing domains.** Shared documents use the standard domains; `TransactionalDomains` refuses
+  them, since EMF Transaction can't follow changes made on CDO's thread.
+
+`org.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
+when the application creates its advisor:
+
+```java
+protected ModelWorkbenchAdvisor createAdvisor() {
+    ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(document, "Librarian", PERSPECTIVE, List.of("library"));
+    SharedModels.install(advisor);
+    return advisor;
+}
+```
+
+- **Overlays.** New and changed objects show Bindery's New and Changed overlays in the top left,
+  objects in conflict its Conflict overlay in the top right, and locked objects its lock overlays in
+  the bottom right, through the decorator layer, so they share corners with the application's
+  decorators and validation's overlay. They update after each command, Commit, Rollback, other
+  users' commits and lock changes. Move one with `SharedStateAdapterFactory.setOverlay`.
+- **Commit and Rollback** follow Save As... in the File menu and Save in the toolbar. Commit is
+  Save; Rollback asks first, through `Interaction.confirmRollback`.
+- **File > Open Shared...** follows Open... and asks with Bindery's location dialog
+  (`Interaction.chooseShared`).
+
 ## Where each customization goes
 
 Vernacular reads an application's customizations from four places. Each kind belongs in one of
@@ -1828,11 +1869,13 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
+| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback and Open Shared... |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/org.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
+| `features/org.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
@@ -1843,6 +1886,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
+| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared... |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 

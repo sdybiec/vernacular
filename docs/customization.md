@@ -958,9 +958,11 @@ applications on Bindery's CDO engine get them too. Vernacular then moves its Bin
 
 ### Incoming changes in Vernacular
 
-An optional bundle, `org.vernacular.cdo`, with a feature of its own, as `org.vernacular.transaction`
-has, holds the headless part, so applications that don't share models carry no CDO. When a
-`ModelDocument` opens a CDO document:
+The headless part uses only Bindery's core API (`EDocumentListener.updating` and `updated`,
+`getConflicts()`), so it lives in `ModelDocument` in `org.vernacular.app` and works for any engine
+that shares models; it costs nothing for one that doesn't. CDO itself comes in an optional
+feature, `org.vernacular.cdo.feature`, which installs Bindery's CDO engine, so applications that
+don't share models carry no CDO. When a `ModelDocument` opens a shared document:
 
 - **One batch per incoming commit.** On `updating` it opens a change batch (stage 7's
   `ChangeBatches`) and on `updated` closes it, so a commit that changes a person's first and last
@@ -1001,11 +1003,14 @@ the navigator loads what it shows, and marking the rest would be noise. A state 
 a notification, such as when Commit makes every object clean, so the decorators refresh after
 each command, Commit, Rollback, incoming commit and lock change.
 
-Commit and Rollback join Vernacular's File menu, after Save, and the toolbar, enabled while the
-document is shared and not read-only, through `DocumentActions`, so they work from the navigator
-and every editor and ask their questions through the `Interaction`, as Save does. Rollback asks
-first, in Bindery's words. File > Open Shared... opens Bindery's location dialog over the
-repositories the application names.
+Commit and Rollback join Vernacular's File menu, after Save As..., and the toolbar, after Save,
+enabled while the document is shared, not read-only and has uncommitted changes, through
+`DocumentActions`, so they work from the navigator and every editor and ask their questions
+through the `Interaction`, as Save does. Commit is Save. Rollback asks first, in Bindery's words.
+File > Open Shared..., after Open..., opens Bindery's location dialog over the application's CDO
+engine. The overlays sit in a label layer that `ModelDocument.addLabelLayer` puts over
+validation's, so every view that labels objects shows them. An application turns all of it on
+with one call when it creates its workbench advisor, `SharedModels.install(advisor)`.
 
 ### Conflicts
 

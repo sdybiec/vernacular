@@ -127,6 +127,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		tools.add(documentActions.getNewAction());
 		tools.add(documentActions.getOpenAction());
 		tools.add(documentActions.getSaveAction());
+		documentActions.getSaveActions().forEach(tools::add);
 		tools.add(new Separator());
 		tools.add(undo);
 		tools.add(redo);
