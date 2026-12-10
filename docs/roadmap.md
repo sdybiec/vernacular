@@ -278,7 +278,7 @@ stage 12 left out and applications need. The design is in
 |---|---|
 | ✅ | A headless form for an existing object in `org.vernacular.edit`: its pages, sections and fields from the class's layout, conditions checked again after each change, each field changing the model through one command and showing changes made elsewhere, and its feature's problems |
 | ✅ | A Form view in `org.vernacular.app.ui` that follows the selection and renders the form, pages as tabs; Librarian shows it |
-| | A separate layout for existing objects, used instead of the wizard's when a class declares one: `form` beside `wizard` in the Vernacular model file and the annotations, and `Initialization.form` in code; inherited by subclasses and checked by the file checker |
+| ✅ | A separate layout for existing objects, used instead of the wizard's when a class declares one: `form` beside `wizard` in the Vernacular model file and the annotations, and `Initialization.form` in code; inherited by subclasses and checked by the file checker |
 | | Date and number value editors: a date field with a pop-up calendar, empty text being no value; a spinner and a slider for numbers that always have a value, within their facet bounds |
 | | File and folder choosers, a checklist for a many-valued enumeration or reference, and password text |
 

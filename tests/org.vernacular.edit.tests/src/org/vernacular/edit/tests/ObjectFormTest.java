@@ -13,6 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -111,6 +112,37 @@ class ObjectFormTest {
 				new Page("Details", List.of(m.bookIsbn))));
 		form = ObjectForm.of(dune, domain, initialization, factory);
 		assertEquals(List.of("Basics", "Details"), form.getPages().stream().map(p -> p.title()).toList());
+	}
+
+	@Test
+	void aSeparateFormLayoutWinsOverTheWizardsAndIsInherited() {
+		Initialization initialization = Initialization.empty();
+		initialization.wizard(m.book, List.of(new Page("New book", List.of(m.bookTitle))));
+		initialization.form(m.book, List.of(new Page("Book", List.of(m.bookTitle, m.bookIsbn))));
+		form = ObjectForm.of(dune, domain, initialization, factory);
+		assertEquals(List.of("Book"), form.getPages().stream().map(p -> p.title()).toList());
+		form.dispose();
+
+		EObject foundation = m.newNovel("Foundation");
+		m.books(library).add(foundation);
+		form = ObjectForm.of(foundation, domain, initialization, factory);
+		assertEquals(List.of("Book"), form.getPages().stream().map(p -> p.title()).toList(), "inherited");
+		form.dispose();
+
+		initialization.wizard(m.novel, List.of(new Page("New novel", List.of(m.bookTitle, m.novelGenre))));
+		form = ObjectForm.of(foundation, domain, initialization, factory);
+		assertEquals(List.of("New novel"), form.getPages().stream().map(p -> p.title()).toList(),
+				"a subclass's own wizard comes before its superclass's form");
+	}
+
+	@Test
+	void aFormLayoutCanBeWrittenInTheAnnotationsSyntax() {
+		Initialization initialization = Initialization.empty().form(m.book, "Basics: title | More: pages, isbn");
+		form = ObjectForm.of(dune, domain, initialization, factory);
+		assertEquals(List.of("Basics", "More"), form.getPages().stream().map(p -> p.title()).toList());
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> Initialization.empty().form(m.book, "title, colour"));
+		assertTrue(e.getMessage().startsWith("Form \"title, colour\" for Book"), e.getMessage());
 	}
 
 	@Test

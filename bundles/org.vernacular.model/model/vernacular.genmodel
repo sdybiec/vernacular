@@ -45,6 +45,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/columns"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/treeColumns"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/wizard"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/form"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/features"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//DecoratorSettings">

@@ -614,6 +614,44 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void formPagesComeFromFilesAndAnnotations() throws IOException {
+		VernacularModel model = file("1.2.0");
+		ClassSettings entry = entry(model, "Product");
+		entry.getWizard().add(page("New product", "name"));
+		entry.getForm().add(page("Product", "name", "price"));
+		VernacularFiles.load(shop, save(model, "shop.vernacular"));
+		EObject sample = EcoreUtil.create(product);
+		try {
+			Initialization initialization = Initialization.fromAnnotations();
+			assertEquals(List.of("Product"), titles(initialization.getFormPages(sample, null)), "the form's own");
+			assertEquals(List.of("New product"), titles(initialization.getPages(product)), "the wizard's stays");
+		} finally {
+			VernacularFiles.unregister(shop);
+		}
+		annotate(product, Initialization.WIZARD, "New: name");
+		annotate(product, Initialization.FORM, "Sale: price");
+		assertEquals(List.of("Sale"), titles(Initialization.fromAnnotations().getFormPages(sample, null)));
+		annotate(product, Initialization.FORM, "Sale: prise");
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> Initialization.fromAnnotations().getFormPages(sample, null));
+		assertTrue(e.getMessage().startsWith("Form \"Sale: prise\" for Product"), e.getMessage());
+	}
+
+	@Test
+	void formProblemsAreReported() throws IOException {
+		VernacularModel model = file("1.2.0");
+		entry(model, "Product").getForm().add(page("Sale", "prise"));
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.load(shop, save(model, "shop.vernacular")));
+		assertTrue(e.getProblems().stream().map(FileProblem::message)
+				.anyMatch(m -> m.startsWith("Product's form: no feature named 'prise'")), e.getMessage());
+	}
+
+	private static List<String> titles(List<Initialization.Page> pages) {
+		return pages.stream().map(Initialization.Page::title).toList();
+	}
+
+	@Test
 	void preferencesComeFromFilesAndGoWhenTheyAreUnloaded() throws IOException {
 		VernacularModel model = file("1.2.0");
 		PreferenceSettings currency = FILES.createPreferenceSettings();

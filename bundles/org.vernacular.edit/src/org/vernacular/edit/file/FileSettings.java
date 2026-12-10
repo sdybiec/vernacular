@@ -61,6 +61,7 @@ public final class FileSettings {
 	final Map<EClass, List<Column>> columns = new HashMap<>();
 	final Map<EClass, List<Column>> treeColumns = new HashMap<>();
 	final Map<EClass, List<WizardPage>> wizards = new HashMap<>();
+	final Map<EClass, List<WizardPage>> forms = new HashMap<>();
 	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
 	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
 	final Map<EStructuralFeature, String> editors = new HashMap<>();
@@ -185,6 +186,11 @@ public final class FileSettings {
 	/** The pages of the wizard for a new object of a class. */
 	public List<WizardPage> getWizard(EClass eClass) {
 		return wizards.getOrDefault(eClass, List.of());
+	}
+
+	/** The pages of the form for an existing object of a class, where they differ from its wizard's. */
+	public List<WizardPage> getForm(EClass eClass) {
+		return forms.getOrDefault(eClass, List.of());
 	}
 
 	/** Whether a many-valued containment reference's values are under a group node. */

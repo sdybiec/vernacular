@@ -217,7 +217,7 @@ whose model isn't in the workspace gets an information marker and isn't checked.
 (from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
-  `navigator`, `columns`, `treeColumns`, `wizard`, `group`, `partition`, `order`, `readOnlyWhen`
+  `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `group`, `partition`, `order`, `readOnlyWhen`
   and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
@@ -1079,6 +1079,20 @@ String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when 
 - Text that doesn't convert, breaks a facet or that the domain won't set changes nothing, and
   the field's error says why. Setting the value a feature already has adds nothing to Undo.
 - `dispose()` stops listening to the object and the stack.
+
+By default a class's form uses its wizard's pages. When the two should differ, for example when
+the wizard asks for only a few features, declare a separate **form layout**: a `form` element
+beside `wizard` in the Vernacular model file, with the same pages, sections and fields; a `form`
+key among the presentation annotations, in the `wizard` key's syntax; or in code:
+
+```java
+initialization.form(BOOK, "Book: title, author | Details: isbn, pages");
+```
+
+Subclasses inherit it as they do wizard pages. Going from an object's class up through its
+superclasses, the first class with a form layout or wizard pages of its own gives the form's
+pages, its form layout before its wizard pages. Without either, the form has one page per
+category, and otherwise one page of every feature a user fills in.
 
 The **Form** view (`FormView`) shows the object selected in the navigator, a table or another
 view this way, beside the Properties view: its pages as tabs, laid out as in its wizard. Typed

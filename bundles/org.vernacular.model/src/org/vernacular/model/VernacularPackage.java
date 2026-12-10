@@ -295,13 +295,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS__WIZARD = 15;
 
 	/**
+	 * The feature id for the '<em><b>Form</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__FORM = 16;
+
+	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 16;
+	int CLASS_SETTINGS__FEATURES = 17;
 
 	/**
 	 * The number of structural features of the '<em>Class Settings</em>' class.
@@ -310,7 +319,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 17;
+	int CLASS_SETTINGS_FEATURE_COUNT = 18;
 
 	/**
 	 * The number of operations of the '<em>Class Settings</em>' class.
@@ -1588,6 +1597,17 @@ public interface VernacularPackage extends EPackage {
 	EReference getClassSettings_Wizard();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getForm <em>Form</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Form</em>'.
+	 * @see org.vernacular.model.ClassSettings#getForm()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Form();
+
+	/**
 	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2579,6 +2599,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_SETTINGS__WIZARD = eINSTANCE.getClassSettings_Wizard();
+
+		/**
+		 * The meta object literal for the '<em><b>Form</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__FORM = eINSTANCE.getClassSettings_Form();
 
 		/**
 		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.

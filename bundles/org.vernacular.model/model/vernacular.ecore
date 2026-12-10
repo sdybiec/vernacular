@@ -102,6 +102,12 @@
         eType="#//Column" containment="true"/>
     <eStructuralFeatures xsi:type="ecore:EReference" name="wizard" upperBound="-1"
         eType="#//WizardPage" containment="true"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="form" upperBound="-1"
+        eType="#//WizardPage" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard's. Without them, the form uses the wizard's pages. Inherited by subclasses."/>
+      </eAnnotations>
+    </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="features" upperBound="-1"
         eType="#//FeatureSettings" containment="true"/>
   </eClassifiers>
