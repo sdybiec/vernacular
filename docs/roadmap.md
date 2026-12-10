@@ -248,7 +248,7 @@ Saving, finding, moving data in and out, and preferences.
 | ✅ | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
 | | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
 
-## Stage 14: Transactions, optional (planned)
+## Stage 14: Transactions, optional (in progress)
 
 Goal: applications can choose a transactional editing domain from EMF Transaction, for diagrams
 over the same model, background jobs that read or change it, workbench undo, or validation that
@@ -257,7 +257,7 @@ design is in [customization.md](customization.md#transactions-optional).
 
 | | |
 |---|---|
-| | Bindery: the editing domain factory can supply a command stack that is both transactional and an `EDocumentCommandStack`, or engines track saves with a stack listener instead of a stack of their own, partitioned models included |
+| ✅ | Bindery: the editing domain factory can supply a command stack that is both transactional and an `EDocumentCommandStack`, partitioned models included (Bindery's SPI-06; Vernacular builds against it) |
 | | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use |
 | | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface |
 | | Batches from a post-commit listener; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, off by default, with validation after commit instead |

@@ -596,6 +596,14 @@ Vernacular can't use EMF Transaction today, even through Bindery's editing domai
 - Vernacular adds its deletion rules by subclassing the editing domain
   (`VernacularEditingDomain`), and a transactional domain has its own superclass.
 
+**Built** (stage 14): Bindery's editing domain factory can now supply the command stack
+(`createCommandStack(EDocumentStackOperation)`, SPI-06). A stack built on another EMF stack
+gets Bindery's save tracking and execution listeners from `EDocumentStackSupport`, and runs
+each execute, undo and redo inside the `EDocumentStackOperation` Bindery passes it, which for
+a partitioned model is the partition operation. `PartitionedCommandStack` is gone. So the first
+obstacle above is removed; the second is removed by moving the deletion rules into a command
+factory.
+
 **Design:** batching in Vernacular itself, and transactions in an optional bundle.
 
 - **Batching without transactions.** The dependency engine receives changes in batches, one
