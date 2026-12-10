@@ -1638,6 +1638,13 @@ the perspective and the navigator. By default:
 - each package gets a starter Vernacular model file, `model/<package>.vernacular`, naming the
   package and its current model version, which the model class's `loadPresentation()` loads
   before the document is made. Presentation you put there wins over the model's annotations.
+  The generator writes it once, from the GenModel, and never overwrites it:
+  - each concrete class's label template, from the GenClass's label feature, such as
+    `label="{title}"` (so labels show the value alone, without the class name EMF's generated
+    item providers put first);
+  - its table columns: the label, then each stored, single-valued feature that has a property;
+  - its wizard pages, where any of those features has a property category: the uncategorized
+    features on a page named after the class, then a page per category.
 - a `<Model>Customization` class holds the application's code hooks: `createBehavior()`,
   `createInteraction()`, `createInitialization()` and `configure(document)`, for save
   participants, importers and exporters. Each starts empty; mark the ones you fill in

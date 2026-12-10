@@ -97,6 +97,10 @@ final class LibraryGenModel {
 		GenPackage genPackage = genModel.getGenPackages().get(0);
 		genPackage.setBasePackage("test." + project.replace('.', '_'));
 		genPackage.setPrefix("Library");
+		// A property category, so the starter model file has wizard pages to write.
+		genPackage.getGenClasses().stream().flatMap(genClass -> genClass.getGenFeatures().stream())
+				.filter(genFeature -> genFeature.getEcoreFeature() == author).findFirst().orElseThrow()
+				.setPropertyCategory("Attribution");
 		Resource genModelResource = resourceSet
 				.createResource(URI.createPlatformResourceURI("/" + project + "/model/library.genmodel", true));
 		genModelResource.getContents().add(genModel);
