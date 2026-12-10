@@ -51,7 +51,8 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			new JETEmitterDescriptor("Application.javajet", TEMPLATES_PACKAGE + "ApplicationTemplate"),
 			new JETEmitterDescriptor("Perspective.javajet", TEMPLATES_PACKAGE + "PerspectiveTemplate"),
 			new JETEmitterDescriptor("Navigator.javajet", TEMPLATES_PACKAGE + "NavigatorTemplate"),
-			new JETEmitterDescriptor("vernacular.jet", TEMPLATES_PACKAGE + "VernacularFileTemplate") };
+			new JETEmitterDescriptor("vernacular.jet", TEMPLATES_PACKAGE + "VernacularFileTemplate"),
+			new JETEmitterDescriptor("Customization.javajet", TEMPLATES_PACKAGE + "CustomizationTemplate") };
 
 	GenModelApplicationGeneratorAdapter(GeneratorAdapterFactory factory) {
 		super(factory);
@@ -80,7 +81,7 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 					problems);
 		}
 		List<GenPackage> packages = ApplicationNames.packages(genModel);
-		monitor.beginTask("", 8 + packages.size());
+		monitor.beginTask("", 9 + packages.size());
 		try {
 			String project = ApplicationNames.projectDirectory(genModel);
 			monitor.subTask("Creating the application project " + project);
@@ -101,10 +102,11 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 			String packageName = ApplicationNames.packageName(genModel);
 			String[] classes = { ApplicationNames.modelClassName(genModel),
 					ApplicationNames.applicationClassName(genModel), ApplicationNames.perspectiveClassName(genModel),
-					ApplicationNames.navigatorClassName(genModel) };
+					ApplicationNames.navigatorClassName(genModel), ApplicationNames.customizationClassName(genModel) };
+			int[] templates = { 3, 4, 5, 6, 8 };
 			for (int i = 0; i < classes.length; i++) {
 				monitor.subTask("Generating " + classes[i]);
-				generateJava(source, packageName, classes[i], getJETEmitter(TEMPLATES, 3 + i), null,
+				generateJava(source, packageName, classes[i], getJETEmitter(TEMPLATES, templates[i]), null,
 						createMonitor(monitor, 1));
 			}
 			return diagnostic(Diagnostic.WARNING, "The application settings of " + genModel.getModelName()

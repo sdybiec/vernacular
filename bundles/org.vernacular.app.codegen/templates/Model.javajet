@@ -21,7 +21,6 @@ package <%=ApplicationNames.packageName(genModel)%>;
 <%genModel.addImport("org.vernacular.app.ModelDocument");%>
 <%genModel.addImport("org.vernacular.edit.Presentation");%>
 <%genModel.addImport("org.vernacular.edit.PresentationAdapterFactory");%>
-<%genModel.addImport("org.vernacular.edit.behavior.Behavior");%>
 <%genModel.addImport("org.vernacular.edit.delete.DeletionRules");%>
 <%genModel.addImport("org.vernacular.edit.file.VernacularFiles");%>
 <%if (validation != ApplicationNames.Validation.NONE) {%>
@@ -89,7 +88,9 @@ public final class <%=className%>
 <%if (validation != ApplicationNames.Validation.NONE) {%>
 			document.enableValidation(new VernacularValidator(createValidators()));
 <%}%>
-			document.setBehavior(createBehavior());
+			document.setBehavior(<%=ApplicationNames.customizationClassName(genModel)%>.createBehavior());
+			document.setInteraction(<%=ApplicationNames.customizationClassName(genModel)%>.createInteraction());
+			<%=ApplicationNames.customizationClassName(genModel)%>.configure(document);
 		}
 		return document;
 	}
@@ -161,20 +162,6 @@ public final class <%=className%>
 <%}%>
 	}
 <%}%>
-
-	/**
-	 * The behavior written in code, such as functions that compute derived features. A generated feature
-	 * uses it only if its Ecore declares the setting delegate {@code http://www.vernacular.org/behavior};
-	 * the others are computed by their generated code. Register behavior here and mark this method
-	 * {@code @generated NOT}.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	public static Behavior createBehavior()
-	{
-		return Behavior.create();
-	}
 
 }
 <%genModel.emitSortedImports();%>
