@@ -52,10 +52,14 @@ import org.vernacular.edit.file.FileSettings;
 import org.vernacular.edit.file.VernacularFileException;
 import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.preference.Preference;
+import org.vernacular.edit.preference.Preferences;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.FeatureSettings;
 import org.vernacular.model.FilterSettings;
+import org.vernacular.model.PreferenceKind;
+import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.WizardPage;
@@ -607,5 +611,48 @@ class VernacularFilesTest {
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's wizard page 2's section 1's field 'price'")),
 				e.getMessage());
 		assertTrue(messages.stream().anyMatch(m -> m.contains("%missing")), e.getMessage());
+	}
+
+	@Test
+	void preferencesComeFromFilesAndGoWhenTheyAreUnloaded() throws IOException {
+		VernacularModel model = file("1.2.0");
+		PreferenceSettings currency = FILES.createPreferenceSettings();
+		currency.setName("currency");
+		currency.setType(PreferenceKind.CHOICE);
+		currency.getChoices().addAll(List.of("EUR", "USD"));
+		currency.setCategory("Money");
+		model.getPreferences().add(currency);
+		entry(model, "Product").setLabel("{name} ({$currency})");
+		VernacularFiles.load(shop, save(model, "shop.vernacular"));
+		try {
+			Preference loaded = Preferences.getDefault().getPreference("currency");
+			assertEquals(List.of("EUR", "USD"), loaded.choices());
+			assertEquals("Money", loaded.category());
+			assertEquals("EUR", Preferences.getDefault().getString("currency"));
+		} finally {
+			VernacularFiles.unregister(shop);
+		}
+		assertEquals(null, Preferences.getDefault().getPreference("currency"), "unloading undeclares it");
+	}
+
+	@Test
+	void badPreferencesAreReported() throws IOException {
+		VernacularModel model = file("1.2.0");
+		PreferenceSettings limit = FILES.createPreferenceSettings();
+		limit.setName("limit");
+		limit.setType(PreferenceKind.INTEGER);
+		limit.setDefaultValue("many");
+		model.getPreferences().add(limit);
+		PreferenceSettings spaced = FILES.createPreferenceSettings();
+		spaced.setName("two words");
+		model.getPreferences().add(spaced);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.load(shop, saved));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.stream().anyMatch(m -> m.contains("'limit'") && m.contains("whole number")),
+				messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("preference 'two words': ")), messages.toString());
+		assertEquals(null, Preferences.getDefault().getPreference("limit"));
 	}
 }

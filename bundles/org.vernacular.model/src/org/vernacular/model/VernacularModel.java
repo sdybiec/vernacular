@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.VernacularModel#getModelVersion <em>Model Version</em>}</li>
  *   <li>{@link org.vernacular.model.VernacularModel#getClasses <em>Classes</em>}</li>
  *   <li>{@link org.vernacular.model.VernacularModel#getEnums <em>Enums</em>}</li>
+ *   <li>{@link org.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}</li>
  * </ul>
  *
  * @see org.vernacular.model.VernacularPackage#getVernacularModel()
@@ -110,5 +111,20 @@ public interface VernacularModel extends EObject {
 	 * @generated
 	 */
 	EList<EnumSettings> getEnums();
+
+	/**
+	 * Returns the value of the '<em><b>Preferences</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.PreferenceSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The application's preferences, which its preference page shows and conditions and label templates read as $name.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Preferences</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getVernacularModel_Preferences()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<PreferenceSettings> getPreferences();
 
 } // VernacularModel

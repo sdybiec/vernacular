@@ -572,6 +572,14 @@ through `ModelAccess`. File > Import and Export open `TransferWizard` through
 - Conditions, labels and behavior can read a preference, and the dependency engine watches it,
   so changing one refreshes everything that depends on it.
 
+**Built** (stage 13): `Preference`, `PreferenceType` and `Preferences` in
+`org.vernacular.edit.preference`, declared by `preferences` entries in the Vernacular model
+file or from code. Conditions read them with `$name`, `not $name` and `$name = value`, now with
+`and` and `or`; label templates with `{$name}`. A change refreshes every label, icon and tree in
+`PresentationAdapterFactory`. `PreferencePages` in `org.vernacular.app.ui` builds a page per
+category, keeps values in the workbench's instance preferences, and Window > Preferences
+appears when any are declared.
+
 ## Transactions (optional)
 
 Real applications have used EMF Transaction mainly for one thing: the notifications of one

@@ -77,6 +77,18 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	@Override
 	public void initialize(IWorkbenchConfigurer configurer) {
 		configurer.setSaveAndRestore(true);
+		PreferencePages.useWorkbenchStore(preferenceQualifier(applicationName));
+	}
+
+	/** The preference node an application's values are kept under. */
+	static String preferenceQualifier(String applicationName) {
+		return "org.vernacular.preferences." + applicationName.replaceAll("[^A-Za-z0-9]+", "-");
+	}
+
+	/** Adds the preference pages built from the declared preferences, if any. */
+	@Override
+	public void preStartup() {
+		PreferencePages.addTo(PlatformUI.getWorkbench().getPreferenceManager(), applicationName);
 	}
 
 	/**

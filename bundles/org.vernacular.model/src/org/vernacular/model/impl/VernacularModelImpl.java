@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
 
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.EnumSettings;
+import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.VernacularPackage;
 
@@ -42,6 +43,7 @@ import org.vernacular.model.VernacularPackage;
  *   <li>{@link org.vernacular.model.impl.VernacularModelImpl#getModelVersion <em>Model Version</em>}</li>
  *   <li>{@link org.vernacular.model.impl.VernacularModelImpl#getClasses <em>Classes</em>}</li>
  *   <li>{@link org.vernacular.model.impl.VernacularModelImpl#getEnums <em>Enums</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.VernacularModelImpl#getPreferences <em>Preferences</em>}</li>
  * </ul>
  *
  * @generated
@@ -106,6 +108,16 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected EList<EnumSettings> enums;
+
+	/**
+	 * The cached value of the '{@link #getPreferences() <em>Preferences</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPreferences()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<PreferenceSettings> preferences;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -204,12 +216,27 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public EList<PreferenceSettings> getPreferences() {
+		if (preferences == null) {
+			preferences = new EObjectContainmentEList<PreferenceSettings>(PreferenceSettings.class, this, VernacularPackage.VERNACULAR_MODEL__PREFERENCES);
+		}
+		return preferences;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.VERNACULAR_MODEL__CLASSES:
 				return ((InternalEList<?>)getClasses()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
 				return ((InternalEList<?>)getEnums()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+				return ((InternalEList<?>)getPreferences()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -230,6 +257,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return getClasses();
 			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
 				return getEnums();
+			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+				return getPreferences();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -257,6 +286,10 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				getEnums().clear();
 				getEnums().addAll((Collection<? extends EnumSettings>)newValue);
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+				getPreferences().clear();
+				getPreferences().addAll((Collection<? extends PreferenceSettings>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -281,6 +314,9 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
 				getEnums().clear();
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+				getPreferences().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -301,6 +337,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return classes != null && !classes.isEmpty();
 			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
 				return enums != null && !enums.isEmpty();
+			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+				return preferences != null && !preferences.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

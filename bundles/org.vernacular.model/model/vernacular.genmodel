@@ -15,11 +15,18 @@
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomLeft"/>
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomRight"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//PreferenceKind">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/boolean"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/string"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/integer"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/choice"/>
+    </genEnums>
     <genClasses ecoreClass="vernacular.ecore#//VernacularModel">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/packageURI"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/modelVersion"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/classes"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/enums"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/preferences"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ClassSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassSettings/name"/>
@@ -116,6 +123,14 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralSettings/name"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralSettings/displayName"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralSettings/description"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//PreferenceSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/defaultValue"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/label"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/category"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/choices"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>
