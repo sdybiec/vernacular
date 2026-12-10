@@ -663,13 +663,31 @@ public interface VernacularPackage extends EPackage {
 	int WIZARD_PAGE__FEATURES = 1;
 
 	/**
+	 * The feature id for the '<em><b>Sections</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE__SECTIONS = 2;
+
+	/**
+	 * The feature id for the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE__CONDITION = 3;
+
+	/**
 	 * The number of structural features of the '<em>Wizard Page</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int WIZARD_PAGE_FEATURE_COUNT = 2;
+	int WIZARD_PAGE_FEATURE_COUNT = 4;
 
 	/**
 	 * The number of operations of the '<em>Wizard Page</em>' class.
@@ -681,6 +699,152 @@ public interface VernacularPackage extends EPackage {
 	int WIZARD_PAGE_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.SectionImpl <em>Section</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.SectionImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getSection()
+	 * @generated
+	 */
+	int SECTION = 10;
+
+	/**
+	 * The feature id for the '<em><b>Title</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION__TITLE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Columns</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION__COLUMNS = 1;
+
+	/**
+	 * The feature id for the '<em><b>Fields</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION__FIELDS = 2;
+
+	/**
+	 * The feature id for the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION__CONDITION = 3;
+
+	/**
+	 * The number of structural features of the '<em>Section</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Section</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SECTION_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.FieldImpl <em>Field</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.FieldImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getField()
+	 * @generated
+	 */
+	int FIELD = 11;
+
+	/**
+	 * The feature id for the '<em><b>Feature</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__FEATURE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Widget</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__WIDGET = 1;
+
+	/**
+	 * The feature id for the '<em><b>Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__LABEL = 2;
+
+	/**
+	 * The feature id for the '<em><b>Help</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__HELP = 3;
+
+	/**
+	 * The feature id for the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__CONDITION = 4;
+
+	/**
+	 * The feature id for the '<em><b>Enabled When</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__ENABLED_WHEN = 5;
+
+	/**
+	 * The number of structural features of the '<em>Field</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD_FEATURE_COUNT = 6;
+
+	/**
+	 * The number of operations of the '<em>Field</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -688,7 +852,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
 	 * @generated
 	 */
-	int FEATURE_SETTINGS = 10;
+	int FEATURE_SETTINGS = 12;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -788,7 +952,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getGrouping()
 	 * @generated
 	 */
-	int GROUPING = 11;
+	int GROUPING = 13;
 
 	/**
 	 * The feature id for the '<em><b>Grouped</b></em>' attribute.
@@ -834,7 +998,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
 	 * @generated
 	 */
-	int PARTITIONING = 12;
+	int PARTITIONING = 14;
 
 	/**
 	 * The number of structural features of the '<em>Partitioning</em>' class.
@@ -862,7 +1026,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
 	 * @generated
 	 */
-	int NO_PARTITIONS = 13;
+	int NO_PARTITIONS = 15;
 
 	/**
 	 * The number of structural features of the '<em>No Partitions</em>' class.
@@ -890,7 +1054,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
 	 * @generated
 	 */
-	int FIXED_SIZE_PARTITIONS = 14;
+	int FIXED_SIZE_PARTITIONS = 16;
 
 	/**
 	 * The feature id for the '<em><b>Size</b></em>' attribute.
@@ -927,7 +1091,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
 	 * @generated
 	 */
-	int CLASSIFIED_PARTITIONS = 15;
+	int CLASSIFIED_PARTITIONS = 17;
 
 	/**
 	 * The feature id for the '<em><b>Classifier</b></em>' attribute.
@@ -965,7 +1129,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
 	 * @generated
 	 */
-	int ENUM_SETTINGS = 16;
+	int ENUM_SETTINGS = 18;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1011,7 +1175,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
 	 * @generated
 	 */
-	int LITERAL_SETTINGS = 17;
+	int LITERAL_SETTINGS = 19;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1067,7 +1231,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 18;
+	int CORNER = 20;
 
 
 	/**
@@ -1576,6 +1740,158 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getWizardPage_Features();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.WizardPage#getSections <em>Sections</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Sections</em>'.
+	 * @see org.vernacular.model.WizardPage#getSections()
+	 * @see #getWizardPage()
+	 * @generated
+	 */
+	EReference getWizardPage_Sections();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.WizardPage#getCondition <em>Condition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Condition</em>'.
+	 * @see org.vernacular.model.WizardPage#getCondition()
+	 * @see #getWizardPage()
+	 * @generated
+	 */
+	EAttribute getWizardPage_Condition();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.Section <em>Section</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Section</em>'.
+	 * @see org.vernacular.model.Section
+	 * @generated
+	 */
+	EClass getSection();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Section#getTitle <em>Title</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Title</em>'.
+	 * @see org.vernacular.model.Section#getTitle()
+	 * @see #getSection()
+	 * @generated
+	 */
+	EAttribute getSection_Title();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Section#getColumns <em>Columns</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Columns</em>'.
+	 * @see org.vernacular.model.Section#getColumns()
+	 * @see #getSection()
+	 * @generated
+	 */
+	EAttribute getSection_Columns();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.Section#getFields <em>Fields</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Fields</em>'.
+	 * @see org.vernacular.model.Section#getFields()
+	 * @see #getSection()
+	 * @generated
+	 */
+	EReference getSection_Fields();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Section#getCondition <em>Condition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Condition</em>'.
+	 * @see org.vernacular.model.Section#getCondition()
+	 * @see #getSection()
+	 * @generated
+	 */
+	EAttribute getSection_Condition();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.Field <em>Field</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Field</em>'.
+	 * @see org.vernacular.model.Field
+	 * @generated
+	 */
+	EClass getField();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getFeature <em>Feature</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Feature</em>'.
+	 * @see org.vernacular.model.Field#getFeature()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_Feature();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getWidget <em>Widget</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Widget</em>'.
+	 * @see org.vernacular.model.Field#getWidget()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_Widget();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getLabel <em>Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Label</em>'.
+	 * @see org.vernacular.model.Field#getLabel()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_Label();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getHelp <em>Help</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Help</em>'.
+	 * @see org.vernacular.model.Field#getHelp()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_Help();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getCondition <em>Condition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Condition</em>'.
+	 * @see org.vernacular.model.Field#getCondition()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_Condition();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.Field#getEnabledWhen <em>Enabled When</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Enabled When</em>'.
+	 * @see org.vernacular.model.Field#getEnabledWhen()
+	 * @see #getField()
+	 * @generated
+	 */
+	EAttribute getField_EnabledWhen();
 
 	/**
 	 * Returns the meta object for class '{@link org.vernacular.model.FeatureSettings <em>Feature Settings</em>}'.
@@ -2272,6 +2588,122 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute WIZARD_PAGE__FEATURES = eINSTANCE.getWizardPage_Features();
+
+		/**
+		 * The meta object literal for the '<em><b>Sections</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference WIZARD_PAGE__SECTIONS = eINSTANCE.getWizardPage_Sections();
+
+		/**
+		 * The meta object literal for the '<em><b>Condition</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute WIZARD_PAGE__CONDITION = eINSTANCE.getWizardPage_Condition();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.SectionImpl <em>Section</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.SectionImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getSection()
+		 * @generated
+		 */
+		EClass SECTION = eINSTANCE.getSection();
+
+		/**
+		 * The meta object literal for the '<em><b>Title</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SECTION__TITLE = eINSTANCE.getSection_Title();
+
+		/**
+		 * The meta object literal for the '<em><b>Columns</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SECTION__COLUMNS = eINSTANCE.getSection_Columns();
+
+		/**
+		 * The meta object literal for the '<em><b>Fields</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference SECTION__FIELDS = eINSTANCE.getSection_Fields();
+
+		/**
+		 * The meta object literal for the '<em><b>Condition</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SECTION__CONDITION = eINSTANCE.getSection_Condition();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.FieldImpl <em>Field</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.FieldImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getField()
+		 * @generated
+		 */
+		EClass FIELD = eINSTANCE.getField();
+
+		/**
+		 * The meta object literal for the '<em><b>Feature</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__FEATURE = eINSTANCE.getField_Feature();
+
+		/**
+		 * The meta object literal for the '<em><b>Widget</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__WIDGET = eINSTANCE.getField_Widget();
+
+		/**
+		 * The meta object literal for the '<em><b>Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__LABEL = eINSTANCE.getField_Label();
+
+		/**
+		 * The meta object literal for the '<em><b>Help</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__HELP = eINSTANCE.getField_Help();
+
+		/**
+		 * The meta object literal for the '<em><b>Condition</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__CONDITION = eINSTANCE.getField_Condition();
+
+		/**
+		 * The meta object literal for the '<em><b>Enabled When</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIELD__ENABLED_WHEN = eINSTANCE.getField_EnabledWhen();
 
 		/**
 		 * The meta object literal for the '{@link org.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.

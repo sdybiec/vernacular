@@ -682,6 +682,40 @@ from the GenModel, or else its `category` domain annotation, the same categories
 stored, single-valued, and not containments. `Initialization.categoryPages(false)` turns this
 off; a class whose features have no categories is created as usual.
 
+A class's pages are its layout. In a [Vernacular model file](#vernacular-model-files), a page
+can go beyond a list of features: after its features, it has sections, each of which lays out
+its fields in one or more columns, under a title if it has one. A field names a feature, or a
+path such as `author.name`, whose value is shown but can't be edited. A field can choose its
+[value editor](#value-editors) by name with `widget`, such as `multiLine`, and give its own
+`label` and `help`, which can be `%keys` translated beside the file. Pages, sections and fields
+can be shown only while a `condition` holds, and fields enabled only while `enabledWhen`
+holds, both written as [decorator conditions](#icons-and-decorators) are. They are checked as the user
+fills in the form: a page that isn't shown is skipped, and nothing hidden needs a value.
+Librarian lays out a book's details:
+
+```xml
+<wizard title="Details">
+  <sections title="Catalog" columns="2">
+    <fields feature="pages"/>
+    <fields feature="category"/>
+  </sections>
+  <sections title="Author">
+    <fields feature="author"/>
+    <fields feature="author.bookCount" label="Books by them" condition="author"/>
+  </sections>
+</wizard>
+```
+
+The same layout can be set in code:
+
+```java
+initialization.wizard(BOOK, List.of(new Page("Details", List.of(
+        new Section("Author", 1, List.of(
+                FieldLayout.of(BOOK__AUTHOR),
+                FieldLayout.of(ModelPath.parse(BOOK, "author.bookCount")).withLabel("Books by them")
+                        .shownWhen(Condition.parse(BOOK, "author"))), null)), null)));
+```
+
 `InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
 field per feature, each edited by its [value editor](#value-editors): text in the value's
 display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for

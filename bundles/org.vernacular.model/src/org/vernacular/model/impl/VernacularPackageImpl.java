@@ -26,6 +26,7 @@ import org.vernacular.model.DecoratorSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.Field;
 import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.Grouping;
@@ -34,6 +35,7 @@ import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.NoPartitions;
 import org.vernacular.model.Partitioning;
+import org.vernacular.model.Section;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.VernacularPackage;
@@ -115,6 +117,20 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass wizardPageEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass sectionEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass fieldEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -715,6 +731,146 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getWizardPage_Sections() {
+		return (EReference)wizardPageEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Condition() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getSection() {
+		return sectionEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Title() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Columns() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getSection_Fields() {
+		return (EReference)sectionEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Condition() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getField() {
+		return fieldEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Feature() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Widget() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Label() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Help() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Condition() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_EnabledWhen() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getFeatureSettings() {
 		return featureSettingsEClass;
 	}
@@ -1054,6 +1210,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		wizardPageEClass = createEClass(WIZARD_PAGE);
 		createEAttribute(wizardPageEClass, WIZARD_PAGE__TITLE);
 		createEAttribute(wizardPageEClass, WIZARD_PAGE__FEATURES);
+		createEReference(wizardPageEClass, WIZARD_PAGE__SECTIONS);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__CONDITION);
+
+		sectionEClass = createEClass(SECTION);
+		createEAttribute(sectionEClass, SECTION__TITLE);
+		createEAttribute(sectionEClass, SECTION__COLUMNS);
+		createEReference(sectionEClass, SECTION__FIELDS);
+		createEAttribute(sectionEClass, SECTION__CONDITION);
+
+		fieldEClass = createEClass(FIELD);
+		createEAttribute(fieldEClass, FIELD__FEATURE);
+		createEAttribute(fieldEClass, FIELD__WIDGET);
+		createEAttribute(fieldEClass, FIELD__LABEL);
+		createEAttribute(fieldEClass, FIELD__HELP);
+		createEAttribute(fieldEClass, FIELD__CONDITION);
+		createEAttribute(fieldEClass, FIELD__ENABLED_WHEN);
 
 		featureSettingsEClass = createEClass(FEATURE_SETTINGS);
 		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__NAME);
@@ -1182,7 +1354,23 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(wizardPageEClass, WizardPage.class, "WizardPage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getWizardPage_Title(), ecorePackage.getEString(), "title", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getWizardPage_Features(), ecorePackage.getEString(), "features", null, 1, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWizardPage_Features(), ecorePackage.getEString(), "features", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getWizardPage_Sections(), this.getSection(), null, "sections", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWizardPage_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(sectionEClass, Section.class, "Section", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getSection_Title(), ecorePackage.getEString(), "title", null, 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getSection_Columns(), ecorePackage.getEInt(), "columns", "1", 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getSection_Fields(), this.getField(), null, "fields", null, 0, -1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getSection_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(fieldEClass, Field.class, "Field", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getField_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Widget(), ecorePackage.getEString(), "widget", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Label(), ecorePackage.getEString(), "label", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Help(), ecorePackage.getEString(), "help", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_EnabledWhen(), ecorePackage.getEString(), "enabledWhen", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(featureSettingsEClass, FeatureSettings.class, "FeatureSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFeatureSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1407,6 +1595,84 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Whether the filter is on when the application starts."
+		   });
+		addAnnotation
+		  (wizardPageEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A page of the wizard for a new object: its features in one column, then its sections. Together, a class\'s pages are its layout, which its subclasses use unless they have their own."
+		   });
+		addAnnotation
+		  (getWizardPage_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "Features filled in on the page, one per row, before its sections."
+		   });
+		addAnnotation
+		  (getWizardPage_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the page is shown, as a decorator\'s condition is written, such as format = ebook; always shown if not given."
+		   });
+		addAnnotation
+		  (sectionEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Part of a wizard page that lays out its fields in one or more columns, under a title if it has one."
+		   });
+		addAnnotation
+		  (getSection_Columns(),
+		   source,
+		   new String[] {
+			   "documentation", "How many fields are laid out side by side."
+		   });
+		addAnnotation
+		  (getSection_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the section is shown, as a decorator\'s condition is written; always shown if not given."
+		   });
+		addAnnotation
+		  (fieldEClass,
+		   source,
+		   new String[] {
+			   "documentation", "One field of a section."
+		   });
+		addAnnotation
+		  (getField_Feature(),
+		   source,
+		   new String[] {
+			   "documentation", "The feature to fill in, or a path such as author.name, whose value is shown but not edited."
+		   });
+		addAnnotation
+		  (getField_Widget(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the value editor to use, such as multiLine; the feature\'s own if not given."
+		   });
+		addAnnotation
+		  (getField_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The field\'s label; the feature\'s display name if not given. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getField_Help(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text for the field; the feature\'s description if not given. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getField_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the field is shown, as a decorator\'s condition is written; always shown if not given."
+		   });
+		addAnnotation
+		  (getField_EnabledWhen(),
+		   source,
+		   new String[] {
+			   "documentation", "When the field can be changed, as a decorator\'s condition is written; always, unless the feature is read-only, if not given."
 		   });
 		addAnnotation
 		  (featureSettingsEClass,

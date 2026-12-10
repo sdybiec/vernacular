@@ -110,6 +110,24 @@ public interface VernacularFactory extends EFactory {
 	WizardPage createWizardPage();
 
 	/**
+	 * Returns a new object of class '<em>Section</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Section</em>'.
+	 * @generated
+	 */
+	Section createSection();
+
+	/**
+	 * Returns a new object of class '<em>Field</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Field</em>'.
+	 * @generated
+	 */
+	Field createField();
+
+	/**
 	 * Returns a new object of class '<em>Feature Settings</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

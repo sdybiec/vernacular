@@ -73,6 +73,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.LABEL_COLUMN: return createLabelColumn();
 			case VernacularPackage.FEATURE_COLUMN: return createFeatureColumn();
 			case VernacularPackage.WIZARD_PAGE: return createWizardPage();
+			case VernacularPackage.SECTION: return createSection();
+			case VernacularPackage.FIELD: return createField();
 			case VernacularPackage.FEATURE_SETTINGS: return createFeatureSettings();
 			case VernacularPackage.GROUPING: return createGrouping();
 			case VernacularPackage.NO_PARTITIONS: return createNoPartitions();
@@ -212,6 +214,28 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public WizardPage createWizardPage() {
 		WizardPageImpl wizardPage = new WizardPageImpl();
 		return wizardPage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Section createSection() {
+		SectionImpl section = new SectionImpl();
+		return section;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Field createField() {
+		FieldImpl field = new FieldImpl();
+		return field;
 	}
 
 	/**

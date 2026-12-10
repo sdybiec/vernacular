@@ -43,6 +43,7 @@ import org.vernacular.edit.Presentation;
 import org.vernacular.edit.Presentation.Classified;
 import org.vernacular.edit.Presentation.FixedSize;
 import org.vernacular.edit.Presentation.Grouping;
+import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decoration;
 import org.vernacular.edit.decorate.Decorator;
@@ -534,5 +535,77 @@ class VernacularFilesTest {
 		VernacularFiles.unregister(shop);
 		assertNull(FileSettings.of(item));
 		assertEquals("annotated {name}", Presentation.fromAnnotations().getLabelTemplate(product).getSource());
+	}
+
+	private static org.vernacular.model.Field field(org.vernacular.model.Section section, String feature) {
+		org.vernacular.model.Field field = FILES.createField();
+		field.setFeature(feature);
+		section.getFields().add(field);
+		return field;
+	}
+
+	@Test
+	void aLayoutGivesPagesSectionsAndFields() throws IOException {
+		VernacularModel model = file("1.2.0");
+		WizardPage page = FILES.createWizardPage();
+		page.setTitle("Product");
+		page.getFeatures().add("name");
+		org.vernacular.model.Section section = FILES.createSection();
+		section.setTitle("Pricing");
+		section.setColumns(2);
+		section.setCondition("name");
+		org.vernacular.model.Field priceField = field(section, "price");
+		priceField.setWidget("suggest");
+		priceField.setLabel("Cost");
+		priceField.setHelp("What it costs");
+		priceField.setEnabledWhen("name");
+		page.getSections().add(section);
+		entry(model, "Product").getWizard().add(page);
+		VernacularFiles.load(shop, save(model, "shop.vernacular"));
+
+		Initialization.Page loaded = Initialization.fromAnnotations().getPages(product).get(0);
+		assertEquals(List.of(itemName, price), loaded.features());
+		assertEquals(2, loaded.sections().size());
+		Initialization.Section pricing = loaded.sections().get(1);
+		assertEquals("Pricing", pricing.title());
+		assertEquals(2, pricing.columns());
+		assertEquals("name", ((Condition) pricing.condition()).getSource());
+		Initialization.FieldLayout cost = pricing.fields().get(0);
+		assertEquals("suggest", cost.widget());
+		assertEquals("Cost", cost.label());
+		assertEquals("What it costs", cost.help());
+		assertEquals("name", ((Condition) cost.enabledWhen()).getSource());
+	}
+
+	@Test
+	void layoutProblemsAreReported() throws IOException {
+		VernacularModel model = file("1.2.0");
+		WizardPage empty = FILES.createWizardPage();
+		empty.setCondition("no such");
+		WizardPage page = FILES.createWizardPage();
+		org.vernacular.model.Section section = FILES.createSection();
+		section.setColumns(0);
+		field(section, "prise");
+		field(section, "name").setLabel("%missing");
+		field(section, "price").setCondition("price = ");
+		page.getSections().add(section);
+		page.getSections().add(FILES.createSection());
+		ClassSettings entry = entry(model, "Product");
+		entry.getWizard().add(empty);
+		entry.getWizard().add(page);
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.load(shop, save(model, "shop.vernacular")));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertTrue(messages.contains("Product's wizard page 1 has no features or sections"), e.getMessage());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's wizard page 1's condition 'no such'")),
+				e.getMessage());
+		assertTrue(messages.contains("Product's wizard page 2's section 1 needs at least one column"),
+				e.getMessage());
+		assertTrue(messages.contains("Product's wizard page 2's section 2 has no fields"), e.getMessage());
+		assertTrue(messages.stream().anyMatch(m -> m.contains("'prise'") && m.endsWith("did you mean 'price'?")),
+				e.getMessage());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's wizard page 2's section 1's field 'price'")),
+				e.getMessage());
+		assertTrue(messages.stream().anyMatch(m -> m.contains("%missing")), e.getMessage());
 	}
 }

@@ -487,6 +487,23 @@ the presentation.
 
 Without a layout, a wizard has one page per category, as above.
 
+**Built:** the layout is a class's `wizard` pages in the Vernacular model file, so it needs no
+element of its own and is inherited as pages already were.
+
+- A page lists features one per row, as before, then its **sections**. A section has a title,
+  a number of columns and its **fields**.
+- A field names a feature, or a path whose value is shown read-only. It can give a `widget`
+  (the name of a registered value editor, such as `multiLine`), a `label` and `help`.
+- Pages, sections and fields have a `condition` for when they are shown, and fields an
+  `enabledWhen`, both in decorator conditions. In code, `Initialization.wizard(EClass,
+  List<Page>)` takes the same layout, where any `Predicate<EObject>` serves as a condition.
+- Conditions are checked against the new object as the user fills it in. A page that isn't
+  shown is skipped by Next and Back, and what is hidden doesn't keep the form from completing.
+  A hidden field keeps any value the user gave it.
+- The file checker reports pages with nothing on them, sections without fields or columns,
+  features that can't be filled in, bad paths and conditions, and missing translations.
+- The property sheet doesn't use layouts yet.
+
 Other options were considered:
 
 | Option | Why not |

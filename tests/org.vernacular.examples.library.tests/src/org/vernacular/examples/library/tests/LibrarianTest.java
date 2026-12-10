@@ -45,6 +45,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.NavigatorTabs.Tab;
 import org.vernacular.app.ui.ModelTableEditor;
+import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.examples.library.Library;
 import org.vernacular.examples.library.LibraryApplication;
 import org.vernacular.examples.library.LibraryNavigator;
@@ -291,5 +294,29 @@ class LibrarianTest {
 			texts.add(item.getText());
 			collect(item.getItems(), texts);
 		}
+	}
+
+	@Test
+	void laysOutItsBooksDetailsInSections() {
+		List<Initialization.Page> pages = Initialization.fromAnnotations().getPages(Library.BOOK);
+		assertEquals(List.of("Book", "Details"), pages.stream().map(Initialization.Page::title).toList());
+		List<Initialization.Section> sections = pages.get(1).sections();
+		assertEquals(List.of("Catalog", "Author"), sections.stream().map(Initialization.Section::title).toList());
+		assertEquals(2, sections.get(0).columns());
+
+		EObject book = EcoreUtil.create(Library.BOOK);
+		EObject herbert = EcoreUtil.create(Library.WRITER);
+		herbert.eSet(Library.WRITER.getEStructuralFeature("name"), "Frank Herbert");
+		EObject library = EcoreUtil.create(Library.LIBRARY);
+		library.eSet(Library.LIBRARY_WRITERS, List.of(herbert));
+		InitializationForm form = new InitializationForm(book, library, pages, null);
+		Field count = form.getPages().get(1).fields().get(3);
+		assertEquals("Books by them", count.getLabel());
+		assertNull(count.getFeature());
+		assertFalse(count.isShown(), "shown only once an author is chosen");
+		assertFalse(count.isEditable());
+		form.getPages().get(1).fields().get(2).setValue(herbert);
+		assertTrue(count.isShown());
+		assertEquals("1", count.getText(), "choosing the author makes the new book one of theirs");
 	}
 }

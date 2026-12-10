@@ -31,9 +31,14 @@
       <features>isbn</features>
     </wizard>
     <wizard title="Details">
-      <features>pages</features>
-      <features>category</features>
-      <features>author</features>
+      <sections title="Catalog" columns="2">
+        <fields feature="pages"/>
+        <fields feature="category"/>
+      </sections>
+      <sections title="Author">
+        <fields feature="author"/>
+        <fields feature="author.bookCount" label="Books by them" condition="author"/>
+      </sections>
     </wizard>
     <features name="isbn" displayName="%isbn" description="%isbn.description"/>
   </classes>
