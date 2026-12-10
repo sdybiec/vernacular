@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 Vernacular contributors.
+#
+# This program and the accompanying materials are made available under the
+# terms of the Eclipse Public License 2.0 which is available at
+# https://www.eclipse.org/legal/epl-2.0.
+#
+# SPDX-License-Identifier: EPL-2.0
+#
+# Checks that the code generated from bundles/org.vernacular.model/model/vernacular.genmodel is
+# up to date: regenerates org.vernacular.model and org.vernacular.model.edit with ModelForge (EMF's
+# generator in plain Maven, no Eclipse needed) over copies of both bundles, and fails if anything
+# differs from what is checked in. JMerge keeps methods marked @generated NOT, and EMF leaves an
+# existing MANIFEST.MF and build.properties alone, so only generated code is compared.
+#
+# Run from the repository root:
+#   releng/model-check/check.sh            # check
+#   releng/model-check/check.sh --update   # regenerate the bundles in place
+set -euo pipefail
+
+root=$(pwd)
+check="$root/releng/model-check"
+bundles=(org.vernacular.model org.vernacular.model.edit)
+# What EMF writes for each bundle, besides the code in src/.
+files=(plugin.xml plugin.properties build.properties META-INF icons)
+
+update=false
+case "${1:-}" in
+	--update) update=true ;;
+	"") ;;
+	*) echo "Usage: $0 [--update]" >&2; exit 2 ;;
+esac
+
+model="$root/bundles/org.vernacular.model/model"
+python3 -I "$check/genmodel-in-step.py" "$model/vernacular.genmodel" "$model/vernacular.ecore"
+
+rm -rf "$check/target"
+for bundle in "${bundles[@]}"; do
+	copy="$check/target/$bundle"
+	mkdir -p "$copy"
+	cp -r "$root/bundles/$bundle/src/." "$copy/"
+	for file in "${files[@]}"; do
+		if [ -e "$root/bundles/$bundle/$file" ]; then
+			cp -r "$root/bundles/$bundle/$file" "$copy/"
+		fi
+	done
+done
+
+mvn -B -ntp -q -f "$check/pom.xml" generate-sources
+
+status=0
+for bundle in "${bundles[@]}"; do
+	copy="$check/target/$bundle"
+	# Move the plug-in files out, so what is left is the bundle's src/.
+	plugin="$check/target/$bundle.plugin"
+	mkdir -p "$plugin"
+	for file in "${files[@]}"; do
+		if [ -e "$copy/$file" ]; then
+			mv "$copy/$file" "$plugin/"
+		fi
+	done
+	if $update; then
+		rm -rf "$root/bundles/$bundle/src"
+		cp -r "$copy" "$root/bundles/$bundle/src"
+		cp -r "$plugin/." "$root/bundles/$bundle/"
+		continue
+	fi
+	diff -r "$copy" "$root/bundles/$bundle/src" || status=1
+	for file in "${files[@]}"; do
+		if [ -e "$plugin/$file" ]; then
+			diff -r "$plugin/$file" "$root/bundles/$bundle/$file" || status=1
+		fi
+	done
+done
+
+if $update; then
+	echo "Regenerated ${bundles[*]} from vernacular.genmodel."
+elif [ $status -ne 0 ]; then
+	echo >&2
+	echo "The generated code above differs from vernacular.genmodel. Regenerate it with" >&2
+	echo "  releng/model-check/check.sh --update" >&2
+	echo "and mark hand-edited methods @generated NOT." >&2
+	exit 1
+else
+	echo "The generated code matches vernacular.genmodel."
+fi

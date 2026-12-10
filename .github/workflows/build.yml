@@ -49,6 +49,11 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: '**/pom.xml'
+      - name: Check the generated model code
+        # Regenerates org.vernacular.model and org.vernacular.model.edit from vernacular.genmodel with
+        # ModelForge and fails if they differ from what is checked in. Needs only Maven Central.
+        working-directory: vernacular
+        run: releng/model-check/check.sh
       - name: Build Bindery
         # Writes the p2 repository that Vernacular's root pom points to (bindery.repository).
         working-directory: bindery
