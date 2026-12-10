@@ -36,7 +36,8 @@ final class NewObjects {
 
 	/**
 	 * Prepares a new object with its class's initializer, lets the user fill
-	 * it in if its class has wizard pages, and returns the command to run:
+	 * it in if its class has wizard pages, its own or from its features'
+	 * categories, and returns the command to run:
 	 * the given one, or with an initializer one that also creates or changes
 	 * related objects. Returns {@code null} if the user cancelled.
 	 *
@@ -52,11 +53,11 @@ final class NewObjects {
 		if (initializer != null) {
 			initializer.prepare(creation);
 		}
-		List<Page> pages = initialization.getPages(child.eClass());
+		AdapterFactory adapterFactory = domain instanceof AdapterFactoryEditingDomain adapterDomain
+				? adapterDomain.getAdapterFactory()
+				: null;
+		List<Page> pages = initialization.getPages(child, adapterFactory);
 		if (!pages.isEmpty()) {
-			AdapterFactory adapterFactory = domain instanceof AdapterFactoryEditingDomain adapterDomain
-					? adapterDomain.getAdapterFactory()
-					: null;
 			InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
 			form.setInitializer(initializer, creation);
 			if (!initialize.test(form)) {

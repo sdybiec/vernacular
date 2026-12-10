@@ -673,6 +673,15 @@ by page. Pages are separated by `|`, each with an optional title. Subclasses inh
 wizard = "Book: title, isbn | Details: pages, author"
 ```
 
+A class without pages of its own, in code, a Vernacular model file or an annotation, gets one
+page per category of its features, as long as any of them has one. Features of a category share
+a page titled by it, in model order, and features without a category go on a first page titled
+by the class. A feature's category is its item provider's, as a generated item provider gives it
+from the GenModel, or else its `category` domain annotation, the same categories the
+[property sheet](#properties) groups by. The features are those a user can fill in: changeable,
+stored, single-valued, and not containments. `Initialization.categoryPages(false)` turns this
+off; a class whose features have no categories is created as usual.
+
 `InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
 field per feature, each edited by its [value editor](#value-editors): text in the value's
 display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for

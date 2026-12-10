@@ -19,6 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.Arrays;
 import java.util.List;
 
+import org.eclipse.emf.common.notify.Adapter;
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.common.notify.impl.AdapterFactoryImpl;
+import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -26,21 +31,26 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
+import org.eclipse.emf.edit.provider.ItemPropertyDescriptorDecorator;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
-import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.Initialization.Page;
-import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
+import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.value.ValueEditor.Widget;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -235,6 +245,94 @@ class InitializationTest {
 			open.setEType(EcorePackage.Literals.EBOOLEAN);
 			box.getEStructuralFeatures().addAll(List.of(shelf, open));
 			ePackage.getEClassifiers().addAll(List.of(position, box));
+		}
+	}
+
+	// --- pages from categories
+
+	private static EAnnotation category(EStructuralFeature feature, String category) {
+		EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
+		annotation.setSource(ModelAnnotations.SOURCE);
+		annotation.getDetails().put(ModelAnnotations.CATEGORY, category);
+		feature.getEAnnotations().add(annotation);
+		return annotation;
+	}
+
+	@Test
+	void pagesComeFromCategoriesWithoutPagesOfTheClassesOwn() {
+		List<EAnnotation> added = List.of(category(m.bookIsbn, "Catalog"), category(m.bookPages, " Catalog "),
+				category(m.bookAuthor, "People"));
+		try {
+			Initialization init = Initialization.empty();
+			List<Page> pages = init.getPages(m.newBook(null), itemProviders);
+			assertEquals(List.of("Book", "Catalog", "People"), pages.stream().map(Page::title).toList(),
+					"the features without a category first, then each category in model order");
+			assertEquals(List.of(m.bookTitle), pages.get(0).features());
+			assertEquals(List.of(m.bookIsbn, m.bookPages), pages.get(1).features());
+			assertEquals(List.of(m.bookAuthor), pages.get(2).features());
+			assertEquals(List.of(m.bookTitle, m.novelGenre),
+					init.getPages(m.newNovel(null), itemProviders).get(0).features(), "a subclass's own features too");
+			assertTrue(init.getPages(m.newWriter(null), itemProviders).isEmpty(), "no categories: created as usual");
+			assertEquals(List.of("Book"), init.wizard(m.book, "title, pages").getPages(m.newBook(null), itemProviders)
+					.stream().map(Page::title).toList(), "the class's own pages win");
+			assertTrue(Initialization.empty().categoryPages(false).getPages(m.newBook(null), itemProviders).isEmpty());
+		} finally {
+			added.forEach(annotation -> ((EStructuralFeature) annotation.getEModelElement()).getEAnnotations()
+					.remove(annotation));
+		}
+	}
+
+	@Test
+	void generatedItemProvidersGiveCategories() {
+		EObject book = m.newBook(null);
+		IItemPropertySource reflective = (IItemPropertySource) itemProviders.adapt(book, IItemPropertySource.class);
+		class Source extends AdapterImpl implements IItemPropertySource {
+			@Override
+			public List<IItemPropertyDescriptor> getPropertyDescriptors(Object object) {
+				return reflective.getPropertyDescriptors(object);
+			}
+
+			@Override
+			public IItemPropertyDescriptor getPropertyDescriptor(Object object, Object id) {
+				boolean pages = id == m.bookPages;
+				return new ItemPropertyDescriptorDecorator(object, reflective.getPropertyDescriptor(object, id)) {
+					@Override
+					public String getCategory(Object thing) {
+						return pages ? "Print" : null;
+					}
+				};
+			}
+
+			@Override
+			public Object getEditableValue(Object object) {
+				return object;
+			}
+		}
+		IItemPropertySource source = new Source();
+		AdapterFactory generated = new AdapterFactoryImpl() {
+			@Override
+			public boolean isFactoryForType(Object type) {
+				return type == IItemPropertySource.class;
+			}
+
+			@Override
+			public Object adapt(Object object, Object type) {
+				return type == IItemPropertySource.class ? source : null;
+			}
+
+			@Override
+			public Adapter adapt(Notifier notifier, Object type) {
+				return (Adapter) adapt((Object) notifier, type);
+			}
+		};
+		EAnnotation annotation = category(m.bookPages, "Catalog");
+		try {
+			List<Page> pages = Initialization.byCategory(book, generated);
+			assertEquals(List.of("Book", "Print"), pages.stream().map(Page::title).toList(),
+					"the item provider's category before the annotation");
+			assertEquals(List.of(m.bookTitle, m.bookIsbn, m.bookAuthor), pages.get(0).features());
+		} finally {
+			m.bookPages.getEAnnotations().remove(annotation);
 		}
 	}
 }

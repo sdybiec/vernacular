@@ -458,6 +458,12 @@ the command that adds the object, inside the same undo. Building the related com
 object is in the model, instead of before, lets it use the object's container and siblings.
 New Child and New Sibling use the initializer with or without wizard pages.
 
+Category pages are also built: `Initialization.getPages(object, adapterFactory)` falls back to
+`byCategory` for a class without pages of its own, but only when one of its features has a
+category, so classes without categories are still created without a wizard. Categories are read
+through the adapter factory's item property descriptors, which is how a GenModel's categories
+reach a generated model, and then from the domain `category` key.
+
 ### Declarative layout
 
 Field pages give each field a row. Richer layouts (sections, columns, field groups, a choice of

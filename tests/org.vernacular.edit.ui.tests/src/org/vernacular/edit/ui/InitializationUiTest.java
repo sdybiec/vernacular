@@ -22,7 +22,9 @@ import java.util.List;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CompoundCommand;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.command.SetCommand;
@@ -39,6 +41,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.FeatureGroup;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
@@ -174,6 +177,25 @@ class InitializationUiTest {
 		domain.getCommandStack().undo();
 		assertTrue(m.books(library).isEmpty());
 		assertEquals(1, m.writers(library).size(), "one undo reverses the related changes too");
+	}
+
+	@Test
+	void categoriesGivePagesToClassesWithoutTheirOwn() {
+		initialization = Initialization.empty();
+		EAnnotation category = EcoreFactory.eINSTANCE.createEAnnotation();
+		category.setSource(ModelAnnotations.SOURCE);
+		category.getDetails().put(ModelAnnotations.CATEGORY, "Print");
+		m.bookPages.getEAnnotations().add(category);
+		try {
+			FillingAction action = new FillingAction(descriptor(m.book));
+			action.title = "Dune";
+			action.run();
+			assertEquals(List.of("Book", "Print"),
+					action.forms.get(0).getPages().stream().map(page -> page.title()).toList());
+			assertEquals("Dune", m.books(library).get(0).eGet(m.bookTitle));
+		} finally {
+			m.bookPages.getEAnnotations().remove(category);
+		}
 	}
 
 	@Test

@@ -11,15 +11,21 @@ package org.vernacular.edit.init;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.file.FileSettings;
 import org.vernacular.model.WizardPage;
@@ -56,6 +62,7 @@ public class Initialization {
 	private final Map<EClass, String> specs = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
 	private final Map<EClass, Initializer> initializers = new HashMap<>();
+	private boolean categoryPages = true;
 
 	/** Pages read from the model's Vernacular model files, then its annotations. */
 	public static Initialization fromAnnotations() {
@@ -107,6 +114,89 @@ public class Initialization {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Whether a class without pages of its own gets one page per category of
+	 * its features; on by default.
+	 */
+	public Initialization categoryPages(boolean on) {
+		categoryPages = on;
+		return this;
+	}
+
+	/**
+	 * Returns the pages for a new object: its class's own, set in code, a
+	 * Vernacular model file or an annotation; else, if any feature the user
+	 * can fill in has a category, one page per category (see
+	 * {@link #byCategory}); else an empty list, and the object is created as
+	 * usual.
+	 *
+	 * @param adapterFactory gives generated item providers' categories; may
+	 *                       be {@code null}
+	 */
+	public List<Page> getPages(EObject object, AdapterFactory adapterFactory) {
+		List<Page> pages = getPages(object.eClass());
+		return pages.isEmpty() && categoryPages ? byCategory(object, adapterFactory) : pages;
+	}
+
+	/**
+	 * One page per category of the features a user fills in for a new object:
+	 * features of a category share a page titled by it, in model order, and
+	 * features without a category go on a first page titled by the class.
+	 * A feature's category is its item property descriptor's, as a generated
+	 * item provider gives it from the GenModel, or else its {@code category}
+	 * domain annotation. Empty if no feature has a category.
+	 *
+	 * <p>
+	 * The features are those that can be changed and are stored with the
+	 * object: not derived, transient or volatile, not containments or
+	 * containers, and single-valued.
+	 */
+	public static List<Page> byCategory(EObject object, AdapterFactory adapterFactory) {
+		IItemPropertySource source = adapterFactory == null ? null
+				: adapterFactory.adapt(object, IItemPropertySource.class) instanceof IItemPropertySource found
+						? found
+						: null;
+		Map<String, List<EStructuralFeature>> byCategory = new LinkedHashMap<>();
+		List<EStructuralFeature> uncategorized = new ArrayList<>();
+		for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
+			if (!fillsIn(feature)) {
+				continue;
+			}
+			String category = category(object, feature, source);
+			if (category == null) {
+				uncategorized.add(feature);
+			} else {
+				byCategory.computeIfAbsent(category, key -> new ArrayList<>()).add(feature);
+			}
+		}
+		if (byCategory.isEmpty()) {
+			return List.of();
+		}
+		List<Page> pages = new ArrayList<>();
+		if (!uncategorized.isEmpty()) {
+			pages.add(new Page(DisplayNames.name(object.eClass()), uncategorized));
+		}
+		byCategory.forEach((category, features) -> pages.add(new Page(category, features)));
+		return List.copyOf(pages);
+	}
+
+	private static boolean fillsIn(EStructuralFeature feature) {
+		return feature.isChangeable() && !feature.isDerived() && !feature.isTransient() && !feature.isVolatile()
+				&& !feature.isMany()
+				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
+	}
+
+	private static String category(EObject object, EStructuralFeature feature, IItemPropertySource source) {
+		if (source != null) {
+			IItemPropertyDescriptor descriptor = source.getPropertyDescriptor(object, feature);
+			String category = descriptor == null ? null : descriptor.getCategory(object);
+			if (category != null && !category.isBlank()) {
+				return category.strip();
+			}
+		}
+		return ModelAnnotations.getCategory(feature);
 	}
 
 	/**
