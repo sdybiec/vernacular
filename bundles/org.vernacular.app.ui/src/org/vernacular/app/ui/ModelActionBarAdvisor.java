@@ -58,6 +58,8 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		register(documentActions.getSaveAsAction());
 		register(documentActions.getCloseAction());
 		register(documentActions.getFindAction());
+		register(documentActions.getImportAction());
+		register(documentActions.getExportAction());
 		quit = register(ActionFactory.QUIT.create(window));
 		undo = register(ActionFactory.UNDO.create(window));
 		redo = register(ActionFactory.REDO.create(window));

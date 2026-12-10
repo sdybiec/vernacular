@@ -34,6 +34,8 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.CompoundContributionItem;
 import org.vernacular.app.DocumentListener;
+import org.vernacular.app.Exporter;
+import org.vernacular.app.Importer;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.edit.find.FindQuery;
@@ -61,6 +63,8 @@ public class DocumentActions {
 	private final IAction saveAsAction = action("Save &As...", this::saveAs);
 	private final IAction closeAction = action("&Close", this::close);
 	private final IAction findAction = action("&Find...", this::find);
+	private final IAction importAction = action("&Import...", this::importFile);
+	private final IAction exportAction = action("&Export...", this::exportFile);
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -103,6 +107,8 @@ public class DocumentActions {
 		command(closeAction, "org.eclipse.ui.file.close");
 		// Ctrl+F, unless the active part handles Find itself.
 		command(findAction, "org.eclipse.ui.edit.findReplace");
+		command(importAction, "org.eclipse.ui.file.import");
+		command(exportAction, "org.eclipse.ui.file.export");
 		document.addListener(listener);
 		// Bindery's questions partway through an action, such as whether to upgrade an old model, are asked here.
 		document.setWarningHandler(warning -> interaction.answerWarning(shell.getShell(), warning));
@@ -138,6 +144,8 @@ public class DocumentActions {
 		saveAsAction.setEnabled(document.isOpen());
 		closeAction.setEnabled(document.isOpen());
 		findAction.setEnabled(document.isOpen());
+		importAction.setEnabled(document.isOpen() && !document.getImporters().isEmpty());
+		exportAction.setEnabled(document.isOpen() && !document.getExporters().isEmpty());
 	}
 
 	public IAction getNewAction() {
@@ -158,6 +166,42 @@ public class DocumentActions {
 
 	public IAction getCloseAction() {
 		return closeAction;
+	}
+
+	/** File &gt; Import: enabled while a model is open and the document has importers. */
+	public IAction getImportAction() {
+		return importAction;
+	}
+
+	/** File &gt; Export: enabled while a model is open and the document has exporters. */
+	public IAction getExportAction() {
+		return exportAction;
+	}
+
+	private void importFile() {
+		if (!document.isOpen() || document.getImporters().isEmpty()) {
+			return;
+		}
+		TransferWizard.Request<Importer> request = interaction.askImport(shell.getShell(), document.getImporters());
+		if (request != null) {
+			Diagnostic diagnostic = document.importFrom(request.transfer(), request.file());
+			if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+				interaction.showError(shell.getShell(), "Import Failed", diagnostic);
+			}
+		}
+	}
+
+	private void exportFile() {
+		if (!document.isOpen() || document.getExporters().isEmpty()) {
+			return;
+		}
+		TransferWizard.Request<Exporter> request = interaction.askExport(shell.getShell(), document.getExporters());
+		if (request != null) {
+			Diagnostic diagnostic = document.exportTo(request.transfer(), request.file());
+			if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+				interaction.showError(shell.getShell(), "Export Failed", diagnostic);
+			}
+		}
 	}
 
 	/** Edit &gt; Find: asks what to find and lists the matches in the Find view. */
@@ -228,6 +272,20 @@ public class DocumentActions {
 		menu.add(new Separator());
 		menu.add(saveAction);
 		menu.add(saveAsAction);
+		// Shown only to applications that have importers or exporters.
+		menu.add(new Separator());
+		menu.add(new ActionContributionItem(importAction) {
+			@Override
+			public boolean isVisible() {
+				return !document.getImporters().isEmpty();
+			}
+		});
+		menu.add(new ActionContributionItem(exportAction) {
+			@Override
+			public boolean isVisible() {
+				return !document.getExporters().isEmpty();
+			}
+		});
 		if (recent != null) {
 			menu.add(new Separator(GROUP_RECENT));
 			menu.add(new CompoundContributionItem() {
