@@ -1569,6 +1569,29 @@ needs `model/` added to `bin.includes` in its `build.properties`, since that fil
 The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
 upgrades stay in the model plug-in, where Cambium finds them.
 
+## Where each customization goes
+
+Vernacular reads an application's customizations from four places. Each kind belongs in one of
+them; code wins over the Vernacular model file, and the file over annotations.
+
+| Place | What goes there | Examples |
+|---|---|---|
+| **Domain annotations** in the `.ecore` (`http://www.vernacular.org/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |
+| **The Vernacular model file** (`.vernacular`, in the application's bundle) | How one application shows and lets users edit the model, without code | labels and tooltips, names, icons and decorators, grouping and partitions, the navigator's tabs, order and filters, table columns, set-value actions, wizard pages and layouts, preferences |
+| **`Behavior`** (`createBehavior()`) | Model logic that a condition can't express | derived values, operations, reactions, initial values, conditional editing, value choices, conversions |
+| **Code** on the document, `Presentation`, `Interaction` or `Initialization` | Everything else, and anything that needs SWT or the file system | label and image functions, computed columns, object actions and editing policies, initializers, replaced wizards and pages, save participants, find providers, importers and exporters |
+
+- **Prefer the file** for presentation: it can change without rebuilding, the move tool fills it
+  from older presentation annotations, and the IDE checks it as the model changes.
+  Presentation annotations in the `.ecore` still work as a shortcut.
+- **Prefer `Behavior`** for logic about the model itself, so every view, wizard, table and
+  import sees the same derived values and rules. In a generated model, declare Vernacular's
+  delegate on the feature or operation so the generated code uses it.
+- **Use code** where the file would need a condition it can't express, or where the work isn't
+  about one object, such as saving, finding or moving data in and out.
+
+Librarian, below, uses each place.
+
 ## Example: Librarian
 
 `examples/org.vernacular.examples.library` is a complete application with no generated code. It
@@ -1585,6 +1608,16 @@ reflective item providers, and four small classes. Its file and annotations set 
 - the rule that a writer can't be deleted while a book names them;
 - validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
   share a title. A Problems view lists the problems.
+- a preference, "Mark books without an author", that turns the decorator off
+  (`no author and $flagUnattributed`), under Window > Preferences.
+
+Its code (`Library.createBehavior()` and `Library.getDocument()`) adds:
+- a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";
+- new books starting out "Untitled", titles losing surrounding spaces, and a book's author
+  chosen from its own library's writers;
+- a warning before saving books without an author;
+- File > Import and Export of books as CSV (`BooksCsv`), where an import is one undoable
+  command that adds any writers it doesn't know.
 
 The model has two versions under `model/versions`. In 2.0.0 a writer's `fullName` became `name`
 and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgraded.
@@ -1593,7 +1626,8 @@ To run it from Eclipse, import the projects and launch an Eclipse Application wi
 application `org.vernacular.examples.library.application`.
 
 `tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
-opens the window, and the tests drive the navigator, a table editor, saving and upgrading.
+opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
+the preference, and importing and exporting.
 
 ## Building
 

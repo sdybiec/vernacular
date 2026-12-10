@@ -236,7 +236,7 @@ category or by a layout model, with field editors shared with the property sheet
 | ✅ | A layout model of Vernacular's own, in the Vernacular model file: pages, sections and fields per class, with widget hints that pick a value editor's kind, and conditions. EMF Forms is not a dependency |
 | ✅ | Replacing a whole wizard for a class, or one page by its title, with SWT code working on the same initializer |
 
-## Stage 13: Application (in progress)
+## Stage 13: Application (done)
 
 Saving, finding, moving data in and out, and preferences.
 
@@ -246,7 +246,7 @@ Saving, finding, moving data in and out, and preferences.
 | ✅ | Find: a headless search by text or by condition, over a document or a subtree, with results that reveal objects in the navigator; search providers in code |
 | ✅ | Import and export: `Importer` and `Exporter` interfaces, File > Import and Export, an import as one undoable command, and reports as exporters. No bundled reporting engine |
 | ✅ | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
-| | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
+| ✅ | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
 
 ## Stage 14: Transactions, optional (in progress)
 
