@@ -864,6 +864,11 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
 - **Kept in step.** The generator's snapshot tests cover each template. CI also generates an
   application from Librarian's own GenModel, builds it and runs the application check, so a
   template that stops compiling against a real model fails the build.
+  - *Built:* Librarian is a dynamic model and has no GenModel of its own, so the generator test
+    makes one from Librarian's current `.ecore` with EMF's defaults, as "New EMF Generator
+    Model" would, and generates the model, edit and application plug-ins from it. The
+    application check now builds and starts that application instead of the generator test's
+    smaller model.
 
 ### Stage 15 leftovers
 

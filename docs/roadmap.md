@@ -296,7 +296,7 @@ pieces stage 15 left out. The design is in
 | ✅ | A starter Vernacular model file written out from the GenModel: label templates, table columns and wizard pages from categories |
 | ✅ | A generated `<Model>Customization` class with empty `Behavior`, `Interaction`, `Initialization`, value editor and save participant registrations, replacing `createBehavior()` |
 | ✅ | The Form and Find views in the generated perspective, a preference page, and an example preference in the starter file |
-| | CI generates an application from Librarian's GenModel, builds it and runs the application check |
+| ✅ | CI generates an application from Librarian's GenModel, builds it and runs the application check |
 | | Calendar and spinner cell editors; passwords hidden from label templates, tooltips and Find; file name patterns in the model file and annotations |
 
 ## Stage 17: Shared models (planned)
