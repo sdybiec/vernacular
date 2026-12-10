@@ -285,7 +285,7 @@ stage 12 left out and applications need. The design is in
 Each value editor works in wizards and the Form view, and as a cell editor in the property sheet
 and tables where one fits, and is named for the Vernacular model file and annotations.
 
-## Stage 16: Generated applications (in progress)
+## Stage 16: Generated applications (done)
 
 Goal: a generated application that starts with every place a customization goes, and the
 pieces stage 15 left out. The design is in
@@ -296,7 +296,7 @@ pieces stage 15 left out. The design is in
 | ✅ | A starter Vernacular model file written out from the GenModel: label templates, table columns and wizard pages from categories |
 | ✅ | A generated `<Model>Customization` class with empty `Behavior`, `Interaction`, `Initialization`, value editor and save participant registrations, replacing `createBehavior()` |
 | ✅ | The Form and Find views in the generated perspective, a preference page, and an example preference in the starter file |
-| | CI generates an application from Librarian's GenModel, builds it and runs the application check |
+| ✅ | CI generates an application from Librarian's GenModel, builds it and runs the application check |
 | ✅ | Calendar and spinner cell editors; passwords hidden from label templates, tooltips and Find; file name patterns in the model file and annotations |
 
 ## Stage 17: Shared models (planned)

@@ -11,7 +11,7 @@ set -euo pipefail
 root=$(pwd)
 check="$root/releng/application-check"
 repository=${1:-$root/releng/org.vernacular.repository/target/repository}
-projects=(lib.run lib.run.edit lib.run.app)
+projects=(librarian librarian.edit librarian.app)
 
 for project in "${projects[@]}"; do
 	if [ ! -f "$check/generated/$project/META-INF/MANIFEST.MF" ]; then
@@ -34,7 +34,7 @@ mvn -B -ntp -f "$check/pom.xml" clean verify
 
 # Start the product and expect it to keep running without logging errors. A missing bundle or a
 # failing application either stops it or logs an error (with a dialog that keeps it open).
-product="$check/product/target/products/lib.run.app.product/linux/gtk/x86_64"
+product="$check/product/target/products/librarian.app.product/linux/gtk/x86_64"
 log="$check/product/target/run.log"
 set +e
 timeout 45 "$product/eclipse" -nosplash -consoleLog -data "$check/product/target/workspace" > "$log" 2>&1

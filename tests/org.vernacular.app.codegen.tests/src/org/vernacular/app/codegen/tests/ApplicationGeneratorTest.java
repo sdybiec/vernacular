@@ -35,12 +35,14 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.NullProgressMonitor;
 import org.eclipse.emf.codegen.ecore.generator.Generator;
+import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
 import org.eclipse.emf.codegen.ecore.genmodel.generator.GenBaseGeneratorAdapter;
 import org.eclipse.emf.codegen.ecore.genmodel.util.GenModelUtil;
 import org.eclipse.emf.common.util.BasicMonitor;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -178,8 +180,33 @@ class ApplicationGeneratorTest {
 		}
 		assertEquals("lib.run.app.application",
 				loader.loadClass(appPackage + ".LibraryApplication").getField("ID").get(null));
+	}
 
-		exportForApplicationCheck(model, "lib.run", "lib.run.edit", "lib.run.app");
+	/**
+	 * Generates the model, edit and application plug-ins from Librarian's own
+	 * current model, as a developer would, and compiles them; the application
+	 * check then builds them against the release and starts the application.
+	 */
+	@Test
+	void generatesAnApplicationFromLibrariansModel() throws Exception {
+		LibrarianGenModel model = new LibrarianGenModel("librarian");
+		generate(model.genModel, GenBaseGeneratorAdapter.MODEL_PROJECT_TYPE);
+		generate(model.genModel, GenBaseGeneratorAdapter.EDIT_PROJECT_TYPE);
+		Diagnostic diagnostic = ApplicationGenerator.generate(model.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.OK, diagnostic.getSeverity(), diagnostic::toString);
+
+		Path app = location("librarian.app");
+		String presentation = read(app.resolve("model/library.vernacular"));
+		assertTrue(presentation.contains("modelVersion=\"" + LibrarianGenModel.VERSION + "\""), presentation);
+		ClassLoader loader = GeneratedCode.compile(folder.resolve("librarian-classes"),
+				location("librarian").resolve("src"), location("librarian.edit").resolve("src"), app.resolve("src"));
+		String appPackage = model.basePackage() + ".app";
+		for (String name : List.of("LibraryApplication", "LibraryPerspective", "LibraryNavigator", "LibraryModel",
+				"LibraryCustomization")) {
+			assertNotNull(loader.loadClass(appPackage + "." + name), name);
+		}
+
+		exportForApplicationCheck(model.ePackage, model.genModel, "librarian", "librarian.edit", "librarian.app");
 	}
 
 	/**
@@ -187,8 +214,8 @@ class ApplicationGeneratorTest {
 	 * that the system property {@code vernacular.generatedApplication} names, if
 	 * any, for {@code releng/application-check} to build against a release.
 	 */
-	private void exportForApplicationCheck(LibraryGenModel model, String modelProject, String... projects)
-			throws IOException {
+	private void exportForApplicationCheck(EPackage ePackage, GenModel genModel, String modelProject,
+			String... projects) throws IOException {
 		String directory = System.getProperty("vernacular.generatedApplication", "");
 		if (directory.isBlank()) {
 			return;
@@ -203,7 +230,7 @@ class ApplicationGeneratorTest {
 		}
 		// The model plug-in ships its .ecore and .genmodel, which this test keeps in memory.
 		Path models = Files.createDirectories(Path.of(directory, modelProject, "model"));
-		for (Resource resource : List.of(model.ePackage.eResource(), model.genModel.eResource())) {
+		for (Resource resource : List.of(ePackage.eResource(), genModel.eResource())) {
 			try (OutputStream out = Files.newOutputStream(models.resolve(resource.getURI().lastSegment()))) {
 				resource.save(out, null);
 			}
@@ -328,10 +355,14 @@ class ApplicationGeneratorTest {
 	}
 
 	private void generate(LibraryGenModel model, String projectType) {
-		model.genModel.setCanGenerate(true);
-		Generator generator = GenModelUtil.createGenerator(model.genModel);
+		generate(model.genModel, projectType);
+	}
+
+	private void generate(GenModel genModel, String projectType) {
+		genModel.setCanGenerate(true);
+		Generator generator = GenModelUtil.createGenerator(genModel);
 		try {
-			Diagnostic diagnostic = generator.generate(model.genModel, projectType, new BasicMonitor());
+			Diagnostic diagnostic = generator.generate(genModel, projectType, new BasicMonitor());
 			assertTrue(diagnostic.getSeverity() < Diagnostic.WARNING, diagnostic::toString);
 		} finally {
 			generator.dispose();
