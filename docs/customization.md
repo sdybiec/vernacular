@@ -693,6 +693,13 @@ triggers. Where the build differs from the design above:
   it is, and the stack tells its listeners of what the history did without it, so the actions
   and the dirty state follow. `TransactionalDomains.getUndoContext(document)` gives the
   context for the workbench's own handlers.
+- **Tests with both kinds of domain.** `ModelDocument.setDefaultDomains` sets the domains of
+  the documents created after it, and the transaction bundle's activator sets them from the
+  system property `vernacular.domains` (`transactional`, or `workbench` for workbench undo
+  too). The build runs the document tests a second time with `workbench`: the app tests, the
+  app user interface tests and Librarian's. Two tests differ by kind: a reaction's changes
+  update after the command's batch with transactions, and Find shows its result once its job
+  ends. Librarian reads the same property.
 
 The roadmap plans the batching and the model access interface in stage 7, and the optional
 bundle in stage 14.

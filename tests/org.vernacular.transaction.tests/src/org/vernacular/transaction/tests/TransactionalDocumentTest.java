@@ -263,4 +263,14 @@ class TransactionalDocumentTest {
 		assertEquals(List.of("Dune Messiah", "Emma"),
 				m.books(reopened.getRoot()).stream().map(book -> book.eGet(m.bookTitle)).toList());
 	}
+	@Test
+	void aSystemPropertyNamesTheDomains() {
+		assertNull(TransactionalDomains.fromProperty(null));
+		assertNull(TransactionalDomains.fromProperty(" "));
+		assertNull(TransactionalDomains.fromProperty("standard"));
+		assertFalse(TransactionalDomains.fromProperty("transactional").isWorkbenchUndo());
+		assertTrue(TransactionalDomains.fromProperty(" Workbench ").isWorkbenchUndo());
+		assertThrows(IllegalArgumentException.class, () -> TransactionalDomains.fromProperty("cdo"));
+	}
+
 }

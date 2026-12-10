@@ -1347,7 +1347,11 @@ ModelJobs.read(document, "Count books", () -> books(document.getRoot()).size(),
 ```
 
 Another `DocumentDomains` can supply other kinds of domain: it makes the command stack, the
-domain, the model access and how reactions run.
+domain, the model access and how reactions run. `ModelDocument.setDefaultDomains` sets the
+domains of every document created after it. Without code, the system property
+`vernacular.domains` does the same once the transaction bundle starts: `transactional`, or
+`workbench` for workbench undo too. Librarian reads it, so `-Dvernacular.domains=workbench`
+runs Librarian with transactions.
 
 ### Model versions
 
@@ -1609,6 +1613,12 @@ use `xvfb-run`.
 ```bash
 mvn verify
 ```
+
+The document tests (`org.vernacular.app.tests`, `org.vernacular.app.ui.tests` and Librarian's)
+run twice: once as they are, and once, as the `transactional` execution, with every document
+in a transactional domain with workbench undo. Its reports are in
+`target/surefire-reports-transactional`. Another test bundle joins it by setting
+`vernacular.skipTransactional` to `false`.
 
 After changing a JET template, rebuild its Java class, then review the generated-code snapshots:
 

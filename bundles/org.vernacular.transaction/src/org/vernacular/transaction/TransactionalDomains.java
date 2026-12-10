@@ -65,8 +65,34 @@ import com.humanfactor.bindery.core.EDocumentStackOperation;
  */
 public class TransactionalDomains implements DocumentDomains {
 
+	/**
+	 * The system property that, when this bundle starts, sets the default domains
+	 * of every document: {@code transactional}, or {@code workbench} for
+	 * workbench undo too ({@link ModelDocument#setDefaultDomains}).
+	 */
+	public static final String PROPERTY = "vernacular.domains";
+
 	private boolean validateOnCommit;
 	private IOperationHistory workbenchHistory;
+
+	/**
+	 * The domains a value of {@link #PROPERTY} names: {@code transactional}, or
+	 * {@code workbench} for workbench undo too; {@code null} for no value or
+	 * {@code standard}.
+	 *
+	 * @throws IllegalArgumentException for any other value
+	 */
+	public static TransactionalDomains fromProperty(String value) {
+		if (value == null || value.isBlank() || value.strip().equalsIgnoreCase("standard")) {
+			return null;
+		}
+		return switch (value.strip().toLowerCase(java.util.Locale.ROOT)) {
+			case "transactional" -> new TransactionalDomains();
+			case "workbench" -> new TransactionalDomains().setWorkbenchUndo(true);
+			default -> throw new IllegalArgumentException(
+					PROPERTY + " is standard, transactional or workbench, not " + value);
+		};
+	}
 
 	/** Whether a commit runs EMF Validation's live constraints and rolls back a change that breaks one. */
 	public boolean isValidateOnCommit() {

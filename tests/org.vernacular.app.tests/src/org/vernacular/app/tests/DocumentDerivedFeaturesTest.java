@@ -29,6 +29,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.vernacular.app.DocumentDomains;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.derived.DerivedFeatureNotifier;
@@ -177,11 +178,18 @@ class DocumentDerivedFeaturesTest {
 		ann.eAdapters().add(recorder);
 		set(ann, m.personFirst, "Amy");
 		assertEquals("Changed", ann.eGet(m.personLast));
-		assertEquals(List.of("Amy Changed"), fullNames, "the reaction is in the command's batch");
+		// With transactions, reactions run as triggers as the transaction commits, after the command's batch.
+		boolean ownBatch = document.getDomains() == DocumentDomains.STANDARD;
+		assertEquals(ownBatch ? List.of("Amy Changed") : List.of("Amy Lee", "Amy Changed"), fullNames,
+				"the reaction is in the command's batch without transactions, and after it with them");
+		fullNames.clear();
 		document.getEditingDomain().getCommandStack().undo();
 		assertEquals(List.of("Ann", "Lee"), List.of(ann.eGet(m.personFirst), ann.eGet(m.personLast)),
 				"one Undo reverts both");
-		assertEquals(List.of("Amy Changed", "Ann Lee"), fullNames, "and in one batch");
+		assertEquals("Ann Lee", fullNames.get(fullNames.size() - 1));
+		if (ownBatch) {
+			assertEquals(List.of("Ann Lee"), fullNames, "and in one batch");
+		}
 		document.getEditingDomain().getCommandStack().redo();
 		assertEquals("Changed", ann.eGet(m.personLast));
 	}
