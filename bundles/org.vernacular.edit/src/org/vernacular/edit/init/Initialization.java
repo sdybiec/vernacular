@@ -247,6 +247,25 @@ public class Initialization {
 	}
 
 	/**
+	 * Returns the pages of a form for an existing object: the same as for a
+	 * new one ({@link #getPages(EObject, AdapterFactory)}), or, if those are
+	 * none, one page titled by the class with every feature a user fills in.
+	 * Empty only if there is no such feature.
+	 *
+	 * @param adapterFactory gives generated item providers' categories; may
+	 *                       be {@code null}
+	 */
+	public List<Page> getFormPages(EObject object, AdapterFactory adapterFactory) {
+		List<Page> pages = getPages(object, adapterFactory);
+		if (!pages.isEmpty()) {
+			return pages;
+		}
+		List<EStructuralFeature> features = object.eClass().getEAllStructuralFeatures().stream()
+				.filter(Initialization::fillsIn).toList();
+		return features.isEmpty() ? List.of() : List.of(new Page(DisplayNames.name(object.eClass()), features));
+	}
+
+	/**
 	 * One page per category of the features a user fills in for a new object:
 	 * features of a category share a page titled by it, in model order, and
 	 * features without a category go on a first page titled by the class.

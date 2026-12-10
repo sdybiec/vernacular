@@ -94,6 +94,29 @@ public final class InitializationForm {
 	private final Object parent;
 	private Initializer initializer;
 	private Creation creation;
+	/** How a field's value is set; directly on the new object, unless an {@link ObjectForm} sets it otherwise. */
+	private Setter setter = (feature, value) -> {
+		if (value == null) {
+			getObject().eUnset(feature);
+		} else {
+			getObject().eSet(feature, value);
+		}
+	};
+	/** Whether a feature can be changed apart from its layout and behavior. */
+	private Predicate<EStructuralFeature> changeable = feature -> true;
+
+	/** Sets a feature's value, or unsets it for {@code null}; refuses with an {@link IllegalArgumentException}. */
+	interface Setter {
+		void set(EStructuralFeature feature, Object value);
+	}
+
+	void setSetter(Setter setter) {
+		this.setter = Objects.requireNonNull(setter);
+	}
+
+	void setChangeable(Predicate<EStructuralFeature> changeable) {
+		this.changeable = Objects.requireNonNull(changeable);
+	}
 
 	/**
 	 * @param object         the new object, not yet in the model
@@ -412,7 +435,7 @@ public final class InitializationForm {
 		 * presentation holds of the object, and its behavior lets it be edited.
 		 */
 		public boolean isEditable() {
-			if (feature == null || !holds(layout.enabledWhen())) {
+			if (feature == null || !holds(layout.enabledWhen()) || !changeable.test(feature)) {
 				return false;
 			}
 			if (presentation != null && presentation.isReadOnly(object, feature)) {
@@ -449,17 +472,25 @@ public final class InitializationForm {
 			return object.eGet(feature);
 		}
 
-		/** Sets a value of the feature's type: for check boxes and choices. */
+		/**
+		 * Sets a value of the feature's type: for check boxes and choices. A
+		 * value that can't be set leaves the field's {@link #getError() error}.
+		 */
 		public void setValue(Object value) {
 			if (feature == null) {
 				throw new IllegalStateException(label + " shows a path and cannot be set");
 			}
 			error = null;
-			if (value == null) {
-				object.eUnset(feature);
-			} else {
-				object.eSet(feature, value);
+			try {
+				setter.set(feature, value);
+			} catch (IllegalArgumentException e) {
+				error = e.getMessage();
 			}
+		}
+
+		/** Forgets the problem with the last text, as when the value changed elsewhere. */
+		void clearError() {
+			error = null;
 		}
 
 		/** The value as text: in the display format if it is typed, else as the form shows it. */
@@ -487,11 +518,11 @@ public final class InitializationForm {
 			}
 			if (text == null || text.isEmpty()) {
 				setValue(null);
-				return null;
+				return error;
 			}
 			try {
 				setValue(getEditing().parse(text, label));
-				return null;
+				return error;
 			} catch (IllegalArgumentException e) {
 				error = e.getMessage();
 				return error;
