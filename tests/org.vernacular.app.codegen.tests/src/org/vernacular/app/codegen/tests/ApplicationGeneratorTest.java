@@ -268,6 +268,14 @@ class ApplicationGeneratorTest {
 				""";
 		String source = read(navigator);
 		Files.writeString(navigator, source.substring(0, source.lastIndexOf('}')) + custom, StandardCharsets.UTF_8);
+		Path customization = app
+				.resolve("src/" + model.basePackage().replace('.', '/') + "/app/LibraryCustomization.java");
+		String ownBehavior = read(customization).replace(
+				"\t * @generated\n\t */\n\tpublic static Behavior createBehavior() {\n\t\treturn Behavior.create();",
+				"\t * @generated NOT\n\t */\n\tpublic static Behavior createBehavior() {\n"
+						+ "\t\treturn Behavior.create(); // own behavior");
+		assertTrue(ownBehavior.contains("own behavior"), ownBehavior);
+		Files.writeString(customization, ownBehavior, StandardCharsets.UTF_8);
 		Path manifest = app.resolve("META-INF/MANIFEST.MF");
 		Files.writeString(manifest, read(manifest) + "Bundle-Localization: plugin\n", StandardCharsets.UTF_8);
 		Path presentation = app.resolve("model/library.vernacular");
@@ -280,6 +288,8 @@ class ApplicationGeneratorTest {
 		ApplicationGenerator.generate(model.genModel, new BasicMonitor());
 
 		assertTrue(read(navigator).contains("return \"custom\";"));
+		assertTrue(read(customization).contains("Behavior.create(); // own behavior"),
+				"code in the customization class marked @generated NOT is kept");
 		String application = read(app.resolve("src/" + model.basePackage().replace('.', '/')
 				+ "/app/LibraryApplication.java"));
 		assertTrue(application.contains("NAME = \"Librarian\""), application);
