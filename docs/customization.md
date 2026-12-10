@@ -447,6 +447,13 @@ Child creates one object with those values.
 - An application can replace the whole wizard for a class, or one page, named by its title,
   with one written in SWT. Either way the replacement works on the
   same initializer, so the provisioning logic stays in one place.
+  - **Built:** `WizardReplacements.of(initialization)` in `org.vernacular.edit.ui` keeps
+    `Initialization` free of SWT. `wizard(EClass, factory)` replaces the whole wizard, and
+    opens even for a class without pages; `page(EClass, title, factory)` replaces one page.
+    Both factories get the `InitializationForm`, so the class's initializer still checks it
+    and creates the object on Finish, and subclasses use their superclasses' replacements.
+    A replaced page is skipped while its page's condition doesn't hold, and Finish waits for
+    it to say it is complete.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 

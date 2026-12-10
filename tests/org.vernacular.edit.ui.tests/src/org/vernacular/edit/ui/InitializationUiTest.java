@@ -32,9 +32,14 @@ import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.wizard.IWizard;
+import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.jface.wizard.WizardPage;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Shell;
@@ -55,6 +60,7 @@ import org.vernacular.edit.init.Initialization.FieldLayout;
 import org.vernacular.edit.init.Initialization.Page;
 import org.vernacular.edit.init.Initialization.Section;
 import org.vernacular.edit.init.InitializationForm.Field;
+import org.vernacular.edit.init.InitializationForm.FormPage;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.Initializer;
 import org.vernacular.edit.path.ModelPath;
@@ -318,5 +324,79 @@ class InitializationUiTest {
 			assertTrue(wizard.performCancel());
 			dialog.close();
 		}
+	}
+
+	/** A page the user must agree on, replacing a form's page. */
+	private static final class AgreementPage extends WizardPage {
+
+		AgreementPage() {
+			super("Agreement");
+			setPageComplete(false);
+		}
+
+		@Override
+		public void createControl(Composite parent) {
+			setControl(new Composite(parent, SWT.NONE));
+		}
+	}
+
+	@Test
+	void aReplacementPageTakesThePlaceOfOneByItsTitle() {
+		initialization = Initialization.empty().wizard(m.book, "Book: title | Details: pages");
+		List<FormPage> given = new ArrayList<>();
+		WizardReplacements.of(initialization).page(m.book, "Details", (form, page) -> {
+			given.add(page);
+			return new AgreementPage();
+		});
+		EObject novel = (EObject) descriptor(m.novel).getValue();
+		InitializationForm form = new InitializationForm(novel, books, initialization.getPages(m.novel), factory);
+		IWizard wizard = WizardReplacements.of(initialization).createWizard(form, "New Novel");
+		WizardDialog dialog = new WizardDialog(shell, wizard);
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			assertTrue(wizard.getPages()[0] instanceof FieldsPage);
+			AgreementPage agreement = (AgreementPage) wizard.getPages()[1];
+			assertEquals(List.of("Details"), given.stream().map(FormPage::title).toList(),
+					"a novel uses the replacement its superclass registered");
+			form.getPages().get(0).fields().get(0).setText("Dune");
+			assertFalse(wizard.canFinish(), "the replacement page isn't complete yet");
+			agreement.setPageComplete(true);
+			assertTrue(wizard.canFinish());
+		} finally {
+			assertTrue(wizard.performCancel());
+			dialog.close();
+		}
+		assertNull(novel.eGet(m.bookTitle));
+	}
+
+	@Test
+	void aReplacementWizardOpensEvenForAClassWithoutPages() {
+		initialization = Initialization.empty();
+		List<IWizard> made = new ArrayList<>();
+		WizardReplacements.of(initialization).wizard(m.book, (form, title) -> {
+			Wizard wizard = new Wizard() {
+				@Override
+				public boolean performFinish() {
+					form.getObject().eSet(m.bookTitle, "Dune");
+					return true;
+				}
+			};
+			wizard.setWindowTitle(title);
+			made.add(wizard);
+			return wizard;
+		});
+		InitializingCreateChildAction action = new InitializingCreateChildAction(domain,
+				new StructuredSelection(books), descriptor(m.novel), initialization) {
+			@Override
+			protected boolean initialize(InitializationForm form) {
+				assertTrue(form.getPages().isEmpty());
+				return WizardReplacements.of(initialization).createWizard(form, "New Novel").performFinish();
+			}
+		};
+		action.run();
+		assertEquals(1, made.size());
+		assertEquals("New Novel", made.get(0).getWindowTitle());
+		assertEquals("Dune", m.books(library).get(0).eGet(m.bookTitle));
 	}
 }

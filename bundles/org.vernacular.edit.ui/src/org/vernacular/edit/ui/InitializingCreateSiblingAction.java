@@ -68,6 +68,6 @@ public class InitializingCreateSiblingAction extends CreateSiblingAction {
 
 	/** Lets the user fill in the form; see {@link InitializingCreateChildAction#initialize}. */
 	protected boolean initialize(InitializationForm form) {
-		return NewObjects.openWizard(form);
+		return NewObjects.openWizard(form, initialization);
 	}
 }
