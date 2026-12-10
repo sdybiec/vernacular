@@ -465,9 +465,10 @@ isn't, or a path that doesn't exist, fails at once.
   edited by hand. `setBehavior` returns a message for each registration that has no effect, and
   logs it.
 
-The application generator writes an empty `createBehavior()` in the generated model class, which
-`getDocument()` passes to `setBehavior`. Register functions there and mark it
-`@generated NOT`. Librarian computes a writer's `bookCount` this way. Outside a document,
+The application generator writes an empty `createBehavior()` in the generated
+`<Model>Customization` class, which the model class's `getDocument()` passes to `setBehavior`.
+Register functions there and mark it `@generated NOT`. (Applications generated before stage 16
+had `createBehavior()` in the model class itself; move its body to the customization class.) Librarian computes a writer's `bookCount` this way. Outside a document,
 `behavior.install(ePackage)` installs the functions, and
 `DerivedFeatures.fromAnnotations().including(behavior)` watches the paths they declare.
 
@@ -1637,6 +1638,10 @@ the perspective and the navigator. By default:
 - each package gets a starter Vernacular model file, `model/<package>.vernacular`, naming the
   package and its current model version, which the model class's `loadPresentation()` loads
   before the document is made. Presentation you put there wins over the model's annotations.
+- a `<Model>Customization` class holds the application's code hooks: `createBehavior()`,
+  `createInteraction()`, `createInitialization()` and `configure(document)`, for save
+  participants, importers and exporters. Each starts empty; mark the ones you fill in
+  `@generated NOT`.
 
 To change these, add an annotation with source `http://www.vernacular.org/application` to the
 GenModel:
@@ -1668,7 +1673,7 @@ them; code wins over the Vernacular model file, and the file over annotations.
 |---|---|---|
 | **Domain annotations** in the `.ecore` (`http://www.vernacular.org/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |
 | **The Vernacular model file** (`.vernacular`, in the application's bundle) | How one application shows and lets users edit the model, without code | labels and tooltips, names, icons and decorators, grouping and partitions, the navigator's tabs, order and filters, table columns, set-value actions, wizard pages and layouts, preferences |
-| **`Behavior`** (`createBehavior()`) | Model logic that a condition can't express | derived values, operations, reactions, initial values, conditional editing, value choices, conversions |
+| **`Behavior`** (`<Model>Customization.createBehavior()`) | Model logic that a condition can't express | derived values, operations, reactions, initial values, conditional editing, value choices, conversions |
 | **Code** on the document, `Presentation`, `Interaction` or `Initialization` | Everything else, and anything that needs SWT or the file system | label and image functions, computed columns, object actions and editing policies, initializers, replaced wizards and pages, save participants, find providers, importers and exporters |
 
 - **Prefer the file** for presentation: it can change without rebuilding, the move tool fills it

@@ -255,6 +255,11 @@ public final class ApplicationNames {
 		return prefix(genModel) + "Perspective";
 	}
 
+	/** The simple name of the class of customizations in code, such as {@code LibraryCustomization}. */
+	public static String customizationClassName(GenModel genModel) {
+		return prefix(genModel) + "Customization";
+	}
+
 	/** The simple name of the navigator class, such as {@code LibraryNavigator}. */
 	public static String navigatorClassName(GenModel genModel) {
 		return prefix(genModel) + "Navigator";

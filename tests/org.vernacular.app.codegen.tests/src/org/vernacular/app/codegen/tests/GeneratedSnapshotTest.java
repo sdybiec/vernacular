@@ -58,7 +58,7 @@ class GeneratedSnapshotTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "META-INF/MANIFEST.MF", "build.properties", "plugin.xml", "LibraryModel.java",
-			"LibraryApplication.java", "LibraryPerspective.java", "LibraryNavigator.java",
+			"LibraryApplication.java", "LibraryPerspective.java", "LibraryNavigator.java", "LibraryCustomization.java",
 			"model/library.vernacular" })
 	void matchesSnapshot(String file) throws Exception {
 		Path generated = applicationProject.resolve(file.endsWith(".java") ? packagePath + file : file);

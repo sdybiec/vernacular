@@ -842,6 +842,11 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
   comment pointing to the README's guide; the model class calls it. It replaces today's lone
   `createBehavior()`. The developer marks a method `@generated NOT` to keep their code, as
   everywhere else in generated code.
+  - *Built:* `<Model>Customization` has `createBehavior()`, `createInteraction()`,
+    `createInitialization()` and `configure(document)`, where save participants, importers and
+    exporters go. The model class's `getDocument()` calls the first two and the last; the
+    navigator takes the initialization. Value editors are wired with the Form view, in the next
+    pull request. Table editors still read initialization from annotations.
 - **Views and preferences.** The generated perspective shows the Form view and offers the Find
   view, and `plugin.xml` declares a preference page; the starter file declares one example
   preference, used by nothing, to show the form.

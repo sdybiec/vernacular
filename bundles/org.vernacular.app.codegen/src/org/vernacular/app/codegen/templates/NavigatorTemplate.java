@@ -23,8 +23,9 @@ public class NavigatorTemplate
   protected final String TEXT_6 = " navigator: a tab per bounded context, declared by" + NL + " * {@code navigator} annotations on the root class." + NL + " * <!-- end-user-doc -->" + NL + " * @generated" + NL + " */" + NL + "public class ";
   protected final String TEXT_7 = " extends ModelNavigator" + NL + "{" + NL + "\t/**" + NL + "\t * The view's id." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\tpublic static final String ID = \"";
   protected final String TEXT_8 = "\";" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected ModelDocument getDocument()" + NL + "\t{" + NL + "\t\treturn ";
-  protected final String TEXT_9 = ".getDocument();" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * Lists open in table editors." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tpublic void createPartControl(Composite parent)" + NL + "\t{" + NL + "\t\tsuper.createPartControl(parent);" + NL + "\t\tsetListsOpenInTables(true);" + NL + "\t}" + NL + "" + NL + "}";
-  protected final String TEXT_10 = NL;
+  protected final String TEXT_9 = ".getDocument();" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tprotected Initialization getInitialization()" + NL + "\t{" + NL + "\t\treturn ";
+  protected final String TEXT_10 = ".createInitialization();" + NL + "\t}" + NL + "" + NL + "\t/**" + NL + "\t * Lists open in table editors." + NL + "\t * <!-- begin-user-doc -->" + NL + "\t * <!-- end-user-doc -->" + NL + "\t * @generated" + NL + "\t */" + NL + "\t@Override" + NL + "\tpublic void createPartControl(Composite parent)" + NL + "\t{" + NL + "\t\tsuper.createPartControl(parent);" + NL + "\t\tsetListsOpenInTables(true);" + NL + "\t}" + NL + "" + NL + "}";
+  protected final String TEXT_11 = NL;
 
   public String generate(Object argument)
   {
@@ -44,6 +45,7 @@ public class NavigatorTemplate
     genModel.addImport("org.eclipse.swt.widgets.Composite");
     genModel.addImport("org.vernacular.app.ModelDocument");
     genModel.addImport("org.vernacular.app.ui.ModelNavigator");
+    genModel.addImport("org.vernacular.edit.init.Initialization");
     stringBuffer.append(TEXT_5);
     stringBuffer.append(ApplicationNames.applicationName(genModel));
     stringBuffer.append(TEXT_6);
@@ -53,8 +55,10 @@ public class NavigatorTemplate
     stringBuffer.append(TEXT_8);
     stringBuffer.append(ApplicationNames.modelClassName(genModel));
     stringBuffer.append(TEXT_9);
-    genModel.emitSortedImports();
+    stringBuffer.append(ApplicationNames.customizationClassName(genModel));
     stringBuffer.append(TEXT_10);
+    genModel.emitSortedImports();
+    stringBuffer.append(TEXT_11);
     return stringBuffer.toString();
   }
 }

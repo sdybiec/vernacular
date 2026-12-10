@@ -22,8 +22,6 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 
-import org.vernacular.edit.behavior.Behavior;
-
 import org.vernacular.edit.delete.DeletionRules;
 
 import org.vernacular.edit.file.VernacularFiles;
@@ -87,7 +85,9 @@ public final class LibraryModel {
 			document = new ModelDocument(ROOT_CLASS, new PresentationAdapterFactory(createItemProviders(),
 					Presentation.fromAnnotations()), DeletionRules.fromAnnotations());
 			document.enableValidation(new VernacularValidator(createValidators()));
-			document.setBehavior(createBehavior());
+			document.setBehavior(LibraryCustomization.createBehavior());
+			document.setInteraction(LibraryCustomization.createInteraction());
+			LibraryCustomization.configure(document);
 		}
 		return document;
 	}
@@ -137,19 +137,6 @@ public final class LibraryModel {
 	 */
 	public static ValidatorRegistry createValidators() {
 		return ModelRules.registry(LibraryPackage.eINSTANCE);
-	}
-
-	/**
-	 * The behavior written in code, such as functions that compute derived features. A generated feature
-	 * uses it only if its Ecore declares the setting delegate {@code http://www.vernacular.org/behavior};
-	 * the others are computed by their generated code. Register behavior here and mark this method
-	 * {@code @generated NOT}.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	public static Behavior createBehavior() {
-		return Behavior.create();
 	}
 
 }
