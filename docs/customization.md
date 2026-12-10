@@ -573,6 +573,13 @@ model file, the same key among the presentation annotations, or `Initialization.
 List<Page>)` in code. It is inherited by subclasses as the wizard layout is, and checked by the
 file checker. Without either, the form has one page per category, as wizards do.
 
+**Built** (stage 15): `form` in the Vernacular model file is a list of the same pages as
+`wizard`, checked by the file checker with messages that name the form; the `form` annotation
+key and `Initialization.form(EClass, ...)` take the wizard's syntax and layouts. The move tool
+moves the `form` key into the file. `Initialization.getFormPages` walks from the object's class
+up through its superclasses and takes the first class's own form layout or wizard pages, so a
+subclass's own wizard comes before a superclass's form.
+
 **Not chosen:**
 
 | Option | Why not |

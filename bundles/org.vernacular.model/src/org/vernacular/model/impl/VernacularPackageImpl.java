@@ -507,8 +507,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_Form() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(16);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(17);
 	}
 
 	/**
@@ -1284,6 +1294,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FORM);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
 
 		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
@@ -1439,6 +1450,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Form(), this.getWizardPage(), null, "form", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -1660,6 +1672,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Whether the class groups those of its many-valued containment references that have no grouping of their own."
+		   });
+		addAnnotation
+		  (getClassSettings_Form(),
+		   source,
+		   new String[] {
+			   "documentation", "The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard\'s. Without them, the form uses the wizard\'s pages. Inherited by subclasses."
 		   });
 		addAnnotation
 		  (decoratorSettingsEClass,

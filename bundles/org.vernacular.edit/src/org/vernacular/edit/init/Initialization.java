@@ -55,6 +55,12 @@ public class Initialization {
 	public static final String WIZARD = "wizard";
 
 	/**
+	 * Annotation key for an EClass's form pages, for an existing object, where
+	 * they should differ from its wizard's; same syntax as {@link #WIZARD}.
+	 */
+	public static final String FORM = "form";
+
+	/**
 	 * One page: a title, its sections, and when it is shown.
 	 *
 	 * @param condition when the page is shown, such as a {@link Condition}; always
@@ -156,6 +162,8 @@ public class Initialization {
 	private final Map<EClass, List<Page>> layouts = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
 	private final Map<EClass, Initializer> initializers = new HashMap<>();
+	private final Map<EClass, String> formSpecs = new HashMap<>();
+	private final Map<EClass, List<Page>> formLayouts = new HashMap<>();
 	private boolean categoryPages = true;
 
 	/** Pages read from the model's Vernacular model files, then its annotations. */
@@ -194,6 +202,31 @@ public class Initialization {
 		layouts.put(Objects.requireNonNull(eClass), List.copyOf(pages));
 		specs.remove(eClass);
 		resolved.clear();
+		return this;
+	}
+
+	/**
+	 * Sets the form pages for an existing object of a class and its
+	 * subclasses, in the annotation's syntax, where they should differ from
+	 * its wizard's.
+	 *
+	 * @throws IllegalArgumentException if the pages are malformed
+	 */
+	public Initialization form(EClass eClass, String pages) {
+		parse(pages, eClass, "Form"); // fail early
+		formSpecs.put(Objects.requireNonNull(eClass), pages);
+		formLayouts.remove(eClass);
+		return this;
+	}
+
+	/**
+	 * Sets the form pages for an existing object of a class and its
+	 * subclasses, where they should differ from its wizard's: its layout, with
+	 * sections, columns, paths and conditions.
+	 */
+	public Initialization form(EClass eClass, List<Page> pages) {
+		formLayouts.put(Objects.requireNonNull(eClass), List.copyOf(pages));
+		formSpecs.remove(eClass);
 		return this;
 	}
 
@@ -247,16 +280,34 @@ public class Initialization {
 	}
 
 	/**
-	 * Returns the pages of a form for an existing object: the same as for a
-	 * new one ({@link #getPages(EObject, AdapterFactory)}), or, if those are
-	 * none, one page titled by the class with every feature a user fills in.
-	 * Empty only if there is no such feature.
+	 * Returns the pages of a form for an existing object. Going from its class
+	 * up through its superclasses, the first class that sets form pages or
+	 * wizard pages of its own, in code, a Vernacular model file or an
+	 * annotation, gives them, its form pages before its wizard pages; so a
+	 * class's form uses its wizard's layout unless it sets a separate one.
+	 * Without any, one page per category, as for a new object; else one page
+	 * titled by the class with every feature a user fills in. Empty only if
+	 * there is no such feature.
 	 *
 	 * @param adapterFactory gives generated item providers' categories; may
 	 *                       be {@code null}
+	 * @throws IllegalArgumentException if a {@code form} or {@code wizard}
+	 *                                  annotation is malformed
 	 */
 	public List<Page> getFormPages(EObject object, AdapterFactory adapterFactory) {
-		List<Page> pages = getPages(object, adapterFactory);
+		EClass eClass = object.eClass();
+		List<EClass> classes = new ArrayList<>(eClass.getEAllSuperTypes());
+		classes.add(eClass);
+		for (int i = classes.size() - 1; i >= 0; i--) {
+			List<Page> own = ownForm(classes.get(i), eClass);
+			if (own == null) {
+				own = own(classes.get(i), eClass);
+			}
+			if (own != null) {
+				return own;
+			}
+		}
+		List<Page> pages = categoryPages ? byCategory(object, adapterFactory) : List.of();
 		if (!pages.isEmpty()) {
 			return pages;
 		}
@@ -364,9 +415,26 @@ public class Initialization {
 			if (settings != null && !settings.getWizard(owner).isEmpty()) {
 				return fromFile(settings.getWizard(owner), eClass);
 			}
-			spec = annotation(owner);
+			spec = annotation(owner, WIZARD);
 		}
 		return spec == null ? null : parse(spec, eClass);
+	}
+
+	/** The form pages a class sets itself, for an existing object of a class: in code, in a file, or by annotation. */
+	private List<Page> ownForm(EClass owner, EClass eClass) {
+		List<Page> layout = formLayouts.get(owner);
+		if (layout != null) {
+			return layout;
+		}
+		String spec = formSpecs.get(owner);
+		if (spec == null && useAnnotations) {
+			FileSettings settings = FileSettings.of(owner);
+			if (settings != null && !settings.getForm(owner).isEmpty()) {
+				return fromFile(settings.getForm(owner), eClass);
+			}
+			spec = annotation(owner, FORM);
+		}
+		return spec == null ? null : parse(spec, eClass, "Form");
 	}
 
 	private static List<Page> fromFile(List<WizardPage> filePages, EClass eClass) {
@@ -412,9 +480,9 @@ public class Initialization {
 		return text == null || text.isBlank() ? null : text.strip();
 	}
 
-	private static String annotation(EClass eClass) {
+	private static String annotation(EClass eClass, String key) {
 		EAnnotation annotation = eClass.getEAnnotation(Presentation.SOURCE);
-		String value = annotation == null ? null : annotation.getDetails().get(WIZARD);
+		String value = annotation == null ? null : annotation.getDetails().get(key);
 		return value == null || value.isBlank() ? null : value;
 	}
 
@@ -424,6 +492,10 @@ public class Initialization {
 	 * @throws IllegalArgumentException naming the class and the problem
 	 */
 	public static List<Page> parse(String spec, EClass eClass) {
+		return parse(spec, eClass, "Wizard");
+	}
+
+	private static List<Page> parse(String spec, EClass eClass, String kind) {
 		List<Page> pages = new ArrayList<>();
 		String[] parts = spec.split("\\|");
 		for (int i = 0; i < parts.length; i++) {
@@ -441,30 +513,30 @@ public class Initialization {
 				if (name.isBlank()) {
 					continue;
 				}
-				features.add(feature(spec, eClass, name.strip()));
+				features.add(feature(spec, eClass, name.strip(), kind));
 			}
 			if (features.isEmpty()) {
-				throw problem(spec, eClass, "page " + (i + 1) + " has no features");
+				throw problem(kind, spec, eClass, "page " + (i + 1) + " has no features");
 			}
 			pages.add(new Page(title, features));
 		}
 		return List.copyOf(pages);
 	}
 
-	private static EStructuralFeature feature(String spec, EClass eClass, String name) {
+	private static EStructuralFeature feature(String spec, EClass eClass, String name, String kind) {
 		EStructuralFeature feature = eClass.getEStructuralFeature(name);
 		if (feature == null) {
-			throw problem(spec, eClass, "no feature named '" + name + "'");
+			throw problem(kind, spec, eClass, "no feature named '" + name + "'");
 		}
 		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
 				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
-			throw problem(spec, eClass, "'" + name
+			throw problem(kind, spec, eClass, "'" + name
 					+ "' cannot be filled in: only changeable, single-valued attributes and references can");
 		}
 		return feature;
 	}
 
-	private static IllegalArgumentException problem(String spec, EClass eClass, String what) {
-		return new IllegalArgumentException("Wizard \"" + spec + "\" for " + eClass.getName() + ": " + what);
+	private static IllegalArgumentException problem(String kind, String spec, EClass eClass, String what) {
+		return new IllegalArgumentException(kind + " \"" + spec + "\" for " + eClass.getName() + ": " + what);
 	}
 }

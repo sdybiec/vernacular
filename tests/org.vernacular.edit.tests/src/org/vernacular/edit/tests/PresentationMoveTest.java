@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.junit.jupiter.api.AfterEach;
@@ -74,6 +75,7 @@ class PresentationMoveTest {
 		annotate(product, Presentation.SOURCE, "label", "{name}[ ({code})]");
 		annotate(product, Presentation.SOURCE, "tooltip", "<bold>{name}</bold>");
 		annotate(product, Presentation.SOURCE, "wizard", "Product: name | code");
+		annotate(product, Presentation.SOURCE, "form", "Product: name, code");
 		annotate(product, Presentation.SOURCE, "columns", "label, code");
 		annotate(store, Presentation.SOURCE, "groupReferences", "true");
 		annotate(store, Presentation.SOURCE, "navigator", "Stock: products | staff");
@@ -131,7 +133,8 @@ class PresentationMoveTest {
 				+ ((org.vernacular.edit.label.LabelTemplate) presentation.getTooltip(product)).getSource() + " "
 				+ presentation.isGroupingReferences(store)
 				+ " " + presentation.getGrouping(store, products) + " "
-				+ Initialization.fromAnnotations().getPages(product);
+				+ Initialization.fromAnnotations().getPages(product) + " "
+				+ Initialization.fromAnnotations().getFormPages(EcoreUtil.create(product), null);
 	}
 
 	@Test
@@ -140,7 +143,8 @@ class PresentationMoveTest {
 		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
 		PresentationMove.Result result = PresentationMove.move(shop, file);
 
-		assertEquals(List.of("Product: label", "Product: tooltip", "Product: columns", "Product: wizard", "Product.code: editor",
+		assertEquals(List.of("Product: label", "Product: tooltip", "Product: columns", "Product: wizard", "Product: form",
+				"Product.code: editor",
 				"Store: groupReferences", "Store: navigator", "Store: treeColumns", "Store.products: group",
 				"Store.products: partition"), result.moved());
 		assertEquals(List.of("Store.featured: onDelete"), result.domain());
@@ -201,7 +205,7 @@ class PresentationMoveTest {
 		URI vernacular = URI.createFileURI(folder.resolve("shop.vernacular").toString());
 
 		PresentationMove.Checked first = PresentationMove.moveFiles(ecore, vernacular);
-		assertEquals(10, first.result().moved().size());
+		assertEquals(11, first.result().moved().size());
 		assertEquals(List.of(), first.problems());
 		String text = Files.readString(folder.resolve("shop.vernacular"));
 		assertTrue(text.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"), text);

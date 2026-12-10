@@ -404,7 +404,10 @@ final class FileChecker {
 					columns -> result.treeColumns.put(eClass, columns));
 		}
 		if (!entry.getWizard().isEmpty()) {
-			checkWizard(entry.getWizard(), eClass);
+			checkWizard(entry.getWizard(), eClass, "wizard", pages -> result.wizards.put(eClass, pages));
+		}
+		if (!entry.getForm().isEmpty()) {
+			checkWizard(entry.getForm(), eClass, "form", pages -> result.forms.put(eClass, pages));
 		}
 		Set<String> featureNames = new HashSet<>();
 		for (FeatureSettings featureEntry : entry.getFeatures()) {
@@ -499,18 +502,24 @@ final class FileChecker {
 		return first;
 	}
 
-	private void checkWizard(List<WizardPage> pages, EClass eClass) {
+	/**
+	 * Checks a class's wizard or form pages, and keeps them if they are sound.
+	 *
+	 * @param kind "wizard" or "form", for messages
+	 */
+	private void checkWizard(List<WizardPage> pages, EClass eClass, String kind,
+			java.util.function.Consumer<List<WizardPage>> keep) {
 		boolean ok = true;
 		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
 		for (int i = 0; i < copy.size(); i++) {
 			WizardPage page = copy.get(i);
-			String where = eClass.getName() + "'s wizard page " + (i + 1);
+			String where = eClass.getName() + "'s " + kind + " page " + (i + 1);
 			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
 				error(where + " has no features or sections");
 				ok = false;
 			}
 			for (String name : page.getFeatures()) {
-				ok &= wizardFeature(eClass, name);
+				ok &= wizardFeature(eClass, name, kind);
 			}
 			ok &= wizardCondition(where, eClass, page.getCondition());
 			for (int j = 0; j < page.getSections().size(); j++) {
@@ -534,16 +543,16 @@ final class FileChecker {
 					}
 					name = name.strip();
 					if (eClass.getEStructuralFeature(name) != null) {
-						ok &= wizardFeature(eClass, name);
+						ok &= wizardFeature(eClass, name, kind);
 					} else if (name.contains(".") || name.startsWith("^")) {
 						try {
 							ModelPath.parse(eClass, name);
 						} catch (IllegalArgumentException e) {
-							error(eClass.getName() + "'s wizard: " + e.getMessage());
+							error(eClass.getName() + "'s " + kind + ": " + e.getMessage());
 							ok = false;
 						}
 					} else {
-						ok &= wizardFeature(eClass, name);
+						ok &= wizardFeature(eClass, name, kind);
 					}
 					String inField = inSection + "'s field " + quote(name);
 					ok &= wizardCondition(inField, eClass, field.getCondition());
@@ -555,21 +564,21 @@ final class FileChecker {
 		}
 		if (ok) {
 			List<WizardPage> pagesCopy = List.copyOf(copy);
-			setting(() -> result.wizards.put(eClass, pagesCopy));
+			setting(() -> keep.accept(pagesCopy));
 		}
 	}
 
-	/** Checks a feature named on a wizard page; reports and returns {@code false} if it can't be filled in. */
-	private boolean wizardFeature(EClass eClass, String name) {
+	/** Checks a feature named on a wizard or form page; reports and returns {@code false} if it can't be filled in. */
+	private boolean wizardFeature(EClass eClass, String name, String kind) {
 		EStructuralFeature feature = eClass.getEStructuralFeature(name);
 		if (feature == null) {
-			error(eClass.getName() + "'s wizard: no feature named " + quote(name)
+			error(eClass.getName() + "'s " + kind + ": no feature named " + quote(name)
 					+ suggestion(name, eClass.getEAllStructuralFeatures()));
 			return false;
 		}
 		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
 				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
-			error(eClass.getName() + "'s wizard: " + quote(name)
+			error(eClass.getName() + "'s " + kind + ": " + quote(name)
 					+ " cannot be filled in: only changeable, single-valued attributes and references can");
 			return false;
 		}

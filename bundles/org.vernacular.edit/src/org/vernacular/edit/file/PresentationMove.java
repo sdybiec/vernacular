@@ -71,7 +71,7 @@ public final class PresentationMove {
 			Presentation.IMAGE, Presentation.DECORATORS, Presentation.HIDDEN, Presentation.FILTERS,
 			Interaction.ACTIONS,
 			Presentation.GROUP_REFERENCES,
-			"navigator", "columns", "treeColumns", "wizard");
+			"navigator", "columns", "treeColumns", "wizard", "form");
 
 	/** The presentation keys on a feature that move into the file. */
 	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
@@ -246,6 +246,7 @@ public final class PresentationMove {
 				case "navigator" -> fill(entry.getNavigator(), tabs(value));
 				case "columns" -> fill(entry.getColumns(), columns(value));
 				case "treeColumns" -> fill(entry.getTreeColumns(), columns(value));
+				case "form" -> fill(entry.getForm(), pages(value));
 				default -> fill(entry.getWizard(), pages(value));
 				};
 				done(eClass, key, what, set);

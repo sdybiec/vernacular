@@ -42,6 +42,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.ClassSettings#getColumns <em>Columns</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getTreeColumns <em>Tree Columns</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getWizard <em>Wizard</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getForm <em>Form</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}</li>
  * </ul>
  *
@@ -364,6 +365,21 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	EList<WizardPage> getWizard();
+
+	/**
+	 * Returns the value of the '<em><b>Form</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.WizardPage}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard's. Without them, the form uses the wizard's pages. Inherited by subclasses.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Form</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Form()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<WizardPage> getForm();
 
 	/**
 	 * Returns the value of the '<em><b>Features</b></em>' containment reference list.
