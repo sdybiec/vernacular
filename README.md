@@ -630,7 +630,11 @@ transactional access is planned. A `ModelDocument` gives its own with `getModelA
 ### Deleting safely
 
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
-action follows the model's deletion rules. A reference's `onDelete` annotation, with the domain
+action follows the model's deletion rules. Its commands come from `VernacularCommands`, so
+another kind of domain, such as a transactional one, gets the same by implementing
+`VernacularDomain` and passing `createCommand` to `getCommands().createCommand(...)`;
+`VernacularCommands.of(domain)` finds them. `ModelDocument.getEditingDomain()` returns an
+`AdapterFactoryEditingDomain` of either kind. A reference's `onDelete` annotation, with the domain
 source `http://www.vernacular.org/model`, says what happens to an object when the object it
 refers to is deleted:
 

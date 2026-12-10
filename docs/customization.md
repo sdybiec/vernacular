@@ -645,6 +645,9 @@ Vernacular can't use EMF Transaction today, even through Bindery's editing domai
     of their own. Partitioned models need the same.
   - The deletion rules move out of the editing domain subclass, into a command factory both
     kinds of domain use.
+    **Built** (stage 14): `VernacularCommands` makes safe deletion, the editing policies'
+    commands, group and partition nodes as their values, and undo labels for any domain that
+    implements `VernacularDomain`; `VernacularEditingDomain` is one such domain.
 - **User interface rules.** No code holds a transaction on the user interface thread while
   waiting for a job that needs that thread. Where a job must touch the user interface during a
   transaction, it uses EMF Transaction's privileged runnables.

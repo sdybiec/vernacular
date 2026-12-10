@@ -36,6 +36,8 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionRules;
@@ -168,7 +170,7 @@ public class ModelDocument {
 	private ChangeBatches batches;
 	private EDocumentEngines engines;
 	private EDocument edocument;
-	private VernacularEditingDomain domain;
+	private AdapterFactoryEditingDomain domain;
 	private boolean lastDirty;
 	private EditorValidation validation;
 	private final Finder finder = new Finder();
@@ -327,7 +329,7 @@ public class ModelDocument {
 	public void setInteraction(org.vernacular.edit.Interaction interaction) {
 		this.interaction = Objects.requireNonNull(interaction);
 		addOperationActions();
-		domain.setInteraction(interaction);
+		VernacularCommands.of(domain).setInteraction(interaction);
 	}
 
 	public org.vernacular.edit.Interaction getInteraction() {
@@ -427,7 +429,7 @@ public class ModelDocument {
 	}
 
 	/** The open model's editing domain; an empty domain while no model is open. */
-	public VernacularEditingDomain getEditingDomain() {
+	public AdapterFactoryEditingDomain getEditingDomain() {
 		return domain;
 	}
 
@@ -736,7 +738,7 @@ public class ModelDocument {
 		}
 		edocument = next;
 		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
-				: (VernacularEditingDomain) next.getEditingDomain();
+				: next.getEditingDomain();
 		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
 		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
 		if (next != null && watched.declaresAny(rootClass.getEPackage())) {

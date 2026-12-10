@@ -20,7 +20,7 @@ import org.eclipse.emf.edit.ui.action.DeleteAction;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
-import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.delete.DeletionPlan;
 import org.vernacular.edit.delete.DeletionRules;
@@ -31,7 +31,7 @@ import org.vernacular.edit.delete.SafeDeleteCommand;
  * asks first when the deletion changes more than the selection, and explains
  * a refusal instead of being disabled without a reason.
  * <p>
- * The rules are a {@link VernacularEditingDomain}'s, or else read from the
+ * The rules are the domain's {@link VernacularCommands}', or else read from the
  * model's annotations. In an EMF-generated action bar contributor:
  *
  * <pre>
@@ -78,8 +78,9 @@ public class SafeDeleteAction extends DeleteAction {
 	}
 
 	private DeletionRules rules() {
-		if (domain instanceof VernacularEditingDomain vernacular) {
-			return vernacular.getDeletionRules();
+		VernacularCommands commands = VernacularCommands.of(domain);
+		if (commands != null) {
+			return commands.getDeletionRules();
 		}
 		if (fallbackRules == null) {
 			fallbackRules = DeletionRules.fromAnnotations();

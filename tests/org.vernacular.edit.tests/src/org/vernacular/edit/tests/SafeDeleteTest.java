@@ -47,6 +47,8 @@ import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.VernacularCommands;
+import org.vernacular.edit.VernacularDomain;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.delete.DeletionPlan;
 import org.vernacular.edit.delete.DeletionPlan.Usage;
@@ -372,5 +374,43 @@ class SafeDeleteTest {
 			reference.getEAnnotations().add(annotation);
 		}
 		annotation.getDetails().put(DeletionRules.ON_DELETE, value);
+	}
+
+	/** Another kind of domain, as a transactional one would be, making Vernacular's commands. */
+	static final class OtherDomain extends org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain
+			implements VernacularDomain {
+		private final VernacularCommands commands;
+
+		OtherDomain(org.eclipse.emf.common.notify.AdapterFactory adapterFactory, DeletionRules rules) {
+			super(adapterFactory, new BasicCommandStack());
+			commands = new VernacularCommands(rules);
+		}
+
+		@Override
+		public VernacularCommands getCommands() {
+			return commands;
+		}
+
+		@Override
+		public Command createCommand(Class<? extends Command> commandClass,
+				org.eclipse.emf.edit.command.CommandParameter commandParameter) {
+			return commands.createCommand(this, commandClass, commandParameter, super::createCommand);
+		}
+	}
+
+	@Test
+	void anyKindOfDomainCanMakeVernacularsCommands() {
+		rules.onDelete(m.bookAuthor, Action.RESTRICT);
+		OtherDomain other = new OtherDomain(factory, rules);
+		assertSame(rules, VernacularCommands.of(other).getDeletionRules());
+		assertNull(VernacularCommands.of(new org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain(factory,
+				new BasicCommandStack())), "a plain domain has none");
+		Command command = DeleteCommand.create(other, List.of(herbert));
+		assertInstanceOf(SafeDeleteCommand.class, command);
+		assertFalse(command.canExecute(), "the rules apply");
+		Command both = DeleteCommand.create(other, List.of(herbert, dune, messiah));
+		assertEquals("Delete 3 Objects", both.getLabel(), "and the undo label");
+		other.getCommandStack().execute(both);
+		assertTrue(m.writers(library).isEmpty());
 	}
 }
