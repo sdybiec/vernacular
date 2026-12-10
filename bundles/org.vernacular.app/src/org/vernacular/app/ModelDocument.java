@@ -100,6 +100,8 @@ public class ModelDocument {
 
 	private final EClass rootClass;
 	private final AdapterFactory adapterFactory;
+
+	private final List<LabelLayer> labelLayers = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private final DeletionRules deletionRules;
 	private final List<DocumentListener> listeners = new CopyOnWriteArrayList<>();
 	private final Map<String, Object> options = new HashMap<>();
@@ -566,9 +568,48 @@ public class ModelDocument {
 		return validation;
 	}
 
-	/** The item providers to label objects with: with problem overlays when validation is enabled. */
+	/**
+	 * The item providers to label objects with: with problem overlays when
+	 * validation is enabled, and each {@linkplain #addLabelLayer layer} on top.
+	 */
 	public AdapterFactory getLabelAdapterFactory() {
-		return validation != null ? validation.getAdapterFactory() : adapterFactory;
+		AdapterFactory labels = validation != null ? validation.getAdapterFactory() : adapterFactory;
+		for (LabelLayer layer : labelLayers) {
+			labels = layer.over(labels);
+		}
+		return labels;
+	}
+
+	/**
+	 * Adds a layer to the item providers objects are labeled with, such as
+	 * overlays showing each object's state on a server. Layers apply in the
+	 * order added, over validation's overlays. Add them before any part shows
+	 * the document.
+	 *
+	 * @param layer makes the layer over the item providers below it, once for
+	 *              each set of item providers below
+	 */
+	public void addLabelLayer(java.util.function.UnaryOperator<AdapterFactory> layer) {
+		labelLayers.add(new LabelLayer(Objects.requireNonNull(layer, "layer")));
+	}
+
+	/** A label layer, made once over each adapter factory below it. */
+	private static final class LabelLayer {
+		private final java.util.function.UnaryOperator<AdapterFactory> make;
+		private AdapterFactory below;
+		private AdapterFactory made;
+
+		LabelLayer(java.util.function.UnaryOperator<AdapterFactory> make) {
+			this.make = make;
+		}
+
+		synchronized AdapterFactory over(AdapterFactory factory) {
+			if (factory != below) {
+				below = factory;
+				made = Objects.requireNonNull(make.apply(factory), "layer");
+			}
+			return made;
+		}
 	}
 
 	/**

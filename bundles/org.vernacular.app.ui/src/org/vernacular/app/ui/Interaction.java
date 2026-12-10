@@ -25,7 +25,9 @@ import org.vernacular.app.Exporter;
 import org.vernacular.app.Importer;
 
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentEngine;
 import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.bindery.ui.EDocumentLocationChooser;
 import com.humanfactor.bindery.ui.dialogs.EDocumentDialogs;
 
 /**
@@ -107,6 +109,29 @@ public interface Interaction {
 		TransferWizard<Exporter> wizard = new TransferWizard<>(false, exporters, Exporter::getName,
 				Exporter::getExtensions);
 		return new WizardDialog(shell, wizard).open() == WizardDialog.OK ? wizard.getRequest() : null;
+	}
+
+	/**
+	 * Asks where a model is stored on a server, by default with Bindery's
+	 * location dialog over the engines offered.
+	 *
+	 * @return the model's URI, or {@code null} if the user cancelled
+	 */
+	default URI chooseShared(Shell shell, List<EDocumentEngine> engines) {
+		return EDocumentDialogs.locationChooser(() -> shell)
+				.choose(new EDocumentLocationChooser.Request(EDocumentLocationChooser.Purpose.OPEN_FROM, null, engines));
+	}
+
+	/**
+	 * Asks whether to discard the changes not yet committed to a shared model,
+	 * by default with a question box in Bindery's words.
+	 *
+	 * @param question the question, such as "Discard the uncommitted changes to
+	 *                 Orders?"
+	 */
+	default boolean confirmRollback(Shell shell, String question) {
+		return new MessageDialog(shell, "Rollback", null, question, MessageDialog.QUESTION, 0, "Roll Back", "Cancel")
+				.open() == 0;
 	}
 
 	/** Asks with file dialogs and message boxes. */

@@ -11,6 +11,7 @@ package org.vernacular.app.ui;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -66,6 +67,8 @@ public class DocumentActions {
 	private final IAction findAction = action("&Find...", this::find);
 	private final IAction importAction = action("&Import...", this::importFile);
 	private final IAction exportAction = action("&Export...", this::exportFile);
+	private final List<IAction> openActions = new ArrayList<>();
+	private final List<IAction> saveActions = new ArrayList<>();
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -122,6 +125,56 @@ public class DocumentActions {
 	public DocumentActions setInteraction(Interaction interaction) {
 		this.interaction = interaction;
 		return this;
+	}
+
+	/** The questions the actions ask. */
+	public Interaction getInteraction() {
+		return interaction;
+	}
+
+	/** The shell the actions ask their questions over. */
+	public IShellProvider getShellProvider() {
+		return shell;
+	}
+
+	/**
+	 * Adds an action to the File menu after Open..., such as one opening a
+	 * model from a server. Add it before the menu is filled.
+	 */
+	public void addOpenAction(IAction action) {
+		openActions.add(Objects.requireNonNull(action, "action"));
+	}
+
+	/**
+	 * Adds an action to the File menu after Save As..., and to the toolbar
+	 * after Save, such as Commit. Add it before the menu and toolbar are filled.
+	 */
+	public void addSaveAction(IAction action) {
+		saveActions.add(Objects.requireNonNull(action, "action"));
+	}
+
+	/** The actions {@link #addSaveAction} added, for the toolbar. */
+	public List<IAction> getSaveActions() {
+		return List.copyOf(saveActions);
+	}
+
+	/**
+	 * Opens the model at a URI, as Open... does once the user has chosen it:
+	 * first asks what to do with unsaved changes, then reports a failure.
+	 *
+	 * @return whether the model opened
+	 */
+	public boolean open(URI uri) {
+		return confirmDiscard() && openAt(uri);
+	}
+
+	/**
+	 * Saves the model, as Save does, reporting a failure.
+	 *
+	 * @return whether it was saved
+	 */
+	public boolean saveDocument() {
+		return report("Save Failed", document.save());
 	}
 
 	/** Runs an action for a workbench command, so the command's key binding runs it. */
@@ -282,11 +335,13 @@ public class DocumentActions {
 	public void fillFileMenu(IMenuManager menu) {
 		menu.add(newAction);
 		menu.add(openAction);
+		openActions.forEach(menu::add);
 		menu.add(new Separator());
 		menu.add(closeAction);
 		menu.add(new Separator());
 		menu.add(saveAction);
 		menu.add(saveAsAction);
+		saveActions.forEach(menu::add);
 		// Shown only to applications that have importers or exporters.
 		menu.add(new Separator());
 		menu.add(new ActionContributionItem(importAction) {
@@ -400,7 +455,7 @@ public class DocumentActions {
 	}
 
 	private void save() {
-		report("Save Failed", document.save());
+		saveDocument();
 	}
 
 	private void saveAs() {

@@ -58,6 +58,7 @@
     <module>bundles/org.vernacular.app</module>
     <module>bundles/org.vernacular.app.ui</module>
     <module>bundles/org.vernacular.transaction</module>
+    <module>bundles/org.vernacular.cdo.ui</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>
     <module>bundles/org.vernacular.file.ui</module>
