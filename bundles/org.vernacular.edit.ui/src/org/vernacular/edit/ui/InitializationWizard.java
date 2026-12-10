@@ -10,26 +10,17 @@
 package org.vernacular.edit.ui;
 
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.eclipse.jface.layout.GridDataFactory;
-import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.wizard.IWizardPage;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
-import org.eclipse.swt.widgets.Group;
-import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
-import org.vernacular.edit.init.InitializationForm.FormSection;
 import org.vernacular.edit.ui.ValueFields.ValueField;
 import org.vernacular.edit.value.EditedValue;
 
@@ -143,10 +134,7 @@ public class InitializationWizard extends Wizard {
 	final class FieldsPage extends WizardPage {
 
 		private final FormPage page;
-		private final Map<Field, ValueField> fields = new LinkedHashMap<>();
-		private final Map<Field, Label> labels = new LinkedHashMap<>();
-		private final Map<FormSection, Composite> sections = new LinkedHashMap<>();
-		private Composite composite;
+		private FormPageControl control;
 		private boolean edited;
 
 		FieldsPage(FormPage page) {
@@ -157,47 +145,12 @@ public class InitializationWizard extends Wizard {
 
 		@Override
 		public void createControl(Composite parent) {
-			composite = new Composite(parent, SWT.NONE);
-			GridLayoutFactory.swtDefaults().spacing(12, 8).applyTo(composite);
-			for (FormSection section : page.sections()) {
-				Composite body;
-				if (section.title() != null) {
-					Group group = new Group(composite, SWT.NONE);
-					group.setText(section.title());
-					GridLayoutFactory.swtDefaults().numColumns(2 * section.columns()).spacing(12, 5).applyTo(group);
-					body = group;
-				} else {
-					body = new Composite(composite, SWT.NONE);
-					GridLayoutFactory.fillDefaults().numColumns(2 * section.columns()).spacing(12, 5).applyTo(body);
-				}
-				GridDataFactory.fillDefaults().grab(true, false).applyTo(body);
-				sections.put(section, body);
-				for (Field field : section.fields()) {
-					Label label = new Label(body, SWT.NONE);
-					label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + ":");
-					GridDataFactory.swtDefaults().applyTo(label);
-					ValueField valueField;
-					if (field.getFeature() == null) {
-						Text text = new Text(body, SWT.BORDER | SWT.READ_ONLY);
-						text.setText(field.getText());
-						valueField = new ValueField(text, text);
-					} else {
-						valueField = ValueFields.create(body, binding(field), form::getText, () -> {
-							edited = true;
-							update();
-						});
-					}
-					GridDataFactory.fillDefaults().grab(true, false).applyTo(valueField.getLayoutControl());
-					String description = field.getDescription();
-					if (description != null) {
-						label.setToolTipText(description);
-						valueField.getControl().setToolTipText(description);
-					}
-					fields.put(field, valueField);
-					labels.put(field, label);
-				}
-			}
-			setControl(composite);
+			control = new FormPageControl(parent, page,
+					(body, field) -> ValueFields.create(body, binding(field), form::getText, () -> {
+						edited = true;
+						update();
+					}));
+			setControl(control.getControl());
 			update();
 		}
 
@@ -220,44 +173,11 @@ public class InitializationWizard extends Wizard {
 			setErrorMessage(error ? problem : null);
 			setMessage(!error && problem != null && edited ? problem : null, INFORMATION);
 			setPageComplete(problem == null);
-			fields.forEach((field, valueField) -> valueField.showProblem(problemBeside(field)));
-			arrange();
-		}
-
-		/** Shows the sections and fields whose conditions hold, and enables those that can be changed. */
-		private void arrange() {
-			boolean moved = false;
-			for (Map.Entry<FormSection, Composite> section : sections.entrySet()) {
-				moved |= show(section.getValue(), form.isShown(section.getKey()));
-			}
-			for (Map.Entry<Field, ValueField> entry : fields.entrySet()) {
-				Field field = entry.getKey();
-				ValueField valueField = entry.getValue();
-				boolean shown = field.isShown();
-				moved |= show(labels.get(field), shown);
-				moved |= show(valueField.getLayoutControl(), shown);
-				valueField.setEnabled(field.isEditable());
-				if (field.getFeature() == null && valueField.getControl() instanceof Text text
-						&& !text.getText().equals(field.getText())) {
-					text.setText(field.getText());
-				}
-			}
-			if (moved && composite != null) {
-				composite.layout(true, true);
-			}
+			control.getValueFields().forEach((field, valueField) -> valueField.showProblem(problemBeside(field)));
+			control.arrange(form::isShown);
 			if (getContainer() != null && getContainer().getCurrentPage() == this) {
 				getContainer().updateButtons();
 			}
-		}
-
-		/** Shows or hides a control in its grid; returns whether that changed. */
-		private boolean show(Control control, boolean shown) {
-			if (!(control.getLayoutData() instanceof GridData data) || data.exclude == !shown) {
-				return false;
-			}
-			data.exclude = !shown;
-			control.setVisible(shown);
-			return true;
 		}
 
 		private String problemBeside(Field field) {
@@ -275,12 +195,12 @@ public class InitializationWizard extends Wizard {
 
 		/** The field for a feature; for tests. */
 		ValueField getValueField(Field field) {
-			return fields.get(field);
+			return control.getValueField(field);
 		}
 
 		/** The control that edits a field; for tests. */
 		Control getControl(Field field) {
-			ValueField valueField = fields.get(field);
+			ValueField valueField = control.getValueField(field);
 			return valueField == null ? null : valueField.getControl();
 		}
 	}

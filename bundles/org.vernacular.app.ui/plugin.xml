@@ -39,5 +39,9 @@
             id="org.vernacular.app.ui.find"
             name="Find"
             class="org.vernacular.app.ui.FindView"/>
+      <view
+            id="org.vernacular.app.ui.form"
+            name="Form"
+            class="org.vernacular.app.ui.FormView"/>
    </extension>
 </plugin>

@@ -44,6 +44,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.NavigatorTabs.Tab;
+import org.vernacular.app.ui.FormView;
 import org.vernacular.app.ui.ModelTableEditor;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.InitializationForm;
@@ -95,6 +96,7 @@ class LibrarianTest {
 		assertEquals(LibraryApplication.NAME, window().getShell().getText());
 		assertEquals(LibraryPerspective.ID, page().getPerspective().getId());
 		assertNotNull(page().findView(LibraryNavigator.ID));
+		assertNotNull(page().findView(FormView.ID), "the Form view beside the Properties view");
 		List<String> menus = new ArrayList<>();
 		for (MenuItem item : window().getShell().getMenuBar().getItems()) {
 			menus.add(item.getText());

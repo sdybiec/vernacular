@@ -558,6 +558,14 @@ read-only, and are refreshed by an adapter on the object and a command stack lis
 fills in. Problems come from a function the view supplies, so the headless form doesn't depend
 on validation.
 
+**Built** (stage 15): `FormView` in `org.vernacular.app.ui` follows the selection as the
+Contents and References views do, and shows the selected object's `ObjectForm` through
+`ObjectFormControl` in `org.vernacular.edit.ui`: one tab per page shown, each scrolling. The
+wizard and the form lay out a page with the same `FormPageControl`. Value fields in a form
+hand typed text to the model when the user presses Enter or leaves the field (`Commit.ON_LEAVE`),
+so typing doesn't make a command per keystroke, and refresh from the model unless the user is
+typing in them. Problems come from the document's validation, as in the property sheet.
+
 **Which layout.** By default, a class's form uses its wizard layout, so one layout serves
 both. A class can declare a separate **form layout** when the two should differ, for example
 when its wizard asks for only a few features: a `form` element beside `wizard` in the Vernacular
