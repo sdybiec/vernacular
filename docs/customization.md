@@ -886,13 +886,12 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
 Bindery's CDO engine opens a model shared on a CDO server: each user's edits are a transaction
 that commits or rolls back as one unit, other users' commits arrive as they happen, a commit
 that conflicts with one made first is refused, and each object reports whether it is new,
-changed or in conflict. Vernacular applications can open such a document today, but show none
-of this. They should:
+changed or in conflict. Vernacular applications can open such a document through Bindery's
+engines, but show none of this. They should:
 
 - **Show each object's state.** New, changed and conflicting objects get decorators in the
-  navigator, tables and the Form view, in a corner the application can choose, through the
-  stage 9 decorator layer. Commit and Rollback join the File menu and toolbar while the
-  document is shared.
+  navigator, tables and the Form view. Commit and Rollback join the File menu and toolbar while
+  the document is shared.
 - **Follow other users' changes.** A commit from another user refreshes labels, derived values,
   decorations, tables and forms through the dependency engine, as a local change does.
   Reactions don't run for it: the user who made the change already ran them.
@@ -901,13 +900,144 @@ of this. They should:
   and lets the user keep theirs for each, or roll back and reapply their own.
 - **Lock objects.** Lock and Unlock object actions take and release CDO write locks, so a user
   can reserve objects before editing them. Objects another user has locked show the lock
-  decorator and can't be edited; the Form view and property sheet show them read-only.
+  decorator and can't be edited.
 
 CDO documents use the plain editing domain: CDO's own transaction already groups edits until
 Commit, and putting EMF Transaction on top of it would add a second unit of work to keep in
 step. Asking for the transactional option on a CDO document is refused with a message that says
-why. The detailed design, and how live updates reach the dependency engine, come with stage 17's
-first pull request.
+why.
+
+### What Bindery gives, and what it needs
+
+Bindery's CDO engine (`com.humanfactor.bindery.engine.cdo`, spec ON-01 to ON-09 and SH-01 to
+SH-08) already gives most of this:
+
+- `EDocument.getObjectState(EObject)` answers `NEW`, `CHANGED`, `CONFLICT`, `NOT_LOADED` or
+  `CLEAN`, and null for engines that don't share, such as XMI.
+- Commit and Rollback, with Save committing too; a refused commit fails with EDOC-701 (a
+  conflict) or EDOC-704 (another user's lock), and the transaction keeps its changes.
+- Other users' commits reach every open document: listeners hear `updated`, and `locksChanged`
+  when locks are taken or released.
+- Overlay images for each state and for Locked by you and Locked by someone else, in Bindery's
+  corners, and a location dialog over a server's repositories.
+
+CDO itself can deliver another user's commit as ordinary EMF notifications: when the view is
+invalidated it sends each loaded object with adapters a `CDODeltaNotification` per changed
+feature, then fires an event saying the adapters have been notified. It does this on CDO's own
+thread, holding the view's lock, not on the display thread, and only when the session's passive
+update mode is `CHANGES`. Bindery's sessions keep CDO's default, `INVALIDATIONS`, in which the
+server sends only which objects changed, so no feature notifications are sent.
+
+What Bindery doesn't give yet, and a Bindery pull request adds before Vernacular's work:
+
+- **Changes, not only invalidations.** Sessions use passive update mode `CHANGES`, so other
+  users' commits arrive as feature notifications that labels, derived values and views can
+  follow one by one.
+- **Bracketing incoming changes.** Bindery fires `updated` when CDO invalidates the view, which
+  is before CDO sends the notifications. Vernacular needs both ends of one incoming commit:
+  `updating(document)` before CDO notifies the model's adapters, and `updated(document)` after,
+  on CDO's adapters-notified event. Both are heard on CDO's thread. The view also turns on
+  CDO's detachment notifications, so an object another user deleted says so.
+- **Locks per object.** `getLockState(EObject)` answering none, yours or another user's (with
+  the holder's user ID), and `lock(objects)` and `unlock(objects)` taking and releasing CDO
+  write locks, with EDOC-704 when another user holds one. Today Bindery only answers whether
+  the document has any lock, and takes none.
+- **Conflict details and resolution.** For each object in conflict, the features that conflict
+  with my value and theirs, and per object either keep theirs (drop my changes to it) or keep
+  both where they don't overlap (take theirs, then reapply mine), built on CDO's conflict
+  resolvers.
+
+These are engine features, so they belong to Bindery as the existing ones do, and other
+applications on Bindery's CDO engine get them too. Vernacular then moves its Bindery pin.
+
+### Incoming changes in Vernacular
+
+An optional bundle, `org.vernacular.cdo`, with a feature of its own, as `org.vernacular.transaction`
+has, holds the headless part, so applications that don't share models carry no CDO. When a
+`ModelDocument` opens a CDO document:
+
+- **One batch per incoming commit.** On `updating` it opens a change batch (stage 7's
+  `ChangeBatches`) and on `updated` closes it, so a commit that changes a person's first and last
+  names refreshes each label that shows the full name once, as a local command does. The
+  dependency engine only records on CDO's thread; closing the batch runs the updates, whose
+  derived-feature notifications reach EMF.Edit viewers as any notification does, and each of
+  Vernacular's own views (the Form view, tables, decorators and the Problems view) hops to the
+  display thread with `asyncExec`, as EMF.Edit's viewers already do.
+- **No reactions, no undo entry.** While an incoming batch is open, reactions are off: the
+  committing user's application already ran them, and running them again would make a second,
+  conflicting change. Nothing goes on the command stack. Live validation runs as after a local
+  change, so problems another user introduced show up.
+- **Undo.** Undo and Redo stay as they are: undoing after a commit is a new local change that
+  the next commit sends. While any object is in conflict they are disabled, because CDO has put
+  values in place that the commands would overwrite without saying so; resolving the conflicts,
+  or Rollback, enables them again.
+- **Deleted by another user.** An open editor or Form view showing an object another user
+  deleted closes it or shows that it was deleted; the selection drops it.
+- **A field being edited.** The Form view keeps the text the user is typing in a field whose
+  value changes underneath it; applying it is a local change, which conflicts at Commit if the
+  other user changed the same feature.
+
+### Element state, Commit and Rollback
+
+`org.vernacular.cdo.ui` shows Bindery's states through the stage 9 decorator layer, so they
+compose with the application's own decorators and the validation overlay by corner and
+priority:
+
+| State | Decorator | Corner |
+|---|---|---|
+| New, Changed | Bindery's New and Changed overlays | top left |
+| Conflict | Bindery's Conflict overlay | top right |
+| Locked by you, Locked by someone else | Bindery's lock overlays | bottom right |
+
+The corners are Bindery's, so a CDO document looks the same in Vernacular as in a Bindery
+editor; an application can move each one, as it can any decorator. Not loaded gets none:
+the navigator loads what it shows, and marking the rest would be noise. A state changes without
+a notification, such as when Commit makes every object clean, so the decorators refresh after
+each command, Commit, Rollback, incoming commit and lock change.
+
+Commit and Rollback join Vernacular's File menu, after Save, and the toolbar, enabled while the
+document is shared and not read-only, through `DocumentActions`, so they work from the navigator
+and every editor and ask their questions through the `Interaction`, as Save does. Rollback asks
+first, in Bindery's words. File > Open Shared... opens Bindery's location dialog over the
+repositories the application names.
+
+### Conflicts
+
+A commit refused with EDOC-701, or an incoming commit that leaves objects in conflict, opens the
+conflict dialog. It lists each object in conflict by its label, and under it each conflicting
+feature with my value and theirs, shown with the value editors' text. For each object the user
+chooses:
+
+- **Keep theirs:** drop my changes to the object.
+- **Keep both:** take theirs, then reapply my changes to features they didn't change.
+
+Or **Roll Back** discards every uncommitted change. After the dialog the user commits again; an
+object both users changed in the same feature can only keep theirs, or be changed again after
+taking theirs. A commit refused with EDOC-704 names the locked object and its holder instead.
+
+### Locks
+
+Lock and Unlock are object actions (stage 10) for objects in a shared document, enabled by each
+object's lock state, for one object or several. Locking takes CDO write locks on the selected
+objects, not their contents, so locking a large object doesn't load everything under it; to
+reserve a whole subtree, select it. Commit and Rollback release the locks, as Bindery's engine
+does; Unlock releases them earlier.
+
+An object another user has locked can't be changed: conditional editing (stage 11) makes each
+of its features read-only, so the Form view, property sheet and tables show it read-only, and
+Delete, drop and paste refuse it with the holder's name. Its tooltip says who holds the lock.
+
+### Not chosen
+
+| Alternative | Why not |
+|---|---|
+| EMF Transaction over CDO | CDO's transaction already groups edits until Commit; a second unit of work to keep in step |
+| Running reactions for incoming changes | The committing user's application already ran them; a second run makes conflicting changes |
+| Refreshing every view on `updated` | Loses stage 7's once-per-change updates and redraws what didn't change |
+| Invalidations only, as Bindery's sessions have now | Say which objects changed but not which features, so every path through them would have to be recomputed |
+| Bindery's own Commit and Rollback commands | They follow the active Bindery editor; Vernacular's navigator is a view, and its documents' actions already live in `DocumentActions` |
+| Locking an object's contents with it | Loads everything under it; selecting the subtree does the same when it's wanted |
+| A Not loaded decorator | The navigator loads what it shows; marking the rest is noise |
 
 ## Decisions
 
