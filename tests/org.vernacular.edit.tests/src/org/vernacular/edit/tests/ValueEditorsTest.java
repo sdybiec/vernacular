@@ -10,6 +10,7 @@
 package org.vernacular.edit.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -39,6 +40,7 @@ import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.value.DisplayFormat;
 import org.vernacular.edit.value.DisplayFormats;
 import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.Facets;
 import org.vernacular.edit.value.ValueEditor;
 import org.vernacular.edit.value.ValueEditor.Widget;
 import org.vernacular.edit.value.ValueEditors;
@@ -107,6 +109,61 @@ class ValueEditorsTest {
 		assertEquals(Widget.DROP_DOWN, editors.find(OWNER).getWidget());
 		assertEquals(Widget.VALUES, editors.find(TAGS).getWidget());
 		assertEquals(Widget.CHECK_BOX, editors.find(E.getEBoolean()).getWidget(), "for a parameter's type");
+		assertEquals(Widget.DATE, editors.find(DUE).getWidget(), "a date gets a calendar");
+		assertEquals(Widget.DATE, edit(editors, DUE).getWidget());
+		assertEquals(Widget.TEXT, editors.find(COUNT).getWidget(), "numbers are typed unless asked otherwise");
+	}
+
+	@Test
+	void datesSpinnersAndSlidersFallBackWhereTheyCannotShowTheValue() {
+		ValueEditors editors = ValueEditors.empty();
+		assertEquals(Widget.DATE, edit(editors, DUE).getWidget());
+		assertEquals(Widget.SPINNER, editors.edit(item, COUNT, "spinner").getWidget(), "by name");
+		assertEquals(Widget.SLIDER, editors.edit(item, STARS, "slider").getWidget());
+		assertEquals(Widget.DATE, editors.edit(item, DUE, "date").getWidget());
+
+		ValueEditors asked = ValueEditors.empty().feature(NAME, ValueEditor.date())
+				.feature(COUNT, ValueEditor.slider()).feature(STARS, ValueEditor.slider())
+				.feature(PRICE, ValueEditor.spinner());
+		assertEquals(Widget.TEXT, edit(asked, NAME).getWidget(), "text isn't a date");
+		assertEquals(Widget.SPINNER, edit(asked, COUNT).getWidget(), "an int without bounds can't slide");
+		assertEquals(Widget.SLIDER, edit(asked, STARS).getWidget(), "1 to 5 can");
+		assertEquals(Widget.TEXT, edit(asked, PRICE).getWidget(), "a decimal isn't a whole number");
+
+		EAttribute optional = attribute("optional", E.getEIntegerObject());
+		ITEM.getEStructuralFeatures().add(optional);
+		try {
+			ValueEditors spin = ValueEditors.empty().feature(optional, ValueEditor.spinner());
+			assertEquals(Widget.TEXT, edit(spin, optional).getWidget(), "an optional number may be empty");
+			optional.setLowerBound(1);
+			assertEquals(Widget.SPINNER, edit(spin, optional).getWidget(), "unless it is required");
+		} finally {
+			ITEM.getEStructuralFeatures().remove(optional);
+		}
+	}
+
+	@Test
+	void wholeNumberRangesComeFromTheTypeAndItsFacets() {
+		Facets.Range stars = Facets.range(RATING);
+		assertEquals(1, stars.min());
+		assertEquals(5, stars.max());
+		assertTrue(stars.bounded());
+		Facets.Range count = Facets.range(E.getEInt());
+		assertEquals(Integer.MIN_VALUE, count.min());
+		assertEquals(Integer.MAX_VALUE, count.max());
+		assertFalse(count.bounded());
+		assertEquals(Byte.MAX_VALUE, Facets.range(E.getEByte()).max());
+		assertNull(Facets.range(E.getEDouble()), "not a whole number");
+		assertNull(Facets.range(E.getEString()));
+	}
+
+	@Test
+	void picksDaysAndWholeNumbersOfTheEditedType() {
+		EditedValue due = edit(ValueEditors.empty(), DUE);
+		assertEquals(LocalDate.of(2026, 3, 14), due.withDay(null, LocalDate.of(2026, 3, 14)));
+		assertEquals(LocalDate.of(2026, 3, 14), EditedValue.toDay(java.time.LocalDateTime.of(2026, 3, 14, 9, 0)));
+		assertNull(EditedValue.toDay(null));
+		assertEquals(Integer.valueOf(7), edit(ValueEditors.empty(), COUNT).fromWhole(7));
 	}
 
 	@Test

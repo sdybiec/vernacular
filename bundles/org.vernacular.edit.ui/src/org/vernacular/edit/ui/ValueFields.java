@@ -9,27 +9,39 @@
  */
 package org.vernacular.edit.ui;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
 import org.eclipse.jface.fieldassist.ControlDecoration;
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.ColorDialog;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.DateTime;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Scale;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.ui.properties.ValueCellEditors;
 import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.Facets;
 
 /**
  * Shows a value editor as a form field, in wizards and dialogs: a text box,
@@ -170,6 +182,9 @@ public final class ValueFields {
 		case SUGGEST -> suggest(parent, binding, editing.getSuggestions(), changed, commit);
 		case MULTI_LINE -> text(parent, binding, SWT.BORDER | SWT.MULTI | SWT.WRAP | SWT.V_SCROLL, changed, commit);
 		case COLOR -> color(parent, binding, changed, commit);
+		case DATE -> date(parent, binding, changed, commit);
+		case SPINNER -> spinner(parent, binding, changed, commit);
+		case SLIDER -> slider(parent, binding, changed, commit);
 		case VALUES -> {
 			Text text = new Text(parent, SWT.BORDER | SWT.READ_ONLY);
 			text.setText(binding.getText());
@@ -330,6 +345,169 @@ public final class ValueFields {
 			}
 		});
 		return field;
+	}
+
+	/**
+	 * Picks a day from a calendar, starting at the given one (or today, if it
+	 * is {@code null}); returns {@code null} if the user cancels. Tests replace it.
+	 */
+	static BiFunction<Shell, LocalDate, LocalDate> dayPicker = ValueFields::pickDay;
+
+	/** A date as text in its display format, with a button that picks a day from a calendar. */
+	private static ValueField date(Composite parent, Binding binding, Runnable changed, Commit commit) {
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(composite);
+		Text text = new Text(composite, SWT.BORDER);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(text);
+		text.setText(nonNull(binding.getText()));
+		ValueField field = textual(new ValueField(text, composite), text, access(text), access(binding), changed,
+				commit);
+		Button pick = new Button(composite, SWT.PUSH);
+		pick.setText("...");
+		pick.setToolTipText("Pick a day");
+		pick.addListener(SWT.Selection, e -> {
+			EditedValue editing = binding.getEditing();
+			Object current;
+			try {
+				current = editing.parse(text.getText(), "Date");
+			} catch (IllegalArgumentException invalid) {
+				current = binding.getValue();
+			}
+			LocalDate day = dayPicker.apply(parent.getShell(), EditedValue.toDay(current));
+			if (day != null) {
+				text.setText(nonNull(editing.toText(editing.withDay(current, day))));
+				// A picked day is a choice made: hand it over at once.
+				text.notifyListeners(SWT.DefaultSelection, new Event());
+			}
+		});
+		return field;
+	}
+
+	private static LocalDate pickDay(Shell shell, LocalDate start) {
+		Shell dialog = new Shell(shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
+		dialog.setText("Pick a Day");
+		GridLayoutFactory.swtDefaults().applyTo(dialog);
+		DateTime calendar = new DateTime(dialog, SWT.CALENDAR);
+		LocalDate shown = start != null ? start : LocalDate.now();
+		calendar.setDate(shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth());
+		Composite buttons = new Composite(dialog, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).equalWidth(true).applyTo(buttons);
+		GridDataFactory.fillDefaults().align(SWT.END, SWT.CENTER).applyTo(buttons);
+		LocalDate[] picked = { null };
+		Button ok = new Button(buttons, SWT.PUSH);
+		ok.setText("OK");
+		Button cancel = new Button(buttons, SWT.PUSH);
+		cancel.setText("Cancel");
+		Runnable accept = () -> {
+			picked[0] = LocalDate.of(calendar.getYear(), calendar.getMonth() + 1, calendar.getDay());
+			dialog.close();
+		};
+		ok.addListener(SWT.Selection, e -> accept.run());
+		calendar.addListener(SWT.DefaultSelection, e -> accept.run());
+		cancel.addListener(SWT.Selection, e -> dialog.close());
+		dialog.setDefaultButton(ok);
+		dialog.pack();
+		dialog.open();
+		Display display = dialog.getDisplay();
+		while (!dialog.isDisposed()) {
+			if (!display.readAndDispatch()) {
+				display.sleep();
+			}
+		}
+		return picked[0];
+	}
+
+	/** The int range a spinner or scale can show of a whole-number range. */
+	private static int[] intRange(EditedValue editing) {
+		Facets.Range range = editing.getRange();
+		int min = (int) Math.max(Integer.MIN_VALUE, range.min());
+		int max = (int) Math.min(Integer.MAX_VALUE, range.max());
+		return new int[] { min, max };
+	}
+
+	private static int whole(Object value, int min) {
+		return value instanceof Number number ? (int) number.longValue() : Math.max(0, min);
+	}
+
+	/**
+	 * Wires a control that shows a whole number: hands it to the binding as it
+	 * changes, or on Enter and on leaving it; refreshes it from the binding
+	 * unless the user is changing it.
+	 */
+	private static ValueField whole(ValueField field, Control control, IntSupplier shown, IntConsumer show,
+			int changeEvent, Binding binding, Runnable changed, Commit commit) {
+		int[] last = { shown.getAsInt() };
+		Runnable hand = () -> {
+			int number = shown.getAsInt();
+			if (number != last[0]) {
+				last[0] = number;
+				binding.setValue(binding.getEditing().fromWhole(number));
+				changed.run();
+			}
+		};
+		if (commit == Commit.EACH_CHANGE) {
+			control.addListener(changeEvent, e -> hand.run());
+		} else {
+			control.addListener(SWT.DefaultSelection, e -> hand.run());
+			control.addListener(SWT.FocusOut, e -> hand.run());
+			control.addListener(SWT.MouseUp, e -> hand.run());
+			control.addListener(SWT.KeyUp, e -> {
+				if (e.keyCode == SWT.CR || e.keyCode == SWT.KEYPAD_CR) {
+					hand.run();
+				}
+			});
+		}
+		return field.onRefresh(() -> {
+			boolean changing = commit == Commit.ON_LEAVE && control.isFocusControl() && shown.getAsInt() != last[0];
+			if (!changing) {
+				int number = whole(binding.getValue(), last[0]);
+				last[0] = number;
+				if (number != shown.getAsInt()) {
+					show.accept(number);
+				}
+			}
+		});
+	}
+
+	/** A whole number that always has a value, in a spinner within its range. */
+	private static ValueField spinner(Composite parent, Binding binding, Runnable changed, Commit commit) {
+		Spinner spinner = new Spinner(parent, SWT.BORDER);
+		int[] range = intRange(binding.getEditing());
+		spinner.setValues(Math.min(range[1], Math.max(range[0], whole(binding.getValue(), range[0]))), range[0],
+				range[1], 0, 1, 10);
+		return whole(new ValueField(spinner, spinner), spinner, spinner::getSelection, spinner::setSelection,
+				SWT.Modify, binding, changed, commit);
+	}
+
+	/** A whole number with both bounds, on a scale with the number shown beside it. */
+	private static ValueField slider(Composite parent, Binding binding, Runnable changed, Commit commit) {
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(composite);
+		Scale scale = new Scale(composite, SWT.HORIZONTAL);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(scale);
+		Label shown = new Label(composite, SWT.NONE);
+		int[] range = intRange(binding.getEditing());
+		// A scale counts from 0, so it holds the distance from the minimum.
+		int min = range[0];
+		scale.setMinimum(0);
+		scale.setMaximum((int) Math.min(Integer.MAX_VALUE, (long) range[1] - min));
+		scale.setPageIncrement(Math.max(1, scale.getMaximum() / 10));
+		IntSupplier value = () -> min + scale.getSelection();
+		IntConsumer show = number -> {
+			scale.setSelection(number - min);
+			shown.setText(Integer.toString(number));
+			composite.layout();
+		};
+		show.accept(Math.min(range[1], Math.max(min, whole(binding.getValue(), min))));
+		scale.addListener(SWT.Selection, e -> {
+			shown.setText(Integer.toString(value.getAsInt()));
+			composite.layout();
+		});
+		GC gc = new GC(shown);
+		int width = Math.max(gc.textExtent(Integer.toString(range[0])).x, gc.textExtent(Integer.toString(range[1])).x);
+		gc.dispose();
+		GridDataFactory.fillDefaults().hint(width, SWT.DEFAULT).applyTo(shown);
+		return whole(new ValueField(scale, composite), scale, value, show, SWT.Selection, binding, changed, commit);
 	}
 
 	private static TextAccess access(Text text) {

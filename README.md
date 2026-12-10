@@ -1134,7 +1134,7 @@ In the property sheet and tables, an item property descriptor that implements
 kept for check boxes, drop-downs and text shown as it is stored. Wizards and the operation
 dialog show the same editors as form fields (`ValueFields`).
 
-Four editors can be named in a model file or an annotation, and code can name more with
+Seven editors can be named in a model file or an annotation, and code can name more with
 `named`:
 
 | `editor` | For | |
@@ -1143,6 +1143,14 @@ Four editors can be named in a model file or an annotation, and code can name mo
 | `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
 | `values` | a multi-valued feature | The values dialog (the default for these features) |
 | `multiLine` | a string | Several lines of text |
+| `date` | a `LocalDate`, `LocalDateTime` or `Date` | Text in the display format with a button that picks a day from a calendar (the default for these types); empty text is no value, and a picked day keeps the time |
+| `spinner` | a whole number that always has a value | A spinner within the type's range and facet bounds |
+| `slider` | a whole number that always has a value, with both bounds | A scale with the number beside it |
+
+A whole number "always has a value" when its type is primitive (`int`, `long`, ...) or its
+feature is required; otherwise a spinner or slider is shown as text, which can be left empty. A
+slider without both a lower and an upper bound is a spinner, and a `date` on a value that isn't
+a date is text. In the property sheet and tables, all three are typed in the display format.
 
 ```java
 ValueEditors editors = ValueEditors.fromAnnotations()

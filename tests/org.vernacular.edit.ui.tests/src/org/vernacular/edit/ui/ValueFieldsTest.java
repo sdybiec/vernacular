@@ -1,0 +1,236 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.edit.ui;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.BiFunction;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.util.ExtendedMetaData;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Scale;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Spinner;
+import org.eclipse.swt.widgets.Text;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.vernacular.edit.ui.ValueFields.Commit;
+import org.vernacular.edit.ui.ValueFields.ValueField;
+import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditor;
+import org.vernacular.edit.value.ValueEditors;
+
+class ValueFieldsTest {
+
+	private static final EcoreFactory F = EcoreFactory.eINSTANCE;
+	private static final EcorePackage E = EcorePackage.eINSTANCE;
+	private static final EPackage EVENTS = F.createEPackage();
+	private static final EDataType DAY = dataType("Day", LocalDate.class);
+	private static final EDataType MOMENT = dataType("Moment", LocalDateTime.class);
+	private static final EDataType PERCENT = dataType("Percent", int.class);
+	private static final EClass EVENT = F.createEClass();
+	private static final EAttribute ON = attribute("on", DAY);
+	private static final EAttribute STARTS = attribute("starts", MOMENT);
+	private static final EAttribute SEATS = attribute("seats", E.getEInt());
+	private static final EAttribute LIMIT = attribute("limit", E.getEIntegerObject());
+	private static final EAttribute FULL = attribute("full", PERCENT);
+
+	static {
+		EVENTS.setName("events");
+		EVENTS.setNsURI("test:fields");
+		EVENTS.setNsPrefix("events");
+		EVENT.setName("Event");
+		EVENT.getEStructuralFeatures().addAll(List.of(ON, STARTS, SEATS, LIMIT, FULL));
+		EVENTS.getEClassifiers().addAll(List.of(DAY, MOMENT, PERCENT, EVENT));
+		ExtendedMetaData.INSTANCE.setMinInclusiveFacet(PERCENT, "0");
+		ExtendedMetaData.INSTANCE.setMaxInclusiveFacet(PERCENT, "100");
+	}
+
+	private static EDataType dataType(String name, Class<?> instance) {
+		EDataType type = F.createEDataType();
+		type.setName(name);
+		type.setInstanceClass(instance);
+		return type;
+	}
+
+	private static EAttribute attribute(String name, EDataType type) {
+		EAttribute attribute = F.createEAttribute();
+		attribute.setName(name);
+		attribute.setEType(type);
+		return attribute;
+	}
+
+	private final EObject event = EcoreUtil.create(EVENT);
+	private final ValueEditors editors = ValueEditors.empty().locale(Locale.US)
+			.feature(SEATS, ValueEditor.spinner()).feature(LIMIT, ValueEditor.spinner())
+			.feature(FULL, ValueEditor.slider());
+	private final BiFunction<Shell, LocalDate, LocalDate> realPicker = ValueFields.dayPicker;
+	private Shell shell;
+	private int changes;
+
+	@BeforeEach
+	void setUp() {
+		shell = new Shell(Display.getCurrent());
+		shell.setLayout(new FillLayout());
+	}
+
+	@AfterEach
+	void tearDown() {
+		ValueFields.dayPicker = realPicker;
+		shell.dispose();
+	}
+
+	private ValueFields.Binding binding(EStructuralFeature feature) {
+		EditedValue editing = editors.edit(event, feature);
+		return new ValueFields.Binding() {
+			@Override
+			public EditedValue getEditing() {
+				return editing;
+			}
+
+			@Override
+			public Object getValue() {
+				return event.eGet(feature);
+			}
+
+			@Override
+			public void setValue(Object value) {
+				event.eSet(feature, value);
+			}
+
+			@Override
+			public String getText() {
+				return editing.toText(getValue());
+			}
+
+			@Override
+			public String setText(String text) {
+				try {
+					setValue(editing.parse(text, feature.getName()));
+					return null;
+				} catch (IllegalArgumentException e) {
+					return e.getMessage();
+				}
+			}
+
+			@Override
+			public List<Object> getChoices() {
+				return List.of();
+			}
+		};
+	}
+
+	private ValueField field(EStructuralFeature feature, Commit commit) {
+		return ValueFields.create(shell, binding(feature), String::valueOf, () -> changes++, commit);
+	}
+
+	private static Button pickButton(Control layout) {
+		for (Control child : ((Composite) layout).getChildren()) {
+			if (child instanceof Button button) {
+				return button;
+			}
+		}
+		throw new AssertionError("no button");
+	}
+
+	@Test
+	void aDateIsTextWithACalendar() {
+		ValueField field = field(ON, Commit.ON_LEAVE);
+		Text text = assertInstanceOf(Text.class, field.getControl());
+		LocalDate[] offered = { LocalDate.MIN };
+		ValueFields.dayPicker = (shell, start) -> {
+			offered[0] = start;
+			return LocalDate.of(2026, 3, 14);
+		};
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertNull(offered[0], "no value yet: the calendar starts at today");
+		assertEquals(LocalDate.of(2026, 3, 14), event.eGet(ON), "a picked day is handed over at once");
+		assertEquals(1, changes);
+		assertEquals("Mar 14, 2026", text.getText());
+
+		text.setText("");
+		text.notifyListeners(SWT.DefaultSelection, new Event());
+		assertNull(event.eGet(ON), "empty text is no value");
+
+		ValueFields.dayPicker = (shell, start) -> null;
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertNull(event.eGet(ON), "cancelling changes nothing");
+	}
+
+	@Test
+	void pickingADayKeepsTheTime() {
+		event.eSet(STARTS, LocalDateTime.of(2026, 1, 2, 18, 30));
+		ValueField field = field(STARTS, Commit.EACH_CHANGE);
+		LocalDate[] offered = { null };
+		ValueFields.dayPicker = (shell, start) -> {
+			offered[0] = start;
+			return LocalDate.of(2026, 5, 9);
+		};
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertEquals(LocalDate.of(2026, 1, 2), offered[0]);
+		assertEquals(LocalDateTime.of(2026, 5, 9, 18, 30), event.eGet(STARTS));
+	}
+
+	@Test
+	void aRequiredWholeNumberIsASpinner() {
+		ValueField field = field(SEATS, Commit.EACH_CHANGE);
+		Spinner spinner = assertInstanceOf(Spinner.class, field.getControl());
+		spinner.setSelection(42);
+		spinner.notifyListeners(SWT.Modify, new Event());
+		assertEquals(42, event.eGet(SEATS));
+		event.eSet(SEATS, 7);
+		field.refresh();
+		assertEquals(7, spinner.getSelection(), "it shows changes made elsewhere");
+	}
+
+	@Test
+	void anOptionalNumberStaysText() {
+		assertInstanceOf(Text.class, field(LIMIT, Commit.EACH_CHANGE).getControl(),
+				"a spinner can't show that there is no value");
+	}
+
+	@Test
+	void aBoundedNumberIsASliderHandedOverOnLeaving() {
+		ValueField field = field(FULL, Commit.ON_LEAVE);
+		Scale scale = assertInstanceOf(Scale.class, field.getControl());
+		assertEquals(100, scale.getMaximum());
+		scale.setSelection(60);
+		scale.notifyListeners(SWT.Selection, new Event());
+		assertEquals(0, event.eGet(FULL), "not handed over while sliding");
+		Label shown = (Label) ((Composite) field.getLayoutControl()).getChildren()[1];
+		assertEquals("60", shown.getText());
+		scale.notifyListeners(SWT.FocusOut, new Event());
+		assertEquals(60, event.eGet(FULL));
+		assertEquals(1, changes);
+	}
+}

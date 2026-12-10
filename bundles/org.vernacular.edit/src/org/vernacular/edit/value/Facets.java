@@ -96,6 +96,81 @@ public final class Facets {
 		return null;
 	}
 
+	/**
+	 * The whole numbers a type allows: its own range, such as an
+	 * {@code int}'s, narrowed by its bounds facets and those of the types it
+	 * restricts; {@code null} if it is not a type of whole numbers.
+	 *
+	 * @param bounded whether a lower and an upper bound were declared as
+	 *                facets, not only the type's own range
+	 */
+	public record Range(long min, long max, boolean bounded) {
+	}
+
+	/** The whole numbers a type allows; see {@link Range}. */
+	public static Range range(EDataType type) {
+		Class<?> instance = type.getInstanceClass();
+		long min;
+		long max;
+		if (instance == int.class || instance == Integer.class) {
+			min = Integer.MIN_VALUE;
+			max = Integer.MAX_VALUE;
+		} else if (instance == long.class || instance == Long.class || instance == java.math.BigInteger.class) {
+			min = Long.MIN_VALUE;
+			max = Long.MAX_VALUE;
+		} else if (instance == short.class || instance == Short.class) {
+			min = Short.MIN_VALUE;
+			max = Short.MAX_VALUE;
+		} else if (instance == byte.class || instance == Byte.class) {
+			min = Byte.MIN_VALUE;
+			max = Byte.MAX_VALUE;
+		} else {
+			return null;
+		}
+		boolean lower = false;
+		boolean upper = false;
+		ExtendedMetaData metaData = ExtendedMetaData.INSTANCE;
+		for (EDataType each = type; each != null; each = metaData.getBaseType(each)) {
+			Long bound = whole(metaData.getMinInclusiveFacet(each), 0);
+			if (bound == null) {
+				bound = whole(metaData.getMinExclusiveFacet(each), 1);
+			}
+			if (bound != null && bound > min) {
+				min = bound;
+				lower = true;
+			} else if (bound != null) {
+				lower = true;
+			}
+			bound = whole(metaData.getMaxInclusiveFacet(each), 0);
+			if (bound == null) {
+				bound = whole(metaData.getMaxExclusiveFacet(each), -1);
+			}
+			if (bound != null && bound < max) {
+				max = bound;
+				upper = true;
+			} else if (bound != null) {
+				upper = true;
+			}
+		}
+		return new Range(min, max, lower && upper);
+	}
+
+	/** A bound as a whole number, moved by {@code step} for an exclusive one; {@code null} if none. */
+	private static Long whole(String bound, int step) {
+		if (bound == null || bound.isBlank()) {
+			return null;
+		}
+		try {
+			BigDecimal value = new BigDecimal(bound.strip());
+			value = step > 0 ? value.setScale(0, java.math.RoundingMode.FLOOR).add(BigDecimal.ONE)
+					: step < 0 ? value.setScale(0, java.math.RoundingMode.CEILING).subtract(BigDecimal.ONE)
+							: value;
+			return value.setScale(0, java.math.RoundingMode.UNNECESSARY).longValueExact();
+		} catch (NumberFormatException | ArithmeticException e) {
+			return null;
+		}
+	}
+
 	/** How the number compares with a bound, or {@code null} if there is no numeric bound. */
 	private static Integer compare(BigDecimal number, String bound) {
 		if (bound == null) {

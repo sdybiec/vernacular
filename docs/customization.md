@@ -611,6 +611,14 @@ Each is a widget kind of `ValueEditor`, named for the Vernacular model file and 
 form field in wizards and the Form view, and as a cell editor in the property sheet and tables
 where one fits. A dialog-based editor in a table cell opens the same dialog.
 
+**Built (dates and numbers).** `ValueEditor.date()`, `spinner()` and `slider()`, named `date`,
+`spinner` and `slider`; a `LocalDate`, `LocalDateTime` or `Date` gets the date editor by
+default. `EditedValue.getWidget()` decides what is shown: a spinner or slider on a value that
+isn't a whole number, or that can be empty, is text, and a slider without both bounds is a
+spinner. `Facets.range(type)` gives a whole-number type's range narrowed by its facets. In the
+property sheet and tables the three are typed in the display format; a cell calendar or spinner
+is left for later.
+
 **Not chosen:**
 
 | Option | Why not |
