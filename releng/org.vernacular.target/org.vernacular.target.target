@@ -28,6 +28,7 @@
       <!-- Transactions (optional): only org.vernacular.transaction uses them. -->
       <unit id="org.eclipse.emf.transaction" version="0.0.0"/>
       <unit id="org.eclipse.emf.validation" version="0.0.0"/>
+      <unit id="org.eclipse.emf.workspace" version="0.0.0"/>
       <!-- Required by Cambium and Tessera, which Bindery uses. -->
       <unit id="slf4j.api" version="0.0.0"/>
       <unit id="com.google.gson" version="0.0.0"/>

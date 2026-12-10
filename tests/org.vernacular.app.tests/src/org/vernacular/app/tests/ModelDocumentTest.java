@@ -133,10 +133,10 @@ class ModelDocumentTest {
 		document.setInteraction(interaction);
 		assertSame(interaction, document.getInteraction());
 		assertSame(interaction,
-				((org.vernacular.edit.VernacularEditingDomain) document.getEditingDomain()).getInteraction());
+				org.vernacular.edit.VernacularCommands.of(document.getEditingDomain()).getInteraction());
 		ok(document.createNew(file("city.library"), m.newLibrary("City")));
 		assertSame(interaction,
-				((org.vernacular.edit.VernacularEditingDomain) document.getEditingDomain()).getInteraction(),
+				org.vernacular.edit.VernacularCommands.of(document.getEditingDomain()).getInteraction(),
 				"a model opened later too");
 	}
 

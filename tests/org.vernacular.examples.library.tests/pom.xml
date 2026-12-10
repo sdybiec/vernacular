@@ -19,6 +19,8 @@
   <properties>
     <!-- Never released, so there is no baseline to compare with. -->
     <tycho.baseline.skip>true</tycho.baseline.skip>
+    <!-- Also runs the tests with every document in a transactional domain. -->
+    <vernacular.skipTransactional>false</vernacular.skipTransactional>
   </properties>
 
   <build>

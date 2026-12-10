@@ -681,6 +681,25 @@ triggers. Where the build differs from the design above:
 - **Jobs.** `ModelJobs` in `org.vernacular.app` reads or executes in a job when the
   document's access is thread-safe, and hands the result to an executor such as the
   display's `asyncExec` after the transaction ends. Edit > Find uses it.
+- **Workbench undo** is `TransactionalDomains.setWorkbenchUndo(true)`, or
+  `setOperationHistory` for a history of the application's own. Each model then gets a
+  `DocumentWorkspaceCommandStack`: EMF Workspace's stack with Bindery's save tracking and
+  execution listeners. Its commands have the document's context only, with no context per
+  resource and no limit, as the stack without the history has none. The operation keeps the
+  command's label, which EMF Workspace would otherwise replace. Batches and Bindery's
+  partition operation run inside the operation's transaction, also when the workbench undoes
+  it without the stack. Vernacular's Undo and Redo needed no change: EMF's actions undo
+  through the stack, which undoes the top operation in the document's context, whatever kind
+  it is, and the stack tells its listeners of what the history did without it, so the actions
+  and the dirty state follow. `TransactionalDomains.getUndoContext(document)` gives the
+  context for the workbench's own handlers.
+- **Tests with both kinds of domain.** `ModelDocument.setDefaultDomains` sets the domains of
+  the documents created after it, and the transaction bundle's activator sets them from the
+  system property `vernacular.domains` (`transactional`, or `workbench` for workbench undo
+  too). The build runs the document tests a second time with `workbench`: the app tests, the
+  app user interface tests and Librarian's. Two tests differ by kind: a reaction's changes
+  update after the command's batch with transactions, and Find shows its result once its job
+  ends. Librarian reads the same property.
 
 The roadmap plans the batching and the model access interface in stage 7, and the optional
 bundle in stage 14.

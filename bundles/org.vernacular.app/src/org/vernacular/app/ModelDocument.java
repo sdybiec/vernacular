@@ -130,7 +130,8 @@ public class ModelDocument {
 	private Reactions reactions;
 	/** Stops reactions that the domains run in their own way, or {@code null}. */
 	private Runnable ownReactions;
-	private DocumentDomains domains = DocumentDomains.STANDARD;
+	private static volatile DocumentDomains defaultDomains = DocumentDomains.STANDARD;
+	private DocumentDomains domains = defaultDomains;
 	/** For each Bindery action running, what ends the changes allowed in the domains it made. */
 	private final java.util.Deque<List<Runnable>> binderyActions = new java.util.ArrayDeque<>();
 	/**
@@ -225,6 +226,21 @@ public class ModelDocument {
 	/** What makes this document's editing domains and command stacks. */
 	public DocumentDomains getDomains() {
 		return domains;
+	}
+
+	/**
+	 * What makes the editing domains and command stacks of the documents created
+	 * after this, until one sets its own with {@link #setDomains}; at first
+	 * {@link DocumentDomains#STANDARD}. Lets a whole application, or a test run,
+	 * use other domains without changing the code that creates its documents.
+	 */
+	public static void setDefaultDomains(DocumentDomains domains) {
+		defaultDomains = Objects.requireNonNull(domains, "domains");
+	}
+
+	/** What makes the editing domains of documents created from now on. */
+	public static DocumentDomains getDefaultDomains() {
+		return defaultDomains;
 	}
 
 	/** Makes a model's package known to a resource set, so that models of dynamic packages load. */

@@ -30,6 +30,7 @@ import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.file.VernacularFiles;
+import org.vernacular.transaction.TransactionalDomains;
 import org.vernacular.validation.ModelRules;
 import org.vernacular.validation.VernacularValidator;
 
@@ -152,6 +153,12 @@ public final class Library {
 			PresentationAdapterFactory adapterFactory = new PresentationAdapterFactory(
 					new ReflectiveItemProviderAdapterFactory(), Presentation.fromAnnotations());
 			document = new ModelDocument(LIBRARY, adapterFactory, DeletionRules.fromAnnotations());
+			// -Dvernacular.domains=transactional, or workbench, runs Librarian with transactions.
+			TransactionalDomains domains = TransactionalDomains
+					.fromProperty(System.getProperty(TransactionalDomains.PROPERTY));
+			if (domains != null) {
+				document.setDomains(domains);
+			}
 			document.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGE)));
 			document.setBehavior(createBehavior());
 			document.addSaveParticipant(UNATTRIBUTED);

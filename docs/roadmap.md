@@ -248,7 +248,7 @@ Saving, finding, moving data in and out, and preferences.
 | ✅ | Preferences: typed settings declared in the Vernacular model file, a generated preference page, and preferences watched by the dependency engine |
 | ✅ | Librarian uses each kind of behavior and customization from stages 7 to 13, and the README says where each goes: domain annotations, the Vernacular model file, `Behavior`, or code |
 
-## Stage 14: Transactions, optional (in progress)
+## Stage 14: Transactions, optional (done)
 
 Goal: applications can choose a transactional editing domain from EMF Transaction, for diagrams
 over the same model, background jobs that read or change it, workbench undo, or validation that
@@ -261,9 +261,9 @@ design is in [customization.md](customization.md#transactions-optional).
 | ✅ | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use: `VernacularCommands`, found through `VernacularDomain`, which also makes the policies' commands and the undo labels |
 | ✅ | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface (`TransactionalDomains`, set on a document with `setDomains`, in the optional `org.vernacular.transaction.feature`) |
 | ✅ | Batches inside each command's transaction, since a derived feature's notification needs a write transaction; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, off by default, with validation after commit instead |
-| | Workbench undo through EMF Workspace, an option off by default: commands also go into the Eclipse operation history, with one undo context per document; Vernacular's Undo and Redo come from the document, so they use the workbench's undo handlers when it's on |
+| ✅ | Workbench undo through EMF Workspace, an option off by default: commands also go into the Eclipse operation history, with one undo context per document and no limit; Vernacular's Undo and Redo undo through the document's stack, which undoes the top operation in that context, so they work the same with it on |
 | ✅ | Background jobs read and write through the model access interface in transactions (`ModelJobs`, which Find uses); no transaction held on the user interface thread while waiting on a job, and a job's result reaches the user interface after its transaction ends, so it needs no privileged runnables |
-| | The test suite runs with both kinds of editing domain, and Librarian can run with either |
+| ✅ | The test suite runs with both kinds of editing domain, and Librarian can run with either: the document tests (`org.vernacular.app.tests`, `org.vernacular.app.ui.tests` and Librarian's) run a second time with every document in a transactional domain with workbench undo, set by the system property `vernacular.domains`, which also chooses Librarian's |
 
 Eclipse 2025-09 ships EMF Transaction 1.10.0, EMF Validation 1.9.0 (which EMF Transaction
 requires) and EMF Workspace 1.6.0, all from the release repository Vernacular already uses.

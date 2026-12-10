@@ -31,6 +31,8 @@
     <vernacular.generatedApplication></vernacular.generatedApplication>
     <!-- Test bundles that need a running workbench set this in build.properties. -->
     <vernacular.uiHarness>false</vernacular.uiHarness>
+    <!-- Test bundles whose tests also run with transactional domains set this to false. -->
+    <vernacular.skipTransactional>true</vernacular.skipTransactional>
     <!-- Bindery is built from source until it is released: by default from a checkout beside this one. -->
     <bindery.repository>file:${maven.multiModuleProjectDirectory}/../bindery/releng/com.humanfactor.bindery.repository/target/repository</bindery.repository>
   </properties>
@@ -187,6 +189,31 @@
             <vernacular.generatedApplication>${vernacular.generatedApplication}</vernacular.generatedApplication>
           </systemProperties>
         </configuration>
+        <executions>
+          <!-- Runs a test bundle's tests again with every document in a transactional domain, with
+               workbench undo, where the bundle sets vernacular.skipTransactional to false. The
+               transaction bundle's activator reads vernacular.domains. -->
+          <execution>
+            <id>transactional</id>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <skip>${vernacular.skipTransactional}</skip>
+              <reportsDirectory>${project.build.directory}/surefire-reports-transactional</reportsDirectory>
+              <bundleStartLevel combine.children="append">
+                <bundle>
+                  <id>org.vernacular.transaction</id>
+                  <level>4</level>
+                  <autoStart>true</autoStart>
+                </bundle>
+              </bundleStartLevel>
+              <systemProperties combine.children="append">
+                <vernacular.domains>workbench</vernacular.domains>
+              </systemProperties>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

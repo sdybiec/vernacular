@@ -153,6 +153,27 @@ class FindViewTest {
 		}
 	}
 
+	/**
+	 * Waits for the menu's search to show its result: with transactions it runs
+	 * in a job, and the result reaches the view through the display.
+	 */
+	private void awaitResult() {
+		long end = System.currentTimeMillis() + 30_000;
+		while (true) {
+			settle();
+			if (page.findView(FindView.ID) instanceof FindView view && view.getResult() != null) {
+				return;
+			}
+			assertTrue(System.currentTimeMillis() < end, "the search shows its result");
+			try {
+				Thread.sleep(10);
+			} catch (InterruptedException e) {
+				Thread.currentThread().interrupt();
+				return;
+			}
+		}
+	}
+
 	private void select(EObject object) {
 		page.activate(navigator);
 		navigator.selectReveal(new StructuredSelection(object));
@@ -173,7 +194,7 @@ class FindViewTest {
 		select(dune);
 		script.request = new FindDialog.Request(FindQuery.text("dune"), false);
 		actions.getFindAction().run();
-		settle();
+		awaitResult();
 
 		assertEquals(List.of("Dune"), script.offered, "the selection is offered as the place to search");
 		FindView view = (FindView) page.findView(FindView.ID);
@@ -187,7 +208,7 @@ class FindViewTest {
 		select(herbert);
 		script.request = new FindDialog.Request(FindQuery.text("dune"), true);
 		actions.getFindAction().run();
-		settle();
+		awaitResult();
 		FindView view = (FindView) page.findView(FindView.ID);
 		assertEquals(List.of("Frank Herbert"), script.offered);
 		assertEquals(List.of(), view.getResult().matches(), "the writer contains no books");
