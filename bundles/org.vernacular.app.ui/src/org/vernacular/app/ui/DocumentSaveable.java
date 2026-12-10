@@ -52,10 +52,19 @@ public final class DocumentSaveable extends Saveable {
 		return null;
 	}
 
-	/** Saves the document; a failure is reported as the exception's status. */
+	/**
+	 * Saves the document; a failure is reported as the exception's status,
+	 * and a save the user chose not to make cancels the monitor.
+	 */
 	@Override
 	public void doSave(IProgressMonitor monitor) throws CoreException {
 		Diagnostic diagnostic = document.save();
+		if (diagnostic.getSeverity() == Diagnostic.CANCEL) {
+			if (monitor != null) {
+				monitor.setCanceled(true);
+			}
+			return;
+		}
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			throw new CoreException(BasicDiagnostic.toIStatus(diagnostic));
 		}

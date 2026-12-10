@@ -9,6 +9,7 @@
  */
 package org.vernacular.app;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +21,7 @@ import java.util.function.Predicate;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandStack;
+import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -30,6 +32,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.plugin.EcorePlugin;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.access.ModelAccess;
@@ -162,6 +165,9 @@ public class ModelDocument {
 	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
 	private org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.fromAnnotations();
+	private final List<SaveParticipant> saveParticipants = new CopyOnWriteArrayList<>();
+	private boolean refuseSaveWithErrors;
+	private Predicate<List<String>> saveConfirmer = warnings -> true;
 
 	/**
 	 * @param rootClass      the class of the model's root object
@@ -450,10 +456,107 @@ public class ModelDocument {
 		return Diagnostic.OK_INSTANCE;
 	}
 
-	/** Saves the model where it is stored. */
+	/**
+	 * Adds a participant in every save of this document, after those already
+	 * added.
+	 */
+	public void addSaveParticipant(SaveParticipant participant) {
+		saveParticipants.add(Objects.requireNonNull(participant));
+	}
+
+	public void removeSaveParticipant(SaveParticipant participant) {
+		saveParticipants.remove(participant);
+	}
+
+	/**
+	 * Whether a save is refused while validation finds errors in the model:
+	 * with the validator {@linkplain #enableValidation enabled}, else EMF's
+	 * own checks. Off by default.
+	 */
+	public void setRefuseSaveWithErrors(boolean refuse) {
+		this.refuseSaveWithErrors = refuse;
+	}
+
+	public boolean isRefuseSaveWithErrors() {
+		return refuseSaveWithErrors;
+	}
+
+	/**
+	 * Decides whether to save despite the save participants' warnings, given
+	 * their messages; by default the save goes ahead, and its result is a
+	 * warning listing them. A user interface asks the user.
+	 */
+	public void setSaveConfirmer(Predicate<List<String>> confirmer) {
+		this.saveConfirmer = Objects.requireNonNull(confirmer);
+	}
+
+	/**
+	 * Checks a save with its participants and, if it may go ahead, makes
+	 * their changes. Returns {@code null} if the save may go ahead without
+	 * warnings, a warning listing the warnings the confirmer accepted, or an
+	 * error or cancellation that stops the save.
+	 */
+	private Diagnostic beforeSave() {
+		List<String> refusals = new ArrayList<>();
+		List<String> warnings = new ArrayList<>();
+		for (SaveParticipant participant : saveParticipants) {
+			SaveCheck check = participant.check(this);
+			if (check == null || check.kind() == SaveCheck.Kind.OK) {
+				continue;
+			}
+			(check.kind() == SaveCheck.Kind.REFUSE ? refusals : warnings).add(check.message());
+		}
+		if (refuseSaveWithErrors) {
+			Diagnostic validated = validation != null ? validation.getValidator().validateTree(getRoot())
+					: Diagnostician.INSTANCE.validate(getRoot());
+			if (validated.getSeverity() >= Diagnostic.ERROR) {
+				long errors = validated.getChildren().stream().filter(d -> d.getSeverity() >= Diagnostic.ERROR)
+						.count();
+				refusals.add("The model has " + (errors == 1 ? "a validation error" : errors + " validation errors")
+						+ "; correct " + (errors == 1 ? "it" : "them") + " before saving.");
+			}
+		}
+		if (!refusals.isEmpty()) {
+			return list(Diagnostic.ERROR, "The model was not saved.", refusals);
+		}
+		if (!warnings.isEmpty() && !saveConfirmer.test(List.copyOf(warnings))) {
+			return list(Diagnostic.CANCEL, "The model was not saved.", warnings);
+		}
+		List<Command> changes = new ArrayList<>();
+		for (SaveParticipant participant : saveParticipants) {
+			Command change = participant.beforeSave(this);
+			if (change != null) {
+				changes.add(change);
+			}
+		}
+		if (!changes.isEmpty()) {
+			Command change = changes.size() == 1 ? changes.get(0) : new CompoundCommand("Before Saving", changes);
+			if (!getModelAccess().execute(change)) {
+				return error("The changes to make before saving could not be made; the model was not saved.");
+			}
+		}
+		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, "Saved despite warnings.", warnings);
+	}
+
+	private static Diagnostic list(int severity, String message, List<String> reasons) {
+		BasicDiagnostic diagnostic = new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, message, null);
+		for (String reason : reasons) {
+			diagnostic.add(new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, reason, null));
+		}
+		return diagnostic;
+	}
+
+	/**
+	 * Saves the model where it is stored, once its
+	 * {@linkplain #addSaveParticipant save participants} agree.
+	 */
 	public Diagnostic save() {
 		if (!isOpen()) {
 			return error("No model is open.");
+		}
+		Diagnostic before = beforeSave();
+		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
+			return before;
 		}
 		try {
 			edocument.save(actionOptions(), null);
@@ -462,13 +565,20 @@ public class ModelDocument {
 		}
 		fire(listener -> listener.saved(this));
 		fireDirtyIfChanged();
-		return Diagnostic.OK_INSTANCE;
+		return before != null ? before : Diagnostic.OK_INSTANCE;
 	}
 
-	/** Saves the model at another URI, where it is then stored. If saving fails, it stays where it was. */
+	/**
+	 * Saves the model at another URI, where it is then stored, once its save
+	 * participants agree. If saving fails, it stays where it was.
+	 */
 	public Diagnostic saveAs(URI uri) {
 		if (!isOpen()) {
 			return error("No model is open.");
+		}
+		Diagnostic before = beforeSave();
+		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
+			return before;
 		}
 		try {
 			edocument.saveAs(uri, actionOptions(), null);
@@ -477,7 +587,7 @@ public class ModelDocument {
 		}
 		fire(listener -> listener.saved(this));
 		fireDirtyIfChanged();
-		return Diagnostic.OK_INSTANCE;
+		return before != null ? before : Diagnostic.OK_INSTANCE;
 	}
 
 	/** Closes the model, discarding unsaved changes; undo history is cleared. */

@@ -534,8 +534,10 @@ public abstract class ModelNavigator extends ViewPart
 	public void doSave(IProgressMonitor monitor) {
 		Diagnostic diagnostic = getDocument().save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-			org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Save Failed", null,
-					org.eclipse.emf.common.util.BasicDiagnostic.toIStatus(diagnostic));
+			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Save Failed", null,
+						org.eclipse.emf.common.util.BasicDiagnostic.toIStatus(diagnostic));
+			}
 			if (monitor != null) {
 				monitor.setCanceled(true);
 			}
