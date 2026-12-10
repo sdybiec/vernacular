@@ -15,6 +15,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EAnnotation;
@@ -27,7 +28,9 @@ import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.file.FileSettings;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.model.WizardPage;
 
 /**
@@ -51,15 +54,106 @@ public class Initialization {
 	/** Annotation key for an EClass's wizard pages. */
 	public static final String WIZARD = "wizard";
 
-	/** One page: a title and the features on it. */
-	public record Page(String title, List<EStructuralFeature> features) {
+	/**
+	 * One page: a title, its sections, and when it is shown.
+	 *
+	 * @param condition when the page is shown, such as a {@link Condition}; always
+	 *                  if {@code null}
+	 */
+	public record Page(String title, List<Section> sections, Predicate<EObject> condition) {
 		public Page {
-			features = List.copyOf(features);
+			Objects.requireNonNull(title, "title");
+			sections = List.copyOf(sections);
+		}
+
+		/** A page of features, one per row, always shown. */
+		public Page(String title, List<EStructuralFeature> features) {
+			this(title, List.of(Section.of(features)), null);
+		}
+
+		/** The features filled in on the page, in order; path fields are left out. */
+		public List<EStructuralFeature> features() {
+			return sections.stream().flatMap(section -> section.fields().stream())
+					.map(FieldLayout::feature).filter(Objects::nonNull).toList();
+		}
+	}
+
+	/**
+	 * Part of a page that lays out its fields in columns.
+	 *
+	 * @param title     shown above the fields; none if {@code null}
+	 * @param columns   how many fields are laid out side by side, at least one
+	 * @param condition when the section is shown; always if {@code null}
+	 */
+	public record Section(String title, int columns, List<FieldLayout> fields, Predicate<EObject> condition) {
+		public Section {
+			if (columns < 1) {
+				throw new IllegalArgumentException("A section needs at least one column");
+			}
+			fields = List.copyOf(fields);
+		}
+
+		/** An untitled section of features, one per row, always shown. */
+		public static Section of(List<EStructuralFeature> features) {
+			return new Section(null, 1, features.stream().map(FieldLayout::of).toList(), null);
+		}
+	}
+
+	/**
+	 * One field of a section: a feature to fill in, or a path whose value is
+	 * shown but not edited.
+	 *
+	 * @param feature     the feature filled in, or {@code null} for a path
+	 * @param path        the path shown, or {@code null} for a feature
+	 * @param widget      the name of the value editor to use, or {@code null}
+	 *                    for the feature's own
+	 * @param label       the field's label, or {@code null} for the feature's
+	 *                    display name
+	 * @param help        help text, or {@code null} for the feature's
+	 *                    description
+	 * @param condition   when the field is shown; always if {@code null}
+	 * @param enabledWhen when the field can be changed; always if {@code null}
+	 */
+	public record FieldLayout(EStructuralFeature feature, ModelPath path, String widget, String label, String help,
+			Predicate<EObject> condition, Predicate<EObject> enabledWhen) {
+		public FieldLayout {
+			if ((feature == null) == (path == null)) {
+				throw new IllegalArgumentException("A field has either a feature or a path");
+			}
+		}
+
+		public static FieldLayout of(EStructuralFeature feature) {
+			return new FieldLayout(Objects.requireNonNull(feature), null, null, null, null, null, null);
+		}
+
+		public static FieldLayout of(ModelPath path) {
+			return new FieldLayout(null, Objects.requireNonNull(path), null, null, null, null, null);
+		}
+
+		public FieldLayout withWidget(String widget) {
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		public FieldLayout withLabel(String label) {
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		public FieldLayout withHelp(String help) {
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		public FieldLayout shownWhen(Predicate<EObject> condition) {
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		public FieldLayout enabledWhen(Predicate<EObject> enabledWhen) {
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
 		}
 	}
 
 	private final boolean useAnnotations;
 	private final Map<EClass, String> specs = new HashMap<>();
+	private final Map<EClass, List<Page>> layouts = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
 	private final Map<EClass, Initializer> initializers = new HashMap<>();
 	private boolean categoryPages = true;
@@ -87,6 +181,18 @@ public class Initialization {
 	public Initialization wizard(EClass eClass, String pages) {
 		parse(pages, eClass); // fail early
 		specs.put(Objects.requireNonNull(eClass), pages);
+		layouts.remove(eClass);
+		resolved.clear();
+		return this;
+	}
+
+	/**
+	 * Sets the pages for a class and its subclasses: its layout, with
+	 * sections, columns, paths and conditions.
+	 */
+	public Initialization wizard(EClass eClass, List<Page> pages) {
+		layouts.put(Objects.requireNonNull(eClass), List.copyOf(pages));
+		specs.remove(eClass);
 		resolved.clear();
 		return this;
 	}
@@ -229,6 +335,10 @@ public class Initialization {
 
 	/** The pages a class sets itself, for a new object of a class: in code, in a file, or by annotation. */
 	private List<Page> own(EClass owner, EClass eClass) {
+		List<Page> layout = layouts.get(owner);
+		if (layout != null) {
+			return layout;
+		}
 		String spec = specs.get(owner);
 		if (spec == null && useAnnotations) {
 			FileSettings settings = FileSettings.of(owner);
@@ -251,9 +361,36 @@ public class Initialization {
 					title = title + " (" + (i + 1) + " of " + filePages.size() + ")";
 				}
 			}
-			pages.add(new Page(title, filePage.getFeatures().stream().map(eClass::getEStructuralFeature).toList()));
+			List<Section> sections = new ArrayList<>();
+			if (!filePage.getFeatures().isEmpty()) {
+				sections.add(Section.of(filePage.getFeatures().stream().map(eClass::getEStructuralFeature).toList()));
+			}
+			for (org.vernacular.model.Section fileSection : filePage.getSections()) {
+				List<FieldLayout> fields = new ArrayList<>();
+				for (org.vernacular.model.Field fileField : fileSection.getFields()) {
+					String name = fileField.getFeature().strip();
+					EStructuralFeature feature = eClass.getEStructuralFeature(name);
+					FieldLayout field = feature != null ? FieldLayout.of(feature)
+							: FieldLayout.of(ModelPath.parse(eClass, name));
+					fields.add(new FieldLayout(field.feature(), field.path(), blankToNull(fileField.getWidget()),
+							blankToNull(fileField.getLabel()), blankToNull(fileField.getHelp()),
+							condition(eClass, fileField.getCondition()),
+							condition(eClass, fileField.getEnabledWhen())));
+				}
+				sections.add(new Section(blankToNull(fileSection.getTitle()), fileSection.getColumns(), fields,
+						condition(eClass, fileSection.getCondition())));
+			}
+			pages.add(new Page(title, sections, condition(eClass, filePage.getCondition())));
 		}
 		return List.copyOf(pages);
+	}
+
+	private static Condition condition(EClass eClass, String text) {
+		return text == null || text.isBlank() ? null : Condition.parse(eClass, text);
+	}
+
+	private static String blankToNull(String text) {
+		return text == null || text.isBlank() ? null : text.strip();
 	}
 
 	private static String annotation(EClass eClass) {

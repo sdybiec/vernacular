@@ -115,6 +115,14 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createWizardPageAdapter();
 			}
 			@Override
+			public Adapter caseSection(Section object) {
+				return createSectionAdapter();
+			}
+			@Override
+			public Adapter caseField(Field object) {
+				return createFieldAdapter();
+			}
+			@Override
 			public Adapter caseFeatureSettings(FeatureSettings object) {
 				return createFeatureSettingsAdapter();
 			}
@@ -303,6 +311,34 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createWizardPageAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.Section <em>Section</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.Section
+	 * @generated
+	 */
+	public Adapter createSectionAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.Field <em>Field</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.Field
+	 * @generated
+	 */
+	public Adapter createFieldAdapter() {
 		return null;
 	}
 

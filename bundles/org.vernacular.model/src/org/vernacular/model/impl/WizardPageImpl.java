@@ -13,15 +13,20 @@ import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
 
+import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
 import org.eclipse.emf.ecore.util.EDataTypeUniqueEList;
 
+import org.eclipse.emf.ecore.util.EObjectContainmentEList;
+import org.eclipse.emf.ecore.util.InternalEList;
+import org.vernacular.model.Section;
 import org.vernacular.model.VernacularPackage;
 import org.vernacular.model.WizardPage;
 
@@ -35,6 +40,8 @@ import org.vernacular.model.WizardPage;
  * <ul>
  *   <li>{@link org.vernacular.model.impl.WizardPageImpl#getTitle <em>Title</em>}</li>
  *   <li>{@link org.vernacular.model.impl.WizardPageImpl#getFeatures <em>Features</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.WizardPageImpl#getSections <em>Sections</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.WizardPageImpl#getCondition <em>Condition</em>}</li>
  * </ul>
  *
  * @generated
@@ -69,6 +76,36 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 	 * @ordered
 	 */
 	protected EList<String> features;
+
+	/**
+	 * The cached value of the '{@link #getSections() <em>Sections</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getSections()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<Section> sections;
+
+	/**
+	 * The default value of the '{@link #getCondition() <em>Condition</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getCondition()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String CONDITION_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getCondition() <em>Condition</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getCondition()
+	 * @generated
+	 * @ordered
+	 */
+	protected String condition = CONDITION_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -131,12 +168,66 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 	 * @generated
 	 */
 	@Override
+	public EList<Section> getSections() {
+		if (sections == null) {
+			sections = new EObjectContainmentEList<Section>(Section.class, this, VernacularPackage.WIZARD_PAGE__SECTIONS);
+		}
+		return sections;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getCondition() {
+		return condition;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setCondition(String newCondition) {
+		String oldCondition = condition;
+		condition = newCondition;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.WIZARD_PAGE__CONDITION, oldCondition, condition));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
+		switch (featureID) {
+			case VernacularPackage.WIZARD_PAGE__SECTIONS:
+				return ((InternalEList<?>)getSections()).basicRemove(otherEnd, msgs);
+		}
+		return super.eInverseRemove(otherEnd, featureID, msgs);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
 			case VernacularPackage.WIZARD_PAGE__TITLE:
 				return getTitle();
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				return getFeatures();
+			case VernacularPackage.WIZARD_PAGE__SECTIONS:
+				return getSections();
+			case VernacularPackage.WIZARD_PAGE__CONDITION:
+				return getCondition();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -157,6 +248,13 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 				getFeatures().clear();
 				getFeatures().addAll((Collection<? extends String>)newValue);
 				return;
+			case VernacularPackage.WIZARD_PAGE__SECTIONS:
+				getSections().clear();
+				getSections().addAll((Collection<? extends Section>)newValue);
+				return;
+			case VernacularPackage.WIZARD_PAGE__CONDITION:
+				setCondition((String)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -175,6 +273,12 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				getFeatures().clear();
 				return;
+			case VernacularPackage.WIZARD_PAGE__SECTIONS:
+				getSections().clear();
+				return;
+			case VernacularPackage.WIZARD_PAGE__CONDITION:
+				setCondition(CONDITION_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -191,6 +295,10 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 				return TITLE_EDEFAULT == null ? title != null : !TITLE_EDEFAULT.equals(title);
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				return features != null && !features.isEmpty();
+			case VernacularPackage.WIZARD_PAGE__SECTIONS:
+				return sections != null && !sections.isEmpty();
+			case VernacularPackage.WIZARD_PAGE__CONDITION:
+				return CONDITION_EDEFAULT == null ? condition != null : !CONDITION_EDEFAULT.equals(condition);
 		}
 		return super.eIsSet(featureID);
 	}
@@ -209,6 +317,8 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 		result.append(title);
 		result.append(", features: ");
 		result.append(features);
+		result.append(", condition: ");
+		result.append(condition);
 		result.append(')');
 		return result.toString();
 	}

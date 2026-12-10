@@ -33,8 +33,10 @@ import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.swt.layout.GridLayout;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -45,12 +47,17 @@ import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.VernacularEditingDomain;
+import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.init.Creation;
 import org.vernacular.edit.init.Initialization;
+import org.vernacular.edit.init.Initialization.FieldLayout;
+import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.init.Initialization.Section;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.Initializer;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.ui.InitializationWizard.FieldsPage;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -264,5 +271,52 @@ class InitializationUiTest {
 		}
 		assertNull(book.eGet(m.bookTitle), "cancel puts back the draft's values");
 		assertNull(book.eGet(m.bookAuthor));
+	}
+
+	@Test
+	void wizardLaysOutSectionsAndFollowsConditions() {
+		Page details = new Page("Details", List.of(new Section("Author", 2,
+				List.of(FieldLayout.of(m.bookAuthor),
+						FieldLayout.of(ModelPath.parse(m.book, "author.name")).withLabel("Writes as")
+								.shownWhen(Condition.parse(m.book, "author")),
+						FieldLayout.of(m.bookIsbn).enabledWhen(Condition.parse(m.book, "author"))),
+				null)), null);
+		Page extras = new Page("Extras", List.of(m.bookPages));
+		Page last = new Page("Last", List.of(Section.of(List.of(m.bookTitle))), Condition.parse(m.book, "isbn"));
+		initialization = Initialization.empty().wizard(m.book, List.of(details, last, extras));
+		EObject book = (EObject) descriptor(m.book).getValue();
+		InitializationForm form = new InitializationForm(book, books, initialization.getPages(m.book), factory);
+		InitializationWizard wizard = new InitializationWizard(form, "New Book");
+		WizardDialog dialog = new WizardDialog(shell, wizard);
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			FieldsPage first = (FieldsPage) wizard.getPages()[0];
+			Field authorField = form.getPages().get(0).fields().get(0);
+			Field writesAs = form.getPages().get(0).fields().get(1);
+			Field isbnField = form.getPages().get(0).fields().get(2);
+			Combo author = (Combo) first.getControl(authorField);
+			assertTrue(author.getParent() instanceof Group group && "Author".equals(group.getText()),
+					"a titled section is a group");
+			assertEquals(4, ((GridLayout) author.getParent().getLayout()).numColumns, "two columns of fields");
+			Text name = (Text) first.getControl(writesAs);
+			assertFalse(name.getVisible(), "shown once an author is chosen");
+			assertFalse(first.getControl(isbnField).getEnabled(), "enabled once an author is chosen");
+			assertSame(wizard.getPages()[2], wizard.getNextPage(first), "the last page is skipped without an ISBN");
+			assertTrue(wizard.canFinish());
+
+			author.select(1);
+			author.notifyListeners(org.eclipse.swt.SWT.Selection, new org.eclipse.swt.widgets.Event());
+			assertTrue(name.getVisible());
+			assertEquals("Frank Herbert", name.getText());
+			assertTrue(first.getControl(isbnField).getEnabled());
+
+			((Text) first.getControl(isbnField)).setText("978-0441013593");
+			assertSame(wizard.getPages()[1], wizard.getNextPage(first));
+			assertFalse(wizard.canFinish(), "the page shown now needs a title");
+		} finally {
+			assertTrue(wizard.performCancel());
+			dialog.close();
+		}
 	}
 }

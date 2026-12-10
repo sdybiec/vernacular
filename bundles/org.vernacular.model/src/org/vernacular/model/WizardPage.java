@@ -18,12 +18,18 @@ import org.eclipse.emf.ecore.EObject;
  * A representation of the model object '<em><b>Wizard Page</b></em>'.
  * <!-- end-user-doc -->
  *
+ * <!-- begin-model-doc -->
+ * A page of the wizard for a new object: its features in one column, then its sections. Together, a class's pages are its layout, which its subclasses use unless they have their own.
+ * <!-- end-model-doc -->
+ *
  * <p>
  * The following features are supported:
  * </p>
  * <ul>
  *   <li>{@link org.vernacular.model.WizardPage#getTitle <em>Title</em>}</li>
  *   <li>{@link org.vernacular.model.WizardPage#getFeatures <em>Features</em>}</li>
+ *   <li>{@link org.vernacular.model.WizardPage#getSections <em>Sections</em>}</li>
+ *   <li>{@link org.vernacular.model.WizardPage#getCondition <em>Condition</em>}</li>
  * </ul>
  *
  * @see org.vernacular.model.VernacularPackage#getWizardPage()
@@ -58,11 +64,51 @@ public interface WizardPage extends EObject {
 	 * The list contents are of type {@link java.lang.String}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Features filled in on the page, one per row, before its sections.
+	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Features</em>' attribute list.
 	 * @see org.vernacular.model.VernacularPackage#getWizardPage_Features()
-	 * @model required="true"
+	 * @model
 	 * @generated
 	 */
 	EList<String> getFeatures();
+
+	/**
+	 * Returns the value of the '<em><b>Sections</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.Section}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the value of the '<em>Sections</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getWizardPage_Sections()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<Section> getSections();
+
+	/**
+	 * Returns the value of the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * When the page is shown, as a decorator's condition is written, such as format = ebook; always shown if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Condition</em>' attribute.
+	 * @see #setCondition(String)
+	 * @see org.vernacular.model.VernacularPackage#getWizardPage_Condition()
+	 * @model
+	 * @generated
+	 */
+	String getCondition();
+
+	/**
+	 * Sets the value of the '{@link org.vernacular.model.WizardPage#getCondition <em>Condition</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Condition</em>' attribute.
+	 * @see #getCondition()
+	 * @generated
+	 */
+	void setCondition(String value);
 
 } // WizardPage

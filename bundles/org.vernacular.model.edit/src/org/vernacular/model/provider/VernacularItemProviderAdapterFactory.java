@@ -286,6 +286,52 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.Section} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected SectionItemProvider sectionItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.Section}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createSectionAdapter() {
+		if (sectionItemProvider == null) {
+			sectionItemProvider = new SectionItemProvider(this);
+		}
+
+		return sectionItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.Field} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FieldItemProvider fieldItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.Field}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFieldAdapter() {
+		if (fieldItemProvider == null) {
+			fieldItemProvider = new FieldItemProvider(this);
+		}
+
+		return fieldItemProvider;
+	}
+
+	/**
 	 * This keeps track of the one adapter used for all {@link org.vernacular.model.FeatureSettings} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -560,6 +606,8 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (labelColumnItemProvider != null) labelColumnItemProvider.dispose();
 		if (featureColumnItemProvider != null) featureColumnItemProvider.dispose();
 		if (wizardPageItemProvider != null) wizardPageItemProvider.dispose();
+		if (sectionItemProvider != null) sectionItemProvider.dispose();
+		if (fieldItemProvider != null) fieldItemProvider.dispose();
 		if (featureSettingsItemProvider != null) featureSettingsItemProvider.dispose();
 		if (groupingItemProvider != null) groupingItemProvider.dispose();
 		if (noPartitionsItemProvider != null) noPartitionsItemProvider.dispose();

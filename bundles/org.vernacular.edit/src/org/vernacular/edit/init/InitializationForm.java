@@ -16,6 +16,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.notify.Notifier;
@@ -27,6 +28,7 @@ import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
@@ -39,7 +41,10 @@ import org.vernacular.edit.Partition;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.behavior.Behavior;
+import org.vernacular.edit.init.Initialization.FieldLayout;
 import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.init.Initialization.Section;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.value.EditedValue;
 import org.vernacular.edit.value.ValueEditor.Widget;
 import org.vernacular.edit.value.ValueEditors;
@@ -51,8 +56,31 @@ import org.vernacular.edit.value.ValueEditors;
  */
 public final class InitializationForm {
 
-	/** A page of fields. */
-	public record FormPage(String title, List<Field> fields) {
+	/**
+	 * A page of sections.
+	 *
+	 * @param condition when the page is shown; always if {@code null}
+	 */
+	public record FormPage(String title, List<FormSection> sections, Predicate<EObject> condition) {
+		public FormPage {
+			sections = List.copyOf(sections);
+		}
+
+		/** All the page's fields, section by section. */
+		public List<Field> fields() {
+			return sections.stream().flatMap(section -> section.fields().stream()).toList();
+		}
+	}
+
+	/**
+	 * Fields laid out in columns, under a title if it has one.
+	 *
+	 * @param condition when the section is shown; always if {@code null}
+	 */
+	public record FormSection(String title, int columns, List<Field> fields, Predicate<EObject> condition) {
+		public FormSection {
+			fields = List.copyOf(fields);
+		}
 	}
 
 	private final EObject object;
@@ -83,13 +111,29 @@ public final class InitializationForm {
 		this.presentation = adapterFactory instanceof PresentationAdapterFactory shown ? shown.getPresentation()
 				: null;
 		for (Page page : pages) {
-			List<Field> fields = new ArrayList<>();
-			for (EStructuralFeature feature : page.features()) {
-				original.put(feature, object.eGet(feature));
-				originallySet.put(feature, object.eIsSet(feature));
-				fields.add(new Field(feature, label(feature, adapterFactory)));
+			List<FormSection> sections = new ArrayList<>();
+			for (Section section : page.sections()) {
+				List<Predicate<EObject>> shownWhen = new ArrayList<>();
+				if (page.condition() != null) {
+					shownWhen.add(page.condition());
+				}
+				if (section.condition() != null) {
+					shownWhen.add(section.condition());
+				}
+				List<Field> fields = new ArrayList<>();
+				for (FieldLayout layout : section.fields()) {
+					EStructuralFeature feature = layout.feature();
+					if (feature != null) {
+						original.put(feature, object.eGet(feature));
+						originallySet.put(feature, object.eIsSet(feature));
+					}
+					String label = layout.label() != null ? layout.label()
+							: feature != null ? label(feature, adapterFactory) : pathLabel(layout.path(), adapterFactory);
+					fields.add(new Field(layout, label, shownWhen));
+				}
+				sections.add(new FormSection(section.title(), section.columns(), fields, section.condition()));
 			}
-			this.pages.add(new FormPage(page.title(), List.copyOf(fields)));
+			this.pages.add(new FormPage(page.title(), sections, page.condition()));
 		}
 	}
 
@@ -124,6 +168,17 @@ public final class InitializationForm {
 			}
 		}
 		return DisplayNames.name(feature);
+	}
+
+	/** A path's label: the display name of each feature on it, as in Author Name. */
+	private String pathLabel(ModelPath path, AdapterFactory adapterFactory) {
+		List<String> names = new ArrayList<>();
+		for (ModelPath.Step step : path.steps()) {
+			if (step instanceof ModelPath.FeatureStep featureStep) {
+				names.add(DisplayNames.name(featureStep.feature()));
+			}
+		}
+		return names.isEmpty() ? path.toString() : String.join(" ", names);
 	}
 
 	public EObject getObject() {
@@ -176,19 +231,42 @@ public final class InitializationForm {
 		this.editors = Objects.requireNonNull(editors);
 	}
 
+	/** All the pages, whether or not they are shown. */
 	public List<FormPage> getPages() {
 		return List.copyOf(pages);
 	}
 
+	/** The pages shown for the object as it stands. */
+	public List<FormPage> getShownPages() {
+		return pages.stream().filter(this::isShown).toList();
+	}
+
+	/** Whether a page is shown: its condition, if any, holds of the object as it stands. */
+	public boolean isShown(FormPage page) {
+		return holds(page.condition());
+	}
+
+	/** Whether a section is shown: its condition, if any, holds of the object as it stands. */
+	public boolean isShown(FormSection section) {
+		return holds(section.condition());
+	}
+
+	private boolean holds(Predicate<EObject> condition) {
+		return condition == null || condition.test(object);
+	}
+
 	/** The first problem on a page, or {@code null} if the page is complete. */
 	public String getProblem(FormPage page) {
+		if (!isShown(page)) {
+			return null;
+		}
 		for (Field field : page.fields()) {
-			if (field.getError() != null) {
+			if (field.isShown() && field.getError() != null) {
 				return field.getError();
 			}
 		}
 		for (Field field : page.fields()) {
-			if (field.isMissing() && field.isEditable()) {
+			if (field.isShown() && field.isMissing() && field.isEditable()) {
 				return field.getLabel() + " is required.";
 			}
 		}
@@ -205,14 +283,15 @@ public final class InitializationForm {
 			return null;
 		}
 		for (Initializer.Problem problem : problems) {
-			if (page.fields().stream().anyMatch(field -> field.getFeature() == problem.feature())) {
+			if (page.fields().stream().anyMatch(field -> field.isShown() && field.getFeature() == problem.feature())) {
 				return problem.message();
 			}
 		}
-		if (page == pages.get(pages.size() - 1)) {
+		List<FormPage> shown = getShownPages();
+		if (!shown.isEmpty() && page == shown.get(shown.size() - 1)) {
 			for (Initializer.Problem problem : problems) {
-				if (pages.stream().flatMap(each -> each.fields().stream())
-						.noneMatch(field -> field.getFeature() == problem.feature())) {
+				if (shown.stream().flatMap(each -> each.fields().stream())
+						.noneMatch(field -> field.isShown() && field.getFeature() == problem.feature())) {
 					return problem.message();
 				}
 			}
@@ -222,7 +301,7 @@ public final class InitializationForm {
 
 	/** The first problem on any page, or {@code null} if the form is complete. */
 	public String getProblem() {
-		for (FormPage page : pages) {
+		for (FormPage page : getShownPages()) {
 			String problem = getProblem(page);
 			if (problem != null) {
 				return problem;
@@ -277,40 +356,65 @@ public final class InitializationForm {
 		return null;
 	}
 
-	/** One feature to fill in. */
+	/** One feature to fill in, or a path whose value is shown. */
 	public final class Field {
 
+		private final FieldLayout layout;
 		private final EStructuralFeature feature;
 		private final String label;
+		private final List<Predicate<EObject>> shownWhen;
 		private String error;
 
-		Field(EStructuralFeature feature, String label) {
-			this.feature = feature;
+		Field(FieldLayout layout, String label, List<Predicate<EObject>> shownWhen) {
+			this.layout = layout;
+			this.feature = layout.feature();
 			this.label = label;
+			this.shownWhen = List.copyOf(shownWhen);
 		}
 
+		/** The feature filled in, or {@code null} for a path field. */
 		public EStructuralFeature getFeature() {
 			return feature;
+		}
+
+		/** The path shown, or {@code null} for a feature. */
+		public ModelPath getPath() {
+			return layout.path();
 		}
 
 		public String getLabel() {
 			return label;
 		}
 
-		/** The feature's description, shown as help, or {@code null}. */
+		/** The layout's help text, else the feature's description; {@code null} if none. */
 		public String getDescription() {
-			return DisplayNames.description(feature);
+			if (layout.help() != null) {
+				return layout.help();
+			}
+			return feature == null ? null : DisplayNames.description(feature);
 		}
 
 		public boolean isRequired() {
-			return feature.isRequired();
+			return feature != null && feature.isRequired();
 		}
 
 		/**
-		 * Whether the field can be changed: no read-only condition of the
+		 * Whether the field is shown: the conditions of its page, its section
+		 * and itself hold of the object as it stands.
+		 */
+		public boolean isShown() {
+			return shownWhen.stream().allMatch(InitializationForm.this::holds) && holds(layout.condition());
+		}
+
+		/**
+		 * Whether the field can be changed: it fills in a feature, its
+		 * layout's enabling condition holds, no read-only condition of the
 		 * presentation holds of the object, and its behavior lets it be edited.
 		 */
 		public boolean isEditable() {
+			if (feature == null || !holds(layout.enabledWhen())) {
+				return false;
+			}
 			if (presentation != null && presentation.isReadOnly(object, feature)) {
 				return false;
 			}
@@ -318,21 +422,38 @@ public final class InitializationForm {
 			return behavior == null || behavior.canEdit(object, feature);
 		}
 
-		/** How the field's value is edited: its widget, display format and facets. */
+		/**
+		 * How the field's value is edited: its widget, display format and
+		 * facets, from the layout's widget hint if it has one. A path field's
+		 * value is shown as text.
+		 */
 		public EditedValue getEditing() {
-			return editors.edit(object, feature);
+			if (feature == null) {
+				EClassifier type = lastType(layout.path());
+				return type == null ? editors.edit(EcorePackage.Literals.ESTRING) : editors.edit(type);
+			}
+			return layout.widget() == null ? editors.edit(object, feature)
+					: editors.edit(object, feature, layout.widget());
 		}
 
 		public Widget getWidget() {
-			return getEditing().getWidget();
+			return feature == null ? Widget.TEXT : getEditing().getWidget();
 		}
 
+		/** The value: the feature's, or the first the path reaches. */
 		public Object getValue() {
+			if (feature == null) {
+				List<Object> reached = layout.path().reach(object);
+				return reached.isEmpty() ? null : reached.get(0);
+			}
 			return object.eGet(feature);
 		}
 
 		/** Sets a value of the feature's type: for check boxes and choices. */
 		public void setValue(Object value) {
+			if (feature == null) {
+				throw new IllegalStateException(label + " shows a path and cannot be set");
+			}
 			error = null;
 			if (value == null) {
 				object.eUnset(feature);
@@ -346,6 +467,9 @@ public final class InitializationForm {
 			Object value = getValue();
 			if (value == null) {
 				return "";
+			}
+			if (value instanceof EObject || value instanceof Enumerator) {
+				return InitializationForm.this.getText(value);
 			}
 			EditedValue editing = getEditing();
 			return editing.isText() ? editing.toText(value) : InitializationForm.this.getText(value);
@@ -408,8 +532,12 @@ public final class InitializationForm {
 
 		@Override
 		public String toString() {
-			return "Field[" + feature.getName() + "]";
+			return "Field[" + (feature != null ? feature.getName() : layout.path()) + "]";
 		}
+	}
+
+	private static EClassifier lastType(ModelPath path) {
+		return path.last() instanceof ModelPath.FeatureStep step ? step.feature().getEType() : null;
 	}
 
 	private Collection<EObject> reachable(EClassifier type) {

@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.decorate.Condition;
@@ -49,10 +50,12 @@ import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.Field;
 import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.VernacularModel;
+import org.vernacular.model.Section;
 import org.vernacular.model.WizardPage;
 
 /**
@@ -465,29 +468,92 @@ final class FileChecker {
 
 	private void checkWizard(List<WizardPage> pages, EClass eClass) {
 		boolean ok = true;
-		for (int i = 0; i < pages.size(); i++) {
-			WizardPage page = pages.get(i);
-			if (page.getFeatures().isEmpty()) {
-				error(eClass.getName() + "'s wizard page " + (i + 1) + " has no features");
+		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
+		for (int i = 0; i < copy.size(); i++) {
+			WizardPage page = copy.get(i);
+			String where = eClass.getName() + "'s wizard page " + (i + 1);
+			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
+				error(where + " has no features or sections");
 				ok = false;
 			}
 			for (String name : page.getFeatures()) {
-				EStructuralFeature feature = eClass.getEStructuralFeature(name);
-				if (feature == null) {
-					error(eClass.getName() + "'s wizard: no feature named " + quote(name)
-							+ suggestion(name, eClass.getEAllStructuralFeatures()));
+				ok &= wizardFeature(eClass, name);
+			}
+			ok &= wizardCondition(where, eClass, page.getCondition());
+			for (int j = 0; j < page.getSections().size(); j++) {
+				Section section = page.getSections().get(j);
+				String inSection = where + "'s section " + (j + 1);
+				if (section.getFields().isEmpty()) {
+					error(inSection + " has no fields");
 					ok = false;
-				} else if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
-						|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
-					error(eClass.getName() + "'s wizard: " + quote(name)
-							+ " cannot be filled in: only changeable, single-valued attributes and references can");
+				}
+				if (section.getColumns() < 1) {
+					error(inSection + " needs at least one column");
 					ok = false;
+				}
+				ok &= wizardCondition(inSection, eClass, section.getCondition());
+				for (Field field : section.getFields()) {
+					String name = blankToNull(field.getFeature());
+					if (name == null) {
+						error(inSection + " has a field with no feature");
+						ok = false;
+						continue;
+					}
+					name = name.strip();
+					if (eClass.getEStructuralFeature(name) != null) {
+						ok &= wizardFeature(eClass, name);
+					} else if (name.contains(".") || name.startsWith("^")) {
+						try {
+							ModelPath.parse(eClass, name);
+						} catch (IllegalArgumentException e) {
+							error(eClass.getName() + "'s wizard: " + e.getMessage());
+							ok = false;
+						}
+					} else {
+						ok &= wizardFeature(eClass, name);
+					}
+					String inField = inSection + "'s field " + quote(name);
+					ok &= wizardCondition(inField, eClass, field.getCondition());
+					ok &= wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen());
+					field.setLabel(text(inField + "'s label", field.getLabel()));
+					field.setHelp(text(inField + "'s help", field.getHelp()));
 				}
 			}
 		}
 		if (ok) {
-			List<WizardPage> copy = List.copyOf(pages);
-			setting(() -> result.wizards.put(eClass, copy));
+			List<WizardPage> pagesCopy = List.copyOf(copy);
+			setting(() -> result.wizards.put(eClass, pagesCopy));
+		}
+	}
+
+	/** Checks a feature named on a wizard page; reports and returns {@code false} if it can't be filled in. */
+	private boolean wizardFeature(EClass eClass, String name) {
+		EStructuralFeature feature = eClass.getEStructuralFeature(name);
+		if (feature == null) {
+			error(eClass.getName() + "'s wizard: no feature named " + quote(name)
+					+ suggestion(name, eClass.getEAllStructuralFeatures()));
+			return false;
+		}
+		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
+				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
+			error(eClass.getName() + "'s wizard: " + quote(name)
+					+ " cannot be filled in: only changeable, single-valued attributes and references can");
+			return false;
+		}
+		return true;
+	}
+
+	/** Checks a page's, section's or field's condition, if it has one. */
+	private boolean wizardCondition(String where, EClass eClass, String condition) {
+		if (blankToNull(condition) == null) {
+			return true;
+		}
+		try {
+			Condition.parse(eClass, condition);
+			return true;
+		} catch (IllegalArgumentException e) {
+			error(where + "'s condition " + quote(condition) + ": " + e.getMessage());
+			return false;
 		}
 	}
 

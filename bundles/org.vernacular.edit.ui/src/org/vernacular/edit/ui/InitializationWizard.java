@@ -15,15 +15,20 @@ import java.util.Map;
 
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
+import org.eclipse.jface.wizard.IWizardPage;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
+import org.vernacular.edit.init.InitializationForm.FormSection;
 import org.vernacular.edit.ui.ValueFields.ValueField;
 import org.vernacular.edit.value.EditedValue;
 
@@ -54,6 +59,44 @@ public class InitializationWizard extends Wizard {
 		}
 	}
 
+	/** The next page shown for the object as it stands, skipping pages whose conditions don't hold. */
+	@Override
+	public IWizardPage getNextPage(IWizardPage page) {
+		IWizardPage next = super.getNextPage(page);
+		while (next instanceof FieldsPage fields && !form.isShown(fields.page)) {
+			next = super.getNextPage(next);
+		}
+		return next;
+	}
+
+	@Override
+	public IWizardPage getPreviousPage(IWizardPage page) {
+		IWizardPage previous = super.getPreviousPage(page);
+		while (previous instanceof FieldsPage fields && !form.isShown(fields.page)) {
+			previous = super.getPreviousPage(previous);
+		}
+		return previous;
+	}
+
+	@Override
+	public IWizardPage getStartingPage() {
+		for (IWizardPage page : getPages()) {
+			if (!(page instanceof FieldsPage fields) || form.isShown(fields.page)) {
+				return page;
+			}
+		}
+		return super.getStartingPage();
+	}
+
+	/**
+	 * Whether the form is complete: every page shown for the object as it
+	 * stands, including one whose condition has only now come to hold.
+	 */
+	@Override
+	public boolean canFinish() {
+		return form.isComplete();
+	}
+
 	@Override
 	public boolean performFinish() {
 		return form.isComplete();
@@ -70,6 +113,9 @@ public class InitializationWizard extends Wizard {
 
 		private final FormPage page;
 		private final Map<Field, ValueField> fields = new LinkedHashMap<>();
+		private final Map<Field, Label> labels = new LinkedHashMap<>();
+		private final Map<FormSection, Composite> sections = new LinkedHashMap<>();
+		private Composite composite;
 		private boolean edited;
 
 		FieldsPage(FormPage page) {
@@ -80,26 +126,56 @@ public class InitializationWizard extends Wizard {
 
 		@Override
 		public void createControl(Composite parent) {
-			Composite composite = new Composite(parent, SWT.NONE);
-			GridLayoutFactory.swtDefaults().numColumns(2).spacing(12, 5).applyTo(composite);
-			for (Field field : page.fields()) {
-				Label label = new Label(composite, SWT.NONE);
-				label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + ":");
-				ValueField valueField = ValueFields.create(composite, binding(field), form::getText, () -> {
-					edited = true;
-					update();
-				});
-				GridDataFactory.fillDefaults().grab(true, false).applyTo(valueField.getLayoutControl());
-				valueField.setEnabled(field.isEditable());
-				String description = field.getDescription();
-				if (description != null) {
-					label.setToolTipText(description);
-					valueField.getControl().setToolTipText(description);
+			composite = new Composite(parent, SWT.NONE);
+			GridLayoutFactory.swtDefaults().spacing(12, 8).applyTo(composite);
+			for (FormSection section : page.sections()) {
+				Composite body;
+				if (section.title() != null) {
+					Group group = new Group(composite, SWT.NONE);
+					group.setText(section.title());
+					GridLayoutFactory.swtDefaults().numColumns(2 * section.columns()).spacing(12, 5).applyTo(group);
+					body = group;
+				} else {
+					body = new Composite(composite, SWT.NONE);
+					GridLayoutFactory.fillDefaults().numColumns(2 * section.columns()).spacing(12, 5).applyTo(body);
 				}
-				fields.put(field, valueField);
+				GridDataFactory.fillDefaults().grab(true, false).applyTo(body);
+				sections.put(section, body);
+				for (Field field : section.fields()) {
+					Label label = new Label(body, SWT.NONE);
+					label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + ":");
+					GridDataFactory.swtDefaults().applyTo(label);
+					ValueField valueField;
+					if (field.getFeature() == null) {
+						Text text = new Text(body, SWT.BORDER | SWT.READ_ONLY);
+						text.setText(field.getText());
+						valueField = new ValueField(text, text);
+					} else {
+						valueField = ValueFields.create(body, binding(field), form::getText, () -> {
+							edited = true;
+							update();
+						});
+					}
+					GridDataFactory.fillDefaults().grab(true, false).applyTo(valueField.getLayoutControl());
+					String description = field.getDescription();
+					if (description != null) {
+						label.setToolTipText(description);
+						valueField.getControl().setToolTipText(description);
+					}
+					fields.put(field, valueField);
+					labels.put(field, label);
+				}
 			}
 			setControl(composite);
 			update();
+		}
+
+		@Override
+		public void setVisible(boolean visible) {
+			if (visible) {
+				update();
+			}
+			super.setVisible(visible);
 		}
 
 		private void update() {
@@ -107,13 +183,50 @@ public class InitializationWizard extends Wizard {
 			// A conversion problem is an error at once; a missing value is only a
 			// hint until the user has edited something, and the initializer's
 			// problems are errors from then on.
-			boolean error = page.fields().stream().anyMatch(f -> f.getError() != null)
+			boolean error = page.fields().stream().anyMatch(f -> f.isShown() && f.getError() != null)
 					|| edited && problem != null && !form.check().isEmpty()
-							&& page.fields().stream().noneMatch(f -> f.isMissing() && f.isEditable());
+							&& page.fields().stream().noneMatch(f -> f.isShown() && f.isMissing() && f.isEditable());
 			setErrorMessage(error ? problem : null);
 			setMessage(!error && problem != null && edited ? problem : null, INFORMATION);
 			setPageComplete(problem == null);
 			fields.forEach((field, valueField) -> valueField.showProblem(problemBeside(field)));
+			arrange();
+		}
+
+		/** Shows the sections and fields whose conditions hold, and enables those that can be changed. */
+		private void arrange() {
+			boolean moved = false;
+			for (Map.Entry<FormSection, Composite> section : sections.entrySet()) {
+				moved |= show(section.getValue(), form.isShown(section.getKey()));
+			}
+			for (Map.Entry<Field, ValueField> entry : fields.entrySet()) {
+				Field field = entry.getKey();
+				ValueField valueField = entry.getValue();
+				boolean shown = field.isShown();
+				moved |= show(labels.get(field), shown);
+				moved |= show(valueField.getLayoutControl(), shown);
+				valueField.setEnabled(field.isEditable());
+				if (field.getFeature() == null && valueField.getControl() instanceof Text text
+						&& !text.getText().equals(field.getText())) {
+					text.setText(field.getText());
+				}
+			}
+			if (moved && composite != null) {
+				composite.layout(true, true);
+			}
+			if (getContainer() != null && getContainer().getCurrentPage() == this) {
+				getContainer().updateButtons();
+			}
+		}
+
+		/** Shows or hides a control in its grid; returns whether that changed. */
+		private boolean show(Control control, boolean shown) {
+			if (!(control.getLayoutData() instanceof GridData data) || data.exclude == !shown) {
+				return false;
+			}
+			data.exclude = !shown;
+			control.setVisible(shown);
+			return true;
 		}
 
 		private String problemBeside(Field field) {
@@ -123,7 +236,7 @@ public class InitializationWizard extends Wizard {
 			if (!edited) {
 				return null;
 			}
-			if (field.isMissing() && field.isEditable()) {
+			if (field.isShown() && field.isMissing() && field.isEditable()) {
 				return field.getLabel() + " is required.";
 			}
 			return form.getCheckProblem(field);

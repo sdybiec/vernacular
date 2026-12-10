@@ -46,11 +46,16 @@ import org.junit.jupiter.api.Test;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
+import org.vernacular.edit.decorate.Condition;
+import org.vernacular.edit.init.Initialization.FieldLayout;
 import org.vernacular.edit.init.Initialization.Page;
+import org.vernacular.edit.init.Initialization.Section;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
+import org.vernacular.edit.init.InitializationForm.FormSection;
 import org.vernacular.edit.init.InitializationForm;
+import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.value.ValueEditor.Widget;
 import org.vernacular.validation.tests.LibraryModel;
 
@@ -334,5 +339,68 @@ class InitializationTest {
 		} finally {
 			m.bookPages.getEAnnotations().remove(annotation);
 		}
+	}
+
+	// --- layouts
+
+	@Test
+	void layoutsShowAndEnableFieldsByConditions() {
+		Page details = new Page("Details", List.of(
+				new Section("Author", 1, List.of(FieldLayout.of(m.bookAuthor),
+						FieldLayout.of(ModelPath.parse(m.book, "author.name")).withLabel("Writes as")
+								.shownWhen(Condition.parse(m.book, "author")),
+						FieldLayout.of(m.bookIsbn).enabledWhen(Condition.parse(m.book, "author"))), null),
+				new Section("Print", 2, List.of(FieldLayout.of(m.bookPages)), Condition.parse(m.book, "isbn"))),
+				null);
+		Page extras = new Page("Extras", List.of(Section.of(List.of(m.bookTitle))), Condition.parse(m.book, "isbn"));
+		Initialization initialization = Initialization.empty().wizard(m.book, List.of(details, extras));
+		assertEquals(List.of(m.bookAuthor, m.bookIsbn, m.bookPages), initialization.getPages(m.novel).get(0).features(),
+				"a subclass uses its superclass's layout; the path field has no feature");
+
+		EObject book = EcoreUtil.create(m.book);
+		InitializationForm form = new InitializationForm(book, library, initialization.getPages(m.book), factory);
+		Field author = field(form, 0, 0);
+		Field writesAs = field(form, 0, 1);
+		Field isbn = field(form, 0, 2);
+		FormSection print = form.getPages().get(0).sections().get(1);
+		assertEquals("Writes as", writesAs.getLabel());
+		assertNull(writesAs.getFeature());
+		assertFalse(writesAs.isShown());
+		assertFalse(writesAs.isEditable());
+		assertFalse(isbn.isEditable());
+		assertFalse(form.isShown(print));
+		assertEquals(List.of("Details"), form.getShownPages().stream().map(FormPage::title).toList());
+		assertTrue(form.isComplete(), "a hidden page's required title doesn't count");
+
+		author.setValue(herbert);
+		assertTrue(writesAs.isShown());
+		assertEquals("Frank Herbert", writesAs.getText());
+		assertTrue(isbn.isEditable());
+		assertThrows(IllegalStateException.class, () -> writesAs.setValue("Paul"));
+
+		assertNull(isbn.setText("978-0441013593"));
+		assertTrue(form.isShown(print));
+		assertEquals(List.of("Details", "Extras"), form.getShownPages().stream().map(FormPage::title).toList());
+		assertEquals("Title is required.", form.getProblem());
+	}
+
+	@Test
+	void aWidgetHintChoosesANamedEditor() {
+		Page page = new Page("Book", List.of(new Section(null, 1,
+				List.of(FieldLayout.of(m.bookTitle).withWidget("multiLine").withHelp("The full title"),
+						FieldLayout.of(m.bookIsbn).withWidget("no such")),
+				null)), null);
+		InitializationForm form = new InitializationForm(EcoreUtil.create(m.book), library, List.of(page), factory);
+		assertEquals(Widget.MULTI_LINE, field(form, 0, 0).getWidget());
+		assertEquals("The full title", field(form, 0, 0).getDescription());
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> field(form, 0, 1).getWidget());
+		assertTrue(e.getMessage().startsWith("No value editor 'no such' for isbn"), e.getMessage());
+	}
+
+	@Test
+	void aSectionNeedsAColumnAndAFieldAFeatureOrAPath() {
+		assertThrows(IllegalArgumentException.class, () -> new Section(null, 0, List.of(), null));
+		assertThrows(IllegalArgumentException.class,
+				() -> new FieldLayout(m.bookTitle, ModelPath.parse(m.book, "author.name"), null, null, null, null, null));
 	}
 }

@@ -217,6 +217,22 @@ public final class ValueEditors {
 		return new EditedValue(object, feature, feature.getEType(), find(feature), this);
 	}
 
+	/**
+	 * How one feature of one object is edited with a named editor, such as a
+	 * layout's widget hint.
+	 *
+	 * @throws IllegalArgumentException if nobody registered an editor of that
+	 *                                  name
+	 */
+	public EditedValue edit(EObject object, EStructuralFeature feature, String editorName) {
+		ValueEditor editor = byName.get(editorName);
+		if (editor == null) {
+			throw new IllegalArgumentException("No value editor '" + editorName + "' for " + feature.getName()
+					+ "; known editors are " + new TreeSet<>(byName.keySet()));
+		}
+		return new EditedValue(object, feature, feature.getEType(), editor, this);
+	}
+
 	/** How a value of a type, such as an operation's parameter, is edited. */
 	public EditedValue edit(EClassifier type) {
 		return new EditedValue(null, null, type, find(type), this);
