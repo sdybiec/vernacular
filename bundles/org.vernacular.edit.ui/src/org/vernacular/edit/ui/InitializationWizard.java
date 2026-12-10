@@ -9,6 +9,7 @@
  */
 package org.vernacular.edit.ui;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,9 +43,20 @@ import org.vernacular.edit.value.EditedValue;
 public class InitializationWizard extends Wizard {
 
 	private final InitializationForm form;
+	private final WizardReplacements replacements;
+	private final Map<IWizardPage, FormPage> formPages = new HashMap<>();
 
 	public InitializationWizard(InitializationForm form, String windowTitle) {
+		this(form, windowTitle, null);
+	}
+
+	/**
+	 * @param replacements pages replacing some of the form's pages; may be
+	 *                     {@code null}
+	 */
+	public InitializationWizard(InitializationForm form, String windowTitle, WizardReplacements replacements) {
 		this.form = form;
+		this.replacements = replacements;
 		setWindowTitle(windowTitle);
 	}
 
@@ -55,7 +67,11 @@ public class InitializationWizard extends Wizard {
 	@Override
 	public void addPages() {
 		for (FormPage page : form.getPages()) {
-			addPage(new FieldsPage(page));
+			WizardReplacements.PageFactory factory = replacements == null ? null
+					: replacements.getPage(form.getObject().eClass(), page.title());
+			IWizardPage wizardPage = factory == null ? new FieldsPage(page) : factory.create(form, page);
+			formPages.put(wizardPage, page);
+			addPage(wizardPage);
 		}
 	}
 
@@ -63,7 +79,7 @@ public class InitializationWizard extends Wizard {
 	@Override
 	public IWizardPage getNextPage(IWizardPage page) {
 		IWizardPage next = super.getNextPage(page);
-		while (next instanceof FieldsPage fields && !form.isShown(fields.page)) {
+		while (next != null && !shown(next)) {
 			next = super.getNextPage(next);
 		}
 		return next;
@@ -72,7 +88,7 @@ public class InitializationWizard extends Wizard {
 	@Override
 	public IWizardPage getPreviousPage(IWizardPage page) {
 		IWizardPage previous = super.getPreviousPage(page);
-		while (previous instanceof FieldsPage fields && !form.isShown(fields.page)) {
+		while (previous != null && !shown(previous)) {
 			previous = super.getPreviousPage(previous);
 		}
 		return previous;
@@ -81,7 +97,7 @@ public class InitializationWizard extends Wizard {
 	@Override
 	public IWizardPage getStartingPage() {
 		for (IWizardPage page : getPages()) {
-			if (!(page instanceof FieldsPage fields) || form.isShown(fields.page)) {
+			if (shown(page)) {
 				return page;
 			}
 		}
@@ -90,11 +106,26 @@ public class InitializationWizard extends Wizard {
 
 	/**
 	 * Whether the form is complete: every page shown for the object as it
-	 * stands, including one whose condition has only now come to hold.
+	 * stands, including one whose condition has only now come to hold, and
+	 * every replaced page shown says it is complete.
 	 */
 	@Override
 	public boolean canFinish() {
-		return form.isComplete();
+		if (!form.isComplete()) {
+			return false;
+		}
+		for (IWizardPage page : getPages()) {
+			if (!(page instanceof FieldsPage) && shown(page) && !page.isPageComplete()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Whether a page is shown: its form page's condition, if any, holds of the object as it stands. */
+	private boolean shown(IWizardPage page) {
+		FormPage formPage = formPages.get(page);
+		return formPage == null || form.isShown(formPage);
 	}
 
 	@Override

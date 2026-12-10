@@ -94,11 +94,12 @@ public class InitializingCreateChildAction extends CreateChildAction {
 
 	/**
 	 * Lets the user fill in the form, and returns whether to create the object.
-	 * Opens an {@link InitializationWizard}; override to fill it in another
+	 * Opens an {@link InitializationWizard}, or the one that
+	 * {@link WizardReplacements} put in its place; override to fill it in another
 	 * way.
 	 */
 	protected boolean initialize(InitializationForm form) {
-		return NewObjects.openWizard(form);
+		return NewObjects.openWizard(form, initialization);
 	}
 
 }

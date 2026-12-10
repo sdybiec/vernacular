@@ -716,6 +716,18 @@ initialization.wizard(BOOK, List.of(new Page("Details", List.of(
                         .shownWhen(Condition.parse(BOOK, "author"))), null)), null)));
 ```
 
+What a layout can't express is written in SWT. `WizardReplacements` replaces one page of a
+class's wizard by its title, or the whole wizard, for the class and its subclasses. Either
+gets the same `InitializationForm`, so the class's initializer still checks the form and
+creates the object on Finish. A replacement wizard opens even for a class without pages, and
+Finish waits for a replacement page to say it is complete:
+
+```java
+WizardReplacements.of(initialization)
+        .page(BOOK, "Details", (form, page) -> new BookDetailsPage(form))
+        .wizard(WRITER, (form, title) -> new WriterWizard(form, title));
+```
+
 `InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
 field per feature, each edited by its [value editor](#value-editors): text in the value's
 display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for

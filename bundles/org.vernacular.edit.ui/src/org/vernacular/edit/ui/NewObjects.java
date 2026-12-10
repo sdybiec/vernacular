@@ -37,7 +37,7 @@ final class NewObjects {
 	/**
 	 * Prepares a new object with its class's initializer, lets the user fill
 	 * it in if its class has wizard pages, its own or from its features'
-	 * categories, and returns the command to run:
+	 * categories, or a replacement wizard, and returns the command to run:
 	 * the given one, or with an initializer one that also creates or changes
 	 * related objects. Returns {@code null} if the user cancelled.
 	 *
@@ -57,7 +57,7 @@ final class NewObjects {
 				? adapterDomain.getAdapterFactory()
 				: null;
 		List<Page> pages = initialization.getPages(child, adapterFactory);
-		if (!pages.isEmpty()) {
+		if (!pages.isEmpty() || WizardReplacements.of(initialization).getWizard(child.eClass()) != null) {
 			InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
 			form.setInitializer(initializer, creation);
 			if (!initialize.test(form)) {
@@ -68,12 +68,16 @@ final class NewObjects {
 		return initializer == null ? command : new CreationCommand(command, initializer, creation);
 	}
 
-	/** Opens an {@link InitializationWizard} for a form; returns whether the user chose Finish. */
-	static boolean openWizard(InitializationForm form) {
+	/**
+	 * Opens the wizard for a form, an {@link InitializationWizard} unless the
+	 * initialization's {@link WizardReplacements} replace it; returns whether
+	 * the user chose Finish.
+	 */
+	static boolean openWizard(InitializationForm form, Initialization initialization) {
 		String title = "New " + DisplayNames.name(form.getObject().eClass());
 		Display display = Display.getCurrent();
 		WizardDialog dialog = new WizardDialog(display == null ? null : display.getActiveShell(),
-				new InitializationWizard(form, title));
+				WizardReplacements.of(initialization).createWizard(form, title));
 		return dialog.open() == Window.OK;
 	}
 }
