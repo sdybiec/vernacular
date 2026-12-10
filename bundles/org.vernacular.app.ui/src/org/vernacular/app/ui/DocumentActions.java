@@ -37,6 +37,7 @@ import org.vernacular.app.DocumentListener;
 import org.vernacular.app.Exporter;
 import org.vernacular.app.Importer;
 import org.vernacular.app.ModelDocument;
+import org.vernacular.app.ModelJobs;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.edit.find.FindQuery;
 import org.vernacular.edit.find.FindResult;
@@ -221,9 +222,17 @@ public class DocumentActions {
 			labels.dispose();
 		}
 		FindDialog.Request request = interaction.askFind(shell.getShell(), label);
-		if (request != null) {
-			find(request.query(), request.inSelection() && selected != null ? selected : document.getRoot());
+		if (request == null) {
+			return;
 		}
+		EObject scope = request.inSelection() && selected != null ? selected : document.getRoot();
+		// With a thread-safe model access, as transactions give, the search runs as a background job.
+		ModelJobs.read(document, "Find", () -> document.getFinder().find(scope, request.query(),
+				document.getLabelAdapterFactory()), shell.getShell().getDisplay()::asyncExec, result -> {
+					if (!shell.getShell().isDisposed()) {
+						show(result);
+					}
+				});
 	}
 
 	/**
@@ -231,7 +240,14 @@ public class DocumentActions {
 	 * the matches in the Find view, opening it if the workbench is running.
 	 */
 	public FindResult find(FindQuery query, EObject scope) {
-		FindResult result = document.getFinder().find(scope, query, document.getLabelAdapterFactory());
+		FindResult result = document.getModelAccess()
+				.read(() -> document.getFinder().find(scope, query, document.getLabelAdapterFactory()));
+		show(result);
+		return result;
+	}
+
+	/** Shows {@code result} in the Find view, opening it if the workbench is running. */
+	private void show(FindResult result) {
 		IWorkbenchWindow window = PlatformUI.isWorkbenchRunning()
 				? PlatformUI.getWorkbench().getActiveWorkbenchWindow()
 				: null;
@@ -244,7 +260,6 @@ public class DocumentActions {
 						new BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
 			}
 		}
-		return result;
 	}
 
 	/** The object selected in the active part, if it is in the document. */

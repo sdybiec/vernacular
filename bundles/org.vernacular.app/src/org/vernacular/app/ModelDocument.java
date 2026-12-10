@@ -19,9 +19,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
-import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
-import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.notify.AdapterFactory;
@@ -58,6 +56,7 @@ import com.humanfactor.bindery.core.EDocumentCommandStack;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentStackOperation;
 import com.humanfactor.bindery.core.EDocumentException;
 import com.humanfactor.bindery.core.EDocumentWarningHandler;
 
@@ -70,9 +69,11 @@ import com.humanfactor.bindery.core.EDocumentWarningHandler;
  * with an older version of its metamodel is upgraded with Cambium as it opens,
  * once the {@linkplain #setWarningHandler warning handler} agrees.
  * <p>
- * Each open model has its own {@link VernacularEditingDomain}, built on the
- * Bindery document's command stack and resource set; the command stack holds
- * the dirty state. {@link #getEditingDomain()} is the open model's domain, so
+ * Each open model has its own editing domain, built on the Bindery
+ * document's command stack and resource set; the command stack holds the
+ * dirty state. By default it is a {@link VernacularEditingDomain};
+ * {@link #setDomains(DocumentDomains)} makes other kinds, such as
+ * transactional ones. {@link #getEditingDomain()} is the open model's domain, so
  * parts ask for it again when a model {@linkplain DocumentListener#opened opens}
  * or {@linkplain DocumentListener#closed closes}; while no model is open it is
  * an empty domain. The item providers and the validation stay the same for the
@@ -127,6 +128,11 @@ public class ModelDocument {
 	};
 	private static final ChangeBatches NO_BATCHES = new ChangeBatches();
 	private Reactions reactions;
+	/** Stops reactions that the domains run in their own way, or {@code null}. */
+	private Runnable ownReactions;
+	private DocumentDomains domains = DocumentDomains.STANDARD;
+	/** For each Bindery action running, what ends the changes allowed in the domains it made. */
+	private final java.util.Deque<List<Runnable>> binderyActions = new java.util.ArrayDeque<>();
 	/**
 	 * Tells the reactions when the command stack starts executing, undoing or
 	 * redoing a command; added after the batching, so the reactions it undoes
@@ -194,7 +200,31 @@ public class ModelDocument {
 		this.rootClass = rootClass;
 		this.adapterFactory = adapterFactory;
 		this.deletionRules = deletionRules;
-		this.domain = newDomain(new BasicCommandStack(), null, resource -> false);
+		this.domain = newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false);
+	}
+
+	/**
+	 * Makes this document's editing domains and command stacks with
+	 * {@code domains}, such as {@code org.vernacular.transaction}'s
+	 * transactional ones; by default {@link DocumentDomains#STANDARD}. Set it
+	 * while no model is open.
+	 *
+	 * @throws IllegalStateException if a model is open
+	 */
+	public void setDomains(DocumentDomains domains) {
+		if (edocument != null) {
+			throw new IllegalStateException("Set the domains while no model is open");
+		}
+		this.domains = Objects.requireNonNull(domains, "domains");
+		this.domain = newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false);
+		if (validation != null) {
+			validation.setEditingDomain(domain);
+		}
+	}
+
+	/** What makes this document's editing domains and command stacks. */
+	public DocumentDomains getDomains() {
+		return domains;
 	}
 
 	/** Makes a model's package known to a resource set, so that models of dynamic packages load. */
@@ -298,8 +328,15 @@ public class ModelDocument {
 			reactions.detach();
 			reactions = null;
 		}
+		if (ownReactions != null) {
+			ownReactions.run();
+			ownReactions = null;
+		}
 		if (edocument != null && behavior != null && behavior.hasReactions()) {
-			reactions = Reactions.attach(domain, behavior);
+			ownReactions = domains.attachReactions(domain, behavior);
+			if (ownReactions == null) {
+				reactions = Reactions.attach(domain, behavior);
+			}
 		}
 	}
 
@@ -495,7 +532,7 @@ public class ModelDocument {
 					+ root.eClass().getName() + ".");
 		}
 		try {
-			replace(getEngines().create(uri, root, actionOptions(), null));
+			replace(bindery(null, () -> getEngines().create(uri, root, actionOptions(), null)));
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
@@ -531,7 +568,7 @@ public class ModelDocument {
 		}
 		EDocument opened;
 		try {
-			opened = getEngines().open(uri, openOptions, null);
+			opened = bindery(null, () -> getEngines().open(uri, openOptions, null));
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
@@ -648,7 +685,10 @@ public class ModelDocument {
 			return before;
 		}
 		try {
-			edocument.save(actionOptions(), null);
+			bindery(domain, () -> {
+				edocument.save(actionOptions(), null);
+				return null;
+			});
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
@@ -670,7 +710,10 @@ public class ModelDocument {
 			return before;
 		}
 		try {
-			edocument.saveAs(uri, actionOptions(), null);
+			bindery(domain, () -> {
+				edocument.saveAs(uri, actionOptions(), null);
+				return null;
+			});
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
@@ -692,8 +735,23 @@ public class ModelDocument {
 	private Map<String, Object> actionOptions() {
 		Map<String, Object> result = new HashMap<>(options);
 		result.put(EDocument.OPTION_ADAPTER_FACTORY_PROVIDER, (AdapterFactoryProvider) () -> adapterFactory);
-		result.put(EDocument.OPTION_EDITING_DOMAIN_FACTORY, (EDocumentEditingDomainFactory) parts -> newDomain(
-				parts.commandStack(), parts.resourceSet(), parts.readOnly()));
+		result.put(EDocument.OPTION_EDITING_DOMAIN_FACTORY, new EDocumentEditingDomainFactory() {
+			@Override
+			public EDocumentCommandStack createCommandStack(EDocumentStackOperation operation) {
+				return domains.createCommandStack(operation);
+			}
+
+			@Override
+			public AdapterFactoryEditingDomain createEditingDomain(Parts parts) {
+				AdapterFactoryEditingDomain created = newDomain(parts.commandStack(), parts.resourceSet(),
+						parts.readOnly());
+				List<Runnable> allowed = binderyActions.peek();
+				if (allowed != null) {
+					allowed.add(domains.allowChanges(created));
+				}
+				return created;
+			}
+		});
 		return result;
 	}
 
@@ -701,24 +759,18 @@ public class ModelDocument {
 	 * A domain on a command stack and resource set, which the domain creates if
 	 * {@code null}, that keeps Bindery's read-only rule (SPI-06).
 	 */
-	private VernacularEditingDomain newDomain(CommandStack commandStack, ResourceSet resourceSet,
+	private AdapterFactoryEditingDomain newDomain(EDocumentCommandStack commandStack, ResourceSet resourceSet,
 			Predicate<Resource> readOnly) {
-		VernacularEditingDomain created = resourceSet == null
-				? new VernacularEditingDomain(adapterFactory, commandStack, deletionRules) {
-					@Override
-					public boolean isReadOnly(Resource resource) {
-						return readOnly.test(resource) || super.isReadOnly(resource);
-					}
-				}
-				: new VernacularEditingDomain(adapterFactory, commandStack, resourceSet, deletionRules) {
-					@Override
-					public boolean isReadOnly(Resource resource) {
-						return readOnly.test(resource) || super.isReadOnly(resource);
-					}
-				};
+		AdapterFactoryEditingDomain created = domains.createDomain(adapterFactory, commandStack, resourceSet,
+				deletionRules, readOnly);
 		register(created.getResourceSet(), rootClass.getEPackage());
-		if (interaction != null) {
-			created.setInteraction(interaction);
+		ModelAccess access = domains.createAccess(created);
+		if (access != null) {
+			ModelAccess.install(created, access);
+		}
+		VernacularCommands commands = VernacularCommands.of(created);
+		if (interaction != null && commands != null) {
+			commands.setInteraction(interaction);
 		}
 		return created;
 	}
@@ -737,7 +789,7 @@ public class ModelDocument {
 			derivedFeatureNotifier = null;
 		}
 		edocument = next;
-		domain = next == null ? newDomain(new BasicCommandStack(), null, resource -> false)
+		domain = next == null ? newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false)
 				: next.getEditingDomain();
 		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
 		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
@@ -764,9 +816,39 @@ public class ModelDocument {
 		fireDirtyIfChanged();
 	}
 
+	/** A Bindery action, which may change the model outside commands. */
+	@FunctionalInterface
+	private interface BinderyAction<T> {
+		T run() throws EDocumentException;
+	}
+
+	/**
+	 * Runs a Bindery action with changes allowed in {@code existing}, if not
+	 * {@code null}, and in each domain it makes.
+	 */
+	private <T> T bindery(AdapterFactoryEditingDomain existing, BinderyAction<T> action) throws EDocumentException {
+		Runnable existingAllowed = existing == null ? null : domains.allowChanges(existing);
+		List<Runnable> allowed = new ArrayList<>();
+		binderyActions.push(allowed);
+		try {
+			return action.run();
+		} finally {
+			binderyActions.pop();
+			for (int i = allowed.size() - 1; i >= 0; i--) {
+				allowed.get(i).run();
+			}
+			if (existingAllowed != null) {
+				existingAllowed.run();
+			}
+		}
+	}
+
 	private void closeQuietly(EDocument document) {
 		try {
-			document.close(UnsavedChanges.DISCARD, actionOptions(), null);
+			bindery(document.getEditingDomain(), () -> {
+				document.close(UnsavedChanges.DISCARD, actionOptions(), null);
+				return null;
+			});
 		} catch (EDocumentException | RuntimeException e) {
 			// Discarding writes nothing; the model is unloaded either way.
 		}

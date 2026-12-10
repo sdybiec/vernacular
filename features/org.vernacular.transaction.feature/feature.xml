@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Optional: only applications that use transactions install it, and with it EMF Transaction and
+     EMF Validation from the Eclipse release the repository references. -->
+<feature
+      id="org.vernacular.transaction.feature"
+      label="Vernacular Transactions"
+      version="0.1.0.qualifier"
+      provider-name="Vernacular">
+
+   <description>
+      Optional transactional editing domains for Vernacular documents, on EMF Transaction.
+   </description>
+
+   <copyright>
+      Copyright (c) 2026 Vernacular contributors.
+   </copyright>
+
+   <license url="https://www.eclipse.org/legal/epl-2.0/">
+      This program and the accompanying materials are made available under the terms of the
+      Eclipse Public License 2.0, which is available at https://www.eclipse.org/legal/epl-2.0/.
+
+      SPDX-License-Identifier: EPL-2.0
+   </license>
+
+   <requires>
+      <import feature="org.vernacular.feature" version="0.1.0" match="greaterOrEqual"/>
+   </requires>
+
+   <plugin
+         id="org.vernacular.transaction"
+         version="0.0.0"/>
+
+</feature>
