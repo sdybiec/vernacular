@@ -12,6 +12,12 @@
    <feature id="org.vernacular.tools.feature.source" version="0.0.0">
       <category name="vernacular.sources"/>
    </feature>
+   <feature id="org.vernacular.transaction.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="org.vernacular.transaction.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
    <feature id="org.vernacular.bindery.feature" version="0.0.0">
       <category name="vernacular.dependencies"/>
    </feature>

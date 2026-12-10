@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Vernacular Transactions
+Bundle-SymbolicName: org.vernacular.transaction
+Bundle-Version: 0.1.0.qualifier
+Bundle-Vendor: Vernacular
+Bundle-License: EPL-2.0
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: org.vernacular.transaction
+Require-Bundle: org.vernacular.app;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ org.eclipse.emf.transaction;bundle-version="[1.10.0,2.0.0)";visibility:=reexport,
+ org.eclipse.core.jobs;bundle-version="[3.10.0,4.0.0)"
+Export-Package: org.vernacular.transaction;version="0.1.0"

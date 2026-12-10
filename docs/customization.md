@@ -653,10 +653,34 @@ factory.
     of their own. Partitioned models need the same.
   - The deletion rules move out of the editing domain subclass, into a command factory both
     kinds of domain use.
+    **Built** (stage 14): `VernacularCommands` makes safe deletion, the editing policies'
+    commands, group and partition nodes as their values, and undo labels for any domain that
+    implements `VernacularDomain`; `VernacularEditingDomain` is one such domain.
 - **User interface rules.** No code holds a transaction on the user interface thread while
   waiting for a job that needs that thread. Where a job must touch the user interface during a
   transaction, it uses EMF Transaction's privileged runnables.
 - **Tests** run with both kinds of editing domain.
+
+**Built** (stage 14): `org.vernacular.transaction`, in its own optional feature.
+`TransactionalDomains`, set with `ModelDocument.setDomains`, makes each model's
+`TransactionalVernacularDomain` on a `DocumentCommandStack` (EMF Transaction's stack with
+Bindery's save tracking and execution listeners), a `TransactionalAccess`, and reactions as
+triggers. Where the build differs from the design above:
+
+- **Batches** open and close inside each command's transaction rather than coming from a
+  post-commit listener: a derived feature's notification is a change notification, which EMF
+  Transaction refuses outside a write transaction. Reactions, as triggers, run as the
+  transaction commits, after the command's batch, so their changes update on their own.
+- **Bindery's own changes.** Bindery's engines change resources outside commands when they
+  create, open, save and close a model, which a transactional domain refuses.
+  `DocumentDomains.allowChanges` lets the document run each Bindery action in a write
+  transaction without undo, triggers or validation, on the existing domain and on each one
+  the action makes.
+- **Undo names the change.** When triggers join a command, EMF Transaction puts a compound
+  of the two on the stack; `DocumentCommandStack` gives it the command's label.
+- **Jobs.** `ModelJobs` in `org.vernacular.app` reads or executes in a job when the
+  document's access is thread-safe, and hands the result to an executor such as the
+  display's `asyncExec` after the transaction ends. Edit > Find uses it.
 
 The roadmap plans the batching and the model access interface in stage 7, and the optional
 bundle in stage 14.

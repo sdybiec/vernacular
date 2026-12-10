@@ -624,13 +624,18 @@ undone, `change(runnable)` makes a change that isn't undone, such as loading, as
 
 `ModelAccess.of(domain)` gives a domain's access: by default a `CommandStackAccess`, which
 executes commands on the domain's command stack as an EMF editor does. `ModelAccess.install`
-gives a domain another one, so how changes are made is decided in one place; an optional
-transactional access is planned. A `ModelDocument` gives its own with `getModelAccess()`.
+gives a domain another one, so how changes are made is decided in one place; the optional
+`org.vernacular.transaction` bundle gives a transactional one ([Transactions](#transactions)).
+A `ModelDocument` gives its own with `getModelAccess()`.
 
 ### Deleting safely
 
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
-action follows the model's deletion rules. A reference's `onDelete` annotation, with the domain
+action follows the model's deletion rules. Its commands come from `VernacularCommands`, so
+another kind of domain, such as a transactional one, gets the same by implementing
+`VernacularDomain` and passing `createCommand` to `getCommands().createCommand(...)`;
+`VernacularCommands.of(domain)` finds them. `ModelDocument.getEditingDomain()` returns an
+`AdapterFactoryEditingDomain` of either kind. A reference's `onDelete` annotation, with the domain
 source `http://www.vernacular.org/model`, says what happens to an object when the object it
 refers to is deleted:
 
@@ -1294,6 +1299,50 @@ the preference pages from them, under Window > Preferences.
 - Values are kept in the workbench's instance preferences, so they last between sessions; a
   value equal to the default isn't stored. `PreferencePages.useWorkbenchStore` picks the node.
 
+### Transactions
+
+A document can keep its model in a transactional editing domain from EMF Transaction, for
+diagrams over the same model (Sirius and GMF need one), background jobs that read or change it,
+or validation that rolls back a bad change. Batching notifications per command doesn't need it:
+every document already does that ([Once per command](#once-per-command)). Add the optional
+`org.vernacular.transaction` bundle, from the `org.vernacular.transaction.feature` feature,
+which brings EMF Transaction and EMF Validation from the Eclipse release, and set the domains
+before a model opens:
+
+```java
+document.setDomains(new TransactionalDomains());
+```
+
+Everything else works as without transactions:
+
+- Commands run in the stack's transactions; Undo, Redo, dirty state and saving are unchanged,
+  partitioned models included.
+- `getModelAccess()` is a `TransactionalAccess`, which may be used from any thread:
+  `execute` runs a command in a transaction, `change` makes a change without undo in a write
+  transaction of its own, and `read` reads in a read-only one. A change outside a transaction is
+  refused, as EMF Transaction refuses it.
+- A behavior's reactions run as triggers: they join the transaction, and one Undo takes back
+  a change and its reactions. Undo names the change, not its reactions.
+- Validation on commit is off: Vernacular's validation runs after each change and reports
+  problems, as without transactions. `new TransactionalDomains().setValidateOnCommit(true)`
+  turns on EMF Transaction's, so a change that breaks an error-level live constraint of EMF
+  Validation is rolled back.
+- Bindery's own changes when it creates, opens, saves and closes a model run in a write
+  transaction without undo, triggers or validation.
+
+`ModelJobs` runs reads and commands in a background job when the document's access is
+thread-safe, and on the calling thread otherwise, and hands the result to a callback on the
+executor given, such as the display's `asyncExec`. Edit > Find uses it, so with transactions a
+search runs in the background:
+
+```java
+ModelJobs.read(document, "Count books", () -> books(document.getRoot()).size(),
+        display::asyncExec, count -> label.setText(count + " books"));
+```
+
+Another `DocumentDomains` can supply other kinds of domain: it makes the command stack, the
+domain, the model access and how reactions run.
+
 ### Model versions
 
 Models change. When a model is defined in `.ecore` files rather than generated, keep one file per
@@ -1619,10 +1668,12 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
+| `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/org.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
+| `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction and EMF Validation |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
@@ -1632,6 +1683,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
+| `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 

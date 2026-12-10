@@ -55,12 +55,14 @@
     <module>bundles/org.vernacular.edit.ui</module>
     <module>bundles/org.vernacular.app</module>
     <module>bundles/org.vernacular.app.ui</module>
+    <module>bundles/org.vernacular.transaction</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>
     <module>bundles/org.vernacular.file.ui</module>
     <module>features/org.vernacular.bindery.feature</module>
     <module>features/org.vernacular.feature</module>
     <module>features/org.vernacular.tools.feature</module>
+    <module>features/org.vernacular.transaction.feature</module>
     <module>releng/org.vernacular.repository</module>
     <module>examples/org.vernacular.examples.library</module>
     <module>tests/org.vernacular.validation.tests</module>
@@ -70,6 +72,7 @@
     <module>tests/org.vernacular.edit.ui.tests</module>
     <module>tests/org.vernacular.app.tests</module>
     <module>tests/org.vernacular.app.ui.tests</module>
+    <module>tests/org.vernacular.transaction.tests</module>
     <module>tests/org.vernacular.app.codegen.tests</module>
     <module>tests/org.vernacular.file.ui.tests</module>
     <module>tests/org.vernacular.examples.library.tests</module>

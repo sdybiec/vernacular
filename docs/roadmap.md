@@ -258,11 +258,11 @@ design is in [customization.md](customization.md#transactions-optional).
 | | |
 |---|---|
 | ✅ | Bindery: the editing domain factory can supply a command stack that is both transactional and an `EDocumentCommandStack`, partitioned models included (Bindery's SPI-06; Vernacular builds against it) |
-| | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use |
-| | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface |
-| | Batches from a post-commit listener; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, off by default, with validation after commit instead |
+| ✅ | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use: `VernacularCommands`, found through `VernacularDomain`, which also makes the policies' commands and the undo labels |
+| ✅ | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface (`TransactionalDomains`, set on a document with `setDomains`, in the optional `org.vernacular.transaction.feature`) |
+| ✅ | Batches inside each command's transaction, since a derived feature's notification needs a write transaction; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, off by default, with validation after commit instead |
 | | Workbench undo through EMF Workspace, an option off by default: commands also go into the Eclipse operation history, with one undo context per document; Vernacular's Undo and Redo come from the document, so they use the workbench's undo handlers when it's on |
-| | Background jobs read and write through the model access interface in transactions; no transaction held on the user interface thread while waiting on a job, and privileged runnables where a job must reach it |
+| ✅ | Background jobs read and write through the model access interface in transactions (`ModelJobs`, which Find uses); no transaction held on the user interface thread while waiting on a job, and a job's result reaches the user interface after its transaction ends, so it needs no privileged runnables |
 | | The test suite runs with both kinds of editing domain, and Librarian can run with either |
 
 Eclipse 2025-09 ships EMF Transaction 1.10.0, EMF Validation 1.9.0 (which EMF Transaction

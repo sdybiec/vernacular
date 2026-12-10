@@ -48,6 +48,16 @@ public interface ModelAccess {
 	<T> T read(Supplier<T> reader);
 
 	/**
+	 * Whether this access may be used from any thread, such as from a
+	 * background job; by default {@code false}, so the model is read and
+	 * changed only on the thread that owns it (the user interface's). The
+	 * transactional access of {@code org.vernacular.transaction} is.
+	 */
+	default boolean isThreadSafe() {
+		return false;
+	}
+
+	/**
 	 * Returns the access installed for a domain, or, if none is, one that uses
 	 * the domain's command stack.
 	 */
