@@ -277,8 +277,15 @@ public final class LabelTemplate implements ComputedText {
 
 	private record Value(ModelPath path, boolean count) implements Part {
 
-		/** An enumeration value is shown by its display name; anything else by valueText. */
+		/**
+		 * A password is shown as dots; an enumeration value by its display name;
+		 * anything else by valueText.
+		 */
 		String text(Object resolved, Function<Object, String> valueText) {
+			if (!count && path.last() instanceof FeatureStep step
+					&& org.vernacular.edit.value.ValueEditors.isPassword(step.feature())) {
+				return org.vernacular.edit.value.ValueEditors.hidden(resolved);
+			}
 			if (!count && path.last() instanceof FeatureStep step
 					&& step.feature().getEType() instanceof org.eclipse.emf.ecore.EEnum eEnum
 					&& !(resolved instanceof Collection<?>)) {

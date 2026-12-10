@@ -9,6 +9,7 @@
  */
 package org.vernacular.edit.ui.properties;
 
+import java.time.LocalDate;
 import java.util.Objects;
 
 import org.eclipse.emf.ecore.EObject;
@@ -20,9 +21,15 @@ import org.eclipse.jface.viewers.ColorCellEditor;
 import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Layout;
+import org.eclipse.swt.widgets.Spinner;
+import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.ui.ValueFields;
 import org.vernacular.edit.value.EditedValue;
 import org.vernacular.edit.value.ValueEditor;
@@ -69,9 +76,12 @@ public final class ValueCellEditors {
 		case COLOR -> feature.getEType() == EcorePackage.Literals.ESTRING ? new HexColorCellEditor(parent)
 				: new ColorCellEditor(parent);
 		case SUGGEST -> new SuggestionCellEditor(parent, edited.getSuggestions());
-		// A date, spinner or slider is typed in its display format in a cell.
-		case TEXT, MULTI_LINE, DATE, SPINNER, SLIDER -> edited.isStoredText() || feature.isMany() ? null
+		// A slider is typed in its display format in a cell.
+		case TEXT, MULTI_LINE, SLIDER -> edited.isStoredText() || feature.isMany() ? null
 				: text(parent, edited, descriptor.getDisplayName(object));
+		case DATE -> edited.isStoredText() || feature.isMany() ? null
+				: new DateCellEditor(parent, edited, descriptor.getDisplayName(object));
+		case SPINNER -> feature.isMany() ? null : new SpinnerCellEditor(parent, edited);
 		case CHECKLIST -> new FeatureValuesCellEditor(parent, object, descriptor);
 		case PASSWORD -> new FormattedTextCellEditor(parent, edited, descriptor.getDisplayName(object),
 				SWT.SINGLE | SWT.PASSWORD);
@@ -109,8 +119,135 @@ public final class ValueCellEditors {
 		}
 	}
 
+	/**
+	 * A date typed in its display format, with a button that opens the same
+	 * calendar as a date field.
+	 */
+	static final class DateCellEditor extends FormattedTextCellEditor {
+
+		private final EditedValue edited;
+		private final String label;
+		private Button pick;
+
+		DateCellEditor(Composite parent, EditedValue edited, String label) {
+			super(parent, edited, label, SWT.SINGLE, true);
+			this.edited = edited;
+			this.label = label;
+			create(parent);
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			Composite cell = new Composite(parent, SWT.NONE);
+			Text typed = (Text) super.createControl(cell);
+			pick = new Button(cell, SWT.PUSH);
+			pick.setText("...");
+			pick.setToolTipText("Pick a day");
+			cell.setLayout(new Layout() {
+				@Override
+				protected Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
+					Point text = typed.computeSize(SWT.DEFAULT, SWT.DEFAULT, flushCache);
+					Point button = pick.computeSize(SWT.DEFAULT, SWT.DEFAULT, flushCache);
+					return new Point(text.x + button.x, Math.max(text.y, button.y));
+				}
+
+				@Override
+				protected void layout(Composite composite, boolean flushCache) {
+					Rectangle area = composite.getClientArea();
+					int width = Math.min(area.width, pick.computeSize(SWT.DEFAULT, area.height, flushCache).x);
+					typed.setBounds(0, 0, area.width - width, area.height);
+					pick.setBounds(area.width - width, 0, width, area.height);
+				}
+			});
+			pick.addListener(SWT.Selection, e -> pick(typed));
+			return cell;
+		}
+
+		private void pick(Text typed) {
+			Object current;
+			try {
+				current = edited.parse(typed.getText(), label);
+			} catch (IllegalArgumentException invalid) {
+				current = null;
+			}
+			LocalDate day = ValueFields.pickDay(typed.getShell(), EditedValue.toDay(current));
+			if (day != null) {
+				String shown = edited.toText(edited.withDay(current, day));
+				typed.setText(shown == null ? "" : shown);
+				// A picked day is a choice made: apply it at once.
+				markDirty();
+				fireApplyEditorValue();
+				deactivate();
+			} else if (!typed.isDisposed()) {
+				typed.setFocus();
+			}
+		}
+
+		@Override
+		protected void focusLost() {
+			// Moving to the button keeps the cell open.
+			if (pick != null && !pick.isDisposed() && pick.getDisplay().getCursorControl() == pick) {
+				return;
+			}
+			super.focusLost();
+		}
+	}
+
+	/** A whole number that always has a value, in a spinner within its range; it can also be typed. */
+	static final class SpinnerCellEditor extends CellEditor {
+
+		private final EditedValue edited;
+		private Spinner spinner;
+
+		SpinnerCellEditor(Composite parent, EditedValue edited) {
+			super(parent, SWT.NONE);
+			this.edited = edited;
+			int min = (int) Math.max(Integer.MIN_VALUE, edited.getRange().min());
+			int max = (int) Math.min(Integer.MAX_VALUE, edited.getRange().max());
+			spinner.setValues(min, min, max, 0, 1, 10);
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			spinner = new Spinner(parent, SWT.NONE);
+			spinner.addListener(SWT.DefaultSelection, e -> apply());
+			spinner.addListener(SWT.FocusOut, e -> apply());
+			spinner.addListener(SWT.Traverse, e -> {
+				if (e.detail == SWT.TRAVERSE_ESCAPE) {
+					e.doit = false;
+					fireCancelEditor();
+				}
+			});
+			spinner.addListener(SWT.Modify, e -> valueChanged(true, true));
+			return spinner;
+		}
+
+		private void apply() {
+			if (isActivated()) {
+				fireApplyEditorValue();
+				deactivate();
+			}
+		}
+
+		@Override
+		protected Object doGetValue() {
+			return edited.fromWhole(spinner.getSelection());
+		}
+
+		@Override
+		protected void doSetFocus() {
+			spinner.setFocus();
+		}
+
+		@Override
+		protected void doSetValue(Object value) {
+			int number = value instanceof Number whole ? (int) whole.longValue() : spinner.getMinimum();
+			spinner.setSelection(Math.min(spinner.getMaximum(), Math.max(spinner.getMinimum(), number)));
+		}
+	}
+
 	/** Text in a display format; an invalid entry is not applied, and its problem is the error message. */
-	static final class FormattedTextCellEditor extends TextCellEditor {
+	static class FormattedTextCellEditor extends TextCellEditor {
 
 		private final EditedValue edited;
 
@@ -119,7 +256,18 @@ public final class ValueCellEditors {
 		}
 
 		FormattedTextCellEditor(Composite parent, EditedValue edited, String label, int style) {
-			super(parent, style);
+			this(parent, edited, label, style, false);
+			create(parent);
+		}
+
+		/**
+		 * Doesn't create the control, so that a subclass can once its own fields
+		 * are set.
+		 */
+		FormattedTextCellEditor(Composite parent, EditedValue edited, String label, int style,
+				boolean createLater) {
+			super();
+			setStyle(style);
 			this.edited = edited;
 			// Asked with the value set, then with each text typed.
 			setValidator(value -> {

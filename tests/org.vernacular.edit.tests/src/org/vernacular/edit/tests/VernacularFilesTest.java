@@ -412,6 +412,23 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void fileEditorsNamePatternsAndAreChecked() {
+		VernacularModel model = file("1.2.0");
+		feature(entry(model, "Item"), "name").setEditor("file:*.csv; *.txt");
+		VernacularFiles.register(shop, model);
+		assertEquals(List.of("*.csv", "*.txt"), org.vernacular.edit.value.ValueEditors.fromAnnotations()
+				.edit(EcoreUtil.create(product), itemName).getEditor().getPatterns());
+		VernacularFiles.unregister(shop);
+
+		VernacularModel bad = file("1.2.0");
+		feature(entry(bad, "Item"), "name").setEditor("file: ;");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.register(shop, bad));
+		assertEquals(List.of("Item.name's editor: 'file: ;' lists no file name patterns, as in file:*.csv;*.txt"),
+				e.getProblems().stream().map(FileProblem::message).toList());
+	}
+
+	@Test
 	void readOnlyConditionsComeFromFilesAndAreChecked() {
 		VernacularModel model = file("1.2.0");
 		ClassSettings productEntry = entry(model, "Product");

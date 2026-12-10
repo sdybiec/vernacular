@@ -32,6 +32,11 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.ExtendedMetaData;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.viewers.CellEditor;
+import org.eclipse.jface.viewers.ICellEditorListener;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Button;
@@ -49,6 +54,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.ui.ValueFields.Commit;
 import org.vernacular.edit.ui.properties.ModelPropertySourceProvider;
+import org.vernacular.edit.ui.properties.ValueCellEditors;
 import org.vernacular.edit.ui.ValueFields.ValueField;
 import org.vernacular.edit.value.EditedValue;
 import org.vernacular.edit.value.ValueEditor;
@@ -212,6 +218,61 @@ class ValueFieldsTest {
 		ValueFields.dayPicker = (shell, start) -> null;
 		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
 		assertNull(event.eGet(ON), "cancelling changes nothing");
+	}
+
+	private IItemPropertyDescriptor descriptor(EStructuralFeature feature) {
+		IItemPropertySource source = (IItemPropertySource) new ReflectiveItemProviderAdapterFactory().adapt(event,
+				IItemPropertySource.class);
+		return source.getPropertyDescriptor(event, feature);
+	}
+
+	@Test
+	void aDateCellHasTheSameCalendar() {
+		CellEditor cell = ValueCellEditors.create(shell, editors, event, descriptor(ON));
+		Composite composite = assertInstanceOf(Composite.class, cell.getControl());
+		Text text = assertInstanceOf(Text.class, composite.getChildren()[0]);
+		cell.setValue(LocalDate.of(2026, 1, 2));
+		assertEquals("Jan 2, 2026", text.getText());
+		text.setText("Feb 3, 2026");
+		assertEquals(LocalDate.of(2026, 2, 3), cell.getValue(), "it can still be typed");
+
+		LocalDate[] offered = { null };
+		ValueFields.dayPicker = (shell, start) -> {
+			offered[0] = start;
+			return LocalDate.of(2026, 3, 14);
+		};
+		Object[] applied = { null };
+		cell.addListener(new ICellEditorListener() {
+			@Override
+			public void applyEditorValue() {
+				applied[0] = cell.getValue();
+			}
+
+			@Override
+			public void cancelEditor() {
+			}
+
+			@Override
+			public void editorValueChanged(boolean oldValidState, boolean newValidState) {
+			}
+		});
+		cell.activate();
+		pickButton(composite).notifyListeners(SWT.Selection, new Event());
+		assertEquals(LocalDate.of(2026, 2, 3), offered[0], "the calendar starts at the typed day");
+		assertEquals(LocalDate.of(2026, 3, 14), applied[0], "a picked day is applied at once");
+	}
+
+	@Test
+	void aSpinnerCellKeepsToItsRange() {
+		ValueEditors bounded = ValueEditors.empty().feature(FULL, ValueEditor.spinner());
+		CellEditor cell = ValueCellEditors.create(shell, bounded, event, descriptor(FULL));
+		Spinner spinner = assertInstanceOf(Spinner.class, cell.getControl());
+		assertEquals(0, spinner.getMinimum());
+		assertEquals(100, spinner.getMaximum());
+		cell.setValue(140);
+		assertEquals(100, cell.getValue(), "kept within the type's facets");
+		spinner.setSelection(42);
+		assertEquals(42, cell.getValue());
 	}
 
 	@Test

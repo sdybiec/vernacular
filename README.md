@@ -1147,19 +1147,23 @@ Eleven editors can be named in a model file or an annotation, and code can name 
 | `date` | a `LocalDate`, `LocalDateTime` or `Date` | Text in the display format with a button that picks a day from a calendar (the default for these types); empty text is no value, and a picked day keeps the time |
 | `spinner` | a whole number that always has a value | A spinner within the type's range and facet bounds |
 | `slider` | a whole number that always has a value, with both bounds | A scale with the number beside it |
-| `file` | a string, or a URI (EMF's or `java.net.URI`) | Text with a Browse button that picks a file; code can offer file name patterns with `ValueEditor.file("*.csv")` |
+| `file` | a string, or a URI (EMF's or `java.net.URI`) | Text with a Browse button that picks a file; `file:*.csv;*.txt` offers those file name patterns, as `ValueEditor.file("*.csv", "*.txt")` does in code |
 | `folder` | the same | Text with a Browse button that picks a folder |
 | `checklist` | a many-valued enumeration or non-containment reference | A check box for each choice |
-| `password` | a string | Masked text; labels in the property sheet and tables show dots |
+| `password` | a string | Masked text; the property sheet, tables, label templates and tooltips show dots, and Find doesn't match it |
 
 A whole number "always has a value" when its type is primitive (`int`, `long`, ...) or its
 feature is required; otherwise a spinner or slider is shown as text, which can be left empty. A
 slider without both a lower and an upper bound is a spinner, and a `date` on a value that isn't
-a date is text. In the property sheet and tables, all three are typed in the display format.
+a date is text. In the property sheet and tables, a date cell has the same calendar button, a
+spinner cell is a spinner, and a slider is typed in the display format.
 A `file` or `folder` on a value that isn't a string or URI is text, a `password` on one that
 isn't a string is text, and a `checklist` on a feature without choices is the values dialog (or,
 for one value, its own widget). In cells, a chooser opens the platform's dialog, a checklist the
-values dialog, and a password is typed masked.
+values dialog, and a password is typed masked. Label templates, tooltips and Find know a
+password from the `editor` the model file or an annotation names; a password editor registered
+only in code masks the value where that registry edits it, so name it in the file to hide it
+everywhere. The file checker reports a `file:` name that lists no patterns.
 
 ```java
 ValueEditors editors = ValueEditors.fromAnnotations()

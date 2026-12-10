@@ -357,7 +357,7 @@ public final class ValueFields {
 	 * Picks a day from a calendar, starting at the given one (or today, if it
 	 * is {@code null}); returns {@code null} if the user cancels. Tests replace it.
 	 */
-	static BiFunction<Shell, LocalDate, LocalDate> dayPicker = ValueFields::pickDay;
+	static BiFunction<Shell, LocalDate, LocalDate> dayPicker = ValueFields::calendar;
 
 	/** A date as text in its display format, with a button that picks a day from a calendar. */
 	private static ValueField date(Composite parent, Binding binding, Runnable changed, Commit commit) {
@@ -389,7 +389,17 @@ public final class ValueFields {
 		return field;
 	}
 
-	private static LocalDate pickDay(Shell shell, LocalDate start) {
+	/**
+	 * Opens the calendar a date field's button opens, starting at the given day
+	 * (or today, if it is {@code null}).
+	 *
+	 * @return the day picked, or {@code null} if the user cancelled
+	 */
+	public static LocalDate pickDay(Shell shell, LocalDate start) {
+		return dayPicker.apply(shell, start);
+	}
+
+	private static LocalDate calendar(Shell shell, LocalDate start) {
 		Shell dialog = new Shell(shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
 		dialog.setText("Pick a Day");
 		GridLayoutFactory.swtDefaults().applyTo(dialog);
