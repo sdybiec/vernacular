@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Vernacular contributors.
+
+  This program and the accompanying materials are made available under the
+  terms of the Eclipse Public License 2.0 which is available at
+  https://www.eclipse.org/legal/epl-2.0.
+
+  SPDX-License-Identifier: EPL-2.0
+-->
+<!--
+  Regenerates the model and edit code of org.vernacular.model and org.vernacular.model.edit from
+  vernacular.genmodel with ModelForge, which runs EMF's generator in plain Maven. It is not part of
+  the main build: check.sh copies both bundles into target/, runs this pom over the copies, and
+  compares the result with the bundles.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.vernacular</groupId>
+  <artifactId>org.vernacular.model-check</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-maven-plugin</artifactId>
+        <!-- Generates with the EMF 2.43 release train, the one in Eclipse 2025-09. -->
+        <version>1.0.5</version>
+        <executions>
+          <execution>
+            <id>vernacular-model</id>
+            <phase>generate-sources</phase>
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/../../bundles/org.vernacular.model/model/vernacular.genmodel</genmodel>
+              <projectTypes>
+                <projectType>MODEL</projectType>
+                <projectType>EDIT</projectType>
+              </projectTypes>
+              <!-- EMF writes each project's plug-in files beside its code, so each copy holds the
+                   bundle's src/ contents and its plug-in files together; check.sh sorts them out. -->
+              <outputDirectory>${project.build.directory}/org.vernacular.model</outputDirectory>
+              <editOutputDirectory>${project.build.directory}/org.vernacular.model.edit</editOutputDirectory>
+              <checkStaleness>false</checkStaleness>
+              <addCompileSourceRoot>false</addCompileSourceRoot>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
