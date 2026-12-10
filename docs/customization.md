@@ -816,6 +816,71 @@ bundle in stage 14.
 - Supporting no transactions at all rules out diagrams over the same model and safe background
   writes.
 
+## Generated applications
+
+The application generator writes an application from a GenModel: its model class, navigator,
+perspective, `plugin.xml`, manifest and an empty Vernacular model file. Stages 7 to 15 added
+places to customize that a generated application doesn't show yet, so a developer has to find
+each one in the README. A generated application should start with every place a customization
+goes, already wired and mostly empty, as Librarian shows them filled in.
+
+- **A starter model file.** The generated `.vernacular` file is written out from the GenModel
+  instead of left empty: each class's label template from the GenClass's label feature, its
+  table columns from its GenFeatures that have properties, and its wizard pages from the
+  property categories. Every entry is something the application would do anyway, so the
+  application looks the same; the file shows where to change it. It is generated once and
+  never overwritten, as `MANIFEST.MF` is.
+- **Code hooks.** One generated class, `<Model>Customization`, holds empty registrations for
+  `Behavior`, `Interaction`, `Initialization`, value editors and save participants, each with a
+  comment pointing to the README's guide; the model class calls it. It replaces today's lone
+  `createBehavior()`. The developer marks a method `@generated NOT` to keep their code, as
+  everywhere else in generated code.
+- **Views and preferences.** The generated perspective shows the Form view and offers the Find
+  view, and `plugin.xml` declares a preference page; the starter file declares one example
+  preference, used by nothing, to show the form.
+- **Kept in step.** The generator's snapshot tests cover each template. CI also generates an
+  application from Librarian's own GenModel, builds it and runs the application check, so a
+  template that stops compiling against a real model fails the build.
+
+### Stage 15 leftovers
+
+- **Cell editors for dates and numbers.** In the property sheet and tables, a date cell gets a
+  button that opens the same calendar as the form field, and a spinner cell an SWT spinner;
+  both still accept typed text.
+- **Passwords hidden everywhere.** Label templates and tooltips show a password feature's
+  value as dots, and Find doesn't match its text.
+- **File name patterns without code.** `file:*.csv;*.txt` in the Vernacular model file and
+  annotations names the `file` editor with its patterns, as `ValueEditor.file("*.csv", "*.txt")`
+  does in code; the file checker checks the syntax.
+
+## Shared models
+
+Bindery's CDO engine opens a model shared on a CDO server: each user's edits are a transaction
+that commits or rolls back as one unit, other users' commits arrive as they happen, a commit
+that conflicts with one made first is refused, and each object reports whether it is new,
+changed or in conflict. Vernacular applications can open such a document today, but show none
+of this. They should:
+
+- **Show each object's state.** New, changed and conflicting objects get decorators in the
+  navigator, tables and the Form view, in a corner the application can choose, through the
+  stage 9 decorator layer. Commit and Rollback join the File menu and toolbar while the
+  document is shared.
+- **Follow other users' changes.** A commit from another user refreshes labels, derived values,
+  decorations, tables and forms through the dependency engine, as a local change does.
+  Reactions don't run for it: the user who made the change already ran them.
+- **Resolve conflicts.** When a commit is refused, or an incoming change conflicts with an
+  uncommitted one, a dialog lists the objects in conflict with their values, mine and theirs,
+  and lets the user keep theirs for each, or roll back and reapply their own.
+- **Lock objects.** Lock and Unlock object actions take and release CDO write locks, so a user
+  can reserve objects before editing them. Objects another user has locked show the lock
+  decorator and can't be edited; the Form view and property sheet show them read-only.
+
+CDO documents use the plain editing domain: CDO's own transaction already groups edits until
+Commit, and putting EMF Transaction on top of it would add a second unit of work to keep in
+step. Asking for the transactional option on a CDO document is refused with a message that says
+why. The detailed design, and how live updates reach the dependency engine, come with stage 17's
+first pull request.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
