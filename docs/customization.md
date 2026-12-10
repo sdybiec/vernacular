@@ -834,9 +834,15 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
 - **A starter model file.** The generated `.vernacular` file is written out from the GenModel
   instead of left empty: each class's label template from the GenClass's label feature, its
   table columns from its GenFeatures that have properties, and its wizard pages from the
-  property categories. Every entry is something the application would do anyway, so the
-  application looks the same; the file shows where to change it. It is generated once and
-  never overwritten, as `MANIFEST.MF` is.
+  property categories. Each entry is close to what the application would do anyway, and the
+  file shows where to change it; labels show the label feature's value alone, without the
+  class name EMF's generated item providers put first. It is generated once and never
+  overwritten, as `MANIFEST.MF` is.
+
+  **Built.** `StarterFile.entries(genPackage)` decides each concrete class's entry, and the
+  `vernacular.jet` template writes it with a comment pointing to the README's guide. Columns
+  are the label and each stored, single-valued feature whose GenFeature has a property; wizard
+  pages are written only where a feature has a property category.
 - **Code hooks.** One generated class, `<Model>Customization`, holds empty registrations for
   `Behavior`, `Interaction`, `Initialization`, value editors and save participants, each with a
   comment pointing to the README's guide; the model class calls it. It replaces today's lone

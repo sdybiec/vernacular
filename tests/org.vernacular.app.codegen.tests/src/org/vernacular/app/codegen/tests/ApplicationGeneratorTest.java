@@ -53,6 +53,9 @@ import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.codegen.ApplicationGenerator;
 import org.vernacular.app.codegen.ApplicationNames;
+import org.vernacular.edit.file.FileSettings;
+import org.vernacular.edit.file.VernacularFiles;
+import org.vernacular.model.WizardPage;
 import org.vernacular.validation.codegen.ValidationGenerator;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -294,7 +297,21 @@ class ApplicationGeneratorTest {
 		ApplicationGenerator.generate(model.genModel, new BasicMonitor());
 		String presentation = read(location("lib.versioned.app").resolve("model/library.vernacular"));
 		assertTrue(presentation.contains(
-				"packageURI=\"http://test.vernacular.org/lib.versioned\" modelVersion=\"2.10.0\"/>"), presentation);
+				"packageURI=\"http://test.vernacular.org/lib.versioned\" modelVersion=\"2.10.0\">"), presentation);
+
+		// The starter file is written out from the GenModel, and fits the model it describes.
+		FileSettings settings = VernacularFiles.load(model.ePackage,
+				URI.createFileURI(location("lib.versioned.app").resolve("model/library.vernacular").toString()));
+		try {
+			assertEquals(List.of(), settings.getWarnings());
+			assertEquals("{title}", settings.getLabel(model.book));
+			assertEquals(List.of("Book", "Attribution"),
+					settings.getWizard(model.book).stream().map(WizardPage::getTitle).toList(),
+					"the uncategorized features, then a page per property category");
+			assertEquals(3, settings.getColumns(model.book).size(), "the label, title and author");
+		} finally {
+			VernacularFiles.unregister(model.ePackage);
+		}
 	}
 
 	private void generate(LibraryGenModel model, String projectType) {
