@@ -13,8 +13,7 @@
 <vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.vernacular.org/file/1.0"
-    packageURI="<%=ApplicationNames.xml(ApplicationNames.presentationPackageURI(genPackage))%>"<%if (version != null) {%> modelVersion="<%=version%>"<%}%><%if (entries.isEmpty()) {%>/>
-<%} else {%>>
+    packageURI="<%=ApplicationNames.xml(ApplicationNames.presentationPackageURI(genPackage))%>"<%if (version != null) {%> modelVersion="<%=version%>"<%}%>>
 <%for (StarterFile.ClassEntry entry : entries) {%>
   <classes name="<%=ApplicationNames.xml(entry.name())%>"<%if (entry.label() != null) {%> label="<%=ApplicationNames.xml(entry.label())%>"<%}%><%if (entry.columns().isEmpty() && entry.pages().isEmpty()) {%>/>
 <%} else {%>>
@@ -34,5 +33,8 @@
   </classes>
 <%}%>
 <%}%>
+  <!-- An example preference, used by nothing yet, to show the form: it appears under
+       Window > Preferences, and a condition or label template reads it as $example.
+       Rename it and use it, or delete it. -->
+  <preferences name="example" type="boolean" defaultValue="false" label="Example setting"/>
 </vernacular:VernacularModel>
-<%}%>

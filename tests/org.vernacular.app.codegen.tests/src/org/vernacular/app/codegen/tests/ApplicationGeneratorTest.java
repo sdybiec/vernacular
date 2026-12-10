@@ -276,6 +276,7 @@ class ApplicationGeneratorTest {
 		String perspective = read(noneApp.resolve("src/" + none.basePackage().replace('.', '/')
 				+ "/app/LibraryPerspective.java"));
 		assertFalse(perspective.contains("ProblemsView"), perspective);
+		assertTrue(perspective.contains("IPageLayout.ID_PROP_SHEET, FormView.ID"), perspective);
 		assertFalse(read(noneApp.resolve("META-INF/MANIFEST.MF")).contains("org.vernacular.validation.ui"));
 	}
 
@@ -346,6 +347,8 @@ class ApplicationGeneratorTest {
 					settings.getWizard(model.book).stream().map(WizardPage::getTitle).toList(),
 					"the uncategorized features, then a page per property category");
 			assertEquals(3, settings.getColumns(model.book).size(), "the label, title and author");
+			assertEquals(List.of("example"), settings.getPreferences().stream().map(p -> p.name()).toList(),
+					"an example preference, to show the form");
 		} finally {
 			VernacularFiles.unregister(model.ePackage);
 		}

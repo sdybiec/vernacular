@@ -28,4 +28,8 @@
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="name"/>
   </classes>
+  <!-- An example preference, used by nothing yet, to show the form: it appears under
+       Window > Preferences, and a condition or label template reads it as $example.
+       Rename it and use it, or delete it. -->
+  <preferences name="example" type="boolean" defaultValue="false" label="Example setting"/>
 </vernacular:VernacularModel>

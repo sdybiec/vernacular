@@ -856,6 +856,11 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
 - **Views and preferences.** The generated perspective shows the Form view and offers the Find
   view, and `plugin.xml` declares a preference page; the starter file declares one example
   preference, used by nothing, to show the form.
+  - *Built:* the generated perspective puts the Form view beside the Properties view, and every
+    Vernacular perspective now offers the Find view in Window > Show View. No `plugin.xml`
+    entry was needed for preferences: the workbench advisor already builds the preference pages
+    from the preferences the loaded files declare, so the starter file's `example` preference
+    is enough to show them.
 - **Kept in step.** The generator's snapshot tests cover each template. CI also generates an
   application from Librarian's own GenModel, builds it and runs the application check, so a
   template that stops compiling against a real model fails the build.
