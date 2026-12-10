@@ -9,6 +9,7 @@
  */
 package org.vernacular.edit.value;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -147,7 +148,7 @@ public final class ValueEditors {
 		}
 		String name = annotations ? name(feature) : null;
 		if (name != null) {
-			editor = byName.get(name);
+			editor = lookUp(name);
 			if (editor == null) {
 				throw new IllegalArgumentException("No value editor '" + name + "' for " + feature.getName()
 						+ "; known editors are " + new TreeSet<>(byName.keySet()));
@@ -222,6 +223,46 @@ public final class ValueEditors {
 		return DisplayFormats.forType(type, locale);
 	}
 
+	/**
+	 * The editor a name stands for: a registered name, or {@code file:} and file
+	 * name patterns separated by semicolons, such as {@code file:*.csv;*.txt},
+	 * which is {@link ValueEditor#file(String...)} with those patterns.
+	 *
+	 * @return the editor, or {@code null} if no editor has that name
+	 * @throws IllegalArgumentException if a {@code file:} name has no patterns
+	 */
+	public ValueEditor lookUp(String name) {
+		List<String> patterns = filePatterns(name);
+		return patterns != null ? ValueEditor.file(patterns.toArray(String[]::new)) : byName.get(name.strip());
+	}
+
+	/**
+	 * The file name patterns a {@code file:} editor name lists, such as
+	 * {@code *.csv} and {@code *.txt} for {@code file:*.csv;*.txt}.
+	 *
+	 * @return the patterns, or {@code null} if the name doesn't start with
+	 *         {@code file:}
+	 * @throws IllegalArgumentException if it lists no patterns
+	 */
+	public static List<String> filePatterns(String name) {
+		String stripped = name.strip();
+		if (!stripped.startsWith(FILE_PREFIX)) {
+			return null;
+		}
+		List<String> patterns = new ArrayList<>();
+		for (String pattern : stripped.substring(FILE_PREFIX.length()).split(";")) {
+			if (!pattern.isBlank()) {
+				patterns.add(pattern.strip());
+			}
+		}
+		if (patterns.isEmpty()) {
+			throw new IllegalArgumentException("'" + stripped + "' lists no file name patterns, as in file:*.csv;*.txt");
+		}
+		return List.copyOf(patterns);
+	}
+
+	private static final String FILE_PREFIX = "file:";
+
 	/** How one feature of one object is edited. */
 	public EditedValue edit(EObject object, EStructuralFeature feature) {
 		return new EditedValue(object, feature, feature.getEType(), find(feature), this);
@@ -235,7 +276,7 @@ public final class ValueEditors {
 	 *                                  name
 	 */
 	public EditedValue edit(EObject object, EStructuralFeature feature, String editorName) {
-		ValueEditor editor = byName.get(editorName);
+		ValueEditor editor = lookUp(editorName);
 		if (editor == null) {
 			throw new IllegalArgumentException("No value editor '" + editorName + "' for " + feature.getName()
 					+ "; known editors are " + new TreeSet<>(byName.keySet()));
@@ -249,6 +290,25 @@ public final class ValueEditors {
 	}
 
 	/** The name a model file or annotation gives a feature's editor, or {@code null}. */
+	/**
+	 * Whether a feature's value is a password: its editor, named in the
+	 * Vernacular model file or a presentation annotation, is {@code password}.
+	 * Label templates, tooltips and Find then show or match it as hidden. A
+	 * password editor registered in code only hides the value where that
+	 * registry edits it; name it in the file to hide it everywhere.
+	 */
+	public static boolean isPassword(EStructuralFeature feature) {
+		return feature != null && "password".equals(name(feature));
+	}
+
+	/** What a label, tooltip or Find shows for a password: dots, or nothing if it is empty. */
+	public static String hidden(Object value) {
+		return value == null || value.toString().isEmpty() ? "" : MASK;
+	}
+
+	/** The dots that stand for a password's value. */
+	public static final String MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
+
 	private static String name(EStructuralFeature feature) {
 		FileSettings settings = FileSettings.of(feature);
 		if (settings != null && settings.getEditor(feature) != null) {

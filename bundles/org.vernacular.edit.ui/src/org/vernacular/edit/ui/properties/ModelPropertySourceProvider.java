@@ -70,7 +70,7 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 	public static class ModelPropertyDescriptor extends PropertyDescriptor {
 
 		/** How a password is shown in labels. */
-		public static final String MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
+		public static final String MASK = org.vernacular.edit.value.ValueEditors.MASK;
 
 		private final ValueEditors editors;
 

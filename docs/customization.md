@@ -880,6 +880,11 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
 - **File name patterns without code.** `file:*.csv;*.txt` in the Vernacular model file and
   annotations names the `file` editor with its patterns, as `ValueEditor.file("*.csv", "*.txt")`
   does in code; the file checker checks the syntax.
+- *Built:* all three. A date cell is text with the calendar button, and a picked day is applied
+  at once; a spinner cell is an SWT spinner, which can also be typed in. A password is known by
+  the `editor` its model file or annotation names (`ValueEditors.isPassword`), since label
+  templates and Find have no value editor registry; one registered only in code is masked where
+  that registry edits it. A `file:` name also works as a layout field's widget hint.
 
 ## Shared models
 

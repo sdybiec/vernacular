@@ -43,6 +43,7 @@ import org.vernacular.edit.preference.Preference;
 import org.vernacular.edit.preference.PreferenceType;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
+import org.vernacular.edit.value.ValueEditors;
 import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
@@ -559,6 +560,7 @@ final class FileChecker {
 					ok &= wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen());
 					field.setLabel(text(inField + "'s label", field.getLabel()));
 					field.setHelp(text(inField + "'s help", field.getHelp()));
+					ok &= editorName(inField + "'s widget", field.getWidget());
 				}
 			}
 		}
@@ -623,7 +625,8 @@ final class FileChecker {
 			}
 		}
 		String editor = blankToNull(entry.getEditor());
-		if (editor != null) {
+		if (editor != null && editorName(feature.getEContainingClass().getName() + "." + feature.getName()
+				+ "'s editor", editor)) {
 			setting(() -> result.editors.put(feature, editor.strip()));
 		}
 		String readOnlyWhen = blankToNull(entry.getReadOnlyWhen());
@@ -673,6 +676,24 @@ final class FileChecker {
 
 	private void warning(String message) {
 		warnings.add(new FileProblem(file, FileProblem.Severity.WARNING, message));
+	}
+
+	/**
+	 * Checks the syntax of a value editor's name: a {@code file:} name must list
+	 * file name patterns. Other names are registered by applications, so are
+	 * only looked up when used.
+	 */
+	private boolean editorName(String where, String name) {
+		if (blankToNull(name) == null) {
+			return true;
+		}
+		try {
+			ValueEditors.filePatterns(name);
+			return true;
+		} catch (IllegalArgumentException e) {
+			error(where + ": " + e.getMessage());
+			return false;
+		}
 	}
 
 	private static String blankToNull(String text) {

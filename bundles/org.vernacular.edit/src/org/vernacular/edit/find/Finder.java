@@ -25,6 +25,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * Searches an object and everything it contains, headlessly.
@@ -107,7 +108,8 @@ public final class Finder {
 			return new FindMatch(object, LABEL);
 		}
 		for (EAttribute attribute : object.eClass().getEAllAttributes()) {
-			if (!attribute.isDerived() && !object.eIsSet(attribute)) {
+			if (!attribute.isDerived() && !object.eIsSet(attribute) || ValueEditors.isPassword(attribute)) {
+				// A password's text is never matched, so a search can't reveal it.
 				continue;
 			}
 			Object value;
