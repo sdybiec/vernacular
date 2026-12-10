@@ -75,17 +75,14 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Map<String, Boolean> switchedFilters = new java.util.concurrent.ConcurrentHashMap<>();
 	/**
 	 * A property descriptor that also follows the presentation's read-only
-	 * conditions and the object's behavior: an object's feature can be set
-	 * only if its condition doesn't hold and its behavior lets it be edited,
-	 * and the values offered are narrowed by its behavior. The descriptor
-	 * itself if neither applies.
+	 * conditions, the object's behavior and the domain's
+	 * {@link org.vernacular.edit.policy.EditGuard}s: an object's feature can be
+	 * set only if its condition doesn't hold, its behavior lets it be edited
+	 * and no guard refuses it, and the values offered are narrowed by its
+	 * behavior.
 	 */
 	public IItemPropertyDescriptor shape(EObject owner, IItemPropertyDescriptor descriptor) {
 		if (!(descriptor.getFeature(owner) instanceof EStructuralFeature feature)) {
-			return descriptor;
-		}
-		Behavior behavior = Behavior.of(owner);
-		if (behavior == null && presentation.getReadOnlyWhen(feature) == null) {
 			return descriptor;
 		}
 		return new ItemPropertyDescriptorDecorator(owner, descriptor) {
@@ -95,7 +92,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 					return false;
 				}
 				EObject target = thing instanceof EObject eObject ? eObject : owner;
-				if (presentation.isReadOnly(target, feature)) {
+				if (presentation.isReadOnly(target, feature) || VernacularCommands.refusalFor(target) != null) {
 					return false;
 				}
 				Behavior own = Behavior.of(target);

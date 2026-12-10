@@ -821,7 +821,8 @@ wherever they are selected. It has:
   `commandForSeveral`); several objects otherwise get one command each, run together;
 - its place: a menu group, an optional submenu, and an order (`placed`).
 
-It runs as one undoable command, labeled with the action's label:
+It runs as one undoable command, labeled with the action's label. An action that doesn't change
+the model, such as taking locks, runs `performing` instead: nothing is added to Undo.
 
 ```java
 Interaction interaction = Interaction.fromAnnotations()
@@ -1719,6 +1720,12 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   Save; Rollback asks first, through `Interaction.confirmRollback`.
 - **File > Open Shared...** follows Open... and asks with Bindery's location dialog
   (`Interaction.chooseShared`).
+- **Lock and Unlock** are object actions on the shared model's objects, in context menus and as
+  Eclipse commands like any other. Lock takes write locks on the selected objects, not their
+  contents; Commit and Rollback release them, and Unlock does earlier. An object another user
+  has locked can't be changed: its features are read-only in the property sheet, tables and the
+  Form view, its object actions are disabled, and Delete, drop and paste refuse it, Delete saying
+  who holds the lock. Its tooltip says so too.
 - **Conflicts.** When another user's commit leaves objects in conflict, or Commit is refused for
   them (EDOC-701), the conflict dialog lists each object with its conflicting features, my value
   and theirs. For each object the user keeps mine (the default: their changes, with mine reapplied
@@ -1895,7 +1902,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
-| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog |
+| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 

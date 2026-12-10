@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.AbstractCommand;
@@ -30,6 +31,7 @@ import org.eclipse.emf.edit.command.InitializeCopyCommand;
 import org.eclipse.emf.edit.command.MoveCommand;
 import org.eclipse.emf.edit.command.PasteFromClipboardCommand;
 import org.eclipse.emf.edit.command.RemoveCommand;
+import org.eclipse.emf.edit.command.ReplaceCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -38,6 +40,7 @@ import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.delete.SafeDeleteCommand;
 import org.vernacular.edit.policy.CopyPolicy;
 import org.vernacular.edit.policy.DropPolicy;
+import org.vernacular.edit.policy.EditGuard;
 import org.vernacular.edit.policy.PastePolicy;
 import org.vernacular.edit.policy.PolicyDropCommand;
 import org.vernacular.edit.policy.PolicyPasteCommand;
@@ -54,6 +57,8 @@ import org.vernacular.edit.policy.PolicyPasteCommand;
  * ({@link #setInteraction}) before the item providers'.</li>
  * <li>EMF's Set, Add, Remove, Move and Delete commands are named for Undo and
  * Redo from display names and labels.</li>
+ * <li>Commands that would change an object an {@link EditGuard} refuses,
+ * such as one another user has locked, can't be executed.</li>
  * </ul>
  * A domain overrides {@code createCommand} to call
  * {@link #createCommand(AdapterFactoryEditingDomain, Class, CommandParameter, Standard)}
@@ -69,6 +74,7 @@ public final class VernacularCommands {
 
 	private final DeletionRules deletionRules;
 	private Interaction interaction = Interaction.fromAnnotations();
+	private final List<EditGuard> guards = new CopyOnWriteArrayList<>();
 
 	public VernacularCommands(DeletionRules deletionRules) {
 		this.deletionRules = Objects.requireNonNull(deletionRules, "deletionRules");
@@ -90,6 +96,67 @@ public final class VernacularCommands {
 
 	public Interaction getInteraction() {
 		return interaction;
+	}
+
+	/** Adds a guard: objects it refuses can't be changed through this domain's commands. */
+	public void addGuard(EditGuard guard) {
+		guards.add(Objects.requireNonNull(guard, "guard"));
+	}
+
+	public void removeGuard(EditGuard guard) {
+		guards.remove(guard);
+	}
+
+	/** Why an object can't be changed, from the first guard that refuses it, or {@code null}. */
+	public String refusal(EObject object) {
+		if (object == null) {
+			return null;
+		}
+		for (EditGuard guard : guards) {
+			String reason = guard.refusal(object);
+			if (reason != null) {
+				return reason;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Why an object can't be changed, by the guards of the domain that edits
+	 * it, or {@code null} if it can or no such domain has guards.
+	 */
+	public static String refusalFor(Object object) {
+		if (!(object instanceof EObject eObject)) {
+			return null;
+		}
+		VernacularCommands commands = of(AdapterFactoryEditingDomain.getEditingDomainFor(eObject));
+		return commands == null ? null : commands.refusal(eObject);
+	}
+
+	/** Whether a command would change an object a guard refuses. */
+	private boolean refused(Class<? extends Command> commandClass, CommandParameter parameter) {
+		if (guards.isEmpty()) {
+			return false;
+		}
+		boolean changesOwner = commandClass == SetCommand.class || commandClass == AddCommand.class
+				|| commandClass == RemoveCommand.class || commandClass == MoveCommand.class
+				|| commandClass == ReplaceCommand.class || commandClass == DragAndDropCommand.class
+				|| commandClass == PasteFromClipboardCommand.class
+				|| commandClass == org.eclipse.emf.edit.command.CreateChildCommand.class;
+		if (changesOwner && refusal(ownerOf(parameter.getOwner())) != null) {
+			return true;
+		}
+		// Taking objects out of their containers changes them and their containers.
+		boolean takesOut = commandClass == RemoveCommand.class && parameter.getOwner() == null
+				|| commandClass == DragAndDropCommand.class;
+		if (takesOut && parameter.getCollection() != null) {
+			for (Object value : DeletionPlan.expand(parameter.getCollection())) {
+				if (value instanceof EObject object && (refusal(object) != null || refusal(object.eContainer()) != null)) {
+					return true;
+				}
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -145,6 +212,10 @@ public final class VernacularCommands {
 
 	private Command doCreateCommand(AdapterFactoryEditingDomain domain, Class<? extends Command> commandClass,
 			CommandParameter commandParameter, Standard standard) {
+		if (refused(commandClass, commandParameter)) {
+			return commandClass == DragAndDropCommand.class ? refusedDrop(domain, commandParameter)
+					: UnexecutableCommand.INSTANCE;
+		}
 		if (commandClass == DeleteCommand.class) {
 			return new SafeDeleteCommand(domain, commandParameter.getCollection(), deletionRules);
 		}
@@ -165,6 +236,27 @@ public final class VernacularCommands {
 					values, commandParameter.getIndex());
 		}
 		return standard.createCommand(commandClass, commandParameter);
+	}
+
+	/**
+	 * A drop that is refused wherever the pointer is over its target, as drag
+	 * and drop feedback, so a viewer shows it can't be dropped there.
+	 */
+	private static Command refusedDrop(AdapterFactoryEditingDomain domain, CommandParameter parameter) {
+		EObject target = ownerOf(parameter.getOwner());
+		if (target == null || !(parameter.getFeature() instanceof DragAndDropCommand.Detail detail)) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		List<EObject> objects = new ArrayList<>();
+		for (Object object : parameter.getCollection() == null ? List.of()
+				: DeletionPlan.expand(parameter.getCollection())) {
+			if (object instanceof EObject eObject) {
+				objects.add(eObject);
+			}
+		}
+		DropPolicy.Request request = new DropPolicy.Request(domain, target, referenceOf(parameter.getOwner()),
+				objects, detail.location, detail.operations, detail.operation);
+		return new PolicyDropCommand(r -> DropPolicy.Drop.refuse(), request);
 	}
 
 	/** The policy's drop, or {@code null} for the item providers'. */

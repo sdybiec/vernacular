@@ -299,7 +299,7 @@ pieces stage 15 left out. The design is in
 | ✅ | CI generates an application from Librarian's GenModel, builds it and runs the application check |
 | ✅ | Calendar and spinner cell editors; passwords hidden from label templates, tooltips and Find; file name patterns in the model file and annotations |
 
-## Stage 17: Shared models (in progress)
+## Stage 17: Shared models (done)
 
 Goal: Vernacular applications that show and work with a model shared through Bindery's CDO
 engine. The design is in [customization.md](customization.md#shared-models).
@@ -311,7 +311,7 @@ engine. The design is in [customization.md](customization.md#shared-models).
 | ✅ | Shared documents in `ModelDocument`, and `org.vernacular.cdo.feature` with Bindery's CDO engine: each incoming commit is one change batch, without reactions or an undo entry, with views updating on the display thread; Undo and Redo off while objects are in conflict; objects deleted by another user leave editors and the selection; the transactional option refused for CDO documents |
 | ✅ | `org.vernacular.cdo.ui`: element state and lock decorators through the decorator layer; Commit and Rollback in the File menu and toolbar through `DocumentActions`; File > Open Shared... with Bindery's location dialog |
 | ✅ | The conflict dialog: each object in conflict with my value and theirs, keep theirs or keep mine, or Roll Back; EDOC-704 names the locked object and its holder |
-| | Lock and Unlock object actions; objects another user has locked are read-only, through conditional editing, and refuse Delete, drop and paste |
+| ✅ | Lock and Unlock object actions; objects another user has locked are read-only, through an edit guard on the domain's commands, and refuse Delete, drop and paste |
 
 Each pull request tests against an embedded CDO server, as Bindery's CDO tests do.
 

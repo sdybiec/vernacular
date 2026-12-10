@@ -12,6 +12,7 @@ package org.vernacular.edit.action;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -82,6 +83,8 @@ public final class ObjectAction {
 	private final int order;
 	private String undoLabel;
 	private EOperation operation;
+	/** What the action does without a command, if it doesn't change the model. */
+	private BiConsumer<? super EditingDomain, ? super List<EObject>> perform;
 
 	private ObjectAction(String id, String label, EClass eClass, Predicate<? super EObject> matches,
 			Selection selection, Predicate<? super List<EObject>> visible,
@@ -145,6 +148,7 @@ public final class ObjectAction {
 				forSeveral, group, submenu, order);
 		copy.undoLabel = undoLabel;
 		copy.operation = operation;
+		copy.perform = perform;
 		return copy;
 	}
 
@@ -218,6 +222,35 @@ public final class ObjectAction {
 		return copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
 	}
 
+	/**
+	 * This action, doing something that doesn't change the model instead of
+	 * running a command: nothing is added to Undo, and it runs whatever
+	 * {@link org.vernacular.edit.policy.EditGuard}s say of the objects, such as
+	 * taking or releasing locks.
+	 */
+	public ObjectAction performing(BiConsumer<? super EditingDomain, ? super List<EObject>> perform) {
+		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
+		copy.perform = Objects.requireNonNull(perform, "perform");
+		return copy;
+	}
+
+	/** Whether the action changes the model, through a command; false if it is {@linkplain #performing performing}. */
+	public boolean changesModel() {
+		return perform == null;
+	}
+
+	/**
+	 * Runs an action that doesn't change the model on a selection.
+	 *
+	 * @throws IllegalStateException if it {@linkplain #changesModel changes the model}: run its command instead
+	 */
+	public void perform(EditingDomain domain, List<EObject> objects) {
+		if (perform == null) {
+			throw new IllegalStateException(id + " changes the model: run its command");
+		}
+		perform.accept(domain, List.copyOf(objects));
+	}
+
 	/** This action, with the command for two or more objects. */
 	public ObjectAction commandForSeveral(
 			BiFunction<? super EditingDomain, ? super List<EObject>, ? extends Command> forSeveral) {
@@ -286,7 +319,7 @@ public final class ObjectAction {
 	 * if it can.
 	 */
 	public String whyDisabled(List<EObject> objects) {
-		if (forOne == null && (forSeveral == null || objects.size() == 1)) {
+		if (perform == null && forOne == null && (forSeveral == null || objects.size() == 1)) {
 			return "Nothing to do";
 		}
 		return disabledReason == null ? null : disabledReason.apply(objects);
