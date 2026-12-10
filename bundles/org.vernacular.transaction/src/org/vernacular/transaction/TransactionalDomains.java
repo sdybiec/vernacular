@@ -13,6 +13,10 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import org.eclipse.core.commands.operations.IOperationHistory;
+import org.eclipse.core.commands.operations.IUndoContext;
+import org.eclipse.core.commands.operations.OperationHistoryFactory;
+
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
@@ -20,10 +24,13 @@ import org.eclipse.emf.ecore.plugin.EcorePlugin;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.transaction.RollbackException;
 import org.eclipse.emf.transaction.Transaction;
+import org.eclipse.emf.transaction.TransactionalCommandStack;
 import org.eclipse.emf.transaction.TransactionalEditingDomain;
 import org.eclipse.emf.transaction.impl.InternalTransaction;
 import org.eclipse.emf.transaction.impl.InternalTransactionalEditingDomain;
+import org.eclipse.emf.workspace.IWorkspaceCommandStack;
 import org.vernacular.app.DocumentDomains;
+import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
@@ -48,11 +55,18 @@ import com.humanfactor.bindery.core.EDocumentStackOperation;
  * {@link #setValidateOnCommit(boolean)} turns EMF Transaction's on, so a
  * change that breaks an error-level live constraint of EMF Validation is
  * rolled back.</li>
+ * <li>Workbench undo is off by default. {@link #setWorkbenchUndo(boolean)}
+ * puts each document's commands into the Eclipse operation history through
+ * EMF Workspace, on a {@link DocumentWorkspaceCommandStack}, with one undo
+ * context per document ({@link #getUndoContext(ModelDocument)}). Needed for a
+ * history shared with operations that are not EMF commands, such as GMF
+ * diagrams'; Vernacular's own Undo and Redo work either way.</li>
  * </ul>
  */
 public class TransactionalDomains implements DocumentDomains {
 
 	private boolean validateOnCommit;
+	private IOperationHistory workbenchHistory;
 
 	/** Whether a commit runs EMF Validation's live constraints and rolls back a change that breaks one. */
 	public boolean isValidateOnCommit() {
@@ -65,15 +79,49 @@ public class TransactionalDomains implements DocumentDomains {
 		return this;
 	}
 
+	/** Whether documents' commands go into the Eclipse operation history. */
+	public boolean isWorkbenchUndo() {
+		return workbenchHistory != null;
+	}
+
+	/**
+	 * Puts the commands of the documents opened after this into the workbench's
+	 * operation history, or not; off by default.
+	 */
+	public TransactionalDomains setWorkbenchUndo(boolean workbenchUndo) {
+		return setOperationHistory(workbenchUndo ? OperationHistoryFactory.getOperationHistory() : null);
+	}
+
+	/**
+	 * Puts the commands of the documents opened after this into {@code history},
+	 * such as an application's own; {@code null} turns workbench undo off.
+	 */
+	public TransactionalDomains setOperationHistory(IOperationHistory history) {
+		this.workbenchHistory = history;
+		return this;
+	}
+
+	/**
+	 * The undo context of a document's commands in the operation history, for
+	 * the workbench's undo and redo action handlers; {@code null} when its
+	 * commands are not in the history.
+	 */
+	public static IUndoContext getUndoContext(ModelDocument document) {
+		return document.getEditingDomain().getCommandStack() instanceof IWorkspaceCommandStack stack
+				? stack.getDefaultUndoContext()
+				: null;
+	}
+
 	@Override
 	public EDocumentCommandStack createCommandStack(EDocumentStackOperation operation) {
-		return new DocumentCommandStack(operation);
+		return workbenchHistory != null ? new DocumentWorkspaceCommandStack(workbenchHistory, operation)
+				: new DocumentCommandStack(operation);
 	}
 
 	@Override
 	public AdapterFactoryEditingDomain createDomain(AdapterFactory adapterFactory, EDocumentCommandStack stack,
 			ResourceSet resourceSet, DeletionRules deletionRules, Predicate<Resource> readOnly) {
-		if (!(stack instanceof DocumentCommandStack transactional)) {
+		if (!(stack instanceof TransactionalCommandStack transactional)) {
 			throw new IllegalArgumentException("A transactional domain needs a stack from createCommandStack");
 		}
 		TransactionalVernacularDomain domain = new TransactionalVernacularDomain(adapterFactory, transactional,

@@ -1306,7 +1306,7 @@ diagrams over the same model (Sirius and GMF need one), background jobs that rea
 or validation that rolls back a bad change. Batching notifications per command doesn't need it:
 every document already does that ([Once per command](#once-per-command)). Add the optional
 `org.vernacular.transaction` bundle, from the `org.vernacular.transaction.feature` feature,
-which brings EMF Transaction and EMF Validation from the Eclipse release, and set the domains
+which brings EMF Transaction, EMF Validation and EMF Workspace from the Eclipse release, and set the domains
 before a model opens:
 
 ```java
@@ -1329,6 +1329,12 @@ Everything else works as without transactions:
   Validation is rolled back.
 - Bindery's own changes when it creates, opens, saves and closes a model run in a write
   transaction without undo, triggers or validation.
+- Workbench undo is off. `new TransactionalDomains().setWorkbenchUndo(true)` puts each
+  document's commands into the Eclipse operation history through EMF Workspace, which the
+  feature also brings: a history shared with operations that aren't EMF commands, such as a
+  GMF diagram's. Each document has one undo context, `TransactionalDomains.getUndoContext(document)`,
+  and no limit. Undo and Redo work as before, and the workbench's own undo handlers can use
+  the context; an undo made through the history updates the document's dirty state.
 
 `ModelJobs` runs reads and commands in a background job when the document's access is
 thread-safe, and on the calling thread otherwise, and hands the result to a callback on the
@@ -1673,7 +1679,7 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/org.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
-| `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction and EMF Validation |
+| `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
@@ -1683,7 +1689,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
-| `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs |
+| `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 
