@@ -95,6 +95,11 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 	}
 
 	private Diagnostic problem(EObject object, EStructuralFeature feature) {
+		return problem(document, object, feature);
+	}
+
+	/** The worst warning or error with a feature of an object, from the document's validation, or {@code null}. */
+	static Diagnostic problem(ModelDocument document, EObject object, EStructuralFeature feature) {
 		EditorValidation validation = document.getValidation();
 		if (validation == null) {
 			return null;

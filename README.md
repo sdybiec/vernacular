@@ -1080,6 +1080,29 @@ String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when 
   the field's error says why. Setting the value a feature already has adds nothing to Undo.
 - `dispose()` stops listening to the object and the stack.
 
+The **Form** view (`FormView`) shows the object selected in the navigator, a table or another
+view this way, beside the Properties view: its pages as tabs, laid out as in its wizard. Typed
+text changes the model when the user presses Enter or leaves the field, so each edit is one
+command; check boxes and drop-downs change it at once. Fields follow changes made elsewhere,
+pages, sections and fields appear and disappear with their conditions, and each field shows its
+feature's validation problems. The view can be pinned to its object, and clears when the object
+is deleted or the document closes. Open it from **Window > Show View**; Librarian shows it
+beside the Properties view. By default it reads layouts and value editors from annotations
+and loaded Vernacular model files; to use ones registered in code, subclass it and register the
+subclass as a view:
+
+```java
+public class MyFormView extends FormView {
+    @Override
+    protected Initialization getInitialization() {
+        return MyApplication.INITIALIZATION;   // the layouts the application registers in code
+    }
+}
+```
+
+`ObjectFormControl`, in `org.vernacular.edit.ui`, lays out an `ObjectForm` in any composite, for
+an application that shows forms in a view or editor of its own.
+
 #### Value editors
 
 `ValueEditors` (in `org.vernacular.edit.value`) chooses how each value is edited, without any
@@ -1508,6 +1531,8 @@ come with the application:
   the navigator.
 - **References** (`ReferencesView`): the objects that refer to the selected one, grouped by
   reference, such as the books whose author is the selected writer.
+- **Form** (`FormView`): the selected object laid out as its layout says, as described under
+  [Forms for existing objects](#forms-for-existing-objects).
 
 Open them from **Window > Show View**. A selection view recomputes what it shows after every
 change to the model, so content that depends on other objects stays current, and it clears when
