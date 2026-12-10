@@ -550,6 +550,14 @@ the selected object as its layout says.
   only renders it. Applications without the view can show the form in a view or editor of their
   own.
 
+**Built** (stage 15): `ObjectForm` in `org.vernacular.edit.init` wraps the wizard's
+`InitializationForm` with the object as its own parent: its fields set values through a
+`SetCommand` on the domain's stack instead of directly, are disabled while the resource is
+read-only, and are refreshed by an adapter on the object and a command stack listener.
+`Initialization.getFormPages` gives the wizard's pages, or one page of every feature a user
+fills in. Problems come from a function the view supplies, so the headless form doesn't depend
+on validation.
+
 **Which layout.** By default, a class's form uses its wizard layout, so one layout serves
 both. A class can declare a separate **form layout** when the two should differ, for example
 when its wizard asks for only a few features: a `form` element beside `wizard` in the Vernacular

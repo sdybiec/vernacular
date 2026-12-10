@@ -1055,6 +1055,31 @@ properties, Restore Default Value and Copy actions. On top of these:
   GenModel, or else the feature's `category` annotation, with the domain source
   `http://www.vernacular.org/model`.
 
+#### Forms for existing objects
+
+`ObjectForm`, in `org.vernacular.edit.init`, lays out an existing object as its layout says,
+without any user interface: the pages, sections and fields of its wizard, from
+`Initialization.getFormPages`, or one page of every feature a user fills in when the class has
+none. Unlike a wizard's form, each field changes the model at once, through one command on the
+domain's stack, so Undo takes it back:
+
+```java
+ObjectForm form = ObjectForm.of(book, document.getEditingDomain(), initialization, adapterFactory);
+form.setProblems((object, feature) -> problemFor(object, feature));
+form.addChangeListener(() -> display.asyncExec(this::refresh));
+String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when set
+```
+
+- Fields read the object as it stands, so a change made elsewhere, by another view, Undo or a
+  reaction, is what they show; change listeners hear of it, and a field's problem with its last
+  text is forgotten.
+- Conditions are checked against the object as it stands. A field is disabled while the
+  object's resource is read-only, when its presentation or behavior makes it read-only, and
+  for a path such as `author.name`.
+- Text that doesn't convert, breaks a facet or that the domain won't set changes nothing, and
+  the field's error says why. Setting the value a feature already has adds nothing to Undo.
+- `dispose()` stops listening to the object and the stack.
+
 #### Value editors
 
 `ValueEditors` (in `org.vernacular.edit.value`) chooses how each value is edited, without any
