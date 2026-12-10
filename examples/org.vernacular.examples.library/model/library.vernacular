@@ -18,7 +18,7 @@
   </classes>
   <classes name="Book" label="&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]"
       tooltip="{title}[ by {author}][, ISBN {isbn}][ ({category})]">
-    <decorators condition="no author" image="icons/no-author.png" corner="bottomRight"/>
+    <decorators condition="no author and $flagUnattributed" image="icons/no-author.png" corner="bottomRight"/>
     <filters name="Hide Books Without an Author" condition="no author"/>
     <actions label="File Under Science" values="category = Science" condition="category = Fiction"/>
     <columns xsi:type="vernacular:LabelColumn"/>
@@ -45,4 +45,5 @@
   <enums name="Category">
     <literals name="Science" displayName="%category.science"/>
   </enums>
+  <preferences name="flagUnattributed" type="boolean" defaultValue="true" label="Mark books without an author"/>
 </vernacular:VernacularModel>

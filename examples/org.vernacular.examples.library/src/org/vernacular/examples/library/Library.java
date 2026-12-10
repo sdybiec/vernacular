@@ -23,6 +23,8 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ModelEvolution;
+import org.vernacular.app.SaveCheck;
+import org.vernacular.app.SaveParticipant;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.behavior.Behavior;
@@ -37,7 +39,10 @@ import org.vernacular.validation.VernacularValidator;
  * The model is {@code model/versions/2.0.0/library.ecore}, used without
  * generated code: its annotations give the deletion and validation rules,
  * {@code model/library.vernacular} gives the labels, navigator tabs, table
- * columns and wizards, and EMF's reflective item providers do the rest.
+ * columns, wizards and preferences, {@link #createBehavior()} the behavior
+ * written in code, and EMF's reflective item providers do the rest. The
+ * document warns before saving books without an author, and imports and
+ * exports books as CSV ({@link BooksCsv}).
  */
 public final class Library {
 
@@ -122,6 +127,20 @@ public final class Library {
 										: null);
 	}
 
+	/**
+	 * Before a save, warns of books without an author, so the user can save
+	 * anyway or go back and fill them in.
+	 */
+	public static final SaveParticipant UNATTRIBUTED = new SaveParticipant() {
+		@Override
+		public SaveCheck check(ModelDocument checked) {
+			long missing = books(checked.getRoot()).stream()
+					.filter(book -> book.eGet(BOOK.getEStructuralFeature("author")) == null).count();
+			return missing == 0 ? SaveCheck.OK
+					: SaveCheck.warn(missing == 1 ? "A book has no author." : missing + " books have no author.");
+		}
+	};
+
 	@SuppressWarnings("unchecked")
 	private static List<EObject> books(EObject library) {
 		return (List<EObject>) library.eGet(LIBRARY_BOOKS);
@@ -135,6 +154,9 @@ public final class Library {
 			document = new ModelDocument(LIBRARY, adapterFactory, DeletionRules.fromAnnotations());
 			document.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGE)));
 			document.setBehavior(createBehavior());
+			document.addSaveParticipant(UNATTRIBUTED);
+			document.addImporter(BooksCsv.IMPORTER);
+			document.addExporter(BooksCsv.EXPORTER);
 		}
 		return document;
 	}

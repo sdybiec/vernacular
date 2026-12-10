@@ -48,6 +48,8 @@ import org.vernacular.app.ui.ModelTableEditor;
 import org.vernacular.edit.init.Initialization;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
+import org.vernacular.edit.preference.Preferences;
+import org.vernacular.examples.library.BooksCsv;
 import org.vernacular.examples.library.Library;
 import org.vernacular.examples.library.LibraryApplication;
 import org.vernacular.examples.library.LibraryNavigator;
@@ -318,5 +320,75 @@ class LibrarianTest {
 		form.getPages().get(1).fields().get(2).setValue(herbert);
 		assertTrue(count.isShown());
 		assertEquals("1", count.getText(), "choosing the author makes the new book one of theirs");
+	}
+
+	@Test
+	void flagsBooksWithoutAnAuthorUnlessThePreferenceIsOff() {
+		Preferences preferences = Preferences.getDefault();
+		assertTrue(preferences.getBoolean("flagUnattributed"), "declared in model/library.vernacular");
+		org.vernacular.edit.decorate.Decorator decorator = org.vernacular.edit.Presentation.fromAnnotations()
+				.getDecorators(Library.BOOK).get(0);
+		EObject anonymous = EcoreUtil.create(Library.BOOK);
+		assertNotNull(decorator.apply(anonymous));
+		try {
+			preferences.set("flagUnattributed", false);
+			assertNull(decorator.apply(anonymous), "the preference turns the mark off");
+		} finally {
+			preferences.reset("flagUnattributed");
+		}
+	}
+
+	@Test
+	void warnsBeforeSavingBooksWithoutAnAuthor() throws Exception {
+		document.createNew(URI.createFileURI(folder.resolve("warn.library").toString()));
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), Library.LIBRARY_BOOKS,
+				List.of(EcoreUtil.create(Library.BOOK), EcoreUtil.create(Library.BOOK))));
+		List<List<String>> asked = new ArrayList<>();
+		document.setSaveConfirmer(warnings -> {
+			asked.add(warnings);
+			return false;
+		});
+		try {
+			Diagnostic result = document.save();
+			assertEquals(Diagnostic.CANCEL, result.getSeverity());
+			assertEquals(List.of(List.of("2 books have no author.")), asked);
+			assertTrue(document.isDirty());
+		} finally {
+			document.setSaveConfirmer(warnings -> true);
+		}
+	}
+
+	@Test
+	void importsAndExportsBooksAsCsv() throws Exception {
+		document.createNew(URI.createFileURI(folder.resolve("csv.library").toString()));
+		assertEquals(List.of(BooksCsv.IMPORTER), document.getImporters());
+		assertEquals(List.of(BooksCsv.EXPORTER), document.getExporters());
+		Path in = folder.resolve("in.csv");
+		Files.writeString(in, """
+				title,isbn,pages,category,author
+				Dune,9780441013593,412,Fiction,Frank Herbert
+				"Children of Dune, the Third",,444,,Frank Herbert
+				""");
+		Diagnostic imported = document.importFrom(BooksCsv.IMPORTER, URI.createFileURI(in.toString()));
+		assertTrue(imported.getSeverity() < Diagnostic.ERROR, imported::getMessage);
+		EObject library = document.getRoot();
+		assertEquals(1, ((List<?>) library.eGet(Library.LIBRARY_WRITERS)).size(), "one new writer for both");
+		List<?> books = (List<?>) library.eGet(Library.LIBRARY_BOOKS);
+		assertEquals(2, books.size());
+		assertEquals("Children of Dune, the Third",
+				((EObject) books.get(1)).eGet(Library.BOOK.getEStructuralFeature("title")));
+		document.getEditingDomain().getCommandStack().undo();
+		assertEquals(0, ((List<?>) library.eGet(Library.LIBRARY_BOOKS)).size(), "one Undo reverses the import");
+		document.getEditingDomain().getCommandStack().redo();
+
+		Path out = folder.resolve("out.csv");
+		Diagnostic exported = document.exportTo(BooksCsv.EXPORTER, URI.createFileURI(out.toString()));
+		assertTrue(exported.getSeverity() < Diagnostic.ERROR, exported::getMessage);
+		assertEquals("""
+				title,isbn,pages,category,author
+				Dune,9780441013593,412,Fiction,Frank Herbert
+				"Children of Dune, the Third",,444,Fiction,Frank Herbert
+				""", Files.readString(out), "a category not given is Fiction, the first");
 	}
 }
