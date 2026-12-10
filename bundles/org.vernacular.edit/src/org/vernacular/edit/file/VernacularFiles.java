@@ -35,7 +35,7 @@ import org.vernacular.model.VernacularPackage;
  *
  * Then every reader that looks at annotations ({@code Presentation},
  * {@code TableColumns}, {@code NavigatorTabs}, {@code Initialization} and
- * {@code PropertyEditors}, when made with {@code fromAnnotations()}) reads
+ * {@code ValueEditors}, when made with {@code fromAnnotations()}) reads
  * the files first.
  */
 public final class VernacularFiles {

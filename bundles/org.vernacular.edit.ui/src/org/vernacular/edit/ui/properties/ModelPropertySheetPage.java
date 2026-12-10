@@ -29,6 +29,7 @@ import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySheetEntry;
 import org.eclipse.ui.views.properties.PropertySheetEntry;
 import org.eclipse.ui.views.properties.PropertySheetSorter;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * The Properties view's page for a model's objects. On top of EMF's page,
@@ -37,7 +38,7 @@ import org.eclipse.ui.views.properties.PropertySheetSorter;
  * <ul>
  * <li>properties are listed in the order the model declares their features,
  * not alphabetically (see {@link #setModelOrder(boolean)});</li>
- * <li>editors come from {@link PropertyEditors}, so a property edits as it
+ * <li>editors come from {@link ValueEditors}, so a property edits as it
  * does in a table cell;</li>
  * <li>a property with an error or warning has a marker on its value's icon,
  * and the problem's message in the status line (see
@@ -53,10 +54,10 @@ public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 
 	/** A page whose editors come from annotations on the model. */
 	public ModelPropertySheetPage(AdapterFactoryEditingDomain domain) {
-		this(domain, PropertyEditors.fromAnnotations());
+		this(domain, ValueEditors.fromAnnotations());
 	}
 
-	public ModelPropertySheetPage(AdapterFactoryEditingDomain domain, PropertyEditors editors) {
+	public ModelPropertySheetPage(AdapterFactoryEditingDomain domain, ValueEditors editors) {
 		super(domain, Decoration.NONE);
 		sourceProvider = new ModelPropertySourceProvider(domain.getAdapterFactory(), editors);
 		setPropertySourceProvider(sourceProvider);

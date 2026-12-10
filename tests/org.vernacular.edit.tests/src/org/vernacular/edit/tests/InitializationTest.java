@@ -41,7 +41,7 @@ import org.vernacular.edit.init.Initialization.Page;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
-import org.vernacular.edit.init.InitializationForm.Kind;
+import org.vernacular.edit.value.ValueEditor.Widget;
 import org.vernacular.validation.tests.LibraryModel;
 
 class InitializationTest {
@@ -132,7 +132,7 @@ class InitializationTest {
 		InitializationForm form = form(book, library, "title, pages");
 		Field title = field(form, 0, 0);
 		Field pages = field(form, 0, 1);
-		assertEquals(Kind.TEXT, pages.getKind());
+		assertEquals(Widget.TEXT, pages.getWidget());
 		assertEquals("Title", title.getLabel(), "the item provider's display name");
 		assertTrue(title.isRequired());
 		assertEquals("Title is required.", form.getProblem());
@@ -157,7 +157,7 @@ class InitializationTest {
 		EObject book = m.newBook("Dune");
 		InitializationForm form = form(book, library, "author");
 		Field author = field(form, 0, 0);
-		assertEquals(Kind.CHOICE, author.getKind());
+		assertEquals(Widget.DROP_DOWN, author.getWidget());
 		assertEquals(Arrays.asList(null, herbert, austen), author.getChoices(), "optional: none first");
 		assertEquals(List.of("", "Frank Herbert", "Jane Austen"),
 				author.getChoices().stream().map(form::getText).toList());
@@ -185,8 +185,8 @@ class InitializationTest {
 				Initialization.parse("shelf, open", d.box), null);
 		Field shelf = field(form, 0, 0);
 		Field open = field(form, 0, 1);
-		assertEquals(Kind.CHOICE, shelf.getKind());
-		assertEquals(Kind.BOOLEAN, open.getKind());
+		assertEquals(Widget.DROP_DOWN, shelf.getWidget());
+		assertEquals(Widget.CHECK_BOX, open.getWidget());
 		assertEquals(List.of("top", "bottom"), shelf.getChoices().stream().map(form::getText).toList(),
 				"required: no empty choice");
 		shelf.setValue(shelf.getChoices().get(1));

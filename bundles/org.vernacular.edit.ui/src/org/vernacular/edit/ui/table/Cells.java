@@ -52,7 +52,7 @@ import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.ui.ModelLabelProvider;
 import org.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
-import org.vernacular.edit.ui.properties.PropertyEditors;
+import org.vernacular.edit.value.ValueEditors;
 import org.vernacular.edit.ui.table.ModelTable.SortKey;
 
 /**
@@ -64,10 +64,10 @@ final class Cells {
 	private final EditingDomain domain;
 	private final AdapterFactory adapterFactory;
 	private final AdapterFactoryLabelProvider labels;
-	private final Supplier<PropertyEditors> editors;
+	private final Supplier<ValueEditors> editors;
 	private final Collator collator = Collator.getInstance();
 
-	Cells(EditingDomain domain, AdapterFactory adapterFactory, Supplier<PropertyEditors> editors) {
+	Cells(EditingDomain domain, AdapterFactory adapterFactory, Supplier<ValueEditors> editors) {
 		this.domain = domain;
 		this.adapterFactory = adapterFactory;
 		this.labels = new AdapterFactoryLabelProvider(adapterFactory);
@@ -218,6 +218,10 @@ final class Cells {
 			if (name != null) {
 				return name;
 			}
+		}
+		String formatted = ModelPropertyDescriptor.formatted(editors.get(), object, feature, value);
+		if (formatted != null) {
+			return formatted;
 		}
 		IItemPropertyDescriptor descriptor = getDescriptor(object, feature);
 		if (descriptor != null) {

@@ -12,6 +12,7 @@ package org.vernacular.edit.ui.properties;
 import java.util.Objects;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -29,21 +30,23 @@ import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.ModelAnnotations;
+import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditors;
 
 /**
  * Property sources for a model's objects whose editors come from
- * {@link PropertyEditors}.
+ * {@link ValueEditors}.
  */
 public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 
-	private final PropertyEditors editors;
+	private final ValueEditors editors;
 
-	public ModelPropertySourceProvider(AdapterFactory adapterFactory, PropertyEditors editors) {
+	public ModelPropertySourceProvider(AdapterFactory adapterFactory, ValueEditors editors) {
 		super(adapterFactory);
 		this.editors = Objects.requireNonNull(editors);
 	}
 
-	public PropertyEditors getEditors() {
+	public ValueEditors getEditors() {
 		return editors;
 	}
 
@@ -59,16 +62,16 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 
 	/**
 	 * EMF's property descriptor, with its editor chosen by
-	 * {@link PropertyEditors}, and the names and descriptions that code or a
+	 * {@link ValueEditors}, and the names and descriptions that code or a
 	 * Vernacular model file give its feature and enumeration values
 	 * ({@link DisplayNames}).
 	 */
 	public static class ModelPropertyDescriptor extends PropertyDescriptor {
 
-		private final PropertyEditors editors;
+		private final ValueEditors editors;
 
 		public ModelPropertyDescriptor(Object object, IItemPropertyDescriptor itemPropertyDescriptor,
-				PropertyEditors editors) {
+				ValueEditors editors) {
 			super(object, itemPropertyDescriptor);
 			this.editors = editors;
 		}
@@ -76,7 +79,7 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 		@Override
 		public CellEditor createPropertyEditor(Composite composite) {
 			CellEditor editor = object instanceof EObject eObject
-					? editors.createEditor(composite, eObject, itemPropertyDescriptor)
+					? ValueCellEditors.create(composite, editors, eObject, itemPropertyDescriptor)
 					: null;
 			return editor != null ? editor : super.createPropertyEditor(composite);
 		}
@@ -95,7 +98,46 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 
 		@Override
 		public ILabelProvider getLabelProvider() {
-			return names(super.getLabelProvider());
+			return formats(names(super.getLabelProvider()));
+		}
+
+		/**
+		 * A single value's text in its display format, or {@code null} where
+		 * it is shown as stored, or is not data.
+		 */
+		public static String formatted(ValueEditors editors, EObject object, EStructuralFeature feature, Object value) {
+			if (editors == null || value == null || feature.isMany() || !(feature instanceof EAttribute)
+					|| feature.getEType() instanceof EEnum) {
+				return null;
+			}
+			try {
+				EditedValue edited = editors.edit(object, feature);
+				return edited.isStoredText() || !edited.isText() ? null : edited.toText(value);
+			} catch (IllegalArgumentException e) {
+				return null;
+			}
+		}
+
+		/** A label provider that shows values in their display format. */
+		private ILabelProvider formats(ILabelProvider labels) {
+			EStructuralFeature feature = feature();
+			if (!(object instanceof EObject eObject) || feature == null) {
+				return labels;
+			}
+			return new LabelProvider() {
+				@Override
+				public String getText(Object element) {
+					Object value = element instanceof IItemPropertySource source ? source.getEditableValue(element)
+							: element;
+					String text = formatted(editors, eObject, feature, value);
+					return text != null ? text : labels.getText(element);
+				}
+
+				@Override
+				public Image getImage(Object element) {
+					return labels.getImage(element);
+				}
+			};
 		}
 
 		@Override

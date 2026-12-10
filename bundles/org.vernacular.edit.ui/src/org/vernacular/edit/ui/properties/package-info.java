@@ -10,6 +10,6 @@
 /**
  * The property sheet for a model's objects, and the cell editors it shares
  * with tables: {@link org.vernacular.edit.ui.properties.ModelPropertySheetPage}
- * and {@link org.vernacular.edit.ui.properties.PropertyEditors}.
+ * and {@link org.vernacular.edit.ui.properties.ValueCellEditors}, which shows {@link org.vernacular.edit.value.ValueEditors}.
  */
 package org.vernacular.edit.ui.properties;

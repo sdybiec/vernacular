@@ -199,7 +199,7 @@ load. Several files combine in the order given: a later file's setting replaces 
 file's setting for the same thing and leaves its other settings alone. Two entries for the same
 class, or the same feature, in one file are a mistake. The combined settings are registered on
 the package, where every reader made with `fromAnnotations()` finds them (`Presentation`,
-`TableColumns`, `NavigatorTabs`, `Initialization`, `PropertyEditors`); readers made with
+`TableColumns`, `NavigatorTabs`, `Initialization`, `ValueEditors`); readers made with
 `empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
 
 #### Checking files in the IDE
@@ -956,32 +956,65 @@ properties, Restore Default Value and Copy actions. On top of these:
 - properties are listed in the order the model declares them, not alphabetically;
 - a property with an error or warning has a marker on its value's icon, and the problem's
   message appears in the status line;
-- editors come from `PropertyEditors`, which table cells use too;
+- editors come from `ValueEditors`, which table cells, wizards and operation dialogs use too;
 - a property's category is the item provider's, as a generated item provider gives it from the
   GenModel, or else the feature's `category` annotation, with the domain source
   `http://www.vernacular.org/model`.
 
-`PropertyEditors` chooses a property's cell editor from, in order:
-1. the item property descriptor, if it implements `PropertyEditorFactory`;
-2. a factory registered for the feature;
-3. the feature's `editor` annotation;
-4. a factory for the feature's type;
-5. for a multi-valued feature that is not a containment, the values dialog below.
+#### Value editors
 
-When none of these applies, EMF's own editor is used. Three editors can be named in
-annotations:
+`ValueEditors` (in `org.vernacular.edit.value`) chooses how each value is edited, without any
+user interface, so the property sheet, table cells, new-object wizards and operation dialogs
+all edit a value the same way. For a feature it takes, in order:
+1. an editor set for the feature in code;
+2. the editor the Vernacular model file or the feature's `editor` annotation names;
+3. an editor for the feature's data type, then for its Java class;
+4. the default for its kind: a check box for booleans, a drop-down for enumerations and single
+   references, a color chooser for `RGB`, the values dialog for other multi-valued features,
+   and otherwise text.
+
+In the property sheet and tables, an item property descriptor that implements
+`CellEditorFactory` is asked first, and `ValueCellEditors` shows the rest; EMF's own editors are
+kept for check boxes, drop-downs and text shown as it is stored. Wizards and the operation
+dialog show the same editors as form fields (`ValueFields`).
+
+Four editors can be named in a model file or an annotation, and code can name more with
+`named`:
 
 | `editor` | For | |
 |---|---|---|
 | `color` | a string such as `#1E90FF`, or an `RGB` | A color chooser (always used for `RGB`) |
 | `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
 | `values` | a multi-valued feature | The values dialog (the default for these features) |
+| `multiLine` | a string | Several lines of text |
 
 ```java
-PropertyEditors editors = PropertyEditors.fromAnnotations()
+ValueEditors editors = ValueEditors.fromAnnotations()
         .feature(LibraryPackage.Literals.NOVEL__GENRE,
-                PropertyEditors.suggestions(novel -> List.of("Fantasy", "Mystery", "Science fiction")));
+                ValueEditor.suggest(novel -> List.of("Fantasy", "Mystery", "Science fiction")))
+        .feature(LibraryPackage.Literals.BOOK__SPINE, ValueEditor.custom(
+                (CellEditorFactory) (parent, object, descriptor) -> new SpineCellEditor(parent)));
 ```
+
+A custom editor is a `CellEditorFactory` in the property sheet and tables; wizards edit its
+value as text.
+
+**Display formats.** Text is shown and typed in a `DisplayFormat`, apart from how it is stored:
+- one set in code for the data type or its Java class (`format(...)`), or on the editor itself
+  (`ValueEditor.text().withFormat(...)`);
+- otherwise a built-in one in the registry's locale (`locale(...)`, by default the user's):
+  whole numbers without grouping, decimals with the locale's separator, and `java.time` dates,
+  date-times and times in the locale's medium style, also accepting its short style and ISO;
+- otherwise, and always for a data type with a conversion delegate, the stored text.
+
+**Facets.** Typed values are checked against the data type's facets, as an XML Schema based
+model declares them in extended metadata, including those of the types it restricts: bounds,
+lengths, patterns and allowed values. A value that breaks one is not set, and the field says
+why ("Rating must be at most 5.").
+
+**Markers.** A wizard or dialog field with a problem has an error marker beside it, with the
+problem as its hover text. A missing required value is marked once the user has typed
+something; the page completes, and Finish or OK is enabled, once every field is valid.
 
 #### Editing a list of values
 

@@ -25,15 +25,15 @@ import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
-import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.behavior.OperationArguments;
 import org.vernacular.edit.behavior.OperationArguments.Argument;
+import org.vernacular.edit.ui.ValueFields.ValueField;
+import org.vernacular.edit.value.EditedValue;
 
 /**
  * Asks for the arguments of an operation's action, with the initialization
@@ -45,7 +45,8 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 
 	private final OperationArguments arguments;
 	private final String title;
-	private final Map<Argument, Control> controls = new LinkedHashMap<>();
+	private final Map<Argument, ValueField> controls = new LinkedHashMap<>();
+	private boolean edited;
 
 	public OperationArgumentsDialog(Shell parent, OperationArguments arguments, String title) {
 		super(parent);
@@ -92,65 +93,62 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 		for (Argument argument : arguments.getArguments()) {
 			Label label = new Label(composite, SWT.NONE);
 			label.setText(argument.getLabel() + (argument.isRequired() ? " *" : "") + ":");
-			Control control = switch (argument.getKind()) {
-			case TEXT -> text(composite, argument);
-			case BOOLEAN -> checkBox(composite, argument);
-			case CHOICE -> choice(composite, argument);
-			};
-			GridDataFactory.fillDefaults().grab(true, false).applyTo(control);
+			ValueField field = ValueFields.create(composite, binding(argument), arguments::getText, () -> {
+				edited = true;
+				update();
+			});
+			GridDataFactory.fillDefaults().grab(true, false).applyTo(field.getLayoutControl());
 			String description = argument.getDescription();
 			if (description != null) {
 				label.setToolTipText(description);
-				control.setToolTipText(description);
+				field.getControl().setToolTipText(description);
 			}
-			controls.put(argument, control);
+			controls.put(argument, field);
 		}
 		return area;
+	}
+
+	private static ValueFields.Binding binding(Argument argument) {
+		return new ValueFields.Binding() {
+			@Override
+			public EditedValue getEditing() {
+				return argument.getEditing();
+			}
+
+			@Override
+			public Object getValue() {
+				return argument.getValue();
+			}
+
+			@Override
+			public void setValue(Object value) {
+				argument.setValue(value);
+			}
+
+			@Override
+			public String getText() {
+				return argument.getText();
+			}
+
+			@Override
+			public String setText(String text) {
+				return argument.setText(text);
+			}
+
+			@Override
+			public List<Object> getChoices() {
+				return argument.getChoices();
+			}
+		};
 	}
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
 		super.createButtonsForButtonBar(parent);
-		update(false);
+		update();
 	}
 
-	private Control text(Composite parent, Argument argument) {
-		Text text = new Text(parent, SWT.BORDER);
-		text.setText(argument.getText());
-		text.addModifyListener(e -> {
-			argument.setText(text.getText());
-			update(true);
-		});
-		return text;
-	}
-
-	private Control checkBox(Composite parent, Argument argument) {
-		Button button = new Button(parent, SWT.CHECK);
-		button.setSelection(Boolean.TRUE.equals(argument.getValue()));
-		button.addListener(SWT.Selection, e -> {
-			argument.setValue(button.getSelection());
-			update(true);
-		});
-		return button;
-	}
-
-	private Control choice(Composite parent, Argument argument) {
-		Combo combo = new Combo(parent, SWT.READ_ONLY | SWT.DROP_DOWN);
-		List<Object> choices = argument.getChoices();
-		combo.setItems(choices.stream().map(arguments::getText).toArray(String[]::new));
-		int current = choices.indexOf(argument.getValue());
-		if (current >= 0) {
-			combo.select(current);
-		}
-		combo.addListener(SWT.Selection, e -> {
-			int index = combo.getSelectionIndex();
-			argument.setValue(index < 0 ? null : choices.get(index));
-			update(true);
-		});
-		return combo;
-	}
-
-	private void update(boolean edited) {
+	private void update() {
 		String problem = arguments.getProblem();
 		boolean conversion = arguments.getArguments().stream().anyMatch(a -> a.getError() != null);
 		// A missing value is only a hint until the user has edited something.
@@ -160,10 +158,13 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 		if (ok != null) {
 			ok.setEnabled(problem == null);
 		}
+		controls.forEach((argument, field) -> field.showProblem(argument.getError() != null ? argument.getError()
+				: edited && argument.isMissing() ? argument.getLabel() + " is required." : null));
 	}
 
-	/** The control for an argument; for tests. */
+	/** The control that edits an argument; for tests. */
 	public Control getControl(Argument argument) {
-		return controls.get(argument);
+		ValueField field = controls.get(argument);
+		return field == null ? null : field.getControl();
 	}
 }

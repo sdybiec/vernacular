@@ -18,19 +18,19 @@ import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.widgets.Button;
-import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
-import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.init.InitializationForm;
 import org.vernacular.edit.init.InitializationForm.Field;
 import org.vernacular.edit.init.InitializationForm.FormPage;
+import org.vernacular.edit.ui.ValueFields.ValueField;
+import org.vernacular.edit.value.EditedValue;
 
 /**
  * A wizard that fills in a new object's fields, one page per
- * {@link FormPage}: text boxes, check boxes and drop-downs. Finish is enabled
+ * {@link FormPage}, each field edited as its {@link org.vernacular.edit.value.ValueEditors
+ * value editor} says, with its problem shown beside it. Finish is enabled
  * once every required field has a valid value; Cancel puts back the values
  * the object had.
  */
@@ -69,7 +69,8 @@ public class InitializationWizard extends Wizard {
 	final class FieldsPage extends WizardPage {
 
 		private final FormPage page;
-		private final Map<Field, Control> controls = new LinkedHashMap<>();
+		private final Map<Field, ValueField> fields = new LinkedHashMap<>();
+		private boolean edited;
 
 		FieldsPage(FormPage page) {
 			super(page.title());
@@ -80,76 +81,81 @@ public class InitializationWizard extends Wizard {
 		@Override
 		public void createControl(Composite parent) {
 			Composite composite = new Composite(parent, SWT.NONE);
-			GridLayoutFactory.swtDefaults().numColumns(2).applyTo(composite);
+			GridLayoutFactory.swtDefaults().numColumns(2).spacing(12, 5).applyTo(composite);
 			for (Field field : page.fields()) {
 				Label label = new Label(composite, SWT.NONE);
 				label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + ":");
-				Control control = switch (field.getKind()) {
-				case TEXT -> text(composite, field);
-				case BOOLEAN -> checkBox(composite, field);
-				case CHOICE -> choice(composite, field);
-				};
-				GridDataFactory.fillDefaults().grab(true, false).applyTo(control);
-				control.setEnabled(field.isEditable());
+				ValueField valueField = ValueFields.create(composite, binding(field), form::getText, () -> {
+					edited = true;
+					update();
+				});
+				GridDataFactory.fillDefaults().grab(true, false).applyTo(valueField.getLayoutControl());
+				valueField.setEnabled(field.isEditable());
 				String description = field.getDescription();
 				if (description != null) {
 					label.setToolTipText(description);
-					control.setToolTipText(description);
+					valueField.getControl().setToolTipText(description);
 				}
-				controls.put(field, control);
+				fields.put(field, valueField);
 			}
 			setControl(composite);
-			update(false);
+			update();
 		}
 
-		private Control text(Composite parent, Field field) {
-			Text text = new Text(parent, SWT.BORDER);
-			text.setText(field.getText());
-			text.addModifyListener(e -> {
-				field.setText(text.getText());
-				update(true);
-			});
-			return text;
-		}
-
-		private Control checkBox(Composite parent, Field field) {
-			Button button = new Button(parent, SWT.CHECK);
-			button.setSelection(Boolean.TRUE.equals(field.getValue()));
-			button.addListener(SWT.Selection, e -> {
-				field.setValue(button.getSelection());
-				update(true);
-			});
-			return button;
-		}
-
-		private Control choice(Composite parent, Field field) {
-			Combo combo = new Combo(parent, SWT.READ_ONLY | SWT.DROP_DOWN);
-			List<Object> choices = field.getChoices();
-			combo.setItems(choices.stream().map(form::getText).toArray(String[]::new));
-			int current = choices.indexOf(field.getValue());
-			if (current >= 0) {
-				combo.select(current);
-			}
-			combo.addListener(SWT.Selection, e -> {
-				int index = combo.getSelectionIndex();
-				field.setValue(index < 0 ? null : choices.get(index));
-				update(true);
-			});
-			return combo;
-		}
-
-		private void update(boolean edited) {
+		private void update() {
 			String problem = form.getProblem(page);
 			boolean conversion = page.fields().stream().anyMatch(f -> f.getError() != null);
 			// A missing value is only a hint until the user has edited something.
 			setErrorMessage(conversion ? problem : null);
 			setMessage(!conversion && problem != null && edited ? problem : null, INFORMATION);
 			setPageComplete(problem == null);
+			fields.forEach((field, valueField) -> valueField.showProblem(field.getError() != null ? field.getError()
+					: edited && field.isMissing() && field.isEditable() ? field.getLabel() + " is required." : null));
 		}
 
-		/** The control for a field; for tests. */
-		Control getControl(Field field) {
-			return controls.get(field);
+		/** The field for a feature; for tests. */
+		ValueField getValueField(Field field) {
+			return fields.get(field);
 		}
+
+		/** The control that edits a field; for tests. */
+		Control getControl(Field field) {
+			ValueField valueField = fields.get(field);
+			return valueField == null ? null : valueField.getControl();
+		}
+	}
+
+	static ValueFields.Binding binding(Field field) {
+		return new ValueFields.Binding() {
+			@Override
+			public EditedValue getEditing() {
+				return field.getEditing();
+			}
+
+			@Override
+			public Object getValue() {
+				return field.getValue();
+			}
+
+			@Override
+			public void setValue(Object value) {
+				field.setValue(value);
+			}
+
+			@Override
+			public String getText() {
+				return field.getText();
+			}
+
+			@Override
+			public String setText(String text) {
+				return field.setText(text);
+			}
+
+			@Override
+			public List<Object> getChoices() {
+				return field.getChoices();
+			}
+		};
 	}
 }

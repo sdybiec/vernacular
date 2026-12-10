@@ -50,6 +50,7 @@ import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
@@ -62,6 +63,9 @@ import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.edit.ui.table.ModelTable;
 import org.vernacular.edit.ui.table.TableColumns;
 import org.vernacular.validation.tests.LibraryModel;
+import org.vernacular.edit.value.ValueEditor;
+import org.vernacular.edit.value.DisplayFormat;
+import org.vernacular.edit.value.ValueEditors;
 
 /** The property sheet page and the property editors, in a real shell. */
 class PropertySheetTest {
@@ -102,7 +106,7 @@ class PropertySheetTest {
 	private static EAnnotation annotation(String editor) {
 		EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
 		annotation.setSource(Presentation.SOURCE);
-		annotation.getDetails().put(PropertyEditors.EDITOR, editor);
+		annotation.getDetails().put(ValueEditors.EDITOR, editor);
 		return annotation;
 	}
 
@@ -142,7 +146,7 @@ class PropertySheetTest {
 			page.selectionChanged(null, new StructuredSelection(dune));
 			assertEquals(List.of("Title", "Isbn", "Page count", "Author"), names(page));
 			ModelPropertySourceProvider provider = new ModelPropertySourceProvider(itemProviders,
-					PropertyEditors.empty());
+					ValueEditors.empty());
 			org.eclipse.ui.views.properties.IPropertyDescriptor pages = java.util.Arrays
 					.stream(provider.getPropertySource(dune).getPropertyDescriptors())
 					.filter(d -> "Page count".equals(d.getDisplayName())).findFirst().orElseThrow();
@@ -184,33 +188,33 @@ class PropertySheetTest {
 		EObject first = edition("Ace", "#1E90FF");
 		EObject second = edition("Baen", null);
 		edition("ace", null);
-		PropertyEditors editors = PropertyEditors.fromAnnotations();
+		ValueEditors editors = ValueEditors.fromAnnotations();
 
-		CellEditor publisher = editors.createEditor(shell, second, descriptor(second, PUBLISHER));
+		CellEditor publisher = ValueCellEditors.create(shell, editors, second, descriptor(second, PUBLISHER));
 		assertInstanceOf(SuggestionCellEditor.class, publisher);
 		assertEquals(List.of("Ace"), ((SuggestionCellEditor) publisher).getSuggestions(),
 				"values used elsewhere, once each, not its own");
 		publisher.setValue("Tor");
 		assertEquals("Tor", publisher.getValue(), "any text, not only a suggestion");
 
-		CellEditor cover = editors.createEditor(shell, first, descriptor(first, COVER));
+		CellEditor cover = ValueCellEditors.create(shell, editors, first, descriptor(first, COVER));
 		assertInstanceOf(ColorCellEditor.class, cover);
 		cover.setValue("#1E90FF");
 		assertEquals("#1E90FF", cover.getValue(), "a hex string in and out");
-		assertInstanceOf(ColorCellEditor.class, editors.createEditor(shell, first, descriptor(first, TINT)), "by type");
-		assertNull(editors.createEditor(shell, first, descriptor(first, NOTES)), "EMF's editor");
-		assertNull(PropertyEditors.empty().createEditor(shell, second, descriptor(second, PUBLISHER)),
+		assertInstanceOf(ColorCellEditor.class, ValueCellEditors.create(shell, editors, first, descriptor(first, TINT)), "by type");
+		assertNull(ValueCellEditors.create(shell, editors, first, descriptor(first, NOTES)), "EMF's editor");
+		assertNull(ValueCellEditors.create(shell, ValueEditors.empty(), second, descriptor(second, PUBLISHER)),
 				"annotations ignored");
 
-		PropertyEditors custom = PropertyEditors.fromAnnotations().feature(NOTES,
-				PropertyEditors.suggestions(object -> List.of("First printing", "Signed")));
-		CellEditor notes = custom.createEditor(shell, first, descriptor(first, NOTES));
+		ValueEditors custom = ValueEditors.fromAnnotations().feature(NOTES,
+				ValueEditor.suggest(object -> List.of("First printing", "Signed")));
+		CellEditor notes = ValueCellEditors.create(shell, custom, first, descriptor(first, NOTES));
 		assertEquals(List.of("First printing", "Signed"), ((SuggestionCellEditor) notes).getSuggestions());
 		CellEditor fromDescriptor = new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
 				descriptor(first, NOTES), custom).createPropertyEditor(shell);
 		assertInstanceOf(SuggestionCellEditor.class, fromDescriptor, "the property sheet asks the same editors");
 		assertInstanceOf(TextCellEditor.class, new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
-				descriptor(first, NOTES), PropertyEditors.empty()).createPropertyEditor(shell));
+				descriptor(first, NOTES), ValueEditors.empty()).createPropertyEditor(shell));
 	}
 
 	@Test
@@ -232,12 +236,12 @@ class PropertySheetTest {
 		}
 		VernacularFiles.register(EDITIONS, file);
 		try {
-			PropertyEditors editors = PropertyEditors.fromAnnotations();
-			assertInstanceOf(SuggestionCellEditor.class, editors.createEditor(shell, first, descriptor(first, NOTES)),
+			ValueEditors editors = ValueEditors.fromAnnotations();
+			assertInstanceOf(SuggestionCellEditor.class, ValueCellEditors.create(shell, editors, first, descriptor(first, NOTES)),
 					"set by the file");
-			assertInstanceOf(SuggestionCellEditor.class, editors.createEditor(shell, first, descriptor(first, COVER)),
+			assertInstanceOf(SuggestionCellEditor.class, ValueCellEditors.create(shell, editors, first, descriptor(first, COVER)),
 					"the file wins over the color annotation");
-			assertNull(PropertyEditors.empty().createEditor(shell, first, descriptor(first, NOTES)), "files ignored");
+			assertNull(ValueCellEditors.create(shell, ValueEditors.empty(), first, descriptor(first, NOTES)), "files ignored");
 		} finally {
 			VernacularFiles.unregister(EDITIONS);
 		}
@@ -252,9 +256,9 @@ class PropertySheetTest {
 		NOTES.getEAnnotations().add(category);
 		try {
 			assertEquals("Printing", new ModelPropertySourceProvider.ModelPropertyDescriptor(first,
-					descriptor(first, NOTES), PropertyEditors.empty()).getCategory());
+					descriptor(first, NOTES), ValueEditors.empty()).getCategory());
 			assertNull(new ModelPropertySourceProvider.ModelPropertyDescriptor(first, descriptor(first, PUBLISHER),
-					PropertyEditors.empty()).getCategory(), "none given");
+					ValueEditors.empty()).getCategory(), "none given");
 		} finally {
 			NOTES.getEAnnotations().remove(category);
 		}
@@ -266,7 +270,7 @@ class PropertySheetTest {
 		IItemPropertyDescriptor plain = descriptor(edition, NOTES);
 		CellEditor[] made = new CellEditor[1];
 		class OwnEditor extends ItemPropertyDescriptorDecorator
-				implements PropertyEditorFactory {
+				implements CellEditorFactory {
 			OwnEditor() {
 				super(edition, plain);
 			}
@@ -278,7 +282,7 @@ class PropertySheetTest {
 				return made[0];
 			}
 		}
-		CellEditor editor = PropertyEditors.empty().createEditor(shell, edition, new OwnEditor());
+		CellEditor editor = ValueCellEditors.create(shell, ValueEditors.empty(), edition, new OwnEditor());
 		assertSame(made[0], editor);
 	}
 
@@ -292,8 +296,8 @@ class PropertySheetTest {
 		try {
 			EObject object = EcoreUtil.create(shelf);
 			IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
-					() -> PropertyEditors.fromAnnotations().createEditor(shell, object, descriptor(object, wheel)));
-			assertTrue(error.getMessage().contains("No property editor 'wheel' for wheel"), error.getMessage());
+					() -> ValueCellEditors.create(shell, ValueEditors.fromAnnotations(), object, descriptor(object, wheel)));
+			assertTrue(error.getMessage().contains("No value editor 'wheel' for wheel"), error.getMessage());
 		} finally {
 			EDITIONS.getEClassifiers().remove(shelf);
 		}
@@ -309,25 +313,63 @@ class PropertySheetTest {
 				return false;
 			}
 		};
-		assertNull(PropertyEditors.fromAnnotations().createEditor(shell, edition, readOnly));
+		assertNull(ValueCellEditors.create(shell, ValueEditors.fromAnnotations(), edition, readOnly));
 	}
 
 	@Test
 	void tableCellsUseTheSameEditors() {
 		ModelTable table = new ModelTable(shell, domain, itemProviders, TableColumns.empty().getColumns(m.book));
-		assertNotNull(table.getPropertyEditors());
-		PropertyEditors editors = PropertyEditors.empty();
-		table.setPropertyEditors(editors);
-		assertSame(editors, table.getPropertyEditors());
+		assertNotNull(table.getValueEditors());
+		ValueEditors editors = ValueEditors.empty();
+		table.setValueEditors(editors);
+		assertSame(editors, table.getValueEditors());
+	}
+
+	@Test
+	void textIsShownAndReadInTheDisplayFormat() {
+		DisplayFormat pages = new DisplayFormat() {
+			@Override
+			public String format(Object value) {
+				return value + " pages";
+			}
+
+			@Override
+			public Object parse(String text) {
+				return Integer.valueOf(text.replace("pages", "").strip());
+			}
+
+			@Override
+			public String describe() {
+				return "a number of pages";
+			}
+		};
+		ValueEditors editors = ValueEditors.empty().format(Integer.class, pages);
+		CellEditor editor = ValueCellEditors.create(shell, editors, dune, descriptor(dune, m.bookPages));
+		assertInstanceOf(TextCellEditor.class, editor);
+		Text text = (Text) editor.getControl();
+		editor.setValue(412);
+		assertEquals("412 pages", text.getText());
+		text.setText("300 pages");
+		assertTrue(editor.isValueValid());
+		assertEquals(300, editor.getValue());
+		text.setText("lots");
+		assertEquals("Pages must be a number of pages.", editor.getErrorMessage());
+		assertInstanceOf(TextCellEditor.class,
+				ValueCellEditors.create(shell, ValueEditors.empty(), dune, descriptor(dune, m.bookPages)),
+				"whole numbers in the locale by default");
+		assertNull(ValueCellEditors.create(shell, ValueEditors.empty(), dune, descriptor(dune, m.bookTitle)),
+				"EMF's editor for text shown as stored");
+		assertEquals("412 pages", new ModelPropertySourceProvider.ModelPropertyDescriptor(dune,
+				descriptor(dune, m.bookPages), editors).getLabelProvider().getText(412), "the sheet shows it so");
 	}
 
 	@Test
 	void convertsHexColors() {
-		assertEquals(new RGB(30, 144, 255), PropertyEditors.fromHex("#1e90ff"));
-		assertEquals(new RGB(0, 0, 0), PropertyEditors.fromHex(" 000000 "));
-		assertNull(PropertyEditors.fromHex("blue"));
-		assertEquals("#1E90FF", PropertyEditors.toHex(new RGB(30, 144, 255)));
-		assertNull(PropertyEditors.toHex(null));
+		assertEquals(new RGB(30, 144, 255), ValueCellEditors.fromHex("#1e90ff"));
+		assertEquals(new RGB(0, 0, 0), ValueCellEditors.fromHex(" 000000 "));
+		assertNull(ValueCellEditors.fromHex("blue"));
+		assertEquals("#1E90FF", ValueCellEditors.toHex(new RGB(30, 144, 255)));
+		assertNull(ValueCellEditors.toHex(null));
 	}
 
 	private EObject edition(String publisher, String cover) {
