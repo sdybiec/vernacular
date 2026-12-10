@@ -31,6 +31,7 @@ import org.eclipse.ui.views.properties.IPropertySource;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditor;
 import org.vernacular.edit.value.ValueEditors;
 
 /**
@@ -67,6 +68,9 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 	 * ({@link DisplayNames}).
 	 */
 	public static class ModelPropertyDescriptor extends PropertyDescriptor {
+
+		/** How a password is shown in labels. */
+		public static final String MASK = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
 
 		private final ValueEditors editors;
 
@@ -112,6 +116,9 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 			}
 			try {
 				EditedValue edited = editors.edit(object, feature);
+				if (edited.getWidget() == ValueEditor.Widget.PASSWORD) {
+					return value.toString().isEmpty() ? "" : MASK;
+				}
 				return edited.isStoredText() || !edited.isText() ? null : edited.toText(value);
 			} catch (IllegalArgumentException e) {
 				return null;

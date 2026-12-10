@@ -32,8 +32,10 @@ import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.DateTime;
+import org.eclipse.swt.widgets.DirectoryDialog;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
@@ -42,6 +44,7 @@ import org.eclipse.swt.widgets.Text;
 import org.vernacular.edit.ui.properties.ValueCellEditors;
 import org.vernacular.edit.value.EditedValue;
 import org.vernacular.edit.value.Facets;
+import org.vernacular.edit.value.ValueEditor;
 
 /**
  * Shows a value editor as a form field, in wizards and dialogs: a text box,
@@ -185,6 +188,9 @@ public final class ValueFields {
 		case DATE -> date(parent, binding, changed, commit);
 		case SPINNER -> spinner(parent, binding, changed, commit);
 		case SLIDER -> slider(parent, binding, changed, commit);
+		case FILE, FOLDER -> path(parent, binding, changed, commit);
+		case CHECKLIST -> checklist(parent, binding, choiceText, changed);
+		case PASSWORD -> text(parent, binding, SWT.BORDER | SWT.PASSWORD, changed, commit);
 		case VALUES -> {
 			Text text = new Text(parent, SWT.BORDER | SWT.READ_ONLY);
 			text.setText(binding.getText());
@@ -415,6 +421,113 @@ public final class ValueFields {
 			}
 		}
 		return picked[0];
+	}
+
+	/**
+	 * Picks a file or folder, starting at the given path (or {@code null});
+	 * returns {@code null} if the user cancels. Tests replace it.
+	 */
+	static PathPicker pathPicker = ValueFields::pickPath;
+
+	/** Picks a file or folder. */
+	@FunctionalInterface
+	interface PathPicker {
+		String pick(Shell shell, boolean folder, List<String> patterns, String start);
+	}
+
+	/** A path to a file or folder as text, with a Browse button. */
+	private static ValueField path(Composite parent, Binding binding, Runnable changed, Commit commit) {
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(composite);
+		Text text = new Text(composite, SWT.BORDER);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(text);
+		text.setText(nonNull(binding.getText()));
+		ValueField field = textual(new ValueField(text, composite), text, access(text), access(binding), changed,
+				commit);
+		Button browse = new Button(composite, SWT.PUSH);
+		browse.setText("Browse...");
+		browse.addListener(SWT.Selection, e -> {
+			EditedValue editing = binding.getEditing();
+			boolean folder = editing.getWidget() == ValueEditor.Widget.FOLDER;
+			String picked = pathPicker.pick(parent.getShell(), folder, editing.getEditor().getPatterns(),
+					EditedValue.toPath(binding.getValue()));
+			if (picked != null) {
+				text.setText(nonNull(editing.toText(editing.fromPath(picked))));
+				// A picked path is a choice made: hand it over at once.
+				text.notifyListeners(SWT.DefaultSelection, new Event());
+			}
+		});
+		return field;
+	}
+
+	/**
+	 * Opens the platform's file or folder dialog.
+	 *
+	 * @param patterns the file name patterns to offer, such as {@code "*.csv"}
+	 * @param start    the path to start at, or {@code null}
+	 * @return the path picked, or {@code null} if the user cancelled
+	 */
+	public static String pickPath(Shell shell, boolean folder, List<String> patterns, String start) {
+		if (folder) {
+			DirectoryDialog dialog = new DirectoryDialog(shell);
+			if (start != null) {
+				dialog.setFilterPath(start);
+			}
+			return dialog.open();
+		}
+		FileDialog dialog = new FileDialog(shell, SWT.OPEN);
+		if (!patterns.isEmpty()) {
+			List<String> offered = new ArrayList<>(patterns);
+			offered.add("*");
+			dialog.setFilterExtensions(offered.toArray(String[]::new));
+		}
+		if (start != null) {
+			java.io.File file = new java.io.File(start);
+			dialog.setFilterPath(file.getParent());
+			dialog.setFileName(file.getName());
+		}
+		return dialog.open();
+	}
+
+	/** A check box for each choice of a many-valued feature, in the order of the choices. */
+	private static ValueField checklist(Composite parent, Binding binding, Function<Object, String> choiceText,
+			Runnable changed) {
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().applyTo(composite);
+		List<Object> choices = new ArrayList<>();
+		List<Button> boxes = new ArrayList<>();
+		Runnable fill = () -> {
+			List<Object> current = new ArrayList<>(binding.getChoices());
+			current.remove(null);
+			Collection<?> chosen = binding.getValue() instanceof Collection<?> values ? values : List.of();
+			if (!current.equals(choices)) {
+				boxes.forEach(Button::dispose);
+				boxes.clear();
+				choices.clear();
+				choices.addAll(current);
+				for (Object choice : current) {
+					Button box = new Button(composite, SWT.CHECK);
+					box.setText(nonNull(choiceText.apply(choice)));
+					box.addListener(SWT.Selection, e -> {
+						List<Object> values = new ArrayList<>();
+						for (int i = 0; i < boxes.size(); i++) {
+							if (boxes.get(i).getSelection()) {
+								values.add(choices.get(i));
+							}
+						}
+						binding.setValue(values);
+						changed.run();
+					});
+					boxes.add(box);
+				}
+				composite.layout();
+			}
+			for (int i = 0; i < boxes.size(); i++) {
+				boxes.get(i).setSelection(chosen.contains(choices.get(i)));
+			}
+		};
+		fill.run();
+		return new ValueField(composite, composite).onRefresh(fill);
 	}
 
 	/** The int range a spinner or scale can show of a whole-number range. */

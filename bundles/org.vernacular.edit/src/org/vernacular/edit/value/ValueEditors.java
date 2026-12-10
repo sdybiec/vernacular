@@ -72,6 +72,10 @@ public final class ValueEditors {
 		byName.put("date", ValueEditor.date());
 		byName.put("spinner", ValueEditor.spinner());
 		byName.put("slider", ValueEditor.slider());
+		byName.put("file", ValueEditor.file());
+		byName.put("folder", ValueEditor.folder());
+		byName.put("checklist", ValueEditor.checklist());
+		byName.put("password", ValueEditor.password());
 	}
 
 	/** Editors that also read names from Vernacular model files and presentation annotations. */

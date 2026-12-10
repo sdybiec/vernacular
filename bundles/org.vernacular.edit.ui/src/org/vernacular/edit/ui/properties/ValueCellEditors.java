@@ -17,11 +17,15 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.ColorCellEditor;
+import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.jface.viewers.TextCellEditor;
+import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.vernacular.edit.ui.ValueFields;
 import org.vernacular.edit.value.EditedValue;
+import org.vernacular.edit.value.ValueEditor;
 import org.vernacular.edit.value.ValueEditors;
 
 /**
@@ -68,6 +72,10 @@ public final class ValueCellEditors {
 		// A date, spinner or slider is typed in its display format in a cell.
 		case TEXT, MULTI_LINE, DATE, SPINNER, SLIDER -> edited.isStoredText() || feature.isMany() ? null
 				: text(parent, edited, descriptor.getDisplayName(object));
+		case CHECKLIST -> new FeatureValuesCellEditor(parent, object, descriptor);
+		case PASSWORD -> new FormattedTextCellEditor(parent, edited, descriptor.getDisplayName(object),
+				SWT.SINGLE | SWT.PASSWORD);
+		case FILE, FOLDER -> new PathCellEditor(parent, edited);
 		case CHECK_BOX, DROP_DOWN -> null;
 		};
 	}
@@ -77,13 +85,41 @@ public final class ValueCellEditors {
 		return new FormattedTextCellEditor(parent, edited, label);
 	}
 
+	/** A path to a file or folder, picked in the platform's dialog. */
+	static final class PathCellEditor extends DialogCellEditor {
+
+		private final EditedValue edited;
+
+		PathCellEditor(Composite parent, EditedValue edited) {
+			super(parent);
+			this.edited = edited;
+		}
+
+		@Override
+		protected Object openDialogBox(Control cellEditorWindow) {
+			String picked = ValueFields.pickPath(cellEditorWindow.getShell(),
+					edited.getWidget() == ValueEditor.Widget.FOLDER, edited.getEditor().getPatterns(),
+					EditedValue.toPath(getValue()));
+			return picked == null ? null : edited.fromPath(picked);
+		}
+
+		@Override
+		protected void updateContents(Object value) {
+			super.updateContents(edited.toText(value));
+		}
+	}
+
 	/** Text in a display format; an invalid entry is not applied, and its problem is the error message. */
 	static final class FormattedTextCellEditor extends TextCellEditor {
 
 		private final EditedValue edited;
 
 		FormattedTextCellEditor(Composite parent, EditedValue edited, String label) {
-			super(parent);
+			this(parent, edited, label, SWT.SINGLE);
+		}
+
+		FormattedTextCellEditor(Composite parent, EditedValue edited, String label, int style) {
+			super(parent, style);
 			this.edited = edited;
 			// Asked with the value set, then with each text typed.
 			setValidator(value -> {

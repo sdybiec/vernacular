@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.value.ValueEditor.Widget;
 
@@ -79,8 +80,52 @@ public final class EditedValue {
 			}
 			yield widget == Widget.SLIDER && range.bounded() ? Widget.SLIDER : Widget.SPINNER;
 		}
+		case FILE, FOLDER -> format != null && isPath(type.getInstanceClass()) ? widget : Widget.TEXT;
+		case PASSWORD -> type.getInstanceClass() == String.class && (feature == null || !feature.isMany())
+				? Widget.PASSWORD
+				: Widget.TEXT;
+		case CHECKLIST -> {
+			boolean choices = type instanceof EEnum
+					|| feature instanceof EReference reference && !reference.isContainment();
+			if (feature != null && feature.isMany()) {
+				yield choices ? Widget.CHECKLIST : Widget.VALUES;
+			}
+			yield choices ? Widget.DROP_DOWN : Widget.TEXT;
+		}
 		default -> widget;
 		};
+	}
+
+	/** Whether a Java type holds a path a file or folder chooser can give: a string or a URI. */
+	public static boolean isPath(Class<?> type) {
+		return type == String.class || type == org.eclipse.emf.common.util.URI.class || type == java.net.URI.class;
+	}
+
+	/** A file or folder picked in a chooser, as a value of the edited type. */
+	public Object fromPath(String path) {
+		Class<?> instance = type.getInstanceClass();
+		if (instance == org.eclipse.emf.common.util.URI.class) {
+			return org.eclipse.emf.common.util.URI.createFileURI(path);
+		}
+		if (instance == java.net.URI.class) {
+			return java.nio.file.Path.of(path).toUri();
+		}
+		return path;
+	}
+
+	/** The file system path of a value, for starting a chooser; {@code null} if there is none. */
+	public static String toPath(Object value) {
+		if (value instanceof org.eclipse.emf.common.util.URI uri) {
+			return uri.isFile() ? uri.toFileString() : null;
+		}
+		if (value instanceof java.net.URI uri) {
+			try {
+				return java.nio.file.Path.of(uri).toString();
+			} catch (RuntimeException e) {
+				return null;
+			}
+		}
+		return value instanceof String path && !path.isEmpty() ? path : null;
 	}
 
 	/** The whole numbers the value may be, or {@code null} if it isn't a whole number. */
@@ -159,7 +204,7 @@ public final class EditedValue {
 	/** Whether the value is edited as text: by one of the text widgets, or a custom editor the user interface cannot show. */
 	public boolean isText() {
 		return format != null && switch (getWidget()) {
-		case TEXT, MULTI_LINE, SUGGEST, CUSTOM, DATE -> true;
+		case TEXT, MULTI_LINE, SUGGEST, CUSTOM, DATE, FILE, FOLDER, PASSWORD -> true;
 		default -> false;
 		};
 	}
