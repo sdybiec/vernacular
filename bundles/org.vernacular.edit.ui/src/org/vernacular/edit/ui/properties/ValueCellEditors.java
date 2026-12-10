@@ -65,7 +65,8 @@ public final class ValueCellEditors {
 		case COLOR -> feature.getEType() == EcorePackage.Literals.ESTRING ? new HexColorCellEditor(parent)
 				: new ColorCellEditor(parent);
 		case SUGGEST -> new SuggestionCellEditor(parent, edited.getSuggestions());
-		case TEXT, MULTI_LINE -> edited.isStoredText() || feature.isMany() ? null
+		// A date, spinner or slider is typed in its display format in a cell.
+		case TEXT, MULTI_LINE, DATE, SPINNER, SLIDER -> edited.isStoredText() || feature.isMany() ? null
 				: text(parent, edited, descriptor.getDisplayName(object));
 		case CHECK_BOX, DROP_DOWN -> null;
 		};

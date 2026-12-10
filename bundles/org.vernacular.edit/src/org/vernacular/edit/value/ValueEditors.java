@@ -69,6 +69,9 @@ public final class ValueEditors {
 		byName.put("suggest", ValueEditor.usedValues());
 		byName.put("values", ValueEditor.values());
 		byName.put("multiLine", ValueEditor.multiLine());
+		byName.put("date", ValueEditor.date());
+		byName.put("spinner", ValueEditor.spinner());
+		byName.put("slider", ValueEditor.slider());
 	}
 
 	/** Editors that also read names from Vernacular model files and presentation annotations. */
@@ -191,6 +194,9 @@ public final class ValueEditors {
 		}
 		if (instance != null && "org.eclipse.swt.graphics.RGB".equals(instance.getName())) {
 			return ValueEditor.color();
+		}
+		if (EditedValue.isDate(instance)) {
+			return ValueEditor.date();
 		}
 		return ValueEditor.text();
 	}

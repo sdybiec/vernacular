@@ -42,6 +42,23 @@ public final class ValueEditor {
 		COLOR,
 		/** The values of a many-valued feature, edited in a dialog. */
 		VALUES,
+		/**
+		 * A date as text in the display format, with a button that picks one from
+		 * a calendar; empty text is no value. For other types, text.
+		 */
+		DATE,
+		/**
+		 * A whole number with arrows that step it, within its facet bounds; only
+		 * for a number that always has a value, a primitive or a required feature.
+		 * Otherwise text, which can be empty.
+		 */
+		SPINNER,
+		/**
+		 * A whole number picked on a scale between its facet bounds, under the
+		 * same rule as the spinner; a spinner where the type has no upper and
+		 * lower bound.
+		 */
+		SLIDER,
 		/** An editor the user interface supplies itself; see {@link #getCustom()}. */
 		CUSTOM
 	}
@@ -92,6 +109,21 @@ public final class ValueEditor {
 	/** A color dialog. */
 	public static ValueEditor color() {
 		return new ValueEditor(Widget.COLOR, null, null, null);
+	}
+
+	/** Text with a button that picks a date from a calendar. */
+	public static ValueEditor date() {
+		return new ValueEditor(Widget.DATE, null, null, null);
+	}
+
+	/** A spinner, for a whole number that always has a value. */
+	public static ValueEditor spinner() {
+		return new ValueEditor(Widget.SPINNER, null, null, null);
+	}
+
+	/** A slider, for a bounded whole number that always has a value. */
+	public static ValueEditor slider() {
+		return new ValueEditor(Widget.SLIDER, null, null, null);
 	}
 
 	/** A dialog for the values of a many-valued feature. */

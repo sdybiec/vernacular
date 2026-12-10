@@ -62,14 +62,104 @@ public final class EditedValue {
 		return editor;
 	}
 
+	/**
+	 * The widget that edits the value: the editor's, except that a date
+	 * editor on a value that isn't a date, and a spinner or slider on a value
+	 * that isn't a whole number that always has a value, are text; and a
+	 * slider without both bounds is a spinner.
+	 */
 	public Widget getWidget() {
-		return editor.getWidget();
+		Widget widget = editor.getWidget();
+		return switch (widget) {
+		case DATE -> format != null && isDate(type.getInstanceClass()) ? Widget.DATE : Widget.TEXT;
+		case SPINNER, SLIDER -> {
+			Facets.Range range = getRange();
+			if (range == null || !alwaysHasValue()) {
+				yield Widget.TEXT;
+			}
+			yield widget == Widget.SLIDER && range.bounded() ? Widget.SLIDER : Widget.SPINNER;
+		}
+		default -> widget;
+		};
+	}
+
+	/** The whole numbers the value may be, or {@code null} if it isn't a whole number. */
+	public Facets.Range getRange() {
+		return type instanceof EDataType dataType && !(type instanceof EEnum) ? Facets.range(dataType) : null;
+	}
+
+	/**
+	 * Whether the value always has one: a primitive, or a required feature.
+	 * Such a value can't be emptied, so it can be edited without text.
+	 */
+	public boolean alwaysHasValue() {
+		Class<?> instance = type.getInstanceClass();
+		return instance != null && instance.isPrimitive() || feature != null && feature.getLowerBound() >= 1;
+	}
+
+	/** Whether a Java type holds a date a calendar can pick: a {@code LocalDate}, {@code LocalDateTime} or {@code Date}. */
+	public static boolean isDate(Class<?> type) {
+		return type == java.time.LocalDate.class || type == java.time.LocalDateTime.class
+				|| type == java.util.Date.class;
+	}
+
+	/** The day of a date value, for a calendar; {@code null} if there is none. */
+	public static java.time.LocalDate toDay(Object value) {
+		if (value instanceof java.time.LocalDate day) {
+			return day;
+		}
+		if (value instanceof java.time.LocalDateTime time) {
+			return time.toLocalDate();
+		}
+		if (value instanceof java.util.Date date) {
+			return java.time.LocalDate.ofInstant(date.toInstant(), java.time.ZoneId.systemDefault());
+		}
+		return null;
+	}
+
+	/**
+	 * A value of the edited type on a day picked from a calendar, keeping the
+	 * time of day of the current value, if any.
+	 */
+	public Object withDay(Object current, java.time.LocalDate day) {
+		Class<?> instance = type.getInstanceClass();
+		if (instance == java.time.LocalDateTime.class) {
+			java.time.LocalTime time = current instanceof java.time.LocalDateTime old ? old.toLocalTime()
+					: java.time.LocalTime.MIDNIGHT;
+			return day.atTime(time);
+		}
+		if (instance == java.util.Date.class) {
+			java.time.ZoneId zone = java.time.ZoneId.systemDefault();
+			java.time.LocalTime time = current instanceof java.util.Date old
+					? java.time.LocalDateTime.ofInstant(old.toInstant(), zone).toLocalTime()
+					: java.time.LocalTime.MIDNIGHT;
+			return java.util.Date.from(day.atTime(time).atZone(zone).toInstant());
+		}
+		return day;
+	}
+
+	/** A whole number as a value of the edited type. */
+	public Object fromWhole(long number) {
+		Class<?> instance = type.getInstanceClass();
+		if (instance == long.class || instance == Long.class) {
+			return number;
+		}
+		if (instance == short.class || instance == Short.class) {
+			return (short) number;
+		}
+		if (instance == byte.class || instance == Byte.class) {
+			return (byte) number;
+		}
+		if (instance == java.math.BigInteger.class) {
+			return java.math.BigInteger.valueOf(number);
+		}
+		return (int) number;
 	}
 
 	/** Whether the value is edited as text: by one of the text widgets, or a custom editor the user interface cannot show. */
 	public boolean isText() {
 		return format != null && switch (getWidget()) {
-		case TEXT, MULTI_LINE, SUGGEST, CUSTOM -> true;
+		case TEXT, MULTI_LINE, SUGGEST, CUSTOM, DATE -> true;
 		default -> false;
 		};
 	}
