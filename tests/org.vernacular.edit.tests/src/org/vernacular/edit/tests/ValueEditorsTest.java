@@ -143,6 +143,26 @@ class ValueEditorsTest {
 	}
 
 	@Test
+	void choosersChecklistsAndPasswordsFallBackWhereTheyDontFit() {
+		ValueEditors editors = ValueEditors.empty();
+		assertEquals(Widget.FILE, editors.edit(item, NAME, "file").getWidget());
+		assertEquals(Widget.FOLDER, editors.edit(item, NAME, "folder").getWidget());
+		assertEquals(Widget.PASSWORD, editors.edit(item, NAME, "password").getWidget());
+		assertEquals(Widget.TEXT, editors.edit(item, COUNT, "file").getWidget(), "a number isn't a path");
+		assertEquals(Widget.TEXT, editors.edit(item, COUNT, "password").getWidget(), "only strings are masked");
+		assertEquals(Widget.VALUES, editors.edit(item, TAGS, "checklist").getWidget(),
+				"many strings have no choices to check");
+		assertEquals(Widget.DROP_DOWN, editors.edit(item, OWNER, "checklist").getWidget(), "one reference");
+		assertEquals(List.of("*.csv", "*.txt"), ValueEditor.file("*.csv", "*.txt").getPatterns());
+		assertEquals(List.of("*.csv"), ValueEditor.file("*.csv").withFormat(DisplayFormats.stored(E.getEString())).getPatterns());
+		EditedValue name = editors.edit(item, NAME, "file");
+		assertEquals("/tmp/a.csv", name.fromPath("/tmp/a.csv"));
+		assertEquals("/tmp/a.csv", EditedValue.toPath("/tmp/a.csv"));
+		assertEquals("/tmp/a.csv", EditedValue.toPath(org.eclipse.emf.common.util.URI.createFileURI("/tmp/a.csv")));
+		assertNull(EditedValue.toPath(org.eclipse.emf.common.util.URI.createURI("http://example.com/a")));
+	}
+
+	@Test
 	void wholeNumberRangesComeFromTheTypeAndItsFacets() {
 		Facets.Range stars = Facets.range(RATING);
 		assertEquals(1, stars.min());

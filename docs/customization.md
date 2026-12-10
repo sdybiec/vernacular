@@ -619,6 +619,13 @@ spinner. `Facets.range(type)` gives a whole-number type's range narrowed by its 
 property sheet and tables the three are typed in the display format; a cell calendar or spinner
 is left for later.
 
+**Built (choosers, checklists and passwords).** `ValueEditor.file(patterns...)`, `folder()`,
+`checklist()` and `password()`, named `file`, `folder`, `checklist` and `password`. A chooser
+stores a string path or a file URI and starts at the current path; patterns are offered in code
+only. A checklist shows the same choices as a drop-down, without "none". A password is masked
+in fields and cells, and shown as dots in property sheet and table labels; label templates and
+Find still see its text.
+
 **Not chosen:**
 
 | Option | Why not |

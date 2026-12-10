@@ -10,6 +10,7 @@
 package org.vernacular.edit.value;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -59,6 +60,21 @@ public final class ValueEditor {
 		 * lower bound.
 		 */
 		SLIDER,
+		/**
+		 * A path to a file as text, with a Browse button that picks one; stored
+		 * as a string or a file URI. For other types, text.
+		 */
+		FILE,
+		/** A path to a folder, as {@link #FILE} is to a file. */
+		FOLDER,
+		/**
+		 * A check box for each choice of a many-valued enumeration or
+		 * non-containment reference. For other features, the values dialog, or
+		 * the single value's own widget.
+		 */
+		CHECKLIST,
+		/** Text that is never shown: masked as it is typed, and in labels. Only for strings. */
+		PASSWORD,
 		/** An editor the user interface supplies itself; see {@link #getCustom()}. */
 		CUSTOM
 	}
@@ -67,13 +83,20 @@ public final class ValueEditor {
 	private final DisplayFormat format;
 	private final Function<EObject, ? extends Collection<String>> suggestions;
 	private final Object custom;
+	private final List<String> patterns;
 
 	private ValueEditor(Widget widget, DisplayFormat format, Function<EObject, ? extends Collection<String>> suggestions,
 			Object custom) {
+		this(widget, format, suggestions, custom, List.of());
+	}
+
+	private ValueEditor(Widget widget, DisplayFormat format, Function<EObject, ? extends Collection<String>> suggestions,
+			Object custom, List<String> patterns) {
 		this.widget = Objects.requireNonNull(widget);
 		this.format = format;
 		this.suggestions = suggestions;
 		this.custom = custom;
+		this.patterns = List.copyOf(patterns);
 	}
 
 	/** One line of text in the value's display format. */
@@ -127,6 +150,28 @@ public final class ValueEditor {
 	}
 
 	/** A dialog for the values of a many-valued feature. */
+	/**
+	 * A file chooser.
+	 *
+	 * @param patterns the file name patterns to offer, such as {@code "*.csv"};
+	 *                 none offers every file
+	 */
+	public static ValueEditor file(String... patterns) {
+		return new ValueEditor(Widget.FILE, null, null, null, List.of(patterns));
+	}
+
+	public static ValueEditor folder() {
+		return new ValueEditor(Widget.FOLDER, null, null, null);
+	}
+
+	public static ValueEditor checklist() {
+		return new ValueEditor(Widget.CHECKLIST, null, null, null);
+	}
+
+	public static ValueEditor password() {
+		return new ValueEditor(Widget.PASSWORD, null, null, null);
+	}
+
 	public static ValueEditor values() {
 		return new ValueEditor(Widget.VALUES, null, null, null);
 	}
@@ -142,7 +187,7 @@ public final class ValueEditor {
 
 	/** The same editor, showing and reading text in the given format in place of the data type's. */
 	public ValueEditor withFormat(DisplayFormat format) {
-		return new ValueEditor(widget, Objects.requireNonNull(format), suggestions, custom);
+		return new ValueEditor(widget, Objects.requireNonNull(format), suggestions, custom, patterns);
 	}
 
 	public Widget getWidget() {
@@ -165,6 +210,11 @@ public final class ValueEditor {
 	/** For {@link Widget#CUSTOM}: what the user interface supplies. */
 	public Object getCustom() {
 		return custom;
+	}
+
+	/** For {@link Widget#FILE}: the file name patterns to offer; empty for every file. */
+	public List<String> getPatterns() {
+		return patterns;
 	}
 
 	@Override

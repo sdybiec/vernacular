@@ -21,7 +21,10 @@ import java.util.function.BiFunction;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -45,6 +48,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.vernacular.edit.ui.ValueFields.Commit;
+import org.vernacular.edit.ui.properties.ModelPropertySourceProvider;
 import org.vernacular.edit.ui.ValueFields.ValueField;
 import org.vernacular.edit.value.EditedValue;
 import org.vernacular.edit.value.ValueEditor;
@@ -64,14 +68,28 @@ class ValueFieldsTest {
 	private static final EAttribute SEATS = attribute("seats", E.getEInt());
 	private static final EAttribute LIMIT = attribute("limit", E.getEIntegerObject());
 	private static final EAttribute FULL = attribute("full", PERCENT);
+	private static final EDataType LOCATION = dataType("Location", java.net.URI.class);
+	private static final EAttribute REPORT = attribute("report", E.getEString());
+	private static final EAttribute ARCHIVE = attribute("archive", LOCATION);
+	private static final EAttribute SECRET = attribute("secret", E.getEString());
+	private static final EEnum DAYS = F.createEEnum();
+	private static final EAttribute OPEN = attribute("open", DAYS);
 
 	static {
 		EVENTS.setName("events");
 		EVENTS.setNsURI("test:fields");
 		EVENTS.setNsPrefix("events");
 		EVENT.setName("Event");
-		EVENT.getEStructuralFeatures().addAll(List.of(ON, STARTS, SEATS, LIMIT, FULL));
-		EVENTS.getEClassifiers().addAll(List.of(DAY, MOMENT, PERCENT, EVENT));
+		DAYS.setName("Days");
+		for (String day : List.of("monday", "tuesday", "wednesday")) {
+			EEnumLiteral literal = F.createEEnumLiteral();
+			literal.setName(day);
+			literal.setValue(DAYS.getELiterals().size());
+			DAYS.getELiterals().add(literal);
+		}
+		OPEN.setUpperBound(-1);
+		EVENT.getEStructuralFeatures().addAll(List.of(ON, STARTS, SEATS, LIMIT, FULL, REPORT, ARCHIVE, SECRET, OPEN));
+		EVENTS.getEClassifiers().addAll(List.of(DAY, MOMENT, PERCENT, LOCATION, DAYS, EVENT));
 		ExtendedMetaData.INSTANCE.setMinInclusiveFacet(PERCENT, "0");
 		ExtendedMetaData.INSTANCE.setMaxInclusiveFacet(PERCENT, "100");
 	}
@@ -83,7 +101,7 @@ class ValueFieldsTest {
 		return type;
 	}
 
-	private static EAttribute attribute(String name, EDataType type) {
+	private static EAttribute attribute(String name, EClassifier type) {
 		EAttribute attribute = F.createEAttribute();
 		attribute.setName(name);
 		attribute.setEType(type);
@@ -93,8 +111,11 @@ class ValueFieldsTest {
 	private final EObject event = EcoreUtil.create(EVENT);
 	private final ValueEditors editors = ValueEditors.empty().locale(Locale.US)
 			.feature(SEATS, ValueEditor.spinner()).feature(LIMIT, ValueEditor.spinner())
-			.feature(FULL, ValueEditor.slider());
+			.feature(FULL, ValueEditor.slider()).feature(REPORT, ValueEditor.file("*.csv"))
+			.feature(ARCHIVE, ValueEditor.folder()).feature(SECRET, ValueEditor.password())
+			.feature(OPEN, ValueEditor.checklist());
 	private final BiFunction<Shell, LocalDate, LocalDate> realPicker = ValueFields.dayPicker;
+	private final ValueFields.PathPicker realPathPicker = ValueFields.pathPicker;
 	private Shell shell;
 	private int changes;
 
@@ -107,6 +128,7 @@ class ValueFieldsTest {
 	@AfterEach
 	void tearDown() {
 		ValueFields.dayPicker = realPicker;
+		ValueFields.pathPicker = realPathPicker;
 		shell.dispose();
 	}
 
@@ -145,7 +167,12 @@ class ValueFieldsTest {
 
 			@Override
 			public List<Object> getChoices() {
-				return List.of();
+				List<Object> choices = new java.util.ArrayList<>();
+				choices.add(null);
+				if (feature.getEType() instanceof EEnum eEnum) {
+					eEnum.getELiterals().forEach(literal -> choices.add(literal.getInstance()));
+				}
+				return choices;
 			}
 		};
 	}
@@ -232,5 +259,69 @@ class ValueFieldsTest {
 		scale.notifyListeners(SWT.FocusOut, new Event());
 		assertEquals(60, event.eGet(FULL));
 		assertEquals(1, changes);
+	}
+
+	@Test
+	void aFileIsPickedWithItsPatterns() {
+		event.eSet(REPORT, "/data/old.csv");
+		ValueField field = field(REPORT, Commit.ON_LEAVE);
+		Text text = assertInstanceOf(Text.class, field.getControl());
+		Object[] asked = new Object[3];
+		ValueFields.pathPicker = (shell, folder, patterns, start) -> {
+			asked[0] = folder;
+			asked[1] = patterns;
+			asked[2] = start;
+			return "/data/new.csv";
+		};
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertEquals(false, asked[0]);
+		assertEquals(List.of("*.csv"), asked[1]);
+		assertEquals("/data/old.csv", asked[2], "the chooser starts at the current file");
+		assertEquals("/data/new.csv", event.eGet(REPORT), "a picked file is handed over at once");
+		assertEquals("/data/new.csv", text.getText());
+	}
+
+	@Test
+	void aFolderIsStoredAsAUriWhenTheTypeIsOne() {
+		ValueField field = field(ARCHIVE, Commit.EACH_CHANGE);
+		boolean[] folder = { false };
+		ValueFields.pathPicker = (shell, isFolder, patterns, start) -> {
+			folder[0] = isFolder;
+			return "/backups";
+		};
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertEquals(true, folder[0]);
+		assertEquals(java.nio.file.Path.of("/backups").toUri(), event.eGet(ARCHIVE));
+	}
+
+	@Test
+	void aPasswordIsMasked() {
+		event.eSet(SECRET, "hunter2");
+		ValueField field = field(SECRET, Commit.EACH_CHANGE);
+		Text text = assertInstanceOf(Text.class, field.getControl());
+		assertEquals(SWT.PASSWORD, text.getStyle() & SWT.PASSWORD);
+		text.setText("swordfish");
+		assertEquals("swordfish", event.eGet(SECRET));
+		assertEquals(ModelPropertySourceProvider.ModelPropertyDescriptor.MASK,
+				ModelPropertySourceProvider.ModelPropertyDescriptor.formatted(editors, event, SECRET, "swordfish"),
+				"labels in the property sheet and tables don't show it");
+	}
+
+	@Test
+	void aChecklistHasABoxForEachChoice() {
+		ValueField field = field(OPEN, Commit.EACH_CHANGE);
+		Composite composite = assertInstanceOf(Composite.class, field.getControl());
+		Control[] boxes = composite.getChildren();
+		assertEquals(3, boxes.length, "no box for 'none'");
+		Button tuesday = (Button) boxes[1];
+		tuesday.setSelection(true);
+		tuesday.notifyListeners(SWT.Selection, new Event());
+		assertEquals(List.of(DAYS.getEEnumLiteral("tuesday").getInstance()), event.eGet(OPEN));
+		assertEquals(1, changes);
+		@SuppressWarnings("unchecked")
+		List<Object> open = (List<Object>) event.eGet(OPEN);
+		open.add(DAYS.getEEnumLiteral("monday").getInstance());
+		field.refresh();
+		assertEquals(true, ((Button) boxes[0]).getSelection(), "it shows changes made elsewhere");
 	}
 }
