@@ -91,6 +91,8 @@ public class DocumentActions {
 		document.addListener(listener);
 		// Bindery's questions partway through an action, such as whether to upgrade an old model, are asked here.
 		document.setWarningHandler(warning -> interaction.answerWarning(shell.getShell(), warning));
+		// So are save participants' warnings, whichever part saves.
+		document.setSaveConfirmer(warnings -> interaction.confirmSave(shell.getShell(), warnings));
 		update();
 	}
 

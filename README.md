@@ -1172,6 +1172,40 @@ and table editors then show problem overlays, and the Model Problems view lists 
 whichever of them is active. Opening a problem selects its object, switching the navigator to
 the tab that shows it.
 
+### Before saving
+
+A save participant runs before each save, by Save or Save As. It can refuse the save, warn and
+let the user decide, or make changes, such as stamping when the model was changed, so that they
+are saved with it:
+
+```java
+document.addSaveParticipant(new SaveParticipant() {
+    @Override
+    public SaveCheck check(ModelDocument d) {
+        return books(d).isEmpty() ? SaveCheck.warn("The library has no books.") : SaveCheck.OK;
+    }
+
+    @Override
+    public Command beforeSave(ModelDocument d) {
+        return SetCommand.create(d.getEditingDomain(), d.getRoot(), LAST_CHANGED, Instant.now());
+    }
+});
+document.setRefuseSaveWithErrors(true);  // no save while validation finds errors
+```
+
+- Every participant is checked first. If any refuses, nothing is saved, and `save()` returns an
+  error listing each reason.
+- Warnings go to the document's save confirmer, which says yes unless one is set. In the
+  application, `DocumentActions` sets one that asks "Save Anyway?" through `Interaction`. If the
+  user says no, `save()` returns `CANCEL` with the code `ModelDocument.SAVE_DECLINED`, and
+  nothing changes. If yes, the model is saved and
+  `save()` returns a warning listing them.
+- Then every participant's change runs, as one command, so one Undo reverses them all, and the
+  saved document is clean.
+- `setRefuseSaveWithErrors(true)` refuses the save while the model has errors, from the
+  document's validator if validation is enabled, or EMF's own validation if not. It is off by
+  default.
+
 ### Model versions
 
 Models change. When a model is defined in `.ecore` files rather than generated, keep one file per

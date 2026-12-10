@@ -232,7 +232,9 @@ public abstract class DocumentEditor extends EditorPart
 	public void doSave(IProgressMonitor monitor) {
 		Diagnostic diagnostic = document.save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-			ErrorDialog.openError(getSite().getShell(), "Save Failed", null, BasicDiagnostic.toIStatus(diagnostic));
+			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
+				ErrorDialog.openError(getSite().getShell(), "Save Failed", null, BasicDiagnostic.toIStatus(diagnostic));
+			}
 			if (monitor != null) {
 				monitor.setCanceled(true);
 			}

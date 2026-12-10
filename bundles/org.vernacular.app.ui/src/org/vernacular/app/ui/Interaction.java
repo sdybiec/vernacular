@@ -65,6 +65,15 @@ public interface Interaction {
 	 */
 	Decision answerWarning(Shell shell, EDocumentDiagnostic warning);
 
+	/**
+	 * Asks whether to save despite save participants' warnings; by default
+	 * with a question box listing them.
+	 */
+	default boolean confirmSave(Shell shell, List<String> warnings) {
+		return MessageDialog.openQuestion(shell, "Save Anyway?",
+				String.join("\n\n", warnings) + "\n\nSave anyway?");
+	}
+
 	/** Asks with file dialogs and message boxes. */
 	static Interaction dialogs() {
 		return new Interaction() {

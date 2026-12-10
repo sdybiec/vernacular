@@ -533,6 +533,11 @@ but nothing can act before a save.
   before the save, so the saved document is clean;
 - refuse to save while there are validation errors, as an option.
 
+**Built** (stage 13): `SaveParticipant` and `SaveCheck` in `org.vernacular.app`, registered with
+`ModelDocument.addSaveParticipant`. Checks run first, then the save confirmer for warnings, then
+the participants' changes as one command through `ModelAccess`. `setRefuseSaveWithErrors` adds
+the validation option, and `Interaction.confirmSave` asks the user in the application.
+
 ## Find
 
 **Design:** a headless search over a document or a selected subtree, by text in labels and
