@@ -104,13 +104,29 @@ public class InitializationWizard extends Wizard {
 
 		private void update() {
 			String problem = form.getProblem(page);
-			boolean conversion = page.fields().stream().anyMatch(f -> f.getError() != null);
-			// A missing value is only a hint until the user has edited something.
-			setErrorMessage(conversion ? problem : null);
-			setMessage(!conversion && problem != null && edited ? problem : null, INFORMATION);
+			// A conversion problem is an error at once; a missing value is only a
+			// hint until the user has edited something, and the initializer's
+			// problems are errors from then on.
+			boolean error = page.fields().stream().anyMatch(f -> f.getError() != null)
+					|| edited && problem != null && !form.check().isEmpty()
+							&& page.fields().stream().noneMatch(f -> f.isMissing() && f.isEditable());
+			setErrorMessage(error ? problem : null);
+			setMessage(!error && problem != null && edited ? problem : null, INFORMATION);
 			setPageComplete(problem == null);
-			fields.forEach((field, valueField) -> valueField.showProblem(field.getError() != null ? field.getError()
-					: edited && field.isMissing() && field.isEditable() ? field.getLabel() + " is required." : null));
+			fields.forEach((field, valueField) -> valueField.showProblem(problemBeside(field)));
+		}
+
+		private String problemBeside(Field field) {
+			if (field.getError() != null) {
+				return field.getError();
+			}
+			if (!edited) {
+				return null;
+			}
+			if (field.isMissing() && field.isEditable()) {
+				return field.getLabel() + " is required.";
+			}
+			return form.getCheckProblem(field);
 		}
 
 		/** The field for a feature; for tests. */

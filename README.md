@@ -674,10 +674,9 @@ wizard = "Book: title, isbn | Details: pages, author"
 ```
 
 `InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
-field per feature:
-- text boxes, converted to the feature's type ("Pages must be a whole number.");
-- check boxes for booleans;
-- drop-downs for enumerations and references, listing the objects the reference can reach.
+field per feature, each edited by its [value editor](#value-editors): text in the value's
+display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for
+enumerations and references, listing the objects the reference can reach.
 
 Finish is enabled once every required feature (lower bound of at least one) has a valid value.
 It creates the object with its values as one undoable command. Cancel creates nothing.
@@ -691,6 +690,41 @@ protected Collection<IAction> generateCreateChildActions(Collection<?> descripto
 
 The form behind the wizard, `InitializationForm`, has no user interface of its own, so it can
 be tested or shown another way.
+
+#### Initializers
+
+An `Initializer` provisions new objects of a class and its subclasses in code, with or without
+wizard pages. New Child and New Sibling use it in three steps:
+1. `prepare` sets up the new object before the user sees it, after its
+   [initial values](#initial-values-conditional-editing-and-value-choices);
+2. `check` looks at the values together, for what no single field can say, as the user types.
+   A problem for a feature is shown beside its field, and one for the form on the last page;
+   Finish waits until there are none;
+3. `relate` returns the command that creates or changes related objects, run once the new object
+   is in the model. It joins the command that adds the object, so one Undo reverses both, and the
+   new object is still what the editor selects. A command that can't run is left out.
+
+```java
+Initialization initialization = Initialization.fromAnnotations()
+        .initializer(LibraryPackage.Literals.LOAN, new Initializer() {
+            @Override
+            public List<Problem> check(Creation creation) {
+                Loan loan = (Loan) creation.object();
+                return loan.getDue() != null && loan.getDue().isBefore(loan.getStart())
+                        ? List.of(new Problem(LibraryPackage.Literals.LOAN__DUE, "A loan is due after it starts."))
+                        : List.of();
+            }
+
+            @Override
+            public Command relate(Creation creation) {
+                Loan loan = (Loan) creation.object();
+                return SetCommand.create(creation.domain(), loan.getBook(), LibraryPackage.Literals.BOOK__ON_LOAN, true);
+            }
+        });
+```
+
+`CreationCommand` is the command that adds an object and then its related changes, for code
+that creates objects without the actions.
 
 ### Context menus
 
