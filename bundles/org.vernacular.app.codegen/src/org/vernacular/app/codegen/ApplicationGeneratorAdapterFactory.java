@@ -9,6 +9,7 @@
  */
 package org.vernacular.app.codegen;
 
+import org.eclipse.emf.codegen.ecore.generator.GeneratorAdapterFactory;
 import org.eclipse.emf.codegen.ecore.genmodel.generator.GenModelGeneratorAdapterFactory;
 import org.eclipse.emf.common.notify.Adapter;
 
@@ -18,6 +19,13 @@ import org.eclipse.emf.common.notify.Adapter;
  * extension point.
  */
 public class ApplicationGeneratorAdapterFactory extends GenModelGeneratorAdapterFactory {
+
+	/**
+	 * Creates this factory, for a generator set up outside Eclipse's extension registry: in code, or by ModelForge,
+	 * which uses a {@code DESCRIPTOR} the factory declares itself. The one inherited from
+	 * {@link GenModelGeneratorAdapterFactory} would create EMF's factory instead.
+	 */
+	public static final GeneratorAdapterFactory.Descriptor DESCRIPTOR = ApplicationGeneratorAdapterFactory::new;
 
 	@Override
 	public Adapter createGenModelAdapter() {
