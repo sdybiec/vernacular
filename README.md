@@ -1680,6 +1680,84 @@ needs `model/` added to `bin.includes` in its `build.properties`, since that fil
 The generator also runs from code: `ApplicationGenerator.generate(genModel, monitor)`. Model
 upgrades stay in the model plug-in, where Cambium finds them.
 
+### Generating without Eclipse
+
+Both generators, the application's and the validation code's, also run in plain Maven with
+[ModelForge](https://github.com/sdybiec/ModelForge) 1.0.6 or later, with no Eclipse workspace.
+A team adds them to its build as a ModelForge execution:
+
+```xml
+<plugin>
+  <groupId>com.humanfactor.modelforge</groupId>
+  <artifactId>modelforge-maven-plugin</artifactId>
+  <version>1.0.6</version>
+  <executions>
+    <execution>
+      <id>vernacular</id>
+      <phase>generate-sources</phase>
+      <goals><goal>generate</goal></goals>
+      <configuration>
+        <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+        <generatorAdapterFactories> <!-- (1) -->
+          <factory>org.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
+          <factory>org.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
+        </generatorAdapterFactories>
+        <generatorClasspath> <!-- (2) -->
+          <element>${vernacular.plugins}/org.vernacular.validation.codegen.jar</element>
+          <element>${vernacular.plugins}/org.vernacular.app.codegen.jar</element>
+          <element>${vernacular.plugins}/org.vernacular.validation.jar</element>
+        </generatorClasspath>
+        <customProjectTypes> <!-- (3) -->
+          <customProjectType>
+            <name>org.vernacular.validation.codegen.ValidationProject</name>
+            <workspaceDirectory>/library.validation</workspaceDirectory>
+            <outputDirectory>${project.basedir}/../library.validation</outputDirectory>
+          </customProjectType>
+          <customProjectType>
+            <name>org.vernacular.app.codegen.ApplicationProject</name>
+            <workspaceDirectory>/library.app</workspaceDirectory>
+            <outputDirectory>${project.basedir}/../library.app</outputDirectory>
+          </customProjectType>
+        </customProjectTypes>
+        <uriMappings> <!-- (4) -->
+          <property>
+            <name>platform:/resource/library/</name>
+            <value>${project.baseUri}</value>
+          </property>
+        </uriMappings>
+      </configuration>
+    </execution>
+  </executions>
+</plugin>
+```
+
+1. **`generatorAdapterFactories`** names Vernacular's two generators. ModelForge creates each
+   from its `DESCRIPTOR`. Listed factories replace EMF's own, so this execution writes no model or
+   edit code: keep those in an execution of their own, with `projectTypes`. List one factory to
+   run only that generator.
+2. **`generatorClasspath`** is where ModelForge loads the generators from: the jars of
+   `org.vernacular.validation.codegen`, `org.vernacular.app.codegen` and
+   `org.vernacular.validation` (the validation generator reads the model's rules with it), taken
+   from the `plugins` folder of a build of Vernacular's p2 repository
+   (`releng/org.vernacular.repository/target/repository`), renamed without their versions here.
+   The application generator loads the validation generator's classes, so list all three even
+   to run it alone.
+3. **`customProjectTypes`** sends each generator's plug-in to a folder. `name` is the
+   generator's project type; `workspaceDirectory` is the project the GenModel names for it (by
+   default the model plug-in's directory followed by `.validation` or `.app`, or the
+   `projectDirectory` key of the GenModel's annotations); `outputDirectory` is where it goes.
+4. **`uriMappings`** is needed only when the GenModel refers to its `.ecore` or to other models
+   through `platform:/resource/...` or `platform:/plugin/...` URIs, as one saved in an Eclipse
+   workspace usually does. Map each such prefix to the folder that holds it; both name and value
+   end in `/`. A GenModel whose references are relative paths needs none.
+
+What ModelForge generates is the same, file for file, as Eclipse's Generate Application and
+Generate Validation Code, apart from the `.project`, `.classpath` and `.settings` files an Eclipse
+workspace adds. Regenerating keeps `@generated NOT` methods and leaves an edited `MANIFEST.MF`,
+`build.properties` and `plugin.xml` alone, as in Eclipse. `examples/modelforge-librarian` is a
+working project that generates Librarian's plug-ins this way: `generate.sh` copies the jars from a
+built repository and runs it, and CI compares its output with Eclipse's.
+
 ### Shared models
 
 A document that Bindery's CDO engine opens from a server is shared: other users commit to the same
