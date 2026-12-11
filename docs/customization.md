@@ -1025,7 +1025,12 @@ chooses:
 
 An object another user deleted can only keep theirs. Or **Roll Back** discards every
 uncommitted change. My changes to objects not in conflict, my new objects and my locks are kept.
-After the dialog the user commits again. A commit refused with EDOC-704 names the locked object and its holder instead.
+After the dialog the user commits again. Cancel leaves the objects in conflict, with Undo off, and
+File > Resolve Conflicts... asks again; so does the next Commit. A commit refused with EDOC-704
+names the locked object and its holder instead.
+
+`SharedModels` asks through a `ConflictResolver`, the dialog by default, which fills in a headless
+`ConflictChoices`; tests and other front ends supply their own.
 
 ### Locks
 

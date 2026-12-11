@@ -13,15 +13,19 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -29,6 +33,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.IChangeNotifier;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
@@ -37,7 +42,11 @@ import org.eclipse.emf.edit.provider.ViewerNotification;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeColumn;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,6 +55,9 @@ import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.Interaction;
+import org.vernacular.cdo.ui.ConflictChoices;
+import org.vernacular.cdo.ui.ConflictChoices.Outcome;
+import org.vernacular.cdo.ui.ConflictDialog;
 import org.vernacular.cdo.ui.SharedModels;
 import org.vernacular.cdo.ui.SharedStateAdapterFactory;
 import org.vernacular.cdo.ui.SharedStateAdapterFactory.Overlay;
@@ -54,6 +66,7 @@ import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEngine;
 import com.humanfactor.bindery.core.EDocumentEngines;
@@ -73,6 +86,13 @@ class SharedModelsTest {
 	private SharedModels shared;
 	private EDocument other;
 	private CountDownLatch changed;
+
+	/** What SharedModels hands to the display thread, run by {@link #drain()} on the test thread. */
+	private final ConcurrentLinkedQueue<Runnable> displayQueue = new ConcurrentLinkedQueue<>();
+
+	/** How the conflict questions are answered, and what they showed. */
+	private final List<ConflictChoices> resolverAsked = new CopyOnWriteArrayList<>();
+	private Function<ConflictChoices, Outcome> resolverAnswer = choices -> Outcome.CANCEL;
 
 	/** What the questions are answered with, and what they were asked. */
 	private boolean rollBack;
@@ -101,7 +121,11 @@ class SharedModelsTest {
 			}
 		});
 		actions = new DocumentActions(document, () -> null, List.of("team"), null).setInteraction(new Answers());
-		shared = SharedModels.install(document, actions, Runnable::run);
+		shared = SharedModels.install(document, actions, displayQueue::add)
+				.setConflictResolver((shell, choices, name) -> {
+					resolverAsked.add(choices);
+					return resolverAnswer.apply(choices);
+				});
 	}
 
 	@AfterEach
@@ -169,6 +193,26 @@ class SharedModelsTest {
 		return M.members(document.getRoot()).get(0);
 	}
 
+	/** Runs what was handed to the display thread, as the display would. */
+	private void drain() {
+		for (Runnable next; (next = displayQueue.poll()) != null;) {
+			next.run();
+		}
+	}
+
+	/** Ann's first name is changed by me and, committed first, by the other user. */
+	private EObject conflictOnAnn() throws Exception {
+		EObject ann = shareAnn();
+		other = theirs.open(uri, Map.of(), null);
+		set(ann, M.personFirst, "Mine");
+		EObject theirAnn = M.members(other.getRoot()).get(0);
+		other.getCommandStack().execute(SetCommand.create(other.getEditingDomain(), theirAnn, M.personFirst, "Theirs"));
+		other.save(null, null);
+		assertTrue(changed.await(10, TimeUnit.SECONDS));
+		assertTrue(document.hasConflicts());
+		return ann;
+	}
+
 	private void set(EObject object, EStructuralFeature feature, Object value) {
 		document.getEditingDomain().getCommandStack()
 				.execute(SetCommand.create(document.getEditingDomain(), object, feature, value));
@@ -202,9 +246,10 @@ class SharedModelsTest {
 		List<String> ids = ids(menu);
 		assertEquals(ids.indexOf("org.vernacular.app.ui.open") + 1, ids.indexOf("org.vernacular.cdo.ui.openShared"));
 		int saveAs = ids.indexOf("org.eclipse.ui.file.saveAs");
-		assertEquals(List.of("org.vernacular.cdo.ui.commit", "org.vernacular.cdo.ui.rollback"),
-				ids.subList(saveAs + 1, saveAs + 3));
-		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction()), actions.getSaveActions());
+		assertEquals(List.of("org.vernacular.cdo.ui.commit", "org.vernacular.cdo.ui.rollback",
+				"org.vernacular.cdo.ui.resolveConflicts"), ids.subList(saveAs + 1, saveAs + 4));
+		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction(), shared.getResolveConflictsAction()),
+				actions.getSaveActions());
 	}
 
 	@Test
@@ -295,5 +340,168 @@ class SharedModelsTest {
 		assertTrue(document.isOpen() && document.isShared());
 		assertEquals(1, offered.size());
 		assertNotNull(document.getRoot());
+	}
+
+	@Test
+	void conflictsFromAnotherUserAskWhatToKeepOnceTheEventIsOver() throws Exception {
+		EObject ann = conflictOnAnn();
+		assertEquals(List.of(), resolverAsked, "not while Bindery reports the commit");
+
+		drain();
+
+		assertEquals(1, resolverAsked.size());
+		ConflictChoices choices = resolverAsked.get(0);
+		assertEquals(1, choices.getRows().size());
+		ConflictChoices.Row row = choices.getRows().get(0);
+		assertEquals(ann, row.element());
+		assertFalse(row.deleted());
+		ConflictChoices.Feature first = row.features().stream()
+				.filter(feature -> feature.feature() == M.personFirst).findFirst().orElseThrow();
+		assertEquals("Mine", first.mine());
+		assertEquals("Theirs", first.theirs());
+		assertEquals(Resolution.KEEP_MINE, choices.getChoice(ann), "mine is kept unless the user says otherwise");
+		assertTrue(document.hasConflicts(), "Cancel leaves the conflict");
+		assertTrue(shared.getResolveConflictsAction().isEnabled(), "for asking again later");
+	}
+
+	@Test
+	void keepingMineResolvesAndTheChangeCanBeCommitted() throws Exception {
+		EObject ann = conflictOnAnn();
+		resolverAnswer = choices -> Outcome.RESOLVE;
+
+		drain();
+
+		assertFalse(document.hasConflicts());
+		assertEquals("Mine", ann.eGet(M.personFirst));
+		assertFalse(shared.getResolveConflictsAction().isEnabled());
+		shared.getCommitAction().run();
+		assertFalse(document.isDirty(), "committed: " + asked);
+	}
+
+	@Test
+	void keepingTheirsTakesTheOtherUsersValue() throws Exception {
+		EObject ann = conflictOnAnn();
+		resolverAnswer = choices -> {
+			choices.choose(ann, Resolution.KEEP_THEIRS);
+			return Outcome.RESOLVE;
+		};
+
+		drain();
+
+		assertFalse(document.hasConflicts());
+		assertEquals("Theirs", ann.eGet(M.personFirst));
+	}
+
+	@Test
+	void rollingBackFromTheDialogDiscardsMyChanges() throws Exception {
+		EObject ann = conflictOnAnn();
+		resolverAnswer = choices -> Outcome.ROLL_BACK;
+
+		drain();
+
+		assertFalse(document.hasConflicts());
+		assertFalse(document.isDirty());
+		assertEquals("Theirs", ann.eGet(M.personFirst));
+	}
+
+	@Test
+	void committingWhileInConflictAsksAgain() throws Exception {
+		conflictOnAnn();
+		drain();
+		assertEquals(1, resolverAsked.size());
+
+		shared.getCommitAction().run();
+
+		assertEquals(2, resolverAsked.size(), "the refused commit (EDOC-701) asks what to keep");
+		assertTrue(asked.stream().noneMatch(question -> question.startsWith("error ")), asked.toString());
+		assertTrue(document.hasConflicts(), "still in conflict after Cancel");
+	}
+
+	@Test
+	void resolveConflictsAsksAgainWhenChosen() throws Exception {
+		conflictOnAnn();
+		drain();
+
+		shared.getResolveConflictsAction().run();
+
+		assertEquals(2, resolverAsked.size());
+	}
+
+	@Test
+	void aCommitRefusedForAnotherUsersLockShowsWhoHoldsIt() throws Exception {
+		EObject ann = shareAnn();
+		other = theirs.open(uri, Map.of(), null);
+		other.getLocks().lock(List.of(M.members(other.getRoot()).get(0)), null);
+		set(ann, M.personLast, "Kay");
+
+		shared.getCommitAction().run();
+
+		assertEquals(1, asked.size(), asked.toString());
+		assertTrue(asked.get(0).startsWith("error Commit Failed: ") && asked.get(0).contains("locked by"),
+				asked.get(0));
+		assertTrue(document.isDirty(), "nothing was committed");
+	}
+
+	@Test
+	void aDeletedObjectCanOnlyBeTakenAsTheOtherUserLeftIt() throws Exception {
+		EObject ann = shareAnn();
+		other = theirs.open(uri, Map.of(), null);
+		set(ann, M.personFirst, "Mine");
+		EObject theirAnn = M.members(other.getRoot()).get(0);
+		other.getCommandStack().execute(RemoveCommand.create(other.getEditingDomain(),
+				other.getRoot(), M.teamMembers, theirAnn));
+		other.save(null, null);
+		assertTrue(changed.await(10, TimeUnit.SECONDS));
+		assertTrue(document.hasConflicts(), "changing an object another user deleted is a conflict");
+		drain();
+
+		ConflictChoices choices = resolverAsked.get(0);
+		ConflictChoices.Row row = choices.getRows().get(0);
+		assertTrue(row.deleted());
+		assertEquals(Resolution.KEEP_THEIRS, choices.getChoice(row.element()));
+		assertThrows(IllegalArgumentException.class,
+				() -> choices.choose(row.element(), Resolution.KEEP_MINE));
+	}
+
+	@Test
+	void theDialogListsTheConflictsAndReportsHowTheUserLeft() throws Exception {
+		conflictOnAnn();
+		resolverAnswer = choices -> {
+			Shell shell = new Shell();
+			try {
+				ConflictDialog dialog = new ConflictDialog(shell, choices, "Crew.team");
+				dialog.setBlockOnOpen(false);
+				dialog.open();
+				Tree tree = findTree(dialog.getShell());
+				assertNotNull(tree, "the conflicts are listed");
+				assertEquals(List.of("Object", "Mine", "Theirs", "Keep"),
+						Arrays.stream(tree.getColumns()).map(TreeColumn::getText).toList());
+				assertEquals(1, tree.getItemCount());
+				assertEquals(Outcome.CANCEL, dialog.getOutcome(), "until a button is pressed");
+				dialog.close();
+			} finally {
+				shell.dispose();
+			}
+			return Outcome.CANCEL;
+		};
+
+		drain();
+
+		assertEquals(1, resolverAsked.size());
+	}
+
+	private static Tree findTree(Composite composite) {
+		for (Control child : composite.getChildren()) {
+			if (child instanceof Tree tree) {
+				return tree;
+			}
+			if (child instanceof Composite inner) {
+				Tree found = findTree(inner);
+				if (found != null) {
+					return found;
+				}
+			}
+		}
+		return null;
 	}
 }
