@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Copyright (c) 2026 Vernacular contributors.
+
+  This program and the accompanying materials are made available under the
+  terms of the Eclipse Public License 2.0 which is available at
+  https://www.eclipse.org/legal/epl-2.0.
+
+  SPDX-License-Identifier: EPL-2.0
+-->
+<!--
+  Generates Librarian's validation and application plug-ins with ModelForge, in plain Maven: no
+  Eclipse, no OSGi, no workspace. It is not part of the main build: generate.sh copies Vernacular's
+  generator jars out of a built p2 repository into target/generators, then runs this pom.
+
+  Each generator writes a project of its own, under the workspace directory it would use in Eclipse
+  (/librarian.validation and /librarian.app, from the GenModel's model plug-in ID). customProjectTypes
+  sends each one to target/generated.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>org.vernacular</groupId>
+  <artifactId>org.vernacular.examples.modelforge-librarian</artifactId>
+  <version>0.1.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- customProjectTypes is in ModelForge's main branch, not yet in a release: CI builds ModelForge
+         from source (MODELFORGE_REF) and passes its version. -->
+    <modelforge.version>1.0.6-SNAPSHOT</modelforge.version>
+    <!-- Where generate.sh puts the generator jars. -->
+    <generators>${project.build.directory}/generators</generators>
+  </properties>
+
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>com.humanfactor.modelforge</groupId>
+        <artifactId>modelforge-maven-plugin</artifactId>
+        <version>${modelforge.version}</version>
+        <executions>
+          <execution>
+            <id>librarian</id>
+            <phase>generate-sources</phase>
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/model/library.genmodel</genmodel>
+              <generatorAdapterFactories>
+                <factory>org.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
+                <factory>org.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
+              </generatorAdapterFactories>
+              <generatorClasspath>
+                <element>${generators}/org.vernacular.validation.codegen.jar</element>
+                <element>${generators}/org.vernacular.app.codegen.jar</element>
+                <!-- The validation generator reads the model's rules with it. -->
+                <element>${generators}/org.vernacular.validation.jar</element>
+              </generatorClasspath>
+              <customProjectTypes>
+                <customProjectType>
+                  <name>org.vernacular.validation.codegen.ValidationProject</name>
+                  <workspaceDirectory>/librarian.validation</workspaceDirectory>
+                  <outputDirectory>${project.build.directory}/generated/librarian.validation</outputDirectory>
+                </customProjectType>
+                <customProjectType>
+                  <name>org.vernacular.app.codegen.ApplicationProject</name>
+                  <workspaceDirectory>/librarian.app</workspaceDirectory>
+                  <outputDirectory>${project.build.directory}/generated/librarian.app</outputDirectory>
+                </customProjectType>
+              </customProjectTypes>
+              <checkStaleness>false</checkStaleness>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>
