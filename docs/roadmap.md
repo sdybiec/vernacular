@@ -330,21 +330,20 @@ Goal: Vernacular's application and validation generators run in plain Maven with
 
 ## Stage 19: Shared models, part two
 
-Goal: looking back at a shared model, working on branches, searching on the server, and
-working offline. The design is in [customization.md](customization.md#shared-models-part-two).
+Goal: looking back at a shared model, working on branches, and searching on the server. The
+design is in [customization.md](customization.md#shared-models-part-two). Working offline is
+stage 21.
 Each Bindery row restores or adds a requirement in Bindery's spec, then a Vernacular pull
 request moves the Bindery pin.
 
 | | |
 |---|---|
-| | Bindery: history (ON-06): a document's commits with time, user, comment and changed objects, and a read-only document as of any commit |
+| ✅ | Bindery: history (ON-06): a document's commits with time, user, comment and changed objects, and a read-only document as of any commit. Then a Vernacular pull request moves the Bindery pin |
 | | History view: the shared model's commits, or the selected object's; opening a past state read-only; Compare with now; commit comments |
-| | Bindery: branches (ON-06): open on a branch, create, list and merge, with merge conflicts as `EDocumentConflict`s |
+| ✅ | Bindery: branches (ON-06): open on a branch, create, list, switch and merge, with merge conflicts as `EDocumentConflict`s; in the same Bindery pull request and pin move as history |
 | | Switch Branch..., New Branch... and Merge Branch..., with the branch shown and merge conflicts in the conflict dialog |
 | | Bindery: server queries (ON-05) in CDO's OCL |
 | | Find on a shared model runs on the server, loading only the matches; conditions that can't become OCL run locally over the server's candidates |
-| | Bindery: an offline engine, chosen as the open question in the design note decides, with Checkout, Update, Sync and conflicts |
-| | Offline documents in Vernacular: Update and Sync beside Commit, with incoming changes as one change batch |
 
 Each pull request tests against an embedded CDO server, as stage 17's do.
 
@@ -361,6 +360,18 @@ in [customization.md](customization.md#diagrams).
 | | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
 | | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
 | | Librarian: a diagram of writers and their books |
+
+## Stage 21: Working offline
+
+Goal: working on a shared model while disconnected, then updating from the server and syncing
+back. It moved out of stage 19 because it is a project of its own in Bindery: an offline engine
+with its own spec work. It is planned once the first offline engine is chosen, the open question
+in [customization.md](customization.md#working-offline).
+
+| | |
+|---|---|
+| | Bindery: an offline engine, chosen as the open question in the design note decides, with Checkout, Update, Sync and conflicts |
+| | Offline documents in Vernacular: Update and Sync beside Commit, with incoming changes as one change batch |
 
 ## Decisions
 

@@ -1116,7 +1116,7 @@ needs them:
 Vernacular is now that application, so each starts with a Bindery pull request that restores the
 requirement in Bindery's spec and implements it, followed by a Vernacular pin move. Working
 offline belongs to Bindery's offline engines (Vellum and EMFStore), which are specified (OFF-01
-to OFF-07) but not built.
+to OFF-07) but not built, so it is a stage of its own, stage 21.
 
 ### History
 
@@ -1164,7 +1164,7 @@ conflicts at update.
 - **Bindery.** An offline engine that provides OFF-01's Checkout, Update and Sync, and OFF-02's
   conflicts, reported as `EDocumentConflict`s. Which engine comes first is open; see Open
   questions. It is a project of its own in Bindery, with its own spec work, and the Vernacular
-  rows follow it.
+  rows follow it, in stage 21 of the roadmap.
 - **Vernacular.** The same document, overlays, conflict dialog and History view as for CDO, with
   Update and Sync beside Commit. Unlike CDO online, other users' changes arrive at Update, not
   live, so they come in as one change batch, as an incoming CDO commit does.
