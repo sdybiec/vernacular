@@ -1061,6 +1061,169 @@ references, saying who holds the lock. Its tooltip says who holds the lock.
 | Locking an object's contents with it | Loads everything under it; selecting the subtree does the same when it's wanted |
 | A Not loaded decorator | The navigator loads what it shows; marking the rest is noise |
 
+## Generating without Eclipse
+
+Vernacular has two generators, both from a GenModel:
+- `org.vernacular.app.codegen` writes an application: its `plugin.xml`, manifest,
+  customization class and starter Vernacular model file (stages 5 and 16).
+- `org.vernacular.validation.codegen` writes validation code (stage 1).
+
+Today they run only in Eclipse, from the GenModel editor's generate actions.
+[ModelForge](https://github.com/sdybiec/ModelForge) runs EMF's generator in plain Maven, and
+Vernacular already uses it for the drift check on its own model. It can run other generators
+too: `generatorAdapterFactories` names their adapter factories, and `generatorClasspath` gives
+the classes. So a team could regenerate a Vernacular application in CI, or on a machine without
+Eclipse, from the same GenModel.
+
+### What it takes
+
+- **Adapter factories ModelForge can create.** `ApplicationGeneratorAdapterFactory` and
+  `ValidationGeneratorAdapterFactory` extend EMF's `GenModelGeneratorAdapterFactory`. ModelForge
+  creates a factory from a `public static DESCRIPTOR` the class declares itself, or else from its
+  public no-argument constructor. Each gets its own descriptor, so EMF's isn't inherited.
+- **No workspace.** Both generators touch the workspace only when Eclipse is running
+  (`EMFPlugin.IS_ECLIPSE_RUNNING`). Files are written through EMF's URI converter, so
+  ModelForge's `uriMappings` decide where each project goes.
+- **The generator classes.** `generatorClasspath` needs the two generator bundles, whose JET
+  templates are compiled into them, and `org.vernacular.validation`, which the validation
+  generator reads rules with. All three are plain jars in Vernacular's p2 repository. They must not
+  bring their own copy of EMF's codegen, and they don't. Until Vernacular publishes to a Maven
+  repository, a project points `generatorClasspath` at the jars in a local build of that
+  repository; the README shows how.
+- **Generator settings.** The generators read their settings from the GenModel and the Ecore:
+  the application generator from the `http://www.vernacular.org/application` annotation, the
+  validation generator from the validation annotations. They're the same in Maven and in
+  Eclipse.
+
+### In CI
+
+Vernacular's own CI regenerates the Librarian application with ModelForge in a plain Maven
+project, as the drift check does for `vernacular.ecore`. It compares the result with the snapshot
+the generator tests already keep, so the Eclipse and Maven paths can't drift apart. The README
+shows a team's `pom.xml` for both generators.
+
+## Shared models, part two
+
+Stage 17 shows a shared model as it is now. Real applications also look back, work apart and
+search more than they load. Bindery left two of these out of its CDO engine until an application
+needs them:
+- ON-06, past commits and branches;
+- ON-05, queries run on the server.
+
+Vernacular is now that application, so each starts with a Bindery pull request that restores the
+requirement in Bindery's spec and implements it, followed by a Vernacular pin move. Working
+offline belongs to Bindery's offline engines (Vellum and EMFStore), which are specified (OFF-01
+to OFF-07) but not built.
+
+### History
+
+- **Bindery.** `EDocumentHistory`, from `EDocument.getHistory()` (null for engines without one),
+  lists a document's commits: time, user, comment and the objects each changed. It opens the
+  document as of any commit, read-only, through a CDO audit view. The repository must keep
+  audits, which Bindery's server configuration states.
+- **Vernacular.** A History view lists the open shared model's commits, newest first, and those
+  of the selected object when one is selected. Opening one shows the model as it was, in a
+  read-only document with the same navigator, tables and Form view. Compare lists what changed
+  between that commit and now, feature by feature, with the value editors' text, as the conflict
+  dialog does.
+- **Commit comments.** Commit asks for a comment when the application wants one
+  (`Interaction.commitComment`), and the History view shows it.
+
+### Branches
+
+- **Bindery.** Documents open on a branch (`OPTION_BRANCH`). `EDocumentBranches` creates a
+  branch from the current state or a past commit, lists branches, and merges one branch into
+  another. A merge reports conflicts as `EDocumentConflict`s, the same as a commit's.
+- **Vernacular.** File > Switch Branch... and New Branch...; the window title and the navigator
+  show the branch. Merge Branch... merges another branch into the current one. Conflicts go to
+  stage 17's conflict dialog, which already shows each object with mine and theirs; Roll Back
+  cancels the merge.
+
+### Server queries
+
+- **Bindery.** `EDocumentQueries` runs a query on the server and returns the matching objects,
+  loading only those. The query language is CDO's OCL, which runs on the server's revisions.
+  Engines without it return null.
+- **Vernacular.** Find (stage 13) already has a text search and a condition, run over loaded
+  objects. On a shared model it turns them into a server query, so it doesn't load the whole
+  model. A condition that can't become OCL, such as one that calls code, runs locally over the
+  server's candidates and says so. Find providers (stage 13) can supply their own server query.
+
+### Working offline
+
+Bindery's spec gives offline work to its offline engines, Vellum and EMFStore (OFF-01 to
+OFF-07), which aren't built. Neither is in Eclipse 2025-09: EMFStore has no release for it, and
+Vellum is still being designed in [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). CDO's own
+workspaces are (`org.eclipse.emf.cdo.workspace`). A workspace checks out a branch into a local
+repository, works on it disconnected, then updates from the server and commits back, with
+conflicts at update.
+
+- **Bindery.** An offline engine that provides OFF-01's Checkout, Update and Sync, and OFF-02's
+  conflicts, reported as `EDocumentConflict`s. Which engine comes first is open; see Open
+  questions. It is a project of its own in Bindery, with its own spec work, and the Vernacular
+  rows follow it.
+- **Vernacular.** The same document, overlays, conflict dialog and History view as for CDO, with
+  Update and Sync beside Commit. Unlike CDO online, other users' changes arrive at Update, not
+  live, so they come in as one change batch, as an incoming CDO commit does.
+
+## Diagrams
+
+Diagrams show part of a model as boxes and lines: classes chosen as nodes, references as edges or
+as nesting. Real applications use them to see how objects connect, and to create and connect
+them in place.
+
+### Which framework
+
+Eclipse 2025-09 has two:
+- **Sirius 7.4**, on GMF: diagrams are designed in a viewpoint specification and run in a Sirius
+  session. A session owns its resource set and a transactional editing domain. Using it with a
+  Bindery document means a custom session over `ModelDocument`'s domain, and only with stage 14's
+  transactional option. It has its own undo, selection and refresh, beside Vernacular's.
+- **GEF Classic** (Draw2d and GEF 3.23, with Zest's layouts): a library for building a diagram
+  editor, with no model of its own.
+
+Vernacular builds its own diagram view on GEF Classic. The view uses the same machinery as the
+navigator, tables and Form view:
+- labels, icons, decorators and tooltips (stage 9);
+- commands, undo labels and editing policies (stage 10);
+- the dependency engine's updates (stage 7);
+- locks and element state (stage 17).
+
+So it works with plain, transactional and shared documents alike. Sirius stays possible later for
+applications that want its tooling, as an option for transactional documents.
+
+### What a diagram declares
+
+In the Vernacular model file, with the same three forms as everything else:
+- **Nodes:** the classes shown, and where their objects come from: a path from the diagram's root,
+  such as `writers` or `books`.
+- **Edges:** references between nodes, such as a book's `author`. A containment reference can show
+  as nesting instead: a compartment inside its container's node.
+- **Style:** each node's shape, size and colors, and each edge's line and arrows, fixed or by a
+  condition, as decorators are chosen.
+- **Layout:** automatic, with a Zest layout algorithm (tree, spring, grid or radial), or by hand.
+  Positions moved by hand are kept per diagram in a small layout file beside the document. They
+  aren't kept in the model, which stays free of presentation.
+- **Tools:** a palette with creation tools for node classes, which run the new-object wizard
+  (stage 12) when the class has one, and connection tools for edge references.
+
+### Editing
+
+Everything goes through the document's commands, so undo, reactions, conditional editing and edit
+guards apply as in any view:
+- moving a node is layout only;
+- creating a node, connecting two nodes, reconnecting an edge and deleting are model commands;
+- Delete uses the deletion rules and dialog;
+- direct edit of a label sets the feature its template shows first;
+- the context menu is the same `EditorContextMenu`;
+- the Form view and property sheet follow the diagram's selection.
+
+### Delivery
+
+The diagram view is in a new optional bundle, `org.vernacular.diagram.ui`, in its own feature, so
+applications without diagrams don't carry GEF. The diagram's declaration is headless, in
+`org.vernacular.edit`, so it can be tested without a workbench.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
@@ -1117,5 +1280,10 @@ references, saying who holds the lock. Its tooltip says who holds the lock.
 
 ## Open questions
 
-None at the moment. Every area in this note comes from real applications; new ones are added
-as applications need them.
+- **The first offline engine.** CDO workspaces are in Eclipse 2025-09 and use the same server
+  as the online engine, but they're an offline mode of CDO rather than Bindery's separate offline
+  engines. EMFStore matches the spec but has no release for Eclipse 2025-09. Vellum matches it best
+  but isn't built yet.
+- **Diagram layout files.** Kept beside the document, positions survive regeneration and don't
+  touch the model. For a shared model, though, every user would have their own layout unless the
+  layout file is shared too, for example as a second resource in the repository.

@@ -315,6 +315,53 @@ engine. The design is in [customization.md](customization.md#shared-models).
 
 Each pull request tests against an embedded CDO server, as Bindery's CDO tests do.
 
+## Stage 18: Generating without Eclipse
+
+Goal: Vernacular's application and validation generators run in plain Maven with
+[ModelForge](https://github.com/sdybiec/ModelForge), as they do in Eclipse. The design is in
+[customization.md](customization.md#generating-without-eclipse).
+
+| | |
+|---|---|
+| | Both generators' adapter factories declare their own `DESCRIPTOR`, so ModelForge creates them; tests run each generator outside OSGi, with no workspace |
+| | A plain Maven example project that generates Librarian's application and validation code with ModelForge, from the jars in a local build of Vernacular's p2 repository |
+| | CI runs the example and compares its output with the generator tests' snapshots, so Eclipse and Maven generate the same files |
+| | README: a team's `pom.xml` for both generators, `generatorClasspath` and `uriMappings` |
+
+## Stage 19: Shared models, part two
+
+Goal: looking back at a shared model, working on branches, searching on the server, and
+working offline. The design is in [customization.md](customization.md#shared-models-part-two).
+Each Bindery row restores or adds a requirement in Bindery's spec, then a Vernacular pull
+request moves the Bindery pin.
+
+| | |
+|---|---|
+| | Bindery: history (ON-06): a document's commits with time, user, comment and changed objects, and a read-only document as of any commit |
+| | History view: the shared model's commits, or the selected object's; opening a past state read-only; Compare with now; commit comments |
+| | Bindery: branches (ON-06): open on a branch, create, list and merge, with merge conflicts as `EDocumentConflict`s |
+| | Switch Branch..., New Branch... and Merge Branch..., with the branch shown and merge conflicts in the conflict dialog |
+| | Bindery: server queries (ON-05) in CDO's OCL |
+| | Find on a shared model runs on the server, loading only the matches; conditions that can't become OCL run locally over the server's candidates |
+| | Bindery: an offline engine, chosen as the open question in the design note decides, with Checkout, Update, Sync and conflicts |
+| | Offline documents in Vernacular: Update and Sync beside Commit, with incoming changes as one change batch |
+
+Each pull request tests against an embedded CDO server, as stage 17's do.
+
+## Stage 20: Diagrams
+
+Goal: diagram views over the same model, built on GEF Classic with Vernacular's labels, commands,
+undo, dependency engine and locks, for plain, transactional and shared documents. The design is
+in [customization.md](customization.md#diagrams).
+
+| | |
+|---|---|
+| | The diagram declaration, headless in `org.vernacular.edit`: nodes from paths, edges from references, containment as nesting, styles by condition, layout and tools; in code, the Vernacular model file and annotations |
+| | `org.vernacular.diagram.ui` and its feature: a diagram editor showing nodes and edges with Vernacular's labels, icons and decorators, updated through the dependency engine; Zest layouts; positions kept in a layout file beside the document |
+| | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
+| | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
+| | Librarian: a diagram of writers and their books |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
