@@ -133,6 +133,21 @@ public abstract class ModelNavigator extends ViewPart
 	/** The application's document. */
 	protected abstract ModelDocument getDocument();
 
+	/**
+	 * The document this navigator shows: its window's, if the window was
+	 * {@linkplain ModelWorkbenchAdvisor#openWindow opened on a document} such
+	 * as a past commit's model, else {@link #getDocument()}.
+	 */
+	public ModelDocument getShownDocument() {
+		return shown();
+	}
+
+	private ModelDocument shown() {
+		ModelDocument own = getSite() == null ? null
+				: ModelWorkbenchAdvisor.getWindowDocument(getSite().getWorkbenchWindow());
+		return own != null ? own : getDocument();
+	}
+
 	private org.vernacular.edit.Interaction interaction() {
 		if (objectInteraction == null) {
 			objectInteraction = getInteraction();
@@ -156,7 +171,7 @@ public abstract class ModelNavigator extends ViewPart
 	 * document's ({@link ModelDocument#getInteraction()}).
 	 */
 	protected org.vernacular.edit.Interaction getInteraction() {
-		return getDocument().getInteraction();
+		return shown().getInteraction();
 	}
 
 	/** Adds the application's menu contributions to a tab's context menu. */
@@ -197,12 +212,12 @@ public abstract class ModelNavigator extends ViewPart
 
 	private void openTabInTables() {
 		Tab tab = getShowingTab();
-		if (tab == null || !getDocument().isOpen()) {
+		if (tab == null || !shown().isOpen()) {
 			return;
 		}
 		for (EReference reference : tab.references()) {
 			try {
-				ModelTableEditor.open(getSite().getPage(), getDocument(), getDocument().getRoot(), reference);
+				ModelTableEditor.open(getSite().getPage(), shown(), shown().getRoot(), reference);
 			} catch (PartInitException e) {
 				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
 						e.getStatus());
@@ -212,16 +227,16 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public EditingDomain getEditingDomain() {
-		return getDocument().getEditingDomain();
+		return shown().getEditingDomain();
 	}
 
 	private AdapterFactory adapterFactory() {
-		return getDocument().getEditingDomain().getAdapterFactory();
+		return shown().getEditingDomain().getAdapterFactory();
 	}
 
 	@Override
 	public void createPartControl(Composite parent) {
-		ModelDocument document = getDocument();
+		ModelDocument document = shown();
 		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
 		tabs = getNavigatorTabs().getTabs(document.getRootClass());
 		for (Tab tab : tabs) {
@@ -229,7 +244,7 @@ public abstract class ModelNavigator extends ViewPart
 			item.setText(tab.title());
 			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab));
-			ModelLabelProvider.install(viewer, getDocument().getLabelAdapterFactory());
+			ModelLabelProvider.install(viewer, shown().getLabelAdapterFactory());
 			viewer.addDoubleClickListener(event -> open(event.getSelection(), viewer));
 			viewer.addSelectionChangedListener(selectionProvider);
 			item.setControl(viewer.getControl());
@@ -257,7 +272,7 @@ public abstract class ModelNavigator extends ViewPart
 		menu.setChildFilter(descriptor -> {
 			EStructuralFeature feature = descriptor.getEStructuralFeature();
 			return !(feature instanceof EReference reference)
-					|| !getDocument().getRootClass().getEAllContainments().contains(reference)
+					|| !shown().getRootClass().getEAllContainments().contains(reference)
 					|| tab.references().contains(reference);
 		});
 		configureMenu(menu, tab);
@@ -312,7 +327,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 		IMenuManager menu = getViewSite().getActionBars().getMenuManager();
 		for (TreeFilter filter : presentation.getPresentation()
-				.getFilters(getDocument().getRootClass().getEPackage())) {
+				.getFilters(shown().getRootClass().getEPackage())) {
 			IAction action = new Action(filter.name(), IAction.AS_CHECK_BOX) {
 				@Override
 				public void run() {
@@ -370,7 +385,7 @@ public abstract class ModelNavigator extends ViewPart
 		Object element = structured.getFirstElement();
 		if (listsOpenInTables && element instanceof FeatureGroup group) {
 			try {
-				ModelTableEditor.open(getSite().getPage(), getDocument(), group.getOwner(), group.getReference());
+				ModelTableEditor.open(getSite().getPage(), shown(), group.getOwner(), group.getReference());
 			} catch (PartInitException e) {
 				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
 						e.getStatus());
@@ -425,16 +440,16 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
-		if (type == ModelDocument.class && getDocument() != null) {
-			return type.cast(getDocument());
+		if (type == ModelDocument.class && shown() != null) {
+			return type.cast(shown());
 		}
-		if (type == IPropertySheetPage.class && getDocument() != null) {
+		if (type == IPropertySheetPage.class && shown() != null) {
 			return type.cast(createPropertySheetPage());
 		}
 		if (type == org.vernacular.edit.Interaction.class) {
 			return type.cast(interaction());
 		}
-		EditorValidation validation = getDocument().getValidation();
+		EditorValidation validation = shown().getValidation();
 		T adapter = validation == null ? null : validation.getAdapter(type);
 		return adapter != null ? adapter : super.getAdapter(type);
 	}
@@ -463,7 +478,7 @@ public abstract class ModelNavigator extends ViewPart
 		if (!(element instanceof EObject object)) {
 			return null;
 		}
-		EObject root = getDocument().getRoot();
+		EObject root = shown().getRoot();
 		while (object != null && object.eContainer() != root) {
 			object = object.eContainer();
 		}
@@ -519,7 +534,7 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public void dispose() {
-		getDocument().removeListener(documentListener);
+		shown().removeListener(documentListener);
 		super.dispose();
 	}
 
@@ -527,12 +542,12 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public boolean isDirty() {
-		return getDocument().isDirty();
+		return shown().isDirty();
 	}
 
 	@Override
 	public void doSave(IProgressMonitor monitor) {
-		Diagnostic diagnostic = getDocument().save();
+		Diagnostic diagnostic = shown().save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
 				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Save Failed", null,
@@ -563,7 +578,7 @@ public abstract class ModelNavigator extends ViewPart
 	/** The document, shared with every editor showing part of it. */
 	@Override
 	public Saveable[] getSaveables() {
-		return getDocument().isOpen() ? new Saveable[] { new DocumentSaveable(getDocument()) } : new Saveable[0];
+		return shown().isOpen() ? new Saveable[] { new DocumentSaveable(shown()) } : new Saveable[0];
 	}
 
 	@Override
@@ -624,6 +639,6 @@ public abstract class ModelNavigator extends ViewPart
 	 * {@link DocumentPropertySheetPage} with editors chosen by annotations.
 	 */
 	protected IPropertySheetPage createPropertySheetPage() {
-		return new DocumentPropertySheetPage(getDocument());
+		return new DocumentPropertySheetPage(shown());
 	}
 }

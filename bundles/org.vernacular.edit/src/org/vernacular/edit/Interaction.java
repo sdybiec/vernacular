@@ -50,6 +50,7 @@ public final class Interaction {
 	private final Map<EClass, DropPolicy> dropPolicies = new LinkedHashMap<>();
 	private final Map<EClass, CopyPolicy> copyPolicies = new LinkedHashMap<>();
 	private final Map<EClass, PastePolicy> pastePolicies = new LinkedHashMap<>();
+	private boolean commitComment;
 
 	private Interaction(boolean useAnnotations) {
 		this.useAnnotations = useAnnotations;
@@ -116,6 +117,20 @@ public final class Interaction {
 	/** The paste policy for a class: its own, or its nearest superclass's; or {@code null}. */
 	public PastePolicy getPastePolicy(EClass eClass) {
 		return nearest(pastePolicies, eClass);
+	}
+
+	/**
+	 * Whether Commit asks for a comment to record with a shared model's
+	 * commit, which its history then shows (ON-06); by default it doesn't.
+	 */
+	public Interaction commitComment(boolean ask) {
+		this.commitComment = ask;
+		return this;
+	}
+
+	/** Whether Commit asks for a comment; see {@link #commitComment(boolean)}. */
+	public boolean isCommitComment() {
+		return commitComment;
 	}
 
 	/** Whether any drop, copy or paste policy is set. */

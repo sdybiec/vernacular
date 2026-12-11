@@ -1126,7 +1126,8 @@ to OFF-07) but not built, so it is a stage of its own, stage 21.
   audits, which Bindery's server configuration states.
 - **Vernacular.** A History view lists the open shared model's commits, newest first, and those
   of the selected object when one is selected. Opening one shows the model as it was, in a
-  read-only document with the same navigator, tables and Form view. Compare lists what changed
+  read-only document in a second window, with the same navigator, tables and Form view, so the
+  user can keep working in the first. Compare lists what changed
   between that commit and now, feature by feature, with the value editors' text, as the conflict
   dialog does.
 - **Commit comments.** Commit asks for a comment when the application wants one
