@@ -25,6 +25,9 @@ permissions:
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
   BINDERY_REF: a34814b33ea0f9d2bb8d7bd62e68c1d392f827fe
+  # ModelForge is built from source, for generator features newer than its latest release. Move this pin
+  # when Vernacular needs newer ModelForge code.
+  MODELFORGE_REF: d359ba246b923761f3f3bbc2acdc8f1921bb63ca
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -49,9 +52,21 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: '**/pom.xml'
+      - name: Check out ModelForge
+        uses: actions/checkout@v4
+        with:
+          repository: sdybiec/ModelForge
+          ref: ${{ env.MODELFORGE_REF }}
+          path: modelforge
+      - name: Build ModelForge
+        # Installs the plugin into the local Maven repository, and names its version for the steps after.
+        working-directory: modelforge
+        run: |
+          mvn -B -ntp install -DskipTests
+          echo "MODELFORGE_VERSION=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_ENV"
       - name: Check the generated model code
         # Regenerates org.vernacular.model and org.vernacular.model.edit from vernacular.genmodel with
-        # ModelForge and fails if they differ from what is checked in. Needs only Maven Central.
+        # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
       - name: Build Bindery

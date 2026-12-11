@@ -46,7 +46,7 @@ for bundle in "${bundles[@]}"; do
 	done
 done
 
-mvn -B -ntp -q -f "$check/pom.xml" generate-sources
+mvn -B -ntp -q -f "$check/pom.xml" ${MODELFORGE_VERSION:+-Dmodelforge.version="$MODELFORGE_VERSION"} generate-sources
 
 status=0
 for bundle in "${bundles[@]}"; do

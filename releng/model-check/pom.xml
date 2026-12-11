@@ -25,6 +25,8 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <!-- CI passes the version of the ModelForge it builds from source (MODELFORGE_REF). -->
+    <modelforge.version>1.0.5</modelforge.version>
   </properties>
 
   <build>
@@ -33,7 +35,7 @@
         <groupId>com.humanfactor.modelforge</groupId>
         <artifactId>modelforge-maven-plugin</artifactId>
         <!-- Generates with the EMF 2.43 release train, the one in Eclipse 2025-09. -->
-        <version>1.0.5</version>
+        <version>${modelforge.version}</version>
         <executions>
           <execution>
             <id>vernacular-model</id>
