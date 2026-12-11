@@ -53,4 +53,12 @@ public interface DocumentListener {
 	 */
 	default void conflictsChanged(ModelDocument document, boolean conflicts) {
 	}
+
+	/**
+	 * The shared model moved to another branch ({@link ModelDocument#switchBranch}).
+	 * Its objects show that branch's model; {@link #changedByOthers} follows
+	 * once the views' updates have run.
+	 */
+	default void branchChanged(ModelDocument document, String branch) {
+	}
 }

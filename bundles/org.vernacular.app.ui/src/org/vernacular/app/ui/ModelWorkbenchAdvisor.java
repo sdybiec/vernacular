@@ -189,6 +189,10 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		if (!document.isOpen() || uri == null) {
 			return applicationName;
 		}
+		String branch = document.getBranch();
+		if (branch != null) {
+			return (document.isDirty() ? "*" : "") + uri.lastSegment() + " [" + branch + "] - " + applicationName;
+		}
 		if (document.getCommit() != null) {
 			return document.getDisplayName() + " as of " + commitTime(document.getCommit()) + " - " + applicationName;
 		}
@@ -227,6 +231,11 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 
 				@Override
 				public void dirtyChanged(ModelDocument changed, boolean dirty) {
+					updateTitle();
+				}
+
+				@Override
+				public void branchChanged(ModelDocument changed, String branch) {
 					updateTitle();
 				}
 			};

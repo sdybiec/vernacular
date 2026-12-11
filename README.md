@@ -1782,6 +1782,13 @@ nothing more:
   with the commit. `newDocument()` makes a document set up as this one, and `openPast(document,
   commit)` opens the model in it as that commit left it, read-only; `getCounterpart` finds an
   object's counterpart in the other document.
+- **Branches.** When the repository keeps branches, `getBranches()` gives Bindery's branches and
+  `getBranch()` the one the model is on. `switchBranch(branch)` moves the model to another branch,
+  refused while there are uncommitted changes; `createBranch(name, commit)` creates one under the
+  current branch, now or from a past commit, refusing a name already taken (EDOC-107); and
+  `mergeBranch(branch)` brings another branch's changes in, uncommitted, to commit or roll back,
+  with what conflicts marked as conflicts. Listeners hear `branchChanged`, and the switch or merge
+  refreshes views as other users' commits do.
 
 `org.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
 when the application creates its advisor:
@@ -1832,6 +1839,14 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   (`Interaction.commitComment(true)`), Commit asks for a comment with
   `Interaction.askCommitComment`; cancelling leaves the changes uncommitted. The History view
   shows it.
+- **Branches.** When the repository keeps branches, the window title and the navigator show the
+  model's branch, and the File menu has **Switch Branch...**, **New Branch...** and **Merge
+  Branch...**, after Commit and Rollback. Switch and New need the changes committed or rolled back
+  first; New asks for a name (`Interaction.askBranchName`) and moves to the new branch; Switch and
+  Merge choose from the other branches (`Interaction.chooseBranch`). A merge's conflicts open the
+  conflict dialog, as other users' do. The History view's **New Branch from This Commit...**
+  starts a branch at the selected commit. Applications add their own File menu actions after
+  these with `DocumentActions.addMenuAction`.
 
 ## Where each customization goes
 
@@ -1982,7 +1997,7 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
-| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog and the History view |
+| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
@@ -1999,7 +2014,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
-| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, and the History view |
+| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 

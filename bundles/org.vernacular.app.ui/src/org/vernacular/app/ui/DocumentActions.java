@@ -69,6 +69,7 @@ public class DocumentActions {
 	private final IAction exportAction = action("&Export...", this::exportFile);
 	private final List<IAction> openActions = new ArrayList<>();
 	private final List<IAction> saveActions = new ArrayList<>();
+	private final List<IAction> menuActions = new ArrayList<>();
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -151,6 +152,14 @@ public class DocumentActions {
 	 */
 	public void addSaveAction(IAction action) {
 		saveActions.add(Objects.requireNonNull(action, "action"));
+	}
+
+	/**
+	 * Adds an action to the File menu only, in a group after the save
+	 * actions, such as Switch Branch.... Add it before the menu is filled.
+	 */
+	public void addMenuAction(IAction action) {
+		menuActions.add(Objects.requireNonNull(action, "action"));
 	}
 
 	/** The actions {@link #addSaveAction} added, for the toolbar. */
@@ -342,6 +351,10 @@ public class DocumentActions {
 		menu.add(saveAction);
 		menu.add(saveAsAction);
 		saveActions.forEach(menu::add);
+		if (!menuActions.isEmpty()) {
+			menu.add(new Separator());
+			menuActions.forEach(menu::add);
+		}
 		// Shown only to applications that have importers or exporters.
 		menu.add(new Separator());
 		menu.add(new ActionContributionItem(importAction) {

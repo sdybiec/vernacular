@@ -54,6 +54,7 @@ import com.humanfactor.bindery.core.AdapterFactoryProvider;
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocument.UnsavedChanges;
 import com.humanfactor.bindery.core.EDocumentCommandStack;
+import com.humanfactor.bindery.core.EDocumentBranches;
 import com.humanfactor.bindery.core.EDocumentCommit;
 import com.humanfactor.bindery.core.EDocumentHistory;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
@@ -943,6 +944,113 @@ public class ModelDocument {
 	 */
 	public EDocumentHistory getHistory() {
 		return edocument == null ? null : edocument.getHistory();
+	}
+
+	/**
+	 * The branches of the open shared model's repository (ON-06): {@code null}
+	 * if no model is open or its engine has none, such as a repository without
+	 * branches, a past commit's model, or a file.
+	 */
+	public EDocumentBranches getBranches() {
+		return edocument == null ? null : edocument.getBranches();
+	}
+
+	/** The path of the branch the open shared model is on, such as {@code MAIN}, or {@code null}. */
+	public String getBranch() {
+		EDocumentBranches branches = getBranches();
+		return branches == null ? null : branches.getBranch();
+	}
+
+	/**
+	 * Moves the open shared model to another branch: its objects show that
+	 * branch's model, and Undo starts afresh. Listeners hear
+	 * {@link DocumentListener#branchChanged}. Refused while there are
+	 * uncommitted changes: commit or roll back first.
+	 *
+	 * @param branch a path from {@code getBranches().getBranches(...)}
+	 */
+	public Diagnostic switchBranch(String branch) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (isDirty()) {
+			return error("Commit or roll back the changes to " + getDisplayName() + " before switching branches.");
+		}
+		if (branch.equals(branches.getBranch())) {
+			return Diagnostic.OK_INSTANCE;
+		}
+		try {
+			bindery(domain, () -> {
+				branches.switchTo(branch, null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		updateConflicts();
+		fire(listener -> listener.branchChanged(this, branch));
+		fireDirtyIfChanged();
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Creates a branch under the open shared model's branch, or under the
+	 * branch a past commit was made on, without moving the model to it.
+	 *
+	 * @param name the branch's name, without its parent's path
+	 * @param from a commit of the {@linkplain #getHistory() history} to branch
+	 *             from, or {@code null} for the branch as it is now
+	 * @return {@link Diagnostic#OK} with the new branch's path as its only
+	 *         data, or why it failed, such as EDOC-107 for a name already
+	 *         taken
+	 */
+	public Diagnostic createBranch(String name, EDocumentCommit from) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (name == null || name.isBlank() || name.contains("/")) {
+			return error("A branch name can't be empty or contain /.");
+		}
+		String path;
+		try {
+			path = branches.createBranch(name.strip(), from, null);
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		return new BasicDiagnostic(Diagnostic.OK, DIAGNOSTIC_SOURCE, 0, "Created branch " + path,
+				new Object[] { path });
+	}
+
+	/**
+	 * Merges another branch, as it is now, into the open shared model's
+	 * uncommitted changes, to commit or roll back. Objects both branches
+	 * changed keep this branch's values and are in conflict
+	 * ({@link #hasConflicts()}) until resolved, committed or rolled back.
+	 */
+	public Diagnostic mergeBranch(String branch) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (isReadOnly()) {
+			return error(getDisplayName() + " is read-only.");
+		}
+		if (branch.equals(branches.getBranch())) {
+			return error("A branch can't be merged into itself.");
+		}
+		try {
+			bindery(domain, () -> {
+				branches.merge(branch, null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		updateConflicts();
+		fireDirtyIfChanged();
+		return Diagnostic.OK_INSTANCE;
 	}
 
 	/**

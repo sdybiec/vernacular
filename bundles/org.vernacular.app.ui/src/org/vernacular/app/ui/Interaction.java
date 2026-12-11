@@ -148,6 +148,41 @@ public interface Interaction {
 		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue() : null;
 	}
 
+	/**
+	 * Asks which branch of a shared model's repository to use, by default
+	 * with a list to choose from.
+	 *
+	 * @param title    the question's title, such as "Switch Branch"
+	 * @param message  the question, such as "Switch Orders to:"
+	 * @param branches the branches' paths to choose from
+	 * @return the branch chosen, or {@code null} if the user cancelled
+	 */
+	default String chooseBranch(Shell shell, String title, String message, List<String> branches) {
+		org.eclipse.ui.dialogs.ElementListSelectionDialog dialog = new org.eclipse.ui.dialogs.ElementListSelectionDialog(
+				shell, new org.eclipse.jface.viewers.LabelProvider());
+		dialog.setTitle(title);
+		dialog.setMessage(message);
+		dialog.setElements(branches.toArray());
+		dialog.setMultipleSelection(false);
+		return dialog.open() == org.eclipse.jface.window.Window.OK && dialog.getFirstResult() instanceof String chosen
+				? chosen
+				: null;
+	}
+
+	/**
+	 * Asks for a new branch's name, by default with an input dialog.
+	 *
+	 * @param parent the path of the branch it goes under, such as {@code MAIN}
+	 * @return the name, without its parent's path, or {@code null} if the user
+	 *         cancelled
+	 */
+	default String askBranchName(Shell shell, String parent) {
+		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell, "New Branch",
+				"Name of the new branch under " + parent + ":", "",
+				text -> text.isBlank() ? "Enter a name." : text.contains("/") ? "A name can't contain /." : null);
+		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue().strip() : null;
+	}
+
 	/** Asks with file dialogs and message boxes. */
 	static Interaction dialogs() {
 		return new Interaction() {

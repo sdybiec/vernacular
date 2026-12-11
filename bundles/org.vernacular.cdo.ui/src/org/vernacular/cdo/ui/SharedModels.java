@@ -56,6 +56,11 @@ import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
  * with the commit. File &gt; History opens the {@link HistoryView}, which
  * lists the model's commits and opens past ones (ON-06).
  * <p>
+ * When the repository has branches, File &gt; Switch Branch..., New Branch...
+ * and Merge Branch... move the model to another branch, create one and move
+ * to it, and merge another branch into the uncommitted changes; conflicts
+ * from a merge go to the {@link ConflictDialog} like a commit's.
+ * <p>
  * Lock and Unlock are object actions on the shared model's objects
  * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
  * document's {@link org.vernacular.edit.Interaction}: they take and release
@@ -75,6 +80,10 @@ import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
  */
 public final class SharedModels {
 
+	/** Each document's, while installed. */
+	private static final java.util.Map<ModelDocument, SharedModels> installed = java.util.Collections
+			.synchronizedMap(new java.util.WeakHashMap<>());
+
 	private final ModelDocument document;
 	private final DocumentActions actions;
 	private final Executor display;
@@ -85,6 +94,9 @@ public final class SharedModels {
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
 	private final IAction historyAction = action("&History", this::showHistory);
+	private final IAction switchBranchAction = action("Switch &Branch...", this::switchBranch);
+	private final IAction newBranchAction = action("New Br&anch...", () -> newBranch(null));
+	private final IAction mergeBranchAction = action("&Merge Branch...", this::mergeBranch);
 
 	private final ObjectAction lockAction = ObjectAction
 			.matching(this::lockable, "org.vernacular.cdo.ui.lock", "Lock")
@@ -170,6 +182,9 @@ public final class SharedModels {
 		rollbackAction.setId("org.vernacular.cdo.ui.rollback");
 		resolveAction.setId("org.vernacular.cdo.ui.resolveConflicts");
 		historyAction.setId("org.vernacular.cdo.ui.showHistory");
+		switchBranchAction.setId("org.vernacular.cdo.ui.switchBranch");
+		newBranchAction.setId("org.vernacular.cdo.ui.newBranch");
+		mergeBranchAction.setId("org.vernacular.cdo.ui.mergeBranch");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, document::getEDocument);
 			layers.add(layer);
@@ -180,13 +195,22 @@ public final class SharedModels {
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
 		actions.addSaveAction(historyAction);
+		actions.addMenuAction(switchBranchAction);
+		actions.addMenuAction(newBranchAction);
+		actions.addMenuAction(mergeBranchAction);
 		org.vernacular.edit.Interaction interaction = document.getInteraction();
 		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
 			interaction.action(lockAction).action(unlockAction);
 		}
 		document.addListener(listener);
+		installed.put(document, this);
 		follow();
 		update();
+	}
+
+	/** The one installed for a document, or {@code null}. */
+	public static SharedModels of(ModelDocument document) {
+		return document == null ? null : installed.get(document);
 	}
 
 	/** Installs it in an application's workbench advisor, before the workbench window opens. */
@@ -234,6 +258,21 @@ public final class SharedModels {
 		return historyAction;
 	}
 
+	/** Switch Branch...: moves the model to another branch, once its changes are committed or rolled back. */
+	public IAction getSwitchBranchAction() {
+		return switchBranchAction;
+	}
+
+	/** New Branch...: creates a branch under the model's and moves the model to it. */
+	public IAction getNewBranchAction() {
+		return newBranchAction;
+	}
+
+	/** Merge Branch...: merges another branch into the model's uncommitted changes. */
+	public IAction getMergeBranchAction() {
+		return mergeBranchAction;
+	}
+
 	/** Asks about conflicts another way, such as in tests. */
 	public SharedModels setConflictResolver(ConflictResolver resolver) {
 		this.resolver = Objects.requireNonNull(resolver, "resolver");
@@ -259,6 +298,10 @@ public final class SharedModels {
 		resolveAction.setEnabled(writable && document.hasConflicts());
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
 		historyAction.setEnabled(document.getHistory() != null);
+		boolean branches = document.getBranches() != null;
+		switchBranchAction.setEnabled(branches && !document.isDirty());
+		newBranchAction.setEnabled(branches && !document.isDirty());
+		mergeBranchAction.setEnabled(branches && !document.isReadOnly());
 	}
 
 	/** Lock: takes write locks on the selected objects of a shared model, not their contents. */
@@ -411,6 +454,94 @@ public final class SharedModels {
 		refresh();
 	}
 
+	private void switchBranch() {
+		List<String> others = otherBranches("Switch Branch");
+		if (others == null) {
+			return;
+		}
+		String chosen = actions.getInteraction().chooseBranch(actions.getShellProvider().getShell(), "Switch Branch",
+				"Switch " + document.getDisplayName() + " from " + document.getBranch() + " to:", others);
+		if (chosen != null) {
+			report("Switch Branch Failed", document.switchBranch(chosen));
+		}
+		refresh();
+	}
+
+	/**
+	 * New Branch...: asks for a name, creates the branch under the model's
+	 * branch, or under the branch a past commit was made on, and moves the
+	 * model to it.
+	 *
+	 * @param from a commit of the model's history to branch from, or
+	 *             {@code null} for the branch as it is now
+	 * @return the new branch's path, or {@code null} if none was created
+	 */
+	public String newBranch(com.humanfactor.bindery.core.EDocumentCommit from) {
+		if (document.getBranches() == null || document.isDirty()) {
+			return null;
+		}
+		String name = actions.getInteraction().askBranchName(actions.getShellProvider().getShell(),
+				document.getBranch());
+		if (name == null) {
+			return null;
+		}
+		Diagnostic created = document.createBranch(name, from);
+		if (report("New Branch Failed", created)) {
+			refresh();
+			return null;
+		}
+		String path = (String) created.getData().get(0);
+		report("Switch Branch Failed", document.switchBranch(path));
+		refresh();
+		return path;
+	}
+
+	private void mergeBranch() {
+		List<String> others = otherBranches("Merge Branch");
+		if (others == null) {
+			return;
+		}
+		String chosen = actions.getInteraction().chooseBranch(actions.getShellProvider().getShell(), "Merge Branch",
+				"Merge into " + document.getDisplayName() + " on " + document.getBranch() + ":", others);
+		if (chosen != null) {
+			report("Merge Branch Failed", document.mergeBranch(chosen));
+		}
+		refresh();
+	}
+
+	/** The branches other than the model's, or {@code null} after saying why there are none to choose. */
+	private List<String> otherBranches(String title) {
+		com.humanfactor.bindery.core.EDocumentBranches branches = document.getBranches();
+		if (branches == null) {
+			return null;
+		}
+		List<String> others;
+		try {
+			others = branches.getBranches(null).stream().filter(b -> !b.equals(branches.getBranch())).toList();
+		} catch (EDocumentException e) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), title + " Failed",
+					e.getDiagnostic());
+			return null;
+		}
+		if (others.isEmpty()) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), title,
+					new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.INFO, ModelDocument.DIAGNOSTIC_SOURCE,
+							0, document.getDisplayName() + " has no other branch; create one with New Branch....",
+							null));
+			return null;
+		}
+		return others;
+	}
+
+	/** Shows a failure; whether there was one. */
+	private boolean report(String title, Diagnostic result) {
+		if (result.getSeverity() >= Diagnostic.ERROR && result.getSeverity() != Diagnostic.CANCEL) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), title, result);
+			return true;
+		}
+		return false;
+	}
+
 	private void showHistory() {
 		org.eclipse.ui.IWorkbenchWindow window = org.eclipse.ui.PlatformUI.isWorkbenchRunning()
 				? org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow()
@@ -449,6 +580,7 @@ public final class SharedModels {
 
 	/** Stops following the document. */
 	public void dispose() {
+		installed.remove(document, this);
 		document.removeListener(listener);
 		if (stack != null) {
 			stack.removeCommandStackListener(stackListener);

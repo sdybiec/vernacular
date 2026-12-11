@@ -53,12 +53,23 @@ final class CdoTestServer implements AutoCloseable {
 	private final IManagedContainer container = ContainerUtil.createContainer();
 
 	CdoTestServer(String repository) {
+		this(repository, true);
+	}
+
+	/**
+	 * @param branches whether the repository keeps history and branches
+	 *                 (ON-06); the store's default, without this, is that it
+	 *                 does
+	 */
+	CdoTestServer(String repository, boolean branches) {
 		Net4jUtil.prepareContainer(container);
 		JVMUtil.prepareContainer(container);
 		CDONet4jServerUtil.prepareContainer(container);
 		LifecycleUtil.activate(container);
-		IRepository repo = CDOServerUtil.createRepository(repository, MEMStoreUtil.createMEMStore(),
-				Map.of(IRepository.Props.OVERRIDE_UUID, repository));
+		Map<String, String> props = Map.of(IRepository.Props.OVERRIDE_UUID, repository,
+				IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches), IRepository.Props.SUPPORTING_BRANCHES,
+				String.valueOf(branches));
+		IRepository repo = CDOServerUtil.createRepository(repository, MEMStoreUtil.createMEMStore(), props);
 		CDOServerUtil.addRepository(container, repo);
 		JVMUtil.getAcceptor(container, name);
 	}
