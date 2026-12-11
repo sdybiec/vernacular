@@ -27,7 +27,7 @@ env:
   BINDERY_REF: a34814b33ea0f9d2bb8d7bd62e68c1d392f827fe
   # ModelForge is built from source, for generator features newer than its latest release. Move this pin
   # when Vernacular needs newer ModelForge code.
-  MODELFORGE_REF: d359ba246b923761f3f3bbc2acdc8f1921bb63ca
+  MODELFORGE_REF: 5ecc2efb1f8a06827adbd9be4bacae7844f974aa
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
