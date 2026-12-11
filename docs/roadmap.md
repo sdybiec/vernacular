@@ -325,7 +325,7 @@ Goal: Vernacular's application and validation generators run in plain Maven with
 |---|---|
 | ✅ | Both generators' adapter factories declare their own `DESCRIPTOR`, so ModelForge creates them; tests generate through each `DESCRIPTOR` alone, with the project's workspace directory mapped elsewhere, as ModelForge does (generating outside OSGi is the example's job) |
 | ✅ | A plain Maven example project, `examples/modelforge-librarian`, that generates Librarian's application and validation code with ModelForge, from the jars in a local build of Vernacular's p2 repository |
-| | CI runs the example and compares its output with the generator tests' snapshots, so Eclipse and Maven generate the same files |
+| ✅ | CI runs the example, with ModelForge 1.0.6 from Maven Central, and compares its output file for file with what the generator tests write for Librarian through Eclipse in the same run, so Eclipse and Maven generate the same files |
 | | README: a team's `pom.xml` for both generators, `generatorClasspath` and `uriMappings` |
 
 ## Stage 19: Shared models, part two

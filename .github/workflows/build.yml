@@ -25,9 +25,6 @@ permissions:
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
   BINDERY_REF: a34814b33ea0f9d2bb8d7bd62e68c1d392f827fe
-  # ModelForge is built from source, for generator features newer than its latest release. Move this pin
-  # when Vernacular needs newer ModelForge code.
-  MODELFORGE_REF: 5ecc2efb1f8a06827adbd9be4bacae7844f974aa
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -52,18 +49,6 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: '**/pom.xml'
-      - name: Check out ModelForge
-        uses: actions/checkout@v4
-        with:
-          repository: sdybiec/ModelForge
-          ref: ${{ env.MODELFORGE_REF }}
-          path: modelforge
-      - name: Build ModelForge
-        # Installs the plugin into the local Maven repository, and names its version for the steps after.
-        working-directory: modelforge
-        run: |
-          mvn -B -ntp install -DskipTests
-          echo "MODELFORGE_VERSION=$(mvn -q help:evaluate -Dexpression=project.version -DforceStdout)" >> "$GITHUB_ENV"
       - name: Check the generated model code
         # Regenerates org.vernacular.model and org.vernacular.model.edit from vernacular.genmodel with
         # ModelForge and fails if they differ from what is checked in.
@@ -98,6 +83,14 @@ jobs:
           name: test-reports
           path: 'vernacular/**/target/surefire-reports/'
           if-no-files-found: ignore
+      - name: Generate Librarian with ModelForge
+        # Generates Librarian's validation and application plug-ins in plain Maven, from the generator
+        # jars in the repository just built, and fails if they differ from what the generator tests
+        # wrote through Eclipse above.
+        working-directory: vernacular
+        run: |
+          examples/modelforge-librarian/generate.sh
+          examples/modelforge-librarian/compare.sh
       - name: Cache the Eclipse platform
         uses: actions/cache@v4
         with:

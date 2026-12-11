@@ -28,9 +28,8 @@
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    <!-- customProjectTypes is in ModelForge's main branch, not yet in a release: CI builds ModelForge
-         from source (MODELFORGE_REF) and passes its version. -->
-    <modelforge.version>1.0.6-SNAPSHOT</modelforge.version>
+    <!-- customProjectTypes needs ModelForge 1.0.6 or later. -->
+    <modelforge.version>1.0.6</modelforge.version>
     <!-- Where generate.sh puts the generator jars. -->
     <generators>${project.build.directory}/generators</generators>
   </properties>

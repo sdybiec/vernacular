@@ -1097,10 +1097,13 @@ Eclipse, from the same GenModel.
 
 ### In CI
 
-Vernacular's own CI regenerates the Librarian application with ModelForge in a plain Maven
-project, as the drift check does for `vernacular.ecore`. It compares the result with the snapshot
-the generator tests already keep, so the Eclipse and Maven paths can't drift apart. The README
-shows a team's `pom.xml` for both generators.
+Vernacular's own CI regenerates Librarian's application and validation plug-ins with ModelForge
+in a plain Maven project, as the drift check does for `vernacular.ecore`. It compares them, file
+for file, with what the generator tests wrote for Librarian through Eclipse in the same run (the
+output the application check builds), so the Eclipse and Maven paths can't drift apart. Only the
+project files an Eclipse workspace writes (`.project`, `.classpath`, `.settings`) are left out of
+the comparison. The generator tests' snapshots aren't used: they come from a different test model.
+The README shows a team's `pom.xml` for both generators.
 
 ## Shared models, part two
 
