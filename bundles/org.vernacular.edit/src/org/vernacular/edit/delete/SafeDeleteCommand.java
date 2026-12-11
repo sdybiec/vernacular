@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.vernacular.edit.VernacularCommands;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandWrapper;
@@ -58,7 +59,9 @@ public class SafeDeleteCommand extends CommandWrapper {
 	/** The plan for this deletion, made on first use. */
 	public DeletionPlan getPlan() {
 		if (plan == null) {
-			plan = DeletionPlan.create(selection, rules, domain.getResourceSet());
+			VernacularCommands commands = VernacularCommands.of(domain);
+			plan = commands == null ? DeletionPlan.create(selection, rules, domain.getResourceSet())
+					: DeletionPlan.create(selection, rules, domain.getResourceSet(), commands::refusal);
 		}
 		return plan;
 	}

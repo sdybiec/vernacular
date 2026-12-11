@@ -61,6 +61,7 @@ import org.vernacular.cdo.ui.ConflictDialog;
 import org.vernacular.cdo.ui.SharedModels;
 import org.vernacular.cdo.ui.SharedStateAdapterFactory;
 import org.vernacular.cdo.ui.SharedStateAdapterFactory.Overlay;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.decorate.DecoratedImage;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.TeamModel;
@@ -70,6 +71,7 @@ import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEngine;
 import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentLocks;
 import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
 
 /** The overlays, Commit, Rollback and Open Shared... of {@link SharedModels}. */
@@ -431,8 +433,8 @@ class SharedModelsTest {
 	void aCommitRefusedForAnotherUsersLockShowsWhoHoldsIt() throws Exception {
 		EObject ann = shareAnn();
 		other = theirs.open(uri, Map.of(), null);
-		other.getLocks().lock(List.of(M.members(other.getRoot()).get(0)), null);
 		set(ann, M.personLast, "Kay");
+		other.getLocks().lock(List.of(M.members(other.getRoot()).get(0)), null);
 
 		shared.getCommitAction().run();
 
@@ -488,6 +490,90 @@ class SharedModelsTest {
 		drain();
 
 		assertEquals(1, resolverAsked.size());
+	}
+
+	@Test
+	void lockAndUnlockTakeAndReleaseTheUsersLocks() {
+		EObject ann = shareAnn();
+		List<EObject> selection = List.of(ann);
+		assertTrue(shared.getLockAction().appliesTo(selection));
+		assertEquals(null, shared.getLockAction().whyDisabled(selection));
+		assertTrue(shared.getUnlockAction().whyDisabled(selection).endsWith("Ann is not locked by you"));
+		assertFalse(shared.getLockAction().changesModel(), "no Undo entry for a lock");
+
+		shared.getLockAction().perform(document.getEditingDomain(), selection);
+
+		assertEquals(Set.of(Overlay.LOCKED_BY_YOU), layer().getOverlays(ann));
+		assertEquals("Locked by you", layer().lockToolTip(ann));
+		assertTrue(shared.getLockAction().whyDisabled(selection).endsWith("is already locked by you"));
+		assertEquals(null, shared.getUnlockAction().whyDisabled(selection));
+		assertFalse(document.getEditingDomain().getCommandStack().canUndo());
+
+		shared.getUnlockAction().perform(document.getEditingDomain(), selection);
+
+		assertEquals(Set.of(), layer().getOverlays(ann));
+	}
+
+	@Test
+	void lockAndUnlockAreOfferedOnTheSharedModelsObjects() {
+		EObject ann = shareAnn();
+
+		List<String> ids = document.getInteraction().getActions(List.of(ann)).stream()
+				.map(org.vernacular.edit.action.ObjectAction::getId).toList();
+
+		assertTrue(ids.containsAll(List.of("org.vernacular.cdo.ui.lock", "org.vernacular.cdo.ui.unlock")), ids.toString());
+		assertFalse(shared.getLockAction().appliesTo(List.of(M.newPerson("Bo", "Ray", 40))), "not outside the model");
+	}
+
+	@Test
+	void anObjectAnotherUserLockedCantBeChanged() throws Exception {
+		EObject ann = shareAnn();
+		other = theirs.open(uri, Map.of(), null);
+		EObject theirAnn = M.members(other.getRoot()).get(0);
+		other.getLocks().lock(List.of(theirAnn), null);
+		awaitLock(ann);
+
+		String refusal = VernacularCommands.refusalFor(ann);
+		assertNotNull(refusal);
+		assertTrue(refusal.startsWith("locked by "), refusal);
+		assertFalse(SetCommand.create(document.getEditingDomain(), ann, M.personLast, "Kay").canExecute());
+		assertTrue(layer().lockToolTip(ann).startsWith("Locked by "), layer().lockToolTip(ann));
+		assertTrue(shared.getLockAction().whyDisabled(List.of(ann)).contains(" is locked by "));
+		assertFalse(document.getEditingDomain().createCommand(org.eclipse.emf.edit.command.DeleteCommand.class,
+				new org.eclipse.emf.edit.command.CommandParameter(null, null, List.of(ann))).canExecute(),
+				"Delete is refused");
+		EObject bo = M.newPerson("Bo", "Ray", 40);
+		assertTrue(AddCommand.create(document.getEditingDomain(), document.getRoot(), M.teamMembers, bo).canExecute(),
+				"the crew itself isn't locked");
+
+		other.getLocks().unlock(List.of(theirAnn));
+		long until = System.currentTimeMillis() + 10_000;
+		while (VernacularCommands.refusalFor(ann) != null && System.currentTimeMillis() < until) {
+			Thread.sleep(50);
+		}
+		assertTrue(SetCommand.create(document.getEditingDomain(), ann, M.personLast, "Kay").canExecute(),
+				"editable once released");
+	}
+
+	/** Waits until the other user's lock on an object reaches this session. */
+	private void awaitLock(EObject object) throws InterruptedException {
+		long until = System.currentTimeMillis() + 10_000;
+		while (document.getEDocument().getLocks().getLockState(object) != EDocumentLocks.LockState.OTHERS
+				&& System.currentTimeMillis() < until) {
+			Thread.sleep(50);
+		}
+		assertEquals(EDocumentLocks.LockState.OTHERS, document.getEDocument().getLocks().getLockState(object));
+	}
+
+	@Test
+	void commitReleasesTheUsersLocks() {
+		EObject ann = shareAnn();
+		shared.getLockAction().perform(document.getEditingDomain(), List.of(ann));
+		set(ann, M.personLast, "Kay");
+
+		shared.getCommitAction().run();
+
+		assertEquals(Set.of(), layer().getOverlays(ann));
 	}
 
 	private static Tree findTree(Composite composite) {

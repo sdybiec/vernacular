@@ -50,8 +50,8 @@ public class DeletionDialog extends MessageDialog {
 		int selected = plan.getSelected().size();
 		String what = selected == 1 ? labels.apply(plan.getSelected().get(0)) : selected + " objects";
 		if (!plan.isAllowed()) {
-			return what + " cannot be deleted while other objects refer to "
-					+ (selected == 1 ? "it" : "them") + ":";
+			return plan.getVetoes().isEmpty() ? what + " cannot be deleted now:"
+					: what + " cannot be deleted while other objects refer to " + (selected == 1 ? "it" : "them") + ":";
 		}
 		int others = plan.getCascades().size() + plan.getClearedReferences().size();
 		return others == 0 ? "Delete " + what + "?"

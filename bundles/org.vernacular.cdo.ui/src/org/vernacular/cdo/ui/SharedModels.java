@@ -18,6 +18,7 @@ import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
@@ -26,6 +27,7 @@ import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.bindery.core.EDocument;
@@ -35,6 +37,7 @@ import com.humanfactor.bindery.core.EDocumentEngines;
 import com.humanfactor.bindery.core.EDocumentError;
 import com.humanfactor.bindery.core.EDocumentException;
 import com.humanfactor.bindery.core.EDocumentListener;
+import com.humanfactor.bindery.core.EDocumentLocks;
 import com.humanfactor.bindery.engine.cdo.CdoDocument;
 import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
 
@@ -47,6 +50,12 @@ import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
  * user's commit leaves objects in conflict, or Commit is refused because of
  * one (EDOC-701), it asks what to keep with a {@link ConflictDialog}; File &gt;
  * Resolve Conflicts... asks again.
+ * <p>
+ * Lock and Unlock are object actions on the shared model's objects
+ * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
+ * document's {@link org.vernacular.edit.Interaction}: they take and release
+ * CDO write locks on the selected objects, not their contents. Objects another
+ * user has locked can't be changed, and their tooltips name the holder.
  * <p>
  * An application installs it once, when it creates its workbench advisor and
  * before the workbench window opens:
@@ -70,6 +79,15 @@ public final class SharedModels {
 	private final IAction commitAction = action("Co&mmit", this::commit);
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
+
+	private final ObjectAction lockAction = ObjectAction
+			.matching(this::lockable, "org.vernacular.cdo.ui.lock", "Lock")
+			.enabledWhen(objects -> whyNot(objects, EDocumentLocks.LockState.NONE))
+			.performing((domain, objects) -> lock(objects));
+	private final ObjectAction unlockAction = ObjectAction
+			.matching(this::lockable, "org.vernacular.cdo.ui.unlock", "Unlock")
+			.enabledWhen(objects -> whyNot(objects, EDocumentLocks.LockState.YOURS))
+			.performing((domain, objects) -> unlock(objects));
 
 	private ConflictResolver resolver = ConflictResolver.dialog();
 	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
@@ -154,6 +172,10 @@ public final class SharedModels {
 		actions.addSaveAction(commitAction);
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
+		org.vernacular.edit.Interaction interaction = document.getInteraction();
+		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
+			interaction.action(lockAction).action(unlockAction);
+		}
 		document.addListener(listener);
 		follow();
 		update();
@@ -223,6 +245,63 @@ public final class SharedModels {
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && document.hasConflicts());
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
+	}
+
+	/** Lock: takes write locks on the selected objects of a shared model, not their contents. */
+	public ObjectAction getLockAction() {
+		return lockAction;
+	}
+
+	/** Unlock: releases the user's locks on the selected objects before Commit or Rollback would. */
+	public ObjectAction getUnlockAction() {
+		return unlockAction;
+	}
+
+	/** Whether Lock and Unlock are offered for an object: one of the open, writable shared model's. */
+	private boolean lockable(EObject object) {
+		EDocument shared = document.getEDocument();
+		return shared != null && shared.isOpen() && shared.getLocks() != null && !document.isReadOnly()
+				&& object.eResource() != null && object.eResource().getResourceSet() == shared.getEditingDomain()
+						.getResourceSet();
+	}
+
+	/** {@code null} if every object is in the lock state, else why not, naming the first that isn't. */
+	private String whyNot(List<EObject> objects, EDocumentLocks.LockState wanted) {
+		EDocumentLocks locks = document.getEDocument() == null ? null : document.getEDocument().getLocks();
+		if (locks == null) {
+			return "Not a shared model";
+		}
+		for (EObject object : objects) {
+			EDocumentLocks.LockState state = locks.getLockState(object);
+			if (state != wanted) {
+				String name = label(object);
+				return switch (state) {
+				case OTHERS -> {
+					String holder = locks.getLockHolder(object);
+					yield name + " is locked by " + (holder == null || holder.isBlank() ? "another user" : holder);
+				}
+				case YOURS -> name + " is already locked by you";
+				case NONE -> name + " is not locked by you";
+				};
+			}
+		}
+		return null;
+	}
+
+	private void lock(List<EObject> objects) {
+		try {
+			document.getEDocument().getLocks().lock(objects, null);
+		} catch (EDocumentException e) {
+			// Such as EDOC-704, when another user took a lock first.
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Lock Failed",
+					e.getDiagnostic());
+		}
+		refresh();
+	}
+
+	private void unlock(List<EObject> objects) {
+		document.getEDocument().getLocks().unlock(objects);
+		refresh();
 	}
 
 	/** Updates the actions and the overlays of the objects shown. Call it on the display thread. */

@@ -35,6 +35,7 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.IEditingDomainProvider;
 import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.VernacularEditingDomain;
 import org.vernacular.edit.access.ModelAccess;
@@ -57,6 +58,7 @@ import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.bindery.core.EDocumentEngines;
 import com.humanfactor.bindery.core.EDocumentListener;
+import com.humanfactor.bindery.core.EDocumentLocks;
 import com.humanfactor.bindery.core.EDocumentStackOperation;
 import com.humanfactor.bindery.core.EDocumentException;
 import com.humanfactor.bindery.core.EDocumentWarningHandler;
@@ -332,6 +334,23 @@ public class ModelDocument {
 	 */
 	public void setSharedEventExecutor(java.util.concurrent.Executor executor) {
 		this.sharedEvents = Objects.requireNonNull(executor, "executor");
+	}
+
+	/**
+	 * Why an object of a shared model can't be changed: another user holds
+	 * its lock. Such objects' features are read-only, and commands that would
+	 * change them can't be executed.
+	 */
+	private static String lockedByOthers(EDocument document, EObject object) {
+		if (!document.isOpen() || object.eResource() == null) {
+			return null;
+		}
+		EDocumentLocks locks = document.getLocks();
+		if (locks == null || locks.getLockState(object) != EDocumentLocks.LockState.OTHERS) {
+			return null;
+		}
+		String holder = locks.getLockHolder(object);
+		return holder == null || holder.isBlank() ? "locked by another user" : "locked by " + holder;
 	}
 
 	/** Whether the open model is shared through a server, so other users' commits change it. */
@@ -980,6 +999,16 @@ public class ModelDocument {
 			if (next.getConflicts() != null) {
 				next.addListener(incoming);
 				next.getCommandStack().addCommandStackListener(conflictWatch);
+			}
+			VernacularCommands commands = VernacularCommands.of(domain);
+			if (next.getLocks() != null && commands != null) {
+				commands.addGuard(object -> lockedByOthers(next, object));
+			}
+			// So views, forms and the guard find the domain from an object, whatever made its resource set.
+			ResourceSet resources = domain.getResourceSet();
+			if (!(resources instanceof IEditingDomainProvider) && EcoreUtil.getExistingAdapter(resources,
+					IEditingDomainProvider.class) == null) {
+				resources.eAdapters().add(new AdapterFactoryEditingDomain.EditingDomainProvider(domain));
 			}
 			fire(listener -> listener.opened(this));
 		} else {

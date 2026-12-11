@@ -26,6 +26,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.ui.ISources;
 import org.eclipse.ui.handlers.HandlerUtil;
 import org.vernacular.edit.Interaction;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.action.ObjectAction;
 
@@ -92,7 +93,9 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 				HandlerUtil.getVariable(event, ISources.ACTIVE_CURRENT_SELECTION_NAME));
 		if (id != null && target != null && target.whyNot(id) == null) {
 			ObjectAction action = target.interaction().getAction(id, target.objects());
-			if (action.needsArguments()) {
+			if (!action.changesModel()) {
+				action.perform(target.domain(), target.objects());
+			} else if (action.needsArguments()) {
 				List<Object> arguments = OperationArgumentsDialog.ask(HandlerUtil.getActiveShell(event), action,
 						target.objects().get(0), target.domain());
 				if (arguments != null) {
@@ -141,8 +144,17 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 			if (action == null) {
 				return "Not offered for this selection";
 			}
-			if (objects.stream().anyMatch(o -> o.eResource() != null && domain.isReadOnly(o.eResource()))) {
-				return "Read-only";
+			if (action.changesModel()) {
+				if (objects.stream().anyMatch(o -> o.eResource() != null && domain.isReadOnly(o.eResource()))) {
+					return "Read-only";
+				}
+				VernacularCommands commands = VernacularCommands.of(domain);
+				for (EObject object : objects) {
+					String refusal = commands == null ? null : commands.refusal(object);
+					if (refusal != null) {
+						return "Is " + refusal;
+					}
+				}
 			}
 			return action.whyDisabled(objects);
 		}

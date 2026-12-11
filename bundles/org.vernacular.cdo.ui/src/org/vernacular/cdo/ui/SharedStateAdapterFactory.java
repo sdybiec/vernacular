@@ -122,6 +122,23 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 		refreshAll();
 	}
 
+	/** "Locked by Bo" for an object another user has locked, "Locked by you" for yours; else {@code null}. */
+	public String lockToolTip(Object object) {
+		EDocument shared = document.get();
+		if (!(object instanceof EObject eObject) || shared == null || !shared.isOpen() || shared.getLocks() == null) {
+			return null;
+		}
+		EDocumentLocks locks = shared.getLocks();
+		return switch (locks.getLockState(eObject)) {
+		case OTHERS -> {
+			String holder = locks.getLockHolder(eObject);
+			yield holder == null || holder.isBlank() ? "Locked by another user" : "Locked by " + holder;
+		}
+		case YOURS -> "Locked by you";
+		case NONE -> null;
+		};
+	}
+
 	/** @return the overlays an object shows now; none for anything but a shared model's object */
 	public Set<Overlay> getOverlays(Object object) {
 		EDocument shared = document.get();
@@ -265,8 +282,11 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 
 		@Override
 		public String getToolTipText(Object object) {
-			return decoratedItemProvider instanceof IItemToolTipProvider tooltips ? tooltips.getToolTipText(object)
+			String own = decoratedItemProvider instanceof IItemToolTipProvider tooltips
+					? tooltips.getToolTipText(object)
 					: null;
+			String lock = factory.lockToolTip(object);
+			return lock == null ? own : own == null || own.isBlank() ? lock : own + "\n" + lock;
 		}
 
 		@Override

@@ -12,10 +12,13 @@ package org.vernacular.edit.ui;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.jface.action.Action;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.action.ObjectAction;
 
@@ -38,10 +41,31 @@ public class ObjectActionItem extends Action {
 		this.domain = domain;
 		setId(action.getId());
 		String reason = action.whyDisabled(this.selection);
-		setEnabled(reason == null && !readOnly());
+		if (reason == null && action.changesModel()) {
+			reason = refusal();
+		}
+		setEnabled(reason == null && (!action.changesModel() || !readOnly()));
 		if (reason != null) {
 			setToolTipText(reason);
 		}
+	}
+
+	/** Why a selected object can't be changed, by the domain's edit guards, such as another user's lock. */
+	private String refusal() {
+		VernacularCommands commands = VernacularCommands.of(domain);
+		if (commands == null) {
+			return null;
+		}
+		for (EObject object : selection) {
+			String refusal = commands.refusal(object);
+			if (refusal != null) {
+				String label = domain instanceof AdapterFactoryEditingDomain adapterDomain
+						? new AdapterFactoryItemDelegator(adapterDomain.getAdapterFactory()).getText(object)
+						: String.valueOf(object);
+				return label + " is " + refusal;
+			}
+		}
+		return null;
 	}
 
 	private boolean readOnly() {
@@ -58,7 +82,9 @@ public class ObjectActionItem extends Action {
 		if (!isEnabled()) {
 			return;
 		}
-		if (action.needsArguments()) {
+		if (!action.changesModel()) {
+			action.perform(domain, selection);
+		} else if (action.needsArguments()) {
 			List<Object> arguments = askForArguments(selection.get(0));
 			if (arguments != null) {
 				ModelAccess.of(domain).execute(action.createCommand(domain, selection, arguments));

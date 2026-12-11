@@ -50,6 +50,14 @@ public final class DeletionPlan {
 	}
 
 	/** An object deleted because of its rule for a reference to a deleted object. */
+	/**
+	 * An object the deletion would change that can't be changed now, such as
+	 * one another user has locked, and why: a phrase that completes
+	 * "{label} is …".
+	 */
+	public record Refusal(EObject target, EObject object, String reason) {
+	}
+
 	public record Cascade(EObject object, Usage cause) {
 	}
 
@@ -59,6 +67,7 @@ public final class DeletionPlan {
 	private final List<Usage> cleared = new ArrayList<>();
 	private final List<Usage> vetoes = new ArrayList<>();
 	private final List<EObject> roots = new ArrayList<>();
+	private final List<Refusal> refusals = new ArrayList<>();
 
 	private DeletionPlan(List<EObject> selected) {
 		this.selected = selected;
@@ -72,9 +81,45 @@ public final class DeletionPlan {
 	 * @throws IllegalArgumentException if a deletion rule is malformed
 	 */
 	public static DeletionPlan create(Collection<?> selection, DeletionRules rules, ResourceSet resourceSet) {
+		return create(selection, rules, resourceSet, object -> null);
+	}
+
+	/**
+	 * Plans the deletion of a selection, refused if it would change an object
+	 * that {@code guard} says can't be changed now: a deleted object, the
+	 * container it is removed from, or an object whose reference is cleared.
+	 *
+	 * @param guard why an object can't be changed, or {@code null} if it can
+	 */
+	public static DeletionPlan create(Collection<?> selection, DeletionRules rules, ResourceSet resourceSet,
+			Function<EObject, String> guard) {
 		DeletionPlan plan = new DeletionPlan(expand(selection));
 		plan.work(rules, scope(plan.selected, resourceSet), resourceSet);
+		plan.guard(guard);
 		return plan;
+	}
+
+	private void guard(Function<EObject, String> guard) {
+		Set<EObject> refused = new java.util.HashSet<>();
+		for (EObject object : deleted) {
+			refuse(guard, object, object, refused);
+		}
+		for (EObject root : roots) {
+			refuse(guard, root, root.eContainer(), refused);
+		}
+		for (Usage usage : cleared) {
+			refuse(guard, usage.target(), usage.object(), refused);
+		}
+	}
+
+	private void refuse(Function<EObject, String> guard, EObject target, EObject object, Set<EObject> refused) {
+		if (object != null && !refused.contains(object)) {
+			String reason = guard.apply(object);
+			if (reason != null) {
+				refused.add(object);
+				refusals.add(new Refusal(target, object, reason));
+			}
+		}
 	}
 
 	/** The model objects a selection stands for, in order, once each. */
@@ -214,9 +259,14 @@ public final class DeletionPlan {
 		return List.copyOf(vetoes);
 	}
 
+	/** Objects the deletion would change that can't be changed now, such as locked ones. */
+	public List<Refusal> getRefusals() {
+		return List.copyOf(refusals);
+	}
+
 	/** Whether the deletion may go ahead: something is deleted and nothing forbids it. */
 	public boolean isAllowed() {
-		return !selected.isEmpty() && vetoes.isEmpty();
+		return !selected.isEmpty() && vetoes.isEmpty() && refusals.isEmpty();
 	}
 
 	/**
@@ -227,6 +277,11 @@ public final class DeletionPlan {
 	 */
 	public List<String> describe(Function<Object, String> labels) {
 		List<String> lines = new ArrayList<>();
+		for (Refusal refusal : refusals) {
+			lines.add("Cannot delete " + labels.apply(refusal.target()) + ": "
+					+ (refusal.object() == refusal.target() ? "it" : labels.apply(refusal.object())) + " is "
+					+ refusal.reason() + ".");
+		}
 		for (Usage veto : vetoes) {
 			lines.add("Cannot delete " + labels.apply(veto.target()) + ": the " + name(veto.reference()) + " of "
 					+ labels.apply(veto.object()) + " refers to it.");

@@ -39,6 +39,7 @@ import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.FeatureGroup;
 import org.vernacular.edit.Partition;
 import org.vernacular.edit.Presentation;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.PresentationAdapterFactory;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.init.Initialization.FieldLayout;
@@ -432,13 +433,15 @@ public final class InitializationForm {
 		/**
 		 * Whether the field can be changed: it fills in a feature, its
 		 * layout's enabling condition holds, no read-only condition of the
-		 * presentation holds of the object, and its behavior lets it be edited.
+		 * presentation holds of the object, its behavior lets it be edited,
+		 * and no edit guard of its domain refuses it, such as another user's lock.
 		 */
 		public boolean isEditable() {
 			if (feature == null || !holds(layout.enabledWhen()) || !changeable.test(feature)) {
 				return false;
 			}
-			if (presentation != null && presentation.isReadOnly(object, feature)) {
+			if (presentation != null && presentation.isReadOnly(object, feature)
+					|| VernacularCommands.refusalFor(object) != null) {
 				return false;
 			}
 			Behavior behavior = Behavior.of(object);

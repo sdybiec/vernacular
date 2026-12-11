@@ -1035,14 +1035,19 @@ names the locked object and its holder instead.
 ### Locks
 
 Lock and Unlock are object actions (stage 10) for objects in a shared document, enabled by each
-object's lock state, for one object or several. Locking takes CDO write locks on the selected
-objects, not their contents, so locking a large object doesn't load everything under it; to
-reserve a whole subtree, select it. Commit and Rollback release the locks, as Bindery's engine
-does; Unlock releases them earlier.
+object's lock state, for one object or several. They don't change the model, so they run
+without a command (`ObjectAction.performing`) and add nothing to Undo. Locking takes CDO write
+locks on the selected objects, not their contents, so locking a large object doesn't load
+everything under it; to reserve a whole subtree, select it. Commit and Rollback release the
+locks, as Bindery's engine does; Unlock releases them earlier.
 
-An object another user has locked can't be changed: conditional editing (stage 11) makes each
-of its features read-only, so the Form view, property sheet and tables show it read-only, and
-Delete, drop and paste refuse it with the holder's name. Its tooltip says who holds the lock.
+An object another user has locked can't be changed. The shared document adds an `EditGuard` to
+its domain's commands, which refuses such objects with the holder's name. The guard reaches every
+way of changing an object, not only the features conditional editing (stage 11) covers: the
+property sheet, tables and the Form view show its features read-only; Set, Add, Remove, Move,
+Replace, drop and paste on it, or taking objects out of it, can't be executed; its object actions
+are disabled; and Delete refuses to delete it, to remove anything from it or to clear its
+references, saying who holds the lock. Its tooltip says who holds the lock.
 
 ### Not chosen
 
