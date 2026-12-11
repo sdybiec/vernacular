@@ -249,9 +249,10 @@ class SharedModelsTest {
 		assertEquals(ids.indexOf("org.vernacular.app.ui.open") + 1, ids.indexOf("org.vernacular.cdo.ui.openShared"));
 		int saveAs = ids.indexOf("org.eclipse.ui.file.saveAs");
 		assertEquals(List.of("org.vernacular.cdo.ui.commit", "org.vernacular.cdo.ui.rollback",
-				"org.vernacular.cdo.ui.resolveConflicts"), ids.subList(saveAs + 1, saveAs + 4));
-		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction(), shared.getResolveConflictsAction()),
-				actions.getSaveActions());
+				"org.vernacular.cdo.ui.resolveConflicts", "org.vernacular.cdo.ui.showHistory"),
+				ids.subList(saveAs + 1, saveAs + 5));
+		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction(), shared.getResolveConflictsAction(),
+				shared.getHistoryAction()), actions.getSaveActions());
 	}
 
 	@Test

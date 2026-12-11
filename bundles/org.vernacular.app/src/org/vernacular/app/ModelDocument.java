@@ -54,6 +54,8 @@ import com.humanfactor.bindery.core.AdapterFactoryProvider;
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocument.UnsavedChanges;
 import com.humanfactor.bindery.core.EDocumentCommandStack;
+import com.humanfactor.bindery.core.EDocumentCommit;
+import com.humanfactor.bindery.core.EDocumentHistory;
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.bindery.core.EDocumentEngines;
@@ -253,6 +255,10 @@ public class ModelDocument {
 	private org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.fromAnnotations();
 	private final List<SaveParticipant> saveParticipants = new CopyOnWriteArrayList<>();
 	private boolean refuseSaveWithErrors;
+	/** For a document showing a past commit, the document of the model as it is now. */
+	private ModelDocument present;
+	/** For a document showing a past commit, that commit. */
+	private EDocumentCommit commit;
 	private Predicate<List<String>> saveConfirmer = warnings -> true;
 
 	/**
@@ -861,6 +867,17 @@ public class ModelDocument {
 	 * {@linkplain #addSaveParticipant save participants} agree.
 	 */
 	public Diagnostic save() {
+		return save(null);
+	}
+
+	/**
+	 * Saves the model as {@link #save()} does, recording a comment with the
+	 * commit when the model is shared (ON-06); the {@linkplain #getHistory()
+	 * history} shows it. Other engines ignore the comment.
+	 *
+	 * @param comment the commit's comment, or {@code null} or blank for none
+	 */
+	public Diagnostic save(String comment) {
 		if (!isOpen()) {
 			return error("No model is open.");
 		}
@@ -868,9 +885,13 @@ public class ModelDocument {
 		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
 			return before;
 		}
+		Map<String, Object> saveOptions = actionOptions();
+		if (comment != null && !comment.isBlank()) {
+			saveOptions.put(EDocument.OPTION_COMMIT_COMMENT, comment.strip());
+		}
 		try {
 			bindery(domain, () -> {
-				edocument.save(actionOptions(), null);
+				edocument.save(saveOptions, null);
 				return null;
 			});
 		} catch (EDocumentException e) {
@@ -913,6 +934,99 @@ public class ModelDocument {
 		}
 		fire(listener -> listener.closing(this));
 		replace(null);
+	}
+
+	/**
+	 * The open shared model's commits, and the model as each left it (ON-06):
+	 * {@code null} if no model is open or its engine keeps no history, such as
+	 * a repository without audits, or a file.
+	 */
+	public EDocumentHistory getHistory() {
+		return edocument == null ? null : edocument.getHistory();
+	}
+
+	/**
+	 * A new document set up as this one, with no model open: the same root
+	 * class, item providers, deletion rules, domains, engines, options,
+	 * derived features, behavior, interaction and shared event executor. Its
+	 * validation and label layers are its own: enable or add them again if it
+	 * should have them.
+	 */
+	public ModelDocument newDocument() {
+		ModelDocument copy = new ModelDocument(rootClass, adapterFactory, deletionRules);
+		copy.setDomains(domains);
+		copy.engines = engines;
+		copy.options.putAll(options);
+		copy.derivedFeatures = derivedFeatures;
+		copy.behavior = behavior;
+		copy.interaction = interaction;
+		copy.sharedEvents = sharedEvents;
+		VernacularCommands commands = VernacularCommands.of(copy.domain);
+		if (commands != null) {
+			commands.setInteraction(interaction);
+		}
+		return copy;
+	}
+
+	/**
+	 * Opens, in this document, the model of {@code present} as {@code commit}
+	 * left it, read-only (ON-06). Its objects are other objects than the
+	 * present model's: {@link #getCounterpart} finds one's counterpart. The
+	 * model that was open in this document is closed; close this one when it
+	 * is no longer shown.
+	 *
+	 * @param present a document with a shared model open, such as the one
+	 *                this document is {@linkplain #newDocument() set up} as
+	 * @param commit  one of {@code present.getHistory().getCommits(...)}
+	 */
+	public Diagnostic openPast(ModelDocument present, EDocumentCommit commit) {
+		Objects.requireNonNull(present, "present");
+		Objects.requireNonNull(commit, "commit");
+		EDocumentHistory history = present.getHistory();
+		if (history == null) {
+			return error(present.isOpen() ? present.getDisplayName() + " keeps no history." : "No model is open.");
+		}
+		EDocument opened;
+		try {
+			opened = bindery(null, () -> history.open(commit, actionOptions(), null));
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		EObject root = opened.getRoot();
+		if (root == null || !rootClass.isInstance(root)) {
+			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			closeQuietly(opened);
+			return error(opened.getDisplayName() + " held " + what + ", not a " + rootClass.getName() + ".");
+		}
+		replace(opened, present, commit);
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/** The commit whose model this document shows, or {@code null} if it shows a model as it is now. */
+	public EDocumentCommit getCommit() {
+		return commit;
+	}
+
+	/** The document whose model this one shows as a past commit left it, or {@code null}. */
+	public ModelDocument getPresent() {
+		return present;
+	}
+
+	/**
+	 * The object of {@code other}'s model with the same identity as
+	 * {@code object} of this document's: the same object as a past commit
+	 * left it, or as it is now. {@code null} if it has none there, such as an
+	 * object added since, or deleted.
+	 *
+	 * @param other this document, or one showing the same shared model at
+	 *              another commit
+	 */
+	public EObject getCounterpart(EObject object, ModelDocument other) {
+		EDocumentHistory history = getHistory();
+		if (history == null || other == null || other.edocument == null || object == null) {
+			return null;
+		}
+		return history.getCounterpart(object, other.edocument);
 	}
 
 	/** The options for one Bindery action: the caller's, and this document's item providers and domains. */
@@ -961,6 +1075,16 @@ public class ModelDocument {
 
 	/** Puts a Bindery document, or none, in place of the open one, which is closed without saving. */
 	private void replace(EDocument next) {
+		replace(next, null, null);
+	}
+
+	/**
+	 * Puts a Bindery document, or none, in place of the open one; for a past
+	 * commit's model, with the document of the model now and the commit.
+	 */
+	private void replace(EDocument next, ModelDocument nextPresent, EDocumentCommit nextCommit) {
+		present = next == null ? null : nextPresent;
+		commit = next == null ? null : nextCommit;
 		EDocument previous = edocument;
 		if (previous != null) {
 			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);

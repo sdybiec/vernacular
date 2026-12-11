@@ -1777,6 +1777,11 @@ nothing more:
   Form view and views that follow the selection drop it.
 - **Editing domains.** Shared documents use the standard domains; `TransactionalDomains` refuses
   them, since EMF Transaction can't follow changes made on CDO's thread.
+- **History.** When the repository keeps history (CDO audits), `getHistory()` lists the model's
+  commits with their time, user and comment, or one object's. `save(comment)` records a comment
+  with the commit. `newDocument()` makes a document set up as this one, and `openPast(document,
+  commit)` opens the model in it as that commit left it, read-only; `getCounterpart` finds an
+  object's counterpart in the other document.
 
 `org.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
 when the application creates its advisor:
@@ -1813,6 +1818,20 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   `setConflictResolver`, which gets a `ConflictChoices` to fill in. A commit refused because
   another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
   user.
+- **History.** File > History opens the History view (`HistoryView.ID`; add it to the
+  perspective's view shortcuts to list it under Show View). It lists the shared model's commits,
+  newest first, with each one's time, user and comment, or the commits of the object selected in
+  the navigator, a table or another view. **Open**, or a double-click, opens the model as the
+  commit left it in a second window, read-only, with the same navigator, tables and views; it
+  has only File > Close Window, Copy and Show View, and closing it closes that document
+  (`ModelWorkbenchAdvisor.openWindow` opens such a window on any document). **Compare with Now**
+  lists each object added, deleted or changed since, with each changed feature's value then and
+  now, as the conflict dialog shows values (`HistoryComparison`). In the second window the view
+  lists the commits up to its own, and Compare compares with now.
+- **Commit comments.** When the document's interaction asks for them
+  (`Interaction.commitComment(true)`), Commit asks for a comment with
+  `Interaction.askCommitComment`; cancelling leaves the changes uncommitted. The History view
+  shows it.
 
 ## Where each customization goes
 
@@ -1963,7 +1982,7 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
-| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared... and the conflict dialog |
+| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog and the History view |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
@@ -1980,7 +1999,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
-| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock |
+| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, and the History view |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 

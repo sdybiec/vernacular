@@ -14,6 +14,8 @@ Require-Bundle: org.vernacular.app,
  com.humanfactor.bindery.engine.cdo,
  org.eclipse.emf.cdo.server,
  org.eclipse.emf.cdo.server.net4j,
- org.eclipse.net4j.jvm
+ org.eclipse.net4j.jvm,
+ org.eclipse.ui,
+ org.eclipse.ui.ide.application;resolution:=optional
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.function;version="[5.10.0,6.0.0)"

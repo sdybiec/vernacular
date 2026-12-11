@@ -51,6 +51,11 @@ import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
  * one (EDOC-701), it asks what to keep with a {@link ConflictDialog}; File &gt;
  * Resolve Conflicts... asks again.
  * <p>
+ * When the document's {@link org.vernacular.edit.Interaction#commitComment
+ * interaction asks for commit comments}, Commit asks for one and records it
+ * with the commit. File &gt; History opens the {@link HistoryView}, which
+ * lists the model's commits and opens past ones (ON-06).
+ * <p>
  * Lock and Unlock are object actions on the shared model's objects
  * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
  * document's {@link org.vernacular.edit.Interaction}: they take and release
@@ -79,6 +84,7 @@ public final class SharedModels {
 	private final IAction commitAction = action("Co&mmit", this::commit);
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
+	private final IAction historyAction = action("&History", this::showHistory);
 
 	private final ObjectAction lockAction = ObjectAction
 			.matching(this::lockable, "org.vernacular.cdo.ui.lock", "Lock")
@@ -163,6 +169,7 @@ public final class SharedModels {
 		commitAction.setId("org.vernacular.cdo.ui.commit");
 		rollbackAction.setId("org.vernacular.cdo.ui.rollback");
 		resolveAction.setId("org.vernacular.cdo.ui.resolveConflicts");
+		historyAction.setId("org.vernacular.cdo.ui.showHistory");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, document::getEDocument);
 			layers.add(layer);
@@ -172,6 +179,7 @@ public final class SharedModels {
 		actions.addSaveAction(commitAction);
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
+		actions.addSaveAction(historyAction);
 		org.vernacular.edit.Interaction interaction = document.getInteraction();
 		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
 			interaction.action(lockAction).action(unlockAction);
@@ -221,6 +229,11 @@ public final class SharedModels {
 		return resolveAction;
 	}
 
+	/** History: opens the {@link HistoryView} on the model's commits. */
+	public IAction getHistoryAction() {
+		return historyAction;
+	}
+
 	/** Asks about conflicts another way, such as in tests. */
 	public SharedModels setConflictResolver(ConflictResolver resolver) {
 		this.resolver = Objects.requireNonNull(resolver, "resolver");
@@ -245,6 +258,7 @@ public final class SharedModels {
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && document.hasConflicts());
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
+		historyAction.setEnabled(document.getHistory() != null);
 	}
 
 	/** Lock: takes write locks on the selected objects of a shared model, not their contents. */
@@ -351,7 +365,15 @@ public final class SharedModels {
 
 	private void commit() {
 		if (document.isDirty()) {
-			Diagnostic committed = document.save();
+			String comment = null;
+			if (document.getInteraction().isCommitComment()) {
+				comment = actions.getInteraction().askCommitComment(actions.getShellProvider().getShell(),
+						document.getDisplayName());
+				if (comment == null) {
+					return;
+				}
+			}
+			Diagnostic committed = document.save(comment);
 			if (committed.getCode() == EDocumentError.COMMIT_REFUSED.getNumber() && document.hasConflicts()) {
 				// Refused because objects are in conflict (EDOC-701): ask what to keep; then the user commits again.
 				resolveConflicts();
@@ -387,6 +409,22 @@ public final class SharedModels {
 			resolving = false;
 		}
 		refresh();
+	}
+
+	private void showHistory() {
+		org.eclipse.ui.IWorkbenchWindow window = org.eclipse.ui.PlatformUI.isWorkbenchRunning()
+				? org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow()
+				: null;
+		if (window == null || window.getActivePage() == null) {
+			return;
+		}
+		try {
+			window.getActivePage().showView(HistoryView.ID);
+		} catch (org.eclipse.ui.PartInitException e) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), "History",
+					new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE,
+							0, e.getMessage(), null));
+		}
 	}
 
 	private String label(Object object) {

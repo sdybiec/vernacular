@@ -134,6 +134,20 @@ public interface Interaction {
 				.open() == 0;
 	}
 
+	/**
+	 * Asks for a comment to record with a commit to a shared model, by default
+	 * with an input dialog.
+	 *
+	 * @param name the model's display name
+	 * @return the comment, possibly empty, or {@code null} if the user
+	 *         cancelled the commit
+	 */
+	default String askCommitComment(Shell shell, String name) {
+		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell, "Commit",
+				"Comment for the commit to " + name + ":", "", null);
+		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue() : null;
+	}
+
 	/** Asks with file dialogs and message boxes. */
 	static Interaction dialogs() {
 		return new Interaction() {

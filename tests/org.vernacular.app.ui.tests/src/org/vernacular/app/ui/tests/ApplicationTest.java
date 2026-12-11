@@ -12,6 +12,7 @@ package org.vernacular.app.ui.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.lang.reflect.Proxy;
@@ -48,6 +49,7 @@ import org.vernacular.app.ui.FindView;
 import org.vernacular.app.ui.FormView;
 import org.vernacular.app.ui.Interaction.Answer;
 import org.vernacular.app.ui.ModelActionBarAdvisor;
+import org.vernacular.app.ui.OtherWindowActionBarAdvisor;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
 import org.vernacular.app.ui.ReferencesView;
 import org.vernacular.edit.delete.DeletionRules;
@@ -177,6 +179,53 @@ class ApplicationTest {
 			assertEquals(List.of("&New...", "&Open...", "&Close", "&Save", "Save &As..."), file.subList(0, 5));
 			assertTrue(registered.contains(advisor.getDocumentActions().getSaveAction()));
 			assertEquals(1, coolBar.getItems().length);
+		} finally {
+			actionBars.dispose();
+		}
+	}
+
+	@Test
+	void windowsShowTheApplicationsDocumentUnlessOpenedOnAnother() {
+		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+		assertNull(ModelWorkbenchAdvisor.getWindowDocument(window), "not opened on another document");
+		assertNull(ModelWorkbenchAdvisor.getWindowDocument(null));
+		assertEquals(ModelWorkbenchAdvisor.getRunning() == null ? null : ModelWorkbenchAdvisor.getRunning().getDocument(),
+				ModelWorkbenchAdvisor.documentOf(window));
+	}
+
+	@Test
+	void anotherDocumentsWindowHasOnlyCloseCopyAndViews() {
+		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+		MenuManager menuBar = new MenuManager();
+		CoolBarManager coolBar = new CoolBarManager();
+		IWorkbenchWindowConfigurer windowConfigurer = (IWorkbenchWindowConfigurer) Proxy.newProxyInstance(
+				getClass().getClassLoader(), new Class<?>[] { IWorkbenchWindowConfigurer.class },
+				(proxy, method, args) -> method.getName().equals("getWindow") ? window : null);
+		IActionBarConfigurer configurer = (IActionBarConfigurer) Proxy.newProxyInstance(getClass().getClassLoader(),
+				new Class<?>[] { IActionBarConfigurer.class }, (proxy, method, args) -> switch (method.getName()) {
+				case "getWindowConfigurer" -> windowConfigurer;
+				case "getMenuManager" -> menuBar;
+				case "getCoolBarManager" -> coolBar;
+				default -> null;
+				});
+		OtherWindowActionBarAdvisor actionBars = new OtherWindowActionBarAdvisor(configurer);
+		actionBars.fillActionBars(ActionBarAdvisor.FILL_MENU_BAR | ActionBarAdvisor.FILL_COOL_BAR);
+		try {
+			List<String> menus = new ArrayList<>();
+			for (IContributionItem item : menuBar.getItems()) {
+				if (item instanceof MenuManager menu) {
+					menus.add(menu.getMenuText());
+				}
+			}
+			assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
+			List<String> file = new ArrayList<>();
+			for (IContributionItem item : ((MenuManager) menuBar.getItems()[0]).getItems()) {
+				if (item instanceof ActionContributionItem action) {
+					file.add(action.getAction().getText());
+				}
+			}
+			assertEquals(List.of("&Close Window"), file);
+			assertEquals(0, coolBar.getItems().length, "no New, Open or Save");
 		} finally {
 			actionBars.dispose();
 		}
