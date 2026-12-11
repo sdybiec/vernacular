@@ -194,6 +194,9 @@ class ApplicationGeneratorTest {
 		generate(model.genModel, GenBaseGeneratorAdapter.EDIT_PROJECT_TYPE);
 		Diagnostic diagnostic = ApplicationGenerator.generate(model.genModel, new BasicMonitor());
 		assertEquals(Diagnostic.OK, diagnostic.getSeverity(), diagnostic::toString);
+		// Also exported, so CI can compare ModelForge's output for both generators with Eclipse's.
+		Diagnostic validation = ValidationGenerator.generate(model.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.OK, validation.getSeverity(), validation::toString);
 
 		Path app = location("librarian.app");
 		String presentation = read(app.resolve("model/library.vernacular"));
@@ -206,11 +209,12 @@ class ApplicationGeneratorTest {
 			assertNotNull(loader.loadClass(appPackage + "." + name), name);
 		}
 
-		exportForApplicationCheck(model.ePackage, model.genModel, "librarian", "librarian.edit", "librarian.app");
+		exportForApplicationCheck(model.ePackage, model.genModel, "librarian", "librarian.edit", "librarian.app",
+				"librarian.validation");
 	}
 
 	/**
-	 * Copies the generated model, edit and application plug-ins to the directory
+	 * Copies the generated model, edit, application and validation plug-ins to the directory
 	 * that the system property {@code vernacular.generatedApplication} names, if
 	 * any, for {@code releng/application-check} to build against a release.
 	 */
