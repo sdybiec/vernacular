@@ -110,12 +110,19 @@ public abstract class ModelNavigator extends ViewPart
 		public void opened(ModelDocument document) {
 			domainChanged();
 			setInput(document.getRoot());
+			showBranch();
 		}
 
 		@Override
 		public void closed(ModelDocument document) {
 			domainChanged();
 			setInput(null);
+			showBranch();
+		}
+
+		@Override
+		public void branchChanged(ModelDocument document, String branch) {
+			showBranch();
 		}
 
 		@Override
@@ -262,6 +269,13 @@ public abstract class ModelNavigator extends ViewPart
 		document.addListener(documentListener);
 		setInput(document.getRoot());
 		tabChanged();
+		showBranch();
+	}
+
+	/** Shows the shared model's branch above the tree, if its repository has branches. */
+	private void showBranch() {
+		String branch = shown().getBranch();
+		setContentDescription(branch == null ? "" : "Branch " + branch);
 	}
 
 	private void hookMenu(TreeViewer viewer, Tab tab) {

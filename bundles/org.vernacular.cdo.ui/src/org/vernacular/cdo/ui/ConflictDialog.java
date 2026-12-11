@@ -65,8 +65,8 @@ public class ConflictDialog extends TitleAreaDialog {
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
 		setTitle("Changes in conflict");
-		setMessage("Another user committed changes to the same objects in " + documentName
-				+ ". Choose what to keep for each, then commit again.");
+		setMessage("Changes another user committed, or merged from another branch, conflict with yours in "
+				+ documentName + ". Choose what to keep for each, then commit again.");
 
 		TreeViewer viewer = new TreeViewer(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
 		viewer.getTree().setHeaderVisible(true);

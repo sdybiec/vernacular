@@ -80,6 +80,12 @@ public class HistoryView extends ViewPart {
 			compareSelected();
 		}
 	};
+	private final IAction newBranchAction = new Action("New &Branch from This Commit...") {
+		@Override
+		public void run() {
+			newBranchFromSelected();
+		}
+	};
 	private final IAction wholeModelAction = new Action("Show the &Whole Model's History") {
 		@Override
 		public void run() {
@@ -124,10 +130,12 @@ public class HistoryView extends ViewPart {
 		viewer.addSelectionChangedListener(event -> updateActions());
 		openAction.setId("org.vernacular.cdo.ui.history.open");
 		compareAction.setId("org.vernacular.cdo.ui.history.compare");
+		newBranchAction.setId("org.vernacular.cdo.ui.history.newBranch");
 
 		MenuManager menu = new MenuManager();
 		menu.add(openAction);
 		menu.add(compareAction);
+		menu.add(newBranchAction);
 		viewer.getControl().setMenu(menu.createContextMenu(viewer.getControl()));
 		getViewSite().getActionBars().getToolBarManager().add(openAction);
 		getViewSite().getActionBars().getToolBarManager().add(compareAction);
@@ -229,6 +237,9 @@ public class HistoryView extends ViewPart {
 		boolean selected = getSelectedCommit() != null;
 		openAction.setEnabled(selected);
 		compareAction.setEnabled(selected);
+		ModelDocument present = present();
+		newBranchAction.setEnabled(selected && present != null && present.getBranches() != null
+				&& !present.isDirty() && SharedModels.of(present) != null);
 		wholeModelAction.setEnabled(element != null);
 	}
 
@@ -271,6 +282,27 @@ public class HistoryView extends ViewPart {
 	/** Compare with Now: lists what changed between the selected commit and now. */
 	public IAction getCompareAction() {
 		return compareAction;
+	}
+
+	/**
+	 * New Branch from This Commit...: creates a branch from the selected
+	 * commit, as it left the model, and moves the model to it.
+	 */
+	public IAction getNewBranchAction() {
+		return newBranchAction;
+	}
+
+	/** The document of the model now: the one shown, or the one a past commit's document shows. */
+	private ModelDocument present() {
+		return document == null ? null : document.getPresent() != null ? document.getPresent() : document;
+	}
+
+	private void newBranchFromSelected() {
+		EDocumentCommit commit = getSelectedCommit();
+		SharedModels shared = SharedModels.of(present());
+		if (commit != null && shared != null) {
+			shared.newBranch(commit);
+		}
 	}
 
 	/** Turns values into text in Compare as these value editors do; by default from annotations. */
