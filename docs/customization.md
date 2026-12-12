@@ -1147,7 +1147,10 @@ to OFF-07) but not built, so it is a stage of its own, stage 21.
 
 - **Bindery.** `EDocumentQueries` runs a query on the server and returns the matching objects,
   loading only those. The query language is CDO's OCL, which runs on the server's revisions.
-  Engines without it return null.
+  Engines without it return null. A query sees the document as the user does, with the
+  uncommitted changes, which it sends to the server, on its branch or past commit. It returns
+  only elements: a count or other value fails, as does an expression the server can't parse,
+  with EDOC-306. The server needs CDO's OCL query handler (`org.eclipse.emf.cdo.server.ocl`).
 - **Vernacular.** Find (stage 13) already has a text search and a condition, run over loaded
   objects. On a shared model it turns them into a server query, so it doesn't load the whole
   model. A condition that can't become OCL, such as one that calls code, runs locally over the
