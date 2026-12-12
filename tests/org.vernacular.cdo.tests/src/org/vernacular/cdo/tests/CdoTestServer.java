@@ -19,6 +19,8 @@ import org.eclipse.emf.cdo.server.CDOServerUtil;
 import org.eclipse.emf.cdo.server.IRepository;
 import org.eclipse.emf.cdo.server.mem.MEMStoreUtil;
 import org.eclipse.emf.cdo.server.net4j.CDONet4jServerUtil;
+import org.eclipse.emf.cdo.server.ocl.OCLQueryHandler;
+import org.eclipse.emf.cdo.spi.server.InternalRepository;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.net4j.Net4jUtil;
 import org.eclipse.net4j.jvm.JVMUtil;
@@ -62,14 +64,30 @@ final class CdoTestServer implements AutoCloseable {
 	 *                 does
 	 */
 	CdoTestServer(String repository, boolean branches) {
+		this(repository, branches, true);
+	}
+
+	/**
+	 * @param queries whether the server runs OCL queries (Bindery's ON-05), with
+	 *                CDO's OCL query handler
+	 */
+	CdoTestServer(String repository, boolean branches, boolean queries) {
 		Net4jUtil.prepareContainer(container);
 		JVMUtil.prepareContainer(container);
 		CDONet4jServerUtil.prepareContainer(container);
+		if (queries) {
+			OCLQueryHandler.prepareContainer(container);
+		}
 		LifecycleUtil.activate(container);
 		Map<String, String> props = Map.of(IRepository.Props.OVERRIDE_UUID, repository,
 				IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches), IRepository.Props.SUPPORTING_BRANCHES,
 				String.valueOf(branches));
 		IRepository repo = CDOServerUtil.createRepository(repository, MEMStoreUtil.createMEMStore(), props);
+		if (!queries) {
+			// Under OSGi, CDO finds its OCL query handler through the extension
+			// registry: offer none.
+			((InternalRepository) repo).setQueryHandlerProvider(info -> null);
+		}
 		CDOServerUtil.addRepository(container, repo);
 		JVMUtil.getAcceptor(container, name);
 	}

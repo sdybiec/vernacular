@@ -247,7 +247,8 @@ public class ModelDocument {
 	private AdapterFactoryEditingDomain domain;
 	private boolean lastDirty;
 	private EditorValidation validation;
-	private final Finder finder = new Finder();
+	private final Finder finder = new Finder()
+			.setServerSearch(new QuerySearch(() -> edocument == null ? null : edocument.getQueries()));
 	private final List<Importer> importers = new CopyOnWriteArrayList<>();
 	private final List<Exporter> exporters = new CopyOnWriteArrayList<>();
 	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();

@@ -120,7 +120,11 @@ public class FindView extends ViewPart {
 		}
 		result = found;
 		viewer.setInput(found.matches());
-		setContentDescription(found.problem() != null ? found.problem() : found.describe());
+		String description = found.problem() != null ? found.problem() : found.describe();
+		for (String note : found.notes()) {
+			description += " " + note;
+		}
+		setContentDescription(description);
 	}
 
 	/** The result shown, or {@code null}. */

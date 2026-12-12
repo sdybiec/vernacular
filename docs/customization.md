@@ -1155,6 +1155,18 @@ to OFF-07) but not built, so it is a stage of its own, stage 21.
   objects. On a shared model it turns them into a server query, so it doesn't load the whole
   model. A condition that can't become OCL, such as one that calls code, runs locally over the
   server's candidates and says so. Find providers (stage 13) can supply their own server query.
+  - *As built.* The finder takes a `ServerSearch`, which finds candidates the finder then checks
+    exactly as in a local search, so the server may find too many but must not miss a match.
+    `OclSearch` writes the query with CDO's `cdoAllProperContents` and `cdoMatches`. A text
+    search matches text attributes on the server, and labels and other values, such as numbers
+    and enumerations shown as the user sees them, only in objects already loaded (the user's
+    choice; the alternative was loading everything). A condition is written per class it
+    applies to. What OCL can't follow (`^`, `*`, derived or transient features, names OCL
+    reserves) becomes `true`, and a negation of it too, so the finder checks it. Preferences are
+    read on the client. A condition in code, or a server without OCL queries, is searched
+    locally, loading everything, with a note. Rather than Find providers supplying a server
+    query, an application can replace the document's `QuerySearch` with
+    `Finder.setServerSearch`.
 
 ### Working offline
 

@@ -15,15 +15,23 @@ import java.util.Objects;
 import org.eclipse.emf.ecore.EObject;
 
 /**
- * What a search found: its matches in order, and a problem to show when it
- * could not search as asked, such as a condition that applies to nothing.
+ * What a search found: its matches in order, a problem to show when it could
+ * not search as asked, such as a condition that applies to nothing, and notes
+ * on how it searched, such as a shared model's server finding the candidates.
  */
-public record FindResult(FindQuery query, EObject scope, List<FindMatch> matches, String problem) {
+public record FindResult(FindQuery query, EObject scope, List<FindMatch> matches, String problem,
+		List<String> notes) {
 
 	public FindResult {
 		Objects.requireNonNull(query, "query");
 		Objects.requireNonNull(scope, "scope");
 		matches = List.copyOf(matches);
+		notes = List.copyOf(notes == null ? List.of() : notes);
+	}
+
+	/** A result without notes. */
+	public FindResult(FindQuery query, EObject scope, List<FindMatch> matches, String problem) {
+		this(query, scope, matches, problem, List.of());
 	}
 
 	/** A summary such as {@code 2 matches for "dune"}. */

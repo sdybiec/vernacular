@@ -11,6 +11,7 @@ package org.vernacular.edit.find;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,6 @@ import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
-import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
@@ -34,6 +34,11 @@ import org.vernacular.edit.value.ValueEditors;
  * the values of its attributes; a condition is checked against each object.
  * Matches come in tree order, then whatever the {@linkplain SearchProvider
  * search providers} add, each object once.
+ * <p>
+ * With a {@linkplain #setServerSearch server search}, such as a shared model
+ * has, the finder checks only the candidates it finds instead of loading
+ * everything; matches then come in no particular order, and the result's notes
+ * say what the server couldn't search.
  *
  * <pre>
  * FindResult result = finder.find(library, FindQuery.text("dune"), labels);
@@ -48,6 +53,22 @@ public final class Finder {
 	public static final String CONDITION = "Condition";
 
 	private final List<SearchProvider> providers = new CopyOnWriteArrayList<>();
+
+	private volatile ServerSearch serverSearch;
+
+	/**
+	 * Sets what finds the candidates to check instead of loading everything, or
+	 * {@code null} to search locally.
+	 */
+	public Finder setServerSearch(ServerSearch search) {
+		this.serverSearch = search;
+		return this;
+	}
+
+	/** What finds the candidates to check, or {@code null}. */
+	public ServerSearch getServerSearch() {
+		return serverSearch;
+	}
 
 	/** Adds a search provider, asked after the built-in search. */
 	public Finder addProvider(SearchProvider provider) {
@@ -76,9 +97,16 @@ public final class Finder {
 		Objects.requireNonNull(scope, "scope");
 		Objects.requireNonNull(query, "query");
 		Map<EObject, FindMatch> found = new LinkedHashMap<>();
-		TreeIterator<EObject> objects = EcoreUtil.getAllProperContents(List.of(scope), false);
+		ServerSearch search = serverSearch;
+		ServerSearch.Candidates candidates = search == null ? null : search.candidates(scope, query);
+		Iterator<? extends EObject> objects = candidates == null
+				? EcoreUtil.getAllProperContents(List.of(scope), false)
+				: candidates.objects().iterator();
 		while (objects.hasNext()) {
 			EObject object = objects.next();
+			if (candidates != null && (found.containsKey(object) || !EcoreUtil.isAncestor(scope, object))) {
+				continue;
+			}
 			FindMatch match = query.isCondition() ? condition(object, query) : text(object, query, labels);
 			if (match != null) {
 				found.put(object, match);
@@ -95,7 +123,8 @@ public final class Finder {
 			problem = "The condition \"" + query.getConditionText() + "\" doesn't apply to anything here"
 					+ (why == null ? "." : ": " + why);
 		}
-		return new FindResult(query, scope, new ArrayList<>(found.values()), problem);
+		return new FindResult(query, scope, new ArrayList<>(found.values()), problem,
+				candidates == null ? List.of() : candidates.notes());
 	}
 
 	private static FindMatch condition(EObject object, FindQuery query) {
