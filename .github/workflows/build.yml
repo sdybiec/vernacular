@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 9b91615685472bec55d7c83a2cd0901d3a08d172
+  BINDERY_REF: 3a5ec09f36b434228f4d2b8185e56a3949f3cf4e
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 

@@ -342,7 +342,7 @@ request moves the Bindery pin.
 | ✅ | History view: the shared model's commits, or the selected object's; opening a past state read-only, in a second window; Compare with now; commit comments |
 | ✅ | Bindery: branches (ON-06): open on a branch, create, list, switch and merge, with merge conflicts as `EDocumentConflict`s; in the same Bindery pull request and pin move as history |
 | ✅ | Switch Branch..., New Branch... and Merge Branch..., with the branch shown and merge conflicts in the conflict dialog |
-| | Bindery: server queries (ON-05) in CDO's OCL |
+| ✅ | Bindery: server queries (ON-05) in CDO's OCL: `EDocumentQueries` runs an OCL expression on the server and returns the document's matching elements, seeing uncommitted changes; failures are EDOC-306. Then a Vernacular pull request moves the Bindery pin |
 | | Find on a shared model runs on the server, loading only the matches; conditions that can't become OCL run locally over the server's candidates |
 
 Each pull request tests against an embedded CDO server, as stage 17's do.
