@@ -9,22 +9,29 @@
  */
 package org.vernacular.cdo.ui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
 
+import org.eclipse.emf.cdo.CDOObject;
+import org.eclipse.emf.cdo.eresource.CDOResourceNode;
+import org.eclipse.emf.cdo.util.CDOUtil;
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.spi.cdo.InternalCDOObject;
+import org.eclipse.emf.spi.cdo.InternalCDOView;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.swt.widgets.Display;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
+import org.vernacular.app.QuerySearch;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
 import org.vernacular.edit.action.ObjectAction;
@@ -202,10 +209,32 @@ public final class SharedModels {
 		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
 			interaction.action(lockAction).action(unlockAction);
 		}
+		if (document.getFinder().getServerSearch() instanceof QuerySearch search) {
+			search.setLoaded(SharedModels::loaded);
+		}
 		document.addListener(listener);
 		installed.put(document, this);
 		follow();
 		update();
+	}
+
+	/**
+	 * The objects of a shared model already loaded, which Find checks for text
+	 * in labels and values the server can't search, without loading more.
+	 */
+	static List<EObject> loaded(EObject scope) {
+		CDOObject object = CDOUtil.getCDOObject(scope, false);
+		if (object == null || !(object.cdoView() instanceof InternalCDOView view)) {
+			return List.of();
+		}
+		List<EObject> loaded = new ArrayList<>();
+		for (InternalCDOObject each : view.getObjectsList()) {
+			EObject eObject = CDOUtil.getEObject(each);
+			if (eObject != null && !(eObject instanceof CDOResourceNode)) {
+				loaded.add(eObject);
+			}
+		}
+		return loaded;
 	}
 
 	/** The one installed for a document, or {@code null}. */

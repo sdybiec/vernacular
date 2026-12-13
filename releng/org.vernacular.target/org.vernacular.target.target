@@ -36,6 +36,8 @@
       <unit id="org.eclipse.net4j.tcp" version="0.0.0"/>
       <unit id="org.eclipse.emf.cdo.server" version="0.0.0"/>
       <unit id="org.eclipse.emf.cdo.server.net4j" version="0.0.0"/>
+      <!-- The test server runs OCL queries, as Find on a shared model asks it to. -->
+      <unit id="org.eclipse.emf.cdo.server.ocl" version="0.0.0"/>
       <unit id="org.eclipse.net4j.jvm" version="0.0.0"/>
       <!-- Required by Cambium and Tessera, which Bindery uses. -->
       <unit id="slf4j.api" version="0.0.0"/>

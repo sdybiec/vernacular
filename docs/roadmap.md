@@ -328,7 +328,7 @@ Goal: Vernacular's application and validation generators run in plain Maven with
 | ✅ | CI runs the example, with ModelForge 1.0.6 from Maven Central, and compares its output file for file with what the generator tests write for Librarian through Eclipse in the same run, so Eclipse and Maven generate the same files |
 | ✅ | README: a team's `pom.xml` for both generators, with `generatorClasspath`, `customProjectTypes` and `uriMappings` |
 
-## Stage 19: Shared models, part two
+## Stage 19: Shared models, part two (done)
 
 Goal: looking back at a shared model, working on branches, and searching on the server. The
 design is in [customization.md](customization.md#shared-models-part-two). Working offline is
@@ -343,7 +343,7 @@ request moves the Bindery pin.
 | ✅ | Bindery: branches (ON-06): open on a branch, create, list, switch and merge, with merge conflicts as `EDocumentConflict`s; in the same Bindery pull request and pin move as history |
 | ✅ | Switch Branch..., New Branch... and Merge Branch..., with the branch shown and merge conflicts in the conflict dialog |
 | ✅ | Bindery: server queries (ON-05) in CDO's OCL: `EDocumentQueries` runs an OCL expression on the server and returns the document's matching elements, seeing uncommitted changes; failures are EDOC-306. Then a Vernacular pull request moves the Bindery pin |
-| | Find on a shared model runs on the server, loading only the matches; conditions that can't become OCL run locally over the server's candidates |
+| ✅ | Find on a shared model runs on the server, loading only the matches; conditions that can't become OCL run locally over the server's candidates |
 
 Each pull request tests against an embedded CDO server, as stage 17's do.
 
