@@ -1221,10 +1221,24 @@ In the Vernacular model file, with the same three forms as everything else:
 - **Style:** each node's shape, size and colors, and each edge's line and arrows, fixed or by a
   condition, as decorators are chosen.
 - **Layout:** automatic, with a Zest layout algorithm (tree, spring, grid or radial), or by hand.
-  Positions moved by hand are kept per diagram in a small layout file beside the document. They
-  aren't kept in the model, which stays free of presentation.
+  Positions moved by hand are kept per user, in a small layout file: beside the document for a
+  file, and in the application's state folder, keyed by the model's URI and branch, for a shared
+  model. They aren't kept in the model or on the server, which stay free of presentation, so each
+  user of a shared model keeps their own layout.
 - **Tools:** a palette with creation tools for node classes, which run the new-object wizard
   (stage 12) when the class has one, and connection tools for edge references.
+
+### Where diagrams appear
+
+A diagram is declared on its root's class and has a name, such as "Writers and books" on
+`Library`. A class can have several, and any object of that class can be opened as each of them.
+Each opens as an editor tab beside the document's navigator and tables, from Window > Open
+Diagram or from an object's context menu, with GEF's palette, zoom and undo in the editor area.
+Several diagrams of one document can be open at once.
+
+An annotation can declare the simple cases, one diagram per line, without styles or tools:
+`Writers and books: nodes writers, books { chapters }; edges Book.author; layout spring`. Braces
+nest nodes; `as` a subclass narrows a node to its objects.
 
 ### Editing
 
@@ -1296,6 +1310,9 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
   undo through EMF Workspace is an option, off by default, with one undo context per
   document. It needs a Bindery change to its command stack, and the deletion rules moved out
   of `VernacularEditingDomain`.
+- **Diagrams.** Vernacular's own diagram editor on GEF Classic, not Sirius. Diagrams are named
+  and declared on their root's class, open as editor tabs, and keep positions moved by hand per
+  user, outside the model and the server.
 
 ## Open questions
 
@@ -1303,6 +1320,3 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
   as the online engine, but they're an offline mode of CDO rather than Bindery's separate offline
   engines. EMFStore matches the spec but has no release for Eclipse 2025-09. Vellum matches it best
   but isn't built yet.
-- **Diagram layout files.** Kept beside the document, positions survive regeneration and don't
-  touch the model. For a shared model, though, every user would have their own layout unless the
-  layout file is shared too, for example as a second resource in the repository.

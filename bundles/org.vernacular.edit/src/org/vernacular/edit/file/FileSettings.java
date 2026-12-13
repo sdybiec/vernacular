@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.diagram.DiagramDefinition;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.preference.Preference;
 import org.vernacular.edit.preference.Preferences;
@@ -69,6 +70,7 @@ public final class FileSettings {
 	final Map<EClass, String> plurals = new HashMap<>();
 	final List<Preference> preferences = new java.util.ArrayList<>();
 	final Map<ENamedElement, String> descriptions = new HashMap<>();
+	final Map<EClass, List<DiagramDefinition>> diagrams = new HashMap<>();
 
 	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
 		this.ePackage = ePackage;
@@ -186,6 +188,11 @@ public final class FileSettings {
 	/** The pages of the wizard for a new object of a class. */
 	public List<WizardPage> getWizard(EClass eClass) {
 		return wizards.getOrDefault(eClass, List.of());
+	}
+
+	/** The diagrams a class's objects can be opened as, declared on the class itself. */
+	public List<DiagramDefinition> getDiagrams(EClass eClass) {
+		return diagrams.getOrDefault(eClass, List.of());
 	}
 
 	/** The pages of the form for an existing object of a class, where they differ from its wizard's. */

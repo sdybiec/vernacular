@@ -516,6 +516,98 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.DiagramSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected DiagramSettingsItemProvider diagramSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.DiagramSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createDiagramSettingsAdapter() {
+		if (diagramSettingsItemProvider == null) {
+			diagramSettingsItemProvider = new DiagramSettingsItemProvider(this);
+		}
+
+		return diagramSettingsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.NodeSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected NodeSettingsItemProvider nodeSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.NodeSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createNodeSettingsAdapter() {
+		if (nodeSettingsItemProvider == null) {
+			nodeSettingsItemProvider = new NodeSettingsItemProvider(this);
+		}
+
+		return nodeSettingsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.EdgeSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected EdgeSettingsItemProvider edgeSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.EdgeSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createEdgeSettingsAdapter() {
+		if (edgeSettingsItemProvider == null) {
+			edgeSettingsItemProvider = new EdgeSettingsItemProvider(this);
+		}
+
+		return edgeSettingsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link org.vernacular.model.StyleSettings} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected StyleSettingsItemProvider styleSettingsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link org.vernacular.model.StyleSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createStyleSettingsAdapter() {
+		if (styleSettingsItemProvider == null) {
+			styleSettingsItemProvider = new StyleSettingsItemProvider(this);
+		}
+
+		return styleSettingsItemProvider;
+	}
+
+	/**
 	 * This returns the root adapter factory that contains this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -639,6 +731,10 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (enumSettingsItemProvider != null) enumSettingsItemProvider.dispose();
 		if (literalSettingsItemProvider != null) literalSettingsItemProvider.dispose();
 		if (preferenceSettingsItemProvider != null) preferenceSettingsItemProvider.dispose();
+		if (diagramSettingsItemProvider != null) diagramSettingsItemProvider.dispose();
+		if (nodeSettingsItemProvider != null) nodeSettingsItemProvider.dispose();
+		if (edgeSettingsItemProvider != null) edgeSettingsItemProvider.dispose();
+		if (styleSettingsItemProvider != null) styleSettingsItemProvider.dispose();
 	}
 
 }

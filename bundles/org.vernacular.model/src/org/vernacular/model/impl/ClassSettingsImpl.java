@@ -29,6 +29,7 @@ import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.Column;
 import org.vernacular.model.DecoratorSettings;
+import org.vernacular.model.DiagramSettings;
 import org.vernacular.model.FeatureSettings;
 import org.vernacular.model.FilterSettings;
 import org.vernacular.model.NavigatorTab;
@@ -60,6 +61,7 @@ import org.vernacular.model.WizardPage;
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getTreeColumns <em>Tree Columns</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getWizard <em>Wizard</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getForm <em>Form</em>}</li>
+ *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link org.vernacular.model.impl.ClassSettingsImpl#getFeatures <em>Features</em>}</li>
  * </ul>
  *
@@ -325,6 +327,16 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @ordered
 	 */
 	protected EList<WizardPage> form;
+
+	/**
+	 * The cached value of the '{@link #getDiagrams() <em>Diagrams</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDiagrams()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<DiagramSettings> diagrams;
 
 	/**
 	 * The cached value of the '{@link #getFeatures() <em>Features</em>}' containment reference list.
@@ -672,6 +684,19 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 	 * @generated
 	 */
 	@Override
+	public EList<DiagramSettings> getDiagrams() {
+		if (diagrams == null) {
+			diagrams = new EObjectContainmentEList<DiagramSettings>(DiagramSettings.class, this, VernacularPackage.CLASS_SETTINGS__DIAGRAMS);
+		}
+		return diagrams;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<FeatureSettings> getFeatures() {
 		if (features == null) {
 			features = new EObjectContainmentEList<FeatureSettings>(FeatureSettings.class, this, VernacularPackage.CLASS_SETTINGS__FEATURES);
@@ -703,6 +728,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return ((InternalEList<?>)getWizard()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__FORM:
 				return ((InternalEList<?>)getForm()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
+				return ((InternalEList<?>)getDiagrams()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				return ((InternalEList<?>)getFeatures()).basicRemove(otherEnd, msgs);
 		}
@@ -751,6 +778,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return getWizard();
 			case VernacularPackage.CLASS_SETTINGS__FORM:
 				return getForm();
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
+				return getDiagrams();
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				return getFeatures();
 		}
@@ -825,6 +854,10 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				getForm().clear();
 				getForm().addAll((Collection<? extends WizardPage>)newValue);
 				return;
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
+				getDiagrams().clear();
+				getDiagrams().addAll((Collection<? extends DiagramSettings>)newValue);
+				return;
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				getFeatures().clear();
 				getFeatures().addAll((Collection<? extends FeatureSettings>)newValue);
@@ -892,6 +925,9 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 			case VernacularPackage.CLASS_SETTINGS__FORM:
 				getForm().clear();
 				return;
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
+				getDiagrams().clear();
+				return;
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				getFeatures().clear();
 				return;
@@ -941,6 +977,8 @@ public class ClassSettingsImpl extends MinimalEObjectImpl.Container implements C
 				return wizard != null && !wizard.isEmpty();
 			case VernacularPackage.CLASS_SETTINGS__FORM:
 				return form != null && !form.isEmpty();
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
+				return diagrams != null && !diagrams.isEmpty();
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				return features != null && !features.isEmpty();
 		}

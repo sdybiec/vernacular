@@ -43,6 +43,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link org.vernacular.model.ClassSettings#getTreeColumns <em>Tree Columns</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getWizard <em>Wizard</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getForm <em>Form</em>}</li>
+ *   <li>{@link org.vernacular.model.ClassSettings#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}</li>
  * </ul>
  *
@@ -380,6 +381,21 @@ public interface ClassSettings extends EObject {
 	 * @generated
 	 */
 	EList<WizardPage> getForm();
+
+	/**
+	 * Returns the value of the '<em><b>Diagrams</b></em>' containment reference list.
+	 * The list contents are of type {@link org.vernacular.model.DiagramSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The diagrams that objects of the class, and of its subclasses, can be opened as.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Diagrams</em>' containment reference list.
+	 * @see org.vernacular.model.VernacularPackage#getClassSettings_Diagrams()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<DiagramSettings> getDiagrams();
 
 	/**
 	 * Returns the value of the '<em><b>Features</b></em>' containment reference list.

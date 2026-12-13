@@ -304,13 +304,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_SETTINGS__FORM = 16;
 
 	/**
+	 * The feature id for the '<em><b>Diagrams</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_SETTINGS__DIAGRAMS = 17;
+
+	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 17;
+	int CLASS_SETTINGS__FEATURES = 18;
 
 	/**
 	 * The number of structural features of the '<em>Class Settings</em>' class.
@@ -319,7 +328,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 18;
+	int CLASS_SETTINGS_FEATURE_COUNT = 19;
 
 	/**
 	 * The number of operations of the '<em>Class Settings</em>' class.
@@ -1324,6 +1333,370 @@ public interface VernacularPackage extends EPackage {
 	int PREFERENCE_SETTINGS_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.DiagramSettingsImpl <em>Diagram Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.DiagramSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getDiagramSettings()
+	 * @generated
+	 */
+	int DIAGRAM_SETTINGS = 21;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Layout</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS__LAYOUT = 1;
+
+	/**
+	 * The feature id for the '<em><b>Nodes</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS__NODES = 2;
+
+	/**
+	 * The feature id for the '<em><b>Edges</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS__EDGES = 3;
+
+	/**
+	 * The number of structural features of the '<em>Diagram Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS_FEATURE_COUNT = 4;
+
+	/**
+	 * The number of operations of the '<em>Diagram Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DIAGRAM_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.NodeSettingsImpl <em>Node Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.NodeSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNodeSettings()
+	 * @generated
+	 */
+	int NODE_SETTINGS = 22;
+
+	/**
+	 * The feature id for the '<em><b>Path</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__PATH = 0;
+
+	/**
+	 * The feature id for the '<em><b>Type</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__TYPE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Tool</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__TOOL = 2;
+
+	/**
+	 * The feature id for the '<em><b>Shape</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__SHAPE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__WIDTH = 4;
+
+	/**
+	 * The feature id for the '<em><b>Height</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__HEIGHT = 5;
+
+	/**
+	 * The feature id for the '<em><b>Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__FOREGROUND = 6;
+
+	/**
+	 * The feature id for the '<em><b>Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__BACKGROUND = 7;
+
+	/**
+	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__STYLES = 8;
+
+	/**
+	 * The feature id for the '<em><b>Nodes</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__NODES = 9;
+
+	/**
+	 * The number of structural features of the '<em>Node Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS_FEATURE_COUNT = 10;
+
+	/**
+	 * The number of operations of the '<em>Node Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.EdgeSettingsImpl <em>Edge Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.EdgeSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getEdgeSettings()
+	 * @generated
+	 */
+	int EDGE_SETTINGS = 23;
+
+	/**
+	 * The feature id for the '<em><b>Source</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__SOURCE = 0;
+
+	/**
+	 * The feature id for the '<em><b>Reference</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__REFERENCE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Tool</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__TOOL = 2;
+
+	/**
+	 * The feature id for the '<em><b>Line Style</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__LINE_STYLE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Line Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__LINE_WIDTH = 4;
+
+	/**
+	 * The feature id for the '<em><b>Arrow</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__ARROW = 5;
+
+	/**
+	 * The feature id for the '<em><b>Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__FOREGROUND = 6;
+
+	/**
+	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__STYLES = 7;
+
+	/**
+	 * The number of structural features of the '<em>Edge Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS_FEATURE_COUNT = 8;
+
+	/**
+	 * The number of operations of the '<em>Edge Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.impl.StyleSettingsImpl <em>Style Settings</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.impl.StyleSettingsImpl
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getStyleSettings()
+	 * @generated
+	 */
+	int STYLE_SETTINGS = 24;
+
+	/**
+	 * The feature id for the '<em><b>Condition</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__CONDITION = 0;
+
+	/**
+	 * The feature id for the '<em><b>Shape</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__SHAPE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__FOREGROUND = 2;
+
+	/**
+	 * The feature id for the '<em><b>Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__BACKGROUND = 3;
+
+	/**
+	 * The feature id for the '<em><b>Line Style</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__LINE_STYLE = 4;
+
+	/**
+	 * The feature id for the '<em><b>Line Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__LINE_WIDTH = 5;
+
+	/**
+	 * The number of structural features of the '<em>Style Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS_FEATURE_COUNT = 6;
+
+	/**
+	 * The number of operations of the '<em>Style Settings</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1331,7 +1704,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 21;
+	int CORNER = 25;
 
 
 	/**
@@ -1342,7 +1715,48 @@ public interface VernacularPackage extends EPackage {
 	 * @see org.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 22;
+	int PREFERENCE_KIND = 26;
+
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.DiagramLayout <em>Diagram Layout</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.DiagramLayout
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
+	 * @generated
+	 */
+	int DIAGRAM_LAYOUT = 27;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.NodeShape
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
+	 * @generated
+	 */
+	int NODE_SHAPE = 28;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.LineStyle <em>Line Style</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.LineStyle
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
+	 * @generated
+	 */
+	int LINE_STYLE = 29;
+
+	/**
+	 * The meta object id for the '{@link org.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.vernacular.model.ArrowStyle
+	 * @see org.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
+	 * @generated
+	 */
+	int ARROW_STYLE = 30;
 
 
 	/**
@@ -1606,6 +2020,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getClassSettings_Form();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getDiagrams <em>Diagrams</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Diagrams</em>'.
+	 * @see org.vernacular.model.ClassSettings#getDiagrams()
+	 * @see #getClassSettings()
+	 * @generated
+	 */
+	EReference getClassSettings_Diagrams();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.ClassSettings#getFeatures <em>Features</em>}'.
@@ -2370,6 +2795,354 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getPreferenceSettings_Choices();
 
 	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.DiagramSettings <em>Diagram Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Diagram Settings</em>'.
+	 * @see org.vernacular.model.DiagramSettings
+	 * @generated
+	 */
+	EClass getDiagramSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DiagramSettings#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see org.vernacular.model.DiagramSettings#getName()
+	 * @see #getDiagramSettings()
+	 * @generated
+	 */
+	EAttribute getDiagramSettings_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.DiagramSettings#getLayout <em>Layout</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Layout</em>'.
+	 * @see org.vernacular.model.DiagramSettings#getLayout()
+	 * @see #getDiagramSettings()
+	 * @generated
+	 */
+	EAttribute getDiagramSettings_Layout();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.DiagramSettings#getNodes <em>Nodes</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Nodes</em>'.
+	 * @see org.vernacular.model.DiagramSettings#getNodes()
+	 * @see #getDiagramSettings()
+	 * @generated
+	 */
+	EReference getDiagramSettings_Nodes();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.DiagramSettings#getEdges <em>Edges</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Edges</em>'.
+	 * @see org.vernacular.model.DiagramSettings#getEdges()
+	 * @see #getDiagramSettings()
+	 * @generated
+	 */
+	EReference getDiagramSettings_Edges();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.NodeSettings <em>Node Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Node Settings</em>'.
+	 * @see org.vernacular.model.NodeSettings
+	 * @generated
+	 */
+	EClass getNodeSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getPath <em>Path</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Path</em>'.
+	 * @see org.vernacular.model.NodeSettings#getPath()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Path();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getType <em>Type</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Type</em>'.
+	 * @see org.vernacular.model.NodeSettings#getType()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Type();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getTool <em>Tool</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tool</em>'.
+	 * @see org.vernacular.model.NodeSettings#getTool()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Tool();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getShape <em>Shape</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Shape</em>'.
+	 * @see org.vernacular.model.NodeSettings#getShape()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Shape();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getWidth <em>Width</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Width</em>'.
+	 * @see org.vernacular.model.NodeSettings#getWidth()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Width();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getHeight <em>Height</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Height</em>'.
+	 * @see org.vernacular.model.NodeSettings#getHeight()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Height();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getForeground <em>Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Foreground</em>'.
+	 * @see org.vernacular.model.NodeSettings#getForeground()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Foreground();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.NodeSettings#getBackground <em>Background</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Background</em>'.
+	 * @see org.vernacular.model.NodeSettings#getBackground()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_Background();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.NodeSettings#getStyles <em>Styles</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Styles</em>'.
+	 * @see org.vernacular.model.NodeSettings#getStyles()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EReference getNodeSettings_Styles();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.NodeSettings#getNodes <em>Nodes</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Nodes</em>'.
+	 * @see org.vernacular.model.NodeSettings#getNodes()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EReference getNodeSettings_Nodes();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.EdgeSettings <em>Edge Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Edge Settings</em>'.
+	 * @see org.vernacular.model.EdgeSettings
+	 * @generated
+	 */
+	EClass getEdgeSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getSource <em>Source</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Source</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getSource()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_Source();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getReference <em>Reference</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Reference</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getReference()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_Reference();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getTool <em>Tool</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tool</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getTool()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_Tool();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getLineStyle <em>Line Style</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Line Style</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getLineStyle()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_LineStyle();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getLineWidth <em>Line Width</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Line Width</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getLineWidth()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_LineWidth();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getArrow <em>Arrow</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Arrow</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getArrow()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_Arrow();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.EdgeSettings#getForeground <em>Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Foreground</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getForeground()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_Foreground();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link org.vernacular.model.EdgeSettings#getStyles <em>Styles</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Styles</em>'.
+	 * @see org.vernacular.model.EdgeSettings#getStyles()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EReference getEdgeSettings_Styles();
+
+	/**
+	 * Returns the meta object for class '{@link org.vernacular.model.StyleSettings <em>Style Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Style Settings</em>'.
+	 * @see org.vernacular.model.StyleSettings
+	 * @generated
+	 */
+	EClass getStyleSettings();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getCondition <em>Condition</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Condition</em>'.
+	 * @see org.vernacular.model.StyleSettings#getCondition()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_Condition();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getShape <em>Shape</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Shape</em>'.
+	 * @see org.vernacular.model.StyleSettings#getShape()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_Shape();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getForeground <em>Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Foreground</em>'.
+	 * @see org.vernacular.model.StyleSettings#getForeground()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_Foreground();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getBackground <em>Background</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Background</em>'.
+	 * @see org.vernacular.model.StyleSettings#getBackground()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_Background();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getLineStyle <em>Line Style</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Line Style</em>'.
+	 * @see org.vernacular.model.StyleSettings#getLineStyle()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_LineStyle();
+
+	/**
+	 * Returns the meta object for the attribute '{@link org.vernacular.model.StyleSettings#getLineWidth <em>Line Width</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Line Width</em>'.
+	 * @see org.vernacular.model.StyleSettings#getLineWidth()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_LineWidth();
+
+	/**
 	 * Returns the meta object for enum '{@link org.vernacular.model.Corner <em>Corner</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2388,6 +3161,46 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EEnum getPreferenceKind();
+
+	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.DiagramLayout <em>Diagram Layout</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Diagram Layout</em>'.
+	 * @see org.vernacular.model.DiagramLayout
+	 * @generated
+	 */
+	EEnum getDiagramLayout();
+
+	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.NodeShape <em>Node Shape</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Node Shape</em>'.
+	 * @see org.vernacular.model.NodeShape
+	 * @generated
+	 */
+	EEnum getNodeShape();
+
+	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.LineStyle <em>Line Style</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Line Style</em>'.
+	 * @see org.vernacular.model.LineStyle
+	 * @generated
+	 */
+	EEnum getLineStyle();
+
+	/**
+	 * Returns the meta object for enum '{@link org.vernacular.model.ArrowStyle <em>Arrow Style</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Arrow Style</em>'.
+	 * @see org.vernacular.model.ArrowStyle
+	 * @generated
+	 */
+	EEnum getArrowStyle();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -2607,6 +3420,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_SETTINGS__FORM = eINSTANCE.getClassSettings_Form();
+
+		/**
+		 * The meta object literal for the '<em><b>Diagrams</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_SETTINGS__DIAGRAMS = eINSTANCE.getClassSettings_Diagrams();
 
 		/**
 		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
@@ -3215,6 +4036,270 @@ public interface VernacularPackage extends EPackage {
 		EAttribute PREFERENCE_SETTINGS__CHOICES = eINSTANCE.getPreferenceSettings_Choices();
 
 		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.DiagramSettingsImpl <em>Diagram Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.DiagramSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getDiagramSettings()
+		 * @generated
+		 */
+		EClass DIAGRAM_SETTINGS = eINSTANCE.getDiagramSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DIAGRAM_SETTINGS__NAME = eINSTANCE.getDiagramSettings_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Layout</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DIAGRAM_SETTINGS__LAYOUT = eINSTANCE.getDiagramSettings_Layout();
+
+		/**
+		 * The meta object literal for the '<em><b>Nodes</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DIAGRAM_SETTINGS__NODES = eINSTANCE.getDiagramSettings_Nodes();
+
+		/**
+		 * The meta object literal for the '<em><b>Edges</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DIAGRAM_SETTINGS__EDGES = eINSTANCE.getDiagramSettings_Edges();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.NodeSettingsImpl <em>Node Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.NodeSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getNodeSettings()
+		 * @generated
+		 */
+		EClass NODE_SETTINGS = eINSTANCE.getNodeSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Path</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__PATH = eINSTANCE.getNodeSettings_Path();
+
+		/**
+		 * The meta object literal for the '<em><b>Type</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__TYPE = eINSTANCE.getNodeSettings_Type();
+
+		/**
+		 * The meta object literal for the '<em><b>Tool</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__TOOL = eINSTANCE.getNodeSettings_Tool();
+
+		/**
+		 * The meta object literal for the '<em><b>Shape</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__SHAPE = eINSTANCE.getNodeSettings_Shape();
+
+		/**
+		 * The meta object literal for the '<em><b>Width</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__WIDTH = eINSTANCE.getNodeSettings_Width();
+
+		/**
+		 * The meta object literal for the '<em><b>Height</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__HEIGHT = eINSTANCE.getNodeSettings_Height();
+
+		/**
+		 * The meta object literal for the '<em><b>Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__FOREGROUND = eINSTANCE.getNodeSettings_Foreground();
+
+		/**
+		 * The meta object literal for the '<em><b>Background</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__BACKGROUND = eINSTANCE.getNodeSettings_Background();
+
+		/**
+		 * The meta object literal for the '<em><b>Styles</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference NODE_SETTINGS__STYLES = eINSTANCE.getNodeSettings_Styles();
+
+		/**
+		 * The meta object literal for the '<em><b>Nodes</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference NODE_SETTINGS__NODES = eINSTANCE.getNodeSettings_Nodes();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.EdgeSettingsImpl <em>Edge Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.EdgeSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getEdgeSettings()
+		 * @generated
+		 */
+		EClass EDGE_SETTINGS = eINSTANCE.getEdgeSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Source</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__SOURCE = eINSTANCE.getEdgeSettings_Source();
+
+		/**
+		 * The meta object literal for the '<em><b>Reference</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__REFERENCE = eINSTANCE.getEdgeSettings_Reference();
+
+		/**
+		 * The meta object literal for the '<em><b>Tool</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__TOOL = eINSTANCE.getEdgeSettings_Tool();
+
+		/**
+		 * The meta object literal for the '<em><b>Line Style</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__LINE_STYLE = eINSTANCE.getEdgeSettings_LineStyle();
+
+		/**
+		 * The meta object literal for the '<em><b>Line Width</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__LINE_WIDTH = eINSTANCE.getEdgeSettings_LineWidth();
+
+		/**
+		 * The meta object literal for the '<em><b>Arrow</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__ARROW = eINSTANCE.getEdgeSettings_Arrow();
+
+		/**
+		 * The meta object literal for the '<em><b>Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__FOREGROUND = eINSTANCE.getEdgeSettings_Foreground();
+
+		/**
+		 * The meta object literal for the '<em><b>Styles</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EDGE_SETTINGS__STYLES = eINSTANCE.getEdgeSettings_Styles();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.impl.StyleSettingsImpl <em>Style Settings</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.impl.StyleSettingsImpl
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getStyleSettings()
+		 * @generated
+		 */
+		EClass STYLE_SETTINGS = eINSTANCE.getStyleSettings();
+
+		/**
+		 * The meta object literal for the '<em><b>Condition</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__CONDITION = eINSTANCE.getStyleSettings_Condition();
+
+		/**
+		 * The meta object literal for the '<em><b>Shape</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__SHAPE = eINSTANCE.getStyleSettings_Shape();
+
+		/**
+		 * The meta object literal for the '<em><b>Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__FOREGROUND = eINSTANCE.getStyleSettings_Foreground();
+
+		/**
+		 * The meta object literal for the '<em><b>Background</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__BACKGROUND = eINSTANCE.getStyleSettings_Background();
+
+		/**
+		 * The meta object literal for the '<em><b>Line Style</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__LINE_STYLE = eINSTANCE.getStyleSettings_LineStyle();
+
+		/**
+		 * The meta object literal for the '<em><b>Line Width</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__LINE_WIDTH = eINSTANCE.getStyleSettings_LineWidth();
+
+		/**
 		 * The meta object literal for the '{@link org.vernacular.model.Corner <em>Corner</em>}' enum.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -3233,6 +4318,46 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EEnum PREFERENCE_KIND = eINSTANCE.getPreferenceKind();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.DiagramLayout <em>Diagram Layout</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.DiagramLayout
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
+		 * @generated
+		 */
+		EEnum DIAGRAM_LAYOUT = eINSTANCE.getDiagramLayout();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.NodeShape
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
+		 * @generated
+		 */
+		EEnum NODE_SHAPE = eINSTANCE.getNodeShape();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.LineStyle <em>Line Style</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.LineStyle
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
+		 * @generated
+		 */
+		EEnum LINE_STYLE = eINSTANCE.getLineStyle();
+
+		/**
+		 * The meta object literal for the '{@link org.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see org.vernacular.model.ArrowStyle
+		 * @see org.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
+		 * @generated
+		 */
+		EEnum ARROW_STYLE = eINSTANCE.getArrowStyle();
 
 	}
 

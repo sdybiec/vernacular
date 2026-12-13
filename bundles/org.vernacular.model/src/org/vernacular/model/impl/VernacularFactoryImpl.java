@@ -83,6 +83,10 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.ENUM_SETTINGS: return createEnumSettings();
 			case VernacularPackage.LITERAL_SETTINGS: return createLiteralSettings();
 			case VernacularPackage.PREFERENCE_SETTINGS: return createPreferenceSettings();
+			case VernacularPackage.DIAGRAM_SETTINGS: return createDiagramSettings();
+			case VernacularPackage.NODE_SETTINGS: return createNodeSettings();
+			case VernacularPackage.EDGE_SETTINGS: return createEdgeSettings();
+			case VernacularPackage.STYLE_SETTINGS: return createStyleSettings();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -100,6 +104,14 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 				return createCornerFromString(eDataType, initialValue);
 			case VernacularPackage.PREFERENCE_KIND:
 				return createPreferenceKindFromString(eDataType, initialValue);
+			case VernacularPackage.DIAGRAM_LAYOUT:
+				return createDiagramLayoutFromString(eDataType, initialValue);
+			case VernacularPackage.NODE_SHAPE:
+				return createNodeShapeFromString(eDataType, initialValue);
+			case VernacularPackage.LINE_STYLE:
+				return createLineStyleFromString(eDataType, initialValue);
+			case VernacularPackage.ARROW_STYLE:
+				return createArrowStyleFromString(eDataType, initialValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -117,6 +129,14 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 				return convertCornerToString(eDataType, instanceValue);
 			case VernacularPackage.PREFERENCE_KIND:
 				return convertPreferenceKindToString(eDataType, instanceValue);
+			case VernacularPackage.DIAGRAM_LAYOUT:
+				return convertDiagramLayoutToString(eDataType, instanceValue);
+			case VernacularPackage.NODE_SHAPE:
+				return convertNodeShapeToString(eDataType, instanceValue);
+			case VernacularPackage.LINE_STYLE:
+				return convertLineStyleToString(eDataType, instanceValue);
+			case VernacularPackage.ARROW_STYLE:
+				return convertArrowStyleToString(eDataType, instanceValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -336,6 +356,50 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@Override
+	public DiagramSettings createDiagramSettings() {
+		DiagramSettingsImpl diagramSettings = new DiagramSettingsImpl();
+		return diagramSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public NodeSettings createNodeSettings() {
+		NodeSettingsImpl nodeSettings = new NodeSettingsImpl();
+		return nodeSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EdgeSettings createEdgeSettings() {
+		EdgeSettingsImpl edgeSettings = new EdgeSettingsImpl();
+		return edgeSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public StyleSettings createStyleSettings() {
+		StyleSettingsImpl styleSettings = new StyleSettingsImpl();
+		return styleSettings;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	public Corner createCornerFromString(EDataType eDataType, String initialValue) {
 		Corner result = Corner.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
@@ -368,6 +432,86 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	public String convertPreferenceKindToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public DiagramLayout createDiagramLayoutFromString(EDataType eDataType, String initialValue) {
+		DiagramLayout result = DiagramLayout.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertDiagramLayoutToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NodeShape createNodeShapeFromString(EDataType eDataType, String initialValue) {
+		NodeShape result = NodeShape.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertNodeShapeToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public LineStyle createLineStyleFromString(EDataType eDataType, String initialValue) {
+		LineStyle result = LineStyle.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertLineStyleToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public ArrowStyle createArrowStyleFromString(EDataType eDataType, String initialValue) {
+		ArrowStyle result = ArrowStyle.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertArrowStyleToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 

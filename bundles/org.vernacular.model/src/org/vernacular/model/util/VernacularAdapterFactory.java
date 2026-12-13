@@ -159,6 +159,22 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createPreferenceSettingsAdapter();
 			}
 			@Override
+			public Adapter caseDiagramSettings(DiagramSettings object) {
+				return createDiagramSettingsAdapter();
+			}
+			@Override
+			public Adapter caseNodeSettings(NodeSettings object) {
+				return createNodeSettingsAdapter();
+			}
+			@Override
+			public Adapter caseEdgeSettings(EdgeSettings object) {
+				return createEdgeSettingsAdapter();
+			}
+			@Override
+			public Adapter caseStyleSettings(StyleSettings object) {
+				return createStyleSettingsAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -469,6 +485,62 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createPreferenceSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.DiagramSettings <em>Diagram Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.DiagramSettings
+	 * @generated
+	 */
+	public Adapter createDiagramSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.NodeSettings <em>Node Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.NodeSettings
+	 * @generated
+	 */
+	public Adapter createNodeSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.EdgeSettings <em>Edge Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.EdgeSettings
+	 * @generated
+	 */
+	public Adapter createEdgeSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link org.vernacular.model.StyleSettings <em>Style Settings</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see org.vernacular.model.StyleSettings
+	 * @generated
+	 */
+	public Adapter createStyleSettingsAdapter() {
 		return null;
 	}
 

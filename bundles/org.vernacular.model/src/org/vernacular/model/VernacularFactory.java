@@ -200,6 +200,42 @@ public interface VernacularFactory extends EFactory {
 	PreferenceSettings createPreferenceSettings();
 
 	/**
+	 * Returns a new object of class '<em>Diagram Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Diagram Settings</em>'.
+	 * @generated
+	 */
+	DiagramSettings createDiagramSettings();
+
+	/**
+	 * Returns a new object of class '<em>Node Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Node Settings</em>'.
+	 * @generated
+	 */
+	NodeSettings createNodeSettings();
+
+	/**
+	 * Returns a new object of class '<em>Edge Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Edge Settings</em>'.
+	 * @generated
+	 */
+	EdgeSettings createEdgeSettings();
+
+	/**
+	 * Returns a new object of class '<em>Style Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Style Settings</em>'.
+	 * @generated
+	 */
+	StyleSettings createStyleSettings();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
