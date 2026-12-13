@@ -1,0 +1,122 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.diagram.ui;
+
+import java.util.List;
+
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
+import org.eclipse.gef.palette.ConnectionCreationToolEntry;
+import org.eclipse.gef.palette.CreationToolEntry;
+import org.eclipse.gef.palette.MarqueeToolEntry;
+import org.eclipse.gef.palette.PaletteDrawer;
+import org.eclipse.gef.palette.PaletteGroup;
+import org.eclipse.gef.palette.PaletteRoot;
+import org.eclipse.gef.palette.SelectionToolEntry;
+import org.eclipse.gef.requests.CreationFactory;
+import org.eclipse.jface.resource.ImageDescriptor;
+import org.vernacular.edit.DisplayNames;
+import org.vernacular.edit.diagram.DiagramDefinition;
+import org.vernacular.edit.diagram.EdgeDefinition;
+import org.vernacular.edit.diagram.NodeDefinition;
+
+/**
+ * A diagram's palette: the selection and marquee tools, an Objects drawer with
+ * a tool for each node whose objects can be created, and a Lines drawer with a
+ * tool for each edge that can connect nodes. Tools are named and shown with the
+ * classes' and references' display names and icons.
+ */
+final class DiagramPalette {
+
+	/** The Objects drawer's label. */
+	static final String OBJECTS = "Objects";
+	/** The Lines drawer's label. */
+	static final String LINES = "Lines";
+
+	private DiagramPalette() {
+	}
+
+	static PaletteRoot create(DiagramDefinition diagram, AdapterFactory labels) {
+		PaletteRoot root = new PaletteRoot();
+		PaletteGroup tools = new PaletteGroup("Tools");
+		SelectionToolEntry select = new SelectionToolEntry();
+		tools.add(select);
+		tools.add(new MarqueeToolEntry());
+		root.add(tools);
+		root.setDefaultEntry(select);
+		List<NodeDefinition> nodes = diagram.creationTools();
+		if (!nodes.isEmpty()) {
+			PaletteDrawer drawer = new PaletteDrawer(OBJECTS);
+			for (NodeDefinition node : nodes) {
+				EClass eClass = node.objectClass();
+				EReference reference = node.creationReference();
+				String name = DisplayNames.name(eClass);
+				boolean repeated = nodes.stream().filter(other -> other.objectClass() == eClass).count() > 1;
+				String owner = DisplayNames.name(reference.getEContainingClass());
+				ImageDescriptor icon = icon(labels, eClass);
+				drawer.add(new CreationToolEntry(repeated ? name + " in " + owner : name,
+						"Creates " + article(name) + " in " + article(owner) + "'s "
+								+ DisplayNames.name(reference).toLowerCase(),
+						factory(node), icon, icon));
+			}
+			root.add(drawer);
+		}
+		List<EdgeDefinition> edges = diagram.connectionTools();
+		if (!edges.isEmpty()) {
+			PaletteDrawer drawer = new PaletteDrawer(LINES);
+			for (EdgeDefinition edge : edges) {
+				String source = DisplayNames.name(edge.source());
+				String reference = DisplayNames.name(edge.reference());
+				boolean repeated = edges.stream()
+						.filter(other -> DisplayNames.name(other.reference()).equals(reference)).count() > 1;
+				drawer.add(new ConnectionCreationToolEntry(repeated ? source + " " + reference : reference,
+						"Connects " + article(source) + " to its "
+								+ reference.toLowerCase(),
+						factory(edge), null, null));
+			}
+			root.add(drawer);
+		}
+		return root;
+	}
+
+	private static CreationFactory factory(Object definition) {
+		return new CreationFactory() {
+			@Override
+			public Object getNewObject() {
+				return definition;
+			}
+
+			@Override
+			public Object getObjectType() {
+				return definition;
+			}
+		};
+	}
+
+	private static ImageDescriptor icon(AdapterFactory labels, EClass eClass) {
+		try {
+			Object prototype = EcoreUtil.create(eClass);
+			Object image = labels.adapt(prototype, IItemLabelProvider.class) instanceof IItemLabelProvider provider
+					? provider.getImage(prototype)
+					: null;
+			return image == null ? null : ExtendedImageRegistry.getInstance().getImageDescriptor(image);
+		} catch (RuntimeException e) {
+			return null; // a class whose objects can't be made outside a model has no icon here
+		}
+	}
+
+	private static String article(String name) {
+		return (!name.isEmpty() && "AEIOUaeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name;
+	}
+}

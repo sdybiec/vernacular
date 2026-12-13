@@ -1132,6 +1132,37 @@ document as `<file>.layout` for a file, and in the bundle's state folder, named 
 URI and branch, for a shared model. New nodes are placed by the layout without moving the others.
 **Arrange All**, on the diagram's context menu, forgets the moves and lays the diagram out again.
 
+#### Editing in the diagram
+
+The diagram edits the model as the navigator does, on the document's command stack, so Undo and
+Redo are the document's and every part showing it follows.
+
+- **Palette.** Beside the diagram, the palette has the selection and marquee tools, an
+  **Objects** drawer with a tool for each node whose objects can be created (its path is one
+  changeable containment reference), and a **Lines** drawer with a tool for each edge whose
+  reference can be changed and isn't a containment. A node's `tool(false)`, or an edge's, leaves
+  it out. Click in the diagram to create a top-level object there, or in a node to create one of
+  its nested objects. New objects go through the new-object wizard where their class has one, as
+  New Child does, and are one command.
+- **Lines.** Drag from a node to another with a line tool to set the reference (or add to it,
+  when it holds many). Drag either end of a line to another node to move it; the classes must
+  fit. Selecting lines and pressing Delete, or **Remove Line** on the context menu, unsets or
+  removes the references.
+- **Names.** F2, **Rename** on the context menu, or a click on a selected node edits its name in
+  place: the first attribute of its class's label template that the property sheet can change.
+- **Context menu.** The navigator's: New Child (on the root when nothing is selected), Undo,
+  Redo, Cut, Copy, Paste, Delete with the deletion rules, and the object actions, then Arrange
+  All and zoom. Ctrl with the mouse wheel zooms too.
+- **Selection.** The selected nodes' objects are the editor's selection, so the Properties and
+  Form views follow them; selecting objects in code with the site's selection provider selects
+  their nodes.
+
+In code, `DiagramEditor.createNode(owner, node, location)` creates an object as the palette does,
+`setNewObjectForm` fills new objects' forms instead of the wizard, and `DiagramCommands` makes the
+model commands: `connect`, `disconnect`, `reconnectSource`, `reconnectTarget` and `rename`.
+`configureMenu`, `getInitialization`, `getInteraction` and `createPropertySheetPage` can be
+overridden as in `DocumentEditor`.
+
 ### Properties
 
 `ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on
