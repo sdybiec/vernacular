@@ -1047,10 +1047,10 @@ expanded.
 ### Diagrams
 
 A diagram shows part of a model as boxes and lines. The declaration is headless, in
-`org.vernacular.edit.diagram`; the diagram editor that shows it comes in a later part of
-stage 20. A diagram is declared on its root's class and has a name, and a class can have several:
-any object of that class can be opened as each of them. Subclasses inherit their supertypes'
-diagrams.
+`org.vernacular.edit.diagram`, and the optional `org.vernacular.diagram.feature` feature shows it
+in an editor tab. A diagram is declared on its root's class and has a name, and a class can have
+several: any object of that class can be opened as each of them. Subclasses inherit their
+supertypes' diagrams.
 
 A diagram declares:
 - **Nodes:** paths from the root, such as `writers` or `books`, whose objects are shown. `as` a
@@ -1106,6 +1106,31 @@ diagram = "Writers and books: nodes writers, books { chapters }; edges Book.auth
 ```
 
 Code wins over the file, and the file over annotations, per diagram name.
+
+#### The diagram editor
+
+With `org.vernacular.diagram.ui` installed, every context menu and the Window menu get an **Open
+Diagram** submenu listing the diagrams of the selected object, or of the document's root when
+nothing is selected. The document offers the diagrams it was given with `setDiagrams`, by default
+`Diagrams.fromAnnotations()`, so add diagrams declared in code to that registry. In code:
+
+```java
+DiagramEditor.open(page, document, library, document.getDiagrams().getDiagram(LIBRARY, "Writers and books"));
+```
+
+Each diagram opens as an editor tab beside the navigator and tables, sharing the document's
+dirty state and Save. It shows each node with the document's label, icon (decorators included)
+and tooltip, in its style, with nested nodes in a compartment, and each edge as a line. It follows
+every change as the navigator does: commands, undo and redo, and other users' commits to a shared
+model. It closes when the document closes or its object is removed.
+
+Top-level nodes are placed by the diagram's layout, with Zest's tree, spring, grid or radial
+algorithm; a manual layout starts on a grid. Drag a node to move it. Moving changes the layout,
+not the model, so it isn't undone and doesn't make the document dirty. Where nodes were moved is
+kept per user in a layout file (`DiagramPositions`), outside the model and the server: beside the
+document as `<file>.layout` for a file, and in the bundle's state folder, named after the model's
+URI and branch, for a shared model. New nodes are placed by the layout without moving the others.
+**Arrange All**, on the diagram's context menu, forgets the moves and lays the diagram out again.
 
 ### Properties
 
@@ -2077,12 +2102,14 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
 | `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
+| `bundles/org.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
 | `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
 | `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
 | `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/org.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
+| `features/org.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
 | `features/org.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
@@ -2094,6 +2121,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
+| `tests/org.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
 | `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

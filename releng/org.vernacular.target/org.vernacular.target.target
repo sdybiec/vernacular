@@ -42,6 +42,10 @@
       <!-- Required by Cambium and Tessera, which Bindery uses. -->
       <unit id="slf4j.api" version="0.0.0"/>
       <unit id="com.google.gson" version="0.0.0"/>
+      <!-- GEF Classic, for the optional diagram editor (org.vernacular.diagram.ui). -->
+      <unit id="org.eclipse.draw2d" version="0.0.0"/>
+      <unit id="org.eclipse.gef" version="0.0.0"/>
+      <unit id="org.eclipse.zest.layouts" version="0.0.0"/>
       <!-- Needed to run plug-in tests. -->
       <unit id="org.eclipse.equinox.launcher" version="0.0.0"/>
     </location>
