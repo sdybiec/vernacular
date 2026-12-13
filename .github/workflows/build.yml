@@ -107,7 +107,7 @@ jobs:
           install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
             -followReferences \
             -repository "file:$PWD/vernacular/releng/org.vernacular.repository/target/repository" \
-            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.cdo.feature.feature.group
+            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.diagram.feature.feature.group,org.vernacular.cdo.feature.feature.group
       - name: Build a generated application against the repository
         # Uses docs/vernacular.target, as an application developer would, then exports the
         # application as a product and starts it.

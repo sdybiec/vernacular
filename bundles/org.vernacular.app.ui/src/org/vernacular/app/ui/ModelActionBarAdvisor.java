@@ -110,6 +110,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		MenuManager showView = new MenuManager("Show &View");
 		showView.add(views);
 		window.add(showView);
+		window.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
 		ActionContributionItem preferencesItem = new ActionContributionItem(preferences);
 		preferencesItem.setVisible(!Preferences.getDefault().getDeclared().isEmpty());
 		window.add(new Separator());

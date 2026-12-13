@@ -255,6 +255,7 @@ public class ModelDocument {
 	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
 	private org.vernacular.edit.Interaction interaction = org.vernacular.edit.Interaction.fromAnnotations();
+	private org.vernacular.edit.diagram.Diagrams diagrams = org.vernacular.edit.diagram.Diagrams.fromAnnotations();
 	private final List<SaveParticipant> saveParticipants = new CopyOnWriteArrayList<>();
 	private boolean refuseSaveWithErrors;
 	/** For a document showing a past commit, the document of the model as it is now. */
@@ -514,6 +515,20 @@ public class ModelDocument {
 
 	public org.vernacular.edit.Interaction getInteraction() {
 		return interaction;
+	}
+
+	/**
+	 * Sets the diagrams the document's objects can be opened as, by default
+	 * {@link org.vernacular.edit.diagram.Diagrams#fromAnnotations()}: those
+	 * declared in Vernacular model files and annotations. Add diagrams declared
+	 * in code to that registry.
+	 */
+	public void setDiagrams(org.vernacular.edit.diagram.Diagrams diagrams) {
+		this.diagrams = Objects.requireNonNull(diagrams);
+	}
+
+	public org.vernacular.edit.diagram.Diagrams getDiagrams() {
+		return diagrams;
 	}
 
 	/**
