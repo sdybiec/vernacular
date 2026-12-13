@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 3a5ec09f36b434228f4d2b8185e56a3949f3cf4e
+  BINDERY_REF: cde4b9f2ec109dfaedb5be1513b8f6ec87448395
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -54,6 +54,21 @@ jobs:
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
+      - name: Read Bindery's EMFStore-NG pin
+        # Bindery's Vellum engine builds against EMFStore-NG from source, at the commit Bindery pins.
+        id: emfstore-ng
+        run: echo "ref=$(grep -v '^#' bindery/releng/emfstore-ng.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
+      - name: Check out EMFStore-NG
+        uses: actions/checkout@v4
+        with:
+          repository: sdybiec/EMFStore-NG
+          ref: ${{ steps.emfstore-ng.outputs.ref }}
+          path: bindery/.emfstore-ng
+          persist-credentials: false
+      - name: Build EMFStore-NG
+        # Installs the bundles into the local Maven repository, where Bindery's target platform finds them.
+        working-directory: bindery
+        run: releng/emfstore-ng.sh
       - name: Build Bindery
         # Writes the p2 repository that Vernacular's root pom points to (bindery.repository).
         working-directory: bindery
