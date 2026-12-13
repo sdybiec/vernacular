@@ -301,6 +301,7 @@ public class ClassSettingsItemProvider
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__TREE_COLUMNS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__WIZARD);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__FORM);
+			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__DIAGRAMS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_SETTINGS__FEATURES);
 		}
 		return childrenFeatures;
@@ -376,6 +377,7 @@ public class ClassSettingsItemProvider
 			case VernacularPackage.CLASS_SETTINGS__TREE_COLUMNS:
 			case VernacularPackage.CLASS_SETTINGS__WIZARD:
 			case VernacularPackage.CLASS_SETTINGS__FORM:
+			case VernacularPackage.CLASS_SETTINGS__DIAGRAMS:
 			case VernacularPackage.CLASS_SETTINGS__FEATURES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
@@ -443,6 +445,11 @@ public class ClassSettingsItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.CLASS_SETTINGS__FORM,
 				 VernacularFactory.eINSTANCE.createWizardPage()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.CLASS_SETTINGS__DIAGRAMS,
+				 VernacularFactory.eINSTANCE.createDiagramSettings()));
 
 		newChildDescriptors.add
 			(createChildParameter

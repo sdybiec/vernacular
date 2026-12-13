@@ -18,11 +18,15 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.impl.EPackageImpl;
 
 import org.vernacular.model.ActionSettings;
+import org.vernacular.model.ArrowStyle;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
 import org.vernacular.model.Corner;
 import org.vernacular.model.DecoratorSettings;
+import org.vernacular.model.DiagramLayout;
+import org.vernacular.model.DiagramSettings;
+import org.vernacular.model.EdgeSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.FeatureColumn;
 import org.vernacular.model.FeatureSettings;
@@ -31,13 +35,17 @@ import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.LabelColumn;
+import org.vernacular.model.LineStyle;
 import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.NavigatorTab;
 import org.vernacular.model.NoPartitions;
+import org.vernacular.model.NodeSettings;
+import org.vernacular.model.NodeShape;
 import org.vernacular.model.Partitioning;
 import org.vernacular.model.PreferenceKind;
 import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.Section;
+import org.vernacular.model.StyleSettings;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.VernacularPackage;
@@ -202,6 +210,34 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass diagramSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass nodeSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass edgeSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass styleSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EEnum cornerEEnum = null;
 
 	/**
@@ -210,6 +246,34 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EEnum preferenceKindEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum diagramLayoutEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum nodeShapeEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum lineStyleEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum arrowStyleEEnum = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -517,8 +581,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
+	public EReference getClassSettings_Diagrams() {
 		return (EReference)classSettingsEClass.getEStructuralFeatures().get(17);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(18);
 	}
 
 	/**
@@ -1227,6 +1301,326 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EClass getDiagramSettings() {
+		return diagramSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDiagramSettings_Name() {
+		return (EAttribute)diagramSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDiagramSettings_Layout() {
+		return (EAttribute)diagramSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDiagramSettings_Nodes() {
+		return (EReference)diagramSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDiagramSettings_Edges() {
+		return (EReference)diagramSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNodeSettings() {
+		return nodeSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Path() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Type() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Tool() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Shape() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Width() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Height() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Foreground() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Background() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNodeSettings_Styles() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNodeSettings_Nodes() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getEdgeSettings() {
+		return edgeSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Source() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Reference() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Tool() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_LineStyle() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_LineWidth() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Arrow() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Foreground() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEdgeSettings_Styles() {
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getStyleSettings() {
+		return styleSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Condition() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Shape() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Foreground() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Background() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineStyle() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineWidth() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getCorner() {
 		return cornerEEnum;
 	}
@@ -1239,6 +1633,46 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EEnum getPreferenceKind() {
 		return preferenceKindEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getDiagramLayout() {
+		return diagramLayoutEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getNodeShape() {
+		return nodeShapeEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getLineStyle() {
+		return lineStyleEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getArrowStyle() {
+		return arrowStyleEEnum;
 	}
 
 	/**
@@ -1295,6 +1729,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__FORM);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__DIAGRAMS);
 		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
 
 		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
@@ -1386,9 +1821,49 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CATEGORY);
 		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CHOICES);
 
+		diagramSettingsEClass = createEClass(DIAGRAM_SETTINGS);
+		createEAttribute(diagramSettingsEClass, DIAGRAM_SETTINGS__NAME);
+		createEAttribute(diagramSettingsEClass, DIAGRAM_SETTINGS__LAYOUT);
+		createEReference(diagramSettingsEClass, DIAGRAM_SETTINGS__NODES);
+		createEReference(diagramSettingsEClass, DIAGRAM_SETTINGS__EDGES);
+
+		nodeSettingsEClass = createEClass(NODE_SETTINGS);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__PATH);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TYPE);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__SHAPE);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__WIDTH);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__HEIGHT);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__FOREGROUND);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__BACKGROUND);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__STYLES);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__NODES);
+
+		edgeSettingsEClass = createEClass(EDGE_SETTINGS);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__SOURCE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__REFERENCE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_STYLE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_WIDTH);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__ARROW);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__FOREGROUND);
+		createEReference(edgeSettingsEClass, EDGE_SETTINGS__STYLES);
+
+		styleSettingsEClass = createEClass(STYLE_SETTINGS);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__CONDITION);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__SHAPE);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__FOREGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__BACKGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_STYLE);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_WIDTH);
+
 		// Create enums
 		cornerEEnum = createEEnum(CORNER);
 		preferenceKindEEnum = createEEnum(PREFERENCE_KIND);
+		diagramLayoutEEnum = createEEnum(DIAGRAM_LAYOUT);
+		nodeShapeEEnum = createEEnum(NODE_SHAPE);
+		lineStyleEEnum = createEEnum(LINE_STYLE);
+		arrowStyleEEnum = createEEnum(ARROW_STYLE);
 	}
 
 	/**
@@ -1451,6 +1926,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Form(), this.getWizardPage(), null, "form", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Diagrams(), this.getDiagramSettings(), null, "diagrams", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -1542,6 +2018,42 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getPreferenceSettings_Category(), ecorePackage.getEString(), "category", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getPreferenceSettings_Choices(), ecorePackage.getEString(), "choices", null, 0, -1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
+		initEClass(diagramSettingsEClass, DiagramSettings.class, "DiagramSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDiagramSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDiagramSettings_Layout(), this.getDiagramLayout(), "layout", null, 0, 1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDiagramSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDiagramSettings_Edges(), this.getEdgeSettings(), null, "edges", null, 0, -1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(nodeSettingsEClass, NodeSettings.class, "NodeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getNodeSettings_Path(), ecorePackage.getEString(), "path", null, 1, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Type(), ecorePackage.getEString(), "type", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Width(), ecorePackage.getEIntegerObject(), "width", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Height(), ecorePackage.getEIntegerObject(), "height", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(edgeSettingsEClass, EdgeSettings.class, "EdgeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getEdgeSettings_Source(), ecorePackage.getEString(), "source", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Reference(), ecorePackage.getEString(), "reference", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Arrow(), this.getArrowStyle(), "arrow", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEdgeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(styleSettingsEClass, StyleSettings.class, "StyleSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getStyleSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
 		// Initialize enums and add enum literals
 		initEEnum(cornerEEnum, Corner.class, "Corner");
 		addEEnumLiteral(cornerEEnum, Corner.TOP_LEFT);
@@ -1554,6 +2066,29 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.STRING);
 		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.INTEGER);
 		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.CHOICE);
+
+		initEEnum(diagramLayoutEEnum, DiagramLayout.class, "DiagramLayout");
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.TREE);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.SPRING);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.GRID);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.RADIAL);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.MANUAL);
+
+		initEEnum(nodeShapeEEnum, NodeShape.class, "NodeShape");
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.RECTANGLE);
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.ROUNDED);
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.ELLIPSE);
+
+		initEEnum(lineStyleEEnum, LineStyle.class, "LineStyle");
+		addEEnumLiteral(lineStyleEEnum, LineStyle.SOLID);
+		addEEnumLiteral(lineStyleEEnum, LineStyle.DASHED);
+		addEEnumLiteral(lineStyleEEnum, LineStyle.DOTTED);
+
+		initEEnum(arrowStyleEEnum, ArrowStyle.class, "ArrowStyle");
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.OPEN);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.CLOSED);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.DIAMOND);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.NONE);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -1678,6 +2213,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard\'s. Without them, the form uses the wizard\'s pages. Inherited by subclasses."
+		   });
+		addAnnotation
+		  (getClassSettings_Diagrams(),
+		   source,
+		   new String[] {
+			   "documentation", "The diagrams that objects of the class, and of its subclasses, can be opened as."
 		   });
 		addAnnotation
 		  (decoratorSettingsEClass,
@@ -1936,6 +2477,222 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The values a choice offers."
+		   });
+		addAnnotation
+		  (diagramSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A diagram that any object of the class, or of a subclass, can be opened as: which objects are its nodes, which references its edges, and how it is laid out."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The diagram name shown to users, such as Writers and books; unique among the class\'s diagrams. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Layout(),
+		   source,
+		   new String[] {
+			   "documentation", "How nodes are placed: by a Zest layout algorithm, or by hand. Positions moved by hand are kept either way."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Nodes(),
+		   source,
+		   new String[] {
+			   "documentation", "The nodes shown, each from a path starting at the diagram\'s root object."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Edges(),
+		   source,
+		   new String[] {
+			   "documentation", "The references shown as lines between nodes."
+		   });
+		addAnnotation
+		  (nodeSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Objects shown as boxes: those a path reaches, optionally only those of one class, with their style."
+		   });
+		addAnnotation
+		  (getNodeSettings_Path(),
+		   source,
+		   new String[] {
+			   "documentation", "The path to the objects, from the diagram\'s root object or, for a nested node, from the node around it, such as books."
+		   });
+		addAnnotation
+		  (getNodeSettings_Type(),
+		   source,
+		   new String[] {
+			   "documentation", "Only objects of this class, or a subclass, are shown, such as Novel; all that the path reaches if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Tool(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the palette has a tool for creating these objects; it does when not given and the path is one containment reference."
+		   });
+		addAnnotation
+		  (getNodeSettings_Shape(),
+		   source,
+		   new String[] {
+			   "documentation", "The shape of the box."
+		   });
+		addAnnotation
+		  (getNodeSettings_Width(),
+		   source,
+		   new String[] {
+			   "documentation", "The box\'s width in pixels; fitted to the label if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Height(),
+		   source,
+		   new String[] {
+			   "documentation", "The box\'s height in pixels; fitted to the label if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The color of the text and outline, as #rrggbb."
+		   });
+		addAnnotation
+		  (getNodeSettings_Background(),
+		   source,
+		   new String[] {
+			   "documentation", "The fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getNodeSettings_Styles(),
+		   source,
+		   new String[] {
+			   "documentation", "Changes to the style while a condition holds; later ones win."
+		   });
+		addAnnotation
+		  (getNodeSettings_Nodes(),
+		   source,
+		   new String[] {
+			   "documentation", "Nodes nested inside this one, in a compartment, with paths from its object."
+		   });
+		addAnnotation
+		  (edgeSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A reference shown as lines from each node of a class to the nodes it refers to."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Source(),
+		   source,
+		   new String[] {
+			   "documentation", "The class whose objects the lines start from, such as Book."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Reference(),
+		   source,
+		   new String[] {
+			   "documentation", "The reference of that class the lines show, such as author."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Tool(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the palette has a tool for connecting nodes with this reference; it does when not given and the reference can be changed."
+		   });
+		addAnnotation
+		  (getEdgeSettings_LineStyle(),
+		   source,
+		   new String[] {
+			   "documentation", "How the line is drawn."
+		   });
+		addAnnotation
+		  (getEdgeSettings_LineWidth(),
+		   source,
+		   new String[] {
+			   "documentation", "The line\'s width in pixels; 1 if not given."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Arrow(),
+		   source,
+		   new String[] {
+			   "documentation", "The arrowhead at the end the reference points to."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The line\'s color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Styles(),
+		   source,
+		   new String[] {
+			   "documentation", "Changes to the style while a condition, read on the source object, holds; later ones win."
+		   });
+		addAnnotation
+		  (styleSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A change to a node\'s or an edge\'s style while a condition holds; what it leaves unset stays as it was."
+		   });
+		addAnnotation
+		  (getStyleSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "The condition, as decorators write it, such as lost or status = lent."
+		   });
+		addAnnotation
+		  (getStyleSettings_Shape(),
+		   source,
+		   new String[] {
+			   "documentation", "A node\'s shape."
+		   });
+		addAnnotation
+		  (getStyleSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The color of a node\'s text and outline, or an edge\'s line, as #rrggbb."
+		   });
+		addAnnotation
+		  (getStyleSettings_Background(),
+		   source,
+		   new String[] {
+			   "documentation", "A node\'s fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getStyleSettings_LineStyle(),
+		   source,
+		   new String[] {
+			   "documentation", "How an edge\'s line is drawn."
+		   });
+		addAnnotation
+		  (getStyleSettings_LineWidth(),
+		   source,
+		   new String[] {
+			   "documentation", "An edge\'s line width in pixels."
+		   });
+		addAnnotation
+		  (diagramLayoutEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "How a diagram places its nodes: by a Zest layout algorithm, or by hand."
+		   });
+		addAnnotation
+		  (nodeShapeEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The shape of a node\'s box."
+		   });
+		addAnnotation
+		  (lineStyleEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "How an edge\'s line is drawn."
+		   });
+		addAnnotation
+		  (arrowStyleEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The arrowhead of an edge."
 		   });
 	}
 

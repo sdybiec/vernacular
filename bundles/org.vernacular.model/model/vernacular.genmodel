@@ -21,6 +21,29 @@
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/integer"/>
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/choice"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//DiagramLayout">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//DiagramLayout/tree"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//DiagramLayout/spring"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//DiagramLayout/grid"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//DiagramLayout/radial"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//DiagramLayout/manual"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//NodeShape">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//NodeShape/rectangle"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//NodeShape/rounded"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//NodeShape/ellipse"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//LineStyle">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//LineStyle/solid"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//LineStyle/dashed"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//LineStyle/dotted"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//ArrowStyle">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/open"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/closed"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/diamond"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/none"/>
+    </genEnums>
     <genClasses ecoreClass="vernacular.ecore#//VernacularModel">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/packageURI"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/modelVersion"/>
@@ -46,6 +69,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/treeColumns"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/wizard"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/form"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/diagrams"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassSettings/features"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//DecoratorSettings">
@@ -132,6 +156,42 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/label"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/category"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PreferenceSettings/choices"/>
+    </genClasses>
+  <genClasses ecoreClass="vernacular.ecore#//DiagramSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DiagramSettings/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DiagramSettings/layout"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//DiagramSettings/nodes"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//DiagramSettings/edges"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//NodeSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/path"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/type"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/tool"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/shape"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/width"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/height"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/foreground"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/background"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/styles"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/nodes"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//EdgeSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/source"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/reference"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/tool"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/lineStyle"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/lineWidth"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/arrow"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/foreground"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/styles"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//StyleSettings">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/condition"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/shape"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/foreground"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/background"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/lineStyle"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/lineWidth"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>

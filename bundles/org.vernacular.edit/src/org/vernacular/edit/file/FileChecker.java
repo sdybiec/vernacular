@@ -37,6 +37,12 @@ import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.decorate.Condition;
 import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.diagram.Arrow;
+import org.vernacular.edit.diagram.DiagramDefinition;
+import org.vernacular.edit.diagram.Diagrams;
+import org.vernacular.edit.diagram.LineStyle;
+import org.vernacular.edit.diagram.NodeShape;
+import org.vernacular.edit.diagram.Style;
 import org.vernacular.edit.label.LabelTemplate;
 import org.vernacular.edit.path.ModelPath;
 import org.vernacular.edit.preference.Preference;
@@ -48,6 +54,8 @@ import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.DecoratorSettings;
+import org.vernacular.model.DiagramSettings;
+import org.vernacular.model.EdgeSettings;
 import org.vernacular.model.EnumSettings;
 import org.vernacular.model.LiteralSettings;
 import org.vernacular.model.Column;
@@ -57,9 +65,11 @@ import org.vernacular.model.Field;
 import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.NodeSettings;
 import org.vernacular.model.PreferenceSettings;
 import org.vernacular.model.VernacularModel;
 import org.vernacular.model.Section;
+import org.vernacular.model.StyleSettings;
 import org.vernacular.model.WizardPage;
 
 /**
@@ -410,6 +420,9 @@ final class FileChecker {
 		if (!entry.getForm().isEmpty()) {
 			checkWizard(entry.getForm(), eClass, "form", pages -> result.forms.put(eClass, pages));
 		}
+		if (!entry.getDiagrams().isEmpty()) {
+			checkDiagrams(entry.getDiagrams(), eClass);
+		}
 		Set<String> featureNames = new HashSet<>();
 		for (FeatureSettings featureEntry : entry.getFeatures()) {
 			String name = featureEntry.getName();
@@ -426,6 +439,109 @@ final class FileChecker {
 				addFeature(featureEntry, feature);
 			}
 		}
+	}
+
+	private void checkDiagrams(List<DiagramSettings> entries, EClass eClass) {
+		List<DiagramDefinition> diagrams = new ArrayList<>();
+		Set<String> names = new HashSet<>();
+		boolean ok = true;
+		for (DiagramSettings entry : entries) {
+			String where = eClass.getName() + "'s diagram " + quote(entry.getName());
+			String name = text(where + "'s name", entry.getName());
+			if (name == null) {
+				if (blankToNull(entry.getName()) == null) {
+					error(eClass.getName() + "'s diagram has no name");
+				}
+				ok = false;
+				continue;
+			}
+			if (!names.add(name)) {
+				error(where + " is declared twice");
+				ok = false;
+				continue;
+			}
+			try {
+				DiagramDefinition.Builder builder = DiagramDefinition.on(eClass, name)
+						.layout(Diagrams.layout(entry.getLayout().getName()));
+				for (NodeSettings node : entry.getNodes()) {
+					builder.node(node.getPath(), configure -> node(configure, node));
+				}
+				for (EdgeSettings edge : entry.getEdges()) {
+					builder.edge(diagramClass(edge.getSource()), edge.getReference(),
+							configure -> edge(configure, edge));
+				}
+				diagrams.add(builder.build());
+			} catch (IllegalArgumentException e) {
+				error(where + ": " + e.getMessage());
+				ok = false;
+			}
+		}
+		if (ok) {
+			List<DiagramDefinition> checked = List.copyOf(diagrams);
+			setting(() -> result.diagrams.put(eClass, checked));
+		}
+	}
+
+	private void node(DiagramDefinition.NodeBuilder node, NodeSettings settings) {
+		if (blankToNull(settings.getType()) != null) {
+			node.type(diagramClass(settings.getType()));
+		}
+		if (settings.getTool() != null) {
+			node.tool(settings.getTool());
+		}
+		node.style(Style.of().shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)))
+				.size(settings.getWidth(), settings.getHeight()).foreground(settings.getForeground())
+				.background(settings.getBackground()));
+		for (StyleSettings style : settings.getStyles()) {
+			node.when(condition(style), style(style));
+		}
+		for (NodeSettings nested : settings.getNodes()) {
+			node.node(nested.getPath(), configure -> node(configure, nested));
+		}
+	}
+
+	private void edge(DiagramDefinition.EdgeBuilder edge, EdgeSettings settings) {
+		if (settings.getTool() != null) {
+			edge.tool(settings.getTool());
+		}
+		edge.style(Style.of().lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)))
+				.lineWidth(settings.getLineWidth())
+				.arrow(Arrow.valueOf(settings.getArrow().getName().toUpperCase(Locale.ROOT)))
+				.foreground(settings.getForeground()));
+		for (StyleSettings style : settings.getStyles()) {
+			edge.when(condition(style), style(style));
+		}
+	}
+
+	private static String condition(StyleSettings style) {
+		if (blankToNull(style.getCondition()) == null) {
+			throw new IllegalArgumentException("a style has no condition");
+		}
+		return style.getCondition();
+	}
+
+	private static Style style(StyleSettings settings) {
+		Style style = Style.of().foreground(settings.getForeground()).background(settings.getBackground())
+				.lineWidth(settings.getLineWidth());
+		if (settings.isSetShape()) {
+			style = style.shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)));
+		}
+		if (settings.isSetLineStyle()) {
+			style = style.lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)));
+		}
+		return style;
+	}
+
+	/** A class a diagram names, in the described package. */
+	private EClass diagramClass(String name) {
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("an edge names no class");
+		}
+		if (!(ePackage.getEClassifier(name.strip()) instanceof EClass eClass)) {
+			throw new IllegalArgumentException(ePackage.getName() + " has no class " + quote(name.strip())
+					+ suggestion(name.strip(), classes(ePackage)));
+		}
+		return eClass;
 	}
 
 	private void checkNavigator(List<NavigatorTab> tabs, EClass eClass) {

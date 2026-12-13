@@ -204,6 +204,30 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.DIAGRAM_SETTINGS: {
+				DiagramSettings diagramSettings = (DiagramSettings)theEObject;
+				T result = caseDiagramSettings(diagramSettings);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.NODE_SETTINGS: {
+				NodeSettings nodeSettings = (NodeSettings)theEObject;
+				T result = caseNodeSettings(nodeSettings);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.EDGE_SETTINGS: {
+				EdgeSettings edgeSettings = (EdgeSettings)theEObject;
+				T result = caseEdgeSettings(edgeSettings);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.STYLE_SETTINGS: {
+				StyleSettings styleSettings = (StyleSettings)theEObject;
+				T result = caseStyleSettings(styleSettings);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			default: return defaultCase(theEObject);
 		}
 	}
@@ -520,6 +544,66 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T casePreferenceSettings(PreferenceSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Diagram Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Diagram Settings</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseDiagramSettings(DiagramSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Node Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Node Settings</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseNodeSettings(NodeSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Edge Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Edge Settings</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseEdgeSettings(EdgeSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Style Settings</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Style Settings</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseStyleSettings(StyleSettings object) {
 		return null;
 	}
 

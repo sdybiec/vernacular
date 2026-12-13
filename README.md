@@ -159,7 +159,7 @@ domain model's `.ecore`, so several applications can present one model different
 you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
 and holds the same settings as the presentation annotations, each as its own structure: labels,
 tooltips, icons and decorators, hidden classes and tree filters, set-value actions, `groupReferences`, navigator tabs, columns and tree columns,
-wizard pages, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
+wizard pages, diagrams, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
 [names](#names) for classes, features and enumeration values.
 
 ```xml
@@ -217,8 +217,8 @@ whose model isn't in the workspace gets an information marker and isn't checked.
 (from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
-  `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `group`, `partition`, `order`, `readOnlyWhen`
-  and `editor` go into the file, as their typed
+  `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
+  `readOnlyWhen` and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
 - where the file already sets the same thing, the file's setting stays, and the annotation is
@@ -1043,6 +1043,69 @@ tree.setInput(library);
 Editing, keyboard navigation, sorting (which sorts the children of each node) and `saveState` work
 as they do in `ModelTable`. Any change in the model refreshes the tree, and expanded nodes stay
 expanded.
+
+### Diagrams
+
+A diagram shows part of a model as boxes and lines. The declaration is headless, in
+`org.vernacular.edit.diagram`; the diagram editor that shows it comes in a later part of
+stage 20. A diagram is declared on its root's class and has a name, and a class can have several:
+any object of that class can be opened as each of them. Subclasses inherit their supertypes'
+diagrams.
+
+A diagram declares:
+- **Nodes:** paths from the root, such as `writers` or `books`, whose objects are shown. `as` a
+  subclass shows only its objects. Nodes nested inside a node, from paths starting at its object,
+  show inside it, so a containment reference can be a compartment. Each object is shown once.
+- **Edges:** references between shown objects, such as `Book.author`. An edge whose ends no node
+  of the diagram shows is a mistake.
+- **Style:** a node's shape (rectangle, rounded or ellipse), size and colors, and an edge's line
+  (solid, dashed or dotted), width, arrow and color; fixed, or by a [condition](#icons-and-decorators),
+  where later conditions win.
+- **Layout:** tree (the default), spring, grid, radial or manual. Positions moved by hand are
+  kept per user, outside the model.
+- **Tools:** a node whose path is a single containment reference gets a creation tool, and an
+  edge whose reference can be set gets a connection tool; either can be turned off.
+
+In code:
+
+```java
+Diagrams diagrams = Diagrams.fromAnnotations().add(
+        DiagramDefinition.on(LIBRARY, "Writers and books").layout(DiagramLayout.SPRING)
+                .node("writers")
+                .node("books", node -> node.style(Style.of().background("#fff0c0"))
+                        .when("lost", Style.of().foreground("#c00000"))
+                        .node("chapters"))
+                .edge(BOOK, "author", edge -> edge.style(Style.of().lineStyle(LineStyle.DASHED)))
+                .build());
+DiagramContent content = diagrams.getDiagram(LIBRARY, "Writers and books").content(library);
+```
+
+`DiagramContent` lists the nodes, each with its parent node and style, and the edges.
+
+In the Vernacular model file:
+
+```xml
+<classes name="Library">
+  <diagrams name="Writers and books" layout="spring">
+    <nodes path="writers" tool="false"/>
+    <nodes path="books" shape="rounded" background="#fff0c0">
+      <styles condition="lost" foreground="#c00000"/>
+      <nodes path="chapters"/>
+    </nodes>
+    <edges source="Book" reference="author" lineStyle="dashed"/>
+  </diagrams>
+</classes>
+```
+
+A `diagram` annotation on the root's class declares one diagram per line, without styles or
+tools:
+
+```
+diagram = "Writers and books: nodes writers, books { chapters }; edges Book.author; layout spring
+           Novels: nodes books as Novel"
+```
+
+Code wins over the file, and the file over annotations, per diagram name.
 
 ### Properties
 

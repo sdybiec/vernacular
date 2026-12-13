@@ -32,11 +32,17 @@ import org.vernacular.edit.ModelAnnotations;
 import org.vernacular.edit.Presentation;
 import org.vernacular.edit.action.SetValues;
 import org.vernacular.edit.decorate.Decorator;
+import org.vernacular.edit.diagram.DiagramDefinition;
+import org.vernacular.edit.diagram.Diagrams;
+import org.vernacular.edit.diagram.EdgeDefinition;
+import org.vernacular.edit.diagram.NodeDefinition;
 import org.vernacular.edit.tree.TreeFilter;
 import org.vernacular.edit.tree.TreeOrder;
 import org.vernacular.model.ActionSettings;
 import org.vernacular.model.ClassSettings;
 import org.vernacular.model.DecoratorSettings;
+import org.vernacular.model.DiagramSettings;
+import org.vernacular.model.EdgeSettings;
 import org.vernacular.model.ClassifiedPartitions;
 import org.vernacular.model.Column;
 import org.vernacular.model.FeatureColumn;
@@ -45,6 +51,7 @@ import org.vernacular.model.FilterSettings;
 import org.vernacular.model.FixedSizePartitions;
 import org.vernacular.model.Grouping;
 import org.vernacular.model.NavigatorTab;
+import org.vernacular.model.NodeSettings;
 import org.vernacular.model.Partitioning;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
@@ -71,7 +78,7 @@ public final class PresentationMove {
 			Presentation.IMAGE, Presentation.DECORATORS, Presentation.HIDDEN, Presentation.FILTERS,
 			Interaction.ACTIONS,
 			Presentation.GROUP_REFERENCES,
-			"navigator", "columns", "treeColumns", "wizard", "form");
+			"navigator", "columns", "treeColumns", "wizard", "form", Diagrams.KEY);
 
 	/** The presentation keys on a feature that move into the file. */
 	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
@@ -247,6 +254,7 @@ public final class PresentationMove {
 				case "columns" -> fill(entry.getColumns(), columns(value));
 				case "treeColumns" -> fill(entry.getTreeColumns(), columns(value));
 				case "form" -> fill(entry.getForm(), pages(value));
+				case Diagrams.KEY -> fill(entry.getDiagrams(), diagrams(eClass, value));
 				default -> fill(entry.getWizard(), pages(value));
 				};
 				done(eClass, key, what, set);
@@ -258,6 +266,40 @@ public final class PresentationMove {
 			moveFeature(eClass, feature);
 		}
 		removeIfEmpty(eClass);
+	}
+
+	/** A {@code diagram} annotation's diagrams, as the file's settings; the annotation has no styles or tools. */
+	private static List<DiagramSettings> diagrams(EClass eClass, String value) {
+		List<DiagramSettings> settings = new ArrayList<>();
+		for (DiagramDefinition diagram : Diagrams.parse(eClass, value)) {
+			DiagramSettings setting = FILES.createDiagramSettings();
+			setting.setName(diagram.name());
+			setting.setLayout(org.vernacular.model.DiagramLayout
+					.get(diagram.layout().name().toLowerCase(java.util.Locale.ROOT)));
+			setting.getNodes().addAll(nodes(diagram.nodes()));
+			for (EdgeDefinition edge : diagram.edges()) {
+				EdgeSettings edgeSetting = FILES.createEdgeSettings();
+				edgeSetting.setSource(edge.source().getName());
+				edgeSetting.setReference(edge.reference().getName());
+				setting.getEdges().add(edgeSetting);
+			}
+			settings.add(setting);
+		}
+		return settings;
+	}
+
+	private static List<NodeSettings> nodes(List<NodeDefinition> nodes) {
+		List<NodeSettings> settings = new ArrayList<>();
+		for (NodeDefinition node : nodes) {
+			NodeSettings setting = FILES.createNodeSettings();
+			setting.setPath(node.path().toString());
+			if (node.objectClass() != NodeDefinition.reached(node.path())) {
+				setting.setType(node.objectClass().getName());
+			}
+			setting.getNodes().addAll(nodes(node.nodes()));
+			settings.add(setting);
+		}
+		return settings;
 	}
 
 	private List<ActionSettings> actions(EClass eClass, String value) {
