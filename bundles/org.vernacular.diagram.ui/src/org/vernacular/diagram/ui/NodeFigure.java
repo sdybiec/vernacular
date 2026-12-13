@@ -34,6 +34,7 @@ public final class NodeFigure extends Figure {
 	private NodeShape shape = NodeShape.RECTANGLE;
 	private int fixedWidth = -1;
 	private int fixedHeight = -1;
+	private boolean readOnly;
 
 	NodeFigure() {
 		ToolbarLayout layout = new ToolbarLayout(false);
@@ -79,10 +80,24 @@ public final class NodeFigure extends Figure {
 		fixedWidth = width == null ? -1 : width;
 		fixedHeight = height == null ? -1 : height;
 		setForegroundColor(foreground);
-		label.setForegroundColor(foreground);
+		label.setForegroundColor(readOnly ? ColorConstants.gray : foreground);
 		setBackgroundColor(background);
 		setBorder(shape == NodeShape.ELLIPSE ? new MarginBorder(12, 20, 12, 20) : new MarginBorder(6, 10, 6, 10));
 		revalidate();
+		repaint();
+	}
+
+	/**
+	 * Whether the node's object can't be changed now, such as an object another
+	 * user of a shared model has locked: its outline is dashed and its label gray.
+	 */
+	public boolean isReadOnly() {
+		return readOnly;
+	}
+
+	void setReadOnly(boolean value) {
+		readOnly = value;
+		label.setForegroundColor(value ? ColorConstants.gray : getForegroundColor());
 		repaint();
 	}
 
@@ -107,7 +122,8 @@ public final class NodeFigure extends Figure {
 		Rectangle r = getBounds().getShrinked(1, 1);
 		graphics.setAntialias(org.eclipse.swt.SWT.ON);
 		graphics.setBackgroundColor(getBackgroundColor());
-		graphics.setForegroundColor(getForegroundColor());
+		graphics.setForegroundColor(readOnly ? ColorConstants.gray : getForegroundColor());
+		graphics.setLineStyle(readOnly ? org.eclipse.swt.SWT.LINE_DASH : org.eclipse.swt.SWT.LINE_SOLID);
 		switch (shape) {
 		case ELLIPSE -> {
 			graphics.fillOval(r);

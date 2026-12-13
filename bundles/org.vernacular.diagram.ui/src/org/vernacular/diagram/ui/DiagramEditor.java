@@ -123,7 +123,7 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 	private DiagramPositions positions;
 	private ScrollingGraphicalViewer viewer;
 	private AdapterFactoryLabelProvider labels;
-	private boolean refreshPending;
+	private volatile boolean refreshPending;
 	private boolean closing;
 	private PaletteRoot palette;
 	private EditorContextMenu contextMenu;
@@ -202,6 +202,8 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 		positions = DiagramPositions.load(DiagramPositions.location(document, getStateFolder()));
 		model = new DiagramModel(diagram, root, document.getLabelAdapterFactory());
 		labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+		// Label changes alone, such as another user taking a lock, refresh the diagram too.
+		labels.setFireLabelUpdateNotifications(true);
 		labels.addListener(labelListener);
 		SashForm sash = new SashForm(parent, SWT.HORIZONTAL);
 		PaletteViewer paletteViewer = new PaletteViewer();

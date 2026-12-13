@@ -54,6 +54,7 @@ import org.eclipse.gef.requests.DirectEditRequest;
 import org.eclipse.gef.requests.GroupRequest;
 import org.eclipse.gef.requests.ReconnectRequest;
 import org.eclipse.swt.SWT;
+import org.vernacular.edit.VernacularCommands;
 import org.vernacular.edit.diagram.Arrow;
 import org.vernacular.edit.diagram.DiagramContent;
 import org.vernacular.edit.diagram.EdgeDefinition;
@@ -203,7 +204,8 @@ final class DiagramParts implements EditPartFactory {
 				protected Command getCreateCommand(CreateRequest request) {
 					if (!(request.getNewObject() instanceof NodeDefinition definition)
 							|| !editor.getDiagram().nodes().contains(definition)
-							|| definition.creationReference() == null) {
+							|| definition.creationReference() == null
+							|| VernacularCommands.refusalFor(editor.getRoot()) != null) {
 						return null;
 					}
 					Object constraint = getConstraintFor(request);
@@ -298,7 +300,8 @@ final class DiagramParts implements EditPartFactory {
 			protected Command getCreateCommand(CreateRequest request) {
 				if (!(request.getNewObject() instanceof NodeDefinition definition)
 						|| !node().definition().nodes().contains(definition)
-						|| definition.creationReference() == null) {
+						|| definition.creationReference() == null
+						|| VernacularCommands.refusalFor(node().object()) != null) {
 					return null;
 				}
 				return new CreateCommand(node().object(), definition, null);
@@ -406,7 +409,13 @@ final class DiagramParts implements EditPartFactory {
 			figure.style(style.shape(), style.width(), style.height(),
 					model.color(style.foreground(), ColorConstants.darkGray),
 					model.color(style.background(), ColorConstants.white));
-			figure.show(model.text(object), model.image(object), model.toolTip(object));
+			String refusal = VernacularCommands.refusalFor(object);
+			String toolTip = model.toolTip(object);
+			if (refusal != null && (toolTip == null || !toolTip.toLowerCase().contains(refusal.toLowerCase()))) {
+				toolTip = (toolTip == null || toolTip.isBlank() ? "" : toolTip + "\n") + "Read-only: " + refusal;
+			}
+			figure.show(model.text(object), model.image(object), toolTip);
+			figure.setReadOnly(refusal != null);
 			if (node().parent() == null) {
 				Point location = model.locations.get(object);
 				((AbstractGraphicalEditPart) getParent()).setLayoutConstraint(this, figure,

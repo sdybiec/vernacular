@@ -1163,6 +1163,29 @@ model commands: `connect`, `disconnect`, `reconnectSource`, `reconnectTarget` an
 `configureMenu`, `getInitialization`, `getInteraction` and `createPropertySheetPage` can be
 overridden as in `DocumentEditor`.
 
+#### Diagrams of shared models
+
+A diagram of a shared model needs nothing of its own: once `SharedModels.install` has added the
+shared state to the document's labels, the diagram shows it as the navigator does.
+
+- **State.** Nodes carry the new, changed, conflict and locked overlays on their icons, and their
+  tooltips say who holds a lock.
+- **Locked objects.** A node whose object another user has locked is drawn gray with a dashed
+  border, and its tooltip says why it is read-only. It can't be renamed in place, nothing can be
+  created in it, and lines from it can't be drawn or removed, because each would change the
+  locked object. Lines to it can, since they change only the other object. It can still be moved,
+  because positions are layout, not model. When they release the lock it is editable again.
+- **Other users' commits.** Their new, removed and changed objects and references update the
+  diagram when the commit arrives, without making the document dirty. New nodes are placed by
+  the layout.
+- **Positions.** Each user keeps their own: the layout file goes in the application's state
+  folder, under `diagrams`, named after the model's URI and branch, never on the server.
+
+CDO 4.28 can't notify another user's change to a single-valued reference whose type is a class
+of a dynamic model (without generated Java classes): it throws in `CDONotificationBuilder`, and
+the rest of that commit's notifications are lost, so views don't show it. Generated models
+aren't affected.
+
 ### Properties
 
 `ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on

@@ -10,6 +10,7 @@ Automatic-Module-Name: org.vernacular.cdo.tests
 Require-Bundle: org.vernacular.app,
  org.vernacular.transaction,
  org.vernacular.cdo.ui,
+ org.vernacular.diagram.ui,
  org.vernacular.validation.tests,
  com.humanfactor.bindery.engine.cdo,
  org.eclipse.emf.cdo.server,
