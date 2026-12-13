@@ -357,7 +357,7 @@ in [customization.md](customization.md#diagrams).
 |---|---|
 | ✅ | The diagram declaration, headless in `org.vernacular.edit`: nodes from paths, edges from references, containment as nesting, styles by condition, layout and tools; in code, the Vernacular model file and annotations |
 | ✅ | `org.vernacular.diagram.ui` and its feature: a diagram editor showing nodes and edges with Vernacular's labels, icons and decorators, updated through the dependency engine; Zest layouts; positions kept per user in a layout file, beside the document for a file; Open Diagram on context menus and the Window menu |
-| | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
+| ✅ | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
 | | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
 | | Librarian: a diagram of writers and their books |
 

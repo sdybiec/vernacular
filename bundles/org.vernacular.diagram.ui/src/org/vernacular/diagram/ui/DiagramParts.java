@@ -39,30 +39,102 @@ import org.eclipse.gef.Request;
 import org.eclipse.gef.commands.Command;
 import org.eclipse.gef.editparts.AbstractConnectionEditPart;
 import org.eclipse.gef.editparts.AbstractGraphicalEditPart;
+import org.eclipse.gef.RequestConstants;
+import org.eclipse.gef.editpolicies.ConnectionEditPolicy;
 import org.eclipse.gef.editpolicies.ConnectionEndpointEditPolicy;
+import org.eclipse.gef.editpolicies.DirectEditPolicy;
+import org.eclipse.gef.editpolicies.GraphicalNodeEditPolicy;
+import org.eclipse.gef.editpolicies.LayoutEditPolicy;
 import org.eclipse.gef.editpolicies.NonResizableEditPolicy;
 import org.eclipse.gef.editpolicies.XYLayoutEditPolicy;
 import org.eclipse.gef.requests.ChangeBoundsRequest;
+import org.eclipse.gef.requests.CreateConnectionRequest;
 import org.eclipse.gef.requests.CreateRequest;
+import org.eclipse.gef.requests.DirectEditRequest;
+import org.eclipse.gef.requests.GroupRequest;
+import org.eclipse.gef.requests.ReconnectRequest;
 import org.eclipse.swt.SWT;
 import org.vernacular.edit.diagram.Arrow;
 import org.vernacular.edit.diagram.DiagramContent;
+import org.vernacular.edit.diagram.EdgeDefinition;
 import org.vernacular.edit.diagram.LineStyle;
+import org.vernacular.edit.diagram.NodeDefinition;
 import org.vernacular.edit.diagram.NodeShape;
 import org.vernacular.edit.diagram.Style;
 
 /** The diagram editor's edit parts: the diagram, its nodes and its edges. */
 final class DiagramParts implements EditPartFactory {
 
-	/** Moves a top-level node; the editor keeps where it went. Moves are layout only, not undone. */
-	interface Mover {
-		void moved(DiagramContent.Node node, Point location);
+	private final DiagramEditor editor;
+
+	DiagramParts(DiagramEditor editor) {
+		this.editor = editor;
 	}
 
-	private final Mover mover;
+	/** A model command as a diagram command, or {@code null} when it can't run. */
+	Command model(org.eclipse.emf.common.command.Command command) {
+		return command != null && command.canExecute() ? new ModelCommand(command) : null;
+	}
 
-	DiagramParts(Mover mover) {
-		this.mover = mover;
+	/** Runs a model command on the document's command stack, so its Undo is the document's. */
+	final class ModelCommand extends Command {
+		private final org.eclipse.emf.common.command.Command command;
+
+		ModelCommand(org.eclipse.emf.common.command.Command command) {
+			super(command.getLabel());
+			this.command = command;
+		}
+
+		@Override
+		public boolean canExecute() {
+			return command.canExecute();
+		}
+
+		@Override
+		public void execute() {
+			editor.getEditingDomain().getCommandStack().execute(command);
+		}
+
+		@Override
+		public boolean canUndo() {
+			return false;
+		}
+	}
+
+	/** Creates an object of a node, through the new-object wizard where its class has one. */
+	final class CreateCommand extends Command {
+		private final EObject owner;
+		private final NodeDefinition definition;
+		private final Point location;
+
+		CreateCommand(EObject owner, NodeDefinition definition, Point location) {
+			super("Create");
+			this.owner = owner;
+			this.definition = definition;
+			this.location = location == null ? null : location.getCopy();
+		}
+
+		@Override
+		public void execute() {
+			editor.createNode(owner, definition, location);
+		}
+
+		@Override
+		public boolean canUndo() {
+			return false;
+		}
+	}
+
+	/** The first half of connecting: the edge and the object the line starts at. */
+	static final class StartCommand extends Command {
+		final EdgeDefinition edge;
+		final EObject source;
+
+		StartCommand(EdgeDefinition edge, EObject source) {
+			super("Connect");
+			this.edge = edge;
+			this.source = source;
+		}
 	}
 
 	@Override
@@ -129,7 +201,14 @@ final class DiagramParts implements EditPartFactory {
 
 				@Override
 				protected Command getCreateCommand(CreateRequest request) {
-					return null;
+					if (!(request.getNewObject() instanceof NodeDefinition definition)
+							|| !editor.getDiagram().nodes().contains(definition)
+							|| definition.creationReference() == null) {
+						return null;
+					}
+					Object constraint = getConstraintFor(request);
+					return new CreateCommand(editor.getRoot(), definition,
+							constraint instanceof Rectangle r ? r.getLocation() : null);
 				}
 			});
 		}
@@ -165,7 +244,7 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		public void redo() {
-			mover.moved(node, to);
+			editor.moved(node, to);
 		}
 
 		@Override
@@ -175,7 +254,7 @@ final class DiagramParts implements EditPartFactory {
 	}
 
 	/** One object: its figure is a {@link NodeFigure}; nested nodes go in its compartment. */
-	static final class NodePart extends AbstractGraphicalEditPart implements NodeEditPart {
+	final class NodePart extends AbstractGraphicalEditPart implements NodeEditPart {
 
 		DiagramContent.Node node() {
 			return (DiagramContent.Node) getModel();
@@ -193,10 +272,101 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		protected void createEditPolicies() {
-			if (node().parent() != null) {
+			installEditPolicy(EditPolicy.LAYOUT_ROLE, new NestedPolicy());
+			installEditPolicy(EditPolicy.GRAPHICAL_NODE_ROLE, new ConnectPolicy());
+			installEditPolicy(EditPolicy.DIRECT_EDIT_ROLE, new RenamePolicy());
+		}
+
+		@Override
+		public void performRequest(Request request) {
+			if (RequestConstants.REQ_DIRECT_EDIT.equals(request.getType())
+					|| RequestConstants.REQ_OPEN.equals(request.getType())) {
+				editor.directEdit(node().object());
+			}
+		}
+
+		/** Creates nested objects inside this node; nested nodes aren't moved by hand. */
+		private final class NestedPolicy extends LayoutEditPolicy {
+			@Override
+			protected EditPolicy createChildEditPolicy(EditPart child) {
 				NonResizableEditPolicy selection = new NonResizableEditPolicy();
 				selection.setDragAllowed(false);
-				installEditPolicy(EditPolicy.PRIMARY_DRAG_ROLE, selection);
+				return selection;
+			}
+
+			@Override
+			protected Command getCreateCommand(CreateRequest request) {
+				if (!(request.getNewObject() instanceof NodeDefinition definition)
+						|| !node().definition().nodes().contains(definition)
+						|| definition.creationReference() == null) {
+					return null;
+				}
+				return new CreateCommand(node().object(), definition, null);
+			}
+
+			@Override
+			public EditPart getTargetEditPart(Request request) {
+				// Lets a tool for something this node doesn't hold pass through to the diagram.
+				return RequestConstants.REQ_CREATE.equals(request.getType()) && getCreateCommand((CreateRequest) request) == null
+						? null
+						: super.getTargetEditPart(request);
+			}
+
+			@Override
+			protected Command getMoveChildrenCommand(Request request) {
+				return null;
+			}
+		}
+
+		/** Connects this node to another, and moves either end of a line onto it. */
+		private final class ConnectPolicy extends GraphicalNodeEditPolicy {
+			@Override
+			protected Command getConnectionCreateCommand(CreateConnectionRequest request) {
+				if (request.getNewObject() instanceof EdgeDefinition edge
+						&& editor.getDiagram().connectionTools().contains(edge)
+						&& edge.source().isInstance(node().object())) {
+					StartCommand start = new StartCommand(edge, node().object());
+					request.setStartCommand(start);
+					return start;
+				}
+				return null;
+			}
+
+			@Override
+			protected Command getConnectionCompleteCommand(CreateConnectionRequest request) {
+				return request.getStartCommand() instanceof StartCommand start
+						? model(DiagramCommands.connect(editor.getEditingDomain(), start.edge, start.source,
+								node().object()))
+						: null;
+			}
+
+			@Override
+			protected Command getReconnectSourceCommand(ReconnectRequest request) {
+				return request.getConnectionEditPart().getModel() instanceof DiagramContent.Edge edge
+						? model(DiagramCommands.reconnectSource(editor.getEditingDomain(), edge, node().object()))
+						: null;
+			}
+
+			@Override
+			protected Command getReconnectTargetCommand(ReconnectRequest request) {
+				return request.getConnectionEditPart().getModel() instanceof DiagramContent.Edge edge
+						? model(DiagramCommands.reconnectTarget(editor.getEditingDomain(), edge, node().object()))
+						: null;
+			}
+		}
+
+		/** Renames this node in place, as its label's first attribute. */
+		private final class RenamePolicy extends DirectEditPolicy {
+			@Override
+			protected Command getDirectEditCommand(DirectEditRequest request) {
+				Object value = request.getCellEditor().getValue();
+				return model(DiagramCommands.rename(editor.getEditingDomain(), node().object(),
+						value == null ? "" : value.toString()));
+			}
+
+			@Override
+			protected void showCurrentEditValue(DirectEditRequest request) {
+				// The cell editor shows what is typed.
 			}
 		}
 
@@ -272,7 +442,7 @@ final class DiagramParts implements EditPartFactory {
 	}
 
 	/** One reference from one object to another, as a line. */
-	static final class EdgePart extends AbstractConnectionEditPart {
+	final class EdgePart extends AbstractConnectionEditPart {
 
 		DiagramContent.Edge edge() {
 			return (DiagramContent.Edge) getModel();
@@ -286,6 +456,12 @@ final class DiagramParts implements EditPartFactory {
 		@Override
 		protected void createEditPolicies() {
 			installEditPolicy(EditPolicy.CONNECTION_ENDPOINTS_ROLE, new ConnectionEndpointEditPolicy());
+			installEditPolicy(EditPolicy.CONNECTION_ROLE, new ConnectionEditPolicy() {
+				@Override
+				protected Command getDeleteCommand(GroupRequest request) {
+					return model(DiagramCommands.disconnect(editor.getEditingDomain(), edge()));
+				}
+			});
 		}
 
 		@Override
