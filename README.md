@@ -2048,6 +2048,9 @@ reflective item providers, and four small classes. Its file and annotations set 
   share a title. A Problems view lists the problems.
 - a preference, "Mark books without an author", that turns the decorator off
   (`no author and $flagUnattributed`), under Window > Preferences.
+- a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
+  their authors as lines, and books without an author in red. Its palette creates writers and
+  books, and its Author tool draws a line from a book to its writer.
 
 Its code (`Library.createBehavior()` and `Library.getDocument()`) adds:
 - a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";
@@ -2065,7 +2068,7 @@ application `org.vernacular.examples.library.application`.
 
 `tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
-the preference, and importing and exporting.
+the preference, importing and exporting, and the diagram.
 
 ## Building
 
