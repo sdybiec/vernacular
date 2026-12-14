@@ -347,7 +347,7 @@ request moves the Bindery pin.
 
 Each pull request tests against an embedded CDO server, as stage 17's do.
 
-## Stage 20: Diagrams
+## Stage 20: Diagrams (done)
 
 Goal: diagram views over the same model, built on GEF Classic with Vernacular's labels, commands,
 undo, dependency engine and locks, for plain, transactional and shared documents. The design is
@@ -364,14 +364,16 @@ in [customization.md](customization.md#diagrams).
 ## Stage 21: Working offline
 
 Goal: working on a shared model while disconnected, then updating from the server and syncing
-back. It moved out of stage 19 because it is a project of its own in Bindery: an offline engine
-with its own spec work. It is planned once the first offline engine is chosen, the open question
-in [customization.md](customization.md#working-offline).
+back, on Bindery's Vellum engine over [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The
+design is in [customization.md](customization.md#working-offline).
 
 | | |
 |---|---|
-| | Bindery: an offline engine, chosen as the open question in the design note decides, with Checkout, Update, Sync and conflicts |
-| | Offline documents in Vernacular: Update and Sync beside Commit, with incoming changes as one change batch |
+| | The design note and this stage: Vellum as the first offline engine |
+| | `org.vernacular.vellum`: offline documents headless. Commit, Update, Sync, Share and Checkout through the document, with Update, Sync and Resolve each bringing other users' versions in as one change batch; out of date and element state; conflicts through the same conflict model as CDO. Tested against EMFStore-NG's server in process |
+| | `org.vernacular.vellum.ui`: Commit, Update and Sync in the File menu; the Out of date overlay, with "out of date" in the window title and status line; element state and conflict overlays; Resolve Conflicts through Vernacular's conflict dialog, which no longer needs CDO |
+| | CI and the install check with EMFStore-NG's bundles |
+| | Librarian offline: a Vellum model checked out, changed disconnected, updated and synced |
 
 ## Decisions
 

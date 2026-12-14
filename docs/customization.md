@@ -1170,20 +1170,40 @@ to OFF-07) but not built, so it is a stage of its own, stage 21.
 
 ### Working offline
 
-Bindery's spec gives offline work to its offline engines, Vellum and EMFStore (OFF-01 to
-OFF-07), which aren't built. Neither is in Eclipse 2025-09: EMFStore has no release for it, and
-Vellum is still being designed in [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). CDO's own
-workspaces are (`org.eclipse.emf.cdo.workspace`). A workspace checks out a branch into a local
-repository, works on it disconnected, then updates from the server and commits back, with
-conflicts at update.
+Bindery's spec gives offline work to its offline engines (OFF-01 to OFF-07). The first is
+**Vellum**, built in Bindery over [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG), whose
+client and server Bindery's build makes from the commit it pins. A Vellum document is a local
+copy of a model on a Vellum server (`vellum://<server>/<project>/<model>`): Open checks it out
+or resumes it, Save keeps changes locally, and Commit, Update and Sync talk to the server, with
+conflicts found at Update. EMFStore (no release for Eclipse 2025-09) and CDO's own workspaces
+(an offline mode of CDO, not one of Bindery's offline engines) are left for later.
 
-- **Bindery.** An offline engine that provides OFF-01's Checkout, Update and Sync, and OFF-02's
-  conflicts, reported as `EDocumentConflict`s. Which engine comes first is open; see Open
-  questions. It is a project of its own in Bindery, with its own spec work, and the Vernacular
-  rows follow it, in stage 21 of the roadmap.
-- **Vernacular.** The same document, overlays, conflict dialog and History view as for CDO, with
-  Update and Sync beside Commit. Unlike CDO online, other users' changes arrive at Update, not
-  live, so they come in as one change batch, as an incoming CDO commit does.
+- **Documents.** `org.vernacular.vellum` opens Vellum documents as `ModelDocument`s, as
+  `org.vernacular.cdo` does for CDO, and offers Commit, Update, Sync, Share and Checkout
+  through the document. Checkout on Open and Share on New stay Vellum's defaults; an
+  application that turns either off gets Checkout and Share as actions to place.
+- **Incoming changes as one batch.** Vellum's Update, Sync and Resolve bring other users'
+  versions in and tell listeners only `updated` afterward, not `updating` first as CDO does.
+  Vernacular's own actions start a change batch before calling Vellum and end it after, so the
+  versions arrive as one batch, like an incoming CDO commit: one refresh of labels, derived
+  values, decorations, tables and diagrams, `changedByOthers` for the document, no reactions and
+  no dirty state. No Bindery change is needed. Open's catch-up of a clean copy happens before
+  any view exists, so it needs no batch. Update and Resolve clear the undo history, as in
+  Bindery.
+- **Out of date.** Vellum watches its project while connected and reports a newer version on
+  the server with `serverChanged`, off the display thread. Vernacular shows it: the Out of date
+  overlay on the document's icon, and "out of date" in the window title and status line. Nothing
+  changes until the user runs Update or Sync.
+- **Element state and conflicts.** The overlays, read-only rules and conflict dialog are the
+  ones shared models already use. An Update or Sync that conflicts lists the conflicts through
+  Bindery's `EDocumentConflicts`, as CDO does, and Resolve Conflicts opens Vernacular's conflict
+  dialog. The few places in `org.vernacular.cdo.ui` that name CDO's document (finding the
+  engine, Rollback, branches and history) move behind the engine they belong to, so the dialog,
+  element state and lock overlays serve both engines. Vellum has no locks, branches or history
+  view in this stage.
+- **Commands.** Bindery's `engine.vellum.ui` adds Commit, Update and Sync handlers of its own.
+  Vernacular's File menu uses its own actions instead, because they wrap the change batch and
+  open Vernacular's conflict dialog; it reuses Bindery's icons and overlays.
 
 ## Diagrams
 
@@ -1313,10 +1333,9 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
 - **Diagrams.** Vernacular's own diagram editor on GEF Classic, not Sirius. Diagrams are named
   and declared on their root's class, open as editor tabs, and keep positions moved by hand per
   user, outside the model and the server.
+- **Vellum is the first offline engine.** Vernacular wraps Update, Sync and Resolve in one
+  change batch itself; out of date is shown, never acted on, until the user updates.
 
 ## Open questions
 
-- **The first offline engine.** CDO workspaces are in Eclipse 2025-09 and use the same server
-  as the online engine, but they're an offline mode of CDO rather than Bindery's separate offline
-  engines. EMFStore matches the spec but has no release for Eclipse 2025-09. Vellum matches it best
-  but isn't built yet.
+None at present.
