@@ -359,7 +359,7 @@ in [customization.md](customization.md#diagrams).
 | ✅ | `org.vernacular.diagram.ui` and its feature: a diagram editor showing nodes and edges with Vernacular's labels, icons and decorators, updated through the dependency engine; Zest layouts; positions kept per user in a layout file, beside the document for a file; Open Diagram on context menus and the Window menu |
 | ✅ | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
 | ✅ | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
-| | Librarian: a diagram of writers and their books |
+| ✅ | Librarian: a diagram of writers and their books |
 
 ## Stage 21: Working offline
 

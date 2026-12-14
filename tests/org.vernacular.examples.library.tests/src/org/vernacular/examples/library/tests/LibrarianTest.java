@@ -325,6 +325,63 @@ class LibrarianTest {
 	}
 
 	@Test
+	void drawsItsWritersAndTheirBooks() throws Exception {
+		document.createNew(URI.createFileURI(folder.resolve("drawn.library").toString()));
+		EditingDomain domain = document.getEditingDomain();
+		EObject library = document.getRoot();
+		EObject herbert = EcoreUtil.create(Library.WRITER);
+		herbert.eSet(Library.WRITER.getEStructuralFeature("name"), "Frank Herbert");
+		EObject dune = EcoreUtil.create(Library.BOOK);
+		dune.eSet(Library.BOOK.getEStructuralFeature("title"), "Dune");
+		dune.eSet(Library.BOOK.getEStructuralFeature("author"), herbert);
+		EObject anonymous = EcoreUtil.create(Library.BOOK);
+		anonymous.eSet(Library.BOOK.getEStructuralFeature("title"), "Beowulf");
+		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_WRITERS, herbert));
+		domain.getCommandStack()
+				.execute(AddCommand.create(domain, library, Library.LIBRARY_BOOKS, List.of(dune, anonymous)));
+
+		// Open Diagram on the Window menu offers the diagram in model/library.vernacular.
+		org.eclipse.jface.action.MenuManager open = org.vernacular.diagram.ui.OpenDiagramItems.items(page(),
+				document, library);
+		assertNotNull(open);
+		org.eclipse.jface.action.IAction writersAndBooks = ((org.eclipse.jface.action.ActionContributionItem) open
+				.getItems()[0]).getAction();
+		assertEquals("Writers and books", writersAndBooks.getText());
+		writersAndBooks.run();
+		settle();
+		org.vernacular.diagram.ui.DiagramEditor editor = (org.vernacular.diagram.ui.DiagramEditor) page()
+				.getActiveEditor();
+		assertEquals(3, editor.getContent().nodes().size(), "a writer and two books");
+		assertEquals(1, editor.getContent().edges().size(), "Dune to its author");
+		assertEquals(org.vernacular.edit.diagram.NodeShape.ELLIPSE,
+				editor.getContent().nodes().stream().filter(node -> node.object() == herbert).findFirst()
+						.orElseThrow().style().shape());
+		org.eclipse.swt.graphics.RGB red = new org.eclipse.swt.graphics.RGB(0xb4, 0x23, 0x18);
+		assertEquals(red, editor.getFigure(anonymous).getForegroundColor().getRGB(), "a book without an author");
+		assertFalse(red.equals(editor.getFigure(dune).getForegroundColor().getRGB()));
+
+		List<String> tools = new ArrayList<>();
+		for (Object drawer : editor.getPalette().getChildren()) {
+			if (drawer instanceof org.eclipse.gef.palette.PaletteDrawer entries) {
+				for (Object entry : entries.getChildren()) {
+					tools.add(((org.eclipse.gef.palette.PaletteEntry) entry).getLabel());
+				}
+			}
+		}
+		assertEquals(List.of("Writer", "Book", "Author"), tools);
+
+		// Drawing a line from Beowulf to Frank Herbert makes him its author, as the palette's Author tool does.
+		domain.getCommandStack().execute(org.vernacular.diagram.ui.DiagramCommands.connect(domain,
+				editor.getDiagram().edges().get(0), anonymous, herbert));
+		settle();
+		assertSame(herbert, anonymous.eGet(Library.BOOK.getEStructuralFeature("author")));
+		assertEquals(2, editor.getContent().edges().size());
+		assertFalse(red.equals(editor.getFigure(anonymous).getForegroundColor().getRGB()), "attributed now");
+		assertEquals(2, herbert.eGet(Library.WRITER_BOOK_COUNT));
+		page().closeEditor(editor, false);
+	}
+
+	@Test
 	void flagsBooksWithoutAnAuthorUnlessThePreferenceIsOff() {
 		Preferences preferences = Preferences.getDefault();
 		assertTrue(preferences.getBoolean("flagUnattributed"), "declared in model/library.vernacular");

@@ -10,6 +10,13 @@
     <features name="books" order="title">
       <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
     </features>
+    <diagrams name="Writers and books" layout="spring">
+      <nodes path="writers" shape="ellipse" background="#e6eefc"/>
+      <nodes path="books" shape="rounded" background="#fff6d8">
+        <styles condition="no author" foreground="#b42318"/>
+      </nodes>
+      <edges source="Book" reference="author" arrow="open"/>
+    </diagrams>
   </classes>
   <classes name="Writer" label="{name}">
     <wizard title="Writer">
