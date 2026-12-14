@@ -59,6 +59,7 @@
     <module>bundles/org.vernacular.app.ui</module>
     <module>bundles/org.vernacular.transaction</module>
     <module>bundles/org.vernacular.cdo.ui</module>
+    <module>bundles/org.vernacular.vellum</module>
     <module>bundles/org.vernacular.diagram.ui</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>
@@ -81,6 +82,7 @@
     <module>tests/org.vernacular.transaction.tests</module>
     <module>tests/org.vernacular.diagram.ui.tests</module>
     <module>tests/org.vernacular.cdo.tests</module>
+    <module>tests/org.vernacular.vellum.tests</module>
     <module>tests/org.vernacular.app.codegen.tests</module>
     <module>tests/org.vernacular.file.ui.tests</module>
     <module>tests/org.vernacular.examples.library.tests</module>

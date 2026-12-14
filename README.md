@@ -2007,6 +2007,35 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   starts a branch at the selected commit. Applications add their own File menu actions after
   these with `DocumentActions.addMenuAction`.
 
+### Working offline
+
+`org.vernacular.vellum` opens models on a Vellum server through Bindery's Vellum engine, over
+[EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The document is a local copy of the model
+(`vellum://<server>/<project>/<model>`): Open checks it out, or resumes the copy already there,
+and Save keeps changes in the copy, with or without the server. `OfflineModels` reaches the
+server:
+
+- `commit(document)` saves the local copy, once the save participants agree, and sends its
+  changes. A copy behind the server fails with EDOC-703; Sync brings it up to date first.
+- `update(document)` brings the server's newer versions in as one change batch, as another user's
+  commit to a model shared online arrives: what depends on the changes refreshes once, reactions
+  don't run, there's no undo entry, and the document's listeners hear `changedByOthers`.
+- `sync(document)` saves, updates and commits.
+- An Update or Sync that conflicts with changes not yet committed changes nothing and fails with
+  EDOC-702. The document's conflicts then list each element, with my value and theirs, and
+  listeners hear `conflictsChanged`; `resolve(document, choices)` merges the newer versions in,
+  keeping theirs or mine for each element, as one change batch. My kept changes stay to commit.
+- `share(document)` and `checkout(document, uri)` serve applications that turn off sharing on
+  New or checking out on Open (`VellumDocumentEngine.OPTION_SHARE_ON_NEW` and
+  `OPTION_CHECKOUT_ON_OPEN`).
+- While connected, a document watches the server. When the server has a newer version, listeners
+  hear `serverChanged` and `isOutOfDate(document)` is true; the model doesn't change until the
+  user updates or syncs.
+
+Each returns a diagnostic: OK, or Bindery's error. `isCommitNeeded(document)` says whether the
+copy has changes the server hasn't received. The File menu, overlays and conflict dialog follow in
+stage 21's next pull request.
+
 ## Where each customization goes
 
 Vernacular reads an application's customizations from four places. Each kind belongs in one of
