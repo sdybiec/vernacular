@@ -216,10 +216,7 @@ public class ModelDocument {
 				return;
 			}
 			try {
-				ChangeBatches current = batches;
-				if (current != null && current.isOpen()) {
-					current.end();
-				}
+				endIncoming();
 			} finally {
 				Reactions current = reactions;
 				if (current != null) {
@@ -230,6 +227,18 @@ public class ModelDocument {
 				if (document == edocument) {
 					updateConflicts();
 					fire(listener -> listener.changedByOthers(ModelDocument.this));
+				}
+			});
+		}
+
+		@Override
+		public void serverChanged(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					fire(listener -> listener.serverChanged(ModelDocument.this));
 				}
 			});
 		}
@@ -386,6 +395,89 @@ public class ModelDocument {
 				blocking.setUndoBlocked(now);
 			}
 			fire(listener -> listener.conflictsChanged(this, now));
+		}
+	}
+
+	/**
+	 * An action of the open model's engine that brings other users' changes
+	 * in, such as an offline engine's Update, Sync or Resolve.
+	 */
+	@FunctionalInterface
+	public interface IncomingAction {
+		/** @param document the open model's Bindery document */
+		void run(EDocument document) throws EDocumentException;
+	}
+
+	/**
+	 * Runs an action that brings other users' changes in as one change batch,
+	 * in which reactions don't run, as for another user's commit to a model
+	 * shared online. For engines that tell listeners only {@code updated},
+	 * after the changes, such as Bindery's offline engines: an online engine
+	 * starts the batch itself with {@code updating}. Afterward the listeners
+	 * hear {@link DocumentListener#changedByOthers changedByOthers}, if the
+	 * engine said the model was updated, and
+	 * {@link DocumentListener#conflictsChanged conflictsChanged}, if the action
+	 * found or resolved conflicts, through the shared event executor.
+	 *
+	 * @return OK, or the action's error, such as EDOC-702 when an offline
+	 *         Update conflicts
+	 */
+	public Diagnostic bringIn(IncomingAction action) {
+		Objects.requireNonNull(action, "action");
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		EDocument current = edocument;
+		incoming.updating(current);
+		try {
+			bindery(domain, () -> {
+				action.run(current);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		} finally {
+			// The engine ends the batch when it tells listeners updated; an action that changed nothing doesn't.
+			endIncoming();
+			Reactions paused = reactions;
+			if (paused != null) {
+				paused.setPaused(false);
+			}
+			sharedEvents.execute(() -> {
+				if (current == edocument) {
+					updateConflicts();
+				}
+			});
+			fireDirtyIfChanged();
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Ends the change batch of other users' changes. Ending it sends only the
+	 * derived values' notifications, which change nothing stored, but EMF
+	 * marks a resource modified on any notification: a resource the engine
+	 * has just saved, as an offline engine's Update does before it tells
+	 * listeners {@code updated}, stays unmodified.
+	 */
+	private void endIncoming() {
+		ChangeBatches current = batches;
+		if (current == null || !current.isOpen()) {
+			return;
+		}
+		List<org.eclipse.emf.ecore.resource.Resource> unmodified = new ArrayList<>();
+		AdapterFactoryEditingDomain open = domain;
+		if (open != null) {
+			for (org.eclipse.emf.ecore.resource.Resource resource : open.getResourceSet().getResources()) {
+				if (resource.isTrackingModification() && !resource.isModified()) {
+					unmodified.add(resource);
+				}
+			}
+		}
+		try {
+			current.end();
+		} finally {
+			unmodified.forEach(resource -> resource.setModified(false));
 		}
 	}
 

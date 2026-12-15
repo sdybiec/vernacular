@@ -61,4 +61,13 @@ public interface DocumentListener {
 	 */
 	default void branchChanged(ModelDocument document, String branch) {
 	}
+
+	/**
+	 * The server holds a newer version of the model than this copy of it,
+	 * which is out of date until the user brings the version in, such as with
+	 * an offline engine's Update or Sync. The model doesn't change. Called as
+	 * {@link #changedByOthers} is.
+	 */
+	default void serverChanged(ModelDocument document) {
+	}
 }

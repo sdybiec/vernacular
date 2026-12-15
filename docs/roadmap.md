@@ -369,8 +369,8 @@ design is in [customization.md](customization.md#working-offline).
 
 | | |
 |---|---|
-| | The design note and this stage: Vellum as the first offline engine |
-| | `org.vernacular.vellum`: offline documents headless. Commit, Update, Sync, Share and Checkout through the document, with Update, Sync and Resolve each bringing other users' versions in as one change batch; out of date and element state; conflicts through the same conflict model as CDO. Tested against EMFStore-NG's server in process |
+| ✅ | The design note and this stage: Vellum as the first offline engine |
+| ✅ | `org.vernacular.vellum`: offline documents headless. Commit, Update, Sync, Share and Checkout through the document, with Update, Sync and Resolve each bringing other users' versions in as one change batch; out of date and element state; conflicts through the same conflict model as CDO. Tested against EMFStore-NG's server in process |
 | | `org.vernacular.vellum.ui`: Commit, Update and Sync in the File menu; the Out of date overlay, with "out of date" in the window title and status line; element state and conflict overlays; Resolve Conflicts through Vernacular's conflict dialog, which no longer needs CDO |
 | | CI and the install check with EMFStore-NG's bundles |
 | | Librarian offline: a Vellum model checked out, changed disconnected, updated and synced |
