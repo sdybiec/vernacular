@@ -13,8 +13,13 @@ import java.util.List;
 
 import org.vernacular.app.ui.ModelApplication;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+import org.vernacular.vellum.ui.OfflineActions;
 
-/** Librarian: an application for one library file. */
+/**
+ * Librarian: an application for one library, in a file or checked out from a
+ * Vellum server to work on offline (File &gt; Open from Server..., then
+ * Commit, Update and Sync).
+ */
 public class LibraryApplication extends ModelApplication {
 
 	/** The application's id. */
@@ -25,7 +30,9 @@ public class LibraryApplication extends ModelApplication {
 
 	@Override
 	protected ModelWorkbenchAdvisor createAdvisor() {
-		return new ModelWorkbenchAdvisor(Library.getDocument(), NAME, LibraryPerspective.ID,
-				List.of(Library.EXTENSION));
+		ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(Library.getDocument(), NAME,
+				LibraryPerspective.ID, List.of(Library.EXTENSION));
+		OfflineActions.install(advisor);
+		return advisor;
 	}
 }

@@ -2112,6 +2112,9 @@ reflective item providers, and four small classes. Its file and annotations set 
 - a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
   their authors as lines, and books without an author in red. Its palette creates writers and
   books, and its Author tool draws a line from a book to its writer.
+- working offline: File > Open from Server... checks a library out from a Vellum server, and
+  Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
+  `LibraryApplication`). The window title says "out of date" while the server has a newer version.
 
 Its code (`Library.createBehavior()` and `Library.getDocument()`) adds:
 - a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";
@@ -2129,7 +2132,9 @@ application `org.vernacular.examples.library.application`.
 
 `tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
-the preference, importing and exporting, and the diagram.
+the preference, importing and exporting, and the diagram. `LibrarianOfflineTest` starts a
+Vellum server in process: it checks a library out, changes it while the server is down, then
+updates and syncs once it is back.
 
 ## Building
 
