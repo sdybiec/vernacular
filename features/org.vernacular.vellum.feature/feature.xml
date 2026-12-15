@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Optional: only applications that work offline on models from a Vellum server install it. It holds
+     Bindery's Vellum engine, the EMFStore-NG client bundles it is built on (which have no release yet,
+     so Vernacular ships them, built from the commit Bindery pins), and Vernacular's offline models and
+     their Commit, Update and Sync (org.vernacular.vellum and org.vernacular.vellum.ui). SLF4J comes from
+     the Eclipse release the repository references. -->
+<feature
+      id="org.vernacular.vellum.feature"
+      label="Vernacular Offline Models"
+      version="0.1.0.qualifier"
+      provider-name="Vernacular">
+   <description>
+      Working offline on models from a Vellum server, with Bindery's Vellum engine over EMFStore-NG: Commit, Update, Sync and conflicts in Vernacular applications.
+   </description>
+   <copyright>
+      Copyright (c) 2026 Vernacular contributors.
+      Bindery: Copyright (c) 2026 Bindery contributors.
+      EMFStore-NG: Human Factor.
+   </copyright>
+   <license url="https://www.eclipse.org/legal/epl-2.0/">
+      This program and the accompanying materials are made available under the terms of the
+      Eclipse Public License 2.0, which is available at https://www.eclipse.org/legal/epl-2.0/.
+      SPDX-License-Identifier: EPL-2.0
+   </license>
+   <requires>
+      <import feature="org.vernacular.feature" version="0.1.0" match="greaterOrEqual"/>
+   </requires>
+   <!-- Bindery's Vellum engine, and its icons and overlays -->
+   <plugin
+         id="com.humanfactor.bindery.engine.vellum"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.bindery.engine.vellum.ui"
+         version="0.0.0"/>
+   <!-- EMFStore-NG's client -->
+   <plugin
+         id="com.humanfactor.emf.repository-core"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.repository-client"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.repository-clientkit"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.repository-clientkit-emf"
+         version="0.0.0"/>
+   <plugin
+         id="com.vellum.ui.host"
+         version="0.0.0"/>
+   <!-- Vernacular -->
+   <plugin
+         id="org.vernacular.vellum"
+         version="0.0.0"/>
+   <plugin
+         id="org.vernacular.vellum.ui"
+         version="0.0.0"/>
+</feature>

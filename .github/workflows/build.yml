@@ -113,8 +113,8 @@ jobs:
           key: ${{ env.ECLIPSE_PLATFORM }}
       - name: Install from the repository
         # Installs the features into a bare Eclipse platform, as Install New Software would:
-        # Bindery comes from the repository, EMF (Transaction and Validation too) and the rest from
-        # the Eclipse release it references.
+        # Bindery and EMFStore-NG's client come from the repository, EMF (Transaction and Validation
+        # too) and the rest from the Eclipse release it references.
         run: |
           [ -f eclipse-platform.tar.gz ] || curl -sSLf -o eclipse-platform.tar.gz "$ECLIPSE_PLATFORM"
           mkdir install-check
@@ -122,7 +122,7 @@ jobs:
           install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
             -followReferences \
             -repository "file:$PWD/vernacular/releng/org.vernacular.repository/target/repository" \
-            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.diagram.feature.feature.group,org.vernacular.cdo.feature.feature.group
+            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.diagram.feature.feature.group,org.vernacular.cdo.feature.feature.group,org.vernacular.vellum.feature.feature.group
       - name: Build a generated application against the repository
         # Uses docs/vernacular.target, as an application developer would, then exports the
         # application as a product and starts it.

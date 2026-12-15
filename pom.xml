@@ -71,6 +71,7 @@
     <module>features/org.vernacular.transaction.feature</module>
     <module>features/org.vernacular.diagram.feature</module>
     <module>features/org.vernacular.cdo.feature</module>
+    <module>features/org.vernacular.vellum.feature</module>
     <module>releng/org.vernacular.repository</module>
     <module>examples/org.vernacular.examples.library</module>
     <module>tests/org.vernacular.validation.tests</module>
