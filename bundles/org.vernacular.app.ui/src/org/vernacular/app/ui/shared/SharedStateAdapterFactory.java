@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.vernacular.cdo.ui;
+package org.vernacular.app.ui.shared;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -18,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import org.eclipse.emf.common.notify.Adapter;
@@ -56,7 +57,9 @@ import com.humanfactor.bindery.ui.EDocumentImages;
 /**
  * Adds Bindery's state overlays to the icons of a shared model's objects: New
  * and Changed in the top left, Conflict in the top right, and the lock overlays
- * in the bottom right, as a Bindery editor draws them. They join the
+ * in the bottom right, as a Bindery editor draws them; and Out of date in the
+ * top right of the model's top objects, where the engine tells
+ * ({@link #setOutOfDate}). They join the
  * application's decorators and validation's overlay through the decorator
  * layer, one decoration per corner by priority, and each can be moved with
  * {@link #setOverlay}. Objects in a model that isn't shared, and objects not
@@ -79,7 +82,12 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 		/** Locked by this user. */
 		LOCKED_BY_YOU,
 		/** Locked by another user; outranks {@link #LOCKED_BY_YOU}. */
-		LOCKED_BY_OTHERS
+		LOCKED_BY_OTHERS,
+		/**
+		 * On the model's top objects, the server has a newer version than the
+		 * local copy, until Update or Sync brings it in; Conflict outranks it.
+		 */
+		OUT_OF_DATE
 	}
 
 	/** Above validation's overlay, so a shared state shows in a corner they share. */
@@ -91,6 +99,7 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 	private final Supplier<EDocument> document;
 	private final Map<Overlay, Placement> placements = Collections.synchronizedMap(new EnumMap<>(Overlay.class));
 	private final Map<EObject, Set<Overlay>> shown = Collections.synchronizedMap(new WeakHashMap<>());
+	private volatile Predicate<EDocument> outOfDate = shared -> false;
 
 	/**
 	 * @param decorated the item providers below
@@ -106,6 +115,19 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 		place(Overlay.CONFLICT, images.getOverlay(EDocumentObjectState.CONFLICT), Corner.TOP_RIGHT);
 		place(Overlay.LOCKED_BY_YOU, images.get("ovr_locked_by_you"), Corner.BOTTOM_RIGHT);
 		place(Overlay.LOCKED_BY_OTHERS, images.get("ovr_locked_by_others"), Corner.BOTTOM_RIGHT);
+		placements.put(Overlay.OUT_OF_DATE,
+				new Placement(images.get("ovr_out_of_date"), Corner.TOP_RIGHT, DEFAULT_PRIORITY - 1));
+	}
+
+	/**
+	 * Tells whether the open document is out of date, for the Out of date
+	 * overlay on its top objects. Bindery's document interface doesn't say, so
+	 * the engine's own front end supplies it, such as Vellum's; by default
+	 * never.
+	 */
+	public void setOutOfDate(Predicate<EDocument> outOfDate) {
+		this.outOfDate = Objects.requireNonNull(outOfDate, "outOfDate");
+		refresh();
 	}
 
 	private void place(Overlay overlay, Object image, Corner corner) {
@@ -154,6 +176,10 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 			overlays.add(Overlay.CHANGED);
 		} else if (state == EDocumentObjectState.CONFLICT) {
 			overlays.add(Overlay.CONFLICT);
+		}
+		if (eObject.eContainer() == null && eObject.eResource() == shared.getRootResource()
+				&& outOfDate.test(shared)) {
+			overlays.add(Overlay.OUT_OF_DATE);
 		}
 		EDocumentLocks locks = shared.getLocks();
 		EDocumentLocks.LockState lock = locks == null ? EDocumentLocks.LockState.NONE : locks.getLockState(eObject);

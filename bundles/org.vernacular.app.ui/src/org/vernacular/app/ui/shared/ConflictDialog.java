@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.vernacular.cdo.ui;
+package org.vernacular.app.ui.shared;
 
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
@@ -152,7 +152,9 @@ public class ConflictDialog extends TitleAreaDialog {
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
 		createButton(parent, IDialogConstants.OK_ID, "Resolve", true);
-		createButton(parent, ROLL_BACK_ID, "Roll Back", false);
+		if (choices.isRollBackOffered()) {
+			createButton(parent, ROLL_BACK_ID, "Roll Back", false);
+		}
 		createButton(parent, IDialogConstants.CANCEL_ID, IDialogConstants.CANCEL_LABEL, false);
 	}
 

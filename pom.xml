@@ -60,6 +60,7 @@
     <module>bundles/org.vernacular.transaction</module>
     <module>bundles/org.vernacular.cdo.ui</module>
     <module>bundles/org.vernacular.vellum</module>
+    <module>bundles/org.vernacular.vellum.ui</module>
     <module>bundles/org.vernacular.diagram.ui</module>
     <module>bundles/org.vernacular.app.codegen</module>
     <module>bundles/org.vernacular.app.codegen.ui</module>

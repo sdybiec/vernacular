@@ -42,6 +42,8 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	private final String applicationName;
 	private final String perspectiveId;
 	private final DocumentActions documentActions;
+	private final List<java.util.function.Function<ModelDocument, String>> titleNotes = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private final List<Runnable> titleUpdaters = new java.util.concurrent.CopyOnWriteArrayList<>();
 
 	/** The advisor of the running workbench, or {@code null}. */
 	private static volatile ModelWorkbenchAdvisor running;
@@ -75,6 +77,38 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 
 	public ModelDocument getDocument() {
 		return document;
+	}
+
+	/**
+	 * Adds a note the main window shows after the model's name in its title
+	 * and in its status line while it applies, such as "out of date" for a
+	 * local copy the server has a newer version of. The note is asked again
+	 * whenever the title is; {@code null} or blank shows none. Call
+	 * {@link #updateTitle()} when its answer changes without a document event.
+	 */
+	public ModelWorkbenchAdvisor addTitleNote(java.util.function.Function<ModelDocument, String> note) {
+		titleNotes.add(java.util.Objects.requireNonNull(note, "note"));
+		updateTitle();
+		return this;
+	}
+
+	/** The notes that apply now, in the order they were added. */
+	public List<String> getTitleNotes() {
+		if (!document.isOpen()) {
+			return List.of();
+		}
+		return titleNotes.stream().map(note -> note.apply(document))
+				.filter(text -> text != null && !text.isBlank()).toList();
+	}
+
+	/** The main window's title as it is shown: {@link #title} with the notes that apply. */
+	public String getTitle() {
+		return title(applicationName, document, getTitleNotes());
+	}
+
+	/** Shows the main window's title and status line again. Call it on the display thread. */
+	public void updateTitle() {
+		titleUpdaters.forEach(Runnable::run);
 	}
 
 	public DocumentActions getDocumentActions() {
@@ -199,6 +233,16 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		return (document.isDirty() ? "*" : "") + uri.lastSegment() + " - " + applicationName;
 	}
 
+	/** {@link #title(String, ModelDocument)} with notes in parentheses after the model's name, such as "out of date". */
+	public static String title(String applicationName, ModelDocument document, List<String> notes) {
+		String plain = title(applicationName, document);
+		String suffix = " - " + applicationName;
+		if (notes.isEmpty() || !plain.endsWith(suffix)) {
+			return plain;
+		}
+		return plain.substring(0, plain.length() - suffix.length()) + " (" + String.join(", ", notes) + ")" + suffix;
+	}
+
 	/** When a commit was made, in the user's time zone, to the minute. */
 	public static String commitTime(com.humanfactor.bindery.core.EDocumentCommit commit) {
 		return java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,
@@ -238,7 +282,23 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 				public void branchChanged(ModelDocument changed, String branch) {
 					updateTitle();
 				}
+
+				@Override
+				public void changedByOthers(ModelDocument changed) {
+					updateTitle();
+				}
+
+				@Override
+				public void conflictsChanged(ModelDocument changed, boolean conflicts) {
+					updateTitle();
+				}
+
+				@Override
+				public void serverChanged(ModelDocument changed) {
+					updateTitle();
+				}
 			};
+			private final Runnable titleRefresher = this::updateTitle;
 
 			@Override
 			public ActionBarAdvisor createActionBarAdvisor(IActionBarConfigurer actionBars) {
@@ -252,17 +312,30 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 				window.setShowCoolBar(true);
 				window.setShowStatusLine(true);
 				window.setShowPerspectiveBar(false);
-				window.setTitle(title(applicationName, document));
+				window.setTitle(getTitle());
 				document.addListener(titleUpdater);
+				titleUpdaters.add(titleRefresher);
+			}
+
+			@Override
+			public void postWindowOpen() {
+				updateTitle();
 			}
 
 			@Override
 			public void postWindowClose() {
 				document.removeListener(titleUpdater);
+				titleUpdaters.remove(titleRefresher);
 			}
 
 			private void updateTitle() {
-				getWindowConfigurer().setTitle(title(applicationName, document));
+				List<String> notes = getTitleNotes();
+				getWindowConfigurer().setTitle(title(applicationName, document, notes));
+				org.eclipse.jface.action.IStatusLineManager status = getWindowConfigurer().getActionBarConfigurer()
+						.getStatusLineManager();
+				if (status != null) {
+					status.setMessage(notes.isEmpty() ? null : String.join(", ", notes));
+				}
 			}
 		};
 	}

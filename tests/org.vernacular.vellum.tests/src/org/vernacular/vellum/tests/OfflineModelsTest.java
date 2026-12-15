@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -88,16 +87,7 @@ class OfflineModelsTest {
 	static void startServer() throws Exception {
 		// EMFStore-NG finds a dynamic model's package in the global registry.
 		EPackage.Registry.INSTANCE.put(M.ePackage.getNsURI(), M.ePackage);
-		// With version events, which an open document watches to know it is out of date.
-		ServerLauncher.Config.Tuning none = ServerLauncher.Config.Tuning.none();
-		ServerLauncher.Config.Tuning withEvents = new ServerLauncher.Config.Tuning(none.rateLimitMax(),
-				none.rateLimitWindowMillis(), none.admissionMaxConcurrent(), none.logLevel(), none.tracingSampleRate(),
-				none.httpProvider(), none.requestTimeoutMillis(), true, none.presenceEnabled(), none.presenceRelay(),
-				none.speculationEnabled(), none.allowedOrigins(), none.uiDir(), none.blobDir(), none.region(),
-				none.tenantRegions(), none.projectTenants(), none.operations());
-		server = ServerLauncher.launch(new ServerLauncher.Config(0, 0, -1, null, null, null, Map.of("admin", "admin"),
-				Set.of("admin"), ServerLauncher.Config.Auth.memory(), null, null, 5, 4, null, null, null, null, null,
-				null, 10, withEvents));
+		server = VellumTestServer.launch();
 	}
 
 	@AfterAll
@@ -158,11 +148,11 @@ class OfflineModelsTest {
 	}
 
 	private static EDocumentCredentialProvider admin() {
-		return request -> new EDocumentCredentialProvider.Credentials("admin", "admin".toCharArray());
+		return VellumTestServer.admin();
 	}
 
 	private static Map<String, Object> signedIn() {
-		return Map.of(EDocument.OPTION_CREDENTIAL_PROVIDER, admin());
+		return VellumTestServer.signedIn();
 	}
 
 	/** Sam creates the crew with Ann Lee in it, which New shares; Dana opens it. */

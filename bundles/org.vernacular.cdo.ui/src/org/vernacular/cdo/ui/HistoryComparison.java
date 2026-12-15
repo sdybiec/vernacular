@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.vernacular.app.ui.shared.ConflictChoices;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.DisplayNames;
 import org.vernacular.edit.value.ValueEditors;

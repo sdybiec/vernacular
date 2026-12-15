@@ -1981,7 +1981,8 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   on top) or theirs; an object they deleted can only keep theirs. **Roll Back** discards every
   uncommitted change, and Cancel leaves the conflicts for **File > Resolve Conflicts...**. Values
   are shown with the value editors' text, and passwords stay hidden. Replace the dialog with
-  `setConflictResolver`, which gets a `ConflictChoices` to fill in. A commit refused because
+  `setConflictResolver`, which gets a `ConflictChoices` to fill in (`org.vernacular.app.ui.shared`,
+  with the dialog and `SharedStateAdapterFactory`, so offline models use them too). A commit refused because
   another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
   user.
 - **History.** File > History opens the History view (`HistoryView.ID`; add it to the
@@ -2033,8 +2034,37 @@ server:
   user updates or syncs.
 
 Each returns a diagnostic: OK, or Bindery's error. `isCommitNeeded(document)` says whether the
-copy has changes the server hasn't received. The File menu, overlays and conflict dialog follow in
-stage 21's next pull request.
+copy has changes the server hasn't received.
+
+`org.vernacular.vellum.ui` puts them in a workbench application. Install it once, when the
+application creates its workbench advisor:
+
+```java
+protected ModelWorkbenchAdvisor createAdvisor() {
+	ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(document, "Librarian", PERSPECTIVE, List.of("library"));
+	OfflineActions.install(advisor);
+	return advisor;
+}
+```
+
+- **Commit, Update and Sync** follow Save As... in the File menu and Save in the toolbar, with
+  Bindery's Vellum icons, then **Resolve Conflicts...**. Each is enabled from the local copy's
+  state: Commit while it has changes the server hasn't received, none of them while objects are
+  in conflict. Update saves unsaved changes first, as Commit and Sync do. A Commit behind the
+  server (EDOC-703) says so; Sync brings their versions in and commits.
+- **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
+  model on a Vellum server, which it checks out. `getShareAction()` and `getCheckoutAction()`
+  are in no menu, for applications that turn off sharing on New or checking out on Open.
+- **Out of date.** While the server has a newer version than the local copy, the model's top
+  objects show Bindery's Out of date overlay in the top right, and the window title and status
+  line say "out of date", until Update or Sync brings it in. Other front ends can add notes of
+  their own with `ModelWorkbenchAdvisor.addTitleNote`.
+- **Overlays.** Objects saved and not yet committed show New or Changed, and objects an Update or
+  Sync left in conflict show Conflict, as for shared models.
+- **Conflicts.** An Update or Sync that conflicts asks once with the conflict dialog shared
+  models use, without Roll Back, which Vellum doesn't have: keep mine or theirs for each object,
+  then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog with
+  `setConflictResolver`.
 
 ## Where each customization goes
 
