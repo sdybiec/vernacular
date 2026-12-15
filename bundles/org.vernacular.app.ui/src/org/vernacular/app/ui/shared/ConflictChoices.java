@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.vernacular.cdo.ui;
+package org.vernacular.app.ui.shared;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,7 +38,7 @@ public final class ConflictChoices {
 	public enum Outcome {
 		/** Resolve each object as chosen, then commit again. */
 		RESOLVE,
-		/** Discard every uncommitted change. */
+		/** Discard every uncommitted change, where {@linkplain #isRollBackOffered() offered}. */
 		ROLL_BACK,
 		/** Leave the conflicts for later. */
 		CANCEL
@@ -54,6 +54,7 @@ public final class ConflictChoices {
 
 	private final List<Row> rows;
 	private final Map<EObject, Resolution> choices = new LinkedHashMap<>();
+	private boolean rollBack = true;
 
 	/**
 	 * @param conflicts the conflicts Bindery reports
@@ -77,7 +78,7 @@ public final class ConflictChoices {
 	}
 
 	/** A value as the value editors show it: none as "(none)", lists joined with commas, passwords hidden. */
-	static String text(EObject object, EStructuralFeature feature, Object value, Function<Object, String> labels,
+	public static String text(EObject object, EStructuralFeature feature, Object value, Function<Object, String> labels,
 			ValueEditors editors) {
 		if (value == null) {
 			return "(none)";
@@ -127,6 +128,21 @@ public final class ConflictChoices {
 			throw new IllegalArgumentException("Another user deleted " + row.label() + "; only theirs can be kept");
 		}
 		choices.put(element, resolution);
+	}
+
+	/**
+	 * Whether Roll Back is offered: true by default, for engines that can
+	 * discard uncommitted changes, such as CDO's; false for those that can't,
+	 * such as Vellum's, whose conflicts are resolved or left for later.
+	 */
+	public boolean isRollBackOffered() {
+		return rollBack;
+	}
+
+	/** Offers Roll Back or not. */
+	public ConflictChoices setRollBackOffered(boolean offered) {
+		this.rollBack = offered;
+		return this;
 	}
 
 	/** Every choice, to hand to Bindery's {@code resolve}. */

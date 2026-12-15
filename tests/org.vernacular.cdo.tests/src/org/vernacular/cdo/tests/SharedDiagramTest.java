@@ -45,7 +45,7 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ui.DocumentActions;
 import org.vernacular.app.ui.Interaction;
 import org.vernacular.cdo.ui.SharedModels;
-import org.vernacular.cdo.ui.SharedStateAdapterFactory.Overlay;
+import org.vernacular.app.ui.shared.SharedStateAdapterFactory.Overlay;
 import org.vernacular.diagram.ui.DiagramCommands;
 import org.vernacular.diagram.ui.DiagramEditor;
 import org.vernacular.diagram.ui.NodeFigure;

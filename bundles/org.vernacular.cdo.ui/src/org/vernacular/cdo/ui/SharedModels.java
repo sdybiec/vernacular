@@ -29,6 +29,10 @@ import org.eclipse.emf.spi.cdo.InternalCDOView;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.swt.widgets.Display;
+import org.vernacular.app.ui.shared.ConflictChoices;
+import org.vernacular.app.ui.shared.ConflictDialog;
+import org.vernacular.app.ui.shared.ConflictResolver;
+import org.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.QuerySearch;
@@ -168,7 +172,7 @@ public final class SharedModels {
 		public void conflictsChanged(ModelDocument changed, boolean conflicts) {
 			refresh();
 			// Another user's commit left objects in conflict: ask what to keep, once the event is over.
-			if (conflicts && !resolving && !resolvePending) {
+			if (conflicts && isCdo() && !resolving && !resolvePending) {
 				resolvePending = true;
 				display.execute(() -> {
 					resolvePending = false;
@@ -193,7 +197,8 @@ public final class SharedModels {
 		newBranchAction.setId("org.vernacular.cdo.ui.newBranch");
 		mergeBranchAction.setId("org.vernacular.cdo.ui.mergeBranch");
 		document.addLabelLayer(below -> {
-			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, document::getEDocument);
+			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below,
+					() -> document.getEDocument() instanceof CdoDocument cdo ? cdo : null);
 			layers.add(layer);
 			return layer;
 		});
@@ -321,7 +326,7 @@ public final class SharedModels {
 
 	/** Enables the actions from the document's state. */
 	public void update() {
-		boolean writable = document.isOpen() && document.isShared() && !document.isReadOnly();
+		boolean writable = isCdo() && !document.isReadOnly();
 		commitAction.setEnabled(writable && document.isDirty());
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && document.hasConflicts());
@@ -331,6 +336,11 @@ public final class SharedModels {
 		switchBranchAction.setEnabled(branches && !document.isDirty());
 		newBranchAction.setEnabled(branches && !document.isDirty());
 		mergeBranchAction.setEnabled(branches && !document.isReadOnly());
+	}
+
+	/** Whether the open document is a CDO model; offline engines have front ends of their own. */
+	private boolean isCdo() {
+		return document.isOpen() && document.getEDocument() instanceof CdoDocument;
 	}
 
 	/** Lock: takes write locks on the selected objects of a shared model, not their contents. */
@@ -461,7 +471,7 @@ public final class SharedModels {
 	private void resolveConflicts() {
 		EDocument shared = document.getEDocument();
 		EDocumentConflicts conflicts = shared == null ? null : shared.getConflicts();
-		if (resolving || conflicts == null || conflicts.getConflicts().isEmpty()) {
+		if (resolving || !isCdo() || conflicts == null || conflicts.getConflicts().isEmpty()) {
 			return;
 		}
 		resolving = true;

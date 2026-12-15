@@ -1030,7 +1030,9 @@ File > Resolve Conflicts... asks again; so does the next Commit. A commit refuse
 names the locked object and its holder instead.
 
 `SharedModels` asks through a `ConflictResolver`, the dialog by default, which fills in a headless
-`ConflictChoices`; tests and other front ends supply their own.
+`ConflictChoices`; tests and other front ends supply their own. The dialog, `ConflictChoices` and the
+state overlays (`SharedStateAdapterFactory`) are in `org.vernacular.app.ui.shared`, which needs no
+CDO, so offline models use them too; `ConflictChoices` says whether Roll Back is offered.
 
 ### Locks
 
@@ -1202,8 +1204,11 @@ conflicts found at Update. EMFStore (no release for Eclipse 2025-09) and CDO's o
   element state and lock overlays serve both engines. Vellum has no locks, branches or history
   view in this stage.
 - **Commands.** Bindery's `engine.vellum.ui` adds Commit, Update and Sync handlers of its own.
-  Vernacular's File menu uses its own actions instead, because they wrap the change batch and
-  open Vernacular's conflict dialog; it reuses Bindery's icons and overlays.
+  Vernacular's File menu uses its own actions instead (`OfflineActions` in
+  `org.vernacular.vellum.ui`), because they wrap the change batch and open Vernacular's conflict
+  dialog; it reuses Bindery's icons and overlays. The conflict dialog has no Roll Back for Vellum,
+  which can't discard uncommitted changes, and the title note comes from
+  `ModelWorkbenchAdvisor.addTitleNote`, which any front end can use.
 
 ## Diagrams
 

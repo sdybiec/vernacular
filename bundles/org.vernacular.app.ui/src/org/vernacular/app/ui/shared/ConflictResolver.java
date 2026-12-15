@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.vernacular.cdo.ui;
+package org.vernacular.app.ui.shared;
 
 import org.eclipse.swt.widgets.Shell;
 
