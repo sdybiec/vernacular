@@ -2013,8 +2013,10 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 `org.vernacular.vellum` opens models on a Vellum server through Bindery's Vellum engine, over
 [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The document is a local copy of the model
 (`vellum://<server>/<project>/<model>`): Open checks it out, or resumes the copy already there,
-and Save keeps changes in the copy, with or without the server. `OfflineModels` reaches the
-server:
+and Save keeps changes in the copy, with or without the server. Add the optional
+`org.vernacular.vellum.feature` feature, which installs Bindery's Vellum engine, EMFStore-NG's
+client bundles and the offline UI, and brings SLF4J from the Eclipse release. `OfflineModels`
+reaches the server:
 
 - `commit(document)` saves the local copy, once the save participants agree, and sends its
   changes. A copy behind the server fails with EDOC-703; Sync brings it up to date first.
@@ -2228,6 +2230,7 @@ xvfb-run -a releng/application-check/check.sh
 | `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
 | `features/org.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
 | `features/org.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
+| `features/org.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the offline UI |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |
