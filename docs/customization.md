@@ -1185,8 +1185,8 @@ Bindery's spec gives offline work to its offline engines (OFF-01 to OFF-07). The
 client and server Bindery's build makes from the commit it pins. A Vellum document is a local
 copy of a model on a Vellum server (`vellum://<server>/<project>/<model>`): Open checks it out
 or resumes it, Save keeps changes locally, and Commit, Update and Sync talk to the server, with
-conflicts found at Update. EMFStore (no release for Eclipse 2025-09) and CDO's own workspaces
-(an offline mode of CDO, not one of Bindery's offline engines) are left for later.
+conflicts found at Update. CDO's own workspaces and EMFStore come in stage 22 ([More offline
+engines](#more-offline-engines)).
 
 - **Documents.** `org.vernacular.vellum` opens Vellum documents as `ModelDocument`s, as
   `org.vernacular.cdo` does for CDO, and offers Commit, Update, Sync, Share and Checkout
@@ -1217,6 +1217,42 @@ conflicts found at Update. EMFStore (no release for Eclipse 2025-09) and CDO's o
   dialog; it reuses Bindery's icons and overlays. The conflict dialog has no Roll Back for Vellum,
   which can't discard uncommitted changes, and the title note comes from
   `ModelWorkbenchAdvisor.addTitleNote`, which any front end can use.
+
+### More offline engines
+
+Stage 22 adds two more ways to work offline, both in Bindery first.
+
+**CDO workspaces, as an offline mode of the CDO engine.** CDO can check a repository's model out
+into a local workspace (`org.eclipse.emf.cdo.workspace`, in Eclipse 2025-09), edit it while
+disconnected, and later update from the server and commit back, merging what others changed.
+Bindery's CDO engine gains an offline mode on it, rather than a third offline engine, so one
+engine and one server serve both ways of working:
+
+- **Opening.** A `cdo://` document opened offline is checked out into the local workspace the
+  first time and resumed after that. Online stays the default; offline is an engine option.
+- **Actions.** Save keeps changes in the local workspace. Commit, Update and Sync reach the
+  server, as for Vellum, and conflicts are found at Update and resolved through Bindery's
+  `EDocumentConflicts`. Locks, branches, history and server queries belong to the online mode
+  and aren't offered offline.
+- **Spec.** Bindery's spec today gives offline work only to its offline engines (Vellum,
+  EMFStore) and calls CDO online. Its Bindery pull request changes the spec first: the offline
+  actions (OFF-01, OFF-02) and the close behavior for a CDO document in offline mode, and a
+  column for it in the capability matrix.
+- **Vernacular.** An offline CDO document is an offline document like a Vellum one: the same
+  Commit, Update and Sync in the File menu, the Out of date overlay, element state and the
+  conflict dialog. What `org.vernacular.vellum.ui` does for Vellum moves behind the engine, so
+  both offline engines share it.
+
+**EMFStore, after a prototype.** EMFStore's last release, 1.9.0 (2017), is still on Eclipse's
+download site (`emfstore/releases_19/190`). Its client and server features install into Eclipse
+4.37 with the 2025-09 release; the server's `javax.servlet` 3.x comes from Jetty's ee8 bundles.
+Whether it runs on Java 21 hasn't been tried. Bindery's spec already describes its EMFStore
+engine and lists building it as an open question. So stage 22 first prototypes, in Bindery: an
+EMFStore server in process on Java 21, with Share, Commit, Update and a conflict through the
+client API. If that works, the open question closes as "build on 1.9.0" and the engine follows
+Bindery's spec, then a pin move and Vernacular's support, as for the CDO offline mode. If it
+doesn't, the question closes as "dropped", with the reason, and Vellum stays Bindery's offline
+engine on EMFStore's model.
 
 ## Diagrams
 
