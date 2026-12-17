@@ -138,7 +138,14 @@ so a renamed class or feature breaks it. Renames happen two ways, handled differ
     to the data. Cambium's `NameMatchingVersionCopier` maps each class and feature through its
     declared renames (`declareClassRename`, `declareFeatureRename`, which
     `ModelEvolution.renaming(...)` uses) and its code hooks (`mapToDifferentEClass`,
-    `mapToDifferentFeature`). Part of that is protected, so the command needs a small accessor.
+    `mapToDifferentFeature`). Cambium 2.1 exposes that mapping (`resolveTargetEClass`,
+    `resolveTargetFeature`).
+  - The migrators are the application's code, which the IDE can't run, so the command is a
+    headless API, `ModelEvolution.updateFile`, run from a test or a small `main`, not an IDE
+    command. Check's "out of date" warning names it.
+  - A class's or a feature's own entry maps exactly. Inside templates, conditions, action
+    values and paths, a feature name maps when every feature of that name maps to the same new
+    name; otherwise it is listed.
   - Names it can't map, such as those behind a migrator that isn't a copier, are listed for
     you to fix.
   - The result is an ordinary change to the file, reviewed before it is committed.
@@ -398,9 +405,9 @@ What EMF's cell editors do with values fits forms; their widgets don't.
 **Built** (stage 12): `ValueEditor`, `ValueEditors`, `EditedValue`, `DisplayFormat` and
 `Facets` in `org.vernacular.edit.value`; `ValueCellEditors` and `ValueFields` render them. The
 widget kinds are text, multi-line text, text with suggestions, check box, drop-down, color, the
-list dialog, and custom cell editors. A spinner and a date picker are left for later ([More
-value editors](#more-value-editors), stage 15): neither SWT control can show an empty value,
-and the built-in date formats already read dates typed in the locale. Display formats are set
+list dialog, and custom cell editors. Stage 15 added a date picker, a spinner and a slider
+([More value editors](#more-value-editors)), and the stage 15 leftovers added calendar and spinner
+cell editors in the property sheet and tables. Display formats are set
 in code; formats in the Vernacular model file come with the layout model.
 
 ### Custom data types
@@ -616,8 +623,8 @@ where one fits. A dialog-based editor in a table cell opens the same dialog.
 default. `EditedValue.getWidget()` decides what is shown: a spinner or slider on a value that
 isn't a whole number, or that can be empty, is text, and a slider without both bounds is a
 spinner. `Facets.range(type)` gives a whole-number type's range narrowed by its facets. In the
-property sheet and tables the three are typed in the display format; a cell calendar or spinner
-is left for later.
+property sheet and tables the three were at first typed in the display format; the [stage 15
+leftovers](#stage-15-leftovers) added a cell calendar and a cell spinner.
 
 **Built (choosers, checklists and passwords).** `ValueEditor.file(patterns...)`, `folder()`,
 `checklist()` and `password()`, named `file`, `folder`, `checklist` and `password`. A chooser
@@ -1117,8 +1124,9 @@ needs them:
 
 Vernacular is now that application, so each starts with a Bindery pull request that restores the
 requirement in Bindery's spec and implements it, followed by a Vernacular pin move. Working
-offline belongs to Bindery's offline engines (Vellum and EMFStore), which are specified (OFF-01
-to OFF-07) but not built, so it is a stage of its own, stage 21.
+offline belongs to Bindery's offline engines (Vellum and EMFStore), which were specified (OFF-01
+to OFF-07) but not built when this was planned, so it became a stage of its own, stage 21, on
+Bindery's Vellum engine.
 
 ### History
 

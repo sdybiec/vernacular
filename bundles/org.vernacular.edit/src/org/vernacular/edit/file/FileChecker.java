@@ -255,7 +255,7 @@ final class FileChecker {
 		int order = compareVersions(fileVersion.strip(), packageVersion);
 		if (order < 0) {
 			warning("was checked against model version " + fileVersion.strip() + ", but the model is at "
-					+ packageVersion + "; update the file to the current model version");
+					+ packageVersion + "; update it with ModelEvolution.updateFile, which renames what the model renamed");
 		} else if (order > 0) {
 			error("is for model version " + fileVersion.strip() + ", newer than the model's " + packageVersion);
 		}

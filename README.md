@@ -13,8 +13,8 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 to 5 (validation, editor adapters, the application framework,
-> persistence with model versions, and generation with richer views) are done.
+> **Status:** early. All 21 stages of the [roadmap](docs/roadmap.md) are done, from validation
+> and the application framework to shared models, diagrams and working offline.
 > APIs may change before 1.0.
 
 ## Validation
@@ -210,6 +210,35 @@ checks a file again when it changes, and every file when an `.ecore` changes. Ea
 loading would report is a problem marker on the line of the class or feature it is about, with
 the closest existing name as a suggestion. A file older than the model gets a warning. A file
 whose model isn't in the workspace gets an information marker and isn't checked.
+
+#### Updating a file to a new model version
+
+When a new model version renames classes or features, a file checked against an older version
+still names the old ones. `ModelEvolution.updateFile` renames them through the same migrators the
+data goes through, step by step from the version the file records, and records the current
+version:
+
+```java
+VernacularModel file = (VernacularModel) VernacularFiles.newResourceSet()
+        .getResource(URI.createFileURI("model/library.vernacular"), true).getContents().get(0);
+ModelEvolution.FileUpdate update = Library.EVOLUTION.updateFile(file);
+update.renamed().forEach(System.out::println);  // Writer.fullName: fullName -> name, ...
+update.unmapped().forEach(System.err::println); // names to fix by hand
+file.eResource().save(null);
+```
+
+Run it from a test or a small `main` in the application, where the model's migrators are: the
+IDE can't run them, so there's no IDE command. A step whose copier is a
+`NameMatchingVersionCopier`, as `ModelEvolution.renaming` makes, maps each name through its
+renames and its code hooks (`mapToDifferentEClass`, `mapToDifferentFeature`). A step with
+another kind of migrator keeps the names the next version also has, and is listed, since its
+renames can't be seen.
+
+A class's or a feature's own entry is renamed exactly. Inside label templates, conditions,
+action values and paths, a feature name is renamed when every feature of that name in the
+package maps to the same new name; otherwise it's left as it was and listed. Preferences
+(`$name`), values after `=` and keywords are never renamed. The result is an ordinary change to
+the file, for review: nothing is renamed when a file loads.
 
 #### Moving annotations into a file
 

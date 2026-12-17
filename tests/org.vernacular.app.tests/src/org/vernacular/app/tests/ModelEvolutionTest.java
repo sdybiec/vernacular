@@ -39,6 +39,12 @@ import org.junit.jupiter.api.io.TempDir;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.ModelEvolution;
 import org.vernacular.edit.delete.DeletionRules;
+import org.vernacular.edit.file.VernacularFiles;
+import org.vernacular.model.ClassSettings;
+import org.vernacular.model.FeatureColumn;
+import org.vernacular.model.FeatureSettings;
+import org.vernacular.model.VernacularFactory;
+import org.vernacular.model.VernacularModel;
 
 import com.humanfactor.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
@@ -163,5 +169,69 @@ class ModelEvolutionTest {
 		assertEquals("EDOC-202", ((EDocumentDiagnostic) result.getData().get(0)).getError().getCode());
 		assertFalse(shelves.isOpen());
 		assertEquals(before, Files.readString(Path.of(uri.toFileString())));
+	}
+
+	/** A Vernacular model file for the shelf, checked against 1.0.0. */
+	private static VernacularModel shelfFile(String version) {
+		VernacularFactory files = VernacularFactory.eINSTANCE;
+		VernacularModel file = files.createVernacularModel();
+		file.setPackageURI("http://www.vernacular.org/shelf");
+		file.setModelVersion(version);
+		ClassSettings volume = files.createClassSettings();
+		volume.setName("Volume");
+		volume.setLabel("caption: {caption}[ ({shelfMark})]");
+		FeatureSettings caption = files.createFeatureSettings();
+		caption.setName("caption");
+		volume.getFeatures().add(caption);
+		FeatureColumn column = files.createFeatureColumn();
+		column.setFeature("caption");
+		volume.getColumns().add(column);
+		file.getClasses().add(volume);
+		ClassSettings shelf = files.createClassSettings();
+		shelf.setName("Shelf");
+		shelf.setLabel("{items#} volumes");
+		file.getClasses().add(shelf);
+		return file;
+	}
+
+	@Test
+	void updateFileRenamesWhatTheMigratorsRenameAndRecordsTheCurrentVersion() {
+		VernacularModel file = shelfFile("1.0.0");
+
+		ModelEvolution.FileUpdate update = evolution.updateFile(file);
+
+		assertEquals("1.0.0", update.fromVersion());
+		assertEquals("2.0.0", update.toVersion());
+		assertEquals("2.0.0", file.getModelVersion());
+		ClassSettings book = file.getClasses().get(0);
+		assertEquals("Book", book.getName(), "Volume:Book");
+		assertEquals("caption: {title}[ ({shelfMark})]", book.getLabel(), "Volume/caption:title, in the template only");
+		assertEquals("title", book.getFeatures().get(0).getName());
+		assertEquals("title", ((FeatureColumn) book.getColumns().get(0)).getFeature());
+		assertEquals("{items#} volumes", file.getClasses().get(1).getLabel(), "items wasn't renamed");
+		assertEquals(List.of(), update.unmapped());
+		assertEquals(4, update.renamed().size(), update.renamed().toString());
+		// The updated file is one the current version accepts.
+		assertNotNull(VernacularFiles.check(evolution.getCurrentPackage(), List.of(file)));
+	}
+
+	@Test
+	void updateFileLeavesAFileAtTheCurrentVersionAsItIs() {
+		VernacularModel file = shelfFile("2.0.0");
+
+		ModelEvolution.FileUpdate update = evolution.updateFile(file);
+
+		assertTrue(update.isCurrent());
+		assertEquals("Volume", file.getClasses().get(0).getName());
+	}
+
+	@Test
+	void updateFileNeedsTheFilesPackageAndAVersionTheModelHas() {
+		VernacularModel other = shelfFile("1.0.0");
+		other.setPackageURI("http://www.vernacular.org/other");
+		assertThrows(IllegalArgumentException.class, () -> evolution.updateFile(other));
+		assertThrows(IllegalArgumentException.class, () -> evolution.updateFile(shelfFile(null)));
+		assertThrows(IllegalArgumentException.class, () -> evolution.updateFile(shelfFile("1.5.0")));
+		assertThrows(IllegalArgumentException.class, () -> evolution.updateFile(shelfFile("3.0.0")));
 	}
 }

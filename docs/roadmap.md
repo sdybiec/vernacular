@@ -158,7 +158,7 @@ new file format.
 | ✅ | A model access interface through which Vernacular's own code changes and reads the model: run a command, run a change without undo (loading, Cambium upgrades), and read. Without transactions it executes commands on the stack as today; stage 14 adds its transactional form |
 | ✅ | A domain annotation source, `http://www.vernacular.org/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
 
-## Stage 8: The Vernacular model file (in progress)
+## Stage 8: The Vernacular model file (done)
 
 The home for presentation and interaction. At first it holds the presentation settings that
 annotations already give, so it is tested against existing behavior.
@@ -169,7 +169,7 @@ annotations already give, so it is tested against existing behavior.
 | ✅ | Generated applications start a `.vernacular` file per package in their `model/` folder, and their model class loads it |
 | ✅ | The file holds today's presentation settings: labels, grouping, partitioning, navigator tabs, columns, wizards and property editors, with the same results as the annotations |
 | ✅ | Move Presentation to Vernacular Model File, in the IDE and as a headless API: presentation annotations into a file, `onDelete` and `dependsOn` to the domain source, from the current version's `.ecore` only |
-| | Update to Current Model Version: map a file's names through the model's Cambium migrators, the same mapping the data uses, listing what it can't map. Needs a small accessor in Cambium, where part of that mapping is protected |
+| ✅ | Update to Current Model Version, as a headless API (`ModelEvolution.updateFile`): map a file's names through the model's Cambium migrators, the same mapping the data uses, listing what it can't map. Cambium 2.1's accessors expose the mapping, through Bindery's move to Cambium 2.1.1 |
 | ✅ | Checking `.vernacular` files against the workspace's models in the IDE, with problem markers and suggested names |
 | ✅ | Librarian moves its presentation into a `.vernacular` file, and its `onDelete` to the domain source |
 
@@ -361,7 +361,7 @@ in [customization.md](customization.md#diagrams).
 | ✅ | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
 | ✅ | Librarian: a diagram of writers and their books |
 
-## Stage 21: Working offline
+## Stage 21: Working offline (done)
 
 Goal: working on a shared model while disconnected, then updating from the server and syncing
 back, on Bindery's Vellum engine over [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The
