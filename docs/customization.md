@@ -138,7 +138,14 @@ so a renamed class or feature breaks it. Renames happen two ways, handled differ
     to the data. Cambium's `NameMatchingVersionCopier` maps each class and feature through its
     declared renames (`declareClassRename`, `declareFeatureRename`, which
     `ModelEvolution.renaming(...)` uses) and its code hooks (`mapToDifferentEClass`,
-    `mapToDifferentFeature`). Part of that is protected, so the command needs a small accessor.
+    `mapToDifferentFeature`). Cambium 2.1 exposes that mapping (`resolveTargetEClass`,
+    `resolveTargetFeature`).
+  - The migrators are the application's code, which the IDE can't run, so the command is a
+    headless API, `ModelEvolution.updateFile`, run from a test or a small `main`, not an IDE
+    command. Check's "out of date" warning names it.
+  - A class's or a feature's own entry maps exactly. Inside templates, conditions, action
+    values and paths, a feature name maps when every feature of that name maps to the same new
+    name; otherwise it is listed.
   - Names it can't map, such as those behind a migrator that isn't a copier, are listed for
     you to fix.
   - The result is an ordinary change to the file, reviewed before it is committed.

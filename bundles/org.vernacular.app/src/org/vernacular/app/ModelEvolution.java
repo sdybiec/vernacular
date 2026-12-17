@@ -14,10 +14,15 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import org.vernacular.edit.file.FileRenames;
+import org.vernacular.edit.file.VernacularFiles;
+import org.vernacular.model.VernacularModel;
 
 import com.humanfactor.bindery.engine.xmi.XmiUpgrading;
 import com.humanfactor.emf.emodel.EModel;
@@ -150,6 +155,160 @@ public final class ModelEvolution {
 			}
 		}
 		XmiUpgrading.getDefault().register(new EModelEvolutionModelUpgrader(evolution));
+	}
+
+	/**
+	 * What {@link #updateFile} did to a Vernacular model file.
+	 *
+	 * @param fromVersion the model version the file recorded
+	 * @param toVersion   the current model version, which the file now records
+	 * @param renamed     each name it renamed, with where it stands
+	 * @param unmapped    each name it couldn't map and left as it was, for you to fix, and each step whose
+	 *                    renames it couldn't see
+	 */
+	public record FileUpdate(String fromVersion, String toVersion, List<String> renamed, List<String> unmapped) {
+
+		/** Whether the file was already at the current version. */
+		public boolean isCurrent() {
+			return fromVersion.equals(toVersion);
+		}
+	}
+
+	/**
+	 * Update to Current Model Version: renames the classes and features a
+	 * Vernacular model file names, from the model version it records to the
+	 * current one, through the same migrators the data goes through, step by
+	 * step, and records the current version. A step whose copier is a
+	 * {@link NameMatchingVersionCopier}, as {@link #renaming} makes, maps each
+	 * name through its renames and code hooks; another step keeps the names the
+	 * next version also has, and is listed, since its renames can't be seen.
+	 * <p>
+	 * It changes {@code file} in memory: save its resource to keep the result,
+	 * after reviewing it. Names it can't map are left as they were and listed in
+	 * {@link FileUpdate#unmapped()}; checking the file then shows which of them
+	 * the current version doesn't have.
+	 *
+	 * @throws IllegalArgumentException if the file describes another package,
+	 *                                  records no model version, or records one
+	 *                                  this evolution doesn't have or that is
+	 *                                  newer than the current one
+	 */
+	public FileUpdate updateFile(VernacularModel file) {
+		EPackage current = getCurrentPackage();
+		String packageURI = VernacularFiles.packageURI(current);
+		if (!packageURI.equals(file.getPackageURI())) {
+			throw new IllegalArgumentException(
+					"The file describes " + file.getPackageURI() + ", not " + packageURI);
+		}
+		String to = VernacularFiles.modelVersion(current);
+		String from = file.getModelVersion();
+		if (from == null || from.isBlank()) {
+			throw new IllegalArgumentException("The file records no model version, so its names can't be mapped");
+		}
+		EModel source = modelOfVersion(from);
+		if (source == null) {
+			throw new IllegalArgumentException("The model has no version " + from);
+		}
+		if (VernacularFiles.compareVersions(from, to) > 0) {
+			throw new IllegalArgumentException("The file records " + from + ", newer than the current " + to);
+		}
+		if (VernacularFiles.compareVersions(from, to) == 0) {
+			return new FileUpdate(from, to, List.of(), List.of());
+		}
+		List<String> notes = new ArrayList<>();
+		List<Step> steps = steps(source, notes);
+		EPackage sourcePackage = source.getRootEPackage().getEPackage();
+		FileRenames.Result result = FileRenames.apply(file, sourcePackage, new FileRenames.Mapping() {
+
+			@Override
+			public String className(EClass sourceClass) {
+				EClass mapped = sourceClass;
+				for (Step step : steps) {
+					mapped = step.mapClass(mapped);
+					if (mapped == null) {
+						return null;
+					}
+				}
+				return mapped.getName();
+			}
+
+			@Override
+			public String featureName(EStructuralFeature sourceFeature) {
+				EStructuralFeature mapped = sourceFeature;
+				for (Step step : steps) {
+					mapped = step.mapFeature(mapped);
+					if (mapped == null) {
+						return null;
+					}
+				}
+				return mapped.getName();
+			}
+		});
+		file.setModelVersion(to);
+		List<String> unmapped = new ArrayList<>(notes);
+		unmapped.addAll(result.unmapped());
+		return new FileUpdate(from, to, result.renamed(), List.copyOf(unmapped));
+	}
+
+	private EModel modelOfVersion(String version) {
+		for (EModel model : evolution.getModels()) {
+			if (version.equals(VernacularFiles.modelVersion(model.getRootEPackage().getEPackage()))) {
+				return model;
+			}
+		}
+		return null;
+	}
+
+	/** The steps from {@code source} to the current version, each with the copier its migrator makes. */
+	private List<Step> steps(EModel source, List<String> notes) {
+		List<Step> steps = new ArrayList<>();
+		EModel model = source;
+		while (!model.getRootEPackage().getNsURI().equals(currentNsURI)) {
+			String nsURI = model.getRootEPackage().getNsURI();
+			IMigrator migrator = IMigrator.Registry.INSTANCE.getMigrator(nsURI);
+			EModel next;
+			try {
+				next = migrator == null ? null : evolution.findEModel(migrator.getTargetEModelPackageURI());
+			} catch (ModelEvolutionException e) {
+				next = null;
+			}
+			if (next == null) {
+				throw new IllegalStateException("No migrator leads from " + nsURI + " towards " + currentNsURI);
+			}
+			EPackage target = next.getRootEPackage().getEPackage();
+			NameMatchingVersionCopier copier = migrator instanceof CopierMigrator copierMigrator
+					&& copierMigrator.createCopier(next) instanceof NameMatchingVersionCopier nameMatching
+							? nameMatching
+							: null;
+			if (copier == null) {
+				notes.add("The step " + VernacularFiles.modelVersion(model.getRootEPackage().getEPackage()) + " -> "
+						+ VernacularFiles.modelVersion(target) + " (" + migrator.getClass().getName()
+						+ ") isn't a NameMatchingVersionCopier: names were kept where the next version has them;"
+						+ " check its renames by hand");
+			}
+			steps.add(new Step(target, copier));
+			model = next;
+		}
+		return steps;
+	}
+
+	/** One step's mapping: its copier's, or by name when its copier isn't a {@link NameMatchingVersionCopier}. */
+	private record Step(EPackage target, NameMatchingVersionCopier copier) {
+
+		EClass mapClass(EClass sourceClass) {
+			if (copier != null) {
+				return copier.resolveTargetEClass(target, sourceClass);
+			}
+			return target.getEClassifier(sourceClass.getName()) instanceof EClass same ? same : null;
+		}
+
+		EStructuralFeature mapFeature(EStructuralFeature sourceFeature) {
+			if (copier != null) {
+				return copier.resolveTargetFeature(target, sourceFeature);
+			}
+			EClass targetClass = mapClass(sourceFeature.getEContainingClass());
+			return targetClass == null ? null : targetClass.getEStructuralFeature(sourceFeature.getName());
+		}
 	}
 
 	/** Describes a model's versions and the migrators between them. */

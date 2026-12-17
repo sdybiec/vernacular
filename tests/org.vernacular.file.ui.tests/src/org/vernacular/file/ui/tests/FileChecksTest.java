@@ -88,7 +88,8 @@ class FileChecksTest {
 		IFile file = vernacular("2.0.0", "Book", "title");
 		FileChecks.check(file);
 		assertEquals(List.of("warning, line 1: This file was checked against model version 2.0.0, but the model is "
-				+ "at 10.0.0; update the file to the current model version"), markers(file));
+				+ "at 10.0.0; update it with ModelEvolution.updateFile, which renames what the model renamed"),
+				markers(file));
 	}
 
 	@Test
