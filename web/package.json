@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@emf-sapwood/core": "0.2.0",
+    "@emf-sapwood/validation": "0.2.0",
     "@emf-sapwood/xmi": "0.2.0"
   },
   "devDependencies": {
