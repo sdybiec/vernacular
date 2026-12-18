@@ -1,0 +1,13 @@
+# The Vernacular bundles published to Maven Central (docs/customization.md, Maven Central and the browser).
+# A bundle can be listed only when every requirement maps to an artifact on Central or to another listed
+# bundle: python3 releng/central/pom.py check --online says which don't. The others stay in the p2 repository
+# only: those that need EMF Edit UI or EMF Common UI, the application bundles (which need Bindery's XMI
+# engine, on Tessera, not yet on Central), and the transaction, diagram, CDO, Vellum and EMFStore bundles.
+com.humanfactor.emf.vernacular.model
+com.humanfactor.emf.vernacular.model.edit
+com.humanfactor.emf.vernacular.edit
+com.humanfactor.emf.vernacular.validation
+com.humanfactor.emf.vernacular.validation.edit
+com.humanfactor.emf.vernacular.validation.codegen
+com.humanfactor.emf.vernacular.app.codegen
+com.humanfactor.emf.vernacular.file.ui

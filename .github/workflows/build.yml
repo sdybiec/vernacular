@@ -49,6 +49,11 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: '**/pom.xml'
+      - name: Check the Maven Central bundles' requirements
+        # Every bundle releng/central/bundles.txt lists must require only artifacts its published POM can name
+        # (docs/customization.md, Maven Central and the browser). central.yml also checks they are on Central.
+        working-directory: vernacular
+        run: python3 -I releng/central/pom.py check
       - name: Check the generated model code
         # Regenerates com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit from vernacular.genmodel with
         # ModelForge and fails if they differ from what is checked in.

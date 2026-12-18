@@ -1361,35 +1361,47 @@ read a p2 repository. Both projects use the group `com.humanfactor.emf`.
 Maven Central; the others stay p2-only. A POM on Central whose dependencies nobody can fetch would
 fail every build that uses it. Several Eclipse bundles aren't on Central, as checked for this plan:
 
-- EMF's `org.eclipse.emf.edit.ui` and `org.eclipse.emf.common.ui`, which every Vernacular and
-  Bindery UI bundle requires, so no UI bundle is published.
+- EMF's `org.eclipse.emf.edit.ui` and `org.eclipse.emf.common.ui`, which Vernacular's and
+  Bindery's views, editors and wizards require, so those bundles aren't published.
 - CDO, EMF Transaction and Workspace, GEF Classic and EMFStore 1.9, so the bundles for shared
   models, transactions, diagrams and EMFStore stay p2-only.
 - Bindery's XMI engine builds against a Tessera snapshot until Tessera releases the fixes it pins,
   so it and the bundles that require it, Vernacular's `app` among them, wait for that release.
 
-That leaves Bindery's core and Vernacular's headless bundles (`model`, `model.edit`, `validation`,
-`validation.edit` and `edit`), whose dependencies are EMF's core bundles. The set grows as those
-blockers go. The build decides it, not this list: a check resolves each bundle's requirements
-against Maven Central and fails if a published bundle needs one that isn't there.
+That leaves Bindery's core and code generation bundles, and eight of Vernacular's: `model`,
+`model.edit`, `validation`, `validation.edit`, `edit`, the two code generators
+(`validation.codegen`, `app.codegen`) and `file.ui`, the model file tools, which need only the
+Eclipse platform's UI. `releng/central/bundles.txt` lists them. None of them requires a Bindery
+bundle, so Vernacular's published POMs depend on EMF and the Eclipse platform alone. The set grows
+as those blockers go. The build keeps the list honest: `releng/central/pom.py check` fails in CI
+when a listed bundle requires something with no Maven artifact mapped, and the publishing
+workflow also checks that every mapped artifact is on Central.
 
 **What each artifact has.** Maven Central requires, for each published bundle:
 
 - coordinates `com.humanfactor.emf:<bundle symbolic name>:<version>`, the version being the
-  bundle's without its qualifier;
+  release's (`0.1.0`), which the bundle's manifest also states, with no qualifier;
 - a POM with name, description, URL, the EPL-2.0 license, developers and SCM, whose dependencies
-  are the Maven artifacts the bundle's requirements resolve to;
+  are the Maven artifacts the bundle's requirements map to in
+  `releng/central/dependencies.properties`, at the versions of the target's Eclipse release.
+  Tycho's own POM leaves out requirements it can't trace to a Maven artifact, so
+  `releng/central/pom.py` writes the published one from the bundle's manifest;
 - a sources jar and a javadoc jar;
 - signatures for every file.
 
-**Publishing.** A `publish` workflow in each repository builds, checks and signs the publishable
-bundles and uploads them through Sonatype's Central Portal. It runs only when the owner starts it
-by hand. It refuses a `-SNAPSHOT` version, so choosing the version is part of starting it. The
-signing key and Central Portal token are repository secrets the owner adds; the workflow names
-them and fails clearly without them. Nothing is published by any other build.
+**Publishing.** The `central` profile in `pom.xml` attaches the javadoc jars, writes the POMs,
+signs, and uploads the listed bundles through Sonatype's Central Portal as one deployment.
+`.github/workflows/central.yml` runs it, only when the owner starts it by hand, on a release tag:
+as for the GitHub Release, `v0.1.0` publishes the `0.1.0-SNAPSHOT` build as `0.1.0`, so the run
+sets that version in its own checkout before building, and any other ref is refused. It skips
+bundles already on Central at that version. The signing key and Central Portal token are
+repository secrets the owner adds; the workflow names them and fails clearly without them.
+Unless told to publish at once, a validated deployment waits in the Portal until the owner
+publishes it there. Nothing is published by any other build.
 
-**Bindery first.** Vernacular's published bundles require Bindery's core, so Bindery's build is
-made ready first, with its spec, and Vernacular's pin moves to it.
+**Bindery first.** Bindery's build was made ready first, with its spec, and Vernacular's pin moved
+to it. Vernacular's published bundles don't require Bindery's yet; when one does, its POM names
+Bindery's artifact at a Bindery version on Central.
 
 ### Vernacular in the browser
 
