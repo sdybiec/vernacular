@@ -60,6 +60,14 @@ git tag -d v0.1.0
 
 Then tag again as in step 2.
 
+### Maven Central
+
+The Build workflow doesn't publish to Maven Central. To publish the release's Central bundles
+(README, Maven Central), start the "Publish to Maven Central" workflow from the Actions tab with
+**Use workflow from** set to the release tag. It refuses any other ref, sets the release version in
+its own checkout, and by default leaves the validated deployment in the Central Portal until it is
+published there. Versions on Central are permanent.
+
 ## 4. Move to the next snapshot
 
 Do this right after the release. Until it is merged, CI on `main` fails: once the release exists,
