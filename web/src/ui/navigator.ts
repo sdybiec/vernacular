@@ -123,7 +123,7 @@ export class NavigatorElement extends VernacularElement {
     for (const root of navigator.roots(this.#roots())) {
       if (tab !== null && root.kind === "object") {
         // Under tabs, the root's children for the chosen tab show at the top.
-        for (const child of navigator.children(root, tab.references)) {
+        for (const child of navigator.tabChildren(root.object, tab)) {
           visit(child, 1);
         }
       } else {

@@ -1,0 +1,96 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// What the TypeScript core shows of agreement/City.library: the same report the Java core writes in
+// LibrarianAgreementTest, compared with the same snapshot, librarian.txt, so the two cores can't drift apart.
+import { readFileSync } from "node:fs";
+import { EClass, EReference, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
+import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { cellText, columnHeader } from "../../src/columns.ts";
+import { VernacularDocument } from "../../src/document.ts";
+import { loadVernacularFiles } from "../../src/file.ts";
+import { nodeLabel, type TreeNode } from "../../src/navigator.ts";
+import { Validator, type Problem } from "../../src/validation.ts";
+import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
+
+export const FIXTURE = new URL("City.library", import.meta.url);
+export const SNAPSHOT = new URL("librarian.txt", import.meta.url);
+
+const SEVERITIES = { error: "Error", warning: "Warning", info: "Info" } as const;
+
+/** The last segment of an image's address: the desktop resolves images to bundle URIs, the browser to its own. */
+function imageName(image: unknown): string {
+  const text = String(image);
+  return text.slice(text.lastIndexOf("/") + 1);
+}
+
+export async function typeScriptReport(): Promise<string> {
+  const ePackage = await libraryPackage();
+  await loadVernacularFiles(ePackage, {
+    uri: LIBRARIAN_FILE,
+    contents: librarianText("model/library.vernacular"),
+    translations: [librarianText("model/library.properties")],
+  });
+  const memory = new MemoryURIHandler("mem");
+  await memory.write("mem:/City.library", readFileSync(FIXTURE));
+  const engines = new EDocumentEngines();
+  engines.register(new XmiDocumentEngine({ memory }));
+  const model = await VernacularDocument.open(engines, "mem:/City.library", {
+    validator: Validator.fromAnnotations([ePackage]),
+  });
+  await model.validate();
+  try {
+    const presentation = model.presentation;
+    const objects = [model.root, ...model.root.eAllContents()];
+    const lines: string[] = [];
+
+    lines.push("# Labels");
+    for (const object of objects) {
+      const decorations = [...presentation.decorationsOf(object)]
+        .map(([corner, decoration]) => `${corner} ${imageName(decoration.image)}`)
+        .sort();
+      lines.push([object.eClass().name, presentation.labelText(object), presentation.tooltipText(object) ?? "-",
+        decorations.join(", ") || "-"].join(" | "));
+    }
+
+    const navigator = model.navigator;
+    for (const tab of navigator.tabs(model.root.eClass())) {
+      lines.push(`# Navigator: ${tab.title}`);
+      const visit = (node: TreeNode, depth: number) => {
+        lines.push(`${"  ".repeat(depth)}- ${nodeLabel(node, presentation)}`);
+        for (const child of navigator.children(node)) {
+          visit(child, depth + 1);
+        }
+      };
+      for (const child of navigator.tabChildren(model.root, tab)) {
+        visit(child, 0);
+      }
+    }
+
+    const books = model.root.eClass().getEStructuralFeature("books") as EReference;
+    const book = books.eReferenceType as EClass;
+    const columns = model.columns.columnsOf(book);
+    lines.push(`# Table: ${presentation.nameOf(book)}`);
+    lines.push(columns.map((column) => columnHeader(column, book, presentation)).join(" | "));
+    for (const row of model.root.eGet("books") as Iterable<EObject>) {
+      lines.push(columns.map((column) => cellText(column, row, presentation)).join(" | "));
+    }
+
+    lines.push("# Problems");
+    const order = (problem: Problem) => objects.indexOf(problem.object);
+    const problems = [...model.problems.problems].sort((a, b) =>
+      order(a) - order(b) || (a.feature?.name ?? "").localeCompare(b.feature?.name ?? "") || a.message.localeCompare(b.message));
+    for (const problem of problems) {
+      lines.push([SEVERITIES[problem.severity], presentation.labelText(problem.object), problem.feature?.name ?? "-",
+        problem.message].join(" | "));
+    }
+    return lines.join("\n") + "\n";
+  } finally {
+    await model.close();
+  }
+}

@@ -77,9 +77,17 @@ export const Rule = {
   },
 };
 
+/** An argument as MessageFormat writes it: a number for the user's locale, anything else as a string. */
+function formatArgument(value: unknown): string {
+  return typeof value === "number" || typeof value === "bigint"
+    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(value)
+    : String(value);
+}
+
 /**
  * Formats a message as Java's MessageFormat does: `{0}` is an argument, `''` a quote, and text in
- * single quotes is taken as it is.
+ * single quotes is taken as it is. Numbers are written for the user's locale, grouped and with at
+ * most three decimals, as MessageFormat writes them.
  */
 export function formatMessage(pattern: string, ...args: unknown[]): string {
   let out = "";
@@ -99,7 +107,7 @@ export function formatMessage(pattern: string, ...args: unknown[]): string {
       const index = end < 0 ? NaN : Number(pattern.slice(i + 1, end).trim());
       if (Number.isInteger(index)) {
         const value = args[index];
-        out += value === undefined ? `{${index}}` : value === null ? "null" : String(value);
+        out += value === undefined ? `{${index}}` : value === null ? "null" : formatArgument(value);
         i = end;
       } else {
         out += c;

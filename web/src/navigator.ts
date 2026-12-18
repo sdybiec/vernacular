@@ -108,6 +108,19 @@ export class Navigator {
     }
   }
 
+  /**
+   * What a tab shows at the top, under a root: the root's children in the tab's references. A tab that
+   * shows a single grouped reference shows the group's contents directly, without the group node, as
+   * the desktop's tabs do.
+   */
+  tabChildren(root: EObject, tab: NavigatorTab): TreeNode[] {
+    const shown = this.children(objectNode(root), tab.references);
+    if (shown.length === 1 && tab.references.length === 1 && shown[0].kind === "group") {
+      return this.children(shown[0]);
+    }
+    return shown;
+  }
+
   /** Whether a node has children, without arranging them all. */
   hasChildren(node: TreeNode, references?: readonly EReference[]): boolean {
     if (node.kind !== "object") {

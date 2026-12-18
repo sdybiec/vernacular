@@ -207,7 +207,8 @@ final class Cells {
 		EObject object = target.object();
 		EStructuralFeature feature = target.feature();
 		Object value = object.eGet(feature);
-		if (value instanceof EObject eObject) {
+		// A dynamic model's enumeration values are EEnumLiterals, which are objects but shown by name.
+		if (value instanceof EObject eObject && !(feature.getEType() instanceof EEnum)) {
 			return labels.getText(eObject);
 		}
 		if (value instanceof Collection<?> values && feature instanceof EReference) {

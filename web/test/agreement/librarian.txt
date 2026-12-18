@@ -1,0 +1,44 @@
+# Labels
+Library | City Library | - | -
+Writer | Jane Austen | - | -
+Writer | Charles Darwin | - | -
+Writer |  | - | -
+Book | Emma by Jane Austen | Emma by Jane Austen, ISBN 9780141439587 (Fiction) | -
+Book | Persuasion by Jane Austen | Persuasion by Jane Austen, ISBN 123 (Fiction) | -
+Book | On the Origin of Species by Charles Darwin | On the Origin of Species by Charles Darwin, ISBN 9780451529060 (Science and nature) | -
+Book | Pride and Prejudice by Jane Austen | Pride and Prejudice by Jane Austen (Fiction) | -
+Book | Anonymous | Anonymous (History) | bottomRight no-author.png
+Book | Anonymous | Anonymous (Biography) | bottomRight no-author.png
+Book |  |  (Fiction) | bottomRight no-author.png
+# Navigator: People
+- Jane Austen
+- Charles Darwin
+- 
+# Navigator: Holdings
+- A
+  - Anonymous
+  - Anonymous
+- E
+  - Emma by Jane Austen
+- O
+  - On the Origin of Species by Charles Darwin
+- P
+  - Persuasion by Jane Austen
+  - Pride and Prejudice by Jane Austen
+- #
+  - 
+# Table: Book
+Book | ISBN | Pages | Category | Author
+Emma by Jane Austen | 9780141439587 | 474 | Fiction | Jane Austen
+Persuasion by Jane Austen | 123 | 0 | Fiction | Jane Austen
+On the Origin of Species by Charles Darwin | 9780451529060 | 20000 | Science and nature | Charles Darwin
+Pride and Prejudice by Jane Austen |  | 0 | Fiction | Jane Austen
+Anonymous |  | 0 | History | 
+Anonymous |  | 0 | Biography | 
+ |  | 12 | Fiction | 
+# Problems
+Error | City Library | books | 2 books are titled 'Anonymous'.
+Error |  | name | Name must not be blank.
+Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
+Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
+Error |  | title | Title must not be blank.

@@ -1,0 +1,106 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// The Librarian example as built for the browser, served as static files: it starts with a sample library in the
+// browser's private file system, and what the user saves there is what it opens next time.
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { extname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { after, before, test } from "node:test";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
+
+const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".map": "application/json; charset=utf-8",
+  ".ecore": "application/xml; charset=utf-8",
+  ".vernacular": "application/xml; charset=utf-8",
+  ".properties": "text/plain; charset=utf-8",
+  ".png": "image/png",
+};
+
+let dist = "";
+let browser: Browser;
+
+before(() => {
+  dist = mkdtempSync(join(tmpdir(), "librarian-"));
+  execFileSync(process.execPath, [fileURLToPath(new URL("../../examples/librarian/build.mjs", import.meta.url)), dist]);
+});
+
+after(async () => {
+  await browser?.close();
+  rmSync(dist, { recursive: true, force: true });
+});
+
+/** A context whose pages are served the built files from a localhost address, a secure context with its own OPFS. */
+async function context(): Promise<BrowserContext> {
+  browser ??= await chromium.launch();
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  await context.route("http://localhost/**", (route) => {
+    const path = new URL(route.request().url()).pathname.replace(/\/$/, "/index.html");
+    try {
+      route.fulfill({ contentType: TYPES[extname(path)] ?? "application/octet-stream", body: readFileSync(join(dist, path)) });
+    } catch {
+      route.fulfill({ status: 404, body: "" });
+    }
+  });
+  return context;
+}
+
+async function open(context: BrowserContext): Promise<Page> {
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto("http://localhost/");
+  await page.waitForFunction(() => "librarian" in window || document.body.textContent?.startsWith("Librarian couldn't"));
+  assert.deepEqual(errors, []);
+  assert.equal(await page.title(), "Librarian");
+  return page;
+}
+
+test("Librarian starts with a sample library, saved in the browser's private file system", async () => {
+  const page = await open(await context());
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  assert.deepEqual(await page.getByRole("grid", { name: "E", exact: true }).getByRole("columnheader").allTextContents(),
+    ["Book", "ISBN", "Pages", "Category", "Author"]);
+  await assert.doesNotReject(page.getByRole("gridcell", { name: "Emma by Jane Austen" }).waitFor());
+  // A book without an author is decorated with the desktop example's icon, from the model folder beside the page.
+  await page.getByRole("treeitem", { name: "B", exact: true }).click();
+  const decoration = page.getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration");
+  const src = (await decoration.getAttribute("src")) ?? "";
+  assert.match(src, /\/model\/icons\/no-author\.png$/);
+  assert.equal(await page.evaluate((url) => fetch(url).then((response) => response.ok), src), true);
+});
+
+test("a change saved in Librarian is there when it's opened again", async () => {
+  const shared = await context();
+  const first = await open(shared);
+  await first.getByRole("tab", { name: "Holdings" }).click();
+  await first.getByRole("treeitem", { name: "E", exact: true }).click();
+  await first.getByRole("gridcell", { name: "Emma by Jane Austen" }).click();
+  await first.getByRole("tab", { name: "Details" }).click();
+  const pages = first.getByRole("textbox", { name: "Pages" });
+  await pages.fill("500");
+  await pages.press("Tab");
+  await first.getByRole("menuitem", { name: "File" }).click();
+  await first.getByRole("menuitem", { name: "Save", exact: true }).click();
+  await first.waitForFunction(() =>
+    !(window as unknown as { librarian: { model: { isSaveNeeded: boolean } } }).librarian.model.isSaveNeeded);
+  await first.close();
+
+  const second = await open(shared);
+  await second.getByRole("tab", { name: "Holdings" }).click();
+  await second.getByRole("treeitem", { name: "E", exact: true }).click();
+  await second.getByRole("gridcell", { name: "Emma by Jane Austen" }).click();
+  await second.getByRole("tab", { name: "Details" }).click();
+  assert.equal(await second.getByRole("textbox", { name: "Pages" }).inputValue(), "500");
+});

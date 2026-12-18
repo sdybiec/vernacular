@@ -8,3 +8,4 @@ pom.tycho
 *.iml
 .DS_Store
 .tycho-consumer-pom.xml
+web/examples/librarian/dist/

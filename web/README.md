@@ -74,3 +74,20 @@ The browser tests (`test/browser/`) bundle a page with esbuild and drive Librari
 Playwright, by role and name.
 
 Not in the browser yet: wizards, table editing, multi-valued editors, drag and drop, and preferences pages.
+
+## Librarian in the browser
+
+`examples/librarian/` is the desktop's Librarian example as a browser app: `npm run librarian` builds it into
+`examples/librarian/dist/`, a page, one script and the desktop example's `model/` folder, which the page reads at
+run time, so both applications use one `library.ecore`, one `library.vernacular` and the same translations and
+icons. Serve the folder from any web server. It opens `City.library` in the browser's private file system, made
+from a small sample the first time, and File > Open and Save As can use files you pick.
+
+## One model, two platforms
+
+`test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
+object's label, tooltip and decorators, each navigator tab, the books table, and the problems. The TypeScript core
+(`test/agreement.test.ts`) and the Java core (`LibrarianAgreementTest`, in Librarian's test bundle) each write that
+report and compare it with the snapshot, so a change to one core that the other doesn't make fails a build. For a
+change both make, rewrite the snapshot from either side: `UPDATE_SNAPSHOT=1 npm test`, or the Java test with
+`-Dvernacular.updateSnapshot=true`.

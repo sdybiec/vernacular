@@ -2166,6 +2166,10 @@ document.body.append(app);
 await app.open("opfs:/City.library");
 ```
 
+Librarian runs in the browser too, from the same model folder as the desktop example (`npm run librarian` in
+`web/`), and a check in both builds compares what the Java and TypeScript cores show for one library, so they
+don't drift.
+
 Not in the browser yet: wizards and initializers, behavior, diagrams, Find, import and export, preferences pages,
 transactions, and shared models. See [web/README.md](web/README.md).
 

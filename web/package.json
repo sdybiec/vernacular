@@ -19,7 +19,8 @@
     "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
     "test:browser": "node --import ./test/dedupe.ts --test test/browser/*.test.ts",
     "check": "tsc --noEmit -p .",
-    "embed": "node scripts/embed-metamodel.mjs"
+    "embed": "node scripts/embed-metamodel.mjs",
+    "librarian": "node examples/librarian/build.mjs"
   },
   "dependencies": {
     "@emf-sapwood/core": "0.2.0",
