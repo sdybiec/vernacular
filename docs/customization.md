@@ -1261,6 +1261,13 @@ Bindery's spec, then a pin move and Vernacular's support, as for the CDO offline
 doesn't, the question closes as "dropped", with the reason, and Vellum stays Bindery's offline
 engine on EMFStore's model.
 
+The prototype worked, so the question closed as "build on 1.9.0". Bindery's EMFStore engine
+(`com.humanfactor.emf.bindery.engine.emfstore`) keeps documents as projects on EMFStore servers,
+named `emfstore://host[:port]/<projectId>`, with Checkout, Share, Commit, Update and Sync,
+element states, conflicts (SH-09) and attachments through EMFStore's file transfer (SH-05). Its
+bundle `com.humanfactor.emf.bindery.engine.emfstore.migration` upgrades stored projects with
+Cambium (SPI-05). Vernacular's Bindery pin includes it; Vernacular's support comes next.
+
 ## Diagrams
 
 Diagrams show part of a model as boxes and lines: classes chosen as nodes, references as edges or
