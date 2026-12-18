@@ -1,0 +1,253 @@
+/*
+ * Copyright (c) 2026 Human Factor and others.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * A Vernacular document: a Bindery document with the application's customizations, as the desktop's
+ * ModelDocument is. Every change goes through the document's command stack, so it can be undone, and
+ * the model is validated again after each one.
+ */
+
+import type { EObject, EStructuralFeature } from "@emf-sapwood/core";
+import { SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
+import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
+
+import { Interaction, type ObjectAction } from "./actions.ts";
+import { TableColumns } from "./columns.ts";
+import { Layouts, ObjectForm } from "./layouts.ts";
+import { Navigator } from "./navigator.ts";
+import { Presentation } from "./presentation.ts";
+import { ProblemTracker, Validator } from "./validation.ts";
+
+/** What an application customizes. Each defaults to what annotations and the model file give. */
+export interface Customizations {
+  readonly presentation?: Presentation;
+  readonly columns?: TableColumns;
+  readonly layouts?: Layouts;
+  readonly interaction?: Interaction;
+  readonly validator?: Validator;
+}
+
+/** What changed: the model, through a command, undo or redo; the problems; or the document's saved state. */
+export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed";
+
+export class VernacularDocument {
+  readonly document: EDocument;
+  readonly presentation: Presentation;
+  readonly columns: TableColumns;
+  readonly layouts: Layouts;
+  readonly interaction: Interaction;
+  readonly problems: ProblemTracker;
+  readonly navigator: Navigator;
+  readonly #listeners = new Set<(change: DocumentChange) => void>();
+  readonly #bindery: EDocumentListener;
+  readonly #stackListener: () => void;
+  #validation: Promise<unknown> = Promise.resolve();
+  #closed = false;
+
+  private constructor(document: EDocument, customizations: Customizations) {
+    this.document = document;
+    this.presentation = customizations.presentation ?? Presentation.fromAnnotations();
+    this.columns = customizations.columns ?? TableColumns.fromAnnotations();
+    this.layouts = customizations.layouts ?? Layouts.fromAnnotations(this.presentation);
+    this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
+    this.problems = new ProblemTracker(customizations.validator ?? new Validator({ presentation: this.presentation }));
+    this.navigator = new Navigator(this.presentation);
+    this.#bindery = {
+      dirtyChanged: () => this.#fire("dirty"),
+      saved: () => this.#fire("saved"),
+      closed: () => this.#fire("closed"),
+    };
+    document.addListener(this.#bindery);
+    this.#stackListener = () => {
+      this.#fire("model");
+      void this.validate();
+    };
+    document.commandStack.addCommandStackListener(this.#stackListener);
+  }
+
+  /** Opens the document at `uri` through the engine that serves it, and validates it. */
+  static async open(engines: EDocumentEngines, uri: string, customizations: Customizations = {},
+    options?: EDocumentOptions): Promise<VernacularDocument> {
+    return VernacularDocument.#ready(new VernacularDocument(await engines.open(uri, options), customizations));
+  }
+
+  /** Stores `root` as a new document at `uri` and opens it. */
+  static async create(engines: EDocumentEngines, uri: string, root: EObject, customizations: Customizations = {},
+    options?: EDocumentOptions): Promise<VernacularDocument> {
+    return VernacularDocument.#ready(new VernacularDocument(await engines.create(uri, root, options), customizations));
+  }
+
+  static async #ready(document: VernacularDocument): Promise<VernacularDocument> {
+    await document.validate();
+    return document;
+  }
+
+  get uri(): string {
+    return this.document.uri;
+  }
+
+  get displayName(): string {
+    return this.document.displayName;
+  }
+
+  get root(): EObject {
+    return this.document.root;
+  }
+
+  get isReadOnly(): boolean {
+    return this.document.isReadOnly;
+  }
+
+  get isSaveNeeded(): boolean {
+    return this.document.isSaveNeeded;
+  }
+
+  /** Listens for changes; returns a function that stops listening. */
+  onChange(listener: (change: DocumentChange) => void): () => void {
+    this.#listeners.add(listener);
+    return () => this.#listeners.delete(listener);
+  }
+
+  /**
+   * Runs a command on the document's command stack.
+   * @throws Error if the document is read-only or the command can't run
+   */
+  execute(command: Command): void {
+    if (this.isReadOnly) {
+      command.dispose();
+      throw new Error(`${this.displayName} is read-only.`);
+    }
+    if (!command.canExecute()) {
+      command.dispose();
+      throw new Error(`${command.label || "The change"} can't be made.`);
+    }
+    this.document.editingDomain.execute(command);
+  }
+
+  /** Sets a feature's value, or unsets it for null, as an undoable command. */
+  set(object: EObject, feature: EStructuralFeature, value: unknown): void {
+    const unset = value === null || value === undefined;
+    if (unset ? !object.eIsSet(feature) : object.eIsSet(feature) && object.eGet(feature) === value) {
+      return;
+    }
+    const command = new SetCommand(this.document.editingDomain, object, feature, unset ? UNSET_VALUE : value);
+    if (!command.canExecute()) {
+      command.dispose();
+      throw new Error(`${this.presentation.nameOf(feature)} can't be changed.`);
+    }
+    this.execute(command);
+  }
+
+  /** The actions offered for a selection. */
+  actionsFor(objects: readonly EObject[]): ObjectAction[] {
+    return this.interaction.actionsFor(objects);
+  }
+
+  /**
+   * Runs an action on objects: its command, undoable under the action's undo label, or what it performs.
+   * @throws Error saying why it can't run
+   */
+  run(action: ObjectAction, objects: readonly EObject[]): void {
+    const reason = action.whyDisabled(objects);
+    if (reason !== null) {
+      throw new Error(reason);
+    }
+    if (!action.changesModel) {
+      action.perform(this.document.editingDomain, objects);
+      return;
+    }
+    const command = action.createCommand(this.document.editingDomain, objects, this.presentation);
+    if (command === null) {
+      throw new Error("Nothing to do");
+    }
+    this.execute(command);
+  }
+
+  /** A form for an object, whose changes are commands on this document. */
+  form(object: EObject): ObjectForm {
+    return ObjectForm.of(object, this.layouts, {
+      presentation: this.presentation,
+      set: (owner, feature, value) => this.set(owner, feature, value),
+      changeable: () => !this.isReadOnly,
+    });
+  }
+
+  get canUndo(): boolean {
+    return this.document.commandStack.canUndo();
+  }
+
+  get canRedo(): boolean {
+    return this.document.commandStack.canRedo();
+  }
+
+  /** "Undo" and the label of what it undoes, as the Edit menu shows it. */
+  get undoLabel(): string {
+    const label = this.document.commandStack.undoCommand?.label ?? "";
+    return label === "" ? "Undo" : `Undo ${label}`;
+  }
+
+  get redoLabel(): string {
+    const label = this.document.commandStack.redoCommand?.label ?? "";
+    return label === "" ? "Redo" : `Redo ${label}`;
+  }
+
+  undo(): void {
+    if (this.canUndo) {
+      this.document.commandStack.undo();
+    }
+  }
+
+  redo(): void {
+    if (this.canRedo) {
+      this.document.commandStack.redo();
+    }
+  }
+
+  /** Validates the model again; the result is in `problems`. Validations run one after another. */
+  validate(): Promise<unknown> {
+    this.#validation = this.#validation.then(async () => {
+      if (this.#closed) {
+        return;
+      }
+      await this.problems.validate(this.root);
+      this.#fire("problems");
+    });
+    return this.#validation;
+  }
+
+  save(options?: EDocumentOptions): Promise<void> {
+    return this.document.save(options);
+  }
+
+  saveAs(uri: string, options?: EDocumentOptions): Promise<void> {
+    return this.document.saveAs(uri, options);
+  }
+
+  async close(unsavedChanges?: UnsavedChanges, options?: EDocumentOptions): Promise<void> {
+    await this.#validation;
+    this.#closed = true;
+    try {
+      await this.document.close(unsavedChanges, options);
+    } catch (e) {
+      this.#closed = false;
+      throw e;
+    }
+    this.problems.clear();
+    this.document.commandStack.removeCommandStackListener(this.#stackListener);
+    this.document.removeListener(this.#bindery);
+    this.#listeners.clear();
+  }
+
+  #fire(change: DocumentChange): void {
+    for (const listener of this.#listeners) {
+      listener(change);
+    }
+  }
+}

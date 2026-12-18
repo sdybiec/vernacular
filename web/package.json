@@ -15,14 +15,17 @@
     "src"
   ],
   "scripts": {
-    "test": "node --test test/*.test.ts",
+    "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs"
   },
   "dependencies": {
     "@emf-sapwood/core": "0.2.0",
+    "@emf-sapwood/edit": "^0.2.0",
+    "@emf-sapwood/storage": "^0.2.0",
     "@emf-sapwood/validation": "0.2.0",
-    "@emf-sapwood/xmi": "0.2.0"
+    "@emf-sapwood/xmi": "0.2.0",
+    "@humanfactor/bindery-web": "file:../../bindery/web"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
