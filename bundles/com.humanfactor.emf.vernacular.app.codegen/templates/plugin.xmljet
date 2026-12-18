@@ -1,0 +1,31 @@
+<%@ jet package="com.humanfactor.emf.vernacular.app.codegen.templates" class="PluginXmlTemplate" imports="org.eclipse.emf.codegen.ecore.genmodel.* com.humanfactor.emf.vernacular.app.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenModel genModel = (GenModel)argument;%>
+<%String packageName = ApplicationNames.packageName(genModel);%>
+<%String name = ApplicationNames.applicationName(genModel);%>
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension id="application" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="<%=packageName%>.<%=ApplicationNames.applicationClassName(genModel)%>"/>
+      </application>
+   </extension>
+   <extension id="product" point="org.eclipse.core.runtime.products">
+      <product
+            application="<%=ApplicationNames.applicationId(genModel)%>"
+            name="<%=name%>"/>
+   </extension>
+   <extension point="org.eclipse.ui.perspectives">
+      <perspective
+            id="<%=ApplicationNames.perspectiveId(genModel)%>"
+            name="<%=name%>"
+            class="<%=packageName%>.<%=ApplicationNames.perspectiveClassName(genModel)%>"/>
+   </extension>
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="<%=ApplicationNames.navigatorId(genModel)%>"
+            name="<%=ApplicationNames.rootClass(genModel).getFormattedName()%>"
+            class="<%=packageName%>.<%=ApplicationNames.navigatorClassName(genModel)%>"/>
+   </extension>
+</plugin>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<site>
+   <feature id="com.humanfactor.emf.vernacular.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.tools.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.tools.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.transaction.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.transaction.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.diagram.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.diagram.feature.source" version="0.0.0">
+      <category name="vernacular.sources"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.cdo.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.cdo.offline.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.vellum.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
+   <feature id="com.humanfactor.emf.vernacular.bindery.feature" version="0.0.0">
+      <category name="vernacular.dependencies"/>
+   </feature>
+   <category-def name="vernacular" label="Vernacular">
+      <description>
+         Vernacular: validation, presentation, editing and applications for EMF models.
+      </description>
+   </category-def>
+   <category-def name="vernacular.sources" label="Vernacular Sources">
+      <description>
+         The source code of Vernacular, for debugging and reading in the IDE.
+      </description>
+   </category-def>
+   <category-def name="vernacular.dependencies" label="Vernacular Dependencies">
+      <description>
+         Bindery, Cambium and Tessera, which the Vernacular feature requires. Installed with it.
+      </description>
+   </category-def>
+   <!-- The Eclipse release Vernacular is built against: EMF, CDO, GEF Classic, the workbench, and SLF4J for Cambium. -->
+   <repository-reference location="https://download.eclipse.org/releases/2025-09/" enabled="true"/>
+</site>

@@ -1,0 +1,11 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Shelf Validation
+Bundle-SymbolicName: snapshot.shelf.validation;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: snapshot.shelf.validation
+Export-Package: test.snapshot_shelf.shelf.validation
+Require-Bundle: snapshot.shelf;visibility:=reexport,
+ com.humanfactor.emf.vernacular.validation;bundle-version="[0.1.0,1.0.0)";visibility:=reexport
+Bundle-ActivationPolicy: lazy

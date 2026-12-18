@@ -8,27 +8,27 @@ and the build checks them against the last release.
 
 | Package | Bundle | Status |
 |---|---|---|
-| `org.vernacular.validation` | validation | API |
-| `org.vernacular.validation.fix` | validation | API |
-| `org.vernacular.validation.tracking` | validation | API |
-| `org.vernacular.validation.edit` | validation.edit | API |
-| `org.vernacular.validation.ui` | validation.ui | API |
-| `org.vernacular.edit` | edit | API |
-| `org.vernacular.edit.delete` | edit | API |
-| `org.vernacular.edit.derived` | edit | API |
-| `org.vernacular.edit.init` | edit | API |
-| `org.vernacular.edit.label` | edit | API |
-| `org.vernacular.edit.ui` | edit.ui | API |
-| `org.vernacular.edit.ui.properties` | edit.ui | API |
-| `org.vernacular.edit.ui.table` | edit.ui | API |
-| `org.vernacular.app` | app | API |
-| `org.vernacular.app.ui` | app.ui | API |
-| `org.vernacular.validation.codegen` | validation.codegen | Internal, friends: the generator bundles and their tests |
-| `org.vernacular.validation.codegen.templates` | validation.codegen | Internal |
-| `org.vernacular.validation.codegen.ui` | validation.codegen.ui | Internal, friends: app.codegen.ui and the generator tests |
-| `org.vernacular.app.codegen` | app.codegen | Internal, friends: app.codegen.ui and its tests |
-| `org.vernacular.app.codegen.templates` | app.codegen | Internal |
-| `org.vernacular.app.codegen.ui` | app.codegen.ui | Internal, friends: its tests |
+| `com.humanfactor.emf.vernacular.validation` | validation | API |
+| `com.humanfactor.emf.vernacular.validation.fix` | validation | API |
+| `com.humanfactor.emf.vernacular.validation.tracking` | validation | API |
+| `com.humanfactor.emf.vernacular.validation.edit` | validation.edit | API |
+| `com.humanfactor.emf.vernacular.validation.ui` | validation.ui | API |
+| `com.humanfactor.emf.vernacular.edit` | edit | API |
+| `com.humanfactor.emf.vernacular.edit.delete` | edit | API |
+| `com.humanfactor.emf.vernacular.edit.derived` | edit | API |
+| `com.humanfactor.emf.vernacular.edit.init` | edit | API |
+| `com.humanfactor.emf.vernacular.edit.label` | edit | API |
+| `com.humanfactor.emf.vernacular.edit.ui` | edit.ui | API |
+| `com.humanfactor.emf.vernacular.edit.ui.properties` | edit.ui | API |
+| `com.humanfactor.emf.vernacular.edit.ui.table` | edit.ui | API |
+| `com.humanfactor.emf.vernacular.app` | app | API |
+| `com.humanfactor.emf.vernacular.app.ui` | app.ui | API |
+| `com.humanfactor.emf.vernacular.validation.codegen` | validation.codegen | Internal, friends: the generator bundles and their tests |
+| `com.humanfactor.emf.vernacular.validation.codegen.templates` | validation.codegen | Internal |
+| `com.humanfactor.emf.vernacular.validation.codegen.ui` | validation.codegen.ui | Internal, friends: app.codegen.ui and the generator tests |
+| `com.humanfactor.emf.vernacular.app.codegen` | app.codegen | Internal, friends: app.codegen.ui and its tests |
+| `com.humanfactor.emf.vernacular.app.codegen.templates` | app.codegen | Internal |
+| `com.humanfactor.emf.vernacular.app.codegen.ui` | app.codegen.ui | Internal, friends: its tests |
 
 **The runtime packages are API.** Applications use them directly: generated code and the
 Librarian example call `ModelApplication`, `ModelWorkbenchAdvisor`, `ModelNavigator`,

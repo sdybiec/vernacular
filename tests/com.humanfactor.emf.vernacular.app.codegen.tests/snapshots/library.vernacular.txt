@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The presentation of library, written out from the GenModel once and never
+  overwritten: change it here. Each class's label shows its label feature, its table lists the
+  features that have properties, and features with a property category go on wizard pages by
+  category. See the README's "Where each customization goes" for what else a class can declare.
+-->
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://test.humanfactor.com/vernacular/snapshot.library">
+  <classes name="Book" label="{title}">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
+    <wizard title="Book">
+      <features>title</features>
+    </wizard>
+    <wizard title="Attribution">
+      <features>author</features>
+    </wizard>
+  </classes>
+  <classes name="Writer" label="{name}">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="name"/>
+  </classes>
+  <classes name="Library" label="{name}">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="name"/>
+  </classes>
+  <!-- An example preference, used by nothing yet, to show the form: it appears under
+       Window > Preferences, and a condition or label template reads it as $example.
+       Rename it and use it, or delete it. -->
+  <preferences name="example" type="boolean" defaultValue="false" label="Example setting"/>
+</vernacular:VernacularModel>

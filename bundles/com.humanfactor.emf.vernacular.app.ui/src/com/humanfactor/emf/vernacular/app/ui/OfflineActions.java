@@ -1,0 +1,486 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.app.ui;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.Executor;
+import java.util.function.Supplier;
+
+import org.eclipse.emf.common.command.CommandStack;
+import org.eclipse.emf.common.command.CommandStackListener;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.jface.action.Action;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.resource.ImageDescriptor;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.ui.plugin.AbstractUIPlugin;
+import com.humanfactor.emf.vernacular.app.DocumentListener;
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.OfflineEngine;
+import com.humanfactor.emf.vernacular.app.OfflineModels;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentConflicts;
+import com.humanfactor.bindery.core.EDocumentEngine;
+import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentError;
+
+/**
+ * Shows local copies of models on a server in a Vernacular application,
+ * working offline through any Bindery engine with an {@link OfflineEngine}
+ * binding, such as Vellum's or the CDO engine's offline mode: Commit, Update
+ * and Sync in the File menu after Save As... and in the toolbar after Save,
+ * Resolve Conflicts... after them, and File &gt; Open from Server... after
+ * Open..., which asks with Bindery's location dialog for a model on any of
+ * those engines' servers and opens it as a local copy, checking it out the
+ * first time. Update, Sync and Resolve bring other users' changes in as one
+ * change batch ({@link OfflineModels}).
+ * <p>
+ * When the server has a newer version than the local copy, the model's top
+ * objects show the Out of date overlay and the window title and status line
+ * say "out of date" until Update or Sync brings it in. New and Changed show on
+ * the objects not yet committed, and Conflict on those an Update or Sync left
+ * in conflict, as for shared models. An Update or Sync that conflicts asks
+ * what to keep with Vernacular's conflict dialog, without Roll Back, which a
+ * local copy doesn't need; Resolve Conflicts... asks again.
+ * <p>
+ * Share and Checkout are offered for applications that turn off an engine's
+ * sharing on New, such as Vellum's, or checking out on Open ({@link #getShareAction()},
+ * {@link #getCheckoutAction()}), in no menu.
+ * <p>
+ * An application installs it once, when it creates its workbench advisor and
+ * before the workbench window opens:
+ *
+ * <pre>
+ * protected ModelWorkbenchAdvisor createAdvisor() {
+ * 	ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(document, "Librarian", PERSPECTIVE, List.of("library"));
+ * 	OfflineActions.install(advisor);
+ * 	return advisor;
+ * }
+ * </pre>
+ */
+public final class OfflineActions {
+
+	/** What the window title and status line say while the local copy is out of date. */
+	public static final String OUT_OF_DATE = "out of date";
+
+	/** Each document's, while installed. */
+	private static final java.util.Map<ModelDocument, OfflineActions> installed = java.util.Collections
+			.synchronizedMap(new java.util.WeakHashMap<>());
+
+	private final ModelDocument document;
+	private final DocumentActions actions;
+	private final Executor display;
+	private final Runnable titleUpdater;
+	private final List<SharedStateAdapterFactory> layers = new CopyOnWriteArrayList<>();
+
+	private final IAction openAction = action("Open from Ser&ver...", this::openFromServer, "checkout");
+	private final IAction commitAction = action("Co&mmit", this::commit, "commit");
+	private final IAction updateAction = action("U&pdate", this::updateFromServer, "update");
+	private final IAction syncAction = action("S&ync", this::sync, "sync");
+	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts, null);
+	private final IAction shareAction = action("S&hare", this::share, "share");
+	private final IAction checkoutAction = action("Chec&k Out...", this::openFromServer, "checkout");
+
+	private ConflictResolver resolver = ConflictResolver.dialog();
+	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
+	private boolean resolving;
+	private boolean resolvePending;
+	/** How many times the conflict dialog was asked, so an Update or Sync asks only once. */
+	private int asks;
+
+	private CommandStack stack;
+	private final CommandStackListener stackListener = event -> refresh();
+
+	private final DocumentListener listener = new DocumentListener() {
+		@Override
+		public void opened(ModelDocument opened) {
+			follow();
+			refresh();
+		}
+
+		@Override
+		public void closed(ModelDocument closed) {
+			follow();
+			refresh();
+		}
+
+		@Override
+		public void saved(ModelDocument saved) {
+			refresh();
+		}
+
+		@Override
+		public void dirtyChanged(ModelDocument changed, boolean dirty) {
+			refresh();
+		}
+
+		@Override
+		public void changedByOthers(ModelDocument changed) {
+			refresh();
+		}
+
+		@Override
+		public void serverChanged(ModelDocument changed) {
+			refresh();
+		}
+
+		@Override
+		public void conflictsChanged(ModelDocument changed, boolean conflicts) {
+			refresh();
+			// An Update or Sync left objects in conflict: ask what to keep, once the event is over.
+			if (conflicts && OfflineModels.isOffline(document) && !resolving && !resolvePending) {
+				resolvePending = true;
+				display.execute(() -> {
+					if (!resolvePending) {
+						return;
+					}
+					resolvePending = false;
+					if (document.hasConflicts()) {
+						resolveConflicts();
+					}
+				});
+			}
+		}
+	};
+
+	private OfflineActions(ModelDocument document, DocumentActions actions, Executor display, Runnable titleUpdater) {
+		this.document = Objects.requireNonNull(document, "document");
+		this.actions = Objects.requireNonNull(actions, "actions");
+		this.display = Objects.requireNonNull(display, "display");
+		this.titleUpdater = titleUpdater;
+		openAction.setId("com.humanfactor.emf.vernacular.app.ui.openFromServer");
+		commitAction.setId("com.humanfactor.emf.vernacular.app.ui.commit");
+		updateAction.setId("com.humanfactor.emf.vernacular.app.ui.update");
+		syncAction.setId("com.humanfactor.emf.vernacular.app.ui.sync");
+		resolveAction.setId("com.humanfactor.emf.vernacular.app.ui.resolveConflicts");
+		shareAction.setId("com.humanfactor.emf.vernacular.app.ui.share");
+		checkoutAction.setId("com.humanfactor.emf.vernacular.app.ui.checkout");
+		document.addLabelLayer(below -> {
+			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, offline());
+			layer.setOutOfDate(open -> {
+				OfflineEngine engine = engineOf(open);
+				return engine != null && engine.isOutOfDate(open);
+			});
+			layers.add(layer);
+			return layer;
+		});
+		actions.addOpenAction(openAction);
+		actions.addSaveAction(commitAction);
+		actions.addSaveAction(updateAction);
+		actions.addSaveAction(syncAction);
+		actions.addSaveAction(resolveAction);
+		document.addListener(listener);
+		installed.put(document, this);
+		follow();
+		update();
+	}
+
+	/** The one installed for a document, or {@code null}. */
+	public static OfflineActions of(ModelDocument document) {
+		return document == null ? null : installed.get(document);
+	}
+
+	/**
+	 * Installs it in an application's workbench advisor, before the workbench
+	 * window opens; the window title and status line say "out of date" while
+	 * the local copy is.
+	 */
+	public static OfflineActions install(ModelWorkbenchAdvisor advisor) {
+		ModelDocument document = advisor.getDocument();
+		advisor.addTitleNote(each -> OfflineModels.isOutOfDate(each) ? OUT_OF_DATE : null);
+		return new OfflineActions(document, advisor.getDocumentActions(), runnable -> {
+			Display current = Display.getDefault();
+			if (!current.isDisposed()) {
+				current.asyncExec(runnable);
+			}
+		}, advisor::updateTitle);
+	}
+
+	/** Installs it for a document and its File actions, before the menus are filled. */
+	public static OfflineActions install(ModelDocument document, DocumentActions actions) {
+		return new OfflineActions(document, actions, runnable -> {
+			Display current = Display.getDefault();
+			if (!current.isDisposed()) {
+				current.asyncExec(runnable);
+			}
+		}, null);
+	}
+
+	/** Installs it, running what happens after an event through {@code display}, such as in tests. */
+	public static OfflineActions install(ModelDocument document, DocumentActions actions, Executor display) {
+		return new OfflineActions(document, actions, display, null);
+	}
+
+	/** File &gt; Open from Server...: opens a model on a server as a local copy, checking it out the first time. */
+	public IAction getOpenFromServerAction() {
+		return openAction;
+	}
+
+	/** Commit: saves, then sends the local copy's changes to the server. */
+	public IAction getCommitAction() {
+		return commitAction;
+	}
+
+	/** Update: brings the server's newer versions into the local copy. */
+	public IAction getUpdateAction() {
+		return updateAction;
+	}
+
+	/** Sync: saves, updates, then commits. */
+	public IAction getSyncAction() {
+		return syncAction;
+	}
+
+	/** Resolve Conflicts...: asks again what to keep for the objects in conflict. */
+	public IAction getResolveConflictsAction() {
+		return resolveAction;
+	}
+
+	/** Share: publishes a model made without sharing to its server. In no menu. */
+	public IAction getShareAction() {
+		return shareAction;
+	}
+
+	/** Check Out...: opens a model on a server as a local copy, as Open from Server... does. In no menu. */
+	public IAction getCheckoutAction() {
+		return checkoutAction;
+	}
+
+	/** Asks about conflicts another way, such as in tests. */
+	public OfflineActions setConflictResolver(ConflictResolver resolver) {
+		this.resolver = Objects.requireNonNull(resolver, "resolver");
+		return this;
+	}
+
+	/** Turns values into text in the conflict dialog as these value editors do; by default from annotations. */
+	public OfflineActions setValueEditors(ValueEditors editors) {
+		this.valueEditors = Objects.requireNonNull(editors, "editors");
+		return this;
+	}
+
+	/** The state overlay layers, one for each set of item providers below, such as to move an overlay. */
+	public List<SharedStateAdapterFactory> getStateLayers() {
+		return List.copyOf(layers);
+	}
+
+	/** Enables the actions from the document's state. */
+	public void update() {
+		boolean offline = OfflineModels.isOffline(document);
+		boolean shared = offline && OfflineModels.isShared(document);
+		boolean writable = offline && !document.isReadOnly();
+		boolean conflicts = offline && document.hasConflicts();
+		boolean engines = !offlineEngines().isEmpty();
+		openAction.setEnabled(engines);
+		checkoutAction.setEnabled(engines);
+		commitAction.setEnabled(writable && shared && !conflicts && OfflineModels.isCommitNeeded(document));
+		updateAction.setEnabled(shared && !conflicts);
+		syncAction.setEnabled(writable && shared && !conflicts);
+		resolveAction.setEnabled(writable && conflicts);
+		shareAction.setEnabled(writable && !shared && OfflineModels.canShare(document));
+	}
+
+	/** Updates the actions, the overlays of the objects shown and the window title. Call it on the display thread. */
+	public void refresh() {
+		update();
+		layers.forEach(SharedStateAdapterFactory::refresh);
+		if (titleUpdater != null) {
+			titleUpdater.run();
+		}
+	}
+
+	/** Stops following the document. */
+	public void dispose() {
+		installed.remove(document, this);
+		document.removeListener(listener);
+		if (stack != null) {
+			stack.removeCommandStackListener(stackListener);
+			stack = null;
+		}
+	}
+
+	private Supplier<EDocument> offline() {
+		return () -> OfflineModels.offline(document);
+	}
+
+	private void follow() {
+		CommandStack next = document.isOpen() ? document.getEditingDomain().getCommandStack() : null;
+		if (next != stack) {
+			if (stack != null) {
+				stack.removeCommandStackListener(stackListener);
+			}
+			stack = next;
+			if (stack != null) {
+				stack.addCommandStackListener(stackListener);
+			}
+		}
+	}
+
+	/** The Bindery engines that work offline: those with a binding and installed. */
+	private List<EDocumentEngine> offlineEngines() {
+		EDocumentEngines engines = document.getEngines();
+		List<EDocumentEngine> found = new ArrayList<>();
+		if (engines != null) {
+			for (OfflineEngine engine : OfflineModels.getEngines()) {
+				engines.findEngine(engine.getEngineId()).ifPresent(found::add);
+			}
+		}
+		return found;
+	}
+
+	/** The binding of a Bindery document that is a local copy, or {@code null}. */
+	private static OfflineEngine engineOf(EDocument open) {
+		if (open == null) {
+			return null;
+		}
+		for (OfflineEngine engine : OfflineModels.getEngines()) {
+			if (engine.isOffline(open)) {
+				return engine;
+			}
+		}
+		return null;
+	}
+
+	private void openFromServer() {
+		List<EDocumentEngine> engines = offlineEngines();
+		if (engines.isEmpty() || !actions.confirmDiscard()) {
+			return;
+		}
+		URI uri = actions.getInteraction().chooseShared(actions.getShellProvider().getShell(), engines);
+		if (uri != null) {
+			report("Check Out Failed", OfflineModels.checkout(document, uri));
+		}
+		refresh();
+	}
+
+	private void commit() {
+		Diagnostic committed = OfflineModels.commit(document);
+		if (committed.getCode() == EDocumentError.OUT_OF_DATE.getNumber()) {
+			// The server has a version the local copy isn't based on (EDOC-703): Update or Sync first.
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
+		} else {
+			report("Commit Failed", committed);
+		}
+		refresh();
+	}
+
+	private void updateFromServer() {
+		if (document.isDirty() && !actions.saveDocument()) {
+			return;
+		}
+		int before = asks;
+		incoming("Update Failed", OfflineModels.update(document), before);
+	}
+
+	private void sync() {
+		int before = asks;
+		incoming("Sync Failed", OfflineModels.sync(document), before);
+	}
+
+	/** After Update or Sync: conflicts (EDOC-702) go to the conflict dialog, other failures are shown. */
+	private void incoming(String title, Diagnostic result, int asksBefore) {
+		if (result.getCode() == EDocumentError.MERGE_NEEDED.getNumber()) {
+			// Ask now, unless the conflicts event already did; the event's own turn then does nothing.
+			resolvePending = false;
+			if (asks == asksBefore && document.hasConflicts()) {
+				resolveConflicts();
+			}
+		} else {
+			report(title, result);
+		}
+		refresh();
+	}
+
+	private void share() {
+		report("Share Failed", OfflineModels.share(document));
+		refresh();
+	}
+
+	/** Shows the objects in conflict and resolves them as the user chooses; Cancel leaves them for later. */
+	private void resolveConflicts() {
+		EDocument open = OfflineModels.offline(document);
+		EDocumentConflicts conflicts = open == null ? null : open.getConflicts();
+		if (resolving || conflicts == null || conflicts.getConflicts().isEmpty()) {
+			return;
+		}
+		resolving = true;
+		asks++;
+		try {
+			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors)
+					.setRollBackOffered(false);
+			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
+					open.getDisplayName());
+			if (outcome == ConflictChoices.Outcome.RESOLVE) {
+				report("Resolve Failed", OfflineModels.resolve(document, choices.getChoices()));
+			}
+		} finally {
+			resolving = false;
+		}
+		refresh();
+	}
+
+	/** Shows a failure; whether there was one. */
+	private boolean report(String title, Diagnostic result) {
+		if (result.getSeverity() >= Diagnostic.ERROR && result.getSeverity() != Diagnostic.CANCEL) {
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), title, result);
+			return true;
+		}
+		return false;
+	}
+
+	private String label(Object object) {
+		Object provider = document.getLabelAdapterFactory().adapt(object, IItemLabelProvider.class);
+		return provider instanceof IItemLabelProvider labels ? labels.getText(object) : String.valueOf(object);
+	}
+
+	private static IAction action(String text, Runnable run, String icon) {
+		Action action = new Action(text) {
+			@Override
+			public void run() {
+				run.run();
+			}
+		};
+		if (icon != null) {
+			ImageDescriptor image = image(icon);
+			if (image != null) {
+				action.setImageDescriptor(image);
+			}
+		}
+		return action;
+	}
+
+	/** Bindery's drawing for an action, from the first offline engine whose front end has one. */
+	private static ImageDescriptor image(String name) {
+		for (OfflineEngine engine : OfflineModels.getEngines()) {
+			String bundle = engine.getIconBundle();
+			if (bundle == null) {
+				continue;
+			}
+			try {
+				ImageDescriptor image = AbstractUIPlugin.imageDescriptorFromPlugin(bundle, "icons/" + name + ".png");
+				if (image != null) {
+					return image;
+				}
+			} catch (RuntimeException e) {
+				// Its front end isn't installed.
+			}
+		}
+		return null;
+	}
+}

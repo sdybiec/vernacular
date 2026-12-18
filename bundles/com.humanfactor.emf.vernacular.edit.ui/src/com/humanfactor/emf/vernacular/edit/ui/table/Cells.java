@@ -1,0 +1,515 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.edit.ui.table;
+
+import java.text.Collator;
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Supplier;
+
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
+import org.eclipse.jface.viewers.TextCellEditor;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
+import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
+import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
+import org.eclipse.jface.viewers.CellEditor;
+import org.eclipse.jface.viewers.CellLabelProvider;
+import org.eclipse.jface.viewers.ColumnLabelProvider;
+import org.eclipse.jface.viewers.ColumnViewer;
+import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
+import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
+import org.eclipse.jface.viewers.ILabelProviderListener;
+import org.eclipse.jface.viewers.StyledString;
+import org.eclipse.jface.viewers.ColumnViewer;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
+import org.eclipse.jface.viewers.EditingSupport;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.widgets.Composite;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
+import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
+import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
+
+/**
+ * What {@link ModelTable} and {@link ModelTreeTable} share: cells' text, icons,
+ * order and editing.
+ */
+final class Cells {
+
+	private final EditingDomain domain;
+	private final AdapterFactory adapterFactory;
+	private final AdapterFactoryLabelProvider labels;
+	private final Supplier<ValueEditors> editors;
+	private final Collator collator = Collator.getInstance();
+
+	Cells(EditingDomain domain, AdapterFactory adapterFactory, Supplier<ValueEditors> editors) {
+		this.domain = domain;
+		this.adapterFactory = adapterFactory;
+		this.labels = new AdapterFactoryLabelProvider(adapterFactory);
+		this.editors = editors;
+	}
+
+	private ModelLabelProvider rowLabels;
+
+	void dispose() {
+		labels.dispose();
+		if (rowLabels != null) {
+			rowLabels.dispose();
+		}
+	}
+
+	/**
+	 * Gives the label column styled labels and every row tooltips, in the
+	 * viewer's fonts and colors.
+	 */
+	void showIn(ColumnViewer viewer) {
+		rowLabels = new ModelLabelProvider(adapterFactory, viewer);
+		ColumnViewerToolTipSupport.enableFor(viewer);
+	}
+
+	/**
+	 * The label column's styled text: the object's styled label, unless the
+	 * table shows other text for it.
+	 */
+	StyledString getStyledText(Column column, Object row, String text) {
+		if (column.isLabel() && rowLabels != null && row instanceof EObject) {
+			StyledString styled = rowLabels.getStyledStringProvider().getStyledText(row);
+			if (styled != null && styled.getString().equals(text)) {
+				return styled;
+			}
+		}
+		return new StyledString(text == null ? "" : text);
+	}
+
+	/**
+	 * A cell's tooltip: the column's own, or over the label column the row's
+	 * tooltip.
+	 */
+	String getToolTipText(Column column, Object row) {
+		if (!(row instanceof EObject object)) {
+			return null;
+		}
+		if (column.toolTip() != null) {
+			return column.toolTip().apply(object);
+		}
+		return column.isLabel() && rowLabels != null ? rowLabels.getToolTipText(row) : null;
+	}
+
+	/** The object and feature a cell shows and edits. */
+	record Target(EObject object, EStructuralFeature feature) {
+	}
+
+	/**
+	 * The object and feature a feature or path column shows for a row: the
+	 * row's own feature, or the last feature of a path from the object the rest
+	 * of the path reaches. {@code null} for the label and computed columns, and
+	 * where a path reaches no single object.
+	 */
+	static Target target(Column column, Object row) {
+		if (column.isPath()) {
+			ModelPath path = column.path();
+			if (!(row instanceof EObject object) || !path.isSingleBeforeLast()) {
+				return null;
+			}
+			List<ModelPath.Step> steps = path.steps();
+			EObject owner = object;
+			if (steps.size() > 1) {
+				List<Object> reached = new ModelPath(steps.subList(0, steps.size() - 1)).reach(object);
+				if (reached.size() != 1 || !(reached.get(0) instanceof EObject one)) {
+					return null;
+				}
+				owner = one;
+			}
+			EStructuralFeature feature = column.feature();
+			return owner.eClass().getEAllStructuralFeatures().contains(feature) ? new Target(owner, feature) : null;
+		}
+		EStructuralFeature feature = featureFor(column, row);
+		return feature == null ? null : new Target((EObject) row, feature);
+	}
+
+	/**
+	 * A cell's value: a computed column's value, the target feature's value,
+	 * or every value a path reaches past a many-valued step.
+	 */
+	static Object value(Column column, Object row) {
+		if (!(row instanceof EObject object) || column.isLabel()) {
+			return null;
+		}
+		if (column.isComputed()) {
+			return column.computed().value().apply(object);
+		}
+		Target target = target(column, row);
+		if (target != null) {
+			return target.object().eGet(target.feature());
+		}
+		return column.isPath() && !column.path().isSingleBeforeLast() ? column.path().reach(object) : null;
+	}
+
+	/**
+	 * The feature a column shows for a row: the column's own if the row has it,
+	 * or else the row's feature of the same name, so that one column can show
+	 * the {@code name} of objects of unrelated classes. {@code null} for the
+	 * label column, objects that are not {@link EObject}s, and rows with no such
+	 * feature.
+	 */
+	static EStructuralFeature featureFor(Column column, Object row) {
+		if (column.isLabel() || column.isComputed() || column.isPath() || !(row instanceof EObject object)) {
+			return null;
+		}
+		EClass eClass = object.eClass();
+		if (eClass.getEAllStructuralFeatures().contains(column.feature())) {
+			return column.feature();
+		}
+		return eClass.getEStructuralFeature(column.id());
+	}
+
+	String getText(Column column, Object row) {
+		if (column.isLabel()) {
+			return labels.getText(row);
+		}
+		if (column.isComputed()) {
+			Object value = value(column, row);
+			if (column.computed().text() != null) {
+				String text = column.computed().text().apply(value);
+				return text == null ? "" : text;
+			}
+			return textOf(value);
+		}
+		Target target = target(column, row);
+		if (target == null) {
+			return column.isPath() ? textOf(value(column, row)) : "";
+		}
+		EObject object = target.object();
+		EStructuralFeature feature = target.feature();
+		Object value = object.eGet(feature);
+		if (value instanceof EObject eObject) {
+			return labels.getText(eObject);
+		}
+		if (value instanceof Collection<?> values && feature instanceof EReference) {
+			return String.join(", ", values.stream().map(labels::getText).toList());
+		}
+		if (feature.getEType() instanceof EEnum eEnum && !feature.isMany()) {
+			String name = DisplayNames.explicitEnumerator(eEnum, value);
+			if (name != null) {
+				return name;
+			}
+		}
+		String formatted = ModelPropertyDescriptor.formatted(editors.get(), object, feature, value);
+		if (formatted != null) {
+			return formatted;
+		}
+		IItemPropertyDescriptor descriptor = getDescriptor(object, feature);
+		if (descriptor != null) {
+			return descriptor.getLabelProvider(object).getText(value);
+		}
+		return value == null ? "" : value.toString();
+	}
+
+	/** A value's text: objects' labels, lists' items separated by commas, or {@code toString}. */
+	private String textOf(Object value) {
+		if (value == null) {
+			return "";
+		}
+		if (value instanceof EObject object) {
+			return labels.getText(object);
+		}
+		if (value instanceof Collection<?> values) {
+			return String.join(", ", values.stream().map(this::textOf).toList());
+		}
+		return value.toString();
+	}
+
+	Image getImage(Column column, Object row) {
+		if (column.isLabel()) {
+			return labels.getImage(row);
+		}
+		if (column.isComputed() && column.computed().image() != null) {
+			Object image = row instanceof EObject object ? column.computed().image().apply(object) : null;
+			return image == null ? null : ExtendedImageRegistry.getInstance().getImage(image);
+		}
+		return value(column, row) instanceof EObject value ? labels.getImage(value) : null;
+	}
+
+	/**
+	 * A label provider for one column, asking the owner for text and icons; the
+	 * label column also shows styled labels and tooltips.
+	 */
+	CellLabelProvider labelProvider(CellText text, Column column) {
+		if (!column.isLabel()) {
+			return new ColumnLabelProvider() {
+				@Override
+				public String getText(Object element) {
+					return text.getText(column, element);
+				}
+
+				@Override
+				public Image getImage(Object element) {
+					return text.getImage(column, element);
+				}
+
+				@Override
+				public String getToolTipText(Object element) {
+					return Cells.this.getToolTipText(column, element);
+				}
+			};
+		}
+		return new DelegatingStyledCellLabelProvider(new DelegatingStyledCellLabelProvider.IStyledLabelProvider() {
+			@Override
+			public StyledString getStyledText(Object element) {
+				return Cells.this.getStyledText(column, element, text.getText(column, element));
+			}
+
+			@Override
+			public Image getImage(Object element) {
+				return text.getImage(column, element);
+			}
+
+			@Override
+			public void addListener(ILabelProviderListener listener) {
+				// Cells are refreshed by the table.
+			}
+
+			@Override
+			public void removeListener(ILabelProviderListener listener) {
+				// Cells are refreshed by the table.
+			}
+
+			@Override
+			public boolean isLabelProperty(Object element, String property) {
+				return false;
+			}
+
+			@Override
+			public void dispose() {
+				// The row labels are disposed of with the cells.
+			}
+		}) {
+			@Override
+			public String getToolTipText(Object element) {
+				return Cells.this.getToolTipText(column, element);
+			}
+		};
+	}
+
+	/** Where a column's label provider gets its cells from. */
+	interface CellText {
+		String getText(Column column, Object row);
+
+		Image getImage(Column column, Object row);
+	}
+
+	IItemPropertyDescriptor getDescriptor(EObject object, EStructuralFeature feature) {
+		if (adapterFactory.adapt(object, IItemPropertySource.class) instanceof IItemPropertySource source) {
+			List<IItemPropertyDescriptor> descriptors = source.getPropertyDescriptors(object);
+			if (descriptors != null) {
+				for (IItemPropertyDescriptor descriptor : descriptors) {
+					if (descriptor.getFeature(object) == feature) {
+						return descriptor;
+					}
+				}
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * A feature's display name: from code or a Vernacular model file, else
+	 * from a sample of a class that has it, else from {@link DisplayNames}.
+	 */
+	/**
+	 * A column's header, for rows of a class: a computed column's own, a
+	 * path's display names one after another, or the feature's display name.
+	 */
+	String getHeader(Column column, EClass rowType) {
+		if (column.isComputed()) {
+			return column.computed().header();
+		}
+		if (column.isPath()) {
+			List<String> names = new java.util.ArrayList<>();
+			for (ModelPath.Step step : column.path().steps()) {
+				if (step instanceof ModelPath.FeatureStep featureStep) {
+					names.add(DisplayNames.name(featureStep.feature()));
+				} else if (step instanceof ModelPath.ContainerStep container && container.type() != null) {
+					names.add(DisplayNames.name(container.type()));
+				}
+			}
+			return String.join(" ", names);
+		}
+		return getHeader(column.feature(), rowType);
+	}
+
+	String getHeader(EStructuralFeature feature, EClass rowType) {
+		String explicit = DisplayNames.explicitName(feature);
+		if (explicit != null) {
+			return explicit;
+		}
+		if (!rowType.isAbstract() && !rowType.isInterface()) {
+			EObject sample = EcoreUtil.create(rowType);
+			try {
+				IItemPropertyDescriptor descriptor = getDescriptor(sample, feature);
+				if (descriptor != null) {
+					return descriptor.getDisplayName(sample);
+				}
+			} finally {
+				sample.eAdapters().clear();
+			}
+		}
+		return DisplayNames.name(feature);
+	}
+
+	/**
+	 * Compares two rows by a column: values of the same comparable type by
+	 * value, anything else by text. Empty values come first.
+	 */
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	int compare(Column column, Object a, Object b, CellText text) {
+		if (!column.isLabel()) {
+			Object x = value(column, a);
+			Object y = value(column, b);
+			if (x == null || y == null) {
+				return x == y ? 0 : x == null ? -1 : 1;
+			}
+			if (x instanceof Comparable comparable && !(x instanceof String) && x.getClass() == y.getClass()) {
+				return comparable.compareTo(y);
+			}
+		}
+		return collator.compare(text.getText(column, a), text.getText(column, b));
+	}
+
+	/** Moves a column to the front of a sort order, or reverses it if it is already there. */
+	static void sortBy(List<SortKey> sortOrder, Column column) {
+		if (!sortOrder.isEmpty() && sortOrder.get(0).column().equals(column)) {
+			sortOrder.set(0, new SortKey(column, !sortOrder.get(0).ascending()));
+		} else {
+			sortOrder.removeIf(key -> key.column().equals(column));
+			sortOrder.add(0, new SortKey(column, true));
+			while (sortOrder.size() > ModelTable.SORT_DEPTH) {
+				sortOrder.remove(sortOrder.size() - 1);
+			}
+		}
+	}
+
+	/** Edits with Enter, F2, a double click, or by tabbing into a cell. */
+	static ColumnViewerEditorActivationStrategy activation(ColumnViewer viewer) {
+		return new ColumnViewerEditorActivationStrategy(viewer) {
+			@Override
+			protected boolean isEditorActivationEvent(ColumnViewerEditorActivationEvent event) {
+				return switch (event.eventType) {
+				case ColumnViewerEditorActivationEvent.TRAVERSAL, ColumnViewerEditorActivationEvent.PROGRAMMATIC,
+						ColumnViewerEditorActivationEvent.MOUSE_DOUBLE_CLICK_SELECTION ->
+					true;
+				case ColumnViewerEditorActivationEvent.KEY_PRESSED ->
+					event.keyCode == SWT.F2 || event.keyCode == SWT.CR || event.keyCode == SWT.KEYPAD_CR;
+				default -> false;
+				};
+			}
+		};
+	}
+
+	/** The presentation among the item providers, found through any decorators over it. */
+	PresentationAdapterFactory presentation() {
+		AdapterFactory factory = adapterFactory;
+		while (factory != null) {
+			if (factory instanceof PresentationAdapterFactory presentation) {
+				return presentation;
+			}
+			factory = factory instanceof DecoratorAdapterFactory decorator ? decorator.getDecoratedAdapterFactory()
+					: null;
+		}
+		return null;
+	}
+
+	/** Edits one column's cells with the property sheet's editors, as undoable commands. */
+	EditingSupport editing(ColumnViewer viewer, Column column) {
+		return new EditingSupport(viewer) {
+
+			private CellEditor editor;
+
+			@Override
+			protected boolean canEdit(Object element) {
+				if (column.isComputed()) {
+					return column.computed().edit() != null && element instanceof EObject object
+							&& !readOnly(object);
+				}
+				Target target = target(column, element);
+				if (target == null || readOnly(target.object())) {
+					return false;
+				}
+				IItemPropertyDescriptor descriptor = getDescriptor(target.object(), target.feature());
+				return descriptor != null && descriptor.canSetProperty(target.object());
+			}
+
+			private boolean readOnly(EObject object) {
+				return object.eResource() != null && domain.isReadOnly(object.eResource());
+			}
+
+			@Override
+			protected CellEditor getCellEditor(Object element) {
+				if (editor != null) {
+					editor.dispose();
+				}
+				if (column.isComputed()) {
+					editor = new TextCellEditor((Composite) viewer.getControl());
+					return editor;
+				}
+				Target target = target(column, element);
+				editor = new ModelPropertyDescriptor(target.object(),
+						getDescriptor(target.object(), target.feature()), editors.get())
+						.createPropertyEditor((Composite) viewer.getControl());
+				return editor;
+			}
+
+			@Override
+			protected Object getValue(Object element) {
+				if (column.isComputed()) {
+					return getText(column, element);
+				}
+				Target target = target(column, element);
+				return target.object().eGet(target.feature());
+			}
+
+			@Override
+			protected void setValue(Object element, Object value) {
+				if (column.isComputed()) {
+					if (!Objects.equals(getText(column, element), value)) {
+						Command command = column.computed().edit().apply((EObject) element, (String) value);
+						if (command != null) {
+							ModelAccess.of(domain).execute(command);
+						}
+					}
+					return;
+				}
+				Target target = target(column, element);
+				if (target != null && !Objects.equals(target.object().eGet(target.feature()), value)) {
+					ModelAccess.of(domain).execute(
+							SetCommand.create(domain, target.object(), target.feature(), value));
+				}
+			}
+		};
+	}
+}

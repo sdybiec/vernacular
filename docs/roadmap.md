@@ -14,7 +14,7 @@ and tests for the behaviour it adds.
 | ✅ | `VernacularValidator`: an EMF `EValidator` that reuses EMF's structural checks and keeps generated validators |
 | ✅ | `ValidationTracker`: incremental validation and severity roll-up, replacing `ModelValidationAdapter` |
 | ✅ | EMF.Edit overlay decorator and item-provider labels |
-| ✅ | Model Problems view (`org.vernacular.validation.ui`) built on tracker events, with `ProblemList` as its headless model |
+| ✅ | Model Problems view (`com.humanfactor.emf.vernacular.validation.ui`) built on tracker events, with `ProblemList` as its headless model |
 | ✅ | Code generator: `ClassValidator` subclasses and a registry per package, from annotations on the Ecore model |
 | ✅ | Generate Validation Code command for GenModels and `.genmodel` files |
 | ✅ | Quick fixes, built on EMF commands, offered in the Model Problems view's context menu |
@@ -115,8 +115,8 @@ applications, with both checked in CI.
 | | |
 |---|---|
 | ✅ | Features: a runtime feature (validation, edit and application bundles with their UIs), a tools feature (the generators and their commands, for the Eclipse IDE), and source features. The example and the tests stay out of both |
-| ✅ | A p2 repository (`releng/org.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
-| ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`org.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
+| ✅ | A p2 repository (`releng/com.humanfactor.emf.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
+| ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`com.humanfactor.emf.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
 | ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](vernacular.target), exports it as a product and starts it |
 | ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
@@ -156,7 +156,7 @@ new file format.
 |---|---|
 | ✅ | One dependency engine for labels, tooltips, decorators, computed columns, derived features, enablement and preferences, replacing the two trackers in label templates and `DerivedFeatureNotifier`. Paths gain `^`, a step to the container, checked against every possible container (`^(Library).name` where they differ); notifications are batched per command, with or without EMF Transaction |
 | ✅ | A model access interface through which Vernacular's own code changes and reads the model: run a command, run a change without undo (loading, Cambium upgrades), and read. Without transactions it executes commands on the stack as today; stage 14 adds its transactional form |
-| ✅ | A domain annotation source, `http://www.vernacular.org/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
+| ✅ | A domain annotation source, `http://www.humanfactor.com/vernacular/model`, for `onDelete`, `dependsOn` and `category`. The presentation source is still read for `onDelete` and `dependsOn`, with a warning |
 
 ## Stage 8: The Vernacular model file (done)
 
@@ -259,11 +259,11 @@ design is in [customization.md](customization.md#transactions-optional).
 |---|---|
 | ✅ | Bindery: the editing domain factory can supply a command stack that is both transactional and an `EDocumentCommandStack`, partitioned models included (Bindery's SPI-06; Vernacular builds against it) |
 | ✅ | The deletion rules move out of `VernacularEditingDomain` into a command factory that both kinds of editing domain use: `VernacularCommands`, found through `VernacularDomain`, which also makes the policies' commands and the undo labels |
-| ✅ | An optional bundle, `org.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface (`TransactionalDomains`, set on a document with `setDomains`, in the optional `org.vernacular.transaction.feature`) |
+| ✅ | An optional bundle, `com.humanfactor.emf.vernacular.transaction`, the only one that depends on EMF Transaction: a transactional editing domain and the transactional form of the model access interface (`TransactionalDomains`, set on a document with `setDomains`, in the optional `com.humanfactor.emf.vernacular.transaction.feature`) |
 | ✅ | Batches inside each command's transaction, since a derived feature's notification needs a write transaction; reactions as triggers that join the transaction, with the same single undo step as without transactions; validation on commit, off by default, with validation after commit instead |
 | ✅ | Workbench undo through EMF Workspace, an option off by default: commands also go into the Eclipse operation history, with one undo context per document and no limit; Vernacular's Undo and Redo undo through the document's stack, which undoes the top operation in that context, so they work the same with it on |
 | ✅ | Background jobs read and write through the model access interface in transactions (`ModelJobs`, which Find uses); no transaction held on the user interface thread while waiting on a job, and a job's result reaches the user interface after its transaction ends, so it needs no privileged runnables |
-| ✅ | The test suite runs with both kinds of editing domain, and Librarian can run with either: the document tests (`org.vernacular.app.tests`, `org.vernacular.app.ui.tests` and Librarian's) run a second time with every document in a transactional domain with workbench undo, set by the system property `vernacular.domains`, which also chooses Librarian's |
+| ✅ | The test suite runs with both kinds of editing domain, and Librarian can run with either: the document tests (`com.humanfactor.emf.vernacular.app.tests`, `com.humanfactor.emf.vernacular.app.ui.tests` and Librarian's) run a second time with every document in a transactional domain with workbench undo, set by the system property `vernacular.domains`, which also chooses Librarian's |
 
 Eclipse 2025-09 ships EMF Transaction 1.10.0, EMF Validation 1.9.0 (which EMF Transaction
 requires) and EMF Workspace 1.6.0, all from the release repository Vernacular already uses.
@@ -276,8 +276,8 @@ stage 12 left out and applications need. The design is in
 
 | | |
 |---|---|
-| ✅ | A headless form for an existing object in `org.vernacular.edit`: its pages, sections and fields from the class's layout, conditions checked again after each change, each field changing the model through one command and showing changes made elsewhere, and its feature's problems |
-| ✅ | A Form view in `org.vernacular.app.ui` that follows the selection and renders the form, pages as tabs; Librarian shows it |
+| ✅ | A headless form for an existing object in `com.humanfactor.emf.vernacular.edit`: its pages, sections and fields from the class's layout, conditions checked again after each change, each field changing the model through one command and showing changes made elsewhere, and its feature's problems |
+| ✅ | A Form view in `com.humanfactor.emf.vernacular.app.ui` that follows the selection and renders the form, pages as tabs; Librarian shows it |
 | ✅ | A separate layout for existing objects, used instead of the wizard's when a class declares one: `form` beside `wizard` in the Vernacular model file and the annotations, and `Initialization.form` in code; inherited by subclasses and checked by the file checker |
 | ✅ | Date and number value editors: a date field with a pop-up calendar, empty text being no value; a spinner and a slider for numbers that always have a value, within their facet bounds |
 | ✅ | File and folder choosers, a checklist for a many-valued enumeration or reference, and password text |
@@ -308,8 +308,8 @@ engine. The design is in [customization.md](customization.md#shared-models).
 |---|---|
 | ✅ | Design: how element state, other users' commits, conflicts and locks reach Vernacular's views and dependency engine |
 | ✅ | Bindery: passive update mode `CHANGES`; `updating` and `updated` around each incoming commit's notifications, and detachment notifications; lock state per object, with lock and unlock; conflict details with keep theirs and keep mine. Then a Vernacular pull request moves the Bindery pin |
-| ✅ | Shared documents in `ModelDocument`, and `org.vernacular.cdo.feature` with Bindery's CDO engine: each incoming commit is one change batch, without reactions or an undo entry, with views updating on the display thread; Undo and Redo off while objects are in conflict; objects deleted by another user leave editors and the selection; the transactional option refused for CDO documents |
-| ✅ | `org.vernacular.cdo.ui`: element state and lock decorators through the decorator layer; Commit and Rollback in the File menu and toolbar through `DocumentActions`; File > Open Shared... with Bindery's location dialog |
+| ✅ | Shared documents in `ModelDocument`, and `com.humanfactor.emf.vernacular.cdo.feature` with Bindery's CDO engine: each incoming commit is one change batch, without reactions or an undo entry, with views updating on the display thread; Undo and Redo off while objects are in conflict; objects deleted by another user leave editors and the selection; the transactional option refused for CDO documents |
+| ✅ | `com.humanfactor.emf.vernacular.cdo.ui`: element state and lock decorators through the decorator layer; Commit and Rollback in the File menu and toolbar through `DocumentActions`; File > Open Shared... with Bindery's location dialog |
 | ✅ | The conflict dialog: each object in conflict with my value and theirs, keep theirs or keep mine, or Roll Back; EDOC-704 names the locked object and its holder |
 | ✅ | Lock and Unlock object actions; objects another user has locked are read-only, through an edit guard on the domain's commands, and refuse Delete, drop and paste |
 
@@ -355,8 +355,8 @@ in [customization.md](customization.md#diagrams).
 
 | | |
 |---|---|
-| ✅ | The diagram declaration, headless in `org.vernacular.edit`: nodes from paths, edges from references, containment as nesting, styles by condition, layout and tools; in code, the Vernacular model file and annotations |
-| ✅ | `org.vernacular.diagram.ui` and its feature: a diagram editor showing nodes and edges with Vernacular's labels, icons and decorators, updated through the dependency engine; Zest layouts; positions kept per user in a layout file, beside the document for a file; Open Diagram on context menus and the Window menu |
+| ✅ | The diagram declaration, headless in `com.humanfactor.emf.vernacular.edit`: nodes from paths, edges from references, containment as nesting, styles by condition, layout and tools; in code, the Vernacular model file and annotations |
+| ✅ | `com.humanfactor.emf.vernacular.diagram.ui` and its feature: a diagram editor showing nodes and edges with Vernacular's labels, icons and decorators, updated through the dependency engine; Zest layouts; positions kept per user in a layout file, beside the document for a file; Open Diagram on context menus and the Window menu |
 | ✅ | Editing in the diagram: creating nodes (through the new-object wizard where there is one), connecting, reconnecting, deleting with the deletion rules, direct edit of labels; the context menu, Form view and property sheet follow its selection |
 | ✅ | Diagrams of shared models: element state and lock overlays, read-only locked objects, and other users' commits updating the diagram |
 | ✅ | Librarian: a diagram of writers and their books |
@@ -370,8 +370,8 @@ design is in [customization.md](customization.md#working-offline).
 | | |
 |---|---|
 | ✅ | The design note and this stage: Vellum as the first offline engine |
-| ✅ | `org.vernacular.vellum`: offline documents headless. Commit, Update, Sync, Share and Checkout through the document, with Update, Sync and Resolve each bringing other users' versions in as one change batch; out of date and element state; conflicts through the same conflict model as CDO. Tested against EMFStore-NG's server in process |
-| ✅ | `org.vernacular.vellum.ui`: Commit, Update and Sync in the File menu; the Out of date overlay, with "out of date" in the window title and status line; element state and conflict overlays; Resolve Conflicts through Vernacular's conflict dialog, which no longer needs CDO |
+| ✅ | `com.humanfactor.emf.vernacular.vellum`: offline documents headless. Commit, Update, Sync, Share and Checkout through the document, with Update, Sync and Resolve each bringing other users' versions in as one change batch; out of date and element state; conflicts through the same conflict model as CDO. Tested against EMFStore-NG's server in process |
+| ✅ | `com.humanfactor.emf.vernacular.vellum.ui`: Commit, Update and Sync in the File menu; the Out of date overlay, with "out of date" in the window title and status line; element state and conflict overlays; Resolve Conflicts through Vernacular's conflict dialog, which no longer needs CDO |
 | ✅ | CI and the install check with EMFStore-NG's bundles |
 | ✅ | Librarian offline: a Vellum model checked out, changed disconnected, updated and synced |
 
@@ -392,7 +392,7 @@ built. The design is in [customization.md](customization.md#more-offline-engines
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
-  Tessera in `org.vernacular.bindery.feature`, at the versions it is built and tested with, so
+  Tessera in `com.humanfactor.emf.vernacular.bindery.feature`, at the versions it is built and tested with, so
   users install from one place. CI still builds Bindery from the commit it pins. When Bindery
   has releases of its own, the feature can give way to a reference to Bindery's repository.
 

@@ -1,0 +1,279 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.model;
+
+import org.eclipse.emf.common.util.EList;
+
+import org.eclipse.emf.ecore.EObject;
+
+/**
+ * <!-- begin-user-doc -->
+ * A representation of the model object '<em><b>Node Settings</b></em>'.
+ * <!-- end-user-doc -->
+ *
+ * <!-- begin-model-doc -->
+ * Objects shown as boxes: those a path reaches, optionally only those of one class, with their style.
+ * <!-- end-model-doc -->
+ *
+ * <p>
+ * The following features are supported:
+ * </p>
+ * <ul>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getPath <em>Path</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getType <em>Type</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTool <em>Tool</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getShape <em>Shape</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getWidth <em>Width</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getHeight <em>Height</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getBackground <em>Background</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getStyles <em>Styles</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getNodes <em>Nodes</em>}</li>
+ * </ul>
+ *
+ * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings()
+ * @model
+ * @generated
+ */
+public interface NodeSettings extends EObject {
+	/**
+	 * Returns the value of the '<em><b>Path</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The path to the objects, from the diagram's root object or, for a nested node, from the node around it, such as books.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Path</em>' attribute.
+	 * @see #setPath(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Path()
+	 * @model required="true"
+	 * @generated
+	 */
+	String getPath();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getPath <em>Path</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Path</em>' attribute.
+	 * @see #getPath()
+	 * @generated
+	 */
+	void setPath(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Type</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Only objects of this class, or a subclass, are shown, such as Novel; all that the path reaches if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Type</em>' attribute.
+	 * @see #setType(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Type()
+	 * @model
+	 * @generated
+	 */
+	String getType();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getType <em>Type</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Type</em>' attribute.
+	 * @see #getType()
+	 * @generated
+	 */
+	void setType(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Tool</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Whether the palette has a tool for creating these objects; it does when not given and the path is one containment reference.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tool</em>' attribute.
+	 * @see #setTool(Boolean)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Tool()
+	 * @model
+	 * @generated
+	 */
+	Boolean getTool();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTool <em>Tool</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tool</em>' attribute.
+	 * @see #getTool()
+	 * @generated
+	 */
+	void setTool(Boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Shape</b></em>' attribute.
+	 * The literals are from the enumeration {@link com.humanfactor.emf.vernacular.model.NodeShape}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The shape of the box.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Shape</em>' attribute.
+	 * @see com.humanfactor.emf.vernacular.model.NodeShape
+	 * @see #setShape(NodeShape)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Shape()
+	 * @model
+	 * @generated
+	 */
+	NodeShape getShape();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getShape <em>Shape</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Shape</em>' attribute.
+	 * @see com.humanfactor.emf.vernacular.model.NodeShape
+	 * @see #getShape()
+	 * @generated
+	 */
+	void setShape(NodeShape value);
+
+	/**
+	 * Returns the value of the '<em><b>Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The box's width in pixels; fitted to the label if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Width</em>' attribute.
+	 * @see #setWidth(Integer)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Width()
+	 * @model
+	 * @generated
+	 */
+	Integer getWidth();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getWidth <em>Width</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Width</em>' attribute.
+	 * @see #getWidth()
+	 * @generated
+	 */
+	void setWidth(Integer value);
+
+	/**
+	 * Returns the value of the '<em><b>Height</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The box's height in pixels; fitted to the label if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Height</em>' attribute.
+	 * @see #setHeight(Integer)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Height()
+	 * @model
+	 * @generated
+	 */
+	Integer getHeight();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getHeight <em>Height</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Height</em>' attribute.
+	 * @see #getHeight()
+	 * @generated
+	 */
+	void setHeight(Integer value);
+
+	/**
+	 * Returns the value of the '<em><b>Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The color of the text and outline, as #rrggbb.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Foreground</em>' attribute.
+	 * @see #setForeground(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Foreground()
+	 * @model
+	 * @generated
+	 */
+	String getForeground();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getForeground <em>Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Foreground</em>' attribute.
+	 * @see #getForeground()
+	 * @generated
+	 */
+	void setForeground(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The fill color, as #rrggbb.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Background</em>' attribute.
+	 * @see #setBackground(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Background()
+	 * @model
+	 * @generated
+	 */
+	String getBackground();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getBackground <em>Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Background</em>' attribute.
+	 * @see #getBackground()
+	 * @generated
+	 */
+	void setBackground(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Styles</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.StyleSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Changes to the style while a condition holds; later ones win.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Styles</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Styles()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<StyleSettings> getStyles();
+
+	/**
+	 * Returns the value of the '<em><b>Nodes</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.NodeSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Nodes nested inside this one, in a compartment, with paths from its object.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Nodes</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_Nodes()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<NodeSettings> getNodes();
+
+} // NodeSettings

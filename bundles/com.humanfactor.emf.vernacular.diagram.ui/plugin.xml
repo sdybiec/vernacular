@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.editors">
+      <editor
+            id="com.humanfactor.emf.vernacular.diagram.ui.diagramEditor"
+            name="Diagram"
+            class="com.humanfactor.emf.vernacular.diagram.ui.DiagramEditor"/>
+   </extension>
+   <!-- Open Diagram: on every context menu, for the selected object, and on the Window menu, for the
+        selected object or else the document's root. Left out where there is no diagram to open. -->
+   <extension point="org.eclipse.ui.menus">
+      <menuContribution locationURI="popup:org.eclipse.ui.popup.any?after=additions">
+         <dynamic
+               id="com.humanfactor.emf.vernacular.diagram.ui.openDiagram.popup"
+               class="com.humanfactor.emf.vernacular.diagram.ui.OpenDiagramItems"/>
+      </menuContribution>
+      <menuContribution locationURI="menu:window?after=additions">
+         <dynamic
+               id="com.humanfactor.emf.vernacular.diagram.ui.openDiagram.window"
+               class="com.humanfactor.emf.vernacular.diagram.ui.OpenDiagramItems"/>
+      </menuContribution>
+   </extension>
+</plugin>

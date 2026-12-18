@@ -1,0 +1,913 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.edit.file;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.resource.URIConverter;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.action.SetValues;
+import com.humanfactor.emf.vernacular.edit.decorate.Condition;
+import com.humanfactor.emf.vernacular.edit.decorate.Corner;
+import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.diagram.Arrow;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
+import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
+import com.humanfactor.emf.vernacular.edit.diagram.LineStyle;
+import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
+import com.humanfactor.emf.vernacular.edit.diagram.Style;
+import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.preference.Preference;
+import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
+import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
+import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.model.ActionSettings;
+import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
+import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.DiagramSettings;
+import com.humanfactor.emf.vernacular.model.EdgeSettings;
+import com.humanfactor.emf.vernacular.model.EnumSettings;
+import com.humanfactor.emf.vernacular.model.LiteralSettings;
+import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.FeatureColumn;
+import com.humanfactor.emf.vernacular.model.FeatureSettings;
+import com.humanfactor.emf.vernacular.model.Field;
+import com.humanfactor.emf.vernacular.model.FilterSettings;
+import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
+import com.humanfactor.emf.vernacular.model.NavigatorTab;
+import com.humanfactor.emf.vernacular.model.NodeSettings;
+import com.humanfactor.emf.vernacular.model.PreferenceSettings;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.Section;
+import com.humanfactor.emf.vernacular.model.StyleSettings;
+import com.humanfactor.emf.vernacular.model.WizardPage;
+
+/**
+ * Checks Vernacular model files against a package and combines them,
+ * collecting every mistake before giving up.
+ */
+final class FileChecker {
+
+	private static final Pattern VERSION = Pattern.compile("\\d+(\\.\\d+)*");
+
+	private final EPackage ePackage;
+	private final String packageBase;
+	private final String packageVersion;
+	private final List<FileProblem> problems = new ArrayList<>();
+	private final List<FileProblem> warnings = new ArrayList<>();
+	private final List<Runnable> settings = new ArrayList<>();
+	private FileSettings result;
+	private URI file;
+	private Translations translations;
+	private URIConverter converter;
+
+	FileChecker(EPackage ePackage) {
+		this.ePackage = ePackage;
+		packageBase = packageBase(ePackage);
+		packageVersion = packageVersion(ePackage);
+	}
+
+	/** A package's nsURI without its model version segment, as files name it. */
+	static String packageBase(EPackage ePackage) {
+		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
+		return packageVersion(ePackage) == null ? nsURI : nsURI.substring(0, nsURI.lastIndexOf('/'));
+	}
+
+	/** A package's model version, the last segment of its nsURI, or {@code null} if it has none. */
+	static String packageVersion(EPackage ePackage) {
+		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
+		int slash = nsURI.lastIndexOf('/');
+		return slash > 0 && VERSION.matcher(nsURI.substring(slash + 1)).matches() ? nsURI.substring(slash + 1) : null;
+	}
+
+	void add(VernacularModel model) {
+		file = model.eResource() == null ? null : model.eResource().getURI();
+		converter = model.eResource() != null && model.eResource().getResourceSet() != null
+				? model.eResource().getResourceSet().getURIConverter()
+				: URIConverter.INSTANCE;
+		translations = Translations.beside(file, converter, Locale.getDefault());
+		if (!packageBase.equals(model.getPackageURI())) {
+			error("describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
+			return;
+		}
+		checkVersion(model.getModelVersion());
+		Set<String> classNames = new HashSet<>();
+		for (ClassSettings entry : model.getClasses()) {
+			String name = entry.getName();
+			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
+			if (!(classifier instanceof EClass eClass)) {
+				error("there is no class " + quote(name) + " in " + ePackage.getName()
+						+ suggestion(name, classes(ePackage)));
+				continue;
+			}
+			if (!classNames.add(name)) {
+				error("class " + name + " has two entries");
+				continue;
+			}
+			addClass(entry, eClass);
+		}
+		Set<String> enumNames = new HashSet<>();
+		for (EnumSettings entry : model.getEnums()) {
+			String name = entry.getName();
+			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
+			if (!(classifier instanceof EEnum eEnum)) {
+				error("there is no enumeration " + quote(name) + " in " + ePackage.getName()
+						+ suggestion(name, enums(ePackage)));
+			} else if (!enumNames.add(name)) {
+				error("enumeration " + name + " has two entries");
+			} else {
+				addEnum(entry, eEnum);
+			}
+		}
+		Set<String> preferenceNames = new HashSet<>();
+		for (PreferenceSettings entry : model.getPreferences()) {
+			addPreference(entry, preferenceNames);
+		}
+	}
+
+	private void addPreference(PreferenceSettings entry, Set<String> names) {
+		String name = entry.getName();
+		if (!Preference.isName(name)) {
+			error("preference " + quote(name) + ": a preference's name must be a Java identifier");
+			return;
+		}
+		if (!names.add(name)) {
+			error("preference " + name + " has two entries");
+			return;
+		}
+		PreferenceType type = switch (entry.getType()) {
+		case BOOLEAN -> PreferenceType.BOOLEAN;
+		case STRING -> PreferenceType.STRING;
+		case INTEGER -> PreferenceType.INTEGER;
+		case CHOICE -> PreferenceType.CHOICE;
+		};
+		try {
+			Preference preference = new Preference(name, type, blankToNull(entry.getDefaultValue()),
+					text("preference " + name + " label", entry.getLabel()), blankToNull(entry.getCategory()),
+					entry.getChoices());
+			setting(() -> result.preferences.add(preference));
+		} catch (IllegalArgumentException e) {
+			error(e.getMessage());
+		}
+	}
+
+	private void addEnum(EnumSettings entry, EEnum eEnum) {
+		Set<String> literalNames = new HashSet<>();
+		for (LiteralSettings literalEntry : entry.getLiterals()) {
+			String name = literalEntry.getName();
+			EEnumLiteral literal = name == null ? null : eEnum.getEEnumLiteral(name);
+			if (literal == null) {
+				error(eEnum.getName() + " has no value " + quote(name) + suggestion(name, eEnum.getELiterals()));
+			} else if (!literalNames.add(name)) {
+				error(eEnum.getName() + "." + name + " has two entries");
+			} else {
+				String what = eEnum.getName() + "." + name;
+				names(literal, what, literalEntry.getDisplayName(), literalEntry.getDescription());
+			}
+		}
+	}
+
+	/** Records a display name and description, translating {@code %key} texts. */
+	private void names(ENamedElement element, String what, String displayName, String description) {
+		String name = text(what + "'s name", displayName);
+		if (name != null) {
+			setting(() -> result.names.put(element, name));
+		}
+		String help = text(what + "'s description", description);
+		if (help != null) {
+			setting(() -> result.descriptions.put(element, help));
+		}
+	}
+
+	/**
+	 * A name or description as shown: the text itself, or for {@code %key}
+	 * the key's translation. A missing translation is reported.
+	 */
+	private String text(String what, String value) {
+		String text = blankToNull(value);
+		if (text == null) {
+			return null;
+		}
+		text = text.strip();
+		if (!text.startsWith("%")) {
+			return text;
+		}
+		String key = text.substring(1).strip();
+		if (key.isEmpty()) {
+			error(what + ": '%' names no key");
+			return null;
+		}
+		if (!translations.found()) {
+			error(what + " uses " + text + ", but there is no " + translations.fileName() + " beside the file");
+			return null;
+		}
+		String translated = translations.get(key);
+		if (translated == null) {
+			error(what + ": " + translations.fileName() + " has no key " + quote(key));
+		}
+		return translated;
+	}
+
+	private static List<EEnum> enums(EPackage ePackage) {
+		List<EEnum> enums = new ArrayList<>();
+		for (EClassifier classifier : ePackage.getEClassifiers()) {
+			if (classifier instanceof EEnum eEnum) {
+				enums.add(eEnum);
+			}
+		}
+		return enums;
+	}
+
+	private void checkVersion(String fileVersion) {
+		if (packageVersion == null || fileVersion == null || fileVersion.isBlank()) {
+			return;
+		}
+		int order = compareVersions(fileVersion.strip(), packageVersion);
+		if (order < 0) {
+			warning("was checked against model version " + fileVersion.strip() + ", but the model is at "
+					+ packageVersion + "; update it with ModelEvolution.updateFile, which renames what the model renamed");
+		} else if (order > 0) {
+			error("is for model version " + fileVersion.strip() + ", newer than the model's " + packageVersion);
+		}
+	}
+
+	private void checkDecorators(List<DecoratorSettings> entries, EClass eClass) {
+		List<Decorator> decorators = new ArrayList<>();
+		boolean ok = true;
+		for (DecoratorSettings entry : entries) {
+			String where = eClass.getName() + "'s decorator " + quote(entry.getCondition());
+			Condition condition = null;
+			try {
+				condition = Condition.parse(eClass, entry.getCondition() == null ? "" : entry.getCondition());
+			} catch (IllegalArgumentException e) {
+				error(where + ": " + e.getMessage());
+			}
+			Object image = null;
+			if (blankToNull(entry.getImage()) == null) {
+				error(where + " has no image");
+			} else {
+				image = image(where + "'s image", entry.getImage());
+			}
+			if (condition == null || image == null) {
+				ok = false;
+				continue;
+			}
+			decorators.add(Decorator.when(condition, image, Corner.parse(entry.getCorner().getLiteral()),
+					entry.getPriority()));
+		}
+		if (ok) {
+			List<Decorator> checked = List.copyOf(decorators);
+			setting(() -> result.decorators.put(eClass, checked));
+		}
+	}
+
+	/**
+	 * Resolves an image path against the file, reporting it if nothing is
+	 * there; returns the URI, or {@code null} after reporting.
+	 */
+	private Object image(String where, String path) {
+		URI uri;
+		try {
+			uri = URI.createURI(path.strip());
+		} catch (IllegalArgumentException e) {
+			error(where + ": " + quote(path) + " is not a path or URI");
+			return null;
+		}
+		if (uri.isRelative() && file != null && !file.isRelative()) {
+			uri = uri.resolve(file);
+		}
+		if (!uri.isRelative() && !converter.exists(uri, null)) {
+			error(where + ": there is no image at " + uri);
+			return null;
+		}
+		return uri;
+	}
+
+	private void addClass(ClassSettings entry, EClass eClass) {
+		names(eClass, eClass.getName(), entry.getDisplayName(), entry.getDescription());
+		String plural = text(eClass.getName() + "'s plural name", entry.getPluralName());
+		if (plural != null) {
+			setting(() -> result.plurals.put(eClass, plural));
+		}
+		String label = blankToNull(entry.getLabel());
+		if (label != null) {
+			try {
+				LabelTemplate.compile(label, eClass);
+				setting(() -> result.labels.put(eClass, label));
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s label: " + e.getMessage());
+			}
+		}
+		String image = blankToNull(entry.getImage());
+		if (image != null) {
+			Object uri = image(eClass.getName() + "'s image", image);
+			if (uri != null) {
+				setting(() -> result.images.put(eClass, uri));
+			}
+		}
+		if (!entry.getDecorators().isEmpty()) {
+			checkDecorators(entry.getDecorators(), eClass);
+		}
+		Boolean hidden = entry.getHidden();
+		if (hidden != null) {
+			setting(() -> result.hidden.put(eClass, hidden));
+		}
+		if (!entry.getActions().isEmpty()) {
+			List<ObjectAction> actions = new ArrayList<>();
+			boolean ok = true;
+			for (ActionSettings action : entry.getActions()) {
+				String where = eClass.getName() + "'s action " + quote(action.getLabel());
+				String actionLabel = text(where + "'s label", action.getLabel());
+				if (actionLabel == null) {
+					error(eClass.getName() + "'s action has no label");
+					ok = false;
+					continue;
+				}
+				try {
+					actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
+							action.getCondition()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+					ok = false;
+				}
+			}
+			if (ok) {
+				List<ObjectAction> checked = List.copyOf(actions);
+				setting(() -> result.actions.put(eClass, checked));
+			}
+		}
+		if (!entry.getFilters().isEmpty()) {
+			List<TreeFilter> filters = new ArrayList<>();
+			boolean ok = true;
+			for (FilterSettings filter : entry.getFilters()) {
+				String where = eClass.getName() + "'s filter " + quote(filter.getName());
+				String name = text(where + "'s name", filter.getName());
+				if (name == null) {
+					error(eClass.getName() + "'s filter has no name");
+					ok = false;
+					continue;
+				}
+				try {
+					filters.add(TreeFilter.when(name, eClass, filter.getCondition() == null ? "" : filter.getCondition(),
+							filter.isOn()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+					ok = false;
+				}
+			}
+			if (ok) {
+				List<TreeFilter> checked = List.copyOf(filters);
+				setting(() -> result.filters.put(eClass, checked));
+			}
+		}
+		String tooltip = blankToNull(entry.getTooltip());
+		if (tooltip != null) {
+			try {
+				LabelTemplate.compile(tooltip, eClass);
+				setting(() -> result.tooltips.put(eClass, tooltip));
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s tooltip: " + e.getMessage());
+			}
+		}
+		Boolean groupReferences = entry.getGroupReferences();
+		if (groupReferences != null) {
+			setting(() -> result.groupReferences.put(eClass, groupReferences));
+		}
+		if (!entry.getNavigator().isEmpty()) {
+			checkNavigator(entry.getNavigator(), eClass);
+		}
+		if (!entry.getColumns().isEmpty()) {
+			checkColumns(entry.getColumns(), eClass, List.of(eClass), "columns",
+					columns -> result.columns.put(eClass, columns));
+		}
+		if (!entry.getTreeColumns().isEmpty()) {
+			checkColumns(entry.getTreeColumns(), eClass, descendants(eClass), "tree columns",
+					columns -> result.treeColumns.put(eClass, columns));
+		}
+		if (!entry.getWizard().isEmpty()) {
+			checkWizard(entry.getWizard(), eClass, "wizard", pages -> result.wizards.put(eClass, pages));
+		}
+		if (!entry.getForm().isEmpty()) {
+			checkWizard(entry.getForm(), eClass, "form", pages -> result.forms.put(eClass, pages));
+		}
+		if (!entry.getDiagrams().isEmpty()) {
+			checkDiagrams(entry.getDiagrams(), eClass);
+		}
+		Set<String> featureNames = new HashSet<>();
+		for (FeatureSettings featureEntry : entry.getFeatures()) {
+			String name = featureEntry.getName();
+			EStructuralFeature feature = name == null ? null : eClass.getEStructuralFeature(name);
+			if (feature == null) {
+				error(eClass.getName() + " has no feature " + quote(name)
+						+ suggestion(name, eClass.getEAllStructuralFeatures()));
+			} else if (feature.getEContainingClass() != eClass) {
+				error(eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
+						+ ": set it in " + feature.getEContainingClass().getName() + "'s entry");
+			} else if (!featureNames.add(name)) {
+				error(eClass.getName() + "." + name + " has two entries");
+			} else {
+				addFeature(featureEntry, feature);
+			}
+		}
+	}
+
+	private void checkDiagrams(List<DiagramSettings> entries, EClass eClass) {
+		List<DiagramDefinition> diagrams = new ArrayList<>();
+		Set<String> names = new HashSet<>();
+		boolean ok = true;
+		for (DiagramSettings entry : entries) {
+			String where = eClass.getName() + "'s diagram " + quote(entry.getName());
+			String name = text(where + "'s name", entry.getName());
+			if (name == null) {
+				if (blankToNull(entry.getName()) == null) {
+					error(eClass.getName() + "'s diagram has no name");
+				}
+				ok = false;
+				continue;
+			}
+			if (!names.add(name)) {
+				error(where + " is declared twice");
+				ok = false;
+				continue;
+			}
+			try {
+				DiagramDefinition.Builder builder = DiagramDefinition.on(eClass, name)
+						.layout(Diagrams.layout(entry.getLayout().getName()));
+				for (NodeSettings node : entry.getNodes()) {
+					builder.node(node.getPath(), configure -> node(configure, node));
+				}
+				for (EdgeSettings edge : entry.getEdges()) {
+					builder.edge(diagramClass(edge.getSource()), edge.getReference(),
+							configure -> edge(configure, edge));
+				}
+				diagrams.add(builder.build());
+			} catch (IllegalArgumentException e) {
+				error(where + ": " + e.getMessage());
+				ok = false;
+			}
+		}
+		if (ok) {
+			List<DiagramDefinition> checked = List.copyOf(diagrams);
+			setting(() -> result.diagrams.put(eClass, checked));
+		}
+	}
+
+	private void node(DiagramDefinition.NodeBuilder node, NodeSettings settings) {
+		if (blankToNull(settings.getType()) != null) {
+			node.type(diagramClass(settings.getType()));
+		}
+		if (settings.getTool() != null) {
+			node.tool(settings.getTool());
+		}
+		node.style(Style.of().shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)))
+				.size(settings.getWidth(), settings.getHeight()).foreground(settings.getForeground())
+				.background(settings.getBackground()));
+		for (StyleSettings style : settings.getStyles()) {
+			node.when(condition(style), style(style));
+		}
+		for (NodeSettings nested : settings.getNodes()) {
+			node.node(nested.getPath(), configure -> node(configure, nested));
+		}
+	}
+
+	private void edge(DiagramDefinition.EdgeBuilder edge, EdgeSettings settings) {
+		if (settings.getTool() != null) {
+			edge.tool(settings.getTool());
+		}
+		edge.style(Style.of().lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)))
+				.lineWidth(settings.getLineWidth())
+				.arrow(Arrow.valueOf(settings.getArrow().getName().toUpperCase(Locale.ROOT)))
+				.foreground(settings.getForeground()));
+		for (StyleSettings style : settings.getStyles()) {
+			edge.when(condition(style), style(style));
+		}
+	}
+
+	private static String condition(StyleSettings style) {
+		if (blankToNull(style.getCondition()) == null) {
+			throw new IllegalArgumentException("a style has no condition");
+		}
+		return style.getCondition();
+	}
+
+	private static Style style(StyleSettings settings) {
+		Style style = Style.of().foreground(settings.getForeground()).background(settings.getBackground())
+				.lineWidth(settings.getLineWidth());
+		if (settings.isSetShape()) {
+			style = style.shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)));
+		}
+		if (settings.isSetLineStyle()) {
+			style = style.lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)));
+		}
+		return style;
+	}
+
+	/** A class a diagram names, in the described package. */
+	private EClass diagramClass(String name) {
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("an edge names no class");
+		}
+		if (!(ePackage.getEClassifier(name.strip()) instanceof EClass eClass)) {
+			throw new IllegalArgumentException(ePackage.getName() + " has no class " + quote(name.strip())
+					+ suggestion(name.strip(), classes(ePackage)));
+		}
+		return eClass;
+	}
+
+	private void checkNavigator(List<NavigatorTab> tabs, EClass eClass) {
+		boolean ok = true;
+		for (int i = 0; i < tabs.size(); i++) {
+			NavigatorTab tab = tabs.get(i);
+			if (tab.getReferences().isEmpty()) {
+				error(eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
+				ok = false;
+			}
+			for (String name : tab.getReferences()) {
+				EStructuralFeature feature = eClass.getEStructuralFeature(name);
+				if (!(feature instanceof EReference reference) || !reference.isContainment()) {
+					error(eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
+							+ suggestion(name, eClass.getEAllContainments()));
+					ok = false;
+				}
+			}
+		}
+		if (ok) {
+			List<NavigatorTab> copy = List.copyOf(tabs);
+			setting(() -> result.navigators.put(eClass, copy));
+		}
+	}
+
+	private void checkColumns(List<Column> columns, EClass eClass, List<EClass> rowClasses, String what,
+			Consumer<List<Column>> put) {
+		boolean ok = true;
+		for (Column column : columns) {
+			if (column instanceof FeatureColumn featureColumn) {
+				String name = featureColumn.getFeature();
+				if (name != null && (name.indexOf('.') >= 0 || name.startsWith("^"))) {
+					String problem = pathProblem(rowClasses, name);
+					if (problem != null) {
+						error(eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
+						ok = false;
+					}
+					continue;
+				}
+				if (name == null || rowClasses.stream().noneMatch(c -> c.getEStructuralFeature(name) != null)) {
+					List<EStructuralFeature> candidates = new ArrayList<>();
+					rowClasses.forEach(c -> candidates.addAll(c.getEAllStructuralFeatures()));
+					error(eClass.getName() + "'s " + what + ": " + (rowClasses.size() == 1 && rowClasses.get(0) == eClass
+							? eClass.getName() + " has no feature " : "nothing below " + eClass.getName() + " has a feature ")
+							+ quote(name) + suggestion(name, candidates));
+					ok = false;
+				}
+			}
+		}
+		if (ok) {
+			List<Column> copy = List.copyOf(columns);
+			setting(() -> put.accept(copy));
+		}
+	}
+
+	/**
+	 * Why a column's path applies to none of the row classes, or {@code null}
+	 * if it applies to one and ends with a feature.
+	 */
+	private static String pathProblem(List<EClass> rowClasses, String text) {
+		String first = null;
+		for (EClass rowClass : rowClasses) {
+			try {
+				ModelPath path = ModelPath.parse(rowClass, text);
+				if (path.last() instanceof ModelPath.FeatureStep last && !last.repeated()) {
+					return null;
+				}
+				return "a column's path must end with a feature";
+			} catch (IllegalArgumentException e) {
+				if (first == null) {
+					first = e.getMessage();
+				}
+			}
+		}
+		return first;
+	}
+
+	/**
+	 * Checks a class's wizard or form pages, and keeps them if they are sound.
+	 *
+	 * @param kind "wizard" or "form", for messages
+	 */
+	private void checkWizard(List<WizardPage> pages, EClass eClass, String kind,
+			java.util.function.Consumer<List<WizardPage>> keep) {
+		boolean ok = true;
+		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
+		for (int i = 0; i < copy.size(); i++) {
+			WizardPage page = copy.get(i);
+			String where = eClass.getName() + "'s " + kind + " page " + (i + 1);
+			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
+				error(where + " has no features or sections");
+				ok = false;
+			}
+			for (String name : page.getFeatures()) {
+				ok &= wizardFeature(eClass, name, kind);
+			}
+			ok &= wizardCondition(where, eClass, page.getCondition());
+			for (int j = 0; j < page.getSections().size(); j++) {
+				Section section = page.getSections().get(j);
+				String inSection = where + "'s section " + (j + 1);
+				if (section.getFields().isEmpty()) {
+					error(inSection + " has no fields");
+					ok = false;
+				}
+				if (section.getColumns() < 1) {
+					error(inSection + " needs at least one column");
+					ok = false;
+				}
+				ok &= wizardCondition(inSection, eClass, section.getCondition());
+				for (Field field : section.getFields()) {
+					String name = blankToNull(field.getFeature());
+					if (name == null) {
+						error(inSection + " has a field with no feature");
+						ok = false;
+						continue;
+					}
+					name = name.strip();
+					if (eClass.getEStructuralFeature(name) != null) {
+						ok &= wizardFeature(eClass, name, kind);
+					} else if (name.contains(".") || name.startsWith("^")) {
+						try {
+							ModelPath.parse(eClass, name);
+						} catch (IllegalArgumentException e) {
+							error(eClass.getName() + "'s " + kind + ": " + e.getMessage());
+							ok = false;
+						}
+					} else {
+						ok &= wizardFeature(eClass, name, kind);
+					}
+					String inField = inSection + "'s field " + quote(name);
+					ok &= wizardCondition(inField, eClass, field.getCondition());
+					ok &= wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen());
+					field.setLabel(text(inField + "'s label", field.getLabel()));
+					field.setHelp(text(inField + "'s help", field.getHelp()));
+					ok &= editorName(inField + "'s widget", field.getWidget());
+				}
+			}
+		}
+		if (ok) {
+			List<WizardPage> pagesCopy = List.copyOf(copy);
+			setting(() -> keep.accept(pagesCopy));
+		}
+	}
+
+	/** Checks a feature named on a wizard or form page; reports and returns {@code false} if it can't be filled in. */
+	private boolean wizardFeature(EClass eClass, String name, String kind) {
+		EStructuralFeature feature = eClass.getEStructuralFeature(name);
+		if (feature == null) {
+			error(eClass.getName() + "'s " + kind + ": no feature named " + quote(name)
+					+ suggestion(name, eClass.getEAllStructuralFeatures()));
+			return false;
+		}
+		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
+				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
+			error(eClass.getName() + "'s " + kind + ": " + quote(name)
+					+ " cannot be filled in: only changeable, single-valued attributes and references can");
+			return false;
+		}
+		return true;
+	}
+
+	/** Checks a page's, section's or field's condition, if it has one. */
+	private boolean wizardCondition(String where, EClass eClass, String condition) {
+		if (blankToNull(condition) == null) {
+			return true;
+		}
+		try {
+			Condition.parse(eClass, condition);
+			return true;
+		} catch (IllegalArgumentException e) {
+			error(where + "'s condition " + quote(condition) + ": " + e.getMessage());
+			return false;
+		}
+	}
+
+	private void addFeature(FeatureSettings entry, EStructuralFeature feature) {
+		String name = feature.getEContainingClass().getName() + "." + feature.getName();
+		names(feature, name, entry.getDisplayName(), entry.getDescription());
+		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
+		if (entry.getGrouping() != null || entry.getPartitioning() != null) {
+			if (!groupable) {
+				error(name + ": only many-valued containment references can be grouped or partitioned");
+			} else {
+				var grouping = entry.getGrouping();
+				if (grouping != null) {
+					setting(() -> result.groupings.put(feature, grouping));
+				}
+				var partitioning = entry.getPartitioning();
+				if (partitioning instanceof FixedSizePartitions fixed && fixed.getSize() < 1) {
+					error(name + ": partitions must hold at least 1 value, not " + fixed.getSize());
+				} else if (partitioning instanceof ClassifiedPartitions classified
+						&& blankToNull(classified.getClassifier()) == null) {
+					error(name + ": partitioning by classifier names no classifier");
+				} else if (partitioning != null) {
+					setting(() -> result.partitionings.put(feature, partitioning));
+				}
+			}
+		}
+		String editor = blankToNull(entry.getEditor());
+		if (editor != null && editorName(feature.getEContainingClass().getName() + "." + feature.getName()
+				+ "'s editor", editor)) {
+			setting(() -> result.editors.put(feature, editor.strip()));
+		}
+		String readOnlyWhen = blankToNull(entry.getReadOnlyWhen());
+		if (readOnlyWhen != null) {
+			try {
+				Condition.parse(feature.getEContainingClass(), readOnlyWhen);
+				setting(() -> result.readOnlyWhen.put(feature, readOnlyWhen.strip()));
+			} catch (IllegalArgumentException e) {
+				error(feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
+						+ e.getMessage());
+			}
+		}
+		String order = blankToNull(entry.getOrder());
+		if (order != null) {
+			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";
+			if (!(feature instanceof EReference reference) || !reference.isMany()) {
+				error(where + ": only a many-valued reference's values can be ordered");
+			} else {
+				try {
+					TreeOrder.parse(reference.getEReferenceType(), order);
+					setting(() -> result.orders.put(reference, order.strip()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+				}
+			}
+		}
+	}
+
+	FileSettings result() {
+		if (!problems.isEmpty()) {
+			List<FileProblem> all = new ArrayList<>(problems);
+			all.addAll(warnings);
+			throw new VernacularFileException(all);
+		}
+		result = new FileSettings(ePackage, warnings);
+		settings.forEach(Runnable::run);
+		return result;
+	}
+
+	private void setting(Runnable put) {
+		settings.add(put);
+	}
+
+	private void error(String message) {
+		problems.add(new FileProblem(file, FileProblem.Severity.ERROR, message));
+	}
+
+	private void warning(String message) {
+		warnings.add(new FileProblem(file, FileProblem.Severity.WARNING, message));
+	}
+
+	/**
+	 * Checks the syntax of a value editor's name: a {@code file:} name must list
+	 * file name patterns. Other names are registered by applications, so are
+	 * only looked up when used.
+	 */
+	private boolean editorName(String where, String name) {
+		if (blankToNull(name) == null) {
+			return true;
+		}
+		try {
+			ValueEditors.filePatterns(name);
+			return true;
+		} catch (IllegalArgumentException e) {
+			error(where + ": " + e.getMessage());
+			return false;
+		}
+	}
+
+	private static String blankToNull(String text) {
+		return text == null || text.isBlank() ? null : text;
+	}
+
+	private static String quote(String name) {
+		return name == null ? "(no name)" : "'" + name + "'";
+	}
+
+	private static List<EClass> classes(EPackage ePackage) {
+		return ePackage.getEClassifiers().stream().filter(EClass.class::isInstance).map(EClass.class::cast).toList();
+	}
+
+	/** "; did you mean 'x'?" for the closest name, if one is close enough. */
+	static String suggestion(String name, Collection<? extends ENamedElement> candidates) {
+		if (name == null) {
+			return "";
+		}
+		String best = null;
+		int bestDistance = Integer.MAX_VALUE;
+		for (ENamedElement candidate : candidates) {
+			int distance = distance(name.toLowerCase(), candidate.getName().toLowerCase());
+			if (distance < bestDistance) {
+				best = candidate.getName();
+				bestDistance = distance;
+			}
+		}
+		return best != null && bestDistance <= Math.max(2, name.length() / 3) ? "; did you mean '" + best + "'?" : "";
+	}
+
+	private static int distance(String a, String b) {
+		int[] previous = new int[b.length() + 1];
+		int[] current = new int[b.length() + 1];
+		for (int j = 0; j <= b.length(); j++) {
+			previous[j] = j;
+		}
+		for (int i = 1; i <= a.length(); i++) {
+			current[0] = i;
+			for (int j = 1; j <= b.length(); j++) {
+				int cost = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+				current[j] = Math.min(Math.min(current[j - 1] + 1, previous[j] + 1), previous[j - 1] + cost);
+			}
+			int[] swap = previous;
+			previous = current;
+			current = swap;
+		}
+		return previous[b.length()];
+	}
+
+	/** Compares dotted version numbers, such as 1.10.0 and 1.9.2. */
+	static int compareVersions(String a, String b) {
+		String[] left = a.split("\\.");
+		String[] right = b.split("\\.");
+		for (int i = 0; i < Math.max(left.length, right.length); i++) {
+			int l = i < left.length ? number(left[i]) : 0;
+			int r = i < right.length ? number(right[i]) : 0;
+			if (l != r) {
+				return Integer.compare(l, r);
+			}
+		}
+		return 0;
+	}
+
+	private static int number(String text) {
+		try {
+			return Integer.parseInt(text.strip());
+		} catch (NumberFormatException e) {
+			return 0;
+		}
+	}
+
+	/**
+	 * The classes whose objects can be below an object of a class, as rows of
+	 * a tree table rooted at it.
+	 */
+	private static List<EClass> descendants(EClass rootType) {
+		Set<EClass> found = new LinkedHashSet<>();
+		Deque<EClass> queue = new ArrayDeque<>(List.of(rootType));
+		while (!queue.isEmpty()) {
+			EClass eClass = queue.removeFirst();
+			for (EReference containment : eClass.getEAllContainments()) {
+				EClass type = containment.getEReferenceType();
+				List<EClass> types = new ArrayList<>(List.of(type));
+				if (type.getEPackage() != null) {
+					for (EClassifier classifier : type.getEPackage().getEClassifiers()) {
+						if (classifier instanceof EClass subclass && type.isSuperTypeOf(subclass) && subclass != type) {
+							types.add(subclass);
+						}
+					}
+				}
+				for (EClass candidate : types) {
+					if (found.add(candidate)) {
+						queue.addLast(candidate);
+					}
+				}
+			}
+		}
+		return List.copyOf(found);
+	}
+}

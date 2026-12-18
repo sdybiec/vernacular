@@ -50,7 +50,7 @@ jobs:
           cache: maven
           cache-dependency-path: '**/pom.xml'
       - name: Check the generated model code
-        # Regenerates org.vernacular.model and org.vernacular.model.edit from vernacular.genmodel with
+        # Regenerates com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit from vernacular.genmodel with
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
@@ -123,8 +123,8 @@ jobs:
           tar xzf eclipse-platform.tar.gz -C install-check
           install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
             -followReferences \
-            -repository "file:$PWD/vernacular/releng/org.vernacular.repository/target/repository" \
-            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.diagram.feature.feature.group,org.vernacular.cdo.feature.feature.group,org.vernacular.cdo.offline.feature.feature.group,org.vernacular.vellum.feature.feature.group
+            -repository "file:$PWD/vernacular/releng/com.humanfactor.emf.vernacular.repository/target/repository" \
+            -installIU com.humanfactor.emf.vernacular.feature.feature.group,com.humanfactor.emf.vernacular.tools.feature.feature.group,com.humanfactor.emf.vernacular.transaction.feature.feature.group,com.humanfactor.emf.vernacular.diagram.feature.feature.group,com.humanfactor.emf.vernacular.cdo.feature.feature.group,com.humanfactor.emf.vernacular.cdo.offline.feature.feature.group,com.humanfactor.emf.vernacular.vellum.feature.feature.group
       - name: Build a generated application against the repository
         # Uses docs/vernacular.target, as an application developer would, then exports the
         # application as a product and starts it.
@@ -134,7 +134,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: repository
-          path: vernacular/releng/org.vernacular.repository/target/vernacular-repository-*.zip
+          path: vernacular/releng/com.humanfactor.emf.vernacular.repository/target/vernacular-repository-*.zip
           if-no-files-found: error
 
   release:

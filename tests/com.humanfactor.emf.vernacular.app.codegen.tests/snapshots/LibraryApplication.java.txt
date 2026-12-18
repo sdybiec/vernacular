@@ -1,0 +1,45 @@
+/**
+ * Test model.
+ */
+package test.snapshot_library.library.app;
+
+import com.humanfactor.emf.vernacular.app.ui.ModelApplication;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+
+import java.util.List;
+
+/**
+ * <!-- begin-user-doc -->
+ * Library: an application for one library file at a time.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class LibraryApplication extends ModelApplication {
+	/**
+	 * The application's id, as {@code -application} takes it.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String ID = "snapshot.library.app.application";
+
+	/**
+	 * The application's name, shown in its window title.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String NAME = "Library";
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected ModelWorkbenchAdvisor createAdvisor() {
+		return new ModelWorkbenchAdvisor(LibraryModel.getDocument(), NAME, LibraryPerspective.ID,
+				List.of(LibraryModel.EXTENSION));
+	}
+
+}

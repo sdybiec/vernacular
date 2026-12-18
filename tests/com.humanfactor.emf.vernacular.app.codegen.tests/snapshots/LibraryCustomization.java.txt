@@ -1,0 +1,77 @@
+/**
+ * Test model.
+ */
+package test.snapshot_library.library.app;
+
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+
+import com.humanfactor.emf.vernacular.edit.Interaction;
+
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
+
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+
+/**
+ * <!-- begin-user-doc -->
+ * The Library application's customizations written in code. Presentation
+ * that needs no code goes in the Vernacular model file in {@code model/}; see the README's
+ * "Where each customization goes". To keep a change here, mark its method {@code @generated NOT}.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public final class LibraryCustomization {
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private LibraryCustomization() {
+	}
+
+	/**
+	 * Model logic: derived values, operations, reactions, initial values, conditional editing,
+	 * value choices and conversions. A generated feature or operation uses it only if its Ecore
+	 * declares Vernacular's delegate, {@code http://www.humanfactor.com/vernacular/behavior}; the others run
+	 * their generated code.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static Behavior createBehavior() {
+		return Behavior.create();
+	}
+
+	/**
+	 * Object actions in context menus and commands, and the drop, copy and paste policies, added to
+	 * those the model file and annotations declare.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static Interaction createInteraction() {
+		return Interaction.fromAnnotations();
+	}
+
+	/**
+	 * How the navigator's New Child and New Sibling fill in new objects: initializers, and wizards
+	 * or pages replaced in code, added to the pages the model file and annotations declare.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static Initialization createInitialization() {
+		return Initialization.fromAnnotations();
+	}
+
+	/**
+	 * Adds what runs around saving the document, such as save participants, importers and
+	 * exporters.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static void configure(ModelDocument document) {
+		// Add save participants, importers and exporters here.
+	}
+
+}
