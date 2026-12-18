@@ -244,11 +244,12 @@ export class Presentation {
     if (value === null || value === undefined) {
       return null;
     }
-    if (isEObject(value)) {
-      return this.labelText(value);
-    }
+    // Before objects: Sapwood's enumeration literals are objects too.
     if (value instanceof EEnumLiteral) {
       return this.nameOf(value);
+    }
+    if (isEObject(value)) {
+      return this.labelText(value);
     }
     if (typeof value === "object" && Symbol.iterator in value && typeof value !== "string") {
       return [...(value as Iterable<unknown>)].map((each) => this.text(each) ?? "").join(", ");
