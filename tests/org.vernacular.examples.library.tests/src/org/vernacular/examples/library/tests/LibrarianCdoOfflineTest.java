@@ -45,6 +45,7 @@ import org.vernacular.app.DocumentDomains;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.app.OfflineModels;
 import org.vernacular.app.ui.OfflineActions;
+import org.vernacular.edit.preference.Preferences;
 import org.vernacular.examples.library.Library;
 
 import com.humanfactor.bindery.core.EDocument;
@@ -209,5 +210,15 @@ class LibrarianCdoOfflineTest {
 			Thread.sleep(20);
 		}
 		assertEquals(List.of("Dune Messiah", "Persuasion"), titles(other.getRoot()), "Dana has Sam's title");
+
+		// Once closed, the library's objects can't be read; a preference that
+		// refreshes every label shown must leave them alone.
+		document.close();
+		Preferences preferences = Preferences.getDefault();
+		try {
+			preferences.set("flagUnattributed", false);
+		} finally {
+			preferences.reset("flagUnattributed");
+		}
 	}
 }

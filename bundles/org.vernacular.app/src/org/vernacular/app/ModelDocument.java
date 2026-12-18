@@ -1303,6 +1303,10 @@ public class ModelDocument {
 		commit = next == null ? null : nextCommit;
 		EDocument previous = edocument;
 		if (previous != null) {
+			if (adapterFactory instanceof org.vernacular.edit.PresentationAdapterFactory presentation) {
+				// While the previous model's objects can still be read.
+				presentation.forget(previous.getEditingDomain().getResourceSet());
+			}
 			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
 			previous.getCommandStack().removeExecutionListener(reactionsEnding);
 			previous.getCommandStack().removeExecutionListener(batching);

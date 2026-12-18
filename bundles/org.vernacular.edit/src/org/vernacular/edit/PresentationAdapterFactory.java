@@ -544,6 +544,34 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		return String.valueOf(value);
 	}
 
+	/**
+	 * Stops following the objects of a model about to close, so nothing refreshes
+	 * them afterward: a closed shared model's objects can't be read. Call it
+	 * while they still can, before the model closes.
+	 *
+	 * @param resourceSet the closing model's resource set
+	 */
+	public void forget(org.eclipse.emf.ecore.resource.ResourceSet resourceSet) {
+		java.util.function.Predicate<EObject> in = object -> {
+			org.eclipse.emf.ecore.resource.Resource resource = object.eResource();
+			return resource != null && resource.getResourceSet() == resourceSet;
+		};
+		for (Map<EObject, Dependencies.Watch> watches : List.of(labelWatches, imageWatches, treeWatches)) {
+			watches.entrySet().removeIf(entry -> {
+				if (in.test(entry.getKey())) {
+					entry.getValue().stop();
+					return true;
+				}
+				return false;
+			});
+		}
+		labelDependents.keySet().removeIf(in);
+		labelDependents.values().forEach(dependents -> dependents.removeIf(in));
+		showsLabelsOf.keySet().removeIf(in);
+		showsLabelsOf.values().forEach(shown -> shown.removeIf(in));
+		rendering.removeIf(in);
+	}
+
 	@Override
 	public void dispose() {
 		Preferences.getDefault().removeListener(preferenceListener);
