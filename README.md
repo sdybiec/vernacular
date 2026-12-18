@@ -2109,11 +2109,25 @@ refuses to check out any other. A CDO model opened online stays online, with the
 actions above, and those actions leave a local copy alone. Reopening a recent CDO model opens it
 online; Open from Server... resumes the local copy.
 
+**Offline against an EMFStore server.** Add the optional
+`com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
+documents as projects on EMFStore 1.9.0 servers (`emfstore://<host>[:<port>]/<projectId>`), its
+Cambium migrator, which upgrades local copies when the application's model is newer, and
+`com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from EMFStore's
+own site, which Vernacular's repository references. EMFStore trusts a server only through its
+certificate, so the application adds each one with `EmfStoreDocumentEngine.addServer(host, port,
+certificate)` before File > Open from Server... can offer it. New makes a project from
+`emfstore://<host>[:<port>]/new/<name>`, and the document then takes the project's ID. The same
+Commit, Update, Sync, Share, out-of-date note, overlays and conflict dialog apply. Bindery has no
+EMFStore icons, so Commit, Update and Sync show Vellum's when Bindery's Vellum UI is installed,
+and text otherwise. An EMFStore document's resource set is EMFStore's whole client workspace, so
+validation covers only the project's root element and what it contains.
+
 Each offline engine has a binding, an `OfflineEngine` contributed to the
 `com.humanfactor.emf.vernacular.app.offlineEngines` extension point (or registered with
 `OfflineModels.register` outside OSGi), which says whether a document is a local copy and passes
-Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum` and `com.humanfactor.emf.vernacular.cdo.ui`
-contribute the two; another engine adds its own.
+Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum`, `com.humanfactor.emf.vernacular.cdo.ui`
+and `com.humanfactor.emf.vernacular.emfstore` contribute the three; another engine adds its own.
 
 ## Where each customization goes
 
@@ -2159,7 +2173,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
   their authors as lines, and books without an author in red. Its palette creates writers and
   books, and its Author tool draws a line from a book to its writer.
-- working offline: File > Open from Server... checks a library out from a Vellum or CDO server, and
+- working offline: File > Open from Server... checks a library out from a Vellum, CDO or EMFStore server, and
   Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
   `LibraryApplication`). The window title says "out of date" while the server has a newer version.
 
@@ -2181,7 +2195,9 @@ application `com.humanfactor.emf.vernacular.examples.library.application`.
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
 the preference, importing and exporting, and the diagram. `LibrarianOfflineTest` starts a
 Vellum server in process: it checks a library out, changes it while the server is down, then
-updates and syncs once it is back.
+updates and syncs once it is back. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
+the same against a CDO and an EMFStore server, with another librarian's changes coming in by
+Update and Sam's going out by Sync.
 
 ## Building
 
@@ -2275,6 +2291,7 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/com.humanfactor.emf.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
 | `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
+| `bundles/com.humanfactor.emf.vernacular.emfstore` | Optional: the offline actions' binding for Bindery's EMFStore engine |
 | `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application command |
@@ -2285,6 +2302,7 @@ xvfb-run -a releng/application-check/check.sh
 | `features/com.humanfactor.emf.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
 | `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
 | `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
+| `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
 | `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
@@ -2296,6 +2314,7 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
 | `tests/com.humanfactor.emf.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
+| `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore 1.9.0 server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
 | `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

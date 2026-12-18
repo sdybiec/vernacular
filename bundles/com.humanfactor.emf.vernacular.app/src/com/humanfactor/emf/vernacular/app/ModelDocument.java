@@ -305,6 +305,25 @@ public class ModelDocument {
 		}
 	}
 
+	/**
+	 * What validation covers: the domain's resource set, or, when the model's
+	 * root resource is not one of its resources, only the root element and what
+	 * it contains. An EMFStore project's resource set is EMFStore's whole client
+	 * workspace, with its other projects and users, and its root resource is a
+	 * view outside it.
+	 */
+	private org.eclipse.emf.common.notify.Notifier validationScope() {
+		ResourceSet resources = domain.getResourceSet();
+		if (edocument != null) {
+			Resource rootResource = edocument.getRootResource();
+			EObject root = edocument.getRoot();
+			if (root != null && rootResource != null && rootResource.getResourceSet() != resources) {
+				return root;
+			}
+		}
+		return resources;
+	}
+
 	/** What makes this document's editing domains and command stacks. */
 	public DocumentDomains getDomains() {
 		return domains;
@@ -520,6 +539,7 @@ public class ModelDocument {
 			throw new IllegalStateException("Validation is already enabled");
 		}
 		validation = new EditorValidation(domain, validator);
+		validation.setEditingDomain(domain, validationScope());
 		return validation;
 	}
 
@@ -1328,7 +1348,7 @@ public class ModelDocument {
 			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
 		}
 		if (validation != null) {
-			validation.setEditingDomain(domain);
+			validation.setEditingDomain(domain, validationScope());
 		}
 		attachReactions();
 		if (previous != null) {

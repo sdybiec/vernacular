@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Optional: only applications that work offline on models from an EMFStore server install it. It holds
+     Bindery's EMFStore engine, its Cambium migrator (which upgrades local copies when the application's
+     model is newer), and Vernacular's binding for the engine (com.humanfactor.emf.vernacular.emfstore), which
+     gives it the offline actions of com.humanfactor.emf.vernacular.app.ui. EMFStore 1.9.0's client comes from
+     EMFStore's own site, which the repository references. -->
+<feature
+      id="com.humanfactor.emf.vernacular.emfstore.feature"
+      label="Vernacular EMFStore Models"
+      version="0.1.0.qualifier"
+      provider-name="Vernacular">
+   <description>
+      Working offline on models from an EMFStore 1.9.0 server, with Bindery's EMFStore engine: Commit, Update, Sync, Share and conflicts in Vernacular applications.
+   </description>
+   <copyright>
+      Copyright (c) 2026 Vernacular contributors.
+      Bindery: Copyright (c) 2026 Bindery contributors.
+   </copyright>
+   <license url="https://www.eclipse.org/legal/epl-2.0/">
+      This program and the accompanying materials are made available under the terms of the
+      Eclipse Public License 2.0, which is available at https://www.eclipse.org/legal/epl-2.0/.
+      SPDX-License-Identifier: EPL-2.0
+   </license>
+   <requires>
+      <import feature="com.humanfactor.emf.vernacular.feature" version="0.1.0" match="greaterOrEqual"/>
+   </requires>
+   <!-- Bindery's EMFStore engine and its Cambium migrator -->
+   <plugin
+         id="com.humanfactor.emf.bindery.engine.emfstore"
+         version="0.0.0"/>
+   <plugin
+         id="com.humanfactor.emf.bindery.engine.emfstore.migration"
+         version="0.0.0"/>
+   <!-- Vernacular -->
+   <plugin
+         id="com.humanfactor.emf.vernacular.emfstore"
+         version="0.0.0"/>
+</feature>

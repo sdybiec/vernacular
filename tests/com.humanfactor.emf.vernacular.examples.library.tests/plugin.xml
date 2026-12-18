@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- LibrarianEmfStoreOfflineTest's EMFStore server keeps its files in the folder EmfStoreTestServer chooses. -->
+   <extension point="org.eclipse.emf.emfstore.server.locationProvider">
+      <LocationProvider providerClass="com.humanfactor.emf.vernacular.examples.library.tests.ServerLocation"/>
+   </extension>
+</plugin>

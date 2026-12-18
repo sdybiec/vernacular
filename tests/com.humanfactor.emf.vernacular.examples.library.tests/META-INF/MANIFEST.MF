@@ -1,7 +1,7 @@
 Manifest-Version: 1.0
 Bundle-ManifestVersion: 2
 Bundle-Name: Vernacular Library Example Tests
-Bundle-SymbolicName: com.humanfactor.emf.vernacular.examples.library.tests
+Bundle-SymbolicName: com.humanfactor.emf.vernacular.examples.library.tests;singleton:=true
 Bundle-Version: 0.1.0.qualifier
 Bundle-Vendor: Vernacular
 Bundle-License: EPL-2.0
@@ -14,6 +14,9 @@ Require-Bundle: com.humanfactor.emf.vernacular.examples.library,
  com.humanfactor.emf.vernacular.diagram.ui,
  com.humanfactor.emf.vernacular.vellum,
  com.humanfactor.emf.vernacular.cdo.ui,
+ com.humanfactor.emf.vernacular.emfstore,
+ org.eclipse.emf.emfstore.client,
+ org.eclipse.emf.emfstore.server,
  com.humanfactor.emf.bindery.engine.cdo,
  org.eclipse.emf.cdo.server,
  org.eclipse.emf.cdo.server.net4j,
