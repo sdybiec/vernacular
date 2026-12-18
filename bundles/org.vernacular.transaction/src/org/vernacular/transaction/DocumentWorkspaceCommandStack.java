@@ -231,7 +231,12 @@ public class DocumentWorkspaceCommandStack extends WorkspaceCommandStackImpl imp
 				try {
 					status[0] = step.run();
 				} catch (ExecutionException e) {
+					// The execution listeners hear of it before the end (Bindery's SPI-06).
+					support.commandFailed(e);
 					failure[0] = e;
+				} catch (RuntimeException e) {
+					support.commandFailed(e);
+					throw e;
 				}
 			});
 			if (failure[0] != null) {

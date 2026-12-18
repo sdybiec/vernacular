@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
 import java.util.stream.Stream;
 
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.emf.common.command.AbstractCommand;
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
@@ -55,6 +57,8 @@ import org.vernacular.transaction.TransactionalVernacularDomain;
 import org.vernacular.validation.tests.LibraryModel;
 import org.vernacular.validation.tests.TeamModel;
 
+import com.humanfactor.bindery.core.EDocumentCommandStack;
+import com.humanfactor.bindery.core.EDocumentCommandStack.Execution;
 import com.humanfactor.bindery.core.EDocumentEngines;
 import com.humanfactor.bindery.engine.xmi.XmiDocumentEngine;
 import com.humanfactor.bindery.engine.xmi.XmiPartitioning;
@@ -113,6 +117,59 @@ class TransactionalDocumentTest {
 		EObject library = document.getRoot();
 		assertThrows(IllegalStateException.class, () -> library.eSet(m.libraryName, "Town"),
 				"a change outside a transaction is refused");
+	}
+
+	@Test
+	void aCommandThatThrowsIsReportedToTheExecutionListeners() {
+		for (boolean workbenchUndo : new boolean[] { false, true }) {
+			ModelDocument document = document(m.library, new TransactionalDomains().setWorkbenchUndo(workbenchUndo));
+			ok(document.createNew(file("failing-" + workbenchUndo + ".library"), m.newLibrary("City")));
+			EDocumentCommandStack stack = assertInstanceOf(EDocumentCommandStack.class,
+					document.getEditingDomain().getCommandStack());
+			List<String> heard = new ArrayList<>();
+			IllegalStateException thrown = new IllegalStateException("broken");
+			stack.addExecutionListener(new EDocumentCommandStack.ExecutionListener() {
+				@Override
+				public void started(EDocumentCommandStack s, Execution execution, Command command) {
+					heard.add("started " + execution);
+				}
+
+				@Override
+				public void failed(EDocumentCommandStack s, Execution execution, Command command,
+						Exception failure) {
+					heard.add("failed " + execution);
+					assertTrue(failure == thrown || failure.getCause() == thrown, "the command's own failure");
+				}
+
+				@Override
+				public void ended(EDocumentCommandStack s, Execution execution, Command command) {
+					heard.add("ended " + execution);
+				}
+			});
+			Command failing = new AbstractCommand("Break") {
+				@Override
+				protected boolean prepare() {
+					return true;
+				}
+
+				@Override
+				public void execute() {
+					throw thrown;
+				}
+
+				@Override
+				public void redo() {
+					execute();
+				}
+			};
+			try {
+				stack.execute(failing);
+			} catch (RuntimeException e) {
+				// The workbench's operation history may pass it on; what matters is what the listeners heard.
+			}
+			assertEquals(List.of("started EXECUTE", "failed EXECUTE", "ended EXECUTE"), heard,
+					"workbench undo " + workbenchUndo);
+		}
 	}
 
 	@Test
