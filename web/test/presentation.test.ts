@@ -157,3 +157,24 @@ test("read-only conditions and partitioning errors", () => {
   assert.throws(() => presentation.parsePartitioning("classifier:nope"), /No partition classifier 'nope'/);
   assert.throws(() => presentation.parsePartitioning("lots"), /none, size:N or classifier:ID/);
 });
+
+test("columns come from the file, else the defaults, with headers and cell texts", async () => {
+  const { TableColumns, columnHeader, cellText, defaultColumns, parseColumns } = await import("../src/columns.ts");
+  const presentation = Presentation.fromAnnotations();
+  const columns = TableColumns.fromAnnotations();
+  const book = eClass(ePackage, "Book");
+  const bookColumns = columns.columnsOf(book);
+  assert.deepEqual(bookColumns.map((each) => each.id), ["label", "isbn", "pages", "category", "author"]);
+  assert.deepEqual(bookColumns.map((each) => columnHeader(each, book, presentation)), ["Book", "ISBN", "Pages", "Category", "Author"]);
+  const { writer, book: make } = library();
+  const emma = make("Emma", writer("Austen"));
+  const category = ePackage.getEClassifier("Category") as EEnum;
+  emma.eSet("category", category.getEEnumLiteral("Science"));
+  assert.deepEqual(bookColumns.map((each) => cellText(each, emma, presentation)), ["Emma by Austen", "", "0", "Science and nature", "Austen"]);
+  const writerClass = eClass(ePackage, "Writer");
+  assert.deepEqual(defaultColumns(writerClass).map((each) => each.id), ["label", "name"]);
+  const [, path] = parseColumns(book, "label, author.name");
+  assert.equal(columnHeader(path, book, presentation), "Author Name");
+  assert.equal(cellText(path, emma, presentation), "Austen");
+  assert.throws(() => parseColumns(book, "titel"), /Book has no feature 'titel' for a column/);
+});

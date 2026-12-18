@@ -8,6 +8,7 @@
 
 // Vernacular's headless core for the browser.
 export * from "./annotations.ts";
+export * from "./columns.ts";
 export * from "./condition.ts";
 export * from "./decorators.ts";
 export * from "./dependencies.ts";
