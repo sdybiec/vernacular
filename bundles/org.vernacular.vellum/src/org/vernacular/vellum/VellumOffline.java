@@ -1,0 +1,92 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.vellum;
+
+import java.util.Map;
+
+import org.vernacular.app.OfflineEngine;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.bindery.engine.vellum.VellumDocument;
+import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
+
+/**
+ * Vernacular's offline actions ({@link org.vernacular.app.OfflineModels}) for
+ * Bindery's Vellum engine: local copies of models on a Vellum server
+ * ({@code vellum://<server>/<project>/<model>}). Vellum can make models that
+ * aren't on the server yet, when its sharing on New is off, and publishes
+ * them with Share. Contributed to {@code org.vernacular.app.offlineEngines}.
+ */
+public final class VellumOffline implements OfflineEngine {
+
+	private static final String ICONS = "com.humanfactor.bindery.engine.vellum.ui";
+
+	@Override
+	public String getEngineId() {
+		return VellumDocumentEngine.ID;
+	}
+
+	@Override
+	public boolean isOffline(EDocument document) {
+		return document instanceof VellumDocument;
+	}
+
+	@Override
+	public boolean isShared(EDocument document) {
+		return ((VellumDocument) document).isShared();
+	}
+
+	@Override
+	public boolean isCommitNeeded(EDocument document) {
+		return ((VellumDocument) document).isCommitNeeded();
+	}
+
+	@Override
+	public boolean isOutOfDate(EDocument document) {
+		return ((VellumDocument) document).isOutOfDate();
+	}
+
+	@Override
+	public void commit(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((VellumDocument) document).commit(options, null);
+	}
+
+	@Override
+	public void update(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((VellumDocument) document).update(options, null);
+	}
+
+	@Override
+	public void sync(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((VellumDocument) document).sync(options, null);
+	}
+
+	@Override
+	public boolean canShare() {
+		return true;
+	}
+
+	@Override
+	public void share(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((VellumDocument) document).share(options, null);
+	}
+
+	/** Checks out on Open even when the engine's checking out on Open is off. */
+	@Override
+	public Map<String, Object> getCheckoutOptions() {
+		return Map.of(VellumDocumentEngine.OPTION_CHECKOUT_ON_OPEN, Boolean.TRUE);
+	}
+
+	@Override
+	public String getIconBundle() {
+		return ICONS;
+	}
+}

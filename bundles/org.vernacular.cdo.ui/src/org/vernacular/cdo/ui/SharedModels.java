@@ -198,7 +198,7 @@ public final class SharedModels {
 		mergeBranchAction.setId("org.vernacular.cdo.ui.mergeBranch");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below,
-					() -> document.getEDocument() instanceof CdoDocument cdo ? cdo : null);
+					() -> document.getEDocument() instanceof CdoDocument cdo && !cdo.isOffline() ? cdo : null);
 			layers.add(layer);
 			return layer;
 		});
@@ -338,9 +338,13 @@ public final class SharedModels {
 		mergeBranchAction.setEnabled(branches && !document.isReadOnly());
 	}
 
-	/** Whether the open document is a CDO model; offline engines have front ends of their own. */
+	/**
+	 * Whether the open document is a CDO model worked on online; offline
+	 * engines, the CDO engine's offline mode among them, have Vernacular's
+	 * offline actions ({@link org.vernacular.app.ui.OfflineActions}).
+	 */
 	private boolean isCdo() {
-		return document.isOpen() && document.getEDocument() instanceof CdoDocument;
+		return document.isOpen() && document.getEDocument() instanceof CdoDocument cdo && !cdo.isOffline();
 	}
 
 	/** Lock: takes write locks on the selected objects of a shared model, not their contents. */

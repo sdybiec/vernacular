@@ -40,6 +40,13 @@
       <!-- The test server runs OCL queries, as Find on a shared model asks it to. -->
       <unit id="org.eclipse.emf.cdo.server.ocl" version="0.0.0"/>
       <unit id="org.eclipse.net4j.jvm" version="0.0.0"/>
+      <!-- Working offline on a CDO server's models (org.vernacular.cdo.offline.feature): CDO's workspaces, a
+           local repository through CDO's DB store on H2, for Bindery's fragment
+           com.humanfactor.bindery.engine.cdo.offline. H2 comes from Maven Central below. -->
+      <unit id="org.eclipse.emf.cdo.workspace" version="0.0.0"/>
+      <unit id="org.eclipse.emf.cdo.server.db" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.db" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.db.h2" version="0.0.0"/>
       <!-- Required by Cambium and Tessera, which Bindery uses. -->
       <unit id="slf4j.api" version="0.0.0"/>
       <unit id="com.google.gson" version="0.0.0"/>

@@ -9,7 +9,9 @@
  */
 package org.vernacular.cdo.tests;
 
+import java.io.File;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -72,6 +74,16 @@ final class CdoTestServer implements AutoCloseable {
 	 *                CDO's OCL query handler
 	 */
 	CdoTestServer(String repository, boolean branches, boolean queries) {
+		this(repository, branches, queries, false);
+	}
+
+	/**
+	 * @param workspaces whether clients may check the repository out into a
+	 *                   local copy to work on offline (Bindery's CDO offline
+	 *                   mode), which needs IDs made on the client, history and
+	 *                   branches
+	 */
+	CdoTestServer(String repository, boolean branches, boolean queries, boolean workspaces) {
 		Net4jUtil.prepareContainer(container);
 		JVMUtil.prepareContainer(container);
 		CDONet4jServerUtil.prepareContainer(container);
@@ -79,9 +91,12 @@ final class CdoTestServer implements AutoCloseable {
 			OCLQueryHandler.prepareContainer(container);
 		}
 		LifecycleUtil.activate(container);
-		Map<String, String> props = Map.of(IRepository.Props.OVERRIDE_UUID, repository,
-				IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches), IRepository.Props.SUPPORTING_BRANCHES,
-				String.valueOf(branches));
+		Map<String, String> props = new HashMap<>(Map.of(IRepository.Props.OVERRIDE_UUID, repository,
+				IRepository.Props.SUPPORTING_AUDITS, String.valueOf(branches || workspaces),
+				IRepository.Props.SUPPORTING_BRANCHES, String.valueOf(branches || workspaces)));
+		if (workspaces) {
+			props.put(IRepository.Props.ID_GENERATION_LOCATION, "CLIENT");
+		}
 		IRepository repo = CDOServerUtil.createRepository(repository, MEMStoreUtil.createMEMStore(), props);
 		if (!queries) {
 			// Under OSGi, CDO finds its OCL query handler through the extension
@@ -101,6 +116,15 @@ final class CdoTestServer implements AutoCloseable {
 	static EDocumentEngines client() {
 		EDocumentEngines engines = new EDocumentEngines();
 		engines.register(new CdoDocumentEngine(() -> engines, JVM), "cdo");
+		return engines;
+	}
+
+	/** @return engines with a CDO engine of their own that keeps local copies for offline work in {@code folder} */
+	static EDocumentEngines client(File folder) {
+		EDocumentEngines engines = new EDocumentEngines();
+		CdoDocumentEngine engine = new CdoDocumentEngine(() -> engines, JVM);
+		engine.setOfflineFolder(folder);
+		engines.register(engine, "cdo");
 		return engines;
 	}
 

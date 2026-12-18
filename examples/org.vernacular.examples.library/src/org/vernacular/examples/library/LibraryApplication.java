@@ -13,11 +13,11 @@ import java.util.List;
 
 import org.vernacular.app.ui.ModelApplication;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
-import org.vernacular.vellum.ui.OfflineActions;
+import org.vernacular.app.ui.OfflineActions;
 
 /**
  * Librarian: an application for one library, in a file or checked out from a
- * Vellum server to work on offline (File &gt; Open from Server..., then
+ * Vellum or CDO server to work on offline (File &gt; Open from Server..., then
  * Commit, Update and Sync).
  */
 public class LibraryApplication extends ModelApplication {

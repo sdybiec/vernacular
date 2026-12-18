@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Optional: only applications that open models shared through a CDO server install it, and with it
      CDO and Net4j from the Eclipse release the repository references. It holds Bindery's CDO engine and
-     Vernacular's overlays, Commit, Rollback and Open Shared... (org.vernacular.cdo.ui). -->
+     Vernacular's overlays, Commit, Rollback and Open Shared... (org.vernacular.cdo.ui). Working offline
+     also needs org.vernacular.cdo.offline.feature. -->
 <feature
       id="org.vernacular.cdo.feature"
       label="Vernacular Shared Models"

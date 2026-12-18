@@ -1212,8 +1212,8 @@ engines](#more-offline-engines)).
   element state and lock overlays serve both engines. Vellum has no locks, branches or history
   view in this stage.
 - **Commands.** Bindery's `engine.vellum.ui` adds Commit, Update and Sync handlers of its own.
-  Vernacular's File menu uses its own actions instead (`OfflineActions` in
-  `org.vernacular.vellum.ui`), because they wrap the change batch and open Vernacular's conflict
+  Vernacular's File menu uses its own actions instead (`OfflineActions`, now in
+  `org.vernacular.app.ui`), because they wrap the change batch and open Vernacular's conflict
   dialog; it reuses Bindery's icons and overlays. The conflict dialog has no Roll Back for Vellum,
   which can't discard uncommitted changes, and the title note comes from
   `ModelWorkbenchAdvisor.addTitleNote`, which any front end can use.
@@ -1240,8 +1240,15 @@ engine and one server serve both ways of working:
   column for it in the capability matrix.
 - **Vernacular.** An offline CDO document is an offline document like a Vellum one: the same
   Commit, Update and Sync in the File menu, the Out of date overlay, element state and the
-  conflict dialog. What `org.vernacular.vellum.ui` does for Vellum moves behind the engine, so
-  both offline engines share it.
+  conflict dialog. What `org.vernacular.vellum.ui` did for Vellum moves behind the engine, so
+  both offline engines share it: `OfflineModels` and `OfflineActions` move to
+  `org.vernacular.app` and `org.vernacular.app.ui`, and each engine contributes an
+  `OfflineEngine` binding to the `org.vernacular.app.offlineEngines` extension point
+  (`org.vernacular.vellum` for Vellum, `org.vernacular.cdo.ui` for CDO's offline mode).
+  `org.vernacular.vellum.ui` goes away. The CDO binding has no icons of its own yet, so
+  Commit, Update and Sync show Vellum's when Bindery's Vellum UI is installed, and text
+  otherwise. An offline CDO model reopened from Recent Documents opens online, because offline
+  is an option and not part of the URI; Open from Server... resumes the local copy.
 
 **EMFStore, after a prototype.** EMFStore's last release, 1.9.0 (2017), is still on Eclipse's
 download site (`emfstore/releases_19/190`). Its client and server features install into Eclipse

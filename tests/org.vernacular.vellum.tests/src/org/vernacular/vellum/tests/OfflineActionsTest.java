@@ -49,8 +49,8 @@ import org.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import org.vernacular.app.ui.shared.SharedStateAdapterFactory.Overlay;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.TeamModel;
-import org.vernacular.vellum.OfflineModels;
-import org.vernacular.vellum.ui.OfflineActions;
+import org.vernacular.app.OfflineModels;
+import org.vernacular.app.ui.OfflineActions;
 
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocumentConflict;

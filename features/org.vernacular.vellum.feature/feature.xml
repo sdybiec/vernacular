@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Optional: only applications that work offline on models from a Vellum server install it. It holds
      Bindery's Vellum engine, the EMFStore-NG client bundles it is built on (which have no release yet,
-     so Vernacular ships them, built from the commit Bindery pins), and Vernacular's offline models and
-     their Commit, Update and Sync (org.vernacular.vellum and org.vernacular.vellum.ui). SLF4J comes from
+     so Vernacular ships them, built from the commit Bindery pins), and Vernacular's binding for it
+     (org.vernacular.vellum), which gives it the offline actions of org.vernacular.app.ui. SLF4J comes from
      the Eclipse release the repository references. -->
 <feature
       id="org.vernacular.vellum.feature"
@@ -51,8 +51,5 @@
    <!-- Vernacular -->
    <plugin
          id="org.vernacular.vellum"
-         version="0.0.0"/>
-   <plugin
-         id="org.vernacular.vellum.ui"
          version="0.0.0"/>
 </feature>

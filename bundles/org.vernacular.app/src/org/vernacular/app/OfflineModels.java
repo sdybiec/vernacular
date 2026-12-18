@@ -1,0 +1,317 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.IConfigurationElement;
+import org.eclipse.core.runtime.IExtensionRegistry;
+import org.eclipse.core.runtime.RegistryFactory;
+import org.eclipse.emf.common.util.BasicDiagnostic;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentConflict;
+import com.humanfactor.bindery.core.EDocumentConflicts;
+import com.humanfactor.bindery.core.EDocumentException;
+
+/**
+ * Models worked on offline: local copies of models on a server, opened in a
+ * {@link ModelDocument} through a Bindery engine that works offline, such as
+ * Vellum ({@code vellum://<server>/<project>/<model>}) or the CDO engine's
+ * offline mode ({@code cdo://<server>/<repository>/<path>}). Save keeps
+ * changes in the local copy; Commit, Update and Sync reach the server. Each
+ * engine takes part through an {@link OfflineEngine} binding, so every
+ * offline engine has the same actions.
+ * <p>
+ * Update, Sync and Resolve bring other users' changes in as one change
+ * batch ({@link ModelDocument#bringIn}): one refresh of what depends on the
+ * changes, no reactions, no undo entries, and
+ * {@link DocumentListener#changedByOthers changedByOthers} afterward. When the
+ * server holds a newer version, the document's listeners hear
+ * {@link DocumentListener#serverChanged serverChanged} and {@link #isOutOfDate}
+ * is true; nothing changes until the user updates.
+ * <p>
+ * Each action returns a diagnostic: OK, or Bindery's error, such as EDOC-702
+ * when an Update or Sync conflicts with changes not yet committed (the
+ * document's {@linkplain ModelDocument#hasConflicts() conflicts} then list
+ * them), EDOC-703 when a Commit is behind the server, EDOC-706 before the
+ * model is shared, or EDOC-601 when the server can't be reached.
+ */
+public final class OfflineModels {
+
+	/** The extension point that offline engine bindings are contributed to, with an {@code engine} element. */
+	public static final String EXTENSION_POINT = "org.vernacular.app.offlineEngines";
+
+	private static final List<OfflineEngine> registered = new CopyOnWriteArrayList<>();
+	private static volatile List<OfflineEngine> contributed;
+
+	private OfflineModels() {
+	}
+
+	/** Adds a binding in code, such as outside OSGi or in tests. A binding already there isn't added again. */
+	public static void register(OfflineEngine engine) {
+		Objects.requireNonNull(engine, "engine");
+		if (!registered.contains(engine)) {
+			registered.add(engine);
+		}
+	}
+
+	/** Removes a binding added with {@link #register}. */
+	public static void unregister(OfflineEngine engine) {
+		registered.remove(engine);
+	}
+
+	/** The bindings: those contributed to {@link #EXTENSION_POINT}, then those registered in code. */
+	public static List<OfflineEngine> getEngines() {
+		List<OfflineEngine> engines = new ArrayList<>(contributed());
+		registered.stream().filter(engine -> !engines.contains(engine)).forEach(engines::add);
+		return engines;
+	}
+
+	/** The binding of the document's open model, or {@code null} if it isn't a local copy. */
+	public static OfflineEngine engine(ModelDocument document) {
+		EDocument open = open(document);
+		if (open == null) {
+			return null;
+		}
+		for (OfflineEngine engine : getEngines()) {
+			if (engine.isOffline(open)) {
+				return engine;
+			}
+		}
+		return null;
+	}
+
+	/** The open model's Bindery document if it is a local copy, else {@code null}. */
+	public static EDocument offline(ModelDocument document) {
+		return engine(document) == null ? null : open(document);
+	}
+
+	/** Whether the document's open model is a local copy of a model on a server. */
+	public static boolean isOffline(ModelDocument document) {
+		return engine(document) != null;
+	}
+
+	/** Whether the open model is on the server: one made with sharing on New off isn't until {@link #share}. */
+	public static boolean isShared(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		return engine != null && engine.isShared(open(document));
+	}
+
+	/** Whether the open model's engine can share a model made without sharing ({@link #share}). */
+	public static boolean canShare(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		return engine != null && engine.canShare();
+	}
+
+	/** Whether the local copy has changes, saved or not, that the server hasn't received. */
+	public static boolean isCommitNeeded(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		return engine != null && (engine.isCommitNeeded(open(document)) || document.isDirty());
+	}
+
+	/** Whether the server holds a newer version than the local copy is based on. */
+	public static boolean isOutOfDate(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		return engine != null && engine.isOutOfDate(open(document));
+	}
+
+	/**
+	 * Commit: saves the local copy, once the document's save participants
+	 * agree, then sends its changes to the server.
+	 */
+	public static Diagnostic commit(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		if (engine == null) {
+			return notOffline();
+		}
+		Diagnostic saved = saveFirst(document);
+		if (saved.getSeverity() >= Diagnostic.ERROR) {
+			return saved;
+		}
+		try {
+			engine.commit(open(document), options(document));
+		} catch (EDocumentException e) {
+			return e.getDiagnostic();
+		}
+		return saved;
+	}
+
+	/** Update: brings the server's newer versions in, as one change batch. */
+	public static Diagnostic update(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		if (engine == null) {
+			return notOffline();
+		}
+		return document.bringIn(open -> engine.update(open, options(document)));
+	}
+
+	/**
+	 * Sync: saves the local copy, once the document's save participants
+	 * agree, brings the server's newer versions in as one change batch, then
+	 * commits.
+	 */
+	public static Diagnostic sync(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		if (engine == null) {
+			return notOffline();
+		}
+		Diagnostic saved = saveFirst(document);
+		if (saved.getSeverity() >= Diagnostic.ERROR) {
+			return saved;
+		}
+		Diagnostic synced = document.bringIn(open -> engine.sync(open, options(document)));
+		return synced.getSeverity() >= Diagnostic.ERROR ? synced : saved;
+	}
+
+	/**
+	 * Resolve: merges the server's newer versions in, keeping theirs or mine
+	 * for each element in conflict, as one change batch. My kept changes stay
+	 * to be committed.
+	 */
+	public static Diagnostic resolve(ModelDocument document,
+			Map<? extends EObject, EDocumentConflict.Resolution> choices) {
+		Objects.requireNonNull(choices, "choices");
+		if (engine(document) == null) {
+			return notOffline();
+		}
+		return document.bringIn(open -> {
+			EDocumentConflicts conflicts = open.getConflicts();
+			conflicts.resolve(choices, null);
+		});
+	}
+
+	/**
+	 * Share: publishes a model made with sharing on New off on its server, so
+	 * it can be committed, updated and synced.
+	 */
+	public static Diagnostic share(ModelDocument document) {
+		OfflineEngine engine = engine(document);
+		if (engine == null) {
+			return notOffline();
+		}
+		if (!engine.canShare()) {
+			return error("The open model's engine always keeps its models on the server.");
+		}
+		Diagnostic saved = saveFirst(document);
+		if (saved.getSeverity() >= Diagnostic.ERROR) {
+			return saved;
+		}
+		try {
+			engine.share(open(document), options(document));
+		} catch (EDocumentException e) {
+			return e.getDiagnostic();
+		}
+		return saved;
+	}
+
+	/**
+	 * Checkout: opens a model on a server as a local copy, checking it out
+	 * into the local workspace if there is none yet, through the binding of
+	 * the engine whose id the URI's scheme names, or the only one if none
+	 * does.
+	 */
+	public static Diagnostic checkout(ModelDocument document, URI uri) {
+		Objects.requireNonNull(document, "document");
+		Objects.requireNonNull(uri, "uri");
+		OfflineEngine engine = forScheme(uri.scheme());
+		if (engine == null) {
+			return error("No offline engine opens " + uri + ".");
+		}
+		Map<String, Object> options = document.getOptions();
+		Map<String, Object> before = new HashMap<>();
+		List<String> absent = new ArrayList<>();
+		engine.getCheckoutOptions().forEach((key, value) -> {
+			if (options.containsKey(key)) {
+				before.put(key, options.get(key));
+			} else {
+				absent.add(key);
+			}
+			options.put(key, value);
+		});
+		try {
+			return document.open(uri);
+		} finally {
+			options.putAll(before);
+			absent.forEach(options::remove);
+		}
+	}
+
+	/**
+	 * The binding of the engine for a URI scheme: the one whose engine id is
+	 * the scheme, or else the only binding there is, or {@code null}.
+	 */
+	public static OfflineEngine forScheme(String scheme) {
+		List<OfflineEngine> engines = getEngines();
+		for (OfflineEngine engine : engines) {
+			if (engine.getEngineId().equals(scheme)) {
+				return engine;
+			}
+		}
+		return engines.size() == 1 ? engines.get(0) : null;
+	}
+
+	private static EDocument open(ModelDocument document) {
+		return document == null || !document.isOpen() ? null : document.getEDocument();
+	}
+
+	private static Diagnostic saveFirst(ModelDocument document) {
+		return document.isDirty() ? document.save() : Diagnostic.OK_INSTANCE;
+	}
+
+	private static Map<String, Object> options(ModelDocument document) {
+		return new HashMap<>(document.getOptions());
+	}
+
+	private static Diagnostic notOffline() {
+		return error("The open model isn't a local copy of a model on a server.");
+	}
+
+	private static Diagnostic error(String message) {
+		return new BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, message, null);
+	}
+
+	private static List<OfflineEngine> contributed() {
+		List<OfflineEngine> engines = contributed;
+		if (engines == null) {
+			engines = read();
+			contributed = engines;
+		}
+		return engines;
+	}
+
+	private static List<OfflineEngine> read() {
+		IExtensionRegistry registry = RegistryFactory.getRegistry();
+		if (registry == null) {
+			return List.of();
+		}
+		List<OfflineEngine> engines = new ArrayList<>();
+		for (IConfigurationElement element : registry.getConfigurationElementsFor(EXTENSION_POINT)) {
+			try {
+				if (element.createExecutableExtension("class") instanceof OfflineEngine engine) {
+					engines.add(engine);
+				}
+			} catch (CoreException e) {
+				System.getLogger(OfflineModels.class.getName()).log(System.Logger.Level.ERROR,
+						"The offline engine binding " + element.getAttribute("class") + " can't be made.", e);
+			}
+		}
+		return List.copyOf(engines);
+	}
+}
