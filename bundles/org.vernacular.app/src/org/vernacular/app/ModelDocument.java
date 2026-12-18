@@ -50,21 +50,21 @@ import org.vernacular.edit.derived.DerivedFeatures;
 import org.vernacular.validation.VernacularValidator;
 import org.vernacular.validation.edit.EditorValidation;
 
-import com.humanfactor.bindery.core.AdapterFactoryProvider;
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocument.UnsavedChanges;
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentBranches;
-import com.humanfactor.bindery.core.EDocumentCommit;
-import com.humanfactor.bindery.core.EDocumentHistory;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentListener;
-import com.humanfactor.bindery.core.EDocumentLocks;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.core.EDocumentWarningHandler;
+import com.humanfactor.emf.bindery.core.AdapterFactoryProvider;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocument.UnsavedChanges;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentBranches;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentHistory;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEditingDomainFactory;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentListener;
+import com.humanfactor.emf.bindery.core.EDocumentLocks;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
 
 /**
  * The one model an application opens, shared by every editor and view, stored

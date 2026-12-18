@@ -26,9 +26,9 @@ import org.eclipse.emf.transaction.impl.InternalTransactionalEditingDomain;
 import org.eclipse.emf.workspace.EMFCommandOperation;
 import org.eclipse.emf.workspace.impl.WorkspaceCommandStackImpl;
 
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
-import com.humanfactor.bindery.core.EDocumentStackSupport;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.EDocumentStackSupport;
 
 /**
  * EMF Workspace's command stack, which puts each command into the Eclipse

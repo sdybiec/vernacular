@@ -49,8 +49,8 @@ import org.vernacular.edit.find.FindMatch;
 import org.vernacular.edit.find.FindQuery;
 import org.vernacular.validation.tests.LibraryModel;
 
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Edit > Find, the Find view, and opening a match in the navigator. */
 class FindViewTest {

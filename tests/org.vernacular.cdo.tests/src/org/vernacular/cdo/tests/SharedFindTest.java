@@ -49,7 +49,7 @@ import org.vernacular.edit.find.FindQuery;
 import org.vernacular.edit.find.FindResult;
 import org.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
 
 /**
  * Find on a shared model asks the server (Bindery's ON-05) for the objects

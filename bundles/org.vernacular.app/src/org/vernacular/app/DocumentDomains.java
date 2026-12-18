@@ -21,8 +21,8 @@ import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
 
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 
 /**
  * Makes a {@link ModelDocument}'s editing domains and command stacks. The

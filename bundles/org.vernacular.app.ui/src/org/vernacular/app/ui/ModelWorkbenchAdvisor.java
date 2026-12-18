@@ -244,7 +244,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	}
 
 	/** When a commit was made, in the user's time zone, to the minute. */
-	public static String commitTime(com.humanfactor.bindery.core.EDocumentCommit commit) {
+	public static String commitTime(com.humanfactor.emf.bindery.core.EDocumentCommit commit) {
 		return java.time.format.DateTimeFormatter.ofLocalizedDateTime(java.time.format.FormatStyle.MEDIUM,
 				java.time.format.FormatStyle.SHORT).format(commit.time().atZone(java.time.ZoneId.systemDefault()));
 	}

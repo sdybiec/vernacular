@@ -38,9 +38,9 @@ import org.vernacular.app.ui.Interaction;
 import org.vernacular.app.ui.ModelWorkbenchAdvisor;
 import org.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocumentCommit;
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.core.EDocumentHistory;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocumentHistory;
 
 /**
  * Lists a shared model's commits, newest first, with each commit's time, user

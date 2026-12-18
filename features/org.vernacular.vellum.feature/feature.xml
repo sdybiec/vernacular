@@ -27,10 +27,10 @@
    </requires>
    <!-- Bindery's Vellum engine, and its icons and overlays -->
    <plugin
-         id="com.humanfactor.bindery.engine.vellum"
+         id="com.humanfactor.emf.bindery.engine.vellum"
          version="0.0.0"/>
    <plugin
-         id="com.humanfactor.bindery.engine.vellum.ui"
+         id="com.humanfactor.emf.bindery.engine.vellum.ui"
          version="0.0.0"/>
    <!-- EMFStore-NG's client -->
    <plugin

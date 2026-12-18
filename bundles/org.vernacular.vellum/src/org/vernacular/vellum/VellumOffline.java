@@ -13,10 +13,10 @@ import java.util.Map;
 
 import org.vernacular.app.OfflineEngine;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.engine.vellum.VellumDocument;
-import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
 
 /**
  * Vernacular's offline actions ({@link org.vernacular.app.OfflineModels}) for
@@ -27,7 +27,7 @@ import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
  */
 public final class VellumOffline implements OfflineEngine {
 
-	private static final String ICONS = "com.humanfactor.bindery.engine.vellum.ui";
+	private static final String ICONS = "com.humanfactor.emf.bindery.engine.vellum.ui";
 
 	@Override
 	public String getEngineId() {

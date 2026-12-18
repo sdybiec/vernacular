@@ -11,8 +11,8 @@ package org.vernacular.app;
 
 import java.util.Map;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 
 /**
  * What {@link OfflineModels} needs from one Bindery engine whose documents

@@ -45,12 +45,12 @@ import org.vernacular.transaction.TransactionalDomains;
 import org.vernacular.app.OfflineModels;
 import org.vernacular.app.ui.OfflineActions;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentCredentialProvider;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.engine.vellum.VellumDocument;
-import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
-import com.humanfactor.bindery.engine.xmi.XmiDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentCredentialProvider;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
+import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
 import com.humanfactor.emf.repository.launch.ServerLauncher;
 
 /**

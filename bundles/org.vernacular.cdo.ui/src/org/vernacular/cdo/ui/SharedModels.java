@@ -41,16 +41,16 @@ import org.vernacular.app.ui.ModelWorkbenchAdvisor;
 import org.vernacular.edit.action.ObjectAction;
 import org.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflicts;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentError;
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.core.EDocumentListener;
-import com.humanfactor.bindery.core.EDocumentLocks;
-import com.humanfactor.bindery.engine.cdo.CdoDocument;
-import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflicts;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocumentListener;
+import com.humanfactor.emf.bindery.core.EDocumentLocks;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
 
 /**
  * Shows models shared through a CDO server in a Vernacular application: each
@@ -519,7 +519,7 @@ public final class SharedModels {
 	 *             {@code null} for the branch as it is now
 	 * @return the new branch's path, or {@code null} if none was created
 	 */
-	public String newBranch(com.humanfactor.bindery.core.EDocumentCommit from) {
+	public String newBranch(com.humanfactor.emf.bindery.core.EDocumentCommit from) {
 		if (document.getBranches() == null || document.isDirty()) {
 			return null;
 		}
@@ -554,7 +554,7 @@ public final class SharedModels {
 
 	/** The branches other than the model's, or {@code null} after saying why there are none to choose. */
 	private List<String> otherBranches(String title) {
-		com.humanfactor.bindery.core.EDocumentBranches branches = document.getBranches();
+		com.humanfactor.emf.bindery.core.EDocumentBranches branches = document.getBranches();
 		if (branches == null) {
 			return null;
 		}

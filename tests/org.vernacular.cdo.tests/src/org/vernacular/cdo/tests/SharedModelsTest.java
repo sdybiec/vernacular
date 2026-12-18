@@ -66,13 +66,13 @@ import org.vernacular.edit.decorate.DecoratedImage;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentLocks;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentLocks;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** The overlays, Commit, Rollback and Open Shared... of {@link SharedModels}. */
 class SharedModelsTest {

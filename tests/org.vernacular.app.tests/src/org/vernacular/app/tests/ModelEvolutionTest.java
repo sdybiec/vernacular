@@ -46,8 +46,8 @@ import org.vernacular.model.FeatureSettings;
 import org.vernacular.model.VernacularFactory;
 import org.vernacular.model.VernacularModel;
 
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /**
  * A shelf model in two versions, read from {@code model/versions}: in 2.0.0 the

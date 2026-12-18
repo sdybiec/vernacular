@@ -24,7 +24,7 @@ import org.vernacular.edit.file.FileRenames;
 import org.vernacular.edit.file.VernacularFiles;
 import org.vernacular.model.VernacularModel;
 
-import com.humanfactor.bindery.engine.xmi.XmiUpgrading;
+import com.humanfactor.emf.bindery.engine.xmi.XmiUpgrading;
 import com.humanfactor.emf.emodel.EModel;
 import com.humanfactor.emf.emodel.EModelEvolution;
 import com.humanfactor.emf.emodel.EPackageDescriptorType;

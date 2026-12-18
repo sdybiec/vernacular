@@ -45,10 +45,10 @@ import org.vernacular.cdo.ui.SharedModels;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentError;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Switch Branch..., New Branch... and Merge Branch... on a shared model (ON-06). */
 class SharedBranchesTest {

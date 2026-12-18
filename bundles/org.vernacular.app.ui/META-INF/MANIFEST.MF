@@ -12,6 +12,6 @@ Require-Bundle: org.vernacular.app;bundle-version="[0.1.0,1.0.0)";visibility:=re
  org.eclipse.ui.workbench;bundle-version="[3.120.0,4.0.0)",
  org.eclipse.core.runtime,
  org.eclipse.equinox.app,
- com.humanfactor.bindery.ui;bundle-version="[0.1.0,1.0.0)"
+ com.humanfactor.emf.bindery.ui;bundle-version="[0.1.0,1.0.0)"
 Export-Package: org.vernacular.app.ui;version="0.1.0",
  org.vernacular.app.ui.shared;version="0.1.0"

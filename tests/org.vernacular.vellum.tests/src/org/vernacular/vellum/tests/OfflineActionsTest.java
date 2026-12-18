@@ -52,15 +52,15 @@ import org.vernacular.validation.tests.TeamModel;
 import org.vernacular.app.OfflineModels;
 import org.vernacular.app.ui.OfflineActions;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflict;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
-import com.humanfactor.bindery.engine.vellum.VellumDocument;
-import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
-import com.humanfactor.bindery.engine.xmi.XmiDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflict;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
+import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
+import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
 import com.humanfactor.emf.repository.launch.ServerLauncher;
 
 /**

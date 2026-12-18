@@ -25,15 +25,15 @@
 
    <!-- Bindery -->
    <plugin
-         id="com.humanfactor.bindery.core"
+         id="com.humanfactor.emf.bindery.core"
          version="0.0.0"/>
 
    <plugin
-         id="com.humanfactor.bindery.engine.xmi"
+         id="com.humanfactor.emf.bindery.engine.xmi"
          version="0.0.0"/>
 
    <plugin
-         id="com.humanfactor.bindery.ui"
+         id="com.humanfactor.emf.bindery.ui"
          version="0.0.0"/>
 
    <!-- Cambium -->

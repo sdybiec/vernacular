@@ -35,8 +35,8 @@ import org.vernacular.edit.access.ModelAccess;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.edit.delete.DeletionRules;
 
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 
 /**
  * Transactional editing domains for a {@link org.vernacular.app.ModelDocument}:

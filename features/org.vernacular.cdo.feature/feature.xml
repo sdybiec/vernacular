@@ -23,7 +23,7 @@
       <import feature="org.vernacular.feature" version="0.1.0" match="greaterOrEqual"/>
    </requires>
    <plugin
-         id="com.humanfactor.bindery.engine.cdo"
+         id="com.humanfactor.emf.bindery.engine.cdo"
          version="0.0.0"/>
    <plugin
          id="org.vernacular.cdo.ui"

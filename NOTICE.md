@@ -24,28 +24,28 @@ built and tested with:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.bindery.core`, `com.humanfactor.bindery.engine.xmi`, `com.humanfactor.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.1.1 | Human Factor | EPL-2.0 |
-| `com.humanfactor.emf.partitioning` | Tessera 2.5.0-SNAPSHOT, built from the commit Bindery pins | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.partitioning` | Tessera 2.6.0-SNAPSHOT, built from the commit Bindery pins | Human Factor | EPL-2.0 |
 
 `org.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
 `org.vernacular.cdo.offline.feature`, for working offline against a CDO server, ships one more:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
 `org.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
 ships these:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.bindery.engine.vellum`, `com.humanfactor.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.engine.vellum`, `com.humanfactor.emf.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.0.1 (EMFStore-NG) | Human Factor | EPL-2.0 |
 
 ### Required, but not included

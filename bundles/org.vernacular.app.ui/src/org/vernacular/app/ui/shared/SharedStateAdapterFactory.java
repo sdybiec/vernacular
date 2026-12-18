@@ -49,10 +49,10 @@ import org.vernacular.edit.decorate.Corner;
 import org.vernacular.edit.decorate.DecoratedImage;
 import org.vernacular.edit.decorate.Decoration;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentLocks;
-import com.humanfactor.bindery.core.EDocumentObjectState;
-import com.humanfactor.bindery.ui.EDocumentImages;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentLocks;
+import com.humanfactor.emf.bindery.core.EDocumentObjectState;
+import com.humanfactor.emf.bindery.ui.EDocumentImages;
 
 /**
  * Adds Bindery's state overlays to the icons of a shared model's objects: New

@@ -48,9 +48,9 @@ import org.vernacular.app.ui.OfflineActions;
 import org.vernacular.edit.preference.Preferences;
 import org.vernacular.examples.library.Library;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
 
 /**
  * Librarian working offline against a CDO server, started in process: a

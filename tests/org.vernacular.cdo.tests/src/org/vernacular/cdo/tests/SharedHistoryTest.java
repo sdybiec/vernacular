@@ -47,10 +47,10 @@ import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.value.ValueEditors;
 import org.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocumentCommit;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /**
  * A shared model's history (ON-06) in Vernacular: commit comments, the model
