@@ -386,8 +386,10 @@ built. The design is in [customization.md](customization.md#more-offline-engines
 | ✅ | Bindery: an offline mode of the CDO engine on CDO workspaces, with its spec (OFF-01, OFF-02, closing, capability matrix) and tests against a CDO server in process |
 | ✅ | Move Vernacular's Bindery pin to it |
 | ✅ | Vernacular: offline CDO documents with the same Commit, Update and Sync, overlays and conflict dialog as Vellum's, which move behind the engine so both offline engines share them; Librarian working offline against a CDO server |
-| | Bindery: an EMFStore 1.9.0 prototype on Java 21, with a server in process and Share, Commit, Update and a conflict through the client API, closing Bindery's open question either way |
-| | If the prototype works: Bindery's EMFStore engine as its spec describes, a pin move, and Vernacular's support for it |
+| ✅ | Bindery: an EMFStore 1.9.0 prototype on Java 21, with a server in process and Share, Commit, Update and a conflict through the client API, closing Bindery's open question either way (it worked: "build on 1.9.0") |
+| ✅ | Bindery's EMFStore engine as its spec describes: the engine, conflicts and attachments, and upgrading with Cambium |
+| ✅ | Move Vernacular's Bindery pin to it |
+| | Vernacular's support for EMFStore documents |
 
 ## Decisions
 
