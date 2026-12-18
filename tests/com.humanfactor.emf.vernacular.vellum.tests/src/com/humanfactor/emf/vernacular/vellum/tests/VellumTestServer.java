@@ -12,8 +12,8 @@ package com.humanfactor.emf.vernacular.vellum.tests;
 import java.util.Map;
 import java.util.Set;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentCredentialProvider;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentCredentialProvider;
 import com.humanfactor.emf.repository.launch.ServerLauncher;
 
 /** EMFStore-NG's server, started in process with version events, signed in to as admin. */

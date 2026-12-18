@@ -51,14 +51,14 @@ import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentError;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
-import com.humanfactor.bindery.engine.cdo.CdoDocument;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
 
 /**
  * A model on a CDO server worked on offline, in a local copy of its
@@ -239,7 +239,7 @@ class OfflineCdoModelsTest {
 		assertTrue(offered.stream().anyMatch(engine -> engine == mine.findEngine("cdo").orElseThrow()));
 		assertTrue(OfflineModels.isOffline(document), asked.toString());
 		assertTrue(((CdoDocument) document.getEDocument()).isOffline());
-		assertFalse(document.getOptions().containsKey(com.humanfactor.bindery.engine.cdo.CdoDocumentEngine.OPTION_OFFLINE),
+		assertFalse(document.getOptions().containsKey(com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine.OPTION_OFFLINE),
 				"the document's own options are as they were");
 	}
 

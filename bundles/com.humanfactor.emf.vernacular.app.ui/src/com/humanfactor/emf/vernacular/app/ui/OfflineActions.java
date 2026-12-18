@@ -35,11 +35,11 @@ import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflicts;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflicts;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
 
 /**
  * Shows local copies of models on a server in a Vernacular application,

@@ -57,9 +57,9 @@ import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
 import com.humanfactor.emf.vernacular.examples.library.LibraryPerspective;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentWarningHandler;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Runs inside Librarian itself: its own advisor, window, menus and perspective. */
 class LibrarianTest {

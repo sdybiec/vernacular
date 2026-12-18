@@ -23,8 +23,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocumentConflict;
-import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.bindery.core.EDocumentConflict;
+import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
 
 /**
  * What the conflict dialog shows and what the user chooses in it: each object

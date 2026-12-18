@@ -34,8 +34,8 @@ import com.humanfactor.emf.vernacular.cdo.ui.HistoryView;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocumentCommit;
-import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
 
 /** The History view (ON-06): a shared model's commits, or an object's, and its actions. */
 class HistoryViewTest {

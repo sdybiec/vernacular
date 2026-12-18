@@ -34,7 +34,7 @@
     <!-- Test bundles whose tests also run with transactional domains set this to false. -->
     <vernacular.skipTransactional>true</vernacular.skipTransactional>
     <!-- Bindery is built from source until it is released: by default from a checkout beside this one. -->
-    <bindery.repository>file:${maven.multiModuleProjectDirectory}/../bindery/releng/com.humanfactor.bindery.repository/target/repository</bindery.repository>
+    <bindery.repository>file:${maven.multiModuleProjectDirectory}/../bindery/releng/com.humanfactor.emf.bindery.repository/target/repository</bindery.repository>
   </properties>
   <repositories>
     <repository>

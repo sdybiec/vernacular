@@ -43,9 +43,9 @@ import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.transaction.TransactionalDomains;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
-import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
 
 /**
  * A model document over a model shared through a CDO server: another user's

@@ -57,11 +57,11 @@ import com.humanfactor.emf.vernacular.transaction.TransactionalVernacularDomain;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentCommandStack.Execution;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.engine.xmi.XmiDocumentEngine;
-import com.humanfactor.bindery.engine.xmi.XmiPartitioning;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack.Execution;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
+import com.humanfactor.emf.bindery.engine.xmi.XmiPartitioning;
 
 /** Documents whose models live in transactional editing domains. */
 class TransactionalDocumentTest {

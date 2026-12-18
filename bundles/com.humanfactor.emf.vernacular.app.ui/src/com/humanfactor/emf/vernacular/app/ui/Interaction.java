@@ -24,11 +24,11 @@ import org.eclipse.swt.widgets.Shell;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
-import com.humanfactor.bindery.ui.EDocumentLocationChooser;
-import com.humanfactor.bindery.ui.dialogs.EDocumentDialogs;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.ui.EDocumentLocationChooser;
+import com.humanfactor.emf.bindery.ui.dialogs.EDocumentDialogs;
 
 /**
  * The questions the File actions ask the user. {@link #dialogs()} asks with the

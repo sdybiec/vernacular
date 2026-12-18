@@ -9,8 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.app;
 
-import com.humanfactor.bindery.core.BasicEDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.BasicEDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 
 /**
  * Bindery's command stack, whose Undo and Redo a model document turns off while

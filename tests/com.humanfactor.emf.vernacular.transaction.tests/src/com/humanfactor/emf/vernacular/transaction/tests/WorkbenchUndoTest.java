@@ -54,9 +54,9 @@ import com.humanfactor.emf.vernacular.transaction.TransactionalDomains;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.engine.xmi.XmiDocumentEngine;
-import com.humanfactor.bindery.engine.xmi.XmiPartitioning;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
+import com.humanfactor.emf.bindery.engine.xmi.XmiPartitioning;
 
 /** Documents whose commands go into an Eclipse operation history. */
 class WorkbenchUndoTest {
