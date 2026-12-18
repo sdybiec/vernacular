@@ -1,0 +1,651 @@
+/*
+ * Copyright (c) 2026 Human Factor and others.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * Wizard and form layouts: the pages, sections and fields shown for an object, as the desktop's
+ * Initialization and ObjectForm give them, and a headless form over one object.
+ */
+
+import {
+  EAttribute,
+  EClass,
+  EDataType,
+  EEnum,
+  EEnumLiteral,
+  EReference,
+  type EObject,
+  type EStructuralFeature,
+} from "@emf-sapwood/core";
+
+import { category, presentationAnnotation } from "./annotations.ts";
+import { Condition } from "./condition.ts";
+import { FileSettings, type PageSettings } from "./file.ts";
+import { isEObject, ModelPath } from "./path.ts";
+import { Presentation } from "./presentation.ts";
+
+export const WIZARD = "wizard";
+export const FORM = "form";
+
+/** Decides whether a page, section or field is shown, or a field can be edited. */
+export type ObjectCondition = Condition | ((object: EObject) => boolean);
+
+/** A field of a section: a feature to fill in, or a path whose value is shown read-only. */
+export interface FieldLayout {
+  readonly feature: EStructuralFeature | null;
+  readonly path: ModelPath | null;
+  readonly widget: string | null;
+  readonly label: string | null;
+  readonly help: string | null;
+  readonly condition: ObjectCondition | null;
+  readonly enabledWhen: ObjectCondition | null;
+}
+
+export interface Section {
+  readonly title: string | null;
+  readonly columns: number;
+  readonly fields: readonly FieldLayout[];
+  readonly condition: ObjectCondition | null;
+}
+
+export interface Page {
+  readonly title: string;
+  readonly sections: readonly Section[];
+  readonly condition: ObjectCondition | null;
+}
+
+export const FieldLayout = {
+  of(featureOrPath: EStructuralFeature | ModelPath, options: Partial<Omit<FieldLayout, "feature" | "path">> = {}): FieldLayout {
+    const isPath = featureOrPath instanceof ModelPath;
+    return {
+      feature: isPath ? null : featureOrPath,
+      path: isPath ? featureOrPath : null,
+      widget: options.widget ?? null,
+      label: options.label ?? null,
+      help: options.help ?? null,
+      condition: options.condition ?? null,
+      enabledWhen: options.enabledWhen ?? null,
+    };
+  },
+};
+
+export const Section = {
+  /** A section of fields: an untitled single column unless given otherwise. */
+  of(
+    fields: readonly (FieldLayout | EStructuralFeature)[],
+    options: { title?: string | null; columns?: number; condition?: ObjectCondition | null } = {},
+  ): Section {
+    const columns = options.columns ?? 1;
+    if (columns < 1) {
+      throw new Error("A section needs at least one column");
+    }
+    return {
+      title: options.title ?? null,
+      columns,
+      fields: fields.map((each) => (isLayout(each) ? each : FieldLayout.of(each))),
+      condition: options.condition ?? null,
+    };
+  },
+};
+
+export const Page = {
+  /** A page of one untitled section, or of the sections given. */
+  of(
+    title: string,
+    content: readonly (Section | EStructuralFeature)[],
+    condition: ObjectCondition | null = null,
+  ): Page {
+    const sections = content.every((each) => isSection(each))
+      ? (content as Section[])
+      : [Section.of(content as EStructuralFeature[])];
+    return { title, sections, condition };
+  },
+
+  /** The features a page fills in, in order. */
+  features(page: Page): EStructuralFeature[] {
+    return page.sections.flatMap((section) => section.fields).flatMap((field) => (field.feature === null ? [] : [field.feature]));
+  },
+};
+
+function isLayout(value: unknown): value is FieldLayout {
+  return typeof value === "object" && value !== null && "enabledWhen" in value;
+}
+
+function isSection(value: unknown): value is Section {
+  return typeof value === "object" && value !== null && "columns" in value && "fields" in value;
+}
+
+/** Whether a feature can be filled in on a wizard or form page. */
+export function fillsIn(feature: EStructuralFeature): boolean {
+  return feature.changeable && !feature.derived && !feature.transient && !feature.volatile && !feature.many
+    && !(feature instanceof EReference && (feature.containment || feature.container));
+}
+
+function holds(condition: ObjectCondition | null, object: EObject): boolean {
+  return condition === null || (condition instanceof Condition ? condition.test(object) : condition(object));
+}
+
+/**
+ * Where wizard and form pages come from: code first, then the model file, then the `wizard` and
+ * `form` presentation annotations, each class taking its nearest supertype's layout. A form uses the
+ * class's form layout, else its wizard layout, else pages by category, else one page of every
+ * feature that can be filled in.
+ */
+export class Layouts {
+  readonly #useAnnotations: boolean;
+  readonly #presentation: Presentation;
+  readonly #wizards = new Map<EClass, string | readonly Page[]>();
+  readonly #forms = new Map<EClass, string | readonly Page[]>();
+  #categoryPages = true;
+
+  private constructor(useAnnotations: boolean, presentation: Presentation) {
+    this.#useAnnotations = useAnnotations;
+    this.#presentation = presentation;
+  }
+
+  /** Layouts from code, the model file and annotations; page titles name classes as the presentation does. */
+  static fromAnnotations(presentation: Presentation = Presentation.fromAnnotations()): Layouts {
+    return new Layouts(true, presentation);
+  }
+
+  /** Layouts from code only. */
+  static empty(presentation: Presentation = Presentation.empty()): Layouts {
+    return new Layouts(false, presentation);
+  }
+
+  /** Sets a class's wizard pages: a spec such as `Book: title, isbn | Details: pages`, or pages. */
+  wizard(eClass: EClass, pages: string | readonly Page[]): this {
+    if (typeof pages === "string") {
+      this.parse(pages, eClass); // fail early
+    }
+    this.#wizards.set(eClass, typeof pages === "string" ? pages : [...pages]);
+    return this;
+  }
+
+  /** Sets a class's form pages, used for existing objects in place of its wizard pages. */
+  form(eClass: EClass, pages: string | readonly Page[]): this {
+    if (typeof pages === "string") {
+      this.parse(pages, eClass, "Form");
+    }
+    this.#forms.set(eClass, typeof pages === "string" ? pages : [...pages]);
+    return this;
+  }
+
+  /** Whether features with a category get a page each when nothing else lays a class out. On by default. */
+  categoryPages(on: boolean): this {
+    this.#categoryPages = on;
+    return this;
+  }
+
+  /** A class's wizard pages, its own or its nearest supertype's, or none. */
+  wizardPages(eClass: EClass): Page[] {
+    for (const owner of ownersOf(eClass)) {
+      const pages = this.#own(owner, eClass, WIZARD);
+      if (pages !== null) {
+        return pages;
+      }
+    }
+    return [];
+  }
+
+  /** The pages a new object is filled in on: its class's wizard pages, else pages by category. */
+  newObjectPages(object: EObject): Page[] {
+    const pages = this.wizardPages(object.eClass());
+    return pages.length === 0 && this.#categoryPages ? this.byCategory(object.eClass()) : pages;
+  }
+
+  /** The pages an existing object is shown on. */
+  formPages(object: EObject): Page[] {
+    const eClass = object.eClass();
+    for (const owner of ownersOf(eClass)) {
+      const pages = this.#own(owner, eClass, FORM) ?? this.#own(owner, eClass, WIZARD);
+      if (pages !== null) {
+        return pages;
+      }
+    }
+    const pages = this.#categoryPages ? this.byCategory(eClass) : [];
+    if (pages.length > 0) {
+      return pages;
+    }
+    const features = eClass.eAllStructuralFeatures.filter(fillsIn);
+    return features.length === 0 ? [] : [Page.of(this.#presentation.nameOf(eClass), features)];
+  }
+
+  /** A page of the features with no category, then a page per category, or none if no feature has one. */
+  byCategory(eClass: EClass): Page[] {
+    const byCategory = new Map<string, EStructuralFeature[]>();
+    const uncategorized: EStructuralFeature[] = [];
+    for (const feature of eClass.eAllStructuralFeatures) {
+      if (!fillsIn(feature)) {
+        continue;
+      }
+      const name = category(feature);
+      if (name === null) {
+        uncategorized.push(feature);
+      } else {
+        let features = byCategory.get(name);
+        if (features === undefined) {
+          byCategory.set(name, (features = []));
+        }
+        features.push(feature);
+      }
+    }
+    if (byCategory.size === 0) {
+      return [];
+    }
+    const pages: Page[] = [];
+    if (uncategorized.length > 0) {
+      pages.push(Page.of(this.#presentation.nameOf(eClass), uncategorized));
+    }
+    byCategory.forEach((features, name) => pages.push(Page.of(name, features)));
+    return pages;
+  }
+
+  /**
+   * Reads a spec such as `Book: title, isbn | Details: pages, author`. A page without a title is
+   * named after the class.
+   * @throws Error naming what is wrong
+   */
+  parse(spec: string, eClass: EClass, kind: "Wizard" | "Form" = "Wizard"): Page[] {
+    const parts = spec.split("|");
+    return parts.map((raw, i) => {
+      let part = raw.trim();
+      let title = this.#presentation.nameOf(eClass);
+      const colon = part.indexOf(":");
+      if (colon >= 0) {
+        title = part.slice(0, colon).trim();
+        part = part.slice(colon + 1);
+      } else if (parts.length > 1) {
+        title = `${title} (${i + 1} of ${parts.length})`;
+      }
+      const features = part.split(",").filter((name) => name.trim() !== "")
+        .map((name) => feature(spec, eClass, name.trim(), kind));
+      if (features.length === 0) {
+        throw problem(kind, spec, eClass, `page ${i + 1} has no features`);
+      }
+      return Page.of(title, features);
+    });
+  }
+
+  #own(owner: EClass, eClass: EClass, kind: typeof WIZARD | typeof FORM): Page[] | null {
+    const given = (kind === WIZARD ? this.#wizards : this.#forms).get(owner);
+    if (given !== undefined && typeof given !== "string") {
+      return [...given];
+    }
+    let spec = given ?? null;
+    if (spec === null && this.#useAnnotations) {
+      const settings = FileSettings.of(owner);
+      const filePages = settings === null ? [] : kind === WIZARD ? settings.wizard(owner) : settings.form(owner);
+      if (filePages.length > 0) {
+        return this.#fromFile(filePages, eClass);
+      }
+      spec = presentationAnnotation(owner, kind);
+    }
+    return spec === null ? null : this.parse(spec, eClass, kind === WIZARD ? "Wizard" : "Form");
+  }
+
+  #fromFile(filePages: readonly PageSettings[], eClass: EClass): Page[] {
+    return filePages.map((filePage, i) => {
+      let title = blankToNull(filePage.title);
+      if (title === null) {
+        title = this.#presentation.nameOf(eClass);
+        if (filePages.length > 1) {
+          title = `${title} (${i + 1} of ${filePages.length})`;
+        }
+      }
+      const sections: Section[] = [];
+      if (filePage.features.length > 0) {
+        sections.push(Section.of(filePage.features.map((name) => eClass.getEStructuralFeature(name)!)));
+      }
+      for (const fileSection of filePage.sections) {
+        const fields = fileSection.fields.map((fileField) => {
+          const name = fileField.feature.trim();
+          const named = eClass.getEStructuralFeature(name);
+          return FieldLayout.of(named ?? ModelPath.parse(eClass, name), {
+            widget: blankToNull(fileField.widget),
+            label: blankToNull(fileField.label),
+            help: blankToNull(fileField.help),
+            condition: condition(eClass, fileField.condition),
+            enabledWhen: condition(eClass, fileField.enabledWhen),
+          });
+        });
+        sections.push(Section.of(fields, {
+          title: blankToNull(fileSection.title),
+          columns: fileSection.columns,
+          condition: condition(eClass, fileSection.condition),
+        }));
+      }
+      return { title, sections, condition: condition(eClass, filePage.condition) };
+    });
+  }
+}
+
+/** A class, then its supertypes from the nearest. */
+function ownersOf(eClass: EClass): EClass[] {
+  return [eClass, ...[...eClass.eAllSuperTypes].reverse()];
+}
+
+function feature(spec: string, eClass: EClass, name: string, kind: string): EStructuralFeature {
+  const found = eClass.getEStructuralFeature(name);
+  if (found === null) {
+    throw problem(kind, spec, eClass, `no feature named '${name}'`);
+  }
+  if (found.many || !found.changeable || found.derived
+    || (found instanceof EReference && (found.containment || found.container))) {
+    throw problem(kind, spec, eClass,
+      `'${name}' cannot be filled in: only changeable, single-valued attributes and references can`);
+  }
+  return found;
+}
+
+function problem(kind: string, spec: string, eClass: EClass, what: string): Error {
+  return new Error(`${kind} "${spec}" for ${eClass.name}: ${what}`);
+}
+
+function condition(eClass: EClass, text: string | null): Condition | null {
+  return text === null || text.trim() === "" ? null : Condition.parse(eClass, text);
+}
+
+function blankToNull(text: string | null): string | null {
+  return text === null || text.trim() === "" ? null : text.trim();
+}
+
+// The form.
+
+/** Changes a feature's value; throws an Error whose message says why it can't. */
+export type Setter = (object: EObject, feature: EStructuralFeature, value: unknown) => void;
+
+export interface ObjectFormOptions {
+  readonly presentation?: Presentation;
+  /** How a value is set; by default `eSet`, or `eUnset` for null. Documents pass one that runs a command. */
+  readonly set?: Setter;
+  /** Whether a feature can be changed at all, such as when the document is read-only. */
+  readonly changeable?: (feature: EStructuralFeature) => boolean;
+}
+
+export interface FormSection {
+  readonly layout: Section;
+  readonly fields: readonly Field[];
+}
+
+export interface FormPage {
+  readonly layout: Page;
+  readonly title: string;
+  readonly sections: readonly FormSection[];
+}
+
+/**
+ * One object laid out on pages, as the desktop's ObjectForm shows it: which pages, sections and
+ * fields are shown, each field's label, value and text, whether it can be edited, and setting it.
+ */
+export class ObjectForm {
+  readonly object: EObject;
+  readonly pages: readonly FormPage[];
+  readonly presentation: Presentation;
+  readonly #set: Setter;
+  readonly #changeable: (feature: EStructuralFeature) => boolean;
+
+  constructor(object: EObject, pages: readonly Page[], options: ObjectFormOptions = {}) {
+    this.object = object;
+    this.presentation = options.presentation ?? Presentation.fromAnnotations();
+    this.#set = options.set ?? defaultSet;
+    this.#changeable = options.changeable ?? (() => true);
+    this.pages = pages.map((page) => ({
+      layout: page,
+      title: page.title,
+      sections: page.sections.map((section) => ({
+        layout: section,
+        fields: section.fields.map((field) => new Field(this, field, [page.condition, section.condition])),
+      })),
+    }));
+  }
+
+  /** The form an object's layouts give it. */
+  static of(object: EObject, layouts: Layouts, options: ObjectFormOptions = {}): ObjectForm {
+    return new ObjectForm(object, layouts.formPages(object), options);
+  }
+
+  get fields(): Field[] {
+    return this.pages.flatMap((page) => page.sections.flatMap((section) => section.fields));
+  }
+
+  field(feature: EStructuralFeature | string): Field | null {
+    return this.fields.find((each) =>
+      each.feature !== null && (typeof feature === "string" ? each.feature.name === feature : each.feature === feature)
+    ) ?? null;
+  }
+
+  get shownPages(): FormPage[] {
+    return this.pages.filter((page) => this.isShown(page));
+  }
+
+  isShown(pageOrSection: FormPage | FormSection): boolean {
+    return holds(pageOrSection.layout.condition, this.object);
+  }
+
+  /** @internal */
+  holds(condition: ObjectCondition | null): boolean {
+    return holds(condition, this.object);
+  }
+
+  /** @internal */
+  set(feature: EStructuralFeature, value: unknown): void {
+    this.#set(this.object, feature, value);
+  }
+
+  /** @internal */
+  changeable(feature: EStructuralFeature): boolean {
+    return this.#changeable(feature);
+  }
+}
+
+function defaultSet(object: EObject, feature: EStructuralFeature, value: unknown): void {
+  if (value === null || value === undefined) {
+    object.eUnset(feature);
+  } else {
+    object.eSet(feature, value);
+  }
+}
+
+export class Field {
+  readonly form: ObjectForm;
+  readonly layout: FieldLayout;
+  readonly #shownWhen: readonly (ObjectCondition | null)[];
+  #error: string | null = null;
+
+  /** @internal */
+  constructor(form: ObjectForm, layout: FieldLayout, shownWhen: readonly (ObjectCondition | null)[]) {
+    this.form = form;
+    this.layout = layout;
+    this.#shownWhen = shownWhen;
+  }
+
+  get feature(): EStructuralFeature | null {
+    return this.layout.feature;
+  }
+
+  get path(): ModelPath | null {
+    return this.layout.path;
+  }
+
+  /** The layout's label, else the feature's name, else the path's names. */
+  get label(): string {
+    if (this.layout.label !== null) {
+      return this.layout.label;
+    }
+    if (this.feature !== null) {
+      return this.form.presentation.nameOf(this.feature);
+    }
+    return this.path!.steps.map((step) =>
+      step.kind === "feature" ? this.form.presentation.nameOf(step.feature) : String(step)
+    ).join(" ");
+  }
+
+  get description(): string | null {
+    return this.layout.help ?? (this.feature === null ? null : this.form.presentation.descriptionOf(this.feature));
+  }
+
+  get required(): boolean {
+    return this.feature !== null && this.feature.required;
+  }
+
+  get shown(): boolean {
+    return this.#shownWhen.every((each) => this.form.holds(each)) && this.form.holds(this.layout.condition);
+  }
+
+  get editable(): boolean {
+    const feature = this.feature;
+    return feature !== null && this.form.holds(this.layout.enabledWhen) && this.form.changeable(feature)
+      && !this.form.presentation.isReadOnly(this.form.object, feature);
+  }
+
+  /** The widget the layout names, or null to let the view choose. */
+  get widget(): string | null {
+    return this.layout.widget;
+  }
+
+  get value(): unknown {
+    if (this.feature === null) {
+      const reached = this.path!.reach(this.form.object);
+      return reached.length === 0 ? null : reached[0];
+    }
+    return this.form.object.eGet(this.feature);
+  }
+
+  /** The value as shown: objects by label, enumeration values by name, passwords masked. */
+  get text(): string {
+    const value = this.value;
+    if (value === null || value === undefined) {
+      return "";
+    }
+    const feature = this.feature;
+    if (feature instanceof EAttribute) {
+      if (this.form.presentation.isPassword(feature)) {
+        return value === "" ? "" : "\u2022".repeat(8);
+      }
+      const type = feature.eAttributeType;
+      if (type instanceof EEnum) {
+        return this.form.presentation.enumerator(type, value) ?? String(value);
+      }
+    }
+    return this.form.presentation.text(value) ?? "";
+  }
+
+  /** Sets the value. A refusal is kept as the field's error rather than thrown. */
+  setValue(value: unknown): void {
+    const feature = this.feature;
+    if (feature === null) {
+      throw new Error(`${this.label} shows a path and cannot be set`);
+    }
+    this.#error = null;
+    try {
+      this.form.set(feature, value);
+    } catch (e) {
+      this.#error = e instanceof Error ? e.message : String(e);
+    }
+  }
+
+  /** Sets an attribute from text; empty text unsets it. Returns the error, or null. */
+  setText(text: string | null): string | null {
+    const feature = this.feature;
+    if (!(feature instanceof EAttribute)) {
+      throw new Error(`${this.label} is not typed as text`);
+    }
+    if (text === null || text === "") {
+      this.setValue(null);
+      return this.#error;
+    }
+    let value: unknown;
+    try {
+      value = parse(feature, text, this.label, this.form.presentation);
+    } catch (e) {
+      this.#error = e instanceof Error ? e.message : String(e);
+      return this.#error;
+    }
+    this.setValue(value);
+    return this.#error;
+  }
+
+  get error(): string | null {
+    return this.#error;
+  }
+
+  clearError(): void {
+    this.#error = null;
+  }
+
+  /** Whether a required field has no value, or blank text. */
+  get missing(): boolean {
+    if (!this.required) {
+      return false;
+    }
+    const value = this.value;
+    return value === null || value === undefined || (typeof value === "string" && value.trim() === "");
+  }
+
+  /** The values an enumeration or boolean field can take, with null first when it isn't required. */
+  get choices(): unknown[] {
+    const feature = this.feature;
+    const choices: unknown[] = this.required ? [] : [null];
+    const type = feature?.eType ?? null;
+    if (type instanceof EEnum) {
+      choices.push(...type.eLiterals);
+    } else if (feature instanceof EReference && type instanceof EClass) {
+      const resource = this.form.object.eResource();
+      if (resource !== null) {
+        for (const root of resource.contents) {
+          collect(root, type, choices);
+        }
+      }
+    }
+    return choices;
+  }
+}
+
+function collect(object: EObject, type: EClass, into: unknown[]): void {
+  if (type.isSuperTypeOf(object.eClass())) {
+    into.push(object);
+  }
+  for (const reference of object.eClass().eAllContainments) {
+    const value = object.eGet(reference);
+    for (const child of reference.many ? [...(value as Iterable<unknown>)] : [value]) {
+      if (isEObject(child)) {
+        collect(child, type, into);
+      }
+    }
+  }
+}
+
+function parse(attribute: EAttribute, text: string, label: string, presentation: Presentation): unknown {
+  const type = attribute.eAttributeType;
+  if (type instanceof EEnum) {
+    const wanted = text.trim();
+    const literal = [...type.eLiterals].find((each: EEnumLiteral) => presentation.nameOf(each) === wanted)
+      ?? type.getEEnumLiteral(wanted) ?? type.getEEnumLiteralByLiteral(wanted);
+    if (literal === null || literal === undefined) {
+      throw new Error(`${label}: '${text}' is not one of ${
+        [...type.eLiterals].map((each: EEnumLiteral) => presentation.nameOf(each)).join(", ")
+      }`);
+    }
+    return literal;
+  }
+  if (type instanceof EDataType) {
+    let value: unknown;
+    try {
+      value = type.createFromString(text.trim());
+    } catch {
+      value = undefined;
+    }
+    if (value === undefined || (typeof value === "number" && Number.isNaN(value))) {
+      throw new Error(`${label}: '${text}' is not a valid ${presentation.nameOf(type)}`);
+    }
+    return typeof value === "string" ? text : value;
+  }
+  return text;
+}

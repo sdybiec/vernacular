@@ -1,0 +1,1191 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// The Vernacular model file, as the desktop's VernacularFiles, FileChecker and FileSettings: read with Sapwood against
+// Vernacular's own metamodel, checked against the package it describes, and combined, later files winning. The same
+// `.vernacular` file serves an application's desktop and browser apps.
+import {
+  EClass,
+  EEnum,
+  EEnumLiteral,
+  EPackage,
+  EReference,
+  ResourceSet,
+  type ENamedElement,
+  type EObject,
+  type EStructuralFeature,
+} from "@emf-sapwood/core";
+import { loadXmi } from "@emf-sapwood/xmi";
+import { items } from "./annotations.ts";
+import { Condition } from "./condition.ts";
+import { Decorator, parseCorner } from "./decorators.ts";
+import { LabelTemplate } from "./label.ts";
+import { VERNACULAR_ECORE } from "./metamodel.ts";
+import { loadEcore } from "./metamodels.ts";
+import { ModelPath } from "./path.ts";
+import { isPreferenceName, Preferences, preference, type Preference, type PreferenceKind } from "./preferences.ts";
+import { setValues, type SetValuesAction } from "./set-values.ts";
+import { TreeFilter, TreeOrder } from "./tree.ts";
+
+/** The extension of Vernacular model files. */
+export const FILE_EXTENSION = "vernacular";
+
+/** The namespace URI of Vernacular model files. */
+export const FILE_NS_URI = "http://www.humanfactor.com/vernacular/file/1.0";
+
+/** A mistake in a model file, or a warning about one. */
+export interface FileProblem {
+  /** The file, or null for a model made in code. */
+  readonly uri: string | null;
+  readonly severity: "error" | "warning";
+  readonly message: string;
+}
+
+/** Model files that can't be used: every mistake found, and any warnings. */
+export class VernacularFileError extends Error {
+  readonly problems: readonly FileProblem[];
+
+  constructor(problems: readonly FileProblem[]) {
+    super(problems.map(problemText).join("\n"));
+    this.name = "VernacularFileError";
+    this.problems = [...problems];
+  }
+}
+
+/** A problem as one line: the file's name, then what is wrong. */
+export function problemText(problem: FileProblem): string {
+  const name = problem.uri === null ? "The Vernacular model" : problem.uri.slice(problem.uri.lastIndexOf("/") + 1);
+  return `${name}${problem.severity === "warning" ? " (warning)" : ""}: ${problem.message}`;
+}
+
+/** A model file to read: its URI, its contents, and the translations of the `%key` texts it uses. */
+export interface VernacularFileSource {
+  /** Where it is, such as `https://example.com/app/library.vernacular`; images are found relative to it. */
+  readonly uri: string;
+  readonly contents: string | Uint8Array;
+  /**
+   * The `.properties` files beside it (`library.properties`, `library_de.properties` and so on), most specific locale
+   * first, as their text. {@link translationsBeside} fetches them.
+   */
+  readonly translations?: readonly string[];
+}
+
+/** A model file already read, with where it came from and its translations. */
+export interface VernacularFileModel {
+  readonly model: EObject;
+  readonly uri: string | null;
+  readonly translations?: readonly string[];
+}
+
+let metamodel: Promise<EPackage> | null = null;
+
+/** Vernacular's own metamodel, the package model files are instances of, read once and registered. */
+export function vernacularPackage(): Promise<EPackage> {
+  metamodel ??= loadEcore([{ uri: "vernacular.ecore", contents: VERNACULAR_ECORE }]).then(([ePackage]) => ePackage);
+  return metamodel;
+}
+
+/**
+ * Reads one model file.
+ * @throws VernacularFileError if it can't be read, or isn't a Vernacular model file
+ */
+export async function readVernacularFile(source: VernacularFileSource): Promise<EObject> {
+  const ePackage = await vernacularPackage();
+  const set = new ResourceSet();
+  set.packageRegistry.register(ePackage);
+  const resource = set.createResource(source.uri);
+  const fail = (message: string) => new VernacularFileError([{ uri: source.uri, severity: "error", message }]);
+  try {
+    loadXmi(resource, source.contents);
+  } catch (e) {
+    throw fail(`cannot be read: ${(e as Error).message}`);
+  }
+  if (resource.errors.length > 0) {
+    throw fail(`cannot be read: ${resource.errors.map((each) => each.message).join("; ")}`);
+  }
+  const root = resource.contents.size === 0 ? null : resource.contents.get(0);
+  if (root === null || root.eClass() !== ePackage.getEClassifier("VernacularModel")) {
+    throw fail("is not a Vernacular model file");
+  }
+  return root;
+}
+
+/**
+ * Reads model files, checks them against `ePackage`, combines them (later files win) and registers the result, so
+ * the presentation finds it through {@link FileSettings.of}.
+ * @throws VernacularFileError naming every mistake in every file
+ */
+export async function loadVernacularFiles(ePackage: EPackage, ...sources: VernacularFileSource[]): Promise<FileSettings> {
+  const models: VernacularFileModel[] = [];
+  const problems: FileProblem[] = [];
+  for (const source of sources) {
+    try {
+      models.push({ model: await readVernacularFile(source), uri: source.uri, translations: source.translations });
+    } catch (e) {
+      if (!(e instanceof VernacularFileError)) {
+        throw e;
+      }
+      problems.push(...e.problems);
+    }
+  }
+  if (problems.length > 0) {
+    throw new VernacularFileError(problems);
+  }
+  return registerVernacularFiles(ePackage, models);
+}
+
+/** Checks models already read, combines and registers them. @throws VernacularFileError as {@link loadVernacularFiles} */
+export function registerVernacularFiles(ePackage: EPackage, models: readonly VernacularFileModel[]): FileSettings {
+  const settings = checkVernacularFiles(ePackage, models);
+  settings.register();
+  return settings;
+}
+
+/** Checks and combines models without registering them. @throws VernacularFileError as {@link loadVernacularFiles} */
+export function checkVernacularFiles(ePackage: EPackage, models: readonly VernacularFileModel[]): FileSettings {
+  const checker = new FileChecker(ePackage);
+  models.forEach((each) => checker.add(each));
+  return checker.result();
+}
+
+/**
+ * Fetches the translations beside a model file for a locale: for `app/library.vernacular` and `de-CH`,
+ * `library_de_CH.properties`, `library_de.properties` and `library.properties`, those that exist, in that order.
+ */
+export async function translationsBeside(
+  uri: string,
+  locale: string = typeof navigator === "undefined" ? "" : navigator.language,
+  fetchText: (url: string) => Promise<string | null> = async (url) => {
+    const response = await fetch(url);
+    return response.ok ? response.text() : null;
+  },
+): Promise<string[]> {
+  const base = uri.replace(/\.[^./]*$/, "");
+  const parts = locale.split(/[-_]/).filter((part) => part !== "");
+  const suffixes: string[] = [];
+  for (let n = Math.min(parts.length, 3); n > 0; n--) {
+    suffixes.push("_" + parts.slice(0, n).map((part, i) => (i === 1 ? part.toUpperCase() : i === 0 ? part.toLowerCase() : part)).join("_"));
+  }
+  suffixes.push("");
+  const found: string[] = [];
+  for (const suffix of suffixes) {
+    const text = await fetchText(`${base}${suffix}.properties`).catch(() => null);
+    if (text !== null) {
+      found.push(text);
+    }
+  }
+  return found;
+}
+
+/** Reads a `.properties` file's keys and values, as Java's `Properties.load` does for the common cases. */
+export function parseProperties(text: string): Map<string, string> {
+  const properties = new Map<string, string>();
+  const lines = text.replace(/\r\n?/g, "\n").split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].replace(/^[ \t\f]+/, "");
+    if (line === "" || line.startsWith("#") || line.startsWith("!")) {
+      continue;
+    }
+    while (/(^|[^\\])(\\\\)*\\$/.test(line) && i + 1 < lines.length) {
+      line = line.slice(0, -1) + lines[++i].replace(/^[ \t\f]+/, "");
+    }
+    const match = /^((?:\\.|[^:=\s\\])*)[ \t\f]*[:=]?[ \t\f]*(.*)$/s.exec(line)!;
+    properties.set(unescape(match[1]), unescape(match[2]));
+  }
+  return properties;
+}
+
+function unescape(text: string): string {
+  return text.replace(/\\(u[0-9a-fA-F]{4}|.)/g, (_, escape: string) => {
+    if (escape.startsWith("u") && escape.length === 5) {
+      return String.fromCharCode(parseInt(escape.slice(1), 16));
+    }
+    return { t: "\t", n: "\n", r: "\r", f: "\f" }[escape] ?? escape;
+  });
+}
+
+/** A column in a table: the row's label, or a feature or path of the row. */
+export type ColumnSettings = { readonly kind: "label" } | { readonly kind: "feature"; readonly feature: string };
+
+/** A tab of the navigator under an object of a class, showing some of its containment references. */
+export interface NavigatorTabSettings {
+  readonly title: string | null;
+  readonly references: readonly EReference[];
+}
+
+/** A field of a layout's section. */
+export interface FieldSettings {
+  /** A feature's name, or a path such as `author.bookCount`, shown read-only. */
+  readonly feature: string;
+  readonly widget: string | null;
+  readonly label: string | null;
+  readonly help: string | null;
+  readonly condition: string | null;
+  readonly enabledWhen: string | null;
+}
+
+/** A section of a layout's page. */
+export interface SectionSettings {
+  readonly title: string | null;
+  readonly columns: number;
+  readonly fields: readonly FieldSettings[];
+  readonly condition: string | null;
+}
+
+/** A page of a layout: features one after another, or sections of fields. */
+export interface PageSettings {
+  readonly title: string | null;
+  readonly features: readonly string[];
+  readonly sections: readonly SectionSettings[];
+  readonly condition: string | null;
+}
+
+/** Whether a many-valued containment reference's values are grouped under a node, and what the node says. */
+export interface GroupingSettings {
+  readonly grouped: boolean;
+  readonly label: string | null;
+}
+
+/** How a many-valued containment reference's values are split into partitions in the navigator. */
+export type PartitioningSettings =
+  | { readonly kind: "none" }
+  | { readonly kind: "fixed"; readonly size: number }
+  | { readonly kind: "classified"; readonly classifier: string };
+
+const registrations = new WeakMap<EPackage, FileSettings>();
+
+/** What model files say about one package, combined and checked. */
+export class FileSettings {
+  readonly ePackage: EPackage;
+  /** Warnings about the files that didn't stop them from being used. */
+  readonly warnings: readonly FileProblem[];
+  /** @internal */ readonly labels = new Map<EClass, string>();
+  /** @internal */ readonly tooltips = new Map<EClass, string>();
+  /** @internal */ readonly images = new Map<EClass, string>();
+  /** @internal */ readonly decorators = new Map<EClass, Decorator[]>();
+  /** @internal */ readonly hidden = new Map<EClass, boolean>();
+  /** @internal */ readonly filters = new Map<EClass, TreeFilter[]>();
+  /** @internal */ readonly actions = new Map<EClass, SetValuesAction[]>();
+  /** @internal */ readonly orders = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly readOnlyWhen = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly groupReferences = new Map<EClass, boolean>();
+  /** @internal */ readonly navigators = new Map<EClass, NavigatorTabSettings[]>();
+  /** @internal */ readonly columns = new Map<EClass, ColumnSettings[]>();
+  /** @internal */ readonly treeColumns = new Map<EClass, ColumnSettings[]>();
+  /** @internal */ readonly wizards = new Map<EClass, PageSettings[]>();
+  /** @internal */ readonly forms = new Map<EClass, PageSettings[]>();
+  /** @internal */ readonly groupings = new Map<EStructuralFeature, GroupingSettings>();
+  /** @internal */ readonly partitionings = new Map<EStructuralFeature, PartitioningSettings>();
+  /** @internal */ readonly editors = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly names = new Map<ENamedElement, string>();
+  /** @internal */ readonly plurals = new Map<EClass, string>();
+  /** @internal */ readonly descriptions = new Map<ENamedElement, string>();
+  /** @internal */ readonly preferences: Preference[] = [];
+
+  /** @internal */
+  constructor(ePackage: EPackage, warnings: readonly FileProblem[]) {
+    this.ePackage = ePackage;
+    this.warnings = [...warnings];
+  }
+
+  /** The settings registered for the package an element belongs to, or null. */
+  static of(element: ENamedElement): FileSettings | null {
+    const ePackage = packageOf(element);
+    return ePackage === null ? null : (registrations.get(ePackage) ?? null);
+  }
+
+  /** Forgets the settings registered for a package, and the preferences they declared. */
+  static unregister(ePackage: EPackage): void {
+    const settings = registrations.get(ePackage);
+    if (settings !== undefined) {
+      settings.preferences.forEach((each) => Preferences.default.undeclare(each.name));
+      registrations.delete(ePackage);
+    }
+  }
+
+  /** Registers these settings for their package, replacing any registered before, and declares their preferences. */
+  register(): void {
+    FileSettings.unregister(this.ePackage);
+    registrations.set(this.ePackage, this);
+    this.preferences.forEach((each) => Preferences.default.declare(each));
+  }
+
+  label(eClass: EClass): string | null {
+    return this.labels.get(eClass) ?? null;
+  }
+
+  tooltip(eClass: EClass): string | null {
+    return this.tooltips.get(eClass) ?? null;
+  }
+
+  /** A class's icon, as a URL resolved against the file. */
+  image(eClass: EClass): string | null {
+    return this.images.get(eClass) ?? null;
+  }
+
+  decoratorsOf(eClass: EClass): readonly Decorator[] {
+    return this.decorators.get(eClass) ?? [];
+  }
+
+  isHidden(eClass: EClass): boolean | null {
+    return this.hidden.get(eClass) ?? null;
+  }
+
+  filtersOf(eClass: EClass): readonly TreeFilter[] {
+    return this.filters.get(eClass) ?? [];
+  }
+
+  actionsOf(eClass: EClass): readonly SetValuesAction[] {
+    return this.actions.get(eClass) ?? [];
+  }
+
+  order(feature: EStructuralFeature): string | null {
+    return this.orders.get(feature) ?? null;
+  }
+
+  readOnlyWhenOf(feature: EStructuralFeature): string | null {
+    return this.readOnlyWhen.get(feature) ?? null;
+  }
+
+  groupsReferences(eClass: EClass): boolean | null {
+    return this.groupReferences.get(eClass) ?? null;
+  }
+
+  navigator(eClass: EClass): readonly NavigatorTabSettings[] {
+    return this.navigators.get(eClass) ?? [];
+  }
+
+  columnsOf(eClass: EClass): readonly ColumnSettings[] {
+    return this.columns.get(eClass) ?? [];
+  }
+
+  treeColumnsOf(eClass: EClass): readonly ColumnSettings[] {
+    return this.treeColumns.get(eClass) ?? [];
+  }
+
+  wizard(eClass: EClass): readonly PageSettings[] {
+    return this.wizards.get(eClass) ?? [];
+  }
+
+  form(eClass: EClass): readonly PageSettings[] {
+    return this.forms.get(eClass) ?? [];
+  }
+
+  grouping(feature: EStructuralFeature): GroupingSettings | null {
+    return this.groupings.get(feature) ?? null;
+  }
+
+  partitioning(feature: EStructuralFeature): PartitioningSettings | null {
+    return this.partitionings.get(feature) ?? null;
+  }
+
+  editor(feature: EStructuralFeature): string | null {
+    return this.editors.get(feature) ?? null;
+  }
+
+  /** The name a file gives a class, feature or enumeration value. */
+  name(element: ENamedElement): string | null {
+    return this.names.get(element) ?? null;
+  }
+
+  plural(eClass: EClass): string | null {
+    return this.plurals.get(eClass) ?? null;
+  }
+
+  description(element: ENamedElement): string | null {
+    return this.descriptions.get(element) ?? null;
+  }
+
+  preferencesDeclared(): readonly Preference[] {
+    return [...this.preferences];
+  }
+}
+
+function packageOf(element: ENamedElement): EPackage | null {
+  if (element instanceof EPackage) {
+    return element;
+  }
+  if (element instanceof EClass || element instanceof EEnum) {
+    return element.ePackage;
+  }
+  if (element instanceof EEnumLiteral) {
+    return element.eEnum?.ePackage ?? null;
+  }
+  const container = (element as EStructuralFeature).eContainingClass;
+  if (container !== undefined && container !== null) {
+    return container.ePackage;
+  }
+  const parent = element.eContainer();
+  return parent instanceof EClass || parent instanceof EEnum ? parent.ePackage : null;
+}
+
+const VERSION = /^\d+(\.\d+)*$/;
+
+/** A package's nsURI without its model version segment, as files name it. */
+export function packageBase(ePackage: EPackage): string {
+  const nsURI = ePackage.nsURI ?? "";
+  return modelVersion(ePackage) === null ? nsURI : nsURI.slice(0, nsURI.lastIndexOf("/"));
+}
+
+/** A package's model version, the last segment of its nsURI, or null if it has none. */
+export function modelVersion(ePackage: EPackage): string | null {
+  const nsURI = ePackage.nsURI ?? "";
+  const slash = nsURI.lastIndexOf("/");
+  return slash > 0 && VERSION.test(nsURI.slice(slash + 1)) ? nsURI.slice(slash + 1) : null;
+}
+
+/** Compares dotted version numbers, such as 1.10.0 and 1.9.2. */
+export function compareVersions(a: string, b: string): number {
+  const left = a.split(".");
+  const right = b.split(".");
+  for (let i = 0; i < Math.max(left.length, right.length); i++) {
+    const l = Number.parseInt(left[i] ?? "0", 10) || 0;
+    const r = Number.parseInt(right[i] ?? "0", 10) || 0;
+    if (l !== r) {
+      return l < r ? -1 : 1;
+    }
+  }
+  return 0;
+}
+
+/** A model file element's attribute, as text or null. */
+function str(object: EObject, name: string): string | null {
+  const value = object.eGet(name);
+  return value === null || value === undefined ? null : String(value);
+}
+
+function list(object: EObject, name: string): EObject[] {
+  return items(object.eGet(name)) as EObject[];
+}
+
+function blankToNull(text: string | null): string | null {
+  return text === null || text.trim() === "" ? null : text;
+}
+
+function quote(name: string | null): string {
+  return name === null ? "(no name)" : `'${name}'`;
+}
+
+/** "; did you mean 'x'?" for the closest name, if one is close enough. */
+export function suggestion(name: string | null, candidates: Iterable<{ readonly name: string | null }>): string {
+  if (name === null) {
+    return "";
+  }
+  let best: string | null = null;
+  let bestDistance = Number.MAX_SAFE_INTEGER;
+  for (const candidate of candidates) {
+    if (candidate.name === null) {
+      continue;
+    }
+    const d = distance(name.toLowerCase(), candidate.name.toLowerCase());
+    if (d < bestDistance) {
+      best = candidate.name;
+      bestDistance = d;
+    }
+  }
+  return best !== null && bestDistance <= Math.max(2, Math.floor(name.length / 3)) ? `; did you mean '${best}'?` : "";
+}
+
+function distance(a: string, b: string): number {
+  let previous = Array.from({ length: b.length + 1 }, (_, j) => j);
+  let current = new Array<number>(b.length + 1);
+  for (let i = 1; i <= a.length; i++) {
+    current[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + cost);
+    }
+    [previous, current] = [current, previous];
+  }
+  return previous[b.length];
+}
+
+/** The classes whose objects can be below an object of a class, as rows of a tree table rooted at it. */
+function descendants(rootType: EClass): EClass[] {
+  const found = new Set<EClass>();
+  const queue = [rootType];
+  while (queue.length > 0) {
+    const eClass = queue.shift()!;
+    for (const containment of eClass.eAllContainments) {
+      const type = containment.eReferenceType;
+      if (type === null) {
+        continue;
+      }
+      const types = [type];
+      for (const classifier of items(type.ePackage?.eClassifiers)) {
+        if (classifier instanceof EClass && classifier !== type && type.isSuperTypeOf(classifier)) {
+          types.push(classifier);
+        }
+      }
+      for (const candidate of types) {
+        if (!found.has(candidate)) {
+          found.add(candidate);
+          queue.push(candidate);
+        }
+      }
+    }
+  }
+  return [...found];
+}
+
+/**
+ * Checks model files against a package and combines them, collecting every mistake before giving up. Diagrams, which
+ * the browser doesn't show yet, are read but not checked.
+ */
+class FileChecker {
+  readonly #ePackage: EPackage;
+  readonly #base: string;
+  readonly #version: string | null;
+  readonly #problems: FileProblem[] = [];
+  readonly #warnings: FileProblem[] = [];
+  readonly #settings: ((result: FileSettings) => void)[] = [];
+  #file: string | null = null;
+  #translations: Map<string, string>[] = [];
+
+  constructor(ePackage: EPackage) {
+    this.#ePackage = ePackage;
+    this.#base = packageBase(ePackage);
+    this.#version = modelVersion(ePackage);
+  }
+
+  add({ model, uri, translations = [] }: VernacularFileModel): void {
+    this.#file = uri;
+    this.#translations = translations.map(parseProperties);
+    const packageURI = str(model, "packageURI");
+    if (packageURI !== this.#base) {
+      this.#error(`describes package ${quote(packageURI)}, not ${quote(this.#base)}`);
+      return;
+    }
+    this.#checkVersion(str(model, "modelVersion"));
+    const classNames = new Set<string>();
+    for (const entry of list(model, "classes")) {
+      const name = str(entry, "name");
+      const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
+      if (!(classifier instanceof EClass)) {
+        this.#error(`there is no class ${quote(name)} in ${this.#ePackage.name}${suggestion(name, this.#classes())}`);
+        continue;
+      }
+      if (classNames.has(name!)) {
+        this.#error(`class ${name} has two entries`);
+        continue;
+      }
+      classNames.add(name!);
+      this.#addClass(entry, classifier);
+    }
+    const enumNames = new Set<string>();
+    for (const entry of list(model, "enums")) {
+      const name = str(entry, "name");
+      const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
+      if (!(classifier instanceof EEnum)) {
+        const enums = (items(this.#ePackage.eClassifiers) as ENamedElement[]).filter((each) => each instanceof EEnum);
+        this.#error(`there is no enumeration ${quote(name)} in ${this.#ePackage.name}${suggestion(name, enums)}`);
+      } else if (enumNames.has(name!)) {
+        this.#error(`enumeration ${name} has two entries`);
+      } else {
+        enumNames.add(name!);
+        this.#addEnum(entry, classifier);
+      }
+    }
+    const preferenceNames = new Set<string>();
+    for (const entry of list(model, "preferences")) {
+      this.#addPreference(entry, preferenceNames);
+    }
+  }
+
+  result(): FileSettings {
+    if (this.#problems.length > 0) {
+      throw new VernacularFileError([...this.#problems, ...this.#warnings]);
+    }
+    const result = new FileSettings(this.#ePackage, this.#warnings);
+    this.#settings.forEach((put) => put(result));
+    return result;
+  }
+
+  #setting(put: (result: FileSettings) => void): void {
+    this.#settings.push(put);
+  }
+
+  #error(message: string): void {
+    this.#problems.push({ uri: this.#file, severity: "error", message });
+  }
+
+  #warning(message: string): void {
+    this.#warnings.push({ uri: this.#file, severity: "warning", message });
+  }
+
+  #classes(): EClass[] {
+    return (items(this.#ePackage.eClassifiers) as unknown[]).filter((each): each is EClass => each instanceof EClass);
+  }
+
+  #checkVersion(fileVersion: string | null): void {
+    if (this.#version === null || fileVersion === null || fileVersion.trim() === "") {
+      return;
+    }
+    const order = compareVersions(fileVersion.trim(), this.#version);
+    if (order < 0) {
+      this.#warning(
+        `was checked against model version ${fileVersion.trim()}, but the model is at ${this.#version}; update it with ` +
+          "ModelEvolution.updateFile, which renames what the model renamed",
+      );
+    } else if (order > 0) {
+      this.#error(`is for model version ${fileVersion.trim()}, newer than the model's ${this.#version}`);
+    }
+  }
+
+  /** A name or description as shown: the text itself, or for `%key` the key's translation; a missing one is reported. */
+  #text(what: string, value: string | null): string | null {
+    let text = blankToNull(value);
+    if (text === null) {
+      return null;
+    }
+    text = text.trim();
+    if (!text.startsWith("%")) {
+      return text;
+    }
+    const key = text.slice(1).trim();
+    const fileName = this.#file === null
+      ? "a properties file"
+      : `${this.#file.slice(this.#file.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "")}.properties`;
+    if (key === "") {
+      this.#error(`${what}: '%' names no key`);
+      return null;
+    }
+    if (this.#translations.length === 0) {
+      this.#error(`${what} uses ${text}, but there is no ${fileName} beside the file`);
+      return null;
+    }
+    for (const properties of this.#translations) {
+      const translated = properties.get(key);
+      if (translated !== undefined) {
+        return translated;
+      }
+    }
+    this.#error(`${what}: ${fileName} has no key ${quote(key)}`);
+    return null;
+  }
+
+  #names(element: ENamedElement, what: string, displayName: string | null, description: string | null): void {
+    const name = this.#text(`${what}'s name`, displayName);
+    if (name !== null) {
+      this.#setting((result) => result.names.set(element, name));
+    }
+    const help = this.#text(`${what}'s description`, description);
+    if (help !== null) {
+      this.#setting((result) => result.descriptions.set(element, help));
+    }
+  }
+
+  /** An image path resolved against the file; the browser can't check it is there. */
+  #image(where: string, path: string): string | null {
+    try {
+      return this.#file === null ? new URL(path.trim()).href : new URL(path.trim(), this.#file).href;
+    } catch {
+      // A relative path against a file URI with no scheme the URL parser knows: kept as it is.
+      if (!/^[a-z][a-z0-9+.-]*:/i.test(path.trim())) {
+        const base = this.#file === null ? "" : this.#file.slice(0, this.#file.lastIndexOf("/") + 1);
+        return base + path.trim();
+      }
+      this.#error(`${where}: ${quote(path)} is not a path or URI`);
+      return null;
+    }
+  }
+
+  #addEnum(entry: EObject, eEnum: EEnum): void {
+    const literalNames = new Set<string>();
+    for (const literalEntry of list(entry, "literals")) {
+      const name = str(literalEntry, "name");
+      const literal = name === null ? null : eEnum.getEEnumLiteral(name);
+      if (literal === null) {
+        this.#error(`${eEnum.name} has no value ${quote(name)}${suggestion(name, items(eEnum.eLiterals) as EEnumLiteral[])}`);
+      } else if (literalNames.has(name!)) {
+        this.#error(`${eEnum.name}.${name} has two entries`);
+      } else {
+        literalNames.add(name!);
+        this.#names(literal, `${eEnum.name}.${name}`, str(literalEntry, "displayName"), str(literalEntry, "description"));
+      }
+    }
+  }
+
+  #addPreference(entry: EObject, names: Set<string>): void {
+    const name = str(entry, "name");
+    if (!isPreferenceName(name)) {
+      this.#error(`preference ${quote(name)}: a preference's name must be an identifier`);
+      return;
+    }
+    if (names.has(name)) {
+      this.#error(`preference ${name} has two entries`);
+      return;
+    }
+    names.add(name);
+    const kind = (entry.eGet("type") as EEnumLiteral | null)?.name as PreferenceKind | undefined;
+    try {
+      const declared = preference(
+        name,
+        kind ?? "boolean",
+        blankToNull(str(entry, "defaultValue")),
+        this.#text(`preference ${name} label`, str(entry, "label")),
+        blankToNull(str(entry, "category")),
+        items(entry.eGet("choices")) as string[],
+      );
+      this.#setting((result) => result.preferences.push(declared));
+    } catch (e) {
+      this.#error((e as Error).message);
+    }
+  }
+
+  #addClass(entry: EObject, eClass: EClass): void {
+    const className = eClass.name!;
+    this.#names(eClass, className, str(entry, "displayName"), str(entry, "description"));
+    const plural = this.#text(`${className}'s plural name`, str(entry, "pluralName"));
+    if (plural !== null) {
+      this.#setting((result) => result.plurals.set(eClass, plural));
+    }
+    for (const [key, what, map] of [
+      ["label", "label", "labels"],
+      ["tooltip", "tooltip", "tooltips"],
+    ] as const) {
+      const template = blankToNull(str(entry, key));
+      if (template !== null) {
+        try {
+          LabelTemplate.compile(template, eClass);
+          this.#setting((result) => result[map].set(eClass, template));
+        } catch (e) {
+          this.#error(`${className}'s ${what}: ${(e as Error).message}`);
+        }
+      }
+    }
+    const image = blankToNull(str(entry, "image"));
+    if (image !== null) {
+      const url = this.#image(`${className}'s image`, image);
+      if (url !== null) {
+        this.#setting((result) => result.images.set(eClass, url));
+      }
+    }
+    const decorators = list(entry, "decorators");
+    if (decorators.length > 0) {
+      this.#checkDecorators(decorators, eClass);
+    }
+    const hidden = entry.eGet("hidden");
+    if (typeof hidden === "boolean") {
+      this.#setting((result) => result.hidden.set(eClass, hidden));
+    }
+    const actions = list(entry, "actions");
+    if (actions.length > 0) {
+      const checked: SetValuesAction[] = [];
+      let ok = true;
+      for (const action of actions) {
+        const where = `${className}'s action ${quote(str(action, "label"))}`;
+        const actionLabel = this.#text(`${where}'s label`, str(action, "label"));
+        if (actionLabel === null) {
+          this.#error(`${className}'s action has no label`);
+          ok = false;
+          continue;
+        }
+        try {
+          checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
+        } catch (e) {
+          this.#error(`${where}: ${(e as Error).message}`);
+          ok = false;
+        }
+      }
+      if (ok) {
+        this.#setting((result) => result.actions.set(eClass, checked));
+      }
+    }
+    const filters = list(entry, "filters");
+    if (filters.length > 0) {
+      const checked: TreeFilter[] = [];
+      let ok = true;
+      for (const filter of filters) {
+        const where = `${className}'s filter ${quote(str(filter, "name"))}`;
+        const name = this.#text(`${where}'s name`, str(filter, "name"));
+        if (name === null) {
+          this.#error(`${className}'s filter has no name`);
+          ok = false;
+          continue;
+        }
+        try {
+          checked.push(TreeFilter.when(name, eClass, str(filter, "condition") ?? "", filter.eGet("on") === true));
+        } catch (e) {
+          this.#error(`${where}: ${(e as Error).message}`);
+          ok = false;
+        }
+      }
+      if (ok) {
+        this.#setting((result) => result.filters.set(eClass, checked));
+      }
+    }
+    const groupReferences = entry.eGet("groupReferences");
+    if (typeof groupReferences === "boolean") {
+      this.#setting((result) => result.groupReferences.set(eClass, groupReferences));
+    }
+    const navigator = list(entry, "navigator");
+    if (navigator.length > 0) {
+      this.#checkNavigator(navigator, eClass);
+    }
+    const columns = list(entry, "columns");
+    if (columns.length > 0) {
+      this.#checkColumns(columns, eClass, [eClass], "columns", (result, checked) => result.columns.set(eClass, checked));
+    }
+    const treeColumns = list(entry, "treeColumns");
+    if (treeColumns.length > 0) {
+      this.#checkColumns(treeColumns, eClass, descendants(eClass), "tree columns", (result, checked) =>
+        result.treeColumns.set(eClass, checked)
+      );
+    }
+    for (const [key, kind, map] of [
+      ["wizard", "wizard", "wizards"],
+      ["form", "form", "forms"],
+    ] as const) {
+      const pages = list(entry, key);
+      if (pages.length > 0) {
+        this.#checkPages(pages, eClass, kind, (result, checked) => result[map].set(eClass, checked));
+      }
+    }
+    const featureNames = new Set<string>();
+    for (const featureEntry of list(entry, "features")) {
+      const name = str(featureEntry, "name");
+      const feature = name === null ? null : eClass.getEStructuralFeature(name);
+      if (feature === null) {
+        this.#error(`${className} has no feature ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
+      } else if (feature.eContainingClass !== eClass) {
+        const owner = feature.eContainingClass?.name;
+        this.#error(`${className}.${name} is declared by ${owner}: set it in ${owner}'s entry`);
+      } else if (featureNames.has(name!)) {
+        this.#error(`${className}.${name} has two entries`);
+      } else {
+        featureNames.add(name!);
+        this.#addFeature(featureEntry, feature);
+      }
+    }
+  }
+
+  #checkDecorators(entries: EObject[], eClass: EClass): void {
+    const checked: Decorator[] = [];
+    let ok = true;
+    for (const entry of entries) {
+      const conditionText = str(entry, "condition");
+      const where = `${eClass.name}'s decorator ${quote(conditionText)}`;
+      let condition: Condition | null = null;
+      try {
+        condition = Condition.parse(eClass, conditionText ?? "");
+      } catch (e) {
+        this.#error(`${where}: ${(e as Error).message}`);
+      }
+      let image: string | null = null;
+      const path = blankToNull(str(entry, "image"));
+      if (path === null) {
+        this.#error(`${where} has no image`);
+      } else {
+        image = this.#image(`${where}'s image`, path);
+      }
+      if (condition === null || image === null) {
+        ok = false;
+        continue;
+      }
+      const corner = parseCorner((entry.eGet("corner") as EEnumLiteral | null)?.name ?? "topRight");
+      checked.push(Decorator.when(condition, image, corner, Number(entry.eGet("priority") ?? 0)));
+    }
+    if (ok) {
+      this.#setting((result) => result.decorators.set(eClass, checked));
+    }
+  }
+
+  #checkNavigator(tabs: EObject[], eClass: EClass): void {
+    const checked: NavigatorTabSettings[] = [];
+    let ok = true;
+    tabs.forEach((tab, i) => {
+      const names = items(tab.eGet("references")) as string[];
+      if (names.length === 0) {
+        this.#error(`${eClass.name}'s navigator tab ${i + 1} shows no references`);
+        ok = false;
+      }
+      const references: EReference[] = [];
+      for (const name of names) {
+        const feature = eClass.getEStructuralFeature(name);
+        if (!(feature instanceof EReference) || !feature.containment) {
+          this.#error(
+            `${eClass.name}'s navigator: ${quote(name)} is not a containment reference${suggestion(name, eClass.eAllContainments)}`,
+          );
+          ok = false;
+        } else {
+          references.push(feature);
+        }
+      }
+      checked.push({ title: str(tab, "title"), references });
+    });
+    if (ok) {
+      this.#setting((result) => result.navigators.set(eClass, checked));
+    }
+  }
+
+  #checkColumns(
+    columns: EObject[],
+    eClass: EClass,
+    rowClasses: EClass[],
+    what: string,
+    put: (result: FileSettings, checked: ColumnSettings[]) => void,
+  ): void {
+    const checked: ColumnSettings[] = [];
+    let ok = true;
+    for (const column of columns) {
+      if (column.eClass().name === "LabelColumn") {
+        checked.push({ kind: "label" });
+        continue;
+      }
+      const name = str(column, "feature");
+      checked.push({ kind: "feature", feature: name ?? "" });
+      if (name !== null && (name.includes(".") || name.startsWith("^"))) {
+        const problem = pathProblem(rowClasses, name);
+        if (problem !== null) {
+          this.#error(`${eClass.name}'s ${what}: in '${name}', ${problem}`);
+          ok = false;
+        }
+        continue;
+      }
+      if (name === null || rowClasses.every((each) => each.getEStructuralFeature(name) === null)) {
+        const candidates = rowClasses.flatMap((each) => each.eAllStructuralFeatures);
+        const owner = rowClasses.length === 1 && rowClasses[0] === eClass
+          ? `${eClass.name} has no feature `
+          : `nothing below ${eClass.name} has a feature `;
+        this.#error(`${eClass.name}'s ${what}: ${owner}${quote(name)}${suggestion(name, candidates)}`);
+        ok = false;
+      }
+    }
+    if (ok) {
+      this.#setting((result) => put(result, checked));
+    }
+  }
+
+  #checkPages(
+    pages: EObject[],
+    eClass: EClass,
+    kind: string,
+    keep: (result: FileSettings, checked: PageSettings[]) => void,
+  ): void {
+    let ok = true;
+    const checked: PageSettings[] = pages.map((page, i) => {
+      const where = `${eClass.name}'s ${kind} page ${i + 1}`;
+      const features = items(page.eGet("features")) as string[];
+      const sections = list(page, "sections");
+      if (features.length === 0 && sections.length === 0) {
+        this.#error(`${where} has no features or sections`);
+        ok = false;
+      }
+      for (const name of features) {
+        ok = this.#pageFeature(eClass, name, kind) && ok;
+      }
+      ok = this.#pageCondition(where, eClass, str(page, "condition")) && ok;
+      return {
+        title: str(page, "title"),
+        features,
+        condition: blankToNull(str(page, "condition")),
+        sections: sections.map((section, j): SectionSettings => {
+          const inSection = `${where}'s section ${j + 1}`;
+          const fields = list(section, "fields");
+          const columns = Number(section.eGet("columns") ?? 1);
+          if (fields.length === 0) {
+            this.#error(`${inSection} has no fields`);
+            ok = false;
+          }
+          if (columns < 1) {
+            this.#error(`${inSection} needs at least one column`);
+            ok = false;
+          }
+          ok = this.#pageCondition(inSection, eClass, str(section, "condition")) && ok;
+          return {
+            title: str(section, "title"),
+            columns,
+            condition: blankToNull(str(section, "condition")),
+            fields: fields.flatMap((field): FieldSettings[] => {
+              let name = blankToNull(str(field, "feature"));
+              if (name === null) {
+                this.#error(`${inSection} has a field with no feature`);
+                ok = false;
+                return [];
+              }
+              name = name.trim();
+              if (eClass.getEStructuralFeature(name) !== null) {
+                ok = this.#pageFeature(eClass, name, kind) && ok;
+              } else if (name.includes(".") || name.startsWith("^")) {
+                try {
+                  ModelPath.parse(eClass, name);
+                } catch (e) {
+                  this.#error(`${eClass.name}'s ${kind}: ${(e as Error).message}`);
+                  ok = false;
+                }
+              } else {
+                ok = this.#pageFeature(eClass, name, kind) && ok;
+              }
+              const inField = `${inSection}'s field ${quote(name)}`;
+              ok = this.#pageCondition(inField, eClass, str(field, "condition")) && ok;
+              ok = this.#pageCondition(`${inField}'s enabledWhen`, eClass, str(field, "enabledWhen")) && ok;
+              const widget = blankToNull(str(field, "widget"));
+              ok = this.#editorName(`${inField}'s widget`, widget) && ok;
+              return [
+                {
+                  feature: name,
+                  widget: widget?.trim() ?? null,
+                  label: this.#text(`${inField}'s label`, str(field, "label")),
+                  help: this.#text(`${inField}'s help`, str(field, "help")),
+                  condition: blankToNull(str(field, "condition")),
+                  enabledWhen: blankToNull(str(field, "enabledWhen")),
+                },
+              ];
+            }),
+          };
+        }),
+      };
+    });
+    if (ok) {
+      this.#setting((result) => keep(result, checked));
+    }
+  }
+
+  /** Checks a feature named on a wizard or form page; reports it and returns false if it can't be filled in. */
+  #pageFeature(eClass: EClass, name: string, kind: string): boolean {
+    const feature = eClass.getEStructuralFeature(name);
+    if (feature === null) {
+      this.#error(`${eClass.name}'s ${kind}: no feature named ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
+      return false;
+    }
+    if (
+      feature.many || !feature.changeable || feature.derived ||
+      (feature instanceof EReference && (feature.containment || feature.container))
+    ) {
+      this.#error(
+        `${eClass.name}'s ${kind}: ${quote(name)} cannot be filled in: only changeable, single-valued attributes and references can`,
+      );
+      return false;
+    }
+    return true;
+  }
+
+  #pageCondition(where: string, eClass: EClass, condition: string | null): boolean {
+    if (blankToNull(condition) === null) {
+      return true;
+    }
+    try {
+      Condition.parse(eClass, condition!);
+      return true;
+    } catch (e) {
+      this.#error(`${where}'s condition ${quote(condition)}: ${(e as Error).message}`);
+      return false;
+    }
+  }
+
+  /** Checks a value editor's name: a `file:` name must list file name patterns. Others are looked up when used. */
+  #editorName(where: string, name: string | null): boolean {
+    if (name === null) {
+      return true;
+    }
+    try {
+      filePatterns(name);
+      return true;
+    } catch (e) {
+      this.#error(`${where}: ${(e as Error).message}`);
+      return false;
+    }
+  }
+
+  #addFeature(entry: EObject, feature: EStructuralFeature): void {
+    const name = `${feature.eContainingClass!.name}.${feature.name}`;
+    this.#names(feature, name, str(entry, "displayName"), str(entry, "description"));
+    const groupable = feature instanceof EReference && feature.containment && feature.many;
+    const grouping = entry.eGet("grouping") as EObject | null;
+    const partitioning = entry.eGet("partitioning") as EObject | null;
+    if (grouping !== null || partitioning !== null) {
+      if (!groupable) {
+        this.#error(`${name}: only many-valued containment references can be grouped or partitioned`);
+      } else {
+        if (grouping !== null) {
+          const checked = { grouped: grouping.eGet("grouped") === true, label: str(grouping, "label") };
+          this.#setting((result) => result.groupings.set(feature, checked));
+        }
+        if (partitioning !== null) {
+          const kind = partitioning.eClass().name;
+          if (kind === "FixedSizePartitions") {
+            const size = Number(partitioning.eGet("size") ?? 0);
+            if (size < 1) {
+              this.#error(`${name}: partitions must hold at least 1 value, not ${size}`);
+            } else {
+              this.#setting((result) => result.partitionings.set(feature, { kind: "fixed", size }));
+            }
+          } else if (kind === "ClassifiedPartitions") {
+            const classifier = blankToNull(str(partitioning, "classifier"));
+            if (classifier === null) {
+              this.#error(`${name}: partitioning by classifier names no classifier`);
+            } else {
+              this.#setting((result) => result.partitionings.set(feature, { kind: "classified", classifier: classifier.trim() }));
+            }
+          } else {
+            this.#setting((result) => result.partitionings.set(feature, { kind: "none" }));
+          }
+        }
+      }
+    }
+    const editor = blankToNull(str(entry, "editor"));
+    if (editor !== null && this.#editorName(`${name}'s editor`, editor)) {
+      this.#setting((result) => result.editors.set(feature, editor.trim()));
+    }
+    const readOnlyWhen = blankToNull(str(entry, "readOnlyWhen"));
+    if (readOnlyWhen !== null) {
+      try {
+        Condition.parse(feature.eContainingClass!, readOnlyWhen);
+        this.#setting((result) => result.readOnlyWhen.set(feature, readOnlyWhen.trim()));
+      } catch (e) {
+        this.#error(`${name}'s readOnlyWhen: ${(e as Error).message}`);
+      }
+    }
+    const order = blankToNull(str(entry, "order"));
+    if (order !== null) {
+      const where = `${name}'s order`;
+      if (!(feature instanceof EReference) || !feature.many || feature.eReferenceType === null) {
+        this.#error(`${where}: only a many-valued reference's values can be ordered`);
+      } else {
+        try {
+          TreeOrder.parse(feature.eReferenceType, order);
+          this.#setting((result) => result.orders.set(feature, order.trim()));
+        } catch (e) {
+          this.#error(`${where}: ${(e as Error).message}`);
+        }
+      }
+    }
+  }
+}
+
+/** Why a column's path applies to none of the row classes, or null if it applies to one and ends with a feature. */
+function pathProblem(rowClasses: EClass[], text: string): string | null {
+  let first: string | null = null;
+  for (const rowClass of rowClasses) {
+    try {
+      const path = ModelPath.parse(rowClass, text);
+      return path.last.kind === "feature" && !path.last.repeated ? null : "a column's path must end with a feature";
+    } catch (e) {
+      first ??= (e as Error).message;
+    }
+  }
+  return first;
+}
+
+/**
+ * The file name patterns of a `file:` value editor name, such as `file:*.csv;*.txt`, or null for any other name.
+ * @throws Error if a `file:` name lists none
+ */
+export function filePatterns(name: string): string[] | null {
+  const stripped = name.trim();
+  if (!stripped.startsWith("file:")) {
+    return null;
+  }
+  const patterns = stripped.slice("file:".length).split(";").map((each) => each.trim()).filter((each) => each !== "");
+  if (patterns.length === 0) {
+    throw new Error(`'${stripped}' lists no file name patterns, as in file:*.csv;*.txt`);
+  }
+  return patterns;
+}
+

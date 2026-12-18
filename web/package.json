@@ -1,0 +1,34 @@
+{
+  "name": "@humanfactor/vernacular-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Vernacular for browser apps: a model-driven application from an Ecore model and its Vernacular model file, on Sapwood and Bindery's web package.",
+  "license": "EPL-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
+    "check": "tsc --noEmit -p .",
+    "embed": "node scripts/embed-metamodel.mjs"
+  },
+  "dependencies": {
+    "@emf-sapwood/core": "0.2.0",
+    "@emf-sapwood/edit": "^0.2.0",
+    "@emf-sapwood/storage": "^0.2.0",
+    "@emf-sapwood/validation": "0.2.0",
+    "@emf-sapwood/xmi": "0.2.0",
+    "@humanfactor/bindery-web": "file:../../bindery/web"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^5.9.0"
+  }
+}
