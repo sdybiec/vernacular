@@ -375,7 +375,7 @@ design is in [customization.md](customization.md#working-offline).
 | ✅ | CI and the install check with EMFStore-NG's bundles |
 | ✅ | Librarian offline: a Vellum model checked out, changed disconnected, updated and synced |
 
-## Stage 22: More offline engines
+## Stage 22: More offline engines (done)
 
 Goal: working offline against a CDO server, and deciding whether Bindery's EMFStore engine is
 built. The design is in [customization.md](customization.md#more-offline-engines).
