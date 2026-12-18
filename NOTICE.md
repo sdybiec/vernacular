@@ -34,6 +34,20 @@ built and tested with:
 |---|---|---|---|
 | `com.humanfactor.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
+`org.vernacular.cdo.offline.feature`, for working offline against a CDO server, ships one more:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+
+`org.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
+ships these:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.bindery.engine.vellum`, `com.humanfactor.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.0.1 (EMFStore-NG) | Human Factor | EPL-2.0 |
+
 ### Required, but not included
 
 Vernacular's features also require these. Installing takes them from the Eclipse 2025-09
