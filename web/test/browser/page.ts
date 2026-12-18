@@ -1,0 +1,76 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// Builds the harness for the browser and opens it in Chromium with Librarian loaded.
+import { fileURLToPath } from "node:url";
+import { build, type Plugin } from "esbuild";
+import { chromium, type Browser, type Page } from "playwright";
+import { librarianText } from "../fixtures.ts";
+
+const web = fileURLToPath(new URL("../../", import.meta.url));
+
+// Bindery's web package is linked by path and has its own copy of Sapwood: send every Sapwood import to this
+// package's copy, as test/dedupe.ts does under Node.
+const dedupe: Plugin = {
+  name: "dedupe-sapwood",
+  setup(on) {
+    on.onResolve({ filter: /^@emf-sapwood\// }, (args) =>
+      args.pluginData === dedupe ? undefined : on.resolve(args.path, { resolveDir: web, kind: args.kind, pluginData: dedupe }));
+  },
+};
+
+let bundle: Promise<string> | null = null;
+
+function harness(): Promise<string> {
+  bundle ??= build({
+    entryPoints: [fileURLToPath(new URL("harness.ts", import.meta.url))],
+    bundle: true,
+    write: false,
+    format: "iife",
+    target: "chrome120",
+    plugins: [dedupe],
+    logLevel: "silent",
+  }).then((result) => result.outputFiles[0].text);
+  return bundle;
+}
+
+let browser: Promise<Browser> | null = null;
+
+/** A page with Librarian open in <vn-app>. */
+export async function librarianPage(): Promise<Page> {
+  browser ??= chromium.launch();
+  const page = await (await browser).newPage({ viewport: { width: 1200, height: 800 } });
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  // Served from a routed localhost address, a secure context, so the page has crypto.subtle as a real app would.
+  const script = await harness();
+  await page.route("http://localhost/**", (route) => route.request().url().endsWith("/harness.js")
+    ? route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script })
+    : route.fulfill({ contentType: "text/html; charset=utf-8",
+      body: "<!DOCTYPE html><html lang=\"en\"><head><title>Librarian</title><script src=\"/harness.js\"></script></head><body></body></html>" }));
+  await page.goto("http://localhost/");
+  if (errors.length > 0) {
+    throw new Error(errors.join("\n"));
+  }
+  await page.evaluate((sources) => (window as unknown as { harness: { start(s: unknown): Promise<void> } }).harness.start(sources), {
+    ecore: librarianText("model/versions/2.0.0/library.ecore"),
+    vernacular: librarianText("model/library.vernacular"),
+    properties: librarianText("model/library.properties"),
+  });
+  if (errors.length > 0) {
+    throw new Error(errors.join("\n"));
+  }
+  return page;
+}
+
+export async function closeBrowser(): Promise<void> {
+  if (browser !== null) {
+    await (await browser).close();
+    browser = null;
+  }
+}

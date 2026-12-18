@@ -1,0 +1,404 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * `<vn-navigator>`: the model as a tree, following the WAI-ARIA tree pattern, with the navigator's
+ * tabs, labels, icons and decorators, and the selected objects' actions in a context menu.
+ */
+
+import type { EObject } from "@emf-sapwood/core";
+
+import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
+import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+
+interface Row {
+  readonly node: TreeNode;
+  readonly key: string;
+  readonly level: number;
+  readonly expandable: boolean;
+}
+
+const ids = new WeakMap<EObject, number>();
+let nextId = 1;
+
+function idOf(object: EObject): number {
+  let id = ids.get(object);
+  if (id === undefined) {
+    ids.set(object, (id = nextId++));
+  }
+  return id;
+}
+
+/** A node's identity across renders: nodes are made afresh each time. */
+export function nodeKey(node: TreeNode): string {
+  switch (node.kind) {
+    case "object":
+      return `o${idOf(node.object)}`;
+    case "group":
+      return `g${idOf(node.owner)}.${node.reference.name}`;
+    case "partition":
+      return `p${idOf(node.owner)}.${node.reference.name}.${String(node.key)}`;
+  }
+}
+
+export class NavigatorElement extends VernacularElement {
+  readonly #expanded = new Set<string>();
+  #focused: string | null = null;
+  #selectedKey: string | null = null;
+  #tab = 0;
+  #rows: Row[] = [];
+  #message = "";
+
+  protected css(): string {
+    return `
+[role="tablist"] { display: flex; gap: 2px; border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+[role="tab"] { border: 0; background: none; font: inherit; padding: 4px 10px; cursor: pointer; }
+[role="tab"][aria-selected="true"] { border-bottom: 2px solid var(--vn-accent, #0b63ce); background: none; }
+[role="tree"] { list-style: none; margin: 0; padding: 2px 0; }
+[role="treeitem"] { display: flex; align-items: center; gap: 2px; padding: 1px 6px; cursor: default; white-space: nowrap; }
+.twisty { display: inline-block; width: 14px; text-align: center; color: var(--vn-muted, #6e6e73); flex: none; }
+[role="menu"] { position: fixed; z-index: 10; background: var(--vn-background, #fff); border: 1px solid var(--vn-border, #d2d2d7);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 15%); padding: 4px 0; min-width: 160px; }
+[role="menuitem"] { padding: 4px 12px; cursor: default; }
+[role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
+[role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
+[role="status"] { color: var(--vn-error, #c4161c); padding: 2px 6px; }
+`;
+  }
+
+  /** The objects at the top of the tree: the document's root, unless set. */
+  #roots(): EObject[] {
+    const model = this.model;
+    return model === null ? [] : [model.root];
+  }
+
+  #tabs(): NavigatorTab[] {
+    const model = this.model;
+    const roots = this.#roots();
+    return model === null || roots.length !== 1 ? [] : model.navigator.tabs(roots[0].eClass());
+  }
+
+  /** Expands a node, so its children show. */
+  expand(node: TreeNode): void {
+    this.#expanded.add(nodeKey(node));
+    this.render();
+  }
+
+  collapse(node: TreeNode): void {
+    this.#expanded.delete(nodeKey(node));
+    this.render();
+  }
+
+  /** The nodes shown, top to bottom, as the tree has them expanded. */
+  get visibleNodes(): TreeNode[] {
+    return this.#rows.map((row) => row.node);
+  }
+
+  #computeRows(): Row[] {
+    const model = this.model;
+    if (model === null) {
+      return [];
+    }
+    const navigator = model.navigator;
+    const tabs = this.#tabs();
+    const tab = tabs.length > 1 ? tabs[Math.min(this.#tab, tabs.length - 1)] : null;
+    const rows: Row[] = [];
+    const visit = (node: TreeNode, level: number) => {
+      const key = nodeKey(node);
+      const expandable = navigator.hasChildren(node);
+      rows.push({ node, key, level, expandable });
+      if (expandable && this.#expanded.has(key)) {
+        for (const child of navigator.children(node)) {
+          visit(child, level + 1);
+        }
+      }
+    };
+    for (const root of navigator.roots(this.#roots())) {
+      if (tab !== null && root.kind === "object") {
+        // Under tabs, the root's children for the chosen tab show at the top.
+        for (const child of navigator.children(root, tab.references)) {
+          visit(child, 1);
+        }
+      } else {
+        visit(root, 1);
+      }
+    }
+    return rows;
+  }
+
+  protected render(): void {
+    const model = this.model;
+    if (model === null) {
+      this.replace(el("div", { class: "empty" }, "No document"));
+      return;
+    }
+    this.#rows = this.#computeRows();
+    const nodes: Node[] = [];
+    const tabs = this.#tabs();
+    if (tabs.length > 1) {
+      const list = el("div", { role: "tablist", "aria-label": "Navigator" });
+      tabs.forEach((tab, i) => {
+        const button = el("button", {
+          role: "tab",
+          type: "button",
+          "aria-selected": String(i === this.#tab),
+          tabindex: i === this.#tab ? 0 : -1,
+        }, tab.title);
+        button.addEventListener("click", () => {
+          this.#tab = i;
+          this.render();
+        });
+        button.addEventListener("keydown", (event) => {
+          const to = moveIndex(event.key, i, tabs.length, "ArrowLeft", "ArrowRight");
+          if (to !== null) {
+            event.preventDefault();
+            this.#tab = to;
+            this.render();
+            (this.root.querySelectorAll('[role="tab"]')[to] as HTMLElement | undefined)?.focus();
+          }
+        });
+        list.append(button);
+      });
+      nodes.push(list);
+    }
+    const tree = el("ul", { role: "tree", "aria-label": model.displayName });
+    if (!this.#rows.some((row) => row.key === this.#focused)) {
+      this.#focused = this.#rows[0]?.key ?? null;
+    }
+    this.#rows.forEach((row, index) => {
+      const expanded = this.#expanded.has(row.key);
+      const item = el("li", {
+        role: "treeitem",
+        "aria-level": row.level,
+        "aria-selected": String(row.key === this.#selectedKey),
+        "aria-expanded": row.expandable ? String(expanded) : null,
+        tabindex: row.key === this.#focused ? 0 : -1,
+        "data-key": row.key,
+        style: `padding-left: ${(row.level - 1) * 16 + 6}px`,
+      });
+      const twisty = el("span", { class: "twisty", "aria-hidden": "true" }, row.expandable ? (expanded ? "▾" : "▸") : "");
+      twisty.addEventListener("click", (event) => {
+        event.stopPropagation();
+        this.#toggle(row);
+      });
+      item.append(twisty,
+        row.node.kind === "object" ? objectLabel(model, row.node.object) : el("span", {}, nodeLabel(row.node, model.presentation)));
+      item.addEventListener("click", () => this.#choose(row));
+      item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
+      item.addEventListener("keydown", (event) => this.#key(event, row, index));
+      item.addEventListener("contextmenu", (event) => {
+        event.preventDefault();
+        this.#choose(row);
+        this.#menu(event.clientX, event.clientY);
+      });
+      tree.append(item);
+    });
+    nodes.push(tree);
+    nodes.push(el("div", { role: "status" }, this.#message));
+    const hadFocus = this.root.activeElement !== null;
+    this.replace(...nodes);
+    if (hadFocus) {
+      this.#focusRow(this.#focused);
+    }
+  }
+
+  protected selectionChanged(): void {
+    const selected = this.selection;
+    if (selected.length === 1) {
+      const key = nodeKey({ kind: "object", object: selected[0] });
+      if (key !== this.#selectedKey) {
+        this.#selectedKey = key;
+        this.#reveal(selected[0]);
+      }
+    }
+    this.render();
+  }
+
+  /** Expands everything above an object, and chooses the tab that shows it, so it is visible. */
+  #reveal(object: EObject): void {
+    const model = this.model;
+    if (model === null) {
+      return;
+    }
+    const navigator = model.navigator;
+    let current: EObject = object;
+    for (let parent = navigator.parent(current); parent !== null; parent = navigator.parent(current)) {
+      this.#expanded.add(nodeKey(parent));
+      if (parent.kind === "partition") {
+        const label = model.presentation.grouping(parent.owner.eClass(), parent.reference)?.label ?? null;
+        if (label !== null) {
+          this.#expanded.add(nodeKey({ kind: "group", owner: parent.owner, reference: parent.reference, label }));
+        }
+      }
+      const owner = parent.kind === "object" ? parent.object : parent.owner;
+      if (owner === model.root) {
+        const reference = current.eContainmentFeature();
+        const tab = this.#tabs().findIndex((each) => each.references.some((r) => r === reference));
+        if (tab >= 0) {
+          this.#tab = tab;
+        }
+      }
+      current = owner;
+    }
+    this.#focused = nodeKey({ kind: "object", object });
+  }
+
+  #choose(row: Row): void {
+    this.#selectedKey = row.key;
+    this.#focused = row.key;
+    this.#message = "";
+    const objects = row.node.kind === "object" ? [row.node.object] : [];
+    this.select(objects, row.node);
+    this.#focusRow(row.key);
+  }
+
+  #toggle(row: Row): void {
+    if (this.#expanded.has(row.key)) {
+      this.#expanded.delete(row.key);
+    } else {
+      this.#expanded.add(row.key);
+    }
+    this.#focused = row.key;
+    this.render();
+    this.#focusRow(row.key);
+  }
+
+  #focusRow(key: string | null): void {
+    if (key === null) {
+      return;
+    }
+    const item = this.root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"]`);
+    item?.focus();
+  }
+
+  #key(event: KeyboardEvent, row: Row, index: number): void {
+    const rows = this.#rows;
+    const to = moveIndex(event.key, index, rows.length);
+    if (to !== null) {
+      event.preventDefault();
+      this.#focused = rows[to].key;
+      this.render();
+      this.#focusRow(this.#focused);
+      return;
+    }
+    switch (event.key) {
+      case "ArrowRight":
+        event.preventDefault();
+        if (row.expandable && !this.#expanded.has(row.key)) {
+          this.#toggle(row);
+        } else if (row.expandable && rows[index + 1] !== undefined) {
+          this.#focused = rows[index + 1].key;
+          this.#focusRow(this.#focused);
+          this.render();
+        }
+        break;
+      case "ArrowLeft": {
+        event.preventDefault();
+        if (row.expandable && this.#expanded.has(row.key)) {
+          this.#toggle(row);
+        } else {
+          for (let i = index - 1; i >= 0; i--) {
+            if (rows[i].level < row.level) {
+              this.#focused = rows[i].key;
+              this.render();
+              this.#focusRow(this.#focused);
+              break;
+            }
+          }
+        }
+        break;
+      }
+      case "Enter":
+      case " ":
+        event.preventDefault();
+        this.#choose(row);
+        break;
+      case "ContextMenu":
+      case "F10":
+        if (event.key === "ContextMenu" || event.shiftKey) {
+          event.preventDefault();
+          this.#choose(row);
+          const box = (event.target as HTMLElement).getBoundingClientRect();
+          this.#menu(box.left + 16, box.bottom);
+        }
+        break;
+    }
+  }
+
+  /** Shows the selected objects' actions in a menu. */
+  #menu(x: number, y: number): void {
+    const model = this.model;
+    const objects = this.selection;
+    if (model === null || objects.length === 0) {
+      return;
+    }
+    const actions = model.actionsFor(objects);
+    if (actions.length === 0) {
+      return;
+    }
+    this.root.querySelector('[role="menu"]')?.remove();
+    const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
+    let open = true;
+    const close = (refocus: boolean) => {
+      // Removing the menu takes focus from it, and its focusout handler closes it again: close only once.
+      if (!open) {
+        return;
+      }
+      open = false;
+      menu.remove();
+      if (refocus) {
+        this.#focusRow(this.#focused);
+      }
+    };
+    const items = actions.map((action) => {
+      const reason = action.whyDisabled(objects);
+      const item = el("div", {
+        role: "menuitem",
+        tabindex: -1,
+        "aria-disabled": reason !== null ? "true" : null,
+        title: reason,
+      }, action.label);
+      const run = () => {
+        if (reason !== null) {
+          return;
+        }
+        close(true);
+        attempt(() => model.run(action, objects), (message) => {
+          this.#message = message;
+          this.render();
+        });
+      };
+      item.addEventListener("click", run);
+      item.addEventListener("keydown", (event) => {
+        const index = items.indexOf(item);
+        const to = moveIndex(event.key, index, items.length);
+        if (to !== null) {
+          event.preventDefault();
+          items[to].focus();
+        } else if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          run();
+        } else if (event.key === "Escape" || event.key === "Tab") {
+          event.preventDefault();
+          close(true);
+        }
+      });
+      return item;
+    });
+    menu.append(...items);
+    menu.addEventListener("focusout", (event) => {
+      if (!menu.contains(event.relatedTarget as Node | null)) {
+        close(false);
+      }
+    });
+    this.root.append(menu);
+    items[0].focus();
+  }
+}

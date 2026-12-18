@@ -9,13 +9,15 @@
     "node": ">=22.18"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ui": "./src/ui/index.ts"
   },
   "files": [
     "src"
   ],
   "scripts": {
     "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
+    "test:browser": "node --import ./test/dedupe.ts --test test/browser/*.test.ts",
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs"
   },
@@ -29,6 +31,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
+    "esbuild": "^0.28.2",
+    "playwright": "1.63.0",
     "typescript": "^5.9.0"
   }
 }
