@@ -16,5 +16,6 @@ Require-Bundle: com.humanfactor.emf.vernacular.app.ui;bundle-version="[0.1.0,1.0
  com.humanfactor.emf.vernacular.transaction;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.diagram.ui;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.vellum;bundle-version="[0.1.0,1.0.0)",
- com.humanfactor.emf.vernacular.cdo.ui;bundle-version="[0.1.0,1.0.0)"
+ com.humanfactor.emf.vernacular.cdo.ui;bundle-version="[0.1.0,1.0.0)",
+ com.humanfactor.emf.vernacular.emfstore;bundle-version="[0.1.0,1.0.0)"
 Export-Package: com.humanfactor.emf.vernacular.examples.library;version="0.1.0"

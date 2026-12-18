@@ -33,6 +33,9 @@
    <feature id="com.humanfactor.emf.vernacular.vellum.feature" version="0.0.0">
       <category name="vernacular"/>
    </feature>
+   <feature id="com.humanfactor.emf.vernacular.emfstore.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
    <feature id="com.humanfactor.emf.vernacular.bindery.feature" version="0.0.0">
       <category name="vernacular.dependencies"/>
    </feature>
@@ -53,4 +56,6 @@
    </category-def>
    <!-- The Eclipse release Vernacular is built against: EMF, CDO, GEF Classic, the workbench, and SLF4J for Cambium. -->
    <repository-reference location="https://download.eclipse.org/releases/2025-09/" enabled="true"/>
+   <!-- EMFStore 1.9.0's client, for the EMFStore feature (com.humanfactor.emf.vernacular.emfstore.feature). -->
+   <repository-reference location="https://download.eclipse.org/emfstore/releases_19/190" enabled="true"/>
 </site>

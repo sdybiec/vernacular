@@ -17,7 +17,7 @@ import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
 
 /**
  * Librarian: an application for one library, in a file or checked out from a
- * Vellum or CDO server to work on offline (File &gt; Open from Server..., then
+ * Vellum, CDO or EMFStore server to work on offline (File &gt; Open from Server..., then
  * Commit, Update and Sync).
  */
 public class LibraryApplication extends ModelApplication {

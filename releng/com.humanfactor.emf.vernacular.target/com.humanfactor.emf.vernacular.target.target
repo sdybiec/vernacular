@@ -214,6 +214,14 @@
         </dependency>
       </dependencies>
     </location>
+    <!-- EMFStore 1.9.0, for Bindery's EMFStore engine (com.humanfactor.emf.vernacular.emfstore): its client, and the server
+         the tests start. Their dependencies come from the Eclipse release. -->
+    <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
+      <repository location="https://download.eclipse.org/emfstore/releases_19/190"/>
+      <repository location="https://download.eclipse.org/releases/2025-09/"/>
+      <unit id="org.eclipse.emf.emfstore.client" version="0.0.0"/>
+      <unit id="org.eclipse.emf.emfstore.server" version="0.0.0"/>
+    </location>
   </locations>
   <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
 </target>

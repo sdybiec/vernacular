@@ -9,8 +9,12 @@
  */
 package com.humanfactor.emf.vernacular.validation.edit;
 
+import java.util.Objects;
+
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
@@ -43,6 +47,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 public class EditorValidation {
 
 	private AdapterFactoryEditingDomain domain;
+	private Notifier scope;
 	private final VernacularValidator validator;
 	private final ValidationTracker tracker;
 	private final ValidationDecoratorAdapterFactory adapterFactory;
@@ -64,7 +69,8 @@ public class EditorValidation {
 		validator.setLabels(new ItemProviderLabels(domain.getAdapterFactory()));
 		tracker = new ValidationTracker(validator::validate);
 		adapterFactory = new ValidationDecoratorAdapterFactory(domain.getAdapterFactory(), tracker);
-		tracker.track(domain.getResourceSet());
+		scope = domain.getResourceSet();
+		tracker.track(scope);
 	}
 
 	public AdapterFactoryEditingDomain getEditingDomain() {
@@ -80,19 +86,39 @@ public class EditorValidation {
 	 * @throws IllegalArgumentException if the domain has another adapter factory
 	 */
 	public void setEditingDomain(AdapterFactoryEditingDomain newDomain) {
-		if (newDomain == domain) {
+		setEditingDomain(newDomain, newDomain.getResourceSet());
+	}
+
+	/**
+	 * Validates another domain's model in place of this one's, as
+	 * {@link #setEditingDomain(AdapterFactoryEditingDomain)} does, but only
+	 * {@code newScope} and everything it contains: a resource set, a resource or
+	 * an object. Use it when the domain's resource set holds more than the model,
+	 * such as an EMFStore project's, which is EMFStore's whole client workspace.
+	 *
+	 * @throws IllegalArgumentException if the domain has another adapter factory
+	 */
+	public void setEditingDomain(AdapterFactoryEditingDomain newDomain, Notifier newScope) {
+		Objects.requireNonNull(newScope, "newScope");
+		if (newDomain == domain && newScope == scope) {
 			return;
 		}
 		if (newDomain.getAdapterFactory() != domain.getAdapterFactory()) {
 			throw new IllegalArgumentException("The new domain must use the same adapter factory");
 		}
 		if (!disposed) {
-			tracker.untrack(domain.getResourceSet());
+			tracker.untrack(scope);
 		}
 		domain = newDomain;
+		scope = newScope;
 		if (!disposed) {
-			tracker.track(domain.getResourceSet());
+			tracker.track(scope);
 		}
+	}
+
+	/** What is validated: the domain's resource set, unless another scope was given. */
+	public Notifier getScope() {
+		return scope;
 	}
 
 	public VernacularValidator getValidator() {
@@ -130,7 +156,7 @@ public class EditorValidation {
 	public void dispose() {
 		if (!disposed) {
 			disposed = true;
-			tracker.untrack(domain.getResourceSet());
+			tracker.untrack(scope);
 			adapterFactory.dispose();
 		}
 	}

@@ -1266,7 +1266,13 @@ The prototype worked, so the question closed as "build on 1.9.0". Bindery's EMFS
 named `emfstore://host[:port]/<projectId>`, with Checkout, Share, Commit, Update and Sync,
 element states, conflicts (SH-09) and attachments through EMFStore's file transfer (SH-05). Its
 bundle `com.humanfactor.emf.bindery.engine.emfstore.migration` upgrades stored projects with
-Cambium (SPI-05). Vernacular's Bindery pin includes it; Vernacular's support comes next.
+Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfactor.emf.vernacular.emfstore`
+contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
+`com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
+1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. An EMFStore
+document's resource set is EMFStore's whole client workspace, with its other projects and users, so a
+document validates its root element and what it contains whenever its root resource isn't in the
+resource set (`EditorValidation.setEditingDomain(domain, scope)`).
 
 ## Diagrams
 

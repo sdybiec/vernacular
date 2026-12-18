@@ -389,7 +389,7 @@ built. The design is in [customization.md](customization.md#more-offline-engines
 | ✅ | Bindery: an EMFStore 1.9.0 prototype on Java 21, with a server in process and Share, Commit, Update and a conflict through the client API, closing Bindery's open question either way (it worked: "build on 1.9.0") |
 | ✅ | Bindery's EMFStore engine as its spec describes: the engine, conflicts and attachments, and upgrading with Cambium |
 | ✅ | Move Vernacular's Bindery pin to it |
-| | Vernacular's support for EMFStore documents |
+| ✅ | Vernacular's support for EMFStore documents: the binding, an optional feature with Bindery's engine and migrator, and Librarian working offline against an EMFStore server |
 
 ## Decisions
 
