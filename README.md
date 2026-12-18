@@ -2129,6 +2129,33 @@ Each offline engine has a binding, an `OfflineEngine` contributed to the
 Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum`, `com.humanfactor.emf.vernacular.cdo.ui`
 and `com.humanfactor.emf.vernacular.emfstore` contribute the three; another engine adds its own.
 
+### In the browser
+
+`web/` is Vernacular's headless core in TypeScript, for browser applications on Sapwood and Bindery's web
+package. It reads the same model annotations and `.vernacular` file as the desktop, so one model file serves
+both applications; customizations in code are written once per platform.
+
+```ts
+import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { loadVernacularFiles, VernacularDocument } from "@humanfactor/vernacular-web";
+
+await loadVernacularFiles(libraryPackage, { uri: "library.vernacular", contents: modelFileText });
+const engines = new EDocumentEngines();
+engines.register(new XmiDocumentEngine());
+const document = await VernacularDocument.open(engines, "opfs:/City.library");
+
+const tree = document.navigator.roots([document.root]); // nodes for the navigator
+const book = document.root.eGet("books").get(0);
+const form = document.form(book);              // pages, sections and fields from the layouts
+form.field("pages")!.setText("320");           // an undoable command
+document.run(document.actionsFor([book])[0], [book]);
+document.undo();
+document.problems.severityOf(document.root);   // rolled up from what it contains
+```
+
+Not in the browser yet: wizards and initializers, behavior, diagrams, Find, import and export, preferences pages,
+transactions, and shared models. See [web/README.md](web/README.md).
+
 ## Where each customization goes
 
 Vernacular reads an application's customizations from four places. Each kind belongs in one of

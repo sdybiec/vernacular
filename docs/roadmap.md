@@ -403,7 +403,7 @@ browser apps. The design is in [customization.md](customization.md#maven-central
 | ✅ | Move Vernacular's Bindery pin to it |
 | ✅ | Vernacular: its build ready for Maven Central the same way |
 | ✅ | Bindery: its web package on Sapwood 0.2.0, and Vernacular's pin moved to it |
-| | Browser Vernacular's headless core in `web/`: the model file and annotations, paths and dependencies, presentation, validation, object actions and documents through Bindery's web engines |
+| ✅ | Browser Vernacular's headless core in `web/`: the model file and annotations, paths and dependencies, presentation, validation, object actions and documents through Bindery's web engines |
 | | Its user interface as web components: the application shell, navigator, table, form and problems |
 | | Librarian in the browser, a check that the Java and TypeScript cores agree on Librarian, and CI for both |
 
