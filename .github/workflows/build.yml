@@ -55,6 +55,12 @@ jobs:
           npm ci --no-audit --no-fund
           npm run check
           npm test
+      - name: Test the browser user interface
+        # The web components in Chromium, driven through Playwright by role and name (web/test/browser).
+        working-directory: vernacular/web
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

@@ -1,0 +1,248 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * What every Vernacular element shares: the document it shows, the selection, labels with icons and
+ * decorations, and the CSS custom properties that style them.
+ */
+
+import type { EObject } from "@emf-sapwood/core";
+
+import type { DocumentChange, VernacularDocument } from "../document.ts";
+import type { TreeNode } from "../navigator.ts";
+import type { Severity } from "../validation.ts";
+
+/** Sent when an element's selection changes; it bubbles out of shadow roots. */
+export const SELECT_EVENT = "vn-select";
+
+export interface SelectDetail {
+  readonly objects: readonly EObject[];
+  /** The navigator node chosen, when the navigator sent it. */
+  readonly node?: TreeNode;
+}
+
+/**
+ * The look every element shares. Pages restyle Vernacular through these custom properties, set on
+ * the elements or any of their ancestors.
+ */
+export const BASE_STYLE = `
+:host {
+  display: block;
+  box-sizing: border-box;
+  font: var(--vn-font, 14px/1.4 system-ui, sans-serif);
+  color: var(--vn-text, #1d1d1f);
+  background: var(--vn-background, #fff);
+  overflow: auto;
+}
+:host([hidden]) { display: none; }
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--vn-focus, #0b63ce); outline-offset: -2px; }
+[aria-selected="true"] { background: var(--vn-selection, #dbe9fb); }
+.label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.icon { position: relative; display: inline-block; width: 16px; height: 16px; flex: none; }
+.icon img { width: 16px; height: 16px; }
+.icon img.decoration { position: absolute; width: 8px; height: 8px; }
+.decoration.topLeft { top: -1px; left: -1px; }
+.decoration.topRight { top: -1px; right: -1px; }
+.decoration.bottomLeft { bottom: -1px; left: -1px; }
+.decoration.bottomRight { bottom: -1px; right: -1px; }
+.bold { font-weight: 600; }
+.italic { font-style: italic; }
+.qualifier { color: var(--vn-qualifier, #6e6e73); }
+.counter { color: var(--vn-counter, #0b63ce); }
+.decorations { color: var(--vn-decorations, #8a6d00); }
+.severity-error { color: var(--vn-error, #c4161c); }
+.severity-warning { color: var(--vn-warning, #8a5a00); }
+.severity-info { color: var(--vn-info, #0b63ce); }
+.empty { color: var(--vn-muted, #6e6e73); padding: 8px; }
+`;
+
+/** A custom element showing a Vernacular document, refreshed whenever it changes. */
+export abstract class VernacularElement extends HTMLElement {
+  readonly root: ShadowRoot;
+  #document: VernacularDocument | null = null;
+  #stop: (() => void) | null = null;
+  #selection: readonly EObject[] = [];
+  #scheduled = false;
+
+  constructor() {
+    super();
+    this.root = this.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = BASE_STYLE + this.css();
+    this.root.append(style);
+  }
+
+  /** The element's own CSS, after the shared style. */
+  protected css(): string {
+    return "";
+  }
+
+  /** The document shown, or null for none. */
+  get model(): VernacularDocument | null {
+    return this.#document;
+  }
+
+  set model(document: VernacularDocument | null) {
+    if (document === this.#document) {
+      return;
+    }
+    this.#stop?.();
+    this.#stop = null;
+    this.#document = document;
+    this.#selection = [];
+    if (document !== null) {
+      this.#stop = document.onChange((change) => this.changed(change));
+    }
+    this.render();
+  }
+
+  get selection(): readonly EObject[] {
+    return this.#selection;
+  }
+
+  /** Sets what is selected without announcing it, as the shell does to keep elements in step. */
+  set selection(objects: readonly EObject[]) {
+    this.#selection = [...objects];
+    this.selectionChanged();
+  }
+
+  connectedCallback(): void {
+    this.render();
+  }
+
+  disconnectedCallback(): void {
+    this.#stop?.();
+    this.#stop = null;
+  }
+
+  /** Selects objects and announces it. */
+  protected select(objects: readonly EObject[], node?: TreeNode): void {
+    this.#selection = [...objects];
+    this.selectionChanged();
+    this.dispatchEvent(new CustomEvent<SelectDetail>(SELECT_EVENT, {
+      detail: node === undefined ? { objects } : { objects, node },
+      bubbles: true,
+      composed: true,
+    }));
+  }
+
+  /** The document changed; by default renders again, once per task. */
+  protected changed(_change: DocumentChange): void {
+    if (this.#scheduled) {
+      return;
+    }
+    this.#scheduled = true;
+    queueMicrotask(() => {
+      this.#scheduled = false;
+      this.render();
+    });
+  }
+
+  protected selectionChanged(): void {
+    this.render();
+  }
+
+  protected abstract render(): void;
+
+  /** Replaces everything after the style with the nodes given. */
+  protected replace(...nodes: Node[]): void {
+    while (this.root.childNodes.length > 1) {
+      this.root.lastChild!.remove();
+    }
+    this.root.append(...nodes);
+  }
+}
+
+/** Makes an element with attributes and children; text is always set as text, never as markup. */
+export function el<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  attributes: Record<string, string | number | boolean | null | undefined> = {},
+  ...children: (Node | string)[]
+): HTMLElementTagNameMap[K] {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) {
+    if (value === null || value === undefined || value === false) {
+      continue;
+    }
+    if (name === "class") {
+      element.className = String(value);
+    } else {
+      element.setAttribute(name, value === true ? "" : String(value));
+    }
+  }
+  element.append(...children);
+  return element;
+}
+
+/** An object's icon, decorations and styled label, as the navigator, tables and problems show it. */
+export function objectLabel(model: VernacularDocument, object: EObject): HTMLElement {
+  const presentation = model.presentation;
+  const label = el("span", { class: "label" });
+  const image = presentation.imageOf(object);
+  const decorations = presentation.decorationsOf(object);
+  if (image !== null || decorations.size > 0) {
+    const icon = el("span", { class: "icon", "aria-hidden": "true" });
+    if (image !== null) {
+      icon.append(el("img", { src: image, alt: "" }));
+    }
+    for (const [corner, decoration] of decorations) {
+      icon.append(el("img", { class: `decoration ${corner}`, src: decoration.image, alt: "" }));
+    }
+    label.append(icon);
+  }
+  const text = el("span");
+  for (const segment of presentation.labelSegments(object)) {
+    const classes = [segment.bold ? "bold" : "", segment.italic ? "italic" : "", segment.color ?? ""]
+      .filter((each) => each !== "").join(" ");
+    text.append(classes === "" ? segment.text : el("span", { class: classes }, segment.text));
+  }
+  label.append(text);
+  const tooltip = presentation.tooltipText(object);
+  if (tooltip !== null) {
+    label.title = tooltip;
+  }
+  return label;
+}
+
+/** The words a severity is announced by. */
+export function severityText(severity: Severity): string {
+  return severity === "error" ? "Error" : severity === "warning" ? "Warning" : "Info";
+}
+
+/** Moves focus among items, the WAI-ARIA way: arrows, Home and End. Returns the new index, or null if the key isn't one. */
+export function moveIndex(key: string, index: number, count: number, previous = "ArrowUp", next = "ArrowDown"): number | null {
+  if (count === 0) {
+    return null;
+  }
+  switch (key) {
+    case previous:
+      return Math.max(0, index - 1);
+    case next:
+      return Math.min(count - 1, index + 1);
+    case "Home":
+      return 0;
+    case "End":
+      return count - 1;
+    default:
+      return null;
+  }
+}
+
+/** Runs a change and shows its refusal, if any, rather than throwing. */
+export function attempt(change: () => void, report: (message: string) => void): boolean {
+  try {
+    change();
+    return true;
+  } catch (e) {
+    report(e instanceof Error ? e.message : String(e));
+    return false;
+  }
+}

@@ -5,7 +5,8 @@
     "moduleResolution": "nodenext",
     "lib": [
       "es2023",
-      "dom"
+      "dom",
+      "dom.iterable"
     ],
     "types": [
       "node"

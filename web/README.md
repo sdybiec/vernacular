@@ -15,6 +15,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
+| `ui/` | The user interface as standard web components (below) |
 
 Bindery's web package is linked from a Bindery checkout beside this repository's (`../../bindery/web`), at the
 commit `.github/workflows/build.yml` pins:
@@ -23,8 +24,53 @@ commit `.github/workflows/build.yml` pins:
 npm ci
 npm run check
 npm test
+npx playwright install chromium   # once, for the browser tests
+npm run test:browser
 ```
 
 Bindery's web package has its own copy of Sapwood, and Sapwood checks classes by identity, so the tests load
 `test/dedupe.ts`, which sends every Sapwood import to this package's copy. A bundler does the same with its dedupe
 option.
+
+## The user interface
+
+Importing `@humanfactor/vernacular-web/ui` defines five custom elements. `<vn-app>` is a whole application; the
+others can be placed on any page, each given a `VernacularDocument` as its `model`.
+
+| Element | What it shows |
+| --- | --- |
+| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Close, Undo, Redo), the title with `*` while unsaved, and the four views below, kept in step by the selection |
+| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and the selected objects' actions in a context menu |
+| `<vn-table>` | The table columns of its `rows`' class |
+| `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
+| `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
+
+```ts
+import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import "@humanfactor/vernacular-web/ui";
+
+const app = document.createElement("vn-app");
+app.engines = new EDocumentEngines();
+app.engines.register(new XmiDocumentEngine());
+app.newRoot = () => createLibrary();          // what File > New makes
+document.body.append(app);
+await app.open("opfs:/City.library");
+```
+
+- **Selection.** Each view sends a bubbling `vn-select` event with the chosen `objects`; `<vn-app>` passes it to
+  the other views. Choosing a group or partition fills the table with its objects.
+- **Commands.** Every menu command first sends a cancelable `vn-command` event with its `command` name (`new`,
+  `open`, `save`, `save-as`, `close`, `undo`, `redo`), so a page can replace Open with its own file chooser.
+  Open, New and Save As use the File System Access pickers where the browser has them.
+- **Keyboard and screen readers.** The views follow the WAI-ARIA tree, grid, tabs and menu patterns: arrow keys,
+  Home and End, Enter or Space to choose, Shift+F10 for the context menu, and Ctrl+S, Ctrl+Z, Ctrl+Y and Ctrl+O
+  in `<vn-app>`. A refused value stays in its field, marked invalid, with the reason read out.
+- **Styling.** Colors and fonts come from `--vn-*` custom properties (`--vn-font`, `--vn-text`,
+  `--vn-background`, `--vn-border`, `--vn-selection`, `--vn-accent`, `--vn-error`, `--vn-warning` and others),
+  set on the elements or any ancestor.
+- **Text only.** Labels, values and messages are put in as text, never as HTML, so a model can't inject markup.
+
+The browser tests (`test/browser/`) bundle a page with esbuild and drive Librarian in Chromium through
+Playwright, by role and name.
+
+Not in the browser yet: wizards, table editing, multi-valued editors, drag and drop, and preferences pages.

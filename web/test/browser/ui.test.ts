@@ -1,0 +1,106 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// The user interface in Chromium, driven the way people use it: by role and name, with the mouse and the keyboard.
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import type { Page } from "playwright";
+import { closeBrowser, librarianPage } from "./page.ts";
+
+after(closeBrowser);
+
+function bookValue(page: Page, title: string, feature: string): Promise<unknown> {
+  return page.evaluate(([t, f]) =>
+    (window as unknown as { harness: { bookValue(t: string, f: string): unknown } }).harness.bookValue(t, f), [title, feature]);
+}
+
+test("the navigator shows Librarian's tabs, group and partitions, and opens from the keyboard", async () => {
+  const page = await librarianPage();
+  const tree = page.getByRole("tree");
+  await assert.doesNotReject(page.getByRole("tab", { name: "People" }).waitFor());
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  const group = tree.getByRole("treeitem", { name: "Books" });
+  await group.click();
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await group.getAttribute("aria-expanded"), "true");
+  const names = await tree.getByRole("treeitem").allTextContents();
+  assert.deepEqual(names.map((n) => n.replace(/^[▸▾]/, "")), ["Books", "E", "P"]);
+  // The group's books show in the table.
+  assert.deepEqual(await page.getByRole("grid", { name: "Books" }).getByRole("columnheader").allTextContents(),
+    ["Book", "ISBN", "Pages", "Category", "Author"]);
+});
+
+test("choosing a book in the table shows it in the form, and editing it is undoable", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "Books" }).click();
+  await page.getByRole("gridcell", { name: "Emma by Austen" }).click();
+  assert.equal(await page.getByRole("textbox", { name: "ISBN" }).inputValue(), "9780141439587");
+  // A page of the form, by its tab.
+  await page.getByRole("tab", { name: "Details" }).click();
+  const pages = page.getByRole("textbox", { name: "Pages" });
+  assert.equal(await pages.inputValue(), "474");
+  await pages.fill("500");
+  await pages.press("Tab");
+  assert.equal(await bookValue(page, "Emma", "pages"), "500");
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: /^Undo/ }).click();
+  assert.equal(await bookValue(page, "Emma", "pages"), "474");
+  await page.getByLabel("Category").selectOption({ label: "Science and nature" });
+  assert.equal(await bookValue(page, "Emma", "category"), "Science and nature");
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Emma", "category"), "Fiction");
+});
+
+test("a bad value is refused in place and announced", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "Books" }).click();
+  await page.getByRole("gridcell", { name: "Emma by Austen" }).click();
+  await page.getByRole("tab", { name: "Details" }).click();
+  const pages = page.getByRole("textbox", { name: "Pages" });
+  await pages.fill("many");
+  await pages.press("Tab");
+  assert.equal(await pages.getAttribute("aria-invalid"), "true");
+  const described = await pages.getAttribute("aria-describedby");
+  assert.match(await page.locator(`vn-form #${described}`).textContent() ?? "", /'many' is not a valid/);
+  assert.equal(await bookValue(page, "Emma", "pages"), "474");
+});
+
+test("problems list the declared rules, and choosing one reveals its book", async () => {
+  const page = await librarianPage();
+  const problems = page.getByRole("grid", { name: "Problems" });
+  await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).waitFor();
+  assert.match(await problems.locator("caption").textContent() ?? "", /1 warning/);
+  await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).click();
+  const selected = page.getByRole("tree").locator('[aria-selected="true"]');
+  assert.match(await selected.textContent() ?? "", /Persuasion/);
+  assert.equal(await page.getByLabel("ISBN").inputValue(), "123");
+  await page.getByLabel("ISBN").fill("9780141439686");
+  await page.getByLabel("ISBN").press("Tab");
+  await page.getByRole("status").filter({ hasText: "No problems" }).waitFor();
+});
+
+test("the context menu runs the file's action, and Save clears the dirty mark", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "Books" }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("treeitem", { name: "E" }).click();
+  await page.keyboard.press("ArrowRight");
+  const emma = page.getByRole("treeitem", { name: "Emma by Austen" });
+  await emma.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "File Under Science" }).click();
+  assert.equal(await bookValue(page, "Emma", "category"), "Science and nature");
+  const title = page.locator("vn-app .title");
+  assert.equal(await title.textContent(), "*City");
+  await page.keyboard.press("Control+s");
+  await page.locator("vn-app .title", { hasText: /^City$/ }).waitFor();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).textContent(), "Undo File Under ScienceCtrl+Z");
+});

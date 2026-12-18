@@ -2153,6 +2153,19 @@ document.undo();
 document.problems.severityOf(document.root);   // rolled up from what it contains
 ```
 
+Its user interface is five standard web components: `<vn-app>` is a whole application, with File and Edit
+menus, and `<vn-navigator>`, `<vn-table>`, `<vn-form>` and `<vn-problems>` can be placed on any page. They follow
+the WAI-ARIA patterns for keyboards and screen readers, and take their colors from `--vn-*` custom properties.
+
+```ts
+import "@humanfactor/vernacular-web/ui";
+
+const app = document.createElement("vn-app");
+app.engines = engines;
+document.body.append(app);
+await app.open("opfs:/City.library");
+```
+
 Not in the browser yet: wizards and initializers, behavior, diagrams, Find, import and export, preferences pages,
 transactions, and shared models. See [web/README.md](web/README.md).
 

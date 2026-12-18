@@ -1,0 +1,457 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As) and Edit (Undo, Redo) menus
+ * following the WAI-ARIA menu bar pattern, and the navigator, a table, a form and the problems, kept
+ * in step by what is selected.
+ */
+
+import { EReference, type EObject } from "@emf-sapwood/core";
+import type { EDocumentEngines } from "@humanfactor/bindery-web";
+
+import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
+import type { TreeNode } from "../navigator.ts";
+import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { FormElement } from "./form.ts";
+import { NavigatorElement } from "./navigator.ts";
+import { ProblemsElement } from "./problems.ts";
+import { TableElement } from "./table.ts";
+
+export type AppCommand = "new" | "open" | "save" | "save-as" | "close" | "undo" | "redo";
+
+/** Sent before the shell runs a command; cancel it to run the command your own way. */
+export const COMMAND_EVENT = "vn-command";
+
+export interface CommandDetail {
+  readonly command: AppCommand;
+}
+
+/** An engine that can open a file the user picked, as Bindery's XMI engine can. */
+interface Picking {
+  pick(handle: FileSystemFileHandle): string;
+}
+
+interface FilePickers {
+  showOpenFilePicker?(options?: unknown): Promise<FileSystemFileHandle[]>;
+  showSaveFilePicker?(options?: unknown): Promise<FileSystemFileHandle>;
+}
+
+interface MenuItem {
+  readonly command: AppCommand;
+  readonly label: () => string;
+  readonly enabled: () => boolean;
+  readonly shortcut: string | null;
+}
+
+const STYLE = `
+:host { display: grid; grid-template: "menu menu" auto "nav main" 1fr "nav problems" minmax(80px, 30%) "status status" auto / minmax(200px, 28%) 1fr;
+  height: 100%; font: var(--vn-font, 14px/1.4 system-ui, sans-serif); color: var(--vn-text, #1d1d1f); background: var(--vn-background, #fff); }
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid var(--vn-focus, #0b63ce); outline-offset: -2px; }
+[role="menubar"] { grid-area: menu; display: flex; gap: 2px; padding: 2px 4px; border-bottom: 1px solid var(--vn-border, #d2d2d7);
+  background: var(--vn-header, #f5f5f7); align-items: center; }
+[role="menubar"] > div { position: relative; }
+[role="menubar"] button { font: inherit; border: 0; background: none; padding: 3px 10px; border-radius: 3px; color: inherit; }
+[role="menubar"] button[aria-expanded="true"] { background: var(--vn-selection, #dbe9fb); }
+.title { margin-left: auto; padding: 0 8px; color: var(--vn-muted, #6e6e73); }
+[role="menu"] { position: absolute; left: 0; top: 100%; z-index: 10; min-width: 200px; padding: 4px 0; background: var(--vn-background, #fff);
+  border: 1px solid var(--vn-border, #d2d2d7); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); }
+[role="menuitem"] { display: flex; justify-content: space-between; gap: 24px; padding: 4px 12px; cursor: default; }
+[role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
+[role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
+.shortcut { color: var(--vn-muted, #6e6e73); }
+vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
+.main { grid-area: main; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+vn-problems { grid-area: problems; border-top: 1px solid var(--vn-border, #d2d2d7); }
+[role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
+`;
+
+export class AppElement extends HTMLElement {
+  readonly root: ShadowRoot;
+  /** The engines documents open through. */
+  engines: EDocumentEngines | null = null;
+  /** What documents are customized with. */
+  customizations: Customizations = {};
+  /** Makes a new document's root, for New. */
+  newRoot: (() => EObject) | null = null;
+  readonly navigator = new NavigatorElement();
+  readonly table = new TableElement();
+  readonly formView = new FormElement();
+  readonly problems = new ProblemsElement();
+  readonly #menubar: HTMLElement;
+  readonly #title: HTMLElement;
+  readonly #status: HTMLElement;
+  #model: VernacularDocument | null = null;
+  #stop: (() => void) | null = null;
+  #openMenu: HTMLElement | null = null;
+
+  constructor() {
+    super();
+    this.root = this.attachShadow({ mode: "open" });
+    const style = document.createElement("style");
+    style.textContent = STYLE;
+    this.#menubar = el("div", { role: "menubar", "aria-label": "Application" });
+    this.#title = el("span", { class: "title" });
+    this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
+    this.root.append(style, this.#menubar, this.navigator, el("div", { class: "main" }, this.table, this.formView), this.problems,
+      this.#status);
+    this.#buildMenus();
+    this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
+    this.addEventListener("keydown", (event) => this.#shortcut(event));
+  }
+
+  /** The document shown. */
+  get model(): VernacularDocument | null {
+    return this.#model;
+  }
+
+  set model(model: VernacularDocument | null) {
+    this.#stop?.();
+    this.#stop = null;
+    this.#model = model;
+    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+      view.model = model;
+    }
+    this.table.rows = [];
+    this.table.caption = "";
+    if (model !== null) {
+      this.#stop = model.onChange((change) => this.#changed(change));
+    }
+    this.#refresh();
+  }
+
+  /** What the views have selected. */
+  select(objects: readonly EObject[]): void {
+    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+      view.selection = objects;
+    }
+    this.#rowsFor(objects);
+  }
+
+  /** Shows a message in the status line, where screen readers hear it. */
+  say(message: string): void {
+    this.#status.textContent = message;
+  }
+
+  /** Runs a command, unless a listener cancels the `vn-command` event to run it its own way. */
+  async run(command: AppCommand): Promise<void> {
+    const proceed = this.dispatchEvent(new CustomEvent<CommandDetail>(COMMAND_EVENT, {
+      detail: { command },
+      bubbles: true,
+      composed: true,
+      cancelable: true,
+    }));
+    if (!proceed) {
+      return;
+    }
+    try {
+      await this.#run(command);
+    } catch (e) {
+      if (e instanceof DOMException && e.name === "AbortError") {
+        return; // the user closed a file picker
+      }
+      this.say(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  /** Opens a document and shows it, closing the one shown. */
+  async open(uri: string): Promise<VernacularDocument> {
+    const model = await VernacularDocument.open(this.#engines(), uri, this.customizations);
+    await this.#replace(model);
+    return model;
+  }
+
+  /** Stores a new document at `uri` and shows it. */
+  async create(uri: string, root: EObject): Promise<VernacularDocument> {
+    const model = await VernacularDocument.create(this.#engines(), uri, root, this.customizations);
+    await this.#replace(model);
+    return model;
+  }
+
+  async #replace(model: VernacularDocument): Promise<void> {
+    const old = this.#model;
+    this.model = model;
+    if (old !== null) {
+      await old.close("discard");
+    }
+    this.say(`Opened ${model.displayName}`);
+  }
+
+  #engines(): EDocumentEngines {
+    if (this.engines === null) {
+      throw new Error("No document engines");
+    }
+    return this.engines;
+  }
+
+  async #run(command: AppCommand): Promise<void> {
+    const model = this.#model;
+    switch (command) {
+      case "undo":
+        model?.undo();
+        return;
+      case "redo":
+        model?.redo();
+        return;
+      case "save":
+        if (model !== null) {
+          await model.save();
+          this.say(`Saved ${model.displayName}`);
+        }
+        return;
+      case "close":
+        if (model !== null) {
+          this.model = null;
+          await model.close("discard");
+        }
+        return;
+      case "open": {
+        const handle = await this.#pickers().showOpenFilePicker!();
+        await this.open(this.#picking().pick(handle[0]));
+        return;
+      }
+      case "new": {
+        if (this.newRoot === null) {
+          throw new Error("This application has no New");
+        }
+        const handle = await this.#pickers().showSaveFilePicker!();
+        await this.create(this.#picking().pick(handle), this.newRoot());
+        return;
+      }
+      case "save-as": {
+        if (model !== null) {
+          const handle = await this.#pickers().showSaveFilePicker!();
+          await model.saveAs(this.#picking().pick(handle));
+          this.say(`Saved ${model.displayName}`);
+          this.#refresh();
+        }
+        return;
+      }
+    }
+  }
+
+  #pickers(): FilePickers {
+    const pickers = window as unknown as FilePickers;
+    if (pickers.showOpenFilePicker === undefined || pickers.showSaveFilePicker === undefined) {
+      throw new Error("This browser can't pick files");
+    }
+    return pickers;
+  }
+
+  #picking(): Picking {
+    const engine = this.#engines().engineFor("picked:/file") as unknown as Partial<Picking>;
+    if (typeof engine.pick !== "function") {
+      throw new Error("No engine opens picked files");
+    }
+    return engine as Picking;
+  }
+
+  #changed(change: DocumentChange): void {
+    if (change === "model") {
+      // Rows may have gone or come; show the selection's reference again.
+      this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
+    }
+    this.#refresh();
+  }
+
+  #selected(event: CustomEvent<SelectDetail>): void {
+    const source = event.composedPath()[0];
+    const { objects, node } = event.detail;
+    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+      if (view !== source && !view.shadowRoot!.contains(source as Node)) {
+        view.selection = objects;
+      }
+    }
+    if (node !== undefined && node.kind !== "object") {
+      this.#rowsForNode(node);
+    } else if (!this.table.shadowRoot!.contains(source as Node) && source !== this.table) {
+      this.#rowsFor(objects);
+    }
+  }
+
+  /** Shows in the table the values of the reference that holds the selected object. */
+  #rowsFor(objects: readonly EObject[]): void {
+    const model = this.#model;
+    const object = objects[0];
+    const owner = object?.eContainer() ?? null;
+    const reference = object?.eContainmentFeature() ?? null;
+    if (model === null || owner === null || !(reference instanceof EReference) || !reference.many) {
+      if (objects.length === 0) {
+        this.table.rows = [];
+        this.table.caption = "";
+      }
+      return;
+    }
+    this.table.rows = model.navigator.shownValues(owner, reference);
+    this.table.caption = model.presentation.nameOf(reference);
+    this.table.selection = objects;
+  }
+
+  #rowsForNode(node: Exclude<TreeNode, { kind: "object" }>): void {
+    const model = this.#model!;
+    this.table.rows = node.kind === "partition" ? node.values : model.navigator.shownValues(node.owner, node.reference);
+    this.table.caption = node.label;
+  }
+
+  #refresh(): void {
+    const model = this.#model;
+    this.#title.textContent = model === null ? "" : `${model.isSaveNeeded ? "*" : ""}${model.displayName}`;
+    for (const [item, entry] of this.#items) {
+      item.setAttribute("aria-disabled", String(!entry.enabled()));
+      item.querySelector(".text")!.textContent = entry.label();
+    }
+  }
+
+  readonly #items = new Map<HTMLElement, MenuItem>();
+
+  #buildMenus(): void {
+    const has = () => this.#model !== null;
+    const menus: [string, MenuItem[]][] = [
+      ["File", [
+        { command: "new", label: () => "New…", enabled: () => this.newRoot !== null, shortcut: null },
+        { command: "open", label: () => "Open…", enabled: () => true, shortcut: null },
+        { command: "save", label: () => "Save", enabled: () => has() && this.#model!.isSaveNeeded, shortcut: "Ctrl+S" },
+        { command: "save-as", label: () => "Save As…", enabled: has, shortcut: null },
+        { command: "close", label: () => "Close", enabled: has, shortcut: null },
+      ]],
+      ["Edit", [
+        { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
+        { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
+      ]],
+    ];
+    const buttons: HTMLButtonElement[] = [];
+    menus.forEach(([title, entries], m) => {
+      const id = `vn-menu-${title.toLowerCase()}`;
+      const button = el("button", {
+        type: "button",
+        role: "menuitem",
+        "aria-haspopup": "menu",
+        "aria-expanded": "false",
+        "aria-controls": id,
+        tabindex: m === 0 ? 0 : -1,
+      }, title);
+      const menu = el("div", { role: "menu", id, "aria-label": title, hidden: true });
+      const items = entries.map((entry) => {
+        const item = el("div", { role: "menuitem", tabindex: -1 },
+          el("span", { class: "text" }, entry.label()),
+          el("span", { class: "shortcut", "aria-hidden": "true" }, entry.shortcut ?? ""));
+        if (entry.shortcut !== null) {
+          item.setAttribute("aria-keyshortcuts", entry.shortcut.replace("Ctrl", "Control"));
+        }
+        this.#items.set(item, entry);
+        const activate = () => {
+          if (item.getAttribute("aria-disabled") === "true") {
+            return;
+          }
+          this.#closeMenu(true);
+          void this.run(entry.command);
+        };
+        item.addEventListener("click", activate);
+        item.addEventListener("keydown", (event) => {
+          const index = items.indexOf(item);
+          const to = moveIndex(event.key, index, items.length);
+          if (to !== null) {
+            event.preventDefault();
+            items[to].focus();
+          } else if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
+          } else if (event.key === "Escape") {
+            event.preventDefault();
+            this.#closeMenu(true);
+          } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            const next = (m + (event.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length;
+            this.#closeMenu(false);
+            this.#showMenu(buttons[next], true);
+          }
+        });
+        return item;
+      });
+      menu.append(...items);
+      button.addEventListener("click", () => {
+        if (button.getAttribute("aria-expanded") === "true") {
+          this.#closeMenu(true);
+        } else {
+          this.#showMenu(button, true);
+        }
+      });
+      button.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          this.#showMenu(button, true);
+        } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          event.preventDefault();
+          const next = buttons[(m + (event.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+          button.tabIndex = -1;
+          next.tabIndex = 0;
+          next.focus();
+        }
+      });
+      buttons.push(button);
+      this.#menubar.append(el("div", {}, button, menu));
+    });
+    this.#menubar.append(this.#title);
+    this.#menubar.addEventListener("focusout", (event) => {
+      if (!this.#menubar.contains(event.relatedTarget as Node | null)) {
+        this.#closeMenu(false);
+      }
+    });
+  }
+
+  #showMenu(button: HTMLElement, focus: boolean): void {
+    this.#closeMenu(false);
+    this.#refresh();
+    const menu = this.root.getElementById(button.getAttribute("aria-controls")!)!;
+    menu.hidden = false;
+    button.setAttribute("aria-expanded", "true");
+    this.#openMenu = button;
+    if (focus) {
+      menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+    }
+  }
+
+  #closeMenu(refocus: boolean): void {
+    const button = this.#openMenu;
+    if (button === null) {
+      return;
+    }
+    this.#openMenu = null;
+    button.setAttribute("aria-expanded", "false");
+    this.root.getElementById(button.getAttribute("aria-controls")!)!.hidden = true;
+    if (refocus) {
+      button.focus();
+    }
+  }
+
+  #shortcut(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+      return;
+    }
+    const key = event.key.toLowerCase();
+    const command: AppCommand | null = key === "s" ? (event.shiftKey ? "save-as" : "save")
+      : key === "z" ? (event.shiftKey ? "redo" : "undo")
+      : key === "y" ? "redo"
+      : key === "o" ? "open"
+      : null;
+    if (command === null) {
+      return;
+    }
+    // Text fields keep their own undo while they are being edited.
+    const target = event.composedPath()[0];
+    if ((command === "undo" || command === "redo") && target instanceof HTMLInputElement && target.type !== "checkbox") {
+      return;
+    }
+    event.preventDefault();
+    void this.run(command);
+  }
+}

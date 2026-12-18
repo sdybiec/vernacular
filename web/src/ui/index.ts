@@ -1,0 +1,52 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * Vernacular's user interface for the browser: standard custom elements, defined when this module
+ * is imported. `<vn-app>` is a whole application; the others can be placed on any page.
+ */
+
+import { AppElement } from "./app.ts";
+import { FormElement } from "./form.ts";
+import { NavigatorElement } from "./navigator.ts";
+import { ProblemsElement } from "./problems.ts";
+import { TableElement } from "./table.ts";
+
+export * from "./app.ts";
+export * from "./base.ts";
+export * from "./form.ts";
+export * from "./navigator.ts";
+export * from "./problems.ts";
+export * from "./table.ts";
+
+/** The elements, by tag name. */
+export const ELEMENTS = {
+  "vn-navigator": NavigatorElement,
+  "vn-table": TableElement,
+  "vn-form": FormElement,
+  "vn-problems": ProblemsElement,
+  "vn-app": AppElement,
+} as const;
+
+for (const [name, element] of Object.entries(ELEMENTS)) {
+  if (customElements.get(name) === undefined) {
+    customElements.define(name, element);
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "vn-navigator": NavigatorElement;
+    "vn-table": TableElement;
+    "vn-form": FormElement;
+    "vn-problems": ProblemsElement;
+    "vn-app": AppElement;
+  }
+}
