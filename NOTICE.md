@@ -19,33 +19,33 @@ over. Vernacular uses EMF's own validator and `java.util.regex` instead.
 
 ### Included in the p2 repository
 
-`org.vernacular.bindery.feature` ships these bundles, unmodified, at the versions Vernacular is
+`com.humanfactor.emf.vernacular.bindery.feature` ships these bundles, unmodified, at the versions Vernacular is
 built and tested with:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.bindery.core`, `com.humanfactor.bindery.engine.xmi`, `com.humanfactor.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.1.1 | Human Factor | EPL-2.0 |
-| `com.humanfactor.emf.partitioning` | Tessera 2.6.0-SNAPSHOT, built from the commit Bindery pins | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.partitioning` | Tessera 2.5.0-SNAPSHOT, built from the commit Bindery pins | Human Factor | EPL-2.0 |
 
-`org.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
-
-| Bundles | Project | Provider | License |
-|---|---|---|---|
-| `com.humanfactor.emf.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
-
-`org.vernacular.cdo.offline.feature`, for working offline against a CDO server, ships one more:
+`com.humanfactor.emf.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.emf.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.bindery.engine.cdo` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
-`org.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
+`com.humanfactor.emf.vernacular.cdo.offline.feature`, for working offline against a CDO server, ships one more:
+
+| Bundles | Project | Provider | License |
+|---|---|---|---|
+| `com.humanfactor.bindery.engine.cdo.offline` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+
+`com.humanfactor.emf.vernacular.vellum.feature`, which only applications working offline on a Vellum server install,
 ships these:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.emf.bindery.engine.vellum`, `com.humanfactor.emf.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.bindery.engine.vellum`, `com.humanfactor.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.0.1 (EMFStore-NG) | Human Factor | EPL-2.0 |
 
 ### Required, but not included
@@ -71,7 +71,7 @@ them are shipped.
 
 ### Icons
 
-The icons in `org.vernacular.validation.edit/icons`, `org.vernacular.validation.ui/icons` and
-`org.vernacular.edit/icons` were drawn for this project. The icons in
-`org.vernacular.model.edit/icons` were made by EMF's code generator (EPL-2.0), with the rest of
+The icons in `com.humanfactor.emf.vernacular.validation.edit/icons`, `com.humanfactor.emf.vernacular.validation.ui/icons` and
+`com.humanfactor.emf.vernacular.edit/icons` were drawn for this project. The icons in
+`com.humanfactor.emf.vernacular.model.edit/icons` were made by EMF's code generator (EPL-2.0), with the rest of
 that bundle's generated code.

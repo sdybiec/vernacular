@@ -1,0 +1,6 @@
+<%@ jet package="com.humanfactor.emf.vernacular.validation.codegen.templates" class="BuildPropertiesTemplate" imports="org.eclipse.emf.codegen.ecore.genmodel.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+source.. = src/
+output.. = bin/
+bin.includes = META-INF/,\
+               .

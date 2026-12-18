@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="com.humanfactor.emf.vernacular.cdo.ui.history"
+            name="History"
+            class="com.humanfactor.emf.vernacular.cdo.ui.HistoryView"/>
+   </extension>
+   <!-- The CDO engine's offline mode, for Vernacular's offline actions (CdoOffline). -->
+   <extension point="com.humanfactor.emf.vernacular.app.offlineEngines">
+      <engine class="com.humanfactor.emf.vernacular.cdo.ui.CdoOffline"/>
+   </extension>
+</plugin>

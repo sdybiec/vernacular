@@ -1,0 +1,62 @@
+/**
+ * Test model.
+ */
+package test.snapshot_library.library.app;
+
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+
+import com.humanfactor.emf.vernacular.app.ui.ModelNavigator;
+
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+
+import org.eclipse.swt.widgets.Composite;
+
+/**
+ * <!-- begin-user-doc -->
+ * The Library navigator: a tab per bounded context, declared by
+ * {@code navigator} annotations on the root class.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class LibraryNavigator extends ModelNavigator {
+	/**
+	 * The view's id.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static final String ID = "snapshot.library.app.navigator";
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected ModelDocument getDocument() {
+		return LibraryModel.getDocument();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	protected Initialization getInitialization() {
+		return LibraryCustomization.createInitialization();
+	}
+
+	/**
+	 * Lists open in table editors.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void createPartControl(Composite parent) {
+		super.createPartControl(parent);
+		setListsOpenInTables(true);
+	}
+
+}

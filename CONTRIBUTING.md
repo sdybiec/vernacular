@@ -17,7 +17,7 @@ Use the Eclipse IDE for RCP and RAP Developers, run on a JDK of at least the bun
 
 1. File > Import > General > Existing Projects into Workspace, select the clone, and check
    "Search for nested projects".
-2. Open `releng/org.vernacular.target/org.vernacular.target.target` and click "Set as Active
+2. Open `releng/com.humanfactor.emf.vernacular.target/com.humanfactor.emf.vernacular.target.target` and click "Set as Active
    Target Platform".
 3. Import Bindery's projects from its checkout beside this one (`../bindery`) the same way. The
    application bundles need them, and the target platform doesn't include Bindery: the Maven

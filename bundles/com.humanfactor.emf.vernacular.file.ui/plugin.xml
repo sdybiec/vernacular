@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.commands">
+      <command
+            id="com.humanfactor.emf.vernacular.file.ui.movePresentation"
+            name="Move Presentation to Vernacular Model File"
+            description="Moves an Ecore model's presentation annotations into a Vernacular model file"
+            defaultHandler="com.humanfactor.emf.vernacular.file.ui.MovePresentationHandler"/>
+   </extension>
+   <extension point="org.eclipse.ui.menus">
+      <menuContribution locationURI="popup:org.eclipse.ui.popup.any?after=additions">
+         <command
+               commandId="com.humanfactor.emf.vernacular.file.ui.movePresentation"
+               style="push">
+            <visibleWhen checkEnabled="false">
+               <with variable="activeMenuSelection">
+                  <count value="1"/>
+                  <iterate>
+                     <adapt type="org.eclipse.core.resources.IFile">
+                        <test property="org.eclipse.core.resources.extension" value="ecore"/>
+                     </adapt>
+                  </iterate>
+               </with>
+            </visibleWhen>
+         </command>
+      </menuContribution>
+   </extension>
+   <extension
+         id="problem"
+         name="Vernacular Model File Problem"
+         point="org.eclipse.core.resources.markers">
+      <super type="org.eclipse.core.resources.problemmarker"/>
+      <super type="org.eclipse.core.resources.textmarker"/>
+      <persistent value="true"/>
+   </extension>
+   <extension point="org.eclipse.ui.startup">
+      <startup class="com.humanfactor.emf.vernacular.file.ui.FileCheckStartup"/>
+   </extension>
+</plugin>

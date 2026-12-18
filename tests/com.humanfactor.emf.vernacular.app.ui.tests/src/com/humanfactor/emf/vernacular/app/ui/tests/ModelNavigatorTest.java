@@ -1,0 +1,202 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.app.ui.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.jface.viewers.ITreeContentProvider;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.ui.ISaveablePart;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.PlatformUI;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.NavigatorTabs;
+import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
+
+class ModelNavigatorTest {
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private PresentationAdapterFactory factory;
+	private ModelDocument document;
+	private IWorkbenchPage page;
+	private TestNavigator navigator;
+	private EObject library;
+	private EObject herbert;
+	private EObject dune;
+
+	@TempDir
+	Path folder;
+
+	@BeforeEach
+	void setUp() throws Exception {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		factory = new PresentationAdapterFactory(itemProviders,
+				Presentation.empty().label(m.writer, "{name}").label(m.book, "{title}"));
+		document = new ModelDocument(m.library, factory, DeletionRules.clearAll());
+		library = m.newLibrary("City");
+		herbert = m.newWriter("Frank Herbert");
+		dune = m.newBook("Dune");
+		m.writers(library).add(herbert);
+		m.books(library).add(dune);
+		document.createNew(URI.createFileURI(folder.resolve("city.library").toString()), library);
+		TestNavigator.document = document;
+		TestNavigator.tabs = NavigatorTabs.empty();
+		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+	}
+
+	private TestNavigator show() throws Exception {
+		navigator = (TestNavigator) page.showView("com.humanfactor.emf.vernacular.app.ui.tests.navigator");
+		return navigator;
+	}
+
+	@AfterEach
+	void tearDown() {
+		if (navigator != null) {
+			page.hideView(navigator);
+		}
+		factory.dispose();
+		itemProviders.dispose();
+		document.close();
+	}
+
+	private static List<Object> elements(TreeViewer viewer) {
+		return List.of(((ITreeContentProvider) viewer.getContentProvider()).getElements(viewer.getInput()));
+	}
+
+	private Tab tab(String title) {
+		return navigator.getTabs().stream().filter(t -> t.title().equals(title)).findFirst().orElseThrow();
+	}
+
+	@Test
+	void oneTabPerBoundedContextShowingItsObjectsDirectly() throws Exception {
+		show();
+		assertEquals(List.of("Writers", "Books"), navigator.getTabs().stream().map(Tab::title).toList());
+		assertEquals(List.of(herbert), elements(navigator.getViewer(tab("Writers"))));
+		assertEquals(List.of(dune), elements(navigator.getViewer(tab("Books"))),
+				"a single grouped reference: no group node");
+		assertSame(library, ((ITreeContentProvider) navigator.getViewer(tab("Books")).getContentProvider())
+				.getParent(dune), "the top level's parent is the root");
+	}
+
+	@Test
+	void aTabWithSeveralReferencesShowsTheirGroups() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().tabs(m.library, "Everything: writers, books");
+		show();
+		List<Object> top = elements(navigator.getViewer(tab("Everything")));
+		assertEquals(2, top.size());
+		assertInstanceOf(FeatureGroup.class, top.get(0));
+	}
+
+	@Test
+	void followsTheDocument() throws Exception {
+		show();
+		TreeViewer books = navigator.getViewer(tab("Books"));
+		document.close();
+		assertTrue(elements(books).isEmpty());
+		document.createNew(URI.createFileURI(folder.resolve("other.library").toString()));
+		assertSame(document.getRoot(), books.getInput());
+		assertSame(document.getEditingDomain(), navigator.getEditingDomain());
+		assertSame(document.getEditingDomain(), navigator.getMenu(tab("Books")).getEditingDomain(),
+				"each model has its own domain, and the menus run commands in the open one's");
+	}
+
+	@Test
+	void theSiteSelectionIsTheShowingTabs() throws Exception {
+		show();
+		Tab books = tab("Books");
+		navigator.showTab(books);
+		navigator.getViewer(books).setSelection(new StructuredSelection(dune), true);
+		IStructuredSelection selection = (IStructuredSelection) navigator.getSite().getSelectionProvider()
+				.getSelection();
+		assertEquals(List.of(dune), selection.toList());
+		navigator.showTab(tab("Writers"));
+		assertTrue(navigator.getSite().getSelectionProvider().getSelection().isEmpty());
+	}
+
+	@Test
+	void newChildOnAnEmptyTabAddsToItsList() throws Exception {
+		show();
+		Tab books = tab("Books");
+		navigator.getViewer(books).setSelection(StructuredSelection.EMPTY);
+		MenuManager menu = new MenuManager();
+		navigator.getMenu(books).menuAboutToShow(menu);
+		List<IAction> children = new ArrayList<>();
+		for (IContributionItem item : menu.getItems()) {
+			if (item instanceof MenuManager submenu && submenu.getMenuText().equals("&New Child")) {
+				for (IContributionItem child : submenu.getItems()) {
+					children.add(((ActionContributionItem) child).getAction());
+				}
+			}
+		}
+		assertEquals(2, children.size(), "Book and Novel, not writers");
+		children.get(0).run();
+		assertEquals(2, m.books(library).size());
+		assertEquals(2, elements(navigator.getViewer(books)).size());
+	}
+
+	@Test
+	void openersHandleDoubleClicks() throws Exception {
+		show();
+		List<EObject> opened = new ArrayList<>();
+		navigator.setOpener(m.book, opened::add);
+		TreeViewer books = navigator.getViewer(tab("Books"));
+		books.setSelection(new StructuredSelection(dune));
+		org.eclipse.swt.widgets.Tree tree = books.getTree();
+		tree.notifyListeners(org.eclipse.swt.SWT.DefaultSelection, new org.eclipse.swt.widgets.Event());
+		assertEquals(List.of(dune), opened);
+	}
+
+	@Test
+	void showsAndSavesTheDocumentsDirtyState() throws Exception {
+		show();
+		List<Integer> properties = new ArrayList<>();
+		navigator.addPropertyListener((source, property) -> properties.add(property));
+		assertFalse(navigator.isDirty(), "Bindery stores a new model at once");
+		assertTrue(Files.exists(folder.resolve("city.library")));
+		EditingDomain domain = navigator.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, dune, m.bookTitle, "Dune Messiah"));
+		assertTrue(navigator.isDirty());
+		assertTrue(properties.contains(ISaveablePart.PROP_DIRTY));
+		navigator.doSave(null);
+		assertFalse(navigator.isDirty());
+		assertTrue(Files.readString(folder.resolve("city.library")).contains("Dune Messiah"));
+		assertFalse(navigator.isSaveOnCloseNeeded(), "closing the view leaves the model open");
+	}
+}

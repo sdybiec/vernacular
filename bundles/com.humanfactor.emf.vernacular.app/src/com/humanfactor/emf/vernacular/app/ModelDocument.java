@@ -1,0 +1,1439 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.app;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.CommandWrapper;
+import org.eclipse.emf.common.command.CompoundCommand;
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.util.BasicDiagnostic;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.plugin.EcorePlugin;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.util.Diagnostician;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
+import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
+import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.find.Finder;
+import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
+import com.humanfactor.emf.vernacular.edit.behavior.Reactions;
+import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatures;
+import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
+
+import com.humanfactor.bindery.core.AdapterFactoryProvider;
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocument.UnsavedChanges;
+import com.humanfactor.bindery.core.EDocumentCommandStack;
+import com.humanfactor.bindery.core.EDocumentBranches;
+import com.humanfactor.bindery.core.EDocumentCommit;
+import com.humanfactor.bindery.core.EDocumentHistory;
+import com.humanfactor.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.bindery.core.EDocumentEditingDomainFactory;
+import com.humanfactor.bindery.core.EDocumentEngines;
+import com.humanfactor.bindery.core.EDocumentListener;
+import com.humanfactor.bindery.core.EDocumentLocks;
+import com.humanfactor.bindery.core.EDocumentStackOperation;
+import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.bindery.core.EDocumentWarningHandler;
+
+/**
+ * The one model an application opens, shared by every editor and view, stored
+ * through <a href="https://github.com/sdybiec/Bindery">Bindery</a>.
+ * <p>
+ * Bindery does the persistence: New, Open, Save, Save As and Close run on the
+ * engine that owns the model's URI (XMI files by default), and a model saved
+ * with an older version of its metamodel is upgraded with Cambium as it opens,
+ * once the {@linkplain #setWarningHandler warning handler} agrees.
+ * <p>
+ * Each open model has its own editing domain, built on the Bindery
+ * document's command stack and resource set; the command stack holds the
+ * dirty state. By default it is a {@link VernacularEditingDomain};
+ * {@link #setDomains(DocumentDomains)} makes other kinds, such as
+ * transactional ones. {@link #getEditingDomain()} is the open model's domain, so
+ * parts ask for it again when a model {@linkplain DocumentListener#opened opens}
+ * or {@linkplain DocumentListener#closed closes}; while no model is open it is
+ * an empty domain. The item providers and the validation stay the same for the
+ * document's whole life.
+ * <p>
+ * Operations return a {@link Diagnostic} instead of throwing. Failures from
+ * Bindery are its {@code EDOC-nnn} diagnostics, whose messages name the model
+ * by its display name; an action a warning's answer cancelled returns a
+ * {@link Diagnostic#CANCEL} diagnostic holding the warning. A failed open
+ * leaves the model that was open before as it was.
+ */
+public class ModelDocument {
+
+	/** The source of this class's own diagnostics; Bindery's have Bindery's source. */
+	public static final String DIAGNOSTIC_SOURCE = "com.humanfactor.emf.vernacular.app";
+
+	/**
+	 * The code of the {@link Diagnostic#CANCEL} that {@link #save()} and
+	 * {@link #saveAs(URI)} return when the save confirmer declines the
+	 * participants' warnings: the user chose not to save, so nothing failed.
+	 */
+	public static final int SAVE_DECLINED = 1;
+
+	private final EClass rootClass;
+	private final AdapterFactory adapterFactory;
+
+	private final List<LabelLayer> labelLayers = new java.util.concurrent.CopyOnWriteArrayList<>();
+	private final DeletionRules deletionRules;
+	private final List<DocumentListener> listeners = new CopyOnWriteArrayList<>();
+	private final Map<String, Object> options = new HashMap<>();
+	private final EDocumentCommandStack.SaveNeededListener saveNeededListener = (stack,
+			saveNeeded) -> fireDirtyIfChanged();
+	/** Makes each command executed, undone or redone one batch of changes. */
+	private final EDocumentCommandStack.ExecutionListener batching = new EDocumentCommandStack.ExecutionListener() {
+		/** The batches each running command began, so each ends the one it began. */
+		private final java.util.Deque<ChangeBatches> begun = new java.util.ArrayDeque<>();
+
+		@Override
+		public void started(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			ChangeBatches current = batches;
+			if (current != null) {
+				current.begin();
+			}
+			begun.push(current == null ? NO_BATCHES : current);
+		}
+
+		@Override
+		public void ended(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			ChangeBatches started = begun.isEmpty() ? NO_BATCHES : begun.pop();
+			if (started != NO_BATCHES) {
+				started.end();
+			}
+		}
+	};
+	private static final ChangeBatches NO_BATCHES = new ChangeBatches();
+	private Reactions reactions;
+	/** Stops reactions that the domains run in their own way, or {@code null}. */
+	private Runnable ownReactions;
+	private static volatile DocumentDomains defaultDomains = DocumentDomains.STANDARD;
+	private DocumentDomains domains = defaultDomains;
+	/** For each Bindery action running, what ends the changes allowed in the domains it made. */
+	private final java.util.Deque<List<Runnable>> binderyActions = new java.util.ArrayDeque<>();
+	/**
+	 * Tells the reactions when the command stack starts executing, undoing or
+	 * redoing a command; added after the batching, so the reactions it undoes
+	 * are in the batch.
+	 */
+	private final EDocumentCommandStack.ExecutionListener reactionsStarting = new EDocumentCommandStack.ExecutionListener() {
+		@Override
+		public void started(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			Reactions current = reactions;
+			if (current != null) {
+				current.started(kind(execution), command);
+			}
+		}
+	};
+	/**
+	 * Tells the reactions when the command stack has ended executing, undoing
+	 * or redoing a command; added before the batching, so the reactions it
+	 * runs are in the batch.
+	 */
+	private final EDocumentCommandStack.ExecutionListener reactionsEnding = new EDocumentCommandStack.ExecutionListener() {
+		@Override
+		public void ended(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
+			Reactions current = reactions;
+			if (current != null) {
+				boolean done = command != null && (execution == EDocumentCommandStack.Execution.UNDO
+						? stack.getRedoCommand() == command
+						: stack.getUndoCommand() == command);
+				current.ended(kind(execution), command, done);
+			}
+		}
+	};
+
+	private static Reactions.Kind kind(EDocumentCommandStack.Execution execution) {
+		return switch (execution) {
+		case EXECUTE -> Reactions.Kind.EXECUTE;
+		case UNDO -> Reactions.Kind.UNDO;
+		case REDO -> Reactions.Kind.REDO;
+		};
+	}
+
+	private ChangeBatches batches;
+	/** Runs the events of a shared model's incoming commits: by default at once, in a workbench on the display thread. */
+	private java.util.concurrent.Executor sharedEvents = Runnable::run;
+	/** Whether objects of the shared model are in conflict with other users' commits. */
+	private volatile boolean conflicts;
+
+	/**
+	 * Treats each commit another user makes to a shared model as one change
+	 * batch, in which reactions don't run: that user's application ran them
+	 * (SPI-11: {@code updating} comes before the commit's notifications and
+	 * {@code updated} after them, both on the engine's thread).
+	 */
+	private final EDocumentListener incoming = new EDocumentListener() {
+		@Override
+		public void updating(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			Reactions current = reactions;
+			if (current != null) {
+				current.setPaused(true);
+			}
+			ChangeBatches current2 = batches;
+			if (current2 != null) {
+				current2.begin();
+			}
+		}
+
+		@Override
+		public void updated(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			try {
+				endIncoming();
+			} finally {
+				Reactions current = reactions;
+				if (current != null) {
+					current.setPaused(false);
+				}
+			}
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					updateConflicts();
+					fire(listener -> listener.changedByOthers(ModelDocument.this));
+				}
+			});
+		}
+
+		@Override
+		public void serverChanged(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					fire(listener -> listener.serverChanged(ModelDocument.this));
+				}
+			});
+		}
+	};
+
+	/** Notices conflicts resolved by Rollback, which empties the command stack. */
+	private final org.eclipse.emf.common.command.CommandStackListener conflictWatch = event -> {
+		if (conflicts) {
+			sharedEvents.execute(this::updateConflicts);
+		}
+	};
+
+	private EDocumentEngines engines;
+	private EDocument edocument;
+	private AdapterFactoryEditingDomain domain;
+	private boolean lastDirty;
+	private EditorValidation validation;
+	private final Finder finder = new Finder()
+			.setServerSearch(new QuerySearch(() -> edocument == null ? null : edocument.getQueries()));
+	private final List<Importer> importers = new CopyOnWriteArrayList<>();
+	private final List<Exporter> exporters = new CopyOnWriteArrayList<>();
+	private DerivedFeatures derivedFeatures = DerivedFeatures.fromAnnotations();
+	private Behavior behavior;
+	private DerivedFeatureNotifier derivedFeatureNotifier;
+	private com.humanfactor.emf.vernacular.edit.Interaction interaction = com.humanfactor.emf.vernacular.edit.Interaction.fromAnnotations();
+	private com.humanfactor.emf.vernacular.edit.diagram.Diagrams diagrams = com.humanfactor.emf.vernacular.edit.diagram.Diagrams.fromAnnotations();
+	private final List<SaveParticipant> saveParticipants = new CopyOnWriteArrayList<>();
+	private boolean refuseSaveWithErrors;
+	/** For a document showing a past commit, the document of the model as it is now. */
+	private ModelDocument present;
+	/** For a document showing a past commit, that commit. */
+	private EDocumentCommit commit;
+	private Predicate<List<String>> saveConfirmer = warnings -> true;
+
+	/**
+	 * @param rootClass      the class of the model's root object
+	 * @param adapterFactory the item providers, such as a
+	 *                       {@link com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory}
+	 * @param deletionRules  the rules for deleting objects
+	 */
+	public ModelDocument(EClass rootClass, AdapterFactory adapterFactory, DeletionRules deletionRules) {
+		this.rootClass = rootClass;
+		this.adapterFactory = adapterFactory;
+		this.deletionRules = deletionRules;
+		this.domain = newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false);
+	}
+
+	/**
+	 * Makes this document's editing domains and command stacks with
+	 * {@code domains}, such as {@code com.humanfactor.emf.vernacular.transaction}'s
+	 * transactional ones; by default {@link DocumentDomains#STANDARD}. Set it
+	 * while no model is open.
+	 *
+	 * @throws IllegalStateException if a model is open
+	 */
+	public void setDomains(DocumentDomains domains) {
+		if (edocument != null) {
+			throw new IllegalStateException("Set the domains while no model is open");
+		}
+		this.domains = Objects.requireNonNull(domains, "domains");
+		this.domain = newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false);
+		if (validation != null) {
+			validation.setEditingDomain(domain);
+		}
+	}
+
+	/** What makes this document's editing domains and command stacks. */
+	public DocumentDomains getDomains() {
+		return domains;
+	}
+
+	/**
+	 * What makes the editing domains and command stacks of the documents created
+	 * after this, until one sets its own with {@link #setDomains}; at first
+	 * {@link DocumentDomains#STANDARD}. Lets a whole application, or a test run,
+	 * use other domains without changing the code that creates its documents.
+	 */
+	public static void setDefaultDomains(DocumentDomains domains) {
+		defaultDomains = Objects.requireNonNull(domains, "domains");
+	}
+
+	/** What makes the editing domains of documents created from now on. */
+	public static DocumentDomains getDefaultDomains() {
+		return defaultDomains;
+	}
+
+	/** Makes a model's package known to a resource set, so that models of dynamic packages load. */
+	private static void register(ResourceSet resourceSet, EPackage ePackage) {
+		if (ePackage == null || ePackage.getNsURI() == null) {
+			return;
+		}
+		resourceSet.getPackageRegistry().putIfAbsent(ePackage.getNsURI(), ePackage);
+		ePackage.getESubpackages().forEach(sub -> register(resourceSet, sub));
+	}
+
+	/**
+	 * The Bindery engines that store models: by default
+	 * {@link EDocumentEngines#getDefault()}, which in Eclipse holds every
+	 * registered engine.
+	 */
+	public EDocumentEngines getEngines() {
+		return engines != null ? engines : EDocumentEngines.getDefault();
+	}
+
+	/**
+	 * Runs the events of a shared model's incoming commits, the listeners'
+	 * {@link DocumentListener#changedByOthers changedByOthers} and
+	 * {@link DocumentListener#conflictsChanged conflictsChanged}, with an
+	 * executor: a workbench application gives the display's {@code asyncExec}.
+	 * By default they run at once, on the engine's thread.
+	 */
+	public void setSharedEventExecutor(java.util.concurrent.Executor executor) {
+		this.sharedEvents = Objects.requireNonNull(executor, "executor");
+	}
+
+	/**
+	 * Why an object of a shared model can't be changed: another user holds
+	 * its lock. Such objects' features are read-only, and commands that would
+	 * change them can't be executed.
+	 */
+	private static String lockedByOthers(EDocument document, EObject object) {
+		if (!document.isOpen() || object.eResource() == null) {
+			return null;
+		}
+		EDocumentLocks locks = document.getLocks();
+		if (locks == null || locks.getLockState(object) != EDocumentLocks.LockState.OTHERS) {
+			return null;
+		}
+		String holder = locks.getLockHolder(object);
+		return holder == null || holder.isBlank() ? "locked by another user" : "locked by " + holder;
+	}
+
+	/** Whether the open model is shared through a server, so other users' commits change it. */
+	public boolean isShared() {
+		return edocument != null && edocument.getConflicts() != null;
+	}
+
+	/**
+	 * Whether objects of the shared model are in conflict with other users'
+	 * commits. While they are, Undo and Redo are off.
+	 */
+	public boolean hasConflicts() {
+		return conflicts;
+	}
+
+	/** Checks the shared model's conflicts again and tells the listeners if that changed. */
+	private void updateConflicts() {
+		EDocument current = edocument;
+		boolean now = current != null && current.getConflicts() != null
+				&& !current.getConflicts().getConflicts().isEmpty();
+		if (now != conflicts) {
+			conflicts = now;
+			if (current != null && current.getCommandStack() instanceof UndoBlocking blocking) {
+				blocking.setUndoBlocked(now);
+			}
+			fire(listener -> listener.conflictsChanged(this, now));
+		}
+	}
+
+	/**
+	 * An action of the open model's engine that brings other users' changes
+	 * in, such as an offline engine's Update, Sync or Resolve.
+	 */
+	@FunctionalInterface
+	public interface IncomingAction {
+		/** @param document the open model's Bindery document */
+		void run(EDocument document) throws EDocumentException;
+	}
+
+	/**
+	 * Runs an action that brings other users' changes in as one change batch,
+	 * in which reactions don't run, as for another user's commit to a model
+	 * shared online. For engines that tell listeners only {@code updated},
+	 * after the changes, such as Bindery's offline engines: an online engine
+	 * starts the batch itself with {@code updating}. Afterward the listeners
+	 * hear {@link DocumentListener#changedByOthers changedByOthers}, if the
+	 * engine said the model was updated, and
+	 * {@link DocumentListener#conflictsChanged conflictsChanged}, if the action
+	 * found or resolved conflicts, through the shared event executor.
+	 *
+	 * @return OK, or the action's error, such as EDOC-702 when an offline
+	 *         Update conflicts
+	 */
+	public Diagnostic bringIn(IncomingAction action) {
+		Objects.requireNonNull(action, "action");
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		EDocument current = edocument;
+		incoming.updating(current);
+		try {
+			bindery(domain, () -> {
+				action.run(current);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		} finally {
+			// The engine ends the batch when it tells listeners updated; an action that changed nothing doesn't.
+			endIncoming();
+			Reactions paused = reactions;
+			if (paused != null) {
+				paused.setPaused(false);
+			}
+			sharedEvents.execute(() -> {
+				if (current == edocument) {
+					updateConflicts();
+				}
+			});
+			fireDirtyIfChanged();
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Ends the change batch of other users' changes. Ending it sends only the
+	 * derived values' notifications, which change nothing stored, but EMF
+	 * marks a resource modified on any notification: a resource the engine
+	 * has just saved, as an offline engine's Update does before it tells
+	 * listeners {@code updated}, stays unmodified.
+	 */
+	private void endIncoming() {
+		ChangeBatches current = batches;
+		if (current == null || !current.isOpen()) {
+			return;
+		}
+		List<org.eclipse.emf.ecore.resource.Resource> unmodified = new ArrayList<>();
+		AdapterFactoryEditingDomain open = domain;
+		if (open != null) {
+			for (org.eclipse.emf.ecore.resource.Resource resource : open.getResourceSet().getResources()) {
+				if (resource.isTrackingModification() && !resource.isModified()) {
+					unmodified.add(resource);
+				}
+			}
+		}
+		try {
+			current.end();
+		} finally {
+			unmodified.forEach(resource -> resource.setModified(false));
+		}
+	}
+
+	/** Stores models with other engines, such as in tests. Change it while no model is open. */
+	public void setEngines(EDocumentEngines engines) {
+		this.engines = engines;
+	}
+
+	/**
+	 * Answers Bindery's warnings partway through an action: whether to replace a
+	 * model already stored at a URI (EDOC-103), whether to upgrade a model saved
+	 * with an older metamodel version (EDOC-202), and the like. Without one,
+	 * every warning cancels its action.
+	 */
+	public void setWarningHandler(EDocumentWarningHandler handler) {
+		if (handler == null) {
+			options.remove(EDocument.OPTION_WARNING_HANDLER);
+		} else {
+			options.put(EDocument.OPTION_WARNING_HANDLER, handler);
+		}
+	}
+
+	/**
+	 * Bindery options for every action, such as the warning handler. The
+	 * document adds the adapter factory and editing domain options itself.
+	 */
+	public Map<String, Object> getOptions() {
+		return options;
+	}
+
+	/**
+	 * Validates every model this document opens from now on: problems are kept
+	 * current as the user edits, and {@link #getLabelAdapterFactory()} adds
+	 * overlays to icons. Call it once, before any part shows the document.
+	 *
+	 * @throws IllegalStateException if validation is already enabled
+	 */
+	public EditorValidation enableValidation(VernacularValidator validator) {
+		if (validation != null) {
+			throw new IllegalStateException("Validation is already enabled");
+		}
+		validation = new EditorValidation(domain, validator);
+		return validation;
+	}
+
+	/**
+	 * Sets what the model's derived features are computed from; by default
+	 * from the model's {@code dependsOn} annotations. Each model opened from
+	 * then on notifies changes to its derived features, if the root's package
+	 * declares any.
+	 */
+	public void setDerivedFeatures(DerivedFeatures derivedFeatures) {
+		this.derivedFeatures = Objects.requireNonNull(derivedFeatures);
+	}
+
+	public DerivedFeatures getDerivedFeatures() {
+		return derivedFeatures;
+	}
+
+	/**
+	 * Sets the behavior written in code, such as derived values and
+	 * operations, and installs it for the root's package. Each model opened
+	 * from then on also notifies changes to the derived values it registered
+	 * with paths, each operation it implements is added to the
+	 * {@linkplain #getInteraction() interaction} as an object action, and its
+	 * reactions follow the changes to the open model. Returns what
+	 * couldn't take effect, which is also logged: registrations on generated
+	 * features whose Ecore doesn't declare {@link Behavior#DELEGATE_URI}.
+	 */
+	public List<String> setBehavior(Behavior behavior) {
+		this.behavior = Objects.requireNonNull(behavior);
+		List<String> problems = behavior.install(rootClass.getEPackage());
+		addOperationActions();
+		attachReactions();
+		for (String problem : problems) {
+			EcorePlugin.INSTANCE.log(problem);
+		}
+		return problems;
+	}
+
+	/** Runs the behavior's reactions for the open model, if it has any. */
+	private void attachReactions() {
+		if (reactions != null) {
+			reactions.detach();
+			reactions = null;
+		}
+		if (ownReactions != null) {
+			ownReactions.run();
+			ownReactions = null;
+		}
+		if (edocument != null && behavior != null && behavior.hasReactions()) {
+			ownReactions = domains.attachReactions(domain, behavior);
+			if (ownReactions == null) {
+				reactions = Reactions.attach(domain, behavior);
+			}
+		}
+	}
+
+	/** Adds the behavior's operation actions to the interaction, unless it already has them. */
+	private void addOperationActions() {
+		if (behavior == null) {
+			return;
+		}
+		for (ObjectAction action : behavior.getActions()) {
+			if (interaction.getActions().stream().noneMatch(a -> a.getId().equals(action.getId()))) {
+				interaction.action(action);
+			}
+		}
+	}
+
+	/** The behavior written in code, or {@code null} if none was set. */
+	public Behavior getBehavior() {
+		return behavior;
+	}
+
+	/**
+	 * Sets the object actions and the drop, copy and paste policies; by
+	 * default {@link com.humanfactor.emf.vernacular.edit.Interaction#fromAnnotations()}. The
+	 * editing domain follows the policies, and the navigator and editors offer
+	 * the actions unless they override {@code getInteraction()}.
+	 */
+	public void setInteraction(com.humanfactor.emf.vernacular.edit.Interaction interaction) {
+		this.interaction = Objects.requireNonNull(interaction);
+		addOperationActions();
+		VernacularCommands.of(domain).setInteraction(interaction);
+	}
+
+	public com.humanfactor.emf.vernacular.edit.Interaction getInteraction() {
+		return interaction;
+	}
+
+	/**
+	 * Sets the diagrams the document's objects can be opened as, by default
+	 * {@link com.humanfactor.emf.vernacular.edit.diagram.Diagrams#fromAnnotations()}: those
+	 * declared in Vernacular model files and annotations. Add diagrams declared
+	 * in code to that registry.
+	 */
+	public void setDiagrams(com.humanfactor.emf.vernacular.edit.diagram.Diagrams diagrams) {
+		this.diagrams = Objects.requireNonNull(diagrams);
+	}
+
+	public com.humanfactor.emf.vernacular.edit.diagram.Diagrams getDiagrams() {
+		return diagrams;
+	}
+
+	/**
+	 * The document's search, which Edit &gt; Find uses; add
+	 * {@linkplain Finder#addProvider search providers} to it.
+	 */
+	public Finder getFinder() {
+		return finder;
+	}
+
+	/** Adds an importer, which File &gt; Import lists. */
+	public void addImporter(Importer importer) {
+		importers.add(Objects.requireNonNull(importer, "importer"));
+	}
+
+	public void removeImporter(Importer importer) {
+		importers.remove(importer);
+	}
+
+	/** The importers, in the order they were added. */
+	public List<Importer> getImporters() {
+		return List.copyOf(importers);
+	}
+
+	/** Adds an exporter, which File &gt; Export lists. */
+	public void addExporter(Exporter exporter) {
+		exporters.add(Objects.requireNonNull(exporter, "exporter"));
+	}
+
+	public void removeExporter(Exporter exporter) {
+		exporters.remove(exporter);
+	}
+
+	/** The exporters, in the order they were added. */
+	public List<Exporter> getExporters() {
+		return List.copyOf(exporters);
+	}
+
+	/**
+	 * Imports {@code source} into the open model with an importer, as one
+	 * command labeled "Import from" the file, so one Undo reverses it.
+	 */
+	public Diagnostic importFrom(Importer importer, URI source) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		Command command;
+		try {
+			command = importer.read(this, source);
+		} catch (IOException | RuntimeException e) {
+			return error(source.lastSegment() + " could not be imported: " + e.getMessage());
+		}
+		if (command == null) {
+			return error(source.lastSegment() + " has nothing to import.");
+		}
+		Command labeled = new CommandWrapper("Import from " + source.lastSegment(), importer.getName(), command);
+		if (!getModelAccess().execute(labeled)) {
+			return error(source.lastSegment() + " could not be imported: the model may be read-only, or the "
+					+ "import doesn't fit it.");
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/** Exports the open model to {@code target} with an exporter. */
+	public Diagnostic exportTo(Exporter exporter, URI target) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		try {
+			exporter.write(this, target);
+		} catch (IOException | RuntimeException e) {
+			return error(target.lastSegment() + " could not be written: " + e.getMessage());
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/** The document's validation, or {@code null} if it is not enabled. */
+	public EditorValidation getValidation() {
+		return validation;
+	}
+
+	/**
+	 * The item providers to label objects with: with problem overlays when
+	 * validation is enabled, and each {@linkplain #addLabelLayer layer} on top.
+	 */
+	public AdapterFactory getLabelAdapterFactory() {
+		AdapterFactory labels = validation != null ? validation.getAdapterFactory() : adapterFactory;
+		for (LabelLayer layer : labelLayers) {
+			labels = layer.over(labels);
+		}
+		return labels;
+	}
+
+	/**
+	 * Adds a layer to the item providers objects are labeled with, such as
+	 * overlays showing each object's state on a server. Layers apply in the
+	 * order added, over validation's overlays. Add them before any part shows
+	 * the document.
+	 *
+	 * @param layer makes the layer over the item providers below it, once for
+	 *              each set of item providers below
+	 */
+	public void addLabelLayer(java.util.function.UnaryOperator<AdapterFactory> layer) {
+		labelLayers.add(new LabelLayer(Objects.requireNonNull(layer, "layer")));
+	}
+
+	/** A label layer, made once over each adapter factory below it. */
+	private static final class LabelLayer {
+		private final java.util.function.UnaryOperator<AdapterFactory> make;
+		private AdapterFactory below;
+		private AdapterFactory made;
+
+		LabelLayer(java.util.function.UnaryOperator<AdapterFactory> make) {
+			this.make = make;
+		}
+
+		synchronized AdapterFactory over(AdapterFactory factory) {
+			if (factory != below) {
+				below = factory;
+				made = Objects.requireNonNull(make.apply(factory), "layer");
+			}
+			return made;
+		}
+	}
+
+	/**
+	 * How to change and read the open model: commands executed through it can be
+	 * undone, and are one batch of changes each.
+	 */
+	public ModelAccess getModelAccess() {
+		return ModelAccess.of(domain);
+	}
+
+	/** The open model's editing domain; an empty domain while no model is open. */
+	public AdapterFactoryEditingDomain getEditingDomain() {
+		return domain;
+	}
+
+	/** The open model's Bindery document, or {@code null} when no model is open. */
+	public EDocument getEDocument() {
+		return edocument;
+	}
+
+	public EClass getRootClass() {
+		return rootClass;
+	}
+
+	/** The model's root object, or {@code null} when no model is open. */
+	public EObject getRoot() {
+		return edocument == null ? null : edocument.getRoot();
+	}
+
+	/** Where the model is stored, or {@code null} when no model is open. */
+	public URI getURI() {
+		return edocument == null ? null : edocument.getURI();
+	}
+
+	/** The model's name for messages and titles, such as {@code Orders}; {@code null} when no model is open. */
+	public String getDisplayName() {
+		return edocument == null ? null : edocument.getDisplayName();
+	}
+
+	public boolean isOpen() {
+		return edocument != null;
+	}
+
+	/** Whether the open model was opened read-only: it can be saved only with Save As. */
+	public boolean isReadOnly() {
+		return edocument != null && edocument.isReadOnly();
+	}
+
+	/** Whether the model has changes not yet saved, including an upgrade it was opened with. */
+	public boolean isDirty() {
+		return edocument != null && edocument.isSaveNeeded();
+	}
+
+	public void addListener(DocumentListener listener) {
+		listeners.add(listener);
+	}
+
+	public void removeListener(DocumentListener listener) {
+		listeners.remove(listener);
+	}
+
+	/** Stores a new model with a new root object at a URI, and opens it in place of the open one. */
+	public Diagnostic createNew(URI uri) {
+		return createNew(uri, EcoreUtil.create(rootClass));
+	}
+
+	/**
+	 * Stores a new model with a root object at a URI, and opens it in place of
+	 * the open one. If a model is already stored there, the warning handler is
+	 * asked whether to replace it (EDOC-103).
+	 */
+	public Diagnostic createNew(URI uri, EObject root) {
+		if (!rootClass.isInstance(root)) {
+			return error("The root of a new model must be a " + rootClass.getName() + ", not a "
+					+ root.eClass().getName() + ".");
+		}
+		EDocument created;
+		try {
+			created = bindery(null, () -> getEngines().create(uri, root, actionOptions(), null));
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		if (created.getConflicts() != null && !domains.supportsSharedModels()) {
+			closeQuietly(created);
+			return unshareable(created);
+		}
+		replace(created);
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Opens the model stored at a URI, in place of the open one. If it cannot be
+	 * opened, or its root is not of the root class, the open model stays. A
+	 * model saved with an older metamodel version opens upgraded, and dirty,
+	 * once the warning handler agrees (EDOC-202).
+	 */
+	public Diagnostic open(URI uri) {
+		return open(uri, false);
+	}
+
+	/**
+	 * Opens the model stored at a URI read-only: it can be saved only with Save
+	 * As. A model saved with an older metamodel version opens upgraded without
+	 * asking, and its file stays as it was.
+	 */
+	public Diagnostic openReadOnly(URI uri) {
+		return open(uri, true);
+	}
+
+	private Diagnostic open(URI uri, boolean readOnly) {
+		if (edocument != null && edocument.getURI().equals(uri)) {
+			return Diagnostic.OK_INSTANCE;
+		}
+		Map<String, Object> openOptions = actionOptions();
+		if (readOnly) {
+			openOptions.put(EDocument.OPTION_READ_ONLY, Boolean.TRUE);
+		}
+		EDocument opened;
+		try {
+			opened = bindery(null, () -> getEngines().open(uri, openOptions, null));
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		if (opened.getConflicts() != null && !domains.supportsSharedModels()) {
+			closeQuietly(opened);
+			return unshareable(opened);
+		}
+		EObject root = opened.getRoot();
+		if (root == null || !rootClass.isInstance(root)) {
+			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			closeQuietly(opened);
+			return error(opened.getDisplayName() + " holds " + what + ", not a " + rootClass.getName() + ".");
+		}
+		replace(opened);
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Adds a participant in every save of this document, after those already
+	 * added.
+	 */
+	public void addSaveParticipant(SaveParticipant participant) {
+		saveParticipants.add(Objects.requireNonNull(participant));
+	}
+
+	public void removeSaveParticipant(SaveParticipant participant) {
+		saveParticipants.remove(participant);
+	}
+
+	/**
+	 * Whether a save is refused while validation finds errors in the model:
+	 * with the validator {@linkplain #enableValidation enabled}, else EMF's
+	 * own checks. Off by default.
+	 */
+	public void setRefuseSaveWithErrors(boolean refuse) {
+		this.refuseSaveWithErrors = refuse;
+	}
+
+	public boolean isRefuseSaveWithErrors() {
+		return refuseSaveWithErrors;
+	}
+
+	/**
+	 * Decides whether to save despite the save participants' warnings, given
+	 * their messages; by default the save goes ahead, and its result is a
+	 * warning listing them. A user interface asks the user.
+	 */
+	public void setSaveConfirmer(Predicate<List<String>> confirmer) {
+		this.saveConfirmer = Objects.requireNonNull(confirmer);
+	}
+
+	/**
+	 * Checks a save with its participants and, if it may go ahead, makes
+	 * their changes. Returns {@code null} if the save may go ahead without
+	 * warnings, a warning listing the warnings the confirmer accepted, or an
+	 * error or cancellation that stops the save.
+	 */
+	private Diagnostic beforeSave() {
+		List<String> refusals = new ArrayList<>();
+		List<String> warnings = new ArrayList<>();
+		for (SaveParticipant participant : saveParticipants) {
+			SaveCheck check = participant.check(this);
+			if (check == null || check.kind() == SaveCheck.Kind.OK) {
+				continue;
+			}
+			(check.kind() == SaveCheck.Kind.REFUSE ? refusals : warnings).add(check.message());
+		}
+		if (refuseSaveWithErrors) {
+			Diagnostic validated = validation != null ? validation.getValidator().validateTree(getRoot())
+					: Diagnostician.INSTANCE.validate(getRoot());
+			if (validated.getSeverity() >= Diagnostic.ERROR) {
+				long errors = validated.getChildren().stream().filter(d -> d.getSeverity() >= Diagnostic.ERROR)
+						.count();
+				refusals.add("The model has " + (errors == 1 ? "a validation error" : errors + " validation errors")
+						+ "; correct " + (errors == 1 ? "it" : "them") + " before saving.");
+			}
+		}
+		if (!refusals.isEmpty()) {
+			return list(Diagnostic.ERROR, 0, "The model was not saved.", refusals);
+		}
+		if (!warnings.isEmpty() && !saveConfirmer.test(List.copyOf(warnings))) {
+			return list(Diagnostic.CANCEL, SAVE_DECLINED, "The model was not saved.", warnings);
+		}
+		List<Command> changes = new ArrayList<>();
+		for (SaveParticipant participant : saveParticipants) {
+			Command change = participant.beforeSave(this);
+			if (change != null) {
+				changes.add(change);
+			}
+		}
+		if (!changes.isEmpty()) {
+			Command change = changes.size() == 1 ? changes.get(0) : new CompoundCommand("Before Saving", changes);
+			if (!getModelAccess().execute(change)) {
+				return error("The changes to make before saving could not be made; the model was not saved.");
+			}
+		}
+		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, 0, "Saved despite warnings.", warnings);
+	}
+
+	private static Diagnostic list(int severity, int code, String message, List<String> reasons) {
+		BasicDiagnostic diagnostic = new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, code, message, null);
+		for (String reason : reasons) {
+			diagnostic.add(new BasicDiagnostic(severity, DIAGNOSTIC_SOURCE, 0, reason, null));
+		}
+		return diagnostic;
+	}
+
+	/**
+	 * Saves the model where it is stored, once its
+	 * {@linkplain #addSaveParticipant save participants} agree.
+	 */
+	public Diagnostic save() {
+		return save(null);
+	}
+
+	/**
+	 * Saves the model as {@link #save()} does, recording a comment with the
+	 * commit when the model is shared (ON-06); the {@linkplain #getHistory()
+	 * history} shows it. Other engines ignore the comment.
+	 *
+	 * @param comment the commit's comment, or {@code null} or blank for none
+	 */
+	public Diagnostic save(String comment) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		Diagnostic before = beforeSave();
+		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
+			return before;
+		}
+		Map<String, Object> saveOptions = actionOptions();
+		if (comment != null && !comment.isBlank()) {
+			saveOptions.put(EDocument.OPTION_COMMIT_COMMENT, comment.strip());
+		}
+		try {
+			bindery(domain, () -> {
+				edocument.save(saveOptions, null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		fire(listener -> listener.saved(this));
+		fireDirtyIfChanged();
+		return before != null ? before : Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Saves the model at another URI, where it is then stored, once its save
+	 * participants agree. If saving fails, it stays where it was.
+	 */
+	public Diagnostic saveAs(URI uri) {
+		if (!isOpen()) {
+			return error("No model is open.");
+		}
+		Diagnostic before = beforeSave();
+		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
+			return before;
+		}
+		try {
+			bindery(domain, () -> {
+				edocument.saveAs(uri, actionOptions(), null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		fire(listener -> listener.saved(this));
+		fireDirtyIfChanged();
+		return before != null ? before : Diagnostic.OK_INSTANCE;
+	}
+
+	/** Closes the model, discarding unsaved changes; undo history is cleared. */
+	public void close() {
+		if (!isOpen()) {
+			return;
+		}
+		fire(listener -> listener.closing(this));
+		replace(null);
+	}
+
+	/**
+	 * The open shared model's commits, and the model as each left it (ON-06):
+	 * {@code null} if no model is open or its engine keeps no history, such as
+	 * a repository without audits, or a file.
+	 */
+	public EDocumentHistory getHistory() {
+		return edocument == null ? null : edocument.getHistory();
+	}
+
+	/**
+	 * The branches of the open shared model's repository (ON-06): {@code null}
+	 * if no model is open or its engine has none, such as a repository without
+	 * branches, a past commit's model, or a file.
+	 */
+	public EDocumentBranches getBranches() {
+		return edocument == null ? null : edocument.getBranches();
+	}
+
+	/** The path of the branch the open shared model is on, such as {@code MAIN}, or {@code null}. */
+	public String getBranch() {
+		EDocumentBranches branches = getBranches();
+		return branches == null ? null : branches.getBranch();
+	}
+
+	/**
+	 * Moves the open shared model to another branch: its objects show that
+	 * branch's model, and Undo starts afresh. Listeners hear
+	 * {@link DocumentListener#branchChanged}. Refused while there are
+	 * uncommitted changes: commit or roll back first.
+	 *
+	 * @param branch a path from {@code getBranches().getBranches(...)}
+	 */
+	public Diagnostic switchBranch(String branch) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (isDirty()) {
+			return error("Commit or roll back the changes to " + getDisplayName() + " before switching branches.");
+		}
+		if (branch.equals(branches.getBranch())) {
+			return Diagnostic.OK_INSTANCE;
+		}
+		try {
+			bindery(domain, () -> {
+				branches.switchTo(branch, null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		updateConflicts();
+		fire(listener -> listener.branchChanged(this, branch));
+		fireDirtyIfChanged();
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * Creates a branch under the open shared model's branch, or under the
+	 * branch a past commit was made on, without moving the model to it.
+	 *
+	 * @param name the branch's name, without its parent's path
+	 * @param from a commit of the {@linkplain #getHistory() history} to branch
+	 *             from, or {@code null} for the branch as it is now
+	 * @return {@link Diagnostic#OK} with the new branch's path as its only
+	 *         data, or why it failed, such as EDOC-107 for a name already
+	 *         taken
+	 */
+	public Diagnostic createBranch(String name, EDocumentCommit from) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (name == null || name.isBlank() || name.contains("/")) {
+			return error("A branch name can't be empty or contain /.");
+		}
+		String path;
+		try {
+			path = branches.createBranch(name.strip(), from, null);
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		return new BasicDiagnostic(Diagnostic.OK, DIAGNOSTIC_SOURCE, 0, "Created branch " + path,
+				new Object[] { path });
+	}
+
+	/**
+	 * Merges another branch, as it is now, into the open shared model's
+	 * uncommitted changes, to commit or roll back. Objects both branches
+	 * changed keep this branch's values and are in conflict
+	 * ({@link #hasConflicts()}) until resolved, committed or rolled back.
+	 */
+	public Diagnostic mergeBranch(String branch) {
+		EDocumentBranches branches = getBranches();
+		if (branches == null) {
+			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+		}
+		if (isReadOnly()) {
+			return error(getDisplayName() + " is read-only.");
+		}
+		if (branch.equals(branches.getBranch())) {
+			return error("A branch can't be merged into itself.");
+		}
+		try {
+			bindery(domain, () -> {
+				branches.merge(branch, null);
+				return null;
+			});
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		updateConflicts();
+		fireDirtyIfChanged();
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/**
+	 * A new document set up as this one, with no model open: the same root
+	 * class, item providers, deletion rules, domains, engines, options,
+	 * derived features, behavior, interaction and shared event executor. Its
+	 * validation and label layers are its own: enable or add them again if it
+	 * should have them.
+	 */
+	public ModelDocument newDocument() {
+		ModelDocument copy = new ModelDocument(rootClass, adapterFactory, deletionRules);
+		copy.setDomains(domains);
+		copy.engines = engines;
+		copy.options.putAll(options);
+		copy.derivedFeatures = derivedFeatures;
+		copy.behavior = behavior;
+		copy.interaction = interaction;
+		copy.sharedEvents = sharedEvents;
+		VernacularCommands commands = VernacularCommands.of(copy.domain);
+		if (commands != null) {
+			commands.setInteraction(interaction);
+		}
+		return copy;
+	}
+
+	/**
+	 * Opens, in this document, the model of {@code present} as {@code commit}
+	 * left it, read-only (ON-06). Its objects are other objects than the
+	 * present model's: {@link #getCounterpart} finds one's counterpart. The
+	 * model that was open in this document is closed; close this one when it
+	 * is no longer shown.
+	 *
+	 * @param present a document with a shared model open, such as the one
+	 *                this document is {@linkplain #newDocument() set up} as
+	 * @param commit  one of {@code present.getHistory().getCommits(...)}
+	 */
+	public Diagnostic openPast(ModelDocument present, EDocumentCommit commit) {
+		Objects.requireNonNull(present, "present");
+		Objects.requireNonNull(commit, "commit");
+		EDocumentHistory history = present.getHistory();
+		if (history == null) {
+			return error(present.isOpen() ? present.getDisplayName() + " keeps no history." : "No model is open.");
+		}
+		EDocument opened;
+		try {
+			opened = bindery(null, () -> history.open(commit, actionOptions(), null));
+		} catch (EDocumentException e) {
+			return failure(e);
+		}
+		EObject root = opened.getRoot();
+		if (root == null || !rootClass.isInstance(root)) {
+			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			closeQuietly(opened);
+			return error(opened.getDisplayName() + " held " + what + ", not a " + rootClass.getName() + ".");
+		}
+		replace(opened, present, commit);
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	/** The commit whose model this document shows, or {@code null} if it shows a model as it is now. */
+	public EDocumentCommit getCommit() {
+		return commit;
+	}
+
+	/** The document whose model this one shows as a past commit left it, or {@code null}. */
+	public ModelDocument getPresent() {
+		return present;
+	}
+
+	/**
+	 * The object of {@code other}'s model with the same identity as
+	 * {@code object} of this document's: the same object as a past commit
+	 * left it, or as it is now. {@code null} if it has none there, such as an
+	 * object added since, or deleted.
+	 *
+	 * @param other this document, or one showing the same shared model at
+	 *              another commit
+	 */
+	public EObject getCounterpart(EObject object, ModelDocument other) {
+		EDocumentHistory history = getHistory();
+		if (history == null || other == null || other.edocument == null || object == null) {
+			return null;
+		}
+		return history.getCounterpart(object, other.edocument);
+	}
+
+	/** The options for one Bindery action: the caller's, and this document's item providers and domains. */
+	private Map<String, Object> actionOptions() {
+		Map<String, Object> result = new HashMap<>(options);
+		result.put(EDocument.OPTION_ADAPTER_FACTORY_PROVIDER, (AdapterFactoryProvider) () -> adapterFactory);
+		result.put(EDocument.OPTION_EDITING_DOMAIN_FACTORY, new EDocumentEditingDomainFactory() {
+			@Override
+			public EDocumentCommandStack createCommandStack(EDocumentStackOperation operation) {
+				return domains.createCommandStack(operation);
+			}
+
+			@Override
+			public AdapterFactoryEditingDomain createEditingDomain(Parts parts) {
+				AdapterFactoryEditingDomain created = newDomain(parts.commandStack(), parts.resourceSet(),
+						parts.readOnly());
+				List<Runnable> allowed = binderyActions.peek();
+				if (allowed != null) {
+					allowed.add(domains.allowChanges(created));
+				}
+				return created;
+			}
+		});
+		return result;
+	}
+
+	/**
+	 * A domain on a command stack and resource set, which the domain creates if
+	 * {@code null}, that keeps Bindery's read-only rule (SPI-06).
+	 */
+	private AdapterFactoryEditingDomain newDomain(EDocumentCommandStack commandStack, ResourceSet resourceSet,
+			Predicate<Resource> readOnly) {
+		AdapterFactoryEditingDomain created = domains.createDomain(adapterFactory, commandStack, resourceSet,
+				deletionRules, readOnly);
+		register(created.getResourceSet(), rootClass.getEPackage());
+		ModelAccess access = domains.createAccess(created);
+		if (access != null) {
+			ModelAccess.install(created, access);
+		}
+		VernacularCommands commands = VernacularCommands.of(created);
+		if (interaction != null && commands != null) {
+			commands.setInteraction(interaction);
+		}
+		return created;
+	}
+
+	/** Puts a Bindery document, or none, in place of the open one, which is closed without saving. */
+	private void replace(EDocument next) {
+		replace(next, null, null);
+	}
+
+	/**
+	 * Puts a Bindery document, or none, in place of the open one; for a past
+	 * commit's model, with the document of the model now and the commit.
+	 */
+	private void replace(EDocument next, ModelDocument nextPresent, EDocumentCommit nextCommit) {
+		present = next == null ? null : nextPresent;
+		commit = next == null ? null : nextCommit;
+		EDocument previous = edocument;
+		if (previous != null) {
+			if (adapterFactory instanceof com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory presentation) {
+				// While the previous model's objects can still be read.
+				presentation.forget(previous.getEditingDomain().getResourceSet());
+			}
+			previous.getCommandStack().removeSaveNeededListener(saveNeededListener);
+			previous.getCommandStack().removeExecutionListener(reactionsEnding);
+			previous.getCommandStack().removeExecutionListener(batching);
+			previous.getCommandStack().removeExecutionListener(reactionsStarting);
+			previous.removeListener(incoming);
+			previous.getCommandStack().removeCommandStackListener(conflictWatch);
+		}
+		conflicts = false;
+		if (derivedFeatureNotifier != null) {
+			derivedFeatureNotifier.detach();
+			derivedFeatureNotifier = null;
+		}
+		edocument = next;
+		domain = next == null ? newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false)
+				: next.getEditingDomain();
+		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
+		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
+		if (next != null && watched.declaresAny(rootClass.getEPackage())) {
+			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
+		}
+		if (validation != null) {
+			validation.setEditingDomain(domain);
+		}
+		attachReactions();
+		if (previous != null) {
+			closeQuietly(previous);
+		}
+		if (next != null) {
+			next.getCommandStack().addSaveNeededListener(saveNeededListener);
+			// Around the batching, so the changes reactions make and undo are in the command's batch.
+			next.getCommandStack().addExecutionListener(reactionsEnding);
+			next.getCommandStack().addExecutionListener(batching);
+			next.getCommandStack().addExecutionListener(reactionsStarting);
+			if (next.getConflicts() != null) {
+				next.addListener(incoming);
+				next.getCommandStack().addCommandStackListener(conflictWatch);
+			}
+			VernacularCommands commands = VernacularCommands.of(domain);
+			if (next.getLocks() != null && commands != null) {
+				commands.addGuard(object -> lockedByOthers(next, object));
+			}
+			// So views, forms and the guard find the domain from an object, whatever made its resource set.
+			ResourceSet resources = domain.getResourceSet();
+			if (!(resources instanceof IEditingDomainProvider) && EcoreUtil.getExistingAdapter(resources,
+					IEditingDomainProvider.class) == null) {
+				resources.eAdapters().add(new AdapterFactoryEditingDomain.EditingDomainProvider(domain));
+			}
+			fire(listener -> listener.opened(this));
+		} else {
+			fire(listener -> listener.closed(this));
+		}
+		fireDirtyIfChanged();
+	}
+
+	/** A Bindery action, which may change the model outside commands. */
+	@FunctionalInterface
+	private interface BinderyAction<T> {
+		T run() throws EDocumentException;
+	}
+
+	/**
+	 * Runs a Bindery action with changes allowed in {@code existing}, if not
+	 * {@code null}, and in each domain it makes.
+	 */
+	private <T> T bindery(AdapterFactoryEditingDomain existing, BinderyAction<T> action) throws EDocumentException {
+		Runnable existingAllowed = existing == null ? null : domains.allowChanges(existing);
+		List<Runnable> allowed = new ArrayList<>();
+		binderyActions.push(allowed);
+		try {
+			return action.run();
+		} finally {
+			binderyActions.pop();
+			for (int i = allowed.size() - 1; i >= 0; i--) {
+				allowed.get(i).run();
+			}
+			if (existingAllowed != null) {
+				existingAllowed.run();
+			}
+		}
+	}
+
+	private void closeQuietly(EDocument document) {
+		try {
+			bindery(document.getEditingDomain(), () -> {
+				document.close(UnsavedChanges.DISCARD, actionOptions(), null);
+				return null;
+			});
+		} catch (EDocumentException | RuntimeException e) {
+			// Discarding writes nothing; the model is unloaded either way.
+		}
+	}
+
+	private void fireDirtyIfChanged() {
+		boolean dirty = isDirty();
+		if (dirty != lastDirty) {
+			lastDirty = dirty;
+			fire(listener -> listener.dirtyChanged(this, dirty));
+		}
+	}
+
+	private void fire(Consumer<DocumentListener> event) {
+		listeners.forEach(event);
+	}
+
+	/**
+	 * A failed Bindery action as a diagnostic: its error, or, when a warning's
+	 * answer cancelled the action, a {@link Diagnostic#CANCEL} diagnostic with
+	 * the warning as its data and only child.
+	 */
+	private static Diagnostic failure(EDocumentException e) {
+		EDocumentDiagnostic diagnostic = e.getDiagnostic();
+		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
+			return diagnostic;
+		}
+		BasicDiagnostic cancelled = new BasicDiagnostic(Diagnostic.CANCEL, diagnostic.getSource(),
+				diagnostic.getCode(), diagnostic.getMessage(), new Object[] { diagnostic });
+		cancelled.add(diagnostic);
+		return cancelled;
+	}
+
+	/** Why a shared model can't be opened with this document's domains. */
+	private static Diagnostic unshareable(EDocument shared) {
+		return error(shared.getDisplayName() + " is shared through a server, and this application's editing "
+				+ "domains can't follow other users' changes. Open it with the standard domains.");
+	}
+
+	private static Diagnostic error(String message) {
+		return new BasicDiagnostic(Diagnostic.ERROR, DIAGNOSTIC_SOURCE, 0, message, null);
+	}
+}

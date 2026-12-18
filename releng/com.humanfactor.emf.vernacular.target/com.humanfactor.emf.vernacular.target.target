@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<?pde version="3.8"?>
+<!-- Target platform: Eclipse 2025-09 (4.37). Bundles target Java 21.
+     Bindery comes from the p2 repository named in the root pom (bindery.repository); Cambium, which
+     Bindery requires, comes from Maven Central, and Tessera from the local Maven repository, at the
+     versions Bindery pins. -->
+<target name="Vernacular - Eclipse 2025-09">
+  <locations>
+    <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
+      <repository location="https://download.eclipse.org/releases/2025-09/"/>
+      <unit id="org.eclipse.emf.common" version="0.0.0"/>
+      <unit id="org.eclipse.emf.ecore" version="0.0.0"/>
+      <unit id="org.eclipse.emf.ecore.xmi" version="0.0.0"/>
+      <unit id="org.eclipse.emf.edit" version="0.0.0"/>
+      <unit id="org.eclipse.core.runtime" version="0.0.0"/>
+      <!-- Code generation -->
+      <unit id="org.eclipse.emf.codegen" version="0.0.0"/>
+      <unit id="org.eclipse.emf.codegen.ecore" version="0.0.0"/>
+      <unit id="org.eclipse.emf.codegen.ecore.ui" version="0.0.0"/>
+      <unit id="org.eclipse.jdt.core" version="0.0.0"/>
+      <unit id="org.eclipse.pde.core" version="0.0.0"/>
+      <unit id="org.eclipse.core.resources" version="0.0.0"/>
+      <!-- Workbench UI -->
+      <unit id="org.eclipse.ui" version="0.0.0"/>
+      <unit id="org.eclipse.ui.ide" version="0.0.0"/>
+      <unit id="org.eclipse.ui.ide.application" version="0.0.0"/>
+      <unit id="org.eclipse.emf.edit.ui" version="0.0.0"/>
+      <unit id="org.eclipse.emf.common.ui" version="0.0.0"/>
+      <!-- Transactions (optional): only com.humanfactor.emf.vernacular.transaction uses them. -->
+      <unit id="org.eclipse.emf.transaction" version="0.0.0"/>
+      <unit id="org.eclipse.emf.validation" version="0.0.0"/>
+      <unit id="org.eclipse.emf.workspace" version="0.0.0"/>
+      <!-- Shared models (com.humanfactor.emf.vernacular.cdo.feature): CDO's Net4j client for Bindery's CDO engine, and for the
+           tests a CDO server in memory reached over Net4j's in-process (JVM) transport. -->
+      <unit id="org.eclipse.emf.cdo" version="0.0.0"/>
+      <unit id="org.eclipse.emf.cdo.net4j" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.tcp" version="0.0.0"/>
+      <unit id="org.eclipse.emf.cdo.server" version="0.0.0"/>
+      <unit id="org.eclipse.emf.cdo.server.net4j" version="0.0.0"/>
+      <!-- The test server runs OCL queries, as Find on a shared model asks it to. -->
+      <unit id="org.eclipse.emf.cdo.server.ocl" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.jvm" version="0.0.0"/>
+      <!-- Working offline on a CDO server's models (com.humanfactor.emf.vernacular.cdo.offline.feature): CDO's workspaces, a
+           local repository through CDO's DB store on H2, for Bindery's fragment
+           com.humanfactor.bindery.engine.cdo.offline. H2 comes from Maven Central below. -->
+      <unit id="org.eclipse.emf.cdo.workspace" version="0.0.0"/>
+      <unit id="org.eclipse.emf.cdo.server.db" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.db" version="0.0.0"/>
+      <unit id="org.eclipse.net4j.db.h2" version="0.0.0"/>
+      <!-- Required by Cambium and Tessera, which Bindery uses. -->
+      <unit id="slf4j.api" version="0.0.0"/>
+      <unit id="com.google.gson" version="0.0.0"/>
+      <!-- GEF Classic, for the optional diagram editor (com.humanfactor.emf.vernacular.diagram.ui). -->
+      <unit id="org.eclipse.draw2d" version="0.0.0"/>
+      <unit id="org.eclipse.gef" version="0.0.0"/>
+      <unit id="org.eclipse.zest.layouts" version="0.0.0"/>
+      <!-- Needed to run plug-in tests. -->
+      <unit id="org.eclipse.equinox.launcher" version="0.0.0"/>
+    </location>
+    <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" missingManifest="error" type="Maven">
+      <dependencies>
+        <!-- Cambium (model upgrades), pinned as Bindery pins it. -->
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>emodel</artifactId>
+          <version>2.1.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>emodel-partitioning</artifactId>
+          <version>2.1.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>com.humanfactor.emf.emodel.evolutionbuilder</artifactId>
+          <version>2.1.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.jupiter</groupId>
+          <artifactId>junit-jupiter-api</artifactId>
+          <version>5.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.jupiter</groupId>
+          <artifactId>junit-jupiter-engine</artifactId>
+          <version>5.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.jupiter</groupId>
+          <artifactId>junit-jupiter-params</artifactId>
+          <version>5.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-commons</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-engine</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-launcher</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-suite-api</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-suite-commons</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-suite-engine</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.junit.platform</groupId>
+          <artifactId>junit-platform-runner</artifactId>
+          <version>1.13.4</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.opentest4j</groupId>
+          <artifactId>opentest4j</artifactId>
+          <version>1.3.0</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>org.apiguardian</groupId>
+          <artifactId>apiguardian-api</artifactId>
+          <version>1.1.2</version>
+          <type>jar</type>
+        </dependency>
+      </dependencies>
+    </location>
+    <!-- Tessera (partitioning), which Bindery's XMI engine requires: built from the commit Bindery's
+         releng/tessera.ref pins and installed into the local Maven repository as 2.5.0-SNAPSHOT by Bindery's
+         releng/tessera.sh, since the eviction Bindery uses needs Tessera 2.5, which is not released yet. -->
+    <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" missingManifest="error" type="Maven">
+      <dependencies>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>partitioning</artifactId>
+          <version>2.5.0-SNAPSHOT</version>
+          <type>jar</type>
+        </dependency>
+      </dependencies>
+    </location>
+    <!-- EMFStore-NG, for the Vellum engine Bindery's offline models use (com.humanfactor.emf.vernacular.vellum): Vellum 1.0.1 from
+         Maven Central, as Bindery takes it. The server and H2 are only for the tests, which start a server in
+         process. -->
+    <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" missingManifest="error" type="Maven">
+      <dependencies>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>repository-core</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>repository-client</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>repository-clientkit</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>repository-clientkit-emf</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>com.vellum.ui.host</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.humanfactor.emf</groupId>
+          <artifactId>repository-server</artifactId>
+          <version>1.0.1</version>
+          <type>jar</type>
+        </dependency>
+        <dependency>
+          <groupId>com.h2database</groupId>
+          <artifactId>h2</artifactId>
+          <version>2.2.224</version>
+          <type>jar</type>
+        </dependency>
+      </dependencies>
+    </location>
+  </locations>
+  <targetJRE path="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
+</target>

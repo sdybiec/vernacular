@@ -1,0 +1,2699 @@
+/**
+ * Copyright (c) 2026 Vernacular contributors.
+ * 
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0.
+ * 
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.model.impl;
+
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
+
+import org.eclipse.emf.ecore.impl.EPackageImpl;
+
+import com.humanfactor.emf.vernacular.model.ActionSettings;
+import com.humanfactor.emf.vernacular.model.ArrowStyle;
+import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
+import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.Corner;
+import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.DiagramLayout;
+import com.humanfactor.emf.vernacular.model.DiagramSettings;
+import com.humanfactor.emf.vernacular.model.EdgeSettings;
+import com.humanfactor.emf.vernacular.model.EnumSettings;
+import com.humanfactor.emf.vernacular.model.FeatureColumn;
+import com.humanfactor.emf.vernacular.model.FeatureSettings;
+import com.humanfactor.emf.vernacular.model.Field;
+import com.humanfactor.emf.vernacular.model.FilterSettings;
+import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
+import com.humanfactor.emf.vernacular.model.Grouping;
+import com.humanfactor.emf.vernacular.model.LabelColumn;
+import com.humanfactor.emf.vernacular.model.LineStyle;
+import com.humanfactor.emf.vernacular.model.LiteralSettings;
+import com.humanfactor.emf.vernacular.model.NavigatorTab;
+import com.humanfactor.emf.vernacular.model.NoPartitions;
+import com.humanfactor.emf.vernacular.model.NodeSettings;
+import com.humanfactor.emf.vernacular.model.NodeShape;
+import com.humanfactor.emf.vernacular.model.Partitioning;
+import com.humanfactor.emf.vernacular.model.PreferenceKind;
+import com.humanfactor.emf.vernacular.model.PreferenceSettings;
+import com.humanfactor.emf.vernacular.model.Section;
+import com.humanfactor.emf.vernacular.model.StyleSettings;
+import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.model.WizardPage;
+
+/**
+ * <!-- begin-user-doc -->
+ * An implementation of the model <b>Package</b>.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public class VernacularPackageImpl extends EPackageImpl implements VernacularPackage {
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass vernacularModelEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass decoratorSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass actionSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass filterSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass navigatorTabEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass columnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass labelColumnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureColumnEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass wizardPageEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass sectionEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass fieldEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass groupingEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass partitioningEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass noPartitionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass fixedSizePartitionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classifiedPartitionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass enumSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass literalSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass preferenceSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass diagramSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass nodeSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass edgeSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass styleSettingsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum cornerEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum preferenceKindEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum diagramLayoutEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum nodeShapeEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum lineStyleEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum arrowStyleEEnum = null;
+
+	/**
+	 * Creates an instance of the model <b>Package</b>, registered with
+	 * {@link org.eclipse.emf.ecore.EPackage.Registry EPackage.Registry} by the package
+	 * package URI value.
+	 * <p>Note: the correct way to create the package is via the static
+	 * factory method {@link #init init()}, which also performs
+	 * initialization of the package, or returns the registered package,
+	 * if one already exists.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see org.eclipse.emf.ecore.EPackage.Registry
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#eNS_URI
+	 * @see #init()
+	 * @generated
+	 */
+	private VernacularPackageImpl() {
+		super(eNS_URI, VernacularFactory.eINSTANCE);
+	}
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private static boolean isInited = false;
+
+	/**
+	 * Creates, registers, and initializes the <b>Package</b> for this model, and for any others upon which it depends.
+	 *
+	 * <p>This method is used to initialize {@link VernacularPackage#eINSTANCE} when that field is accessed.
+	 * Clients should not invoke it directly. Instead, they should simply access that field to obtain the package.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #eNS_URI
+	 * @see #createPackageContents()
+	 * @see #initializePackageContents()
+	 * @generated
+	 */
+	public static VernacularPackage init() {
+		if (isInited) return (VernacularPackage)EPackage.Registry.INSTANCE.getEPackage(VernacularPackage.eNS_URI);
+
+		// Obtain or create and register package
+		Object registeredVernacularPackage = EPackage.Registry.INSTANCE.get(eNS_URI);
+		VernacularPackageImpl theVernacularPackage = registeredVernacularPackage instanceof VernacularPackageImpl ? (VernacularPackageImpl)registeredVernacularPackage : new VernacularPackageImpl();
+
+		isInited = true;
+
+		// Create package meta-data objects
+		theVernacularPackage.createPackageContents();
+
+		// Initialize created meta-data
+		theVernacularPackage.initializePackageContents();
+
+		// Mark meta-data to indicate it can't be changed
+		theVernacularPackage.freeze();
+
+		// Update the registry and return the package
+		EPackage.Registry.INSTANCE.put(VernacularPackage.eNS_URI, theVernacularPackage);
+		return theVernacularPackage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getVernacularModel() {
+		return vernacularModelEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getVernacularModel_PackageURI() {
+		return (EAttribute)vernacularModelEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getVernacularModel_ModelVersion() {
+		return (EAttribute)vernacularModelEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Classes() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Enums() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Preferences() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassSettings() {
+		return classSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Name() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Label() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Tooltip() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Image() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Decorators() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_DisplayName() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_PluralName() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Description() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_Hidden() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Filters() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Actions() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassSettings_GroupReferences() {
+		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Navigator() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Columns() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(13);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_TreeColumns() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(14);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Wizard() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(15);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Form() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(16);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Diagrams() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(17);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassSettings_Features() {
+		return (EReference)classSettingsEClass.getEStructuralFeatures().get(18);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getDecoratorSettings() {
+		return decoratorSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Condition() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Image() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Corner() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDecoratorSettings_Priority() {
+		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getActionSettings() {
+		return actionSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Id() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Label() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Values() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Condition() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFilterSettings() {
+		return filterSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_Name() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_Condition() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFilterSettings_On() {
+		return (EAttribute)filterSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNavigatorTab() {
+		return navigatorTabEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNavigatorTab_Title() {
+		return (EAttribute)navigatorTabEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNavigatorTab_References() {
+		return (EAttribute)navigatorTabEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getColumn() {
+		return columnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getLabelColumn() {
+		return labelColumnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureColumn() {
+		return featureColumnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureColumn_Feature() {
+		return (EAttribute)featureColumnEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getWizardPage() {
+		return wizardPageEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Title() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Features() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getWizardPage_Sections() {
+		return (EReference)wizardPageEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getWizardPage_Condition() {
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getSection() {
+		return sectionEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Title() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Columns() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getSection_Fields() {
+		return (EReference)sectionEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getSection_Condition() {
+		return (EAttribute)sectionEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getField() {
+		return fieldEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Feature() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Widget() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Label() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Help() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_Condition() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_EnabledWhen() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureSettings() {
+		return featureSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Name() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_DisplayName() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Description() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureSettings_Grouping() {
+		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureSettings_Partitioning() {
+		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Editor() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_Order() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureSettings_ReadOnlyWhen() {
+		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getGrouping() {
+		return groupingEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getGrouping_Grouped() {
+		return (EAttribute)groupingEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getGrouping_Label() {
+		return (EAttribute)groupingEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getPartitioning() {
+		return partitioningEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNoPartitions() {
+		return noPartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFixedSizePartitions() {
+		return fixedSizePartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFixedSizePartitions_Size() {
+		return (EAttribute)fixedSizePartitionsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassifiedPartitions() {
+		return classifiedPartitionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassifiedPartitions_Classifier() {
+		return (EAttribute)classifiedPartitionsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getEnumSettings() {
+		return enumSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEnumSettings_Name() {
+		return (EAttribute)enumSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEnumSettings_Literals() {
+		return (EReference)enumSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getLiteralSettings() {
+		return literalSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLiteralSettings_Name() {
+		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLiteralSettings_DisplayName() {
+		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLiteralSettings_Description() {
+		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getPreferenceSettings() {
+		return preferenceSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Name() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Type() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_DefaultValue() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Label() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Category() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPreferenceSettings_Choices() {
+		return (EAttribute)preferenceSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getDiagramSettings() {
+		return diagramSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDiagramSettings_Name() {
+		return (EAttribute)diagramSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDiagramSettings_Layout() {
+		return (EAttribute)diagramSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDiagramSettings_Nodes() {
+		return (EReference)diagramSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDiagramSettings_Edges() {
+		return (EReference)diagramSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getNodeSettings() {
+		return nodeSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Path() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Type() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Tool() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Shape() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Width() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Height() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Foreground() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_Background() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNodeSettings_Styles() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNodeSettings_Nodes() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getEdgeSettings() {
+		return edgeSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Source() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Reference() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Tool() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_LineStyle() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_LineWidth() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Arrow() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Foreground() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEdgeSettings_Styles() {
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getStyleSettings() {
+		return styleSettingsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Condition() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Shape() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Foreground() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_Background() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineStyle() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineWidth() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getCorner() {
+		return cornerEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getPreferenceKind() {
+		return preferenceKindEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getDiagramLayout() {
+		return diagramLayoutEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getNodeShape() {
+		return nodeShapeEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getLineStyle() {
+		return lineStyleEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getArrowStyle() {
+		return arrowStyleEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public VernacularFactory getVernacularFactory() {
+		return (VernacularFactory)getEFactoryInstance();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private boolean isCreated = false;
+
+	/**
+	 * Creates the meta-model objects for the package.  This method is
+	 * guarded to have no affect on any invocation but its first.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public void createPackageContents() {
+		if (isCreated) return;
+		isCreated = true;
+
+		// Create classes and their features
+		vernacularModelEClass = createEClass(VERNACULAR_MODEL);
+		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__PACKAGE_URI);
+		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__MODEL_VERSION);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__CLASSES);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ENUMS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PREFERENCES);
+
+		classSettingsEClass = createEClass(CLASS_SETTINGS);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__LABEL);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__TOOLTIP);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__IMAGE);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__DECORATORS);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DISPLAY_NAME);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__PLURAL_NAME);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__HIDDEN);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FILTERS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__ACTIONS);
+		createEAttribute(classSettingsEClass, CLASS_SETTINGS__GROUP_REFERENCES);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__NAVIGATOR);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FORM);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__DIAGRAMS);
+		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
+
+		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CONDITION);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__IMAGE);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CORNER);
+		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__PRIORITY);
+
+		actionSettingsEClass = createEClass(ACTION_SETTINGS);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__ID);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__LABEL);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__VALUES);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__CONDITION);
+
+		filterSettingsEClass = createEClass(FILTER_SETTINGS);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__NAME);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__CONDITION);
+		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__ON);
+
+		navigatorTabEClass = createEClass(NAVIGATOR_TAB);
+		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__TITLE);
+		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__REFERENCES);
+
+		columnEClass = createEClass(COLUMN);
+
+		labelColumnEClass = createEClass(LABEL_COLUMN);
+
+		featureColumnEClass = createEClass(FEATURE_COLUMN);
+		createEAttribute(featureColumnEClass, FEATURE_COLUMN__FEATURE);
+
+		wizardPageEClass = createEClass(WIZARD_PAGE);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__TITLE);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__FEATURES);
+		createEReference(wizardPageEClass, WIZARD_PAGE__SECTIONS);
+		createEAttribute(wizardPageEClass, WIZARD_PAGE__CONDITION);
+
+		sectionEClass = createEClass(SECTION);
+		createEAttribute(sectionEClass, SECTION__TITLE);
+		createEAttribute(sectionEClass, SECTION__COLUMNS);
+		createEReference(sectionEClass, SECTION__FIELDS);
+		createEAttribute(sectionEClass, SECTION__CONDITION);
+
+		fieldEClass = createEClass(FIELD);
+		createEAttribute(fieldEClass, FIELD__FEATURE);
+		createEAttribute(fieldEClass, FIELD__WIDGET);
+		createEAttribute(fieldEClass, FIELD__LABEL);
+		createEAttribute(fieldEClass, FIELD__HELP);
+		createEAttribute(fieldEClass, FIELD__CONDITION);
+		createEAttribute(fieldEClass, FIELD__ENABLED_WHEN);
+
+		featureSettingsEClass = createEClass(FEATURE_SETTINGS);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__NAME);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__DISPLAY_NAME);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__DESCRIPTION);
+		createEReference(featureSettingsEClass, FEATURE_SETTINGS__GROUPING);
+		createEReference(featureSettingsEClass, FEATURE_SETTINGS__PARTITIONING);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__EDITOR);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__ORDER);
+		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__READ_ONLY_WHEN);
+
+		groupingEClass = createEClass(GROUPING);
+		createEAttribute(groupingEClass, GROUPING__GROUPED);
+		createEAttribute(groupingEClass, GROUPING__LABEL);
+
+		partitioningEClass = createEClass(PARTITIONING);
+
+		noPartitionsEClass = createEClass(NO_PARTITIONS);
+
+		fixedSizePartitionsEClass = createEClass(FIXED_SIZE_PARTITIONS);
+		createEAttribute(fixedSizePartitionsEClass, FIXED_SIZE_PARTITIONS__SIZE);
+
+		classifiedPartitionsEClass = createEClass(CLASSIFIED_PARTITIONS);
+		createEAttribute(classifiedPartitionsEClass, CLASSIFIED_PARTITIONS__CLASSIFIER);
+
+		enumSettingsEClass = createEClass(ENUM_SETTINGS);
+		createEAttribute(enumSettingsEClass, ENUM_SETTINGS__NAME);
+		createEReference(enumSettingsEClass, ENUM_SETTINGS__LITERALS);
+
+		literalSettingsEClass = createEClass(LITERAL_SETTINGS);
+		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__NAME);
+		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DISPLAY_NAME);
+		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DESCRIPTION);
+
+		preferenceSettingsEClass = createEClass(PREFERENCE_SETTINGS);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__NAME);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__TYPE);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__DEFAULT_VALUE);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__LABEL);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CATEGORY);
+		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__CHOICES);
+
+		diagramSettingsEClass = createEClass(DIAGRAM_SETTINGS);
+		createEAttribute(diagramSettingsEClass, DIAGRAM_SETTINGS__NAME);
+		createEAttribute(diagramSettingsEClass, DIAGRAM_SETTINGS__LAYOUT);
+		createEReference(diagramSettingsEClass, DIAGRAM_SETTINGS__NODES);
+		createEReference(diagramSettingsEClass, DIAGRAM_SETTINGS__EDGES);
+
+		nodeSettingsEClass = createEClass(NODE_SETTINGS);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__PATH);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TYPE);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__SHAPE);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__WIDTH);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__HEIGHT);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__FOREGROUND);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__BACKGROUND);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__STYLES);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__NODES);
+
+		edgeSettingsEClass = createEClass(EDGE_SETTINGS);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__SOURCE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__REFERENCE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_STYLE);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_WIDTH);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__ARROW);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__FOREGROUND);
+		createEReference(edgeSettingsEClass, EDGE_SETTINGS__STYLES);
+
+		styleSettingsEClass = createEClass(STYLE_SETTINGS);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__CONDITION);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__SHAPE);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__FOREGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__BACKGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_STYLE);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_WIDTH);
+
+		// Create enums
+		cornerEEnum = createEEnum(CORNER);
+		preferenceKindEEnum = createEEnum(PREFERENCE_KIND);
+		diagramLayoutEEnum = createEEnum(DIAGRAM_LAYOUT);
+		nodeShapeEEnum = createEEnum(NODE_SHAPE);
+		lineStyleEEnum = createEEnum(LINE_STYLE);
+		arrowStyleEEnum = createEEnum(ARROW_STYLE);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private boolean isInitialized = false;
+
+	/**
+	 * Complete the initialization of the package and its meta-model.  This
+	 * method is guarded to have no affect on any invocation but its first.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public void initializePackageContents() {
+		if (isInitialized) return;
+		isInitialized = true;
+
+		// Initialize package
+		setName(eNAME);
+		setNsPrefix(eNS_PREFIX);
+		setNsURI(eNS_URI);
+
+		// Create type parameters
+
+		// Set bounds for type parameters
+
+		// Add supertypes to classes
+		labelColumnEClass.getESuperTypes().add(this.getColumn());
+		featureColumnEClass.getESuperTypes().add(this.getColumn());
+		noPartitionsEClass.getESuperTypes().add(this.getPartitioning());
+		fixedSizePartitionsEClass.getESuperTypes().add(this.getPartitioning());
+		classifiedPartitionsEClass.getESuperTypes().add(this.getPartitioning());
+
+		// Initialize classes, features, and operations; add parameters
+		initEClass(vernacularModelEClass, VernacularModel.class, "VernacularModel", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getVernacularModel_PackageURI(), ecorePackage.getEString(), "packageURI", null, 1, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getVernacularModel_ModelVersion(), ecorePackage.getEString(), "modelVersion", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Classes(), this.getClassSettings(), null, "classes", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Enums(), this.getEnumSettings(), null, "enums", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Preferences(), this.getPreferenceSettings(), null, "preferences", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classSettingsEClass, ClassSettings.class, "ClassSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Tooltip(), ecorePackage.getEString(), "tooltip", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Filters(), this.getFilterSettings(), null, "filters", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Actions(), this.getActionSettings(), null, "actions", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassSettings_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Navigator(), this.getNavigatorTab(), null, "navigator", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Form(), this.getWizardPage(), null, "form", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Diagrams(), this.getDiagramSettings(), null, "diagrams", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDecoratorSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Image(), ecorePackage.getEString(), "image", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Corner(), this.getCorner(), "corner", "topRight", 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDecoratorSettings_Priority(), ecorePackage.getEInt(), "priority", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(actionSettingsEClass, ActionSettings.class, "ActionSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getActionSettings_Id(), ecorePackage.getEString(), "id", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Label(), ecorePackage.getEString(), "label", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Values(), ecorePackage.getEString(), "values", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(filterSettingsEClass, FilterSettings.class, "FilterSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFilterSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFilterSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFilterSettings_On(), ecorePackage.getEBoolean(), "on", null, 0, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(navigatorTabEClass, NavigatorTab.class, "NavigatorTab", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getNavigatorTab_Title(), ecorePackage.getEString(), "title", null, 0, 1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNavigatorTab_References(), ecorePackage.getEString(), "references", null, 1, -1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(columnEClass, Column.class, "Column", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(labelColumnEClass, LabelColumn.class, "LabelColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(featureColumnEClass, FeatureColumn.class, "FeatureColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureColumn_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, FeatureColumn.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(wizardPageEClass, WizardPage.class, "WizardPage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getWizardPage_Title(), ecorePackage.getEString(), "title", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWizardPage_Features(), ecorePackage.getEString(), "features", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getWizardPage_Sections(), this.getSection(), null, "sections", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWizardPage_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(sectionEClass, Section.class, "Section", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getSection_Title(), ecorePackage.getEString(), "title", null, 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getSection_Columns(), ecorePackage.getEInt(), "columns", "1", 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getSection_Fields(), this.getField(), null, "fields", null, 0, -1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getSection_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, Section.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(fieldEClass, Field.class, "Field", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getField_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Widget(), ecorePackage.getEString(), "widget", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Label(), ecorePackage.getEString(), "label", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Help(), ecorePackage.getEString(), "help", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getField_EnabledWhen(), ecorePackage.getEString(), "enabledWhen", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureSettingsEClass, FeatureSettings.class, "FeatureSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureSettings_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureSettings_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_Order(), ecorePackage.getEString(), "order", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureSettings_ReadOnlyWhen(), ecorePackage.getEString(), "readOnlyWhen", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(groupingEClass, Grouping.class, "Grouping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getGrouping_Grouped(), ecorePackage.getEBoolean(), "grouped", "true", 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getGrouping_Label(), ecorePackage.getEString(), "label", null, 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(partitioningEClass, Partitioning.class, "Partitioning", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(noPartitionsEClass, NoPartitions.class, "NoPartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+
+		initEClass(fixedSizePartitionsEClass, FixedSizePartitions.class, "FixedSizePartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFixedSizePartitions_Size(), ecorePackage.getEInt(), "size", null, 1, 1, FixedSizePartitions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classifiedPartitionsEClass, ClassifiedPartitions.class, "ClassifiedPartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassifiedPartitions_Classifier(), ecorePackage.getEString(), "classifier", null, 1, 1, ClassifiedPartitions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(enumSettingsEClass, EnumSettings.class, "EnumSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getEnumSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, EnumSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEnumSettings_Literals(), this.getLiteralSettings(), null, "literals", null, 0, -1, EnumSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(literalSettingsEClass, LiteralSettings.class, "LiteralSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getLiteralSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLiteralSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLiteralSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(preferenceSettingsEClass, PreferenceSettings.class, "PreferenceSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getPreferenceSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Type(), this.getPreferenceKind(), "type", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_DefaultValue(), ecorePackage.getEString(), "defaultValue", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Category(), ecorePackage.getEString(), "category", null, 0, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPreferenceSettings_Choices(), ecorePackage.getEString(), "choices", null, 0, -1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(diagramSettingsEClass, DiagramSettings.class, "DiagramSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDiagramSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDiagramSettings_Layout(), this.getDiagramLayout(), "layout", null, 0, 1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDiagramSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDiagramSettings_Edges(), this.getEdgeSettings(), null, "edges", null, 0, -1, DiagramSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(nodeSettingsEClass, NodeSettings.class, "NodeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getNodeSettings_Path(), ecorePackage.getEString(), "path", null, 1, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Type(), ecorePackage.getEString(), "type", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Width(), ecorePackage.getEIntegerObject(), "width", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Height(), ecorePackage.getEIntegerObject(), "height", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(edgeSettingsEClass, EdgeSettings.class, "EdgeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getEdgeSettings_Source(), ecorePackage.getEString(), "source", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Reference(), ecorePackage.getEString(), "reference", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Arrow(), this.getArrowStyle(), "arrow", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEdgeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(styleSettingsEClass, StyleSettings.class, "StyleSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getStyleSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		// Initialize enums and add enum literals
+		initEEnum(cornerEEnum, Corner.class, "Corner");
+		addEEnumLiteral(cornerEEnum, Corner.TOP_LEFT);
+		addEEnumLiteral(cornerEEnum, Corner.TOP_RIGHT);
+		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_LEFT);
+		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_RIGHT);
+
+		initEEnum(preferenceKindEEnum, PreferenceKind.class, "PreferenceKind");
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.BOOLEAN);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.STRING);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.INTEGER);
+		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.CHOICE);
+
+		initEEnum(diagramLayoutEEnum, DiagramLayout.class, "DiagramLayout");
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.TREE);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.SPRING);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.GRID);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.RADIAL);
+		addEEnumLiteral(diagramLayoutEEnum, DiagramLayout.MANUAL);
+
+		initEEnum(nodeShapeEEnum, NodeShape.class, "NodeShape");
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.RECTANGLE);
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.ROUNDED);
+		addEEnumLiteral(nodeShapeEEnum, NodeShape.ELLIPSE);
+
+		initEEnum(lineStyleEEnum, LineStyle.class, "LineStyle");
+		addEEnumLiteral(lineStyleEEnum, LineStyle.SOLID);
+		addEEnumLiteral(lineStyleEEnum, LineStyle.DASHED);
+		addEEnumLiteral(lineStyleEEnum, LineStyle.DOTTED);
+
+		initEEnum(arrowStyleEEnum, ArrowStyle.class, "ArrowStyle");
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.OPEN);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.CLOSED);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.DIAMOND);
+		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.NONE);
+
+		// Create resource
+		createResource(eNS_URI);
+
+		// Create annotations
+		// http://www.eclipse.org/emf/2002/GenModel
+		createGenModelAnnotations();
+	}
+
+	/**
+	 * Initializes the annotations for <b>http://www.eclipse.org/emf/2002/GenModel</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createGenModelAnnotations() {
+		String source = "http://www.eclipse.org/emf/2002/GenModel";
+		addAnnotation
+		  (this,
+		   source,
+		   new String[] {
+			   "documentation", "A Vernacular model file: how an application presents a domain model and how users interact with it, kept apart from the model\'s .ecore. Classes and features are named within the described package, so a new model version only breaks the file if names change."
+		   });
+		addAnnotation
+		  (vernacularModelEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The root of a Vernacular model file."
+		   });
+		addAnnotation
+		  (getVernacularModel_PackageURI(),
+		   source,
+		   new String[] {
+			   "documentation", "The nsURI of the package the file describes, without the model version segment that Cambium adds."
+		   });
+		addAnnotation
+		  (getVernacularModel_ModelVersion(),
+		   source,
+		   new String[] {
+			   "documentation", "The model version the file was last checked against, such as 2.0.0."
+		   });
+		addAnnotation
+		  (getVernacularModel_Preferences(),
+		   source,
+		   new String[] {
+			   "documentation", "The application\'s preferences, which its preference page shows and conditions and label templates read as $name."
+		   });
+		addAnnotation
+		  (classSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one class of the described package. A setting left unset leaves the class as declarations elsewhere make it."
+		   });
+		addAnnotation
+		  (getClassSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The label template for the class and its subclasses."
+		   });
+		addAnnotation
+		  (getClassSettings_Tooltip(),
+		   source,
+		   new String[] {
+			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects."
+		   });
+		addAnnotation
+		  (getClassSettings_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon for the class and its subclasses, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getClassSettings_Decorators(),
+		   source,
+		   new String[] {
+			   "documentation", "Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own."
+		   });
+		addAnnotation
+		  (getClassSettings_DisplayName(),
+		   source,
+		   new String[] {
+			   "documentation", "The singular name shown for the class, such as in wizards and New Child menus. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getClassSettings_PluralName(),
+		   source,
+		   new String[] {
+			   "documentation", "The plural name shown for the class, such as on group nodes. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getClassSettings_Description(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getClassSettings_Hidden(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether objects of the class and its subclasses are left out of the navigator. Counts, deletion and the model still see them."
+		   });
+		addAnnotation
+		  (getClassSettings_Filters(),
+		   source,
+		   new String[] {
+			   "documentation", "Filters the user can switch in the navigator, hiding objects of the class and its subclasses that meet a condition."
+		   });
+		addAnnotation
+		  (getClassSettings_Actions(),
+		   source,
+		   new String[] {
+			   "documentation", "Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."
+		   });
+		addAnnotation
+		  (getClassSettings_GroupReferences(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the class groups those of its many-valued containment references that have no grouping of their own."
+		   });
+		addAnnotation
+		  (getClassSettings_Form(),
+		   source,
+		   new String[] {
+			   "documentation", "The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard\'s. Without them, the form uses the wizard\'s pages. Inherited by subclasses."
+		   });
+		addAnnotation
+		  (getClassSettings_Diagrams(),
+		   source,
+		   new String[] {
+			   "documentation", "The diagrams that objects of the class, and of its subclasses, can be opened as."
+		   });
+		addAnnotation
+		  (decoratorSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "An image drawn in a corner of an icon while a condition holds. Of the decorators whose conditions hold, the one with the highest priority is drawn in each corner."
+		   });
+		addAnnotation
+		  (getDecoratorSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the image is drawn: PATH (a boolean is true or a value is set), no PATH, PATH = LITERAL, or any PATH: CONDITION."
+		   });
+		addAnnotation
+		  (getDecoratorSettings_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The image, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (actionSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "An action that sets attributes of the selected objects to fixed values, on one object or several at once."
+		   });
+		addAnnotation
+		  (getActionSettings_Id(),
+		   source,
+		   new String[] {
+			   "documentation", "The action\'s id, which Eclipse commands name it by; made from the label if not given, as in mark-as-lost."
+		   });
+		addAnnotation
+		  (getActionSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The text in the menu. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getActionSettings_Values(),
+		   source,
+		   new String[] {
+			   "documentation", "What it sets: FEATURE = VALUE separated by commas, such as lost = true, shelf = null."
+		   });
+		addAnnotation
+		  (getActionSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "A decorator condition every selected object must meet for the action to be enabled, such as not lost; always enabled if not given."
+		   });
+		addAnnotation
+		  (filterSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A navigator filter: while it is on, objects that meet its condition are not shown. Filters with the same name are switched together."
+		   });
+		addAnnotation
+		  (getFilterSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The name shown in the navigator\'s menu. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getFilterSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When an object is hidden, written as a decorator\'s condition is."
+		   });
+		addAnnotation
+		  (getFilterSettings_On(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the filter is on when the application starts."
+		   });
+		addAnnotation
+		  (wizardPageEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A page of the wizard for a new object: its features in one column, then its sections. Together, a class\'s pages are its layout, which its subclasses use unless they have their own."
+		   });
+		addAnnotation
+		  (getWizardPage_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "Features filled in on the page, one per row, before its sections."
+		   });
+		addAnnotation
+		  (getWizardPage_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the page is shown, as a decorator\'s condition is written, such as format = ebook; always shown if not given."
+		   });
+		addAnnotation
+		  (sectionEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Part of a wizard page that lays out its fields in one or more columns, under a title if it has one."
+		   });
+		addAnnotation
+		  (getSection_Columns(),
+		   source,
+		   new String[] {
+			   "documentation", "How many fields are laid out side by side."
+		   });
+		addAnnotation
+		  (getSection_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the section is shown, as a decorator\'s condition is written; always shown if not given."
+		   });
+		addAnnotation
+		  (fieldEClass,
+		   source,
+		   new String[] {
+			   "documentation", "One field of a section."
+		   });
+		addAnnotation
+		  (getField_Feature(),
+		   source,
+		   new String[] {
+			   "documentation", "The feature to fill in, or a path such as author.name, whose value is shown but not edited."
+		   });
+		addAnnotation
+		  (getField_Widget(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the value editor to use, such as multiLine; the feature\'s own if not given."
+		   });
+		addAnnotation
+		  (getField_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The field\'s label; the feature\'s display name if not given. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getField_Help(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text for the field; the feature\'s description if not given. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getField_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "When the field is shown, as a decorator\'s condition is written; always shown if not given."
+		   });
+		addAnnotation
+		  (getField_EnabledWhen(),
+		   source,
+		   new String[] {
+			   "documentation", "When the field can be changed, as a decorator\'s condition is written; always, unless the feature is read-only, if not given."
+		   });
+		addAnnotation
+		  (featureSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one feature that its class declares."
+		   });
+		addAnnotation
+		  (getFeatureSettings_DisplayName(),
+		   source,
+		   new String[] {
+			   "documentation", "The name shown for it, such as in wizards and the property sheet. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getFeatureSettings_Description(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getFeatureSettings_Editor(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the property editor for the feature."
+		   });
+		addAnnotation
+		  (getFeatureSettings_Order(),
+		   source,
+		   new String[] {
+			   "documentation", "How the navigator orders a reference\'s values: label, or a path such as title, optionally followed by descending. The model keeps its own order."
+		   });
+		addAnnotation
+		  (getFeatureSettings_ReadOnlyWhen(),
+		   source,
+		   new String[] {
+			   "documentation", "A condition of the object, as for decorators, under which the feature can\'t be changed, such as checkedOut or status = lost."
+		   });
+		addAnnotation
+		  (groupingEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Whether a many-valued containment reference\'s values are shown under a group node."
+		   });
+		addAnnotation
+		  (getGrouping_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "The group node\'s name; the reference\'s name when unset."
+		   });
+		addAnnotation
+		  (enumSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one enumeration of the described package."
+		   });
+		addAnnotation
+		  (literalSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The settings for one value of an enumeration, named by the literal\'s name."
+		   });
+		addAnnotation
+		  (getLiteralSettings_DisplayName(),
+		   source,
+		   new String[] {
+			   "documentation", "The name shown for it, such as in wizards and the property sheet. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getLiteralSettings_Description(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (preferenceSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A typed setting the user can change on the application\'s preference page."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The name conditions and label templates use, after $: a Java identifier."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_DefaultValue(),
+		   source,
+		   new String[] {
+			   "documentation", "Its value until the user changes it, as text; unset means false, 0, empty or the first choice."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Label(),
+		   source,
+		   new String[] {
+			   "documentation", "What the preference page calls it; unset, a name made from its name. A label starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Category(),
+		   source,
+		   new String[] {
+			   "documentation", "The preference page it is on; unset, the application\'s main page."
+		   });
+		addAnnotation
+		  (getPreferenceSettings_Choices(),
+		   source,
+		   new String[] {
+			   "documentation", "The values a choice offers."
+		   });
+		addAnnotation
+		  (diagramSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A diagram that any object of the class, or of a subclass, can be opened as: which objects are its nodes, which references its edges, and how it is laid out."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "The diagram name shown to users, such as Writers and books; unique among the class\'s diagrams. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Layout(),
+		   source,
+		   new String[] {
+			   "documentation", "How nodes are placed: by a Zest layout algorithm, or by hand. Positions moved by hand are kept either way."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Nodes(),
+		   source,
+		   new String[] {
+			   "documentation", "The nodes shown, each from a path starting at the diagram\'s root object."
+		   });
+		addAnnotation
+		  (getDiagramSettings_Edges(),
+		   source,
+		   new String[] {
+			   "documentation", "The references shown as lines between nodes."
+		   });
+		addAnnotation
+		  (nodeSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Objects shown as boxes: those a path reaches, optionally only those of one class, with their style."
+		   });
+		addAnnotation
+		  (getNodeSettings_Path(),
+		   source,
+		   new String[] {
+			   "documentation", "The path to the objects, from the diagram\'s root object or, for a nested node, from the node around it, such as books."
+		   });
+		addAnnotation
+		  (getNodeSettings_Type(),
+		   source,
+		   new String[] {
+			   "documentation", "Only objects of this class, or a subclass, are shown, such as Novel; all that the path reaches if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Tool(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the palette has a tool for creating these objects; it does when not given and the path is one containment reference."
+		   });
+		addAnnotation
+		  (getNodeSettings_Shape(),
+		   source,
+		   new String[] {
+			   "documentation", "The shape of the box."
+		   });
+		addAnnotation
+		  (getNodeSettings_Width(),
+		   source,
+		   new String[] {
+			   "documentation", "The box\'s width in pixels; fitted to the label if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Height(),
+		   source,
+		   new String[] {
+			   "documentation", "The box\'s height in pixels; fitted to the label if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The color of the text and outline, as #rrggbb."
+		   });
+		addAnnotation
+		  (getNodeSettings_Background(),
+		   source,
+		   new String[] {
+			   "documentation", "The fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getNodeSettings_Styles(),
+		   source,
+		   new String[] {
+			   "documentation", "Changes to the style while a condition holds; later ones win."
+		   });
+		addAnnotation
+		  (getNodeSettings_Nodes(),
+		   source,
+		   new String[] {
+			   "documentation", "Nodes nested inside this one, in a compartment, with paths from its object."
+		   });
+		addAnnotation
+		  (edgeSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A reference shown as lines from each node of a class to the nodes it refers to."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Source(),
+		   source,
+		   new String[] {
+			   "documentation", "The class whose objects the lines start from, such as Book."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Reference(),
+		   source,
+		   new String[] {
+			   "documentation", "The reference of that class the lines show, such as author."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Tool(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the palette has a tool for connecting nodes with this reference; it does when not given and the reference can be changed."
+		   });
+		addAnnotation
+		  (getEdgeSettings_LineStyle(),
+		   source,
+		   new String[] {
+			   "documentation", "How the line is drawn."
+		   });
+		addAnnotation
+		  (getEdgeSettings_LineWidth(),
+		   source,
+		   new String[] {
+			   "documentation", "The line\'s width in pixels; 1 if not given."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Arrow(),
+		   source,
+		   new String[] {
+			   "documentation", "The arrowhead at the end the reference points to."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The line\'s color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getEdgeSettings_Styles(),
+		   source,
+		   new String[] {
+			   "documentation", "Changes to the style while a condition, read on the source object, holds; later ones win."
+		   });
+		addAnnotation
+		  (styleSettingsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A change to a node\'s or an edge\'s style while a condition holds; what it leaves unset stays as it was."
+		   });
+		addAnnotation
+		  (getStyleSettings_Condition(),
+		   source,
+		   new String[] {
+			   "documentation", "The condition, as decorators write it, such as lost or status = lent."
+		   });
+		addAnnotation
+		  (getStyleSettings_Shape(),
+		   source,
+		   new String[] {
+			   "documentation", "A node\'s shape."
+		   });
+		addAnnotation
+		  (getStyleSettings_Foreground(),
+		   source,
+		   new String[] {
+			   "documentation", "The color of a node\'s text and outline, or an edge\'s line, as #rrggbb."
+		   });
+		addAnnotation
+		  (getStyleSettings_Background(),
+		   source,
+		   new String[] {
+			   "documentation", "A node\'s fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getStyleSettings_LineStyle(),
+		   source,
+		   new String[] {
+			   "documentation", "How an edge\'s line is drawn."
+		   });
+		addAnnotation
+		  (getStyleSettings_LineWidth(),
+		   source,
+		   new String[] {
+			   "documentation", "An edge\'s line width in pixels."
+		   });
+		addAnnotation
+		  (diagramLayoutEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "How a diagram places its nodes: by a Zest layout algorithm, or by hand."
+		   });
+		addAnnotation
+		  (nodeShapeEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The shape of a node\'s box."
+		   });
+		addAnnotation
+		  (lineStyleEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "How an edge\'s line is drawn."
+		   });
+		addAnnotation
+		  (arrowStyleEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The arrowhead of an edge."
+		   });
+	}
+
+} //VernacularPackageImpl

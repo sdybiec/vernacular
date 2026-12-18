@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<schema targetNamespace="com.humanfactor.emf.vernacular.app" xmlns="http://www.w3.org/2001/XMLSchema">
+<annotation>
+   <appinfo>
+      <meta.schema plugin="com.humanfactor.emf.vernacular.app" id="offlineEngines" name="Offline Engines"/>
+   </appinfo>
+   <documentation>
+      Bindings of Bindery engines whose documents are local copies of models on a server, such as Vellum's and the CDO engine's offline mode. Each gives Vernacular's offline actions (com.humanfactor.emf.vernacular.app.OfflineModels) Commit, Update, Sync and Share for its engine, so that every offline engine has the same File menu actions, overlays and conflict dialog.
+   </documentation>
+</annotation>
+   <element name="extension">
+      <complexType>
+         <sequence>
+            <element ref="engine" minOccurs="1" maxOccurs="unbounded"/>
+         </sequence>
+         <attribute name="point" type="string" use="required"/>
+         <attribute name="id" type="string"/>
+         <attribute name="name" type="string"/>
+      </complexType>
+   </element>
+   <element name="engine">
+      <complexType>
+         <attribute name="class" type="string" use="required">
+            <annotation>
+               <documentation>
+                  The binding, with a public constructor that takes no arguments.
+               </documentation>
+               <appinfo>
+                  <meta.attribute kind="java" basedOn=":com.humanfactor.emf.vernacular.app.OfflineEngine"/>
+               </appinfo>
+            </annotation>
+         </attribute>
+      </complexType>
+   </element>
+</schema>

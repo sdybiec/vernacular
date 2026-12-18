@@ -10,7 +10,7 @@ set -euo pipefail
 
 root=$(pwd)
 check="$root/releng/application-check"
-repository=${1:-$root/releng/org.vernacular.repository/target/repository}
+repository=${1:-$root/releng/com.humanfactor.emf.vernacular.repository/target/repository}
 projects=(librarian librarian.edit librarian.app)
 
 for project in "${projects[@]}"; do

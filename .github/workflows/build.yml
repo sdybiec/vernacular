@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 41e986866cde6a83ffadec33badeefc270f3d4bb
+  BINDERY_REF: 5dfc403724f70f193ac9017229cdd51a7b7fc689
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -50,13 +50,13 @@ jobs:
           cache: maven
           cache-dependency-path: '**/pom.xml'
       - name: Check the generated model code
-        # Regenerates org.vernacular.model and org.vernacular.model.edit from vernacular.genmodel with
+        # Regenerates com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit from vernacular.genmodel with
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
       - name: Read Bindery's Tessera pin
         # Bindery's XMI engine builds against Tessera from source, at the commit Bindery pins, until
-        # a Tessera release with the fixes Bindery pins is out.
+        # Tessera 2.5.0 is released.
         id: tessera
         run: echo "ref=$(grep -v '^#' bindery/releng/tessera.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
       - name: Check out Tessera
@@ -67,7 +67,7 @@ jobs:
           path: bindery/.tessera
           persist-credentials: false
       - name: Build Tessera
-        # Installs it into the local Maven repository as 2.6.0-SNAPSHOT, where Bindery's and Vernacular's
+        # Installs it into the local Maven repository as 2.5.0-SNAPSHOT, where Bindery's and Vernacular's
         # target platforms find it.
         working-directory: bindery
         run: releng/tessera.sh
@@ -123,8 +123,8 @@ jobs:
           tar xzf eclipse-platform.tar.gz -C install-check
           install-check/eclipse/eclipse -nosplash -application org.eclipse.equinox.p2.director \
             -followReferences \
-            -repository "file:$PWD/vernacular/releng/org.vernacular.repository/target/repository" \
-            -installIU org.vernacular.feature.feature.group,org.vernacular.tools.feature.feature.group,org.vernacular.transaction.feature.feature.group,org.vernacular.diagram.feature.feature.group,org.vernacular.cdo.feature.feature.group,org.vernacular.cdo.offline.feature.feature.group,org.vernacular.vellum.feature.feature.group
+            -repository "file:$PWD/vernacular/releng/com.humanfactor.emf.vernacular.repository/target/repository" \
+            -installIU com.humanfactor.emf.vernacular.feature.feature.group,com.humanfactor.emf.vernacular.tools.feature.feature.group,com.humanfactor.emf.vernacular.transaction.feature.feature.group,com.humanfactor.emf.vernacular.diagram.feature.feature.group,com.humanfactor.emf.vernacular.cdo.feature.feature.group,com.humanfactor.emf.vernacular.cdo.offline.feature.feature.group,com.humanfactor.emf.vernacular.vellum.feature.feature.group
       - name: Build a generated application against the repository
         # Uses docs/vernacular.target, as an application developer would, then exports the
         # application as a product and starts it.
@@ -134,7 +134,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: repository
-          path: vernacular/releng/org.vernacular.repository/target/vernacular-repository-*.zip
+          path: vernacular/releng/com.humanfactor.emf.vernacular.repository/target/vernacular-repository-*.zip
           if-no-files-found: error
 
   release:

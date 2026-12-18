@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.emf.ecore.setting_delegate">
+      <factory uri="http://www.humanfactor.com/vernacular/behavior"
+            class="com.humanfactor.emf.vernacular.edit.behavior.BehaviorDelegates"/>
+   </extension>
+   <extension point="org.eclipse.emf.ecore.invocation_delegate">
+      <factory uri="http://www.humanfactor.com/vernacular/behavior"
+            class="com.humanfactor.emf.vernacular.edit.behavior.BehaviorDelegates"/>
+   </extension>
+</plugin>

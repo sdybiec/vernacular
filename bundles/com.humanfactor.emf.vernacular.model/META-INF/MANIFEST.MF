@@ -1,0 +1,16 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: %pluginName
+Bundle-SymbolicName: com.humanfactor.emf.vernacular.model;singleton:=true
+Bundle-Version: 0.1.0.qualifier
+Bundle-Vendor: %providerName
+Bundle-License: EPL-2.0
+Bundle-Localization: plugin
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: com.humanfactor.emf.vernacular.model
+Bundle-ClassPath: .
+Export-Package: com.humanfactor.emf.vernacular.model;version="0.1.0",
+ com.humanfactor.emf.vernacular.model.impl;version="0.1.0";x-internal:=true,
+ com.humanfactor.emf.vernacular.model.util;version="0.1.0"
+Require-Bundle: org.eclipse.emf.ecore;bundle-version="[2.20.0,3.0.0)";visibility:=reexport
+Bundle-ActivationPolicy: lazy

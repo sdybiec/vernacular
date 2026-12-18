@@ -1,0 +1,274 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.edit.file;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.eclipse.emf.common.notify.impl.AdapterImpl;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EModelElement;
+import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.preference.Preference;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
+import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.Grouping;
+import com.humanfactor.emf.vernacular.model.NavigatorTab;
+import com.humanfactor.emf.vernacular.model.Partitioning;
+import com.humanfactor.emf.vernacular.model.WizardPage;
+
+/**
+ * The settings of one or more Vernacular model files, combined and checked
+ * against the package they describe. Files are combined in the order they
+ * were loaded: a later file's setting replaces an earlier file's setting for
+ * the same thing, and leaves its other settings alone.
+ * <p>
+ * Each getter returns only what the files set for that class or feature
+ * itself, not what it inherits: the readers that use these settings look up
+ * supertypes themselves, as they do for annotations. A getter returns
+ * {@code null}, or an empty list, when no file sets it.
+ */
+public final class FileSettings {
+
+	private final EPackage ePackage;
+	private final List<FileProblem> warnings;
+	final Map<EClass, String> labels = new HashMap<>();
+	final Map<EClass, String> tooltips = new HashMap<>();
+	final Map<EClass, Object> images = new HashMap<>();
+	final Map<EClass, List<Decorator>> decorators = new HashMap<>();
+	final Map<EClass, Boolean> hidden = new HashMap<>();
+	final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
+	final Map<EClass, List<ObjectAction>> actions = new HashMap<>();
+	final Map<EStructuralFeature, String> orders = new HashMap<>();
+	final Map<EStructuralFeature, String> readOnlyWhen = new HashMap<>();
+	final Map<EClass, Boolean> groupReferences = new HashMap<>();
+	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
+	final Map<EClass, List<Column>> columns = new HashMap<>();
+	final Map<EClass, List<Column>> treeColumns = new HashMap<>();
+	final Map<EClass, List<WizardPage>> wizards = new HashMap<>();
+	final Map<EClass, List<WizardPage>> forms = new HashMap<>();
+	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
+	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
+	final Map<EStructuralFeature, String> editors = new HashMap<>();
+	final Map<ENamedElement, String> names = new HashMap<>();
+	final Map<EClass, String> plurals = new HashMap<>();
+	final List<Preference> preferences = new java.util.ArrayList<>();
+	final Map<ENamedElement, String> descriptions = new HashMap<>();
+	final Map<EClass, List<DiagramDefinition>> diagrams = new HashMap<>();
+
+	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
+		this.ePackage = ePackage;
+		this.warnings = List.copyOf(warnings);
+	}
+
+	/**
+	 * Returns the settings registered on the package of a class or feature,
+	 * or {@code null} if no files are registered there.
+	 */
+	public static FileSettings of(EModelElement element) {
+		EPackage ePackage = packageOf(element);
+		if (ePackage == null) {
+			return null;
+		}
+		for (Object adapter : ePackage.eAdapters()) {
+			if (adapter instanceof Registration registration) {
+				return registration.settings;
+			}
+		}
+		return null;
+	}
+
+	private static EPackage packageOf(EModelElement element) {
+		if (element instanceof EPackage ePackage) {
+			return ePackage;
+		}
+		if (element instanceof EClassifier classifier) {
+			return classifier.getEPackage();
+		}
+		if (element instanceof EEnumLiteral literal && literal.getEEnum() != null) {
+			return literal.getEEnum().getEPackage();
+		}
+		if (element instanceof EStructuralFeature feature && feature.getEContainingClass() != null) {
+			return feature.getEContainingClass().getEPackage();
+		}
+		return null;
+	}
+
+	/** The package these settings describe. */
+	public EPackage getPackage() {
+		return ePackage;
+	}
+
+	/** The warnings found when the files were loaded, such as a file older than the model. */
+	public List<FileProblem> getWarnings() {
+		return warnings;
+	}
+
+	/** A class's own label template. */
+	public String getLabel(EClass eClass) {
+		return labels.get(eClass);
+	}
+
+	/** A class's own icon, a URI resolved against the file it was read from. */
+	public Object getImage(EClass eClass) {
+		return images.get(eClass);
+	}
+
+	/** A class's own decorators, in the order the files give them; never {@code null}. */
+	public List<Decorator> getDecorators(EClass eClass) {
+		return decorators.getOrDefault(eClass, List.of());
+	}
+
+	/** Whether a class itself is hidden from the navigator, or {@code null} if the files do not say. */
+	public Boolean getHidden(EClass eClass) {
+		return hidden.get(eClass);
+	}
+
+	/** A class's own set-value actions; never {@code null}. */
+	public List<ObjectAction> getActions(EClass eClass) {
+		return actions.getOrDefault(eClass, List.of());
+	}
+
+	/** A class's own navigator filters; never {@code null}. */
+	public List<TreeFilter> getFilters(EClass eClass) {
+		return filters.getOrDefault(eClass, List.of());
+	}
+
+	/** The condition under which a feature can't be changed, as written, or {@code null}. */
+	public String getReadOnlyWhen(EStructuralFeature feature) {
+		return readOnlyWhen.get(feature);
+	}
+
+	/** How the navigator orders a reference's values, as written, or {@code null}. */
+	public String getOrder(EStructuralFeature feature) {
+		return orders.get(feature);
+	}
+
+	/** A class's own tooltip template. */
+	public String getTooltip(EClass eClass) {
+		return tooltips.get(eClass);
+	}
+
+	/** Whether a class groups its containment references, as its own setting. */
+	public Boolean getGroupReferences(EClass eClass) {
+		return groupReferences.get(eClass);
+	}
+
+	/** A root class's navigator tabs. */
+	public List<NavigatorTab> getNavigator(EClass eClass) {
+		return navigators.getOrDefault(eClass, List.of());
+	}
+
+	/** A class's table columns. */
+	public List<Column> getColumns(EClass eClass) {
+		return columns.getOrDefault(eClass, List.of());
+	}
+
+	/** The columns of a tree table rooted at a class. */
+	public List<Column> getTreeColumns(EClass eClass) {
+		return treeColumns.getOrDefault(eClass, List.of());
+	}
+
+	/** The pages of the wizard for a new object of a class. */
+	public List<WizardPage> getWizard(EClass eClass) {
+		return wizards.getOrDefault(eClass, List.of());
+	}
+
+	/** The diagrams a class's objects can be opened as, declared on the class itself. */
+	public List<DiagramDefinition> getDiagrams(EClass eClass) {
+		return diagrams.getOrDefault(eClass, List.of());
+	}
+
+	/** The pages of the form for an existing object of a class, where they differ from its wizard's. */
+	public List<WizardPage> getForm(EClass eClass) {
+		return forms.getOrDefault(eClass, List.of());
+	}
+
+	/** Whether a many-valued containment reference's values are under a group node. */
+	public Grouping getGrouping(EStructuralFeature feature) {
+		return groupings.get(feature);
+	}
+
+	/** How a many-valued containment reference's values are split into partitions. */
+	public Partitioning getPartitioning(EStructuralFeature feature) {
+		return partitionings.get(feature);
+	}
+
+	/** The name of a feature's property editor. */
+	public String getEditor(EStructuralFeature feature) {
+		return editors.get(feature);
+	}
+
+	/**
+	 * The display name a file gives a class, feature or enumeration value,
+	 * already translated, or {@code null} if none does.
+	 */
+	public String getName(ENamedElement element) {
+		return names.get(element);
+	}
+
+	/** The plural name a file gives a class, already translated, or {@code null}. */
+	public String getPlural(EClass eClass) {
+		return plurals.get(eClass);
+	}
+
+	/**
+	 * The description a file gives a class, feature or enumeration value,
+	 * already translated, or {@code null} if none does.
+	 */
+	public String getDescription(ENamedElement element) {
+		return descriptions.get(element);
+	}
+
+	/**
+	 * The preferences the files declare, which registering them declares in
+	 * {@link Preferences#getDefault()}.
+	 */
+	public List<Preference> getPreferences() {
+		return List.copyOf(preferences);
+	}
+
+	void register() {
+		unregister(ePackage);
+		ePackage.eAdapters().add(new Registration(this));
+		preferences.forEach(Preferences.getDefault()::declare);
+	}
+
+	static void unregister(EPackage ePackage) {
+		for (org.eclipse.emf.common.notify.Adapter adapter : List.copyOf(ePackage.eAdapters())) {
+			if (adapter instanceof Registration registration) {
+				registration.settings.preferences.forEach(p -> Preferences.getDefault().undeclare(p.name()));
+				ePackage.eAdapters().remove(adapter);
+			}
+		}
+	}
+
+	private static final class Registration extends AdapterImpl {
+		final FileSettings settings;
+
+		Registration(FileSettings settings) {
+			this.settings = settings;
+		}
+
+		@Override
+		public boolean isAdapterForType(Object type) {
+			return type == FileSettings.class;
+		}
+	}
+}

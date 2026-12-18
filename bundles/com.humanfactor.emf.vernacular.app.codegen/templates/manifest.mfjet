@@ -1,0 +1,23 @@
+<%@ jet package="com.humanfactor.emf.vernacular.app.codegen.templates" class="ManifestTemplate" imports="java.util.* org.eclipse.emf.codegen.ecore.genmodel.* com.humanfactor.emf.vernacular.app.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenModel genModel = (GenModel)argument;%>
+<%String pluginId = ApplicationNames.pluginId(genModel);%>
+<%List<String> required = new ArrayList<String>();%>
+<%required.add(genModel.getModelPluginID());%>
+<%if (ApplicationNames.itemProviders(genModel) == ApplicationNames.ItemProviders.GENERATED && !required.contains(genModel.getEditPluginID())) required.add(genModel.getEditPluginID());%>
+<%if (ApplicationNames.validation(genModel) == ApplicationNames.Validation.GENERATED) required.add(ApplicationNames.validationPluginId(genModel));%>
+<%required.add("com.humanfactor.emf.vernacular.app.ui;bundle-version=\"[0.1.0,1.0.0)\"");%>
+<%if (ApplicationNames.validation(genModel) != ApplicationNames.Validation.NONE) required.add("com.humanfactor.emf.vernacular.validation.ui;bundle-version=\"[0.1.0,1.0.0)\"");%>
+<%required.add("org.eclipse.ui");%>
+<%required.add("org.eclipse.core.runtime");%>
+<%required.add("org.eclipse.equinox.app");%>
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: <%=ApplicationNames.applicationName(genModel)%>
+Bundle-SymbolicName: <%=pluginId%>;singleton:=true
+Bundle-Version: 1.0.0.qualifier
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: <%=pluginId%>
+Export-Package: <%=ApplicationNames.packageName(genModel)%>
+Require-Bundle: <%=String.join(",\n ", required)%>
+Bundle-ActivationPolicy: lazy

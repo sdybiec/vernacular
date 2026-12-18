@@ -7,8 +7,8 @@
 #
 # SPDX-License-Identifier: EPL-2.0
 #
-# Checks that the code generated from bundles/org.vernacular.model/model/vernacular.genmodel is
-# up to date: regenerates org.vernacular.model and org.vernacular.model.edit with ModelForge (EMF's
+# Checks that the code generated from bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel is
+# up to date: regenerates com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit with ModelForge (EMF's
 # generator in plain Maven, no Eclipse needed) over copies of both bundles, and fails if anything
 # differs from what is checked in. JMerge keeps methods marked @generated NOT, and EMF leaves an
 # existing MANIFEST.MF and build.properties alone, so only generated code is compared.
@@ -20,7 +20,7 @@ set -euo pipefail
 
 root=$(pwd)
 check="$root/releng/model-check"
-bundles=(org.vernacular.model org.vernacular.model.edit)
+bundles=(com.humanfactor.emf.vernacular.model com.humanfactor.emf.vernacular.model.edit)
 # What EMF writes for each bundle, besides the code in src/.
 files=(plugin.xml plugin.properties build.properties META-INF icons)
 
@@ -31,7 +31,7 @@ case "${1:-}" in
 	*) echo "Usage: $0 [--update]" >&2; exit 2 ;;
 esac
 
-model="$root/bundles/org.vernacular.model/model"
+model="$root/bundles/com.humanfactor.emf.vernacular.model/model"
 python3 -I "$check/genmodel-in-step.py" "$model/vernacular.genmodel" "$model/vernacular.ecore"
 
 rm -rf "$check/target"

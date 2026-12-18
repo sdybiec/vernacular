@@ -58,7 +58,7 @@ suits a different kind of metadata, so it is split by what it describes.
 
 | Home | Holds | Why there |
 |---|---|---|
-| Ecore annotations | **Domain semantics**: validation rules (source `http://www.vernacular.org/validation`); `onDelete` integrity, `dependsOn` for derived features and feature categories (source `http://www.vernacular.org/model`) | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
+| Ecore annotations | **Domain semantics**: validation rules (source `http://www.humanfactor.com/vernacular/validation`); `onDelete` integrity, `dependsOn` for derived features and feature categories (source `http://www.humanfactor.com/vernacular/model`) | Facts about the model that any application over it wants. They move with their elements when the model is refactored, and are versioned with it |
 | A Vernacular model file, in the application's bundle | **Presentation and interaction**: display names and their translations, labels, tooltips, icons and decorators, navigator tabs, grouping, partitioning, order and filters, table columns, object actions, wizards and layouts, preferences | Works for dynamic models and for models you don't own; several applications can present one model differently; presentation changes without a new model version; nested structures are natural in a model and awkward in annotation strings |
 | GenModel annotations | **Generator settings** only: the application generator's `rootClass`, `name`, `itemProviders` and the like | Only generated models have a GenModel, so nothing a dynamic model needs can depend on it |
 
@@ -99,7 +99,7 @@ suits a different kind of metadata, so it is split by what it describes.
   code.
 
 **Presentation annotations stay supported** as shortcuts, under the source
-`http://www.vernacular.org/presentation`, so existing models keep working; they are not
+`http://www.humanfactor.com/vernacular/presentation`, so existing models keep working; they are not
 deprecated. The Vernacular model file is the documented home for anything beyond a simple
 label, grouping or column list. In the sections below, "an annotation" for presentation means
 either.
@@ -108,7 +108,7 @@ either.
 
 - **Domain semantics get their own source.** Today `onDelete` (read by `DeletionRules`) and
   `dependsOn` (read by `DerivedFeatures`) sit under the presentation source. They move to
-  `http://www.vernacular.org/model`, with the new `category` key. Vernacular still reads them
+  `http://www.humanfactor.com/vernacular/model`, with the new `category` key. Vernacular still reads them
   from the presentation source, with a warning pointing at the new one, so existing models
   don't break.
 - **A move tool, in the IDE and in code.** "Move Presentation to Vernacular Model File" on an
@@ -285,7 +285,7 @@ action. `MenuContribution` stays for items that aren't object actions.
 
 An object action has two layers:
 
-- **Headless**, in `org.vernacular.edit`: everything in the table above, with the effect as an
+- **Headless**, in `com.humanfactor.emf.vernacular.edit`: everything in the table above, with the effect as an
   EMF command. It is tested without a workbench.
 - **User interface**: shown as a JFace action in context menus, and optionally registered as an
   Eclipse command with a handler, so it can have a key binding and appear in the main menu and
@@ -341,7 +341,7 @@ and paste command passes through it, so the domain consults the policies before 
 providers. (An earlier draft put this in the item provider decorator; the domain sees the
 same commands and also covers group and partition nodes, which are their own item providers.)
 
-**Design:** editing policies, per class, headless, in `org.vernacular.edit`, found through
+**Design:** editing policies, per class, headless, in `com.humanfactor.emf.vernacular.edit`, found through
 subclasses as object actions are:
 
 | Policy | Decides |
@@ -403,7 +403,7 @@ What EMF's cell editors do with values fits forms; their widgets don't.
 - The layout model's widget hints choose among the kinds.
 
 **Built** (stage 12): `ValueEditor`, `ValueEditors`, `EditedValue`, `DisplayFormat` and
-`Facets` in `org.vernacular.edit.value`; `ValueCellEditors` and `ValueFields` render them. The
+`Facets` in `com.humanfactor.emf.vernacular.edit.value`; `ValueCellEditors` and `ValueFields` render them. The
 widget kinds are text, multi-line text, text with suggestions, check box, drop-down, color, the
 list dialog, and custom cell editors. Stage 15 added a date picker, a spinner and a slider
 ([More value editors](#more-value-editors)), and the stage 15 leftovers added calendar and spinner
@@ -448,13 +448,13 @@ Child creates one object with those values.
   - A generated model's GenModel categories reach Vernacular already, through the item
     provider's `IItemPropertyDescriptor.getCategory()`.
   - A dynamic model has no GenModel, so a `category` key in the domain annotation
-    (`http://www.vernacular.org/model`) on a feature gives the same.
+    (`http://www.humanfactor.com/vernacular/model`) on a feature gives the same.
   - The property sheet groups by the same categories, so the two views agree.
   - A `wizard` annotation, or code, still chooses pages explicitly.
 - An application can replace the whole wizard for a class, or one page, named by its title,
   with one written in SWT. Either way the replacement works on the
   same initializer, so the provisioning logic stays in one place.
-  - **Built:** `WizardReplacements.of(initialization)` in `org.vernacular.edit.ui` keeps
+  - **Built:** `WizardReplacements.of(initialization)` in `com.humanfactor.emf.vernacular.edit.ui` keeps
     `Initialization` free of SWT. `wizard(EClass, factory)` replaces the whole wizard, and
     opens even for a class without pages; `page(EClass, title, factory)` replaces one page.
     Both factories get the `InitializationForm`, so the class's initializer still checks it
@@ -464,7 +464,7 @@ Child creates one object with those values.
 - The initializer has no user interface, so it is tested without a workbench, as
   `InitializationForm` is today.
 
-**Built** (stage 12): `Initializer` in `org.vernacular.edit.init`, registered per class with
+**Built** (stage 12): `Initializer` in `com.humanfactor.emf.vernacular.edit.init`, registered per class with
 `Initialization.initializer` and inherited by subclasses. Initial values stay on `Behavior`;
 the initializer's `prepare` runs after them. `check` returns problems beside fields or for the
 form, and `relate` returns the command for related objects, which `CreationCommand` runs after
@@ -553,11 +553,11 @@ the selected object as its layout says.
 - **The same value editors** as wizards and the property sheet, so a widget declared once
   serves all three.
 - **Headless first.** What the form shows, its conditions and its binding to the model live
-  in `org.vernacular.edit`, tested without a workbench; the view in `org.vernacular.app.ui`
+  in `com.humanfactor.emf.vernacular.edit`, tested without a workbench; the view in `com.humanfactor.emf.vernacular.app.ui`
   only renders it. Applications without the view can show the form in a view or editor of their
   own.
 
-**Built** (stage 15): `ObjectForm` in `org.vernacular.edit.init` wraps the wizard's
+**Built** (stage 15): `ObjectForm` in `com.humanfactor.emf.vernacular.edit.init` wraps the wizard's
 `InitializationForm` with the object as its own parent: its fields set values through a
 `SetCommand` on the domain's stack instead of directly, are disabled while the resource is
 read-only, and are refreshed by an adapter on the object and a command stack listener.
@@ -565,9 +565,9 @@ read-only, and are refreshed by an adapter on the object and a command stack lis
 fills in. Problems come from a function the view supplies, so the headless form doesn't depend
 on validation.
 
-**Built** (stage 15): `FormView` in `org.vernacular.app.ui` follows the selection as the
+**Built** (stage 15): `FormView` in `com.humanfactor.emf.vernacular.app.ui` follows the selection as the
 Contents and References views do, and shows the selected object's `ObjectForm` through
-`ObjectFormControl` in `org.vernacular.edit.ui`: one tab per page shown, each scrolling. The
+`ObjectFormControl` in `com.humanfactor.emf.vernacular.edit.ui`: one tab per page shown, each scrolling. The
 wizard and the form lay out a page with the same `FormPageControl`. Value fields in a form
 hand typed text to the model when the user presses Enter or leaves the field (`Commit.ON_LEAVE`),
 so typing doesn't make a command per keystroke, and refresh from the model unless the user is
@@ -652,7 +652,7 @@ but nothing can act before a save.
   before the save, so the saved document is clean;
 - refuse to save while there are validation errors, as an option.
 
-**Built** (stage 13): `SaveParticipant` and `SaveCheck` in `org.vernacular.app`, registered with
+**Built** (stage 13): `SaveParticipant` and `SaveCheck` in `com.humanfactor.emf.vernacular.app`, registered with
 `ModelDocument.addSaveParticipant`. Checks run first, then the save confirmer for warnings, then
 the participants' changes as one command through `ModelAccess`. `setRefuseSaveWithErrors` adds
 the validation option, and `Interaction.confirmSave` asks the user in the application.
@@ -664,7 +664,7 @@ attributes, or by a condition, as decorators use. Results are listed in a Find v
 and opening one reveals it in the navigator. Applications can add search providers in code.
 
 **Built** (stage 13): `Finder`, `FindQuery`, `FindResult`, `FindMatch` and `SearchProvider` in
-`org.vernacular.edit.find`, with a `Finder` on each `ModelDocument`. Edit > Find opens
+`com.humanfactor.emf.vernacular.edit.find`, with a `Finder` on each `ModelDocument`. Edit > Find opens
 `FindDialog` through `Interaction.askFind`, and `FindView` lists the matches.
 
 ## Import, export and reports
@@ -677,7 +677,7 @@ and opening one reveals it in the navigator. Applications can add search provide
 - A report is an exporter, for example to HTML or PDF, written by the application. Vernacular
   doesn't bundle a reporting engine.
 
-**Built** (stage 13): `Importer` and `Exporter` in `org.vernacular.app`, registered with
+**Built** (stage 13): `Importer` and `Exporter` in `com.humanfactor.emf.vernacular.app`, registered with
 `ModelDocument.addImporter` and `addExporter`; `importFrom` runs an import as one command
 through `ModelAccess`. File > Import and Export open `TransferWizard` through
 `Interaction.askImport` and `askExport`, and appear only when there is something to list.
@@ -692,10 +692,10 @@ through `ModelAccess`. File > Import and Export open `TransferWizard` through
   so changing one refreshes everything that depends on it.
 
 **Built** (stage 13): `Preference`, `PreferenceType` and `Preferences` in
-`org.vernacular.edit.preference`, declared by `preferences` entries in the Vernacular model
+`com.humanfactor.emf.vernacular.edit.preference`, declared by `preferences` entries in the Vernacular model
 file or from code. Conditions read them with `$name`, `not $name` and `$name = value`, now with
 `and` and `or`; label templates with `{$name}`. A change refreshes every label, icon and tree in
-`PresentationAdapterFactory`. `PreferencePages` in `org.vernacular.app.ui` builds a page per
+`PresentationAdapterFactory`. `PreferencePages` in `com.humanfactor.emf.vernacular.app.ui` builds a page per
 category, keeps values in the workbench's instance preferences, and Window > Preferences
 appears when any are declared.
 
@@ -734,7 +734,7 @@ factory.
   upgrades), and read. Without transactions it executes commands on the stack as today; with
   them it opens the matching transaction. The old framework's transactional command runners
   are the precedent.
-- **An optional bundle, `org.vernacular.transaction`,** supplies a transactional editing
+- **An optional bundle, `com.humanfactor.emf.vernacular.transaction`,** supplies a transactional editing
   domain and that interface's transactional form. Only this bundle depends on EMF
   Transaction.
   - EMF Transaction requires EMF Validation, so the bundle brings in both. Eclipse 2025-09,
@@ -780,7 +780,7 @@ factory.
   transaction, it uses EMF Transaction's privileged runnables.
 - **Tests** run with both kinds of editing domain.
 
-**Built** (stage 14): `org.vernacular.transaction`, in its own optional feature.
+**Built** (stage 14): `com.humanfactor.emf.vernacular.transaction`, in its own optional feature.
 `TransactionalDomains`, set with `ModelDocument.setDomains`, makes each model's
 `TransactionalVernacularDomain` on a `DocumentCommandStack` (EMF Transaction's stack with
 Bindery's save tracking and execution listeners), a `TransactionalAccess`, and reactions as
@@ -797,7 +797,7 @@ triggers. Where the build differs from the design above:
   the action makes.
 - **Undo names the change.** When triggers join a command, EMF Transaction puts a compound
   of the two on the stack; `DocumentCommandStack` gives it the command's label.
-- **Jobs.** `ModelJobs` in `org.vernacular.app` reads or executes in a job when the
+- **Jobs.** `ModelJobs` in `com.humanfactor.emf.vernacular.app` reads or executes in a job when the
   document's access is thread-safe, and hands the result to an executor such as the
   display's `asyncExec` after the transaction ends. Edit > Find uses it.
 - **Workbench undo** is `TransactionalDomains.setWorkbenchUndo(true)`, or
@@ -921,7 +921,7 @@ why.
 
 ### What Bindery gives, and what it needs
 
-Bindery's CDO engine (`com.humanfactor.emf.bindery.engine.cdo`, spec ON-01 to ON-09 and SH-01 to
+Bindery's CDO engine (`com.humanfactor.bindery.engine.cdo`, spec ON-01 to ON-09 and SH-01 to
 SH-08) already gives most of this:
 
 - `EDocument.getObjectState(EObject)` answers `NEW`, `CHANGED`, `CONFLICT`, `NOT_LOADED` or
@@ -966,9 +966,9 @@ applications on Bindery's CDO engine get them too. Vernacular then moves its Bin
 ### Incoming changes in Vernacular
 
 The headless part uses only Bindery's core API (`EDocumentListener.updating` and `updated`,
-`getConflicts()`), so it lives in `ModelDocument` in `org.vernacular.app` and works for any engine
+`getConflicts()`), so it lives in `ModelDocument` in `com.humanfactor.emf.vernacular.app` and works for any engine
 that shares models; it costs nothing for one that doesn't. CDO itself comes in an optional
-feature, `org.vernacular.cdo.feature`, which installs Bindery's CDO engine, so applications that
+feature, `com.humanfactor.emf.vernacular.cdo.feature`, which installs Bindery's CDO engine, so applications that
 don't share models carry no CDO. When a `ModelDocument` opens a shared document:
 
 - **One batch per incoming commit.** On `updating` it opens a change batch (stage 7's
@@ -994,7 +994,7 @@ don't share models carry no CDO. When a `ModelDocument` opens a shared document:
 
 ### Element state, Commit and Rollback
 
-`org.vernacular.cdo.ui` shows Bindery's states through the stage 9 decorator layer, so they
+`com.humanfactor.emf.vernacular.cdo.ui` shows Bindery's states through the stage 9 decorator layer, so they
 compose with the application's own decorators and the validation overlay by corner and
 priority:
 
@@ -1038,7 +1038,7 @@ names the locked object and its holder instead.
 
 `SharedModels` asks through a `ConflictResolver`, the dialog by default, which fills in a headless
 `ConflictChoices`; tests and other front ends supply their own. The dialog, `ConflictChoices` and the
-state overlays (`SharedStateAdapterFactory`) are in `org.vernacular.app.ui.shared`, which needs no
+state overlays (`SharedStateAdapterFactory`) are in `com.humanfactor.emf.vernacular.app.ui.shared`, which needs no
 CDO, so offline models use them too; `ConflictChoices` says whether Roll Back is offered.
 
 ### Locks
@@ -1073,9 +1073,9 @@ references, saying who holds the lock. Its tooltip says who holds the lock.
 ## Generating without Eclipse
 
 Vernacular has two generators, both from a GenModel:
-- `org.vernacular.app.codegen` writes an application: its `plugin.xml`, manifest,
+- `com.humanfactor.emf.vernacular.app.codegen` writes an application: its `plugin.xml`, manifest,
   customization class and starter Vernacular model file (stages 5 and 16).
-- `org.vernacular.validation.codegen` writes validation code (stage 1).
+- `com.humanfactor.emf.vernacular.validation.codegen` writes validation code (stage 1).
 
 Today they run only in Eclipse, from the GenModel editor's generate actions.
 [ModelForge](https://github.com/sdybiec/ModelForge) runs EMF's generator in plain Maven, and
@@ -1094,13 +1094,13 @@ Eclipse, from the same GenModel.
   (`EMFPlugin.IS_ECLIPSE_RUNNING`). Files are written through EMF's URI converter, so
   ModelForge's `uriMappings` decide where each project goes.
 - **The generator classes.** `generatorClasspath` needs the two generator bundles, whose JET
-  templates are compiled into them, and `org.vernacular.validation`, which the validation
+  templates are compiled into them, and `com.humanfactor.emf.vernacular.validation`, which the validation
   generator reads rules with. All three are plain jars in Vernacular's p2 repository. They must not
   bring their own copy of EMF's codegen, and they don't. Until Vernacular publishes to a Maven
   repository, a project points `generatorClasspath` at the jars in a local build of that
   repository; the README shows how.
 - **Generator settings.** The generators read their settings from the GenModel and the Ecore:
-  the application generator from the `http://www.vernacular.org/application` annotation, the
+  the application generator from the `http://www.humanfactor.com/vernacular/application` annotation, the
   validation generator from the validation annotations. They're the same in Maven and in
   Eclipse.
 
@@ -1188,8 +1188,8 @@ or resumes it, Save keeps changes locally, and Commit, Update and Sync talk to t
 conflicts found at Update. CDO's own workspaces and EMFStore come in stage 22 ([More offline
 engines](#more-offline-engines)).
 
-- **Documents.** `org.vernacular.vellum` opens Vellum documents as `ModelDocument`s, as
-  `org.vernacular.cdo` does for CDO, and offers Commit, Update, Sync, Share and Checkout
+- **Documents.** `com.humanfactor.emf.vernacular.vellum` opens Vellum documents as `ModelDocument`s, as
+  `com.humanfactor.emf.vernacular.cdo` does for CDO, and offers Commit, Update, Sync, Share and Checkout
   through the document. Checkout on Open and Share on New stay Vellum's defaults; an
   application that turns either off gets Checkout and Share as actions to place.
 - **Incoming changes as one batch.** Vellum's Update, Sync and Resolve bring other users'
@@ -1207,13 +1207,13 @@ engines](#more-offline-engines)).
 - **Element state and conflicts.** The overlays, read-only rules and conflict dialog are the
   ones shared models already use. An Update or Sync that conflicts lists the conflicts through
   Bindery's `EDocumentConflicts`, as CDO does, and Resolve Conflicts opens Vernacular's conflict
-  dialog. The few places in `org.vernacular.cdo.ui` that name CDO's document (finding the
+  dialog. The few places in `com.humanfactor.emf.vernacular.cdo.ui` that name CDO's document (finding the
   engine, Rollback, branches and history) move behind the engine they belong to, so the dialog,
   element state and lock overlays serve both engines. Vellum has no locks, branches or history
   view in this stage.
 - **Commands.** Bindery's `engine.vellum.ui` adds Commit, Update and Sync handlers of its own.
   Vernacular's File menu uses its own actions instead (`OfflineActions`, now in
-  `org.vernacular.app.ui`), because they wrap the change batch and open Vernacular's conflict
+  `com.humanfactor.emf.vernacular.app.ui`), because they wrap the change batch and open Vernacular's conflict
   dialog; it reuses Bindery's icons and overlays. The conflict dialog has no Roll Back for Vellum,
   which can't discard uncommitted changes, and the title note comes from
   `ModelWorkbenchAdvisor.addTitleNote`, which any front end can use.
@@ -1240,12 +1240,12 @@ engine and one server serve both ways of working:
   column for it in the capability matrix.
 - **Vernacular.** An offline CDO document is an offline document like a Vellum one: the same
   Commit, Update and Sync in the File menu, the Out of date overlay, element state and the
-  conflict dialog. What `org.vernacular.vellum.ui` did for Vellum moves behind the engine, so
+  conflict dialog. What `com.humanfactor.emf.vernacular.vellum.ui` did for Vellum moves behind the engine, so
   both offline engines share it: `OfflineModels` and `OfflineActions` move to
-  `org.vernacular.app` and `org.vernacular.app.ui`, and each engine contributes an
-  `OfflineEngine` binding to the `org.vernacular.app.offlineEngines` extension point
-  (`org.vernacular.vellum` for Vellum, `org.vernacular.cdo.ui` for CDO's offline mode).
-  `org.vernacular.vellum.ui` goes away. The CDO binding has no icons of its own yet, so
+  `com.humanfactor.emf.vernacular.app` and `com.humanfactor.emf.vernacular.app.ui`, and each engine contributes an
+  `OfflineEngine` binding to the `com.humanfactor.emf.vernacular.app.offlineEngines` extension point
+  (`com.humanfactor.emf.vernacular.vellum` for Vellum, `com.humanfactor.emf.vernacular.cdo.ui` for CDO's offline mode).
+  `com.humanfactor.emf.vernacular.vellum.ui` goes away. The CDO binding has no icons of its own yet, so
   Commit, Update and Sync show Vellum's when Bindery's Vellum UI is installed, and text
   otherwise. An offline CDO model reopened from Recent Documents opens online, because offline
   is an option and not part of the URI; Open from Server... resumes the local copy.
@@ -1329,9 +1329,9 @@ guards apply as in any view:
 
 ### Delivery
 
-The diagram view is in a new optional bundle, `org.vernacular.diagram.ui`, in its own feature, so
+The diagram view is in a new optional bundle, `com.humanfactor.emf.vernacular.diagram.ui`, in its own feature, so
 applications without diagrams don't carry GEF. The diagram's declaration is headless, in
-`org.vernacular.edit`, so it can be tested without a workbench.
+`com.humanfactor.emf.vernacular.edit`, so it can be tested without a workbench.
 
 ## Decisions
 
@@ -1362,7 +1362,7 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
   were last checked against. An **Update to Current Model Version** command maps names
   through the model's Cambium migrators; renames are never applied at load time. The IDE
   checks files against the workspace's models as they change.
-- **Domain semantics have their own annotation source**, `http://www.vernacular.org/model`:
+- **Domain semantics have their own annotation source**, `http://www.humanfactor.com/vernacular/model`:
   `onDelete`, `dependsOn` and `category`. The presentation source is still read for the first
   two, with a warning.
 - **A move tool**, in the IDE and in code, moves an `.ecore`'s presentation annotations into a
@@ -1381,7 +1381,7 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
   (with reports as exporters), and preferences. Each has a design above.
 - **Transactions are optional.** Vernacular batches notifications per command itself, and
   writes only through a model access interface. An optional bundle,
-  `org.vernacular.transaction`, supplies a transactional editing domain, with reactions as
+  `com.humanfactor.emf.vernacular.transaction`, supplies a transactional editing domain, with reactions as
   triggers. Validation on commit is off by default; validation runs after commit. Workbench
   undo through EMF Workspace is an option, off by default, with one undo context per
   document. It needs a Bindery change to its command stack, and the deletion rules moved out

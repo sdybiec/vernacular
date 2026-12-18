@@ -1,68 +1,68 @@
 <?xml version="1.0" encoding="ASCII"?>
 <genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" copyrightText="Librarian's model, generated for the application check." modelDirectory="/librarian/src" editDirectory="/librarian.edit/src" modelPluginID="librarian" modelName="Library" updateClasspath="false" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" complianceLevel="17.0" copyrightFields="false" editPluginID="librarian.edit">
-  <genPackages prefix="Library" basePackage="org.vernacular.examples.generated" disposableProviderFactory="true">
-    <ecorePackage href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#/"/>
+  <genPackages prefix="Library" basePackage="com.humanfactor.emf.vernacular.examples.generated" disposableProviderFactory="true">
+    <ecorePackage href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#/"/>
     <genEnums typeSafeEnumCompatible="false">
-      <ecoreEnum href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category"/>
+      <ecoreEnum href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category"/>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Fiction"/>
+        <ecoreEnumLiteral href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Fiction"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Biography"/>
+        <ecoreEnumLiteral href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Biography"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Science"/>
+        <ecoreEnumLiteral href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/Science"/>
       </genEnumLiterals>
       <genEnumLiterals>
-        <ecoreEnumLiteral href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/History"/>
+        <ecoreEnumLiteral href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Category/History"/>
       </genEnumLiterals>
     </genEnums>
     <genClasses>
-      <ecoreClass href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library"/>
+      <ecoreClass href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library"/>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/name"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/name"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/writers"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/writers"/>
       </genFeatures>
       <genFeatures property="None" children="true" createChild="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/books"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Library/books"/>
       </genFeatures>
     </genClasses>
     <genClasses>
-      <ecoreClass href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer"/>
+      <ecoreClass href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer"/>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/name"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/name"/>
       </genFeatures>
       <genFeatures property="Readonly" notify="false" createChild="false">
-        <ecoreFeature xsi:type="ecore:EReference" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/books"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/books"/>
       </genFeatures>
       <genFeatures property="Readonly" createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/bookCount"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/bookCount"/>
       </genFeatures>
       <genOperations>
-        <ecoreOperation href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/addBook"/>
+        <ecoreOperation href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/addBook"/>
         <genParameters>
-          <ecoreParameter href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/addBook/title"/>
+          <ecoreParameter href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Writer/addBook/title"/>
         </genParameters>
       </genOperations>
     </genClasses>
     <genClasses>
-      <ecoreClass href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book"/>
+      <ecoreClass href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book"/>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/title"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/title"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/isbn"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/isbn"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/pages"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/pages"/>
       </genFeatures>
       <genFeatures createChild="false">
-        <ecoreFeature xsi:type="ecore:EAttribute" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/category"/>
+        <ecoreFeature xsi:type="ecore:EAttribute" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/category"/>
       </genFeatures>
       <genFeatures notify="false" createChild="false" propertySortChoices="true">
-        <ecoreFeature xsi:type="ecore:EReference" href="../../org.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/author"/>
+        <ecoreFeature xsi:type="ecore:EReference" href="../../com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore#//Book/author"/>
       </genFeatures>
     </genClasses>
   </genPackages>
