@@ -1,0 +1,179 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { EReference, type EStructuralFeature } from "@emf-sapwood/core";
+import {
+  FileSettings,
+  loadVernacularFiles,
+  parseProperties,
+  translationsBeside,
+  VernacularFileError,
+  type VernacularFileSource,
+} from "../src/file.ts";
+import { Preferences } from "../src/preferences.ts";
+import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
+
+function librarian(contents = librarianText("model/library.vernacular")): VernacularFileSource {
+  return { uri: LIBRARIAN_FILE, contents, translations: [librarianText("model/library.properties")] };
+}
+
+function feature(className: string, name: string, ePackage: Awaited<ReturnType<typeof libraryPackage>>): EStructuralFeature {
+  return eClass(ePackage, className).getEStructuralFeature(name)!;
+}
+
+test("Librarian's model file reads as the desktop reads it", async () => {
+  const ePackage = await libraryPackage();
+  const settings = await loadVernacularFiles(ePackage, librarian());
+  try {
+    const library = eClass(ePackage, "Library");
+    const book = eClass(ePackage, "Book");
+    assert.equal(FileSettings.of(book), settings);
+    assert.deepEqual(settings.warnings, []);
+    assert.equal(settings.label(library), "{name}");
+    assert.equal(settings.tooltip(book), "{title}[ by {author}][, ISBN {isbn}][ ({category})]");
+    assert.deepEqual(settings.navigator(library).map((tab) => [tab.title, tab.references.map((each) => each.name)]), [
+      ["People", ["writers"]],
+      ["Holdings", ["books"]],
+    ]);
+    assert.equal(settings.order(feature("Library", "books", ePackage)), "title");
+    assert.deepEqual(settings.partitioning(feature("Library", "books", ePackage)), { kind: "classified", classifier: "firstLetter" });
+    const [decorator] = settings.decoratorsOf(book);
+    assert.equal(decorator.decoration.image, new URL("icons/no-author.png", LIBRARIAN_FILE).href);
+    assert.equal(decorator.decoration.corner, "bottomRight");
+    assert.deepEqual(settings.filtersOf(book).map((each) => each.name), ["Hide Books Without an Author"]);
+    assert.deepEqual(settings.actionsOf(book).map((each) => each.label), ["File Under Science"]);
+    assert.deepEqual(settings.columnsOf(book), [
+      { kind: "label" },
+      { kind: "feature", feature: "isbn" },
+      { kind: "feature", feature: "pages" },
+      { kind: "feature", feature: "category" },
+      { kind: "feature", feature: "author" },
+    ]);
+    const wizard = settings.wizard(book);
+    assert.deepEqual(wizard.map((page) => page.title), ["Book", "Details"]);
+    assert.deepEqual(wizard[1].sections.map((section) => [section.title, section.columns]), [["Catalog", 2], ["Author", 1]]);
+    assert.equal(wizard[1].sections[1].fields[1].label, "Books by them");
+    const isbn = feature("Book", "isbn", ePackage);
+    assert.equal(settings.name(isbn), "ISBN");
+    assert.equal(settings.description(isbn), "The book's 13-digit International Standard Book Number.");
+    const category = ePackage.getEClassifier("Category") as unknown as { getEEnumLiteral(name: string): never };
+    assert.equal(settings.name(category.getEEnumLiteral("Science")), "Science and nature");
+    assert.equal(Preferences.default.get("flagUnattributed"), true);
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+  assert.equal(Preferences.default.declared("flagUnattributed"), undefined);
+});
+
+async function problems(contents: string, translations?: string[]): Promise<string[]> {
+  const ePackage = await libraryPackage();
+  try {
+    await loadVernacularFiles(ePackage, { uri: LIBRARIAN_FILE, contents, translations });
+  } catch (e) {
+    assert.ok(e instanceof VernacularFileError, String(e));
+    return e.problems.filter((each) => each.severity === "error").map((each) => each.message);
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+  assert.fail("the file was accepted");
+}
+
+function file(body: string, version = "2.0.0"): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0" packageURI="http://www.humanfactor.com/vernacular/library" modelVersion="${version}">
+${body}
+</vernacular:VernacularModel>`;
+}
+
+test("every mistake is reported, with suggestions", async () => {
+  assert.deepEqual(
+    await problems(file(`
+  <classes name="Bok"/>
+  <classes name="Book" label="{titel}">
+    <columns xsi:type="vernacular:FeatureColumn" feature="pagez"/>
+    <features name="isbn" displayName="%missing"/>
+  </classes>`), [""]),
+    [
+      "there is no class 'Bok' in library; did you mean 'Book'?",
+      "Book's label: " + (await labelError()),
+      "Book's columns: Book has no feature 'pagez'; did you mean 'pages'?",
+      "Book.isbn's name: library.properties has no key 'missing'",
+    ],
+  );
+});
+
+async function labelError(): Promise<string> {
+  const { LabelTemplate } = await import("../src/label.ts");
+  try {
+    LabelTemplate.compile("{titel}", eClass(await libraryPackage(), "Book"));
+  } catch (e) {
+    return (e as Error).message;
+  }
+  return "";
+}
+
+test("a file for a newer model is refused, and one for an older model warns", async () => {
+  assert.deepEqual(await problems(file("", "3.0.0")), ["is for model version 3.0.0, newer than the model's 2.0.0"]);
+  const ePackage = await libraryPackage();
+  const settings = await loadVernacularFiles(ePackage, { uri: LIBRARIAN_FILE, contents: file("", "1.0.0") });
+  FileSettings.unregister(ePackage);
+  assert.match(settings.warnings[0].message, /checked against model version 1\.0\.0/);
+});
+
+test("a file for another package, or no model file at all, is refused", async () => {
+  assert.deepEqual(
+    await problems(file("").replace("vernacular/library\"", "vernacular/other\"")),
+    ["describes package 'http://www.humanfactor.com/vernacular/other', not 'http://www.humanfactor.com/vernacular/library'"],
+  );
+  const [message] = await problems("<nonsense");
+  assert.match(message, /^cannot be read/);
+});
+
+test("form fields must be features that can be filled in", async () => {
+  const [message] = await problems(file(`
+  <classes name="Library">
+    <form><features>books</features></form>
+  </classes>`));
+  assert.equal(message, "Library's form: 'books' cannot be filled in: only changeable, single-valued attributes and references can");
+});
+
+test("tree columns may name features of any class below", async () => {
+  const ePackage = await libraryPackage();
+  const settings = await loadVernacularFiles(ePackage, {
+    uri: LIBRARIAN_FILE,
+    contents: file(`
+  <classes name="Library">
+    <treeColumns xsi:type="vernacular:LabelColumn"/>
+    <treeColumns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+  </classes>`),
+  });
+  FileSettings.unregister(ePackage);
+  assert.equal(settings.treeColumnsOf(eClass(ePackage, "Library")).length, 2);
+  assert.ok(eClass(ePackage, "Library").getEStructuralFeature("books") instanceof EReference);
+});
+
+test("properties files read as Java reads them", () => {
+  const properties = parseProperties("# comment\n a = one \\\n  two\nb:x\\u00e9\nc\\ d=\\t\n! also comment\n");
+  assert.deepEqual([...properties], [["a", "one two"], ["b", "x\u00e9"], ["c d", "\t"]]);
+});
+
+test("translations are found most specific locale first", async () => {
+  const asked: string[] = [];
+  const found = await translationsBeside("https://example.com/app/library.vernacular", "de-ch", async (url) => {
+    asked.push(url);
+    return url.endsWith("library_de.properties") || url.endsWith("library.properties") ? url : null;
+  });
+  assert.deepEqual(asked, [
+    "https://example.com/app/library_de_CH.properties",
+    "https://example.com/app/library_de.properties",
+    "https://example.com/app/library.properties",
+  ]);
+  assert.deepEqual(found, ["https://example.com/app/library_de.properties", "https://example.com/app/library.properties"]);
+});
