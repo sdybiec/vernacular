@@ -58,7 +58,7 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   notifications.
 - **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
   changing them, and tells viewers when to refresh.
-- **Model Problems view** (`org.vernacular.validation.ui`) lists the problems of the active
+- **Model Problems view** (`com.humanfactor.emf.vernacular.validation.ui`) lists the problems of the active
   part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
   worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
   the part's selection. Group By in the view menu groups the problems by rule or by element,
@@ -105,7 +105,7 @@ the fixes for a problem are in its context menu, and run on the editor's command
 ### Rules in the model
 
 Simple rules can be declared on the Ecore model and generated. Add an annotation with source
-`http://www.vernacular.org/validation` to a feature:
+`http://www.humanfactor.com/vernacular/validation` to a feature:
 
 | Key | Applies to | Meaning |
 |---|---|---|
@@ -139,12 +139,12 @@ and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, mon
 
 ## Presentation
 
-`org.vernacular.edit` shows a model in the user's terms without changing its item providers.
+`com.humanfactor.emf.vernacular.edit` shows a model in the user's terms without changing its item providers.
 `PresentationAdapterFactory` decorates any item providers, generated or reflective. It reads
 its settings from Vernacular model files (below), from Ecore annotations with source
-`http://www.vernacular.org/presentation`, or from code. Code wins over files, and files win over
+`http://www.humanfactor.com/vernacular/presentation`, or from code. Code wins over files, and files win over
 annotations. Facts about the model itself, which any application would want, use the domain
-source `http://www.vernacular.org/model` instead: `dependsOn`, `onDelete` and `category`, below.
+source `http://www.humanfactor.com/vernacular/model` instead: `dependsOn`, `onDelete` and `category`, below.
 
 ```java
 Presentation presentation = Presentation.fromAnnotations()
@@ -157,7 +157,7 @@ AdapterFactory adapterFactory = new PresentationAdapterFactory(itemProviders, pr
 
 A Vernacular model file (`.vernacular`) keeps an application's presentation apart from the
 domain model's `.ecore`, so several applications can present one model differently, and a model
-you don't own needs no changes. It is an EMF model itself, defined in `org.vernacular.model`,
+you don't own needs no changes. It is an EMF model itself, defined in `com.humanfactor.emf.vernacular.model`,
 and holds the same settings as the presentation annotations, each as its own structure: labels,
 tooltips, icons and decorators, hidden classes and tree filters, set-value actions, `groupReferences`, navigator tabs, columns and tree columns,
 wizard pages, diagrams, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
@@ -166,7 +166,7 @@ wizard pages, diagrams, and per feature its grouping, partitioning, tree order a
 ```xml
 <vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:vernacular="http://www.vernacular.org/file/1.0"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.example.org/library" modelVersion="2.0.0">
   <classes name="Book" label="{title}[ by {author}]">
     <columns xsi:type="vernacular:LabelColumn"/>
@@ -244,13 +244,13 @@ the file, for review: nothing is renamed when a file loads.
 #### Moving annotations into a file
 
 **Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE
-(from `org.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
+(from `com.humanfactor.emf.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
   `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
   `readOnlyWhen` and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
-- `onDelete` and `dependsOn` move to the domain source, `http://www.vernacular.org/model`;
+- `onDelete` and `dependsOn` move to the domain source, `http://www.humanfactor.com/vernacular/model`;
 - where the file already sets the same thing, the file's setting stays, and the annotation is
   removed and listed as dropped; a malformed annotation is left in place and listed.
 
@@ -434,7 +434,7 @@ presentation.classifier("decade", new PartitionClassifier() {
 EMF sends no notification when a derived feature's value changes. The getter computes the
 value each time it is called, so labels, tables and the property sheet that show it go stale.
 To fix that, declare what the feature is computed from with a `dependsOn` annotation on the
-feature, with the domain source `http://www.vernacular.org/model`:
+feature, with the domain source `http://www.humanfactor.com/vernacular/model`:
 
 ```
 fullName:   dependsOn = "firstName, lastName"
@@ -473,7 +473,7 @@ DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
 
 #### Computing derived values in code
 
-A `Behavior`, in `org.vernacular.edit.behavior`, computes a derived feature with a function, and
+A `Behavior`, in `com.humanfactor.emf.vernacular.edit.behavior`, computes a derived feature with a function, and
 declares the paths it reads in the same syntax as `dependsOn`:
 
 ```java
@@ -490,7 +490,7 @@ isn't, or a path that doesn't exist, fails at once.
 
 - **Dynamic models** use every registration.
 - **Generated models** call a delegate only if the Ecore declared it before generation: the
-  package lists `http://www.vernacular.org/behavior` in its `settingDelegates` annotation, and
+  package lists `http://www.humanfactor.com/vernacular/behavior` in its `settingDelegates` annotation, and
   the feature has an annotation with that source. Everywhere else the generated getter runs, as
   edited by hand. `setBehavior` returns a message for each registration that has no effect, and
   logs it.
@@ -517,7 +517,7 @@ Behavior.create().operation(WRITER_ADD_BOOK, (writer, arguments) -> {
 ```
 
 Installed, it is EMF's invocation delegate, so `eInvoke` runs it. As for derived values, a
-generated model uses it only where its Ecore declares `http://www.vernacular.org/behavior`, in
+generated model uses it only where its Ecore declares `http://www.humanfactor.com/vernacular/behavior`, in
 the package's `invocationDelegates` annotation and on the operation; otherwise the generated
 method runs and `install` reports it. An exception from the function reaches `eInvoke`'s caller
 as the cause of an `InvocationTargetException`.
@@ -629,7 +629,7 @@ people to read belongs to the value's display (see
 ### Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in
-`org.vernacular.edit.dependency`. `Dependencies` watches what a set of paths reaches, and
+`com.humanfactor.emf.vernacular.edit.dependency`. `Dependencies` watches what a set of paths reaches, and
 `ChangeBatches` holds the updates that depend on a change until the change is over, then runs
 each one once.
 
@@ -648,7 +648,7 @@ batches.run(() -> commandStack.execute(command));
 ### Changing the model
 
 Vernacular's own code changes the model through a `ModelAccess`, in
-`org.vernacular.edit.access`, rather than through the command stack: safe delete, table cell
+`com.humanfactor.emf.vernacular.edit.access`, rather than through the command stack: safe delete, table cell
 edits and validation fixes all do. `execute(command)` runs a command as one change that can be
 undone, `change(runnable)` makes a change that isn't undone, such as loading, as one batch, and
 `read(supplier)` reads the model.
@@ -656,7 +656,7 @@ undone, `change(runnable)` makes a change that isn't undone, such as loading, as
 `ModelAccess.of(domain)` gives a domain's access: by default a `CommandStackAccess`, which
 executes commands on the domain's command stack as an EMF editor does. `ModelAccess.install`
 gives a domain another one, so how changes are made is decided in one place; the optional
-`org.vernacular.transaction` bundle gives a transactional one ([Transactions](#transactions)).
+`com.humanfactor.emf.vernacular.transaction` bundle gives a transactional one ([Transactions](#transactions)).
 A `ModelDocument` gives its own with `getModelAccess()`.
 
 ### Deleting safely
@@ -667,7 +667,7 @@ another kind of domain, such as a transactional one, gets the same by implementi
 `VernacularDomain` and passing `createCommand` to `getCommands().createCommand(...)`;
 `VernacularCommands.of(domain)` finds them. `ModelDocument.getEditingDomain()` returns an
 `AdapterFactoryEditingDomain` of either kind. A reference's `onDelete` annotation, with the domain
-source `http://www.vernacular.org/model`, says what happens to an object when the object it
+source `http://www.humanfactor.com/vernacular/model`, says what happens to an object when the object it
 refers to is deleted:
 
 | Value | Behavior |
@@ -689,7 +689,7 @@ plan.describe(labels);
 
 Selecting a group or partition node stands for its values, in delete, cut and copy.
 
-In the editor's action bar contributor, `SafeDeleteAction` (in `org.vernacular.edit.ui`)
+In the editor's action bar contributor, `SafeDeleteAction` (in `com.humanfactor.emf.vernacular.edit.ui`)
 replaces EMF's Delete action. It shows the plan and asks before deleting when other objects
 would change. A refused deletion stays enabled, so it can explain which references stand in
 the way:
@@ -865,7 +865,7 @@ menu.setInteraction(interaction);
 
 `EditorContextMenu` uses `Interaction.fromAnnotations()` unless given another. In an
 application, give the document one with `ModelDocument.setInteraction`; the navigator and
-editors use the document's unless they override `getInteraction()`, and they adapt to it. Actions are headless, in `org.vernacular.edit`, so they can be tested
+editors use the document's unless they override `getInteraction()`, and they adapt to it. Actions are headless, in `com.humanfactor.emf.vernacular.edit`, so they can be tested
 without a workbench.
 
 Actions that set attributes to fixed values are declared without code. In the Vernacular model
@@ -896,7 +896,7 @@ toolbar, by declaring the command in the application's `plugin.xml` with
 </extension>
 <extension point="org.eclipse.ui.handlers">
    <handler commandId="org.example.library.fileUnderScience"
-         class="org.vernacular.edit.ui.ObjectActionHandler:file-under-science"/>
+         class="com.humanfactor.emf.vernacular.edit.ui.ObjectActionHandler:file-under-science"/>
 </extension>
 <extension point="org.eclipse.ui.bindings">
    <key commandId="org.example.library.fileUnderScience" sequence="M1+M3+F"
@@ -910,7 +910,7 @@ toolbar, by declaring the command in the application's `plugin.xml` with
 - It is enabled when the action is offered for the selection, enabled, and the model isn't
   read-only.
 - One handler can serve several actions instead: leave out the colon and the id, and give the
-  command an `org.vernacular.edit.ui.objectAction` parameter. The command is then enabled
+  command an `com.humanfactor.emf.vernacular.edit.ui.objectAction` parameter. The command is then enabled
   whenever model objects are selected, and the action is checked when it runs.
 
 #### Drag and drop, copy and paste
@@ -1077,7 +1077,7 @@ expanded.
 ### Diagrams
 
 A diagram shows part of a model as boxes and lines. The declaration is headless, in
-`org.vernacular.edit.diagram`, and the optional `org.vernacular.diagram.feature` feature shows it
+`com.humanfactor.emf.vernacular.edit.diagram`, and the optional `com.humanfactor.emf.vernacular.diagram.feature` feature shows it
 in an editor tab. A diagram is declared on its root's class and has a name, and a class can have
 several: any object of that class can be opened as each of them. Subclasses inherit their
 supertypes' diagrams.
@@ -1139,7 +1139,7 @@ Code wins over the file, and the file over annotations, per diagram name.
 
 #### The diagram editor
 
-With `org.vernacular.diagram.ui` installed, every context menu and the Window menu get an **Open
+With `com.humanfactor.emf.vernacular.diagram.ui` installed, every context menu and the Window menu get an **Open
 Diagram** submenu listing the diagrams of the selected object, or of the document's root when
 nothing is selected. The document offers the diagrams it was given with `setDiagrams`, by default
 `Diagrams.fromAnnotations()`, so add diagrams declared in code to that registry. In code:
@@ -1227,11 +1227,11 @@ properties, Restore Default Value and Copy actions. On top of these:
 - editors come from `ValueEditors`, which table cells, wizards and operation dialogs use too;
 - a property's category is the item provider's, as a generated item provider gives it from the
   GenModel, or else the feature's `category` annotation, with the domain source
-  `http://www.vernacular.org/model`.
+  `http://www.humanfactor.com/vernacular/model`.
 
 #### Forms for existing objects
 
-`ObjectForm`, in `org.vernacular.edit.init`, lays out an existing object as its layout says,
+`ObjectForm`, in `com.humanfactor.emf.vernacular.edit.init`, lays out an existing object as its layout says,
 without any user interface: the pages, sections and fields of its wizard, from
 `Initialization.getFormPages`, or one page of every feature a user fills in when the class has
 none. Unlike a wizard's form, each field changes the model at once, through one command on the
@@ -1288,12 +1288,12 @@ public class MyFormView extends FormView {
 }
 ```
 
-`ObjectFormControl`, in `org.vernacular.edit.ui`, lays out an `ObjectForm` in any composite, for
+`ObjectFormControl`, in `com.humanfactor.emf.vernacular.edit.ui`, lays out an `ObjectForm` in any composite, for
 an application that shows forms in a view or editor of its own.
 
 #### Value editors
 
-`ValueEditors` (in `org.vernacular.edit.value`) chooses how each value is edited, without any
+`ValueEditors` (in `com.humanfactor.emf.vernacular.edit.value`) chooses how each value is edited, without any
 user interface, so the property sheet, table cells, new-object wizards and operation dialogs
 all edit a value the same way. For a feature it takes, in order:
 1. an editor set for the feature in code;
@@ -1578,7 +1578,7 @@ A document can keep its model in a transactional editing domain from EMF Transac
 diagrams over the same model (Sirius and GMF need one), background jobs that read or change it,
 or validation that rolls back a bad change. Batching notifications per command doesn't need it:
 every document already does that ([Once per command](#once-per-command)). Add the optional
-`org.vernacular.transaction` bundle, from the `org.vernacular.transaction.feature` feature,
+`com.humanfactor.emf.vernacular.transaction` bundle, from the `com.humanfactor.emf.vernacular.transaction.feature` feature,
 which brings EMF Transaction, EMF Validation and EMF Workspace from the Eclipse release, and set the domains
 before a model opens:
 
@@ -1848,7 +1848,7 @@ the perspective and the navigator. By default:
   participants, importers and exporters. Each starts empty; mark the ones you fill in
   `@generated NOT`.
 
-To change these, add an annotation with source `http://www.vernacular.org/application` to the
+To change these, add an annotation with source `http://www.humanfactor.com/vernacular/application` to the
 GenModel:
 
 | Key | Default | |
@@ -1888,22 +1888,22 @@ A team adds them to its build as a ModelForge execution:
       <configuration>
         <genmodel>${project.basedir}/model/library.genmodel</genmodel>
         <generatorAdapterFactories> <!-- (1) -->
-          <factory>org.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
-          <factory>org.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
+          <factory>com.humanfactor.emf.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
+          <factory>com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
         </generatorAdapterFactories>
         <generatorClasspath> <!-- (2) -->
-          <element>${vernacular.plugins}/org.vernacular.validation.codegen.jar</element>
-          <element>${vernacular.plugins}/org.vernacular.app.codegen.jar</element>
-          <element>${vernacular.plugins}/org.vernacular.validation.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.validation.codegen.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.app.codegen.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.validation.jar</element>
         </generatorClasspath>
         <customProjectTypes> <!-- (3) -->
           <customProjectType>
-            <name>org.vernacular.validation.codegen.ValidationProject</name>
+            <name>com.humanfactor.emf.vernacular.validation.codegen.ValidationProject</name>
             <workspaceDirectory>/library.validation</workspaceDirectory>
             <outputDirectory>${project.basedir}/../library.validation</outputDirectory>
           </customProjectType>
           <customProjectType>
-            <name>org.vernacular.app.codegen.ApplicationProject</name>
+            <name>com.humanfactor.emf.vernacular.app.codegen.ApplicationProject</name>
             <workspaceDirectory>/library.app</workspaceDirectory>
             <outputDirectory>${project.basedir}/../library.app</outputDirectory>
           </customProjectType>
@@ -1925,10 +1925,10 @@ A team adds them to its build as a ModelForge execution:
    edit code: keep those in an execution of their own, with `projectTypes`. List one factory to
    run only that generator.
 2. **`generatorClasspath`** is where ModelForge loads the generators from: the jars of
-   `org.vernacular.validation.codegen`, `org.vernacular.app.codegen` and
-   `org.vernacular.validation` (the validation generator reads the model's rules with it), taken
+   `com.humanfactor.emf.vernacular.validation.codegen`, `com.humanfactor.emf.vernacular.app.codegen` and
+   `com.humanfactor.emf.vernacular.validation` (the validation generator reads the model's rules with it), taken
    from the `plugins` folder of a build of Vernacular's p2 repository
-   (`releng/org.vernacular.repository/target/repository`), renamed without their versions here.
+   (`releng/com.humanfactor.emf.vernacular.repository/target/repository`), renamed without their versions here.
    The application generator loads the validation generator's classes, so list all three even
    to run it alone.
 3. **`customProjectTypes`** sends each generator's plug-in to a folder. `name` is the
@@ -1950,7 +1950,7 @@ built repository and runs it, and CI compares its output with Eclipse's.
 ### Shared models
 
 A document that Bindery's CDO engine opens from a server is shared: other users commit to the same
-model while it's open. Add the optional `org.vernacular.cdo.feature` feature, which installs
+model while it's open. Add the optional `com.humanfactor.emf.vernacular.cdo.feature` feature, which installs
 Bindery's CDO engine and brings CDO and Net4j from the Eclipse release; `ModelDocument` needs
 nothing more:
 
@@ -1979,7 +1979,7 @@ nothing more:
   with what conflicts marked as conflicts. Listeners hear `branchChanged`, and the switch or merge
   refreshes views as other users' commits do.
 
-`org.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
+`com.humanfactor.emf.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
 when the application creates its advisor:
 
 ```java
@@ -2011,7 +2011,7 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   on top) or theirs; an object they deleted can only keep theirs. **Roll Back** discards every
   uncommitted change, and Cancel leaves the conflicts for **File > Resolve Conflicts...**. Values
   are shown with the value editors' text, and passwords stay hidden. Replace the dialog with
-  `setConflictResolver`, which gets a `ConflictChoices` to fill in (`org.vernacular.app.ui.shared`,
+  `setConflictResolver`, which gets a `ConflictChoices` to fill in (`com.humanfactor.emf.vernacular.app.ui.shared`,
   with the dialog and `SharedStateAdapterFactory`, so offline models use them too). A commit refused because
   another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
   user.
@@ -2040,13 +2040,13 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 
 ### Working offline
 
-`org.vernacular.vellum` opens models on a Vellum server through Bindery's Vellum engine, over
+`com.humanfactor.emf.vernacular.vellum` opens models on a Vellum server through Bindery's Vellum engine, over
 [EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The document is a local copy of the model
 (`vellum://<server>/<project>/<model>`): Open checks it out, or resumes the copy already there,
 and Save keeps changes in the copy, with or without the server. Add the optional
-`org.vernacular.vellum.feature` feature, which installs Bindery's Vellum engine, EMFStore-NG's
+`com.humanfactor.emf.vernacular.vellum.feature` feature, which installs Bindery's Vellum engine, EMFStore-NG's
 client bundles and the Vellum binding, and brings SLF4J from the Eclipse release. Models on a
-CDO server can be worked on offline too (below). `OfflineModels`, in `org.vernacular.app`,
+CDO server can be worked on offline too (below). `OfflineModels`, in `com.humanfactor.emf.vernacular.app`,
 reaches the server for either:
 
 - `commit(document)` saves the local copy, once the save participants agree, and sends its
@@ -2069,7 +2069,7 @@ reaches the server for either:
 Each returns a diagnostic: OK, or Bindery's error. `isCommitNeeded(document)` says whether the
 copy has changes the server hasn't received.
 
-`OfflineActions`, in `org.vernacular.app.ui`, puts them in a workbench application. Install it
+`OfflineActions`, in `com.humanfactor.emf.vernacular.app.ui`, puts them in a workbench application. Install it
 once, when the application creates its workbench advisor:
 
 ```java
@@ -2099,8 +2099,8 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   object, then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog
   with `setConflictResolver`.
 
-**Offline against a CDO server.** Add the optional `org.vernacular.cdo.offline.feature` beside
-`org.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps
+**Offline against a CDO server.** Add the optional `com.humanfactor.emf.vernacular.cdo.offline.feature` beside
+`com.humanfactor.emf.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps
 the local copy in a small CDO repository of its own on the user's machine (CDO's workspaces,
 with CDO's DB store and H2). Open from Server... then checks a `cdo://` model out into a local
 copy, and the same Commit, Update, Sync, out-of-date note, overlays and conflict dialog apply.
@@ -2110,9 +2110,9 @@ actions above, and those actions leave a local copy alone. Reopening a recent CD
 online; Open from Server... resumes the local copy.
 
 Each offline engine has a binding, an `OfflineEngine` contributed to the
-`org.vernacular.app.offlineEngines` extension point (or registered with
+`com.humanfactor.emf.vernacular.app.offlineEngines` extension point (or registered with
 `OfflineModels.register` outside OSGi), which says whether a document is a local copy and passes
-Commit, Update and Sync to Bindery. `org.vernacular.vellum` and `org.vernacular.cdo.ui`
+Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum` and `com.humanfactor.emf.vernacular.cdo.ui`
 contribute the two; another engine adds its own.
 
 ## Where each customization goes
@@ -2122,7 +2122,7 @@ them; code wins over the Vernacular model file, and the file over annotations.
 
 | Place | What goes there | Examples |
 |---|---|---|
-| **Domain annotations** in the `.ecore` (`http://www.vernacular.org/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |
+| **Domain annotations** in the `.ecore` (`http://www.humanfactor.com/vernacular/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |
 | **The Vernacular model file** (`.vernacular`, in the application's bundle) | How one application shows and lets users edit the model, without code | labels and tooltips, names, icons and decorators, grouping and partitions, the navigator's tabs, order and filters, table columns, set-value actions, wizard pages and layouts, preferences |
 | **`Behavior`** (`<Model>Customization.createBehavior()`) | Model logic that a condition can't express | derived values, operations, reactions, initial values, conditional editing, value choices, conversions |
 | **Code** on the document, `Presentation`, `Interaction` or `Initialization` | Everything else, and anything that needs SWT or the file system | label and image functions, computed columns, object actions and editing policies, initializers, replaced wizards and pages, save participants, find providers, importers and exporters |
@@ -2140,7 +2140,7 @@ Librarian, below, uses each place.
 
 ## Example: Librarian
 
-`examples/org.vernacular.examples.library` is a complete application with no generated code. It
+`examples/com.humanfactor.emf.vernacular.examples.library` is a complete application with no generated code. It
 consists of `library.ecore`, a Vernacular model file `model/library.vernacular`, EMF's
 reflective item providers, and four small classes. Its file and annotations set up:
 - styled labels (`<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`) and book tooltips;
@@ -2175,9 +2175,9 @@ The model has two versions under `model/versions`. In 2.0.0 a writer's `fullName
 and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgraded.
 
 To run it from Eclipse, import the projects and launch an Eclipse Application with the
-application `org.vernacular.examples.library.application`.
+application `com.humanfactor.emf.vernacular.examples.library.application`.
 
-`tests/org.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
+`tests/com.humanfactor.emf.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
 the preference, importing and exporting, and the diagram. `LibrarianOfflineTest` starts a
 Vellum server in process: it checks a library out, changes it while the server is down, then
@@ -2192,7 +2192,7 @@ use `xvfb-run`.
 mvn verify
 ```
 
-The document tests (`org.vernacular.app.tests`, `org.vernacular.app.ui.tests` and Librarian's)
+The document tests (`com.humanfactor.emf.vernacular.app.tests`, `com.humanfactor.emf.vernacular.app.ui.tests` and Librarian's)
 run twice: once as they are, and once, as the `transactional` execution, with every document
 in a transactional domain with workbench undo. Its reports are in
 `target/surefire-reports-transactional`. Another test bundle joins it by setting
@@ -2208,8 +2208,8 @@ mvn verify -Dvernacular.updateTemplates=true
 mvn verify -Dvernacular.updateSnapshots=true
 ```
 
-The Java code in `org.vernacular.model` and `org.vernacular.model.edit` is generated from
-`bundles/org.vernacular.model/model/vernacular.genmodel`. After changing `vernacular.ecore`,
+The Java code in `com.humanfactor.emf.vernacular.model` and `com.humanfactor.emf.vernacular.model.edit` is generated from
+`bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel`. After changing `vernacular.ecore`,
 reload the GenModel in Eclipse (Reload in its editor) and regenerate the model and edit code,
 in Eclipse or with [ModelForge](https://github.com/sdybiec/ModelForge), which runs EMF's
 generator in plain Maven:
@@ -2226,7 +2226,7 @@ GenModel lacks a class, feature or literal of `vernacular.ecore`. It needs Maven
 Eclipse.
 
 The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09
-(`releng/org.vernacular.target`). Bundles require Java 21.
+(`releng/com.humanfactor.emf.vernacular.target`). Bundles require Java 21.
 
 The application bundles build on [Bindery](https://github.com/sdybiec/Bindery), which is not
 released yet, so the build takes it from a p2 repository built from Bindery's source. By default
@@ -2243,7 +2243,7 @@ mvn verify
 To use a repository elsewhere, pass `-Dbindery.repository=<URL>`. `.github/workflows/build.yml`
 checks Bindery out at the commit it pins.
 
-`verify` also builds a p2 repository named Vernacular in `releng/org.vernacular.repository/target/repository`,
+`verify` also builds a p2 repository named Vernacular in `releng/com.humanfactor.emf.vernacular.repository/target/repository`,
 zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
 Tools features with their sources, and Bindery, Cambium and Tessera, which the Vernacular feature
 requires. EMF and the rest come from the Eclipse 2025-09 release, which the repository references.
@@ -2264,41 +2264,41 @@ xvfb-run -a releng/application-check/check.sh
 
 | Bundle | Contents |
 |---|---|
-| `bundles/org.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
-| `bundles/org.vernacular.validation.edit` | Overlay icons and item-provider labels for EMF.Edit |
-| `bundles/org.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
-| `bundles/org.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
-| `bundles/org.vernacular.validation.codegen.ui` | Generate Validation Code command |
-| `bundles/org.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
-| `bundles/org.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
-| `bundles/org.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
-| `bundles/org.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
-| `bundles/org.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
-| `bundles/org.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
-| `bundles/org.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
-| `bundles/org.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
-| `bundles/org.vernacular.app.codegen.ui` | Generate Application command |
-| `features/org.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
-| `features/org.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
-| `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
-| `features/org.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
-| `features/org.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
-| `features/org.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
-| `features/org.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
-| `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
-| `releng/org.vernacular.repository` | p2 repository of the features and their source features |
-| `tests/org.vernacular.validation.tests` | Runtime tests |
-| `tests/org.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
-| `tests/org.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
-| `tests/org.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
-| `tests/org.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
-| `tests/org.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
-| `tests/org.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
-| `tests/org.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
-| `tests/org.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
-| `tests/org.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
-| `tests/org.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
-| `tests/org.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
+| `bundles/com.humanfactor.emf.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
+| `bundles/com.humanfactor.emf.vernacular.validation.edit` | Overlay icons and item-provider labels for EMF.Edit |
+| `bundles/com.humanfactor.emf.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
+| `bundles/com.humanfactor.emf.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
+| `bundles/com.humanfactor.emf.vernacular.validation.codegen.ui` | Generate Validation Code command |
+| `bundles/com.humanfactor.emf.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
+| `bundles/com.humanfactor.emf.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
+| `bundles/com.humanfactor.emf.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
+| `bundles/com.humanfactor.emf.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
+| `bundles/com.humanfactor.emf.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
+| `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
+| `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application command |
+| `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
+| `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
+| `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
+| `features/com.humanfactor.emf.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
+| `features/com.humanfactor.emf.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
+| `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
+| `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
+| `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
+| `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
+| `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
+| `tests/com.humanfactor.emf.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
+| `tests/com.humanfactor.emf.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
+| `tests/com.humanfactor.emf.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
+| `tests/com.humanfactor.emf.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/com.humanfactor.emf.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
+| `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
+| `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
+| `tests/com.humanfactor.emf.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
+| `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
+| `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
+| `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 
 ### Installing
 

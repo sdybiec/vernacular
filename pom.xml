@@ -4,8 +4,8 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
 
-  <groupId>org.vernacular</groupId>
-  <artifactId>org.vernacular.parent</artifactId>
+  <groupId>com.humanfactor.emf</groupId>
+  <artifactId>com.humanfactor.emf.vernacular.parent</artifactId>
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
 
@@ -45,49 +45,49 @@
   </repositories>
 
   <modules>
-    <module>releng/org.vernacular.target</module>
-    <module>bundles/org.vernacular.validation</module>
-    <module>bundles/org.vernacular.validation.edit</module>
-    <module>bundles/org.vernacular.validation.codegen</module>
-    <module>bundles/org.vernacular.validation.ui</module>
-    <module>bundles/org.vernacular.validation.codegen.ui</module>
-    <module>bundles/org.vernacular.model</module>
-    <module>bundles/org.vernacular.model.edit</module>
-    <module>bundles/org.vernacular.edit</module>
-    <module>bundles/org.vernacular.edit.ui</module>
-    <module>bundles/org.vernacular.app</module>
-    <module>bundles/org.vernacular.app.ui</module>
-    <module>bundles/org.vernacular.transaction</module>
-    <module>bundles/org.vernacular.cdo.ui</module>
-    <module>bundles/org.vernacular.vellum</module>
-    <module>bundles/org.vernacular.diagram.ui</module>
-    <module>bundles/org.vernacular.app.codegen</module>
-    <module>bundles/org.vernacular.app.codegen.ui</module>
-    <module>bundles/org.vernacular.file.ui</module>
-    <module>features/org.vernacular.bindery.feature</module>
-    <module>features/org.vernacular.feature</module>
-    <module>features/org.vernacular.tools.feature</module>
-    <module>features/org.vernacular.transaction.feature</module>
-    <module>features/org.vernacular.diagram.feature</module>
-    <module>features/org.vernacular.cdo.feature</module>
-    <module>features/org.vernacular.cdo.offline.feature</module>
-    <module>features/org.vernacular.vellum.feature</module>
-    <module>releng/org.vernacular.repository</module>
-    <module>examples/org.vernacular.examples.library</module>
-    <module>tests/org.vernacular.validation.tests</module>
-    <module>tests/org.vernacular.validation.codegen.tests</module>
-    <module>tests/org.vernacular.validation.ui.tests</module>
-    <module>tests/org.vernacular.edit.tests</module>
-    <module>tests/org.vernacular.edit.ui.tests</module>
-    <module>tests/org.vernacular.app.tests</module>
-    <module>tests/org.vernacular.app.ui.tests</module>
-    <module>tests/org.vernacular.transaction.tests</module>
-    <module>tests/org.vernacular.diagram.ui.tests</module>
-    <module>tests/org.vernacular.cdo.tests</module>
-    <module>tests/org.vernacular.vellum.tests</module>
-    <module>tests/org.vernacular.app.codegen.tests</module>
-    <module>tests/org.vernacular.file.ui.tests</module>
-    <module>tests/org.vernacular.examples.library.tests</module>
+    <module>releng/com.humanfactor.emf.vernacular.target</module>
+    <module>bundles/com.humanfactor.emf.vernacular.validation</module>
+    <module>bundles/com.humanfactor.emf.vernacular.validation.edit</module>
+    <module>bundles/com.humanfactor.emf.vernacular.validation.codegen</module>
+    <module>bundles/com.humanfactor.emf.vernacular.validation.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.validation.codegen.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.model</module>
+    <module>bundles/com.humanfactor.emf.vernacular.model.edit</module>
+    <module>bundles/com.humanfactor.emf.vernacular.edit</module>
+    <module>bundles/com.humanfactor.emf.vernacular.edit.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.app</module>
+    <module>bundles/com.humanfactor.emf.vernacular.app.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.transaction</module>
+    <module>bundles/com.humanfactor.emf.vernacular.cdo.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.vellum</module>
+    <module>bundles/com.humanfactor.emf.vernacular.diagram.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.app.codegen</module>
+    <module>bundles/com.humanfactor.emf.vernacular.app.codegen.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.file.ui</module>
+    <module>features/com.humanfactor.emf.vernacular.bindery.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.tools.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.transaction.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.diagram.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.cdo.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.cdo.offline.feature</module>
+    <module>features/com.humanfactor.emf.vernacular.vellum.feature</module>
+    <module>releng/com.humanfactor.emf.vernacular.repository</module>
+    <module>examples/com.humanfactor.emf.vernacular.examples.library</module>
+    <module>tests/com.humanfactor.emf.vernacular.validation.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.validation.codegen.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.validation.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.edit.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.edit.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.app.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.app.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.transaction.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.diagram.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.cdo.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.vellum.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.app.codegen.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.file.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.examples.library.tests</module>
   </modules>
 
   <build>
@@ -105,8 +105,8 @@
         <configuration>
           <target>
             <artifact>
-              <groupId>org.vernacular</groupId>
-              <artifactId>org.vernacular.target</artifactId>
+              <groupId>com.humanfactor.emf</groupId>
+              <artifactId>com.humanfactor.emf.vernacular.target</artifactId>
               <version>0.1.0-SNAPSHOT</version>
             </artifact>
           </target>
@@ -213,7 +213,7 @@
               <reportsDirectory>${project.build.directory}/surefire-reports-transactional</reportsDirectory>
               <bundleStartLevel combine.children="append">
                 <bundle>
-                  <id>org.vernacular.transaction</id>
+                  <id>com.humanfactor.emf.vernacular.transaction</id>
                   <level>4</level>
                   <autoStart>true</autoStart>
                 </bundle>

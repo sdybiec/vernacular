@@ -13,7 +13,7 @@
    </plugins>
    <features>
       <feature id="org.eclipse.rcp" installMode="root"/>
-      <feature id="org.vernacular.feature" installMode="root"/>
+      <feature id="com.humanfactor.emf.vernacular.feature" installMode="root"/>
    </features>
    <configurations>
       <plugin id="org.apache.felix.scr" autoStart="true" startLevel="2"/>

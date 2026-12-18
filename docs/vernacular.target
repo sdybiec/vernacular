@@ -12,7 +12,7 @@
       <repository location="jar:file:/path/to/vernacular-repository-0.1.0.zip!/"/>
       <!-- Vernacular's runtime, with Bindery, Cambium, Tessera and the EMF and workbench bundles
            they require. -->
-      <unit id="org.vernacular.feature.feature.group" version="0.0.0"/>
+      <unit id="com.humanfactor.emf.vernacular.feature.feature.group" version="0.0.0"/>
       <!-- The rest of an Eclipse RCP application, and launchers for exported products. -->
       <unit id="org.eclipse.rcp.feature.group" version="0.0.0"/>
       <unit id="org.eclipse.equinox.executable.feature.group" version="0.0.0"/>

@@ -7,7 +7,7 @@
   <!-- The generated application as a product with a launcher, as an application developer
        would ship it. -->
   <parent>
-    <groupId>org.vernacular.check</groupId>
+    <groupId>com.humanfactor.emf.vernacular.check</groupId>
     <artifactId>application-check</artifactId>
     <version>1.0.0-SNAPSHOT</version>
   </parent>

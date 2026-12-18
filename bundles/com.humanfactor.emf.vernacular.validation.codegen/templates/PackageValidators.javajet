@@ -1,0 +1,56 @@
+<%@ jet package="com.humanfactor.emf.vernacular.validation.codegen.templates" class="PackageValidatorsTemplate" imports="org.eclipse.emf.codegen.ecore.genmodel.* com.humanfactor.emf.vernacular.validation.codegen.*"%>
+<%-- Copyright (c) 2026 Vernacular contributors. SPDX-License-Identifier: EPL-2.0 --%>
+<%GenPackage genPackage = (GenPackage)argument; GenModel genModel = genPackage.getGenModel();%>
+<%String className = ValidationNames.validatorsClassName(genPackage);%>
+<%@ include file="Header.javajetinc"%>
+package <%=ValidationNames.packageName(genPackage)%>;
+
+<%genModel.markImportLocation(stringBuffer);%>
+<%genModel.addImport("com.humanfactor.emf.vernacular.validation.ValidatorRegistry");%>
+
+/**
+ * <!-- begin-user-doc -->
+ * Registers the validators of the <%=genPackage.getPackageName()%> package.
+ * <!-- end-user-doc -->
+ * @generated
+ */
+public final class <%=className%>
+{
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private <%=className%>()
+	{
+	}
+
+	/**
+	 * Adds this package's validators to a registry.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static ValidatorRegistry register(ValidatorRegistry registry)
+	{
+<%for (GenClass genClass : genPackage.getGenClasses()) {%>
+<%if (ValidationNames.hasValidator(genClass)) {%>
+		registry.register(new <%=ValidationNames.validatorClassName(genClass)%>());
+<%}%>
+<%}%>
+		return registry;
+	}
+
+	/**
+	 * Creates a registry holding this package's validators.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static ValidatorRegistry createRegistry()
+	{
+		return register(new ValidatorRegistry());
+	}
+
+}
+<%genModel.emitSortedImports();%>

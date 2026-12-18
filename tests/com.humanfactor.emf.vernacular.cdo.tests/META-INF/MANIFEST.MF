@@ -1,0 +1,23 @@
+Manifest-Version: 1.0
+Bundle-ManifestVersion: 2
+Bundle-Name: Vernacular Shared Models Tests
+Bundle-SymbolicName: com.humanfactor.emf.vernacular.cdo.tests
+Bundle-Version: 0.1.0.qualifier
+Bundle-Vendor: Vernacular
+Bundle-License: EPL-2.0
+Bundle-RequiredExecutionEnvironment: JavaSE-21
+Automatic-Module-Name: com.humanfactor.emf.vernacular.cdo.tests
+Require-Bundle: com.humanfactor.emf.vernacular.app,
+ com.humanfactor.emf.vernacular.transaction,
+ com.humanfactor.emf.vernacular.cdo.ui,
+ com.humanfactor.emf.vernacular.diagram.ui,
+ com.humanfactor.emf.vernacular.validation.tests,
+ com.humanfactor.bindery.engine.cdo,
+ org.eclipse.emf.cdo.server,
+ org.eclipse.emf.cdo.server.net4j,
+ org.eclipse.emf.cdo.server.ocl,
+ org.eclipse.net4j.jvm,
+ org.eclipse.ui,
+ org.eclipse.ui.ide.application;resolution:=optional
+Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.10.0,6.0.0)"
