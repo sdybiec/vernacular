@@ -2231,11 +2231,12 @@ The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2
 The application bundles build on [Bindery](https://github.com/sdybiec/Bindery), which is not
 released yet, so the build takes it from a p2 repository built from Bindery's source. By default
 that is a checkout of Bindery beside this one, built with `mvn package` after its
-`releng/emfstore-ng.sh`, which builds the EMFStore-NG bundles its Vellum engine needs:
+`releng/tessera.sh`, which builds the Tessera snapshot its XMI engine needs. Vellum, for Bindery's
+Vellum engine, comes from Maven Central:
 
 ```bash
 git clone https://github.com/sdybiec/Bindery ../bindery
-(cd ../bindery && releng/emfstore-ng.sh && mvn -B package -DskipTests)
+(cd ../bindery && releng/tessera.sh && mvn -B package -DskipTests)
 mvn verify
 ```
 

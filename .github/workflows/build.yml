@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 3306328fa3835ed0819c64bd3da57f1f5017650f
+  BINDERY_REF: 5dfc403724f70f193ac9017229cdd51a7b7fc689
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -54,21 +54,6 @@ jobs:
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
-      - name: Read Bindery's EMFStore-NG pin
-        # Bindery's Vellum engine builds against EMFStore-NG from source, at the commit Bindery pins.
-        id: emfstore-ng
-        run: echo "ref=$(grep -v '^#' bindery/releng/emfstore-ng.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-      - name: Check out EMFStore-NG
-        uses: actions/checkout@v4
-        with:
-          repository: sdybiec/EMFStore-NG
-          ref: ${{ steps.emfstore-ng.outputs.ref }}
-          path: bindery/.emfstore-ng
-          persist-credentials: false
-      - name: Build EMFStore-NG
-        # Installs the bundles into the local Maven repository, where Bindery's target platform finds them.
-        working-directory: bindery
-        run: releng/emfstore-ng.sh
       - name: Read Bindery's Tessera pin
         # Bindery's XMI engine builds against Tessera from source, at the commit Bindery pins, until
         # Tessera 2.5.0 is released.
