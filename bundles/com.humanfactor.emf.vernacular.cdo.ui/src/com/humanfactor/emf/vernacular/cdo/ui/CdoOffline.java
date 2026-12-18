@@ -13,17 +13,17 @@ import java.util.Map;
 
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.engine.cdo.CdoDocument;
-import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
 
 /**
  * Vernacular's offline actions ({@link com.humanfactor.emf.vernacular.app.OfflineModels}) for
  * the offline mode of Bindery's CDO engine: a model in a CDO repository
  * ({@code cdo://<server>/<repository>/<path>}) worked on in a local copy of
  * the repository, which needs Bindery's fragment
- * {@code com.humanfactor.bindery.engine.cdo.offline}. File &gt; Open from
+ * {@code com.humanfactor.emf.bindery.engine.cdo.offline}. File &gt; Open from
  * Server... opens a model this way; Open Shared... ({@link SharedModels})
  * opens it online. Every model in a CDO repository is on the server, so there
  * is no Share. Contributed to {@code com.humanfactor.emf.vernacular.app.offlineEngines}.

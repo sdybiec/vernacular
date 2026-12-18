@@ -30,8 +30,8 @@ import org.eclipse.net4j.util.container.ContainerUtil;
 import org.eclipse.net4j.util.container.IManagedContainer;
 import org.eclipse.net4j.util.lifecycle.LifecycleUtil;
 
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
 
 /**
  * A CDO server in memory with one repository, reached over Net4j's in-process

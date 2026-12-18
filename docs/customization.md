@@ -921,7 +921,7 @@ why.
 
 ### What Bindery gives, and what it needs
 
-Bindery's CDO engine (`com.humanfactor.bindery.engine.cdo`, spec ON-01 to ON-09 and SH-01 to
+Bindery's CDO engine (`com.humanfactor.emf.bindery.engine.cdo`, spec ON-01 to ON-09 and SH-01 to
 SH-08) already gives most of this:
 
 - `EDocument.getObjectState(EObject)` answers `NEW`, `CHANGED`, `CONFLICT`, `NOT_LOADED` or

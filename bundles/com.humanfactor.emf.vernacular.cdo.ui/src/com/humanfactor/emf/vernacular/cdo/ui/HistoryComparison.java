@@ -27,7 +27,7 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
-import com.humanfactor.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
 
 /**
  * What changed in a shared model between a past commit and now, for the

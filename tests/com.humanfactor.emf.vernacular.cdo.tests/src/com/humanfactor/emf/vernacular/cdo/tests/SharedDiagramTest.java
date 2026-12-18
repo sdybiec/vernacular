@@ -56,11 +56,11 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentDiagnostic;
-import com.humanfactor.bindery.core.EDocumentEngine;
-import com.humanfactor.bindery.core.EDocumentEngines;
-import com.humanfactor.bindery.core.EDocumentWarningHandler.Decision;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
+import com.humanfactor.emf.bindery.core.EDocumentEngine;
+import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** A diagram of a shared model: overlays, other users' locks and other users' commits. */
 class SharedDiagramTest {

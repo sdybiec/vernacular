@@ -25,10 +25,10 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 
-import com.humanfactor.bindery.core.EDocument;
-import com.humanfactor.bindery.core.EDocumentConflict;
-import com.humanfactor.bindery.core.EDocumentConflicts;
-import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentConflict;
+import com.humanfactor.emf.bindery.core.EDocumentConflicts;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 
 /**
  * Models worked on offline: local copies of models on a server, opened in a

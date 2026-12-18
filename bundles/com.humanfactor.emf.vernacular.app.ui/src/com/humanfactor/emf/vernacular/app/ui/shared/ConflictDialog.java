@@ -25,7 +25,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
-import com.humanfactor.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
 
 /**
  * Lists each object in conflict, with each feature both users changed and

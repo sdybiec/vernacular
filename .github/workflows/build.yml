@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 5dfc403724f70f193ac9017229cdd51a7b7fc689
+  BINDERY_REF: eda127738c8e444eb0a3b35c5d0a0355e8304d11
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -56,7 +56,7 @@ jobs:
         run: releng/model-check/check.sh
       - name: Read Bindery's Tessera pin
         # Bindery's XMI engine builds against Tessera from source, at the commit Bindery pins, until
-        # Tessera 2.5.0 is released.
+        # a Tessera release with the fixes Bindery pins is out.
         id: tessera
         run: echo "ref=$(grep -v '^#' bindery/releng/tessera.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
       - name: Check out Tessera
@@ -67,7 +67,7 @@ jobs:
           path: bindery/.tessera
           persist-credentials: false
       - name: Build Tessera
-        # Installs it into the local Maven repository as 2.5.0-SNAPSHOT, where Bindery's and Vernacular's
+        # Installs it into the local Maven repository as 2.6.0-SNAPSHOT, where Bindery's and Vernacular's
         # target platforms find it.
         working-directory: bindery
         run: releng/tessera.sh

@@ -26,8 +26,8 @@ import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.OclSearch;
 import com.humanfactor.emf.vernacular.edit.find.ServerSearch;
 
-import com.humanfactor.bindery.core.EDocumentException;
-import com.humanfactor.bindery.core.EDocumentQueries;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocumentQueries;
 
 /**
  * Finds a shared model's candidates on its server (Bindery's ON-05), so Find

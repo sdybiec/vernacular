@@ -16,9 +16,9 @@ import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.transaction.RollbackException;
 import org.eclipse.emf.transaction.impl.TransactionalCommandStackImpl;
 
-import com.humanfactor.bindery.core.EDocumentCommandStack;
-import com.humanfactor.bindery.core.EDocumentStackOperation;
-import com.humanfactor.bindery.core.EDocumentStackSupport;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
+import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
+import com.humanfactor.emf.bindery.core.EDocumentStackSupport;
 
 /**
  * EMF Transaction's command stack with Bindery's save tracking and execution
