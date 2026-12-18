@@ -1346,6 +1346,111 @@ The diagram view is in a new optional bundle, `com.humanfactor.emf.vernacular.di
 applications without diagrams don't carry GEF. The diagram's declaration is headless, in
 `com.humanfactor.emf.vernacular.edit`, so it can be tested without a workbench.
 
+## Maven Central and the browser
+
+Stage 23 does two things: it makes Bindery's and Vernacular's builds ready to publish to Maven
+Central, and it brings Vernacular to browser apps.
+
+### Maven Central
+
+Bindery and Vernacular are installed today from their p2 repositories, which is how Eclipse
+installs software, and that stays. Maven Central is for plain Java and Maven builds, which can't
+read a p2 repository. Both projects use the group `com.humanfactor.emf`.
+
+**What is published.** A bundle is published when it and every bundle it requires resolve from
+Maven Central; the others stay p2-only. A POM on Central whose dependencies nobody can fetch would
+fail every build that uses it. Several Eclipse bundles aren't on Central, as checked for this plan:
+
+- EMF's `org.eclipse.emf.edit.ui` and `org.eclipse.emf.common.ui`, which every Vernacular and
+  Bindery UI bundle requires, so no UI bundle is published.
+- CDO, EMF Transaction and Workspace, GEF Classic and EMFStore 1.9, so the bundles for shared
+  models, transactions, diagrams and EMFStore stay p2-only.
+- Bindery's XMI engine builds against a Tessera snapshot until Tessera releases the fixes it pins,
+  so it and the bundles that require it, Vernacular's `app` among them, wait for that release.
+
+That leaves Bindery's core and Vernacular's headless bundles (`model`, `model.edit`, `validation`,
+`validation.edit` and `edit`), whose dependencies are EMF's core bundles. The set grows as those
+blockers go. The build decides it, not this list: a check resolves each bundle's requirements
+against Maven Central and fails if a published bundle needs one that isn't there.
+
+**What each artifact has.** Maven Central requires, for each published bundle:
+
+- coordinates `com.humanfactor.emf:<bundle symbolic name>:<version>`, the version being the
+  bundle's without its qualifier;
+- a POM with name, description, URL, the EPL-2.0 license, developers and SCM, whose dependencies
+  are the Maven artifacts the bundle's requirements resolve to;
+- a sources jar and a javadoc jar;
+- signatures for every file.
+
+**Publishing.** A `publish` workflow in each repository builds, checks and signs the publishable
+bundles and uploads them through Sonatype's Central Portal. It runs only when the owner starts it
+by hand. It refuses a `-SNAPSHOT` version, so choosing the version is part of starting it. The
+signing key and Central Portal token are repository secrets the owner adds; the workflow names
+them and fails clearly without them. Nothing is published by any other build.
+
+**Bindery first.** Vernacular's published bundles require Bindery's core, so Bindery's build is
+made ready first, with its spec, and Vernacular's pin moves to it.
+
+### Vernacular in the browser
+
+Bindery has browser apps: `@humanfactor/bindery-web` offers the EDocument API in TypeScript over
+Sapwood, EMF for TypeScript, with XMI (WEB-01 to WEB-06) and Vellum (WEB-07) engines. Sapwood
+0.2.0 gives Ecore, XMI, editing with undo, change recording, validation, storage and sync, but no
+item providers or user interface. Browser Vernacular adds what Vernacular adds on the desktop: a
+model-driven application from the model and its Vernacular model file.
+
+**Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, unpublished
+like Bindery's web package. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
+user interface. It depends on Sapwood 0.2.0 and on Bindery's web package, built from the Bindery
+commit CI pins. Bindery's web package pins Sapwood 0.1.0, so a Bindery pull request moves it to
+0.2.0 first; storage stays at 0.1.0, its latest.
+
+**The headless core.** It ports what the desktop's headless bundles do, in TypeScript, for
+models Sapwood reads:
+
+- **Metadata from the same places.** Domain annotations on the `.ecore`, and the Vernacular model
+  file, read with Sapwood's XMI reader against Vernacular's own `.ecore`, loaded as a dynamic
+  model. An application's `.vernacular` file serves both its desktop and its browser app.
+  Customizations in code are written once per platform: Java on the desktop, TypeScript in the
+  browser.
+- **Paths and the dependency engine**, with the `^` container syntax, so labels, decorators and
+  columns refresh when what they read changes.
+- **Presentation**: names, label templates, icons, decorators and their conditions, the
+  navigator's order, filters and hidden classes, table columns with path and computed columns,
+  and form layouts.
+- **Validation**: Sapwood's validation with Vernacular's rules from annotations and code, and a
+  tracker that rolls severities up to containers, as on the desktop.
+- **Object actions**, from code and the set-values form in the file, with their enablement, and
+  undo labels.
+- **Documents**: open, create, save and undo through Bindery's web engines, with dirty state and
+  Bindery's messages.
+
+**The user interface.** Standard custom elements, with no framework required, so any page or
+framework can host them:
+
+| Element | Shows |
+| --- | --- |
+| `vn-app` | A shell: File (New, Open, Save, Save As) and Edit (Undo, Redo) menus, and the views below |
+| `vn-navigator` | The model as a tree, with labels, icons, decorators and context-menu actions |
+| `vn-table` | Objects as rows, with the declared columns |
+| `vn-form` | The selected object, laid out as its layout says, with value editors |
+| `vn-problems` | The model's problems; choosing one selects the object |
+
+They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
+screen readers, and are styled through CSS custom properties.
+
+**Not in the browser yet**: wizards and initializers, behavior (derived values, operations,
+reactions), diagrams, Find, import and export, preferences, transactions, and the CDO and
+EMFStore engines, which Bindery's web package doesn't have.
+
+**One model, two platforms.** A check runs Librarian's model and model file through both the Java
+and the TypeScript cores and compares their labels, decorators, columns and problems, so the two
+don't drift.
+
+**Example.** Librarian runs in the browser from the same `library.ecore` and `.vernacular` file as
+the desktop application, with documents in the browser's private file system or in files the user
+picks. Tests run the core under Node and the user interface in Chromium.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
@@ -1404,6 +1509,11 @@ applications without diagrams don't carry GEF. The diagram's declaration is head
   user, outside the model and the server.
 - **Vellum is the first offline engine.** Vernacular wraps Update, Sync and Resolve in one
   change batch itself; out of date is shown, never acted on, until the user updates.
+- **Maven Central gets only bundles whose dependencies are all on Central.** The rest stay
+  p2-only, a check in the build keeps it so, and publishing runs only when the owner starts it.
+- **Browser Vernacular is a headless TypeScript core with standard web components.** It shares
+  the Vernacular model file and annotations with the desktop; code customizations are written
+  per platform.
 
 ## Open questions
 
