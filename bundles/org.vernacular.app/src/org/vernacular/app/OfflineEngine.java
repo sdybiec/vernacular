@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.app;
+
+import java.util.Map;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentException;
+
+/**
+ * What {@link OfflineModels} needs from one Bindery engine whose documents
+ * are local copies of models on a server: Commit, Update, Sync and Share, and
+ * what the local copy's state is. One binding for each engine, such as
+ * Vellum's and the CDO engine's offline mode, contributed to the extension
+ * point {@code org.vernacular.app.offlineEngines} or
+ * {@linkplain OfflineModels#register registered} in code, so that the same
+ * File menu actions, overlays and conflict dialog serve every offline engine.
+ * <p>
+ * Each method that takes a document is only called with one this binding
+ * {@linkplain #isOffline claims}.
+ */
+public interface OfflineEngine {
+
+	/** The Bindery engine's id, whose locations File &gt; Open from Server... offers. */
+	String getEngineId();
+
+	/** Whether the open document is one of this engine's local copies. */
+	boolean isOffline(EDocument document);
+
+	/** Whether the local copy is on the server; a model made without sharing isn't until {@link #share}. */
+	default boolean isShared(EDocument document) {
+		return true;
+	}
+
+	/** Whether the local copy has saved changes that the server hasn't received. */
+	boolean isCommitNeeded(EDocument document);
+
+	/** Whether the server holds a newer version than the local copy is based on. */
+	boolean isOutOfDate(EDocument document);
+
+	/** Commit: sends the local copy's saved changes to the server. */
+	void commit(EDocument document, Map<String, Object> options) throws EDocumentException;
+
+	/** Update: brings the server's newer versions into the local copy. */
+	void update(EDocument document, Map<String, Object> options) throws EDocumentException;
+
+	/** Sync: Update, then Commit. */
+	void sync(EDocument document, Map<String, Object> options) throws EDocumentException;
+
+	/** Whether the engine can make models that aren't on the server yet, which {@link #share} then publishes. */
+	default boolean canShare() {
+		return false;
+	}
+
+	/** Share: publishes a model made without sharing. Only called when {@link #canShare}. */
+	default void share(EDocument document, Map<String, Object> options) throws EDocumentException {
+		throw new UnsupportedOperationException("share");
+	}
+
+	/**
+	 * The options that open one of the engine's models as a local copy,
+	 * checking it out first if there is none: added to the document's options
+	 * for {@link OfflineModels#checkout}.
+	 */
+	Map<String, Object> getCheckoutOptions();
+
+	/**
+	 * The bundle whose {@code icons/<name>.png} draw the actions (checkout,
+	 * commit, update, sync, share), or {@code null} for none.
+	 */
+	default String getIconBundle() {
+		return null;
+	}
+}

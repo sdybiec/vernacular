@@ -7,8 +7,9 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package org.vernacular.vellum.ui;
+package org.vernacular.app.ui;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -27,41 +28,40 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
-import org.vernacular.app.ui.DocumentActions;
-import org.vernacular.app.ui.ModelWorkbenchAdvisor;
+import org.vernacular.app.OfflineEngine;
+import org.vernacular.app.OfflineModels;
 import org.vernacular.app.ui.shared.ConflictChoices;
 import org.vernacular.app.ui.shared.ConflictResolver;
 import org.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import org.vernacular.edit.value.ValueEditors;
-import org.vernacular.vellum.OfflineModels;
 
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocumentConflicts;
 import com.humanfactor.bindery.core.EDocumentEngine;
 import com.humanfactor.bindery.core.EDocumentEngines;
 import com.humanfactor.bindery.core.EDocumentError;
-import com.humanfactor.bindery.engine.vellum.VellumDocument;
-import com.humanfactor.bindery.engine.vellum.VellumDocumentEngine;
 
 /**
- * Shows local copies of models on a Vellum server in a Vernacular
- * application, working offline: Commit, Update and Sync in the File menu after
- * Save As... and in the toolbar after Save, Resolve Conflicts... after them,
- * and File &gt; Open from Server... after Open..., which asks with Bindery's
- * location dialog and checks the model out. Update, Sync and Resolve bring
- * other users' versions in as one change batch
- * ({@link OfflineModels}).
+ * Shows local copies of models on a server in a Vernacular application,
+ * working offline through any Bindery engine with an {@link OfflineEngine}
+ * binding, such as Vellum's or the CDO engine's offline mode: Commit, Update
+ * and Sync in the File menu after Save As... and in the toolbar after Save,
+ * Resolve Conflicts... after them, and File &gt; Open from Server... after
+ * Open..., which asks with Bindery's location dialog for a model on any of
+ * those engines' servers and opens it as a local copy, checking it out the
+ * first time. Update, Sync and Resolve bring other users' changes in as one
+ * change batch ({@link OfflineModels}).
  * <p>
  * When the server has a newer version than the local copy, the model's top
  * objects show the Out of date overlay and the window title and status line
  * say "out of date" until Update or Sync brings it in. New and Changed show on
  * the objects not yet committed, and Conflict on those an Update or Sync left
  * in conflict, as for shared models. An Update or Sync that conflicts asks
- * what to keep with Vernacular's conflict dialog, without Roll Back, which
- * Vellum doesn't have; Resolve Conflicts... asks again.
+ * what to keep with Vernacular's conflict dialog, without Roll Back, which a
+ * local copy doesn't need; Resolve Conflicts... asks again.
  * <p>
- * Share and Checkout are offered for applications that turn off Vellum's
- * sharing on New or checking out on Open ({@link #getShareAction()},
+ * Share and Checkout are offered for applications that turn off an engine's
+ * sharing on New, such as Vellum's, or checking out on Open ({@link #getShareAction()},
  * {@link #getCheckoutAction()}), in no menu.
  * <p>
  * An application installs it once, when it creates its workbench advisor and
@@ -79,8 +79,6 @@ public final class OfflineActions {
 
 	/** What the window title and status line say while the local copy is out of date. */
 	public static final String OUT_OF_DATE = "out of date";
-
-	private static final String ICONS = "com.humanfactor.bindery.engine.vellum.ui";
 
 	/** Each document's, while installed. */
 	private static final java.util.Map<ModelDocument, OfflineActions> installed = java.util.Collections
@@ -167,16 +165,19 @@ public final class OfflineActions {
 		this.actions = Objects.requireNonNull(actions, "actions");
 		this.display = Objects.requireNonNull(display, "display");
 		this.titleUpdater = titleUpdater;
-		openAction.setId("org.vernacular.vellum.ui.openFromServer");
-		commitAction.setId("org.vernacular.vellum.ui.commit");
-		updateAction.setId("org.vernacular.vellum.ui.update");
-		syncAction.setId("org.vernacular.vellum.ui.sync");
-		resolveAction.setId("org.vernacular.vellum.ui.resolveConflicts");
-		shareAction.setId("org.vernacular.vellum.ui.share");
-		checkoutAction.setId("org.vernacular.vellum.ui.checkout");
+		openAction.setId("org.vernacular.app.ui.openFromServer");
+		commitAction.setId("org.vernacular.app.ui.commit");
+		updateAction.setId("org.vernacular.app.ui.update");
+		syncAction.setId("org.vernacular.app.ui.sync");
+		resolveAction.setId("org.vernacular.app.ui.resolveConflicts");
+		shareAction.setId("org.vernacular.app.ui.share");
+		checkoutAction.setId("org.vernacular.app.ui.checkout");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below, offline());
-			layer.setOutOfDate(open -> open instanceof VellumDocument vellum && vellum.isOutOfDate());
+			layer.setOutOfDate(open -> {
+				OfflineEngine engine = engineOf(open);
+				return engine != null && engine.isOutOfDate(open);
+			});
 			layers.add(layer);
 			return layer;
 		});
@@ -227,7 +228,7 @@ public final class OfflineActions {
 		return new OfflineActions(document, actions, display, null);
 	}
 
-	/** File &gt; Open from Server...: checks a model out from a Vellum server and opens it. */
+	/** File &gt; Open from Server...: opens a model on a server as a local copy, checking it out the first time. */
 	public IAction getOpenFromServerAction() {
 		return openAction;
 	}
@@ -257,7 +258,7 @@ public final class OfflineActions {
 		return shareAction;
 	}
 
-	/** Check Out...: checks a model out from a Vellum server, as Open from Server... does. In no menu. */
+	/** Check Out...: opens a model on a server as a local copy, as Open from Server... does. In no menu. */
 	public IAction getCheckoutAction() {
 		return checkoutAction;
 	}
@@ -285,13 +286,14 @@ public final class OfflineActions {
 		boolean shared = offline && OfflineModels.isShared(document);
 		boolean writable = offline && !document.isReadOnly();
 		boolean conflicts = offline && document.hasConflicts();
-		openAction.setEnabled(!vellumEngines().isEmpty());
-		checkoutAction.setEnabled(!vellumEngines().isEmpty());
+		boolean engines = !offlineEngines().isEmpty();
+		openAction.setEnabled(engines);
+		checkoutAction.setEnabled(engines);
 		commitAction.setEnabled(writable && shared && !conflicts && OfflineModels.isCommitNeeded(document));
 		updateAction.setEnabled(shared && !conflicts);
 		syncAction.setEnabled(writable && shared && !conflicts);
 		resolveAction.setEnabled(writable && conflicts);
-		shareAction.setEnabled(writable && !shared);
+		shareAction.setEnabled(writable && !shared && OfflineModels.canShare(document));
 	}
 
 	/** Updates the actions, the overlays of the objects shown and the window title. Call it on the display thread. */
@@ -314,7 +316,7 @@ public final class OfflineActions {
 	}
 
 	private Supplier<EDocument> offline() {
-		return () -> OfflineModels.vellum(document);
+		return () -> OfflineModels.offline(document);
 	}
 
 	private void follow() {
@@ -330,14 +332,33 @@ public final class OfflineActions {
 		}
 	}
 
-	private List<EDocumentEngine> vellumEngines() {
+	/** The Bindery engines that work offline: those with a binding and installed. */
+	private List<EDocumentEngine> offlineEngines() {
 		EDocumentEngines engines = document.getEngines();
-		return engines == null ? List.of()
-				: engines.findEngine(VellumDocumentEngine.ID).map(List::of).orElse(List.of());
+		List<EDocumentEngine> found = new ArrayList<>();
+		if (engines != null) {
+			for (OfflineEngine engine : OfflineModels.getEngines()) {
+				engines.findEngine(engine.getEngineId()).ifPresent(found::add);
+			}
+		}
+		return found;
+	}
+
+	/** The binding of a Bindery document that is a local copy, or {@code null}. */
+	private static OfflineEngine engineOf(EDocument open) {
+		if (open == null) {
+			return null;
+		}
+		for (OfflineEngine engine : OfflineModels.getEngines()) {
+			if (engine.isOffline(open)) {
+				return engine;
+			}
+		}
+		return null;
 	}
 
 	private void openFromServer() {
-		List<EDocumentEngine> engines = vellumEngines();
+		List<EDocumentEngine> engines = offlineEngines();
 		if (engines.isEmpty() || !actions.confirmDiscard()) {
 			return;
 		}
@@ -393,7 +414,7 @@ public final class OfflineActions {
 
 	/** Shows the objects in conflict and resolves them as the user chooses; Cancel leaves them for later. */
 	private void resolveConflicts() {
-		EDocument open = OfflineModels.vellum(document);
+		EDocument open = OfflineModels.offline(document);
 		EDocumentConflicts conflicts = open == null ? null : open.getConflicts();
 		if (resolving || conflicts == null || conflicts.getConflicts().isEmpty()) {
 			return;
@@ -444,12 +465,22 @@ public final class OfflineActions {
 		return action;
 	}
 
-	/** Bindery's drawing for an action, where its Vellum front end is installed. */
+	/** Bindery's drawing for an action, from the first offline engine whose front end has one. */
 	private static ImageDescriptor image(String name) {
-		try {
-			return AbstractUIPlugin.imageDescriptorFromPlugin(ICONS, "icons/" + name + ".png");
-		} catch (RuntimeException e) {
-			return null;
+		for (OfflineEngine engine : OfflineModels.getEngines()) {
+			String bundle = engine.getIconBundle();
+			if (bundle == null) {
+				continue;
+			}
+			try {
+				ImageDescriptor image = AbstractUIPlugin.imageDescriptorFromPlugin(bundle, "icons/" + name + ".png");
+				if (image != null) {
+					return image;
+				}
+			} catch (RuntimeException e) {
+				// Its front end isn't installed.
+			}
 		}
+		return null;
 	}
 }

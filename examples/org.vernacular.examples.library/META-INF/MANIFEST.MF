@@ -15,5 +15,6 @@ Require-Bundle: org.vernacular.app.ui;bundle-version="[0.1.0,1.0.0)",
  org.vernacular.validation.ui,
  org.vernacular.transaction;bundle-version="[0.1.0,1.0.0)",
  org.vernacular.diagram.ui;bundle-version="[0.1.0,1.0.0)",
- org.vernacular.vellum.ui;bundle-version="[0.1.0,1.0.0)"
+ org.vernacular.vellum;bundle-version="[0.1.0,1.0.0)",
+ org.vernacular.cdo.ui;bundle-version="[0.1.0,1.0.0)"
 Export-Package: org.vernacular.examples.library;version="0.1.0"

@@ -1,0 +1,74 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package org.vernacular.cdo.ui;
+
+import java.util.Map;
+
+import org.vernacular.app.OfflineEngine;
+
+import com.humanfactor.bindery.core.EDocument;
+import com.humanfactor.bindery.core.EDocumentException;
+import com.humanfactor.bindery.engine.cdo.CdoDocument;
+import com.humanfactor.bindery.engine.cdo.CdoDocumentEngine;
+
+/**
+ * Vernacular's offline actions ({@link org.vernacular.app.OfflineModels}) for
+ * the offline mode of Bindery's CDO engine: a model in a CDO repository
+ * ({@code cdo://<server>/<repository>/<path>}) worked on in a local copy of
+ * the repository, which needs Bindery's fragment
+ * {@code com.humanfactor.bindery.engine.cdo.offline}. File &gt; Open from
+ * Server... opens a model this way; Open Shared... ({@link SharedModels})
+ * opens it online. Every model in a CDO repository is on the server, so there
+ * is no Share. Contributed to {@code org.vernacular.app.offlineEngines}.
+ */
+public final class CdoOffline implements OfflineEngine {
+
+	@Override
+	public String getEngineId() {
+		return CdoDocumentEngine.ID;
+	}
+
+	@Override
+	public boolean isOffline(EDocument document) {
+		return document instanceof CdoDocument cdo && cdo.isOffline();
+	}
+
+	@Override
+	public boolean isCommitNeeded(EDocument document) {
+		return ((CdoDocument) document).isCommitNeeded();
+	}
+
+	@Override
+	public boolean isOutOfDate(EDocument document) {
+		return ((CdoDocument) document).isOutOfDate();
+	}
+
+	@Override
+	public void commit(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((CdoDocument) document).commit(options, null);
+	}
+
+	@Override
+	public void update(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((CdoDocument) document).update(options, null);
+	}
+
+	@Override
+	public void sync(EDocument document, Map<String, Object> options) throws EDocumentException {
+		((CdoDocument) document).sync(options, null);
+	}
+
+	/** Opens in offline mode, checking the repository out into a local copy if there is none yet. */
+	@Override
+	public Map<String, Object> getCheckoutOptions() {
+		return Map.of(CdoDocumentEngine.OPTION_OFFLINE, Boolean.TRUE, CdoDocumentEngine.OPTION_CHECKOUT_ON_OPEN,
+				Boolean.TRUE);
+	}
+}

@@ -43,7 +43,7 @@ import org.vernacular.app.ModelDocument;
 import org.vernacular.edit.delete.DeletionRules;
 import org.vernacular.edit.behavior.Behavior;
 import org.vernacular.validation.tests.TeamModel;
-import org.vernacular.vellum.OfflineModels;
+import org.vernacular.app.OfflineModels;
 
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocumentConflict;
@@ -340,7 +340,7 @@ class OfflineModelsTest {
 		ok(document.createNew(URI.createFileURI(dir.resolve("crew.team").toString()), M.newTeam("Crew")));
 
 		assertFalse(OfflineModels.isOffline(document));
-		assertNull(OfflineModels.vellum(document));
+		assertNull(OfflineModels.offline(document));
 		assertEquals(Diagnostic.ERROR, OfflineModels.update(document).getSeverity());
 	}
 

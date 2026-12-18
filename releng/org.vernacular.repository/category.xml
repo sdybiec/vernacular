@@ -27,6 +27,9 @@
    <feature id="org.vernacular.cdo.feature" version="0.0.0">
       <category name="vernacular"/>
    </feature>
+   <feature id="org.vernacular.cdo.offline.feature" version="0.0.0">
+      <category name="vernacular"/>
+   </feature>
    <feature id="org.vernacular.vellum.feature" version="0.0.0">
       <category name="vernacular"/>
    </feature>

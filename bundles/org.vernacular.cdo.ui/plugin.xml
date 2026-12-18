@@ -7,4 +7,8 @@
             name="History"
             class="org.vernacular.cdo.ui.HistoryView"/>
    </extension>
+   <!-- The CDO engine's offline mode, for Vernacular's offline actions (CdoOffline). -->
+   <extension point="org.vernacular.app.offlineEngines">
+      <engine class="org.vernacular.cdo.ui.CdoOffline"/>
+   </extension>
 </plugin>

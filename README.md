@@ -2045,8 +2045,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 (`vellum://<server>/<project>/<model>`): Open checks it out, or resumes the copy already there,
 and Save keeps changes in the copy, with or without the server. Add the optional
 `org.vernacular.vellum.feature` feature, which installs Bindery's Vellum engine, EMFStore-NG's
-client bundles and the offline UI, and brings SLF4J from the Eclipse release. `OfflineModels`
-reaches the server:
+client bundles and the Vellum binding, and brings SLF4J from the Eclipse release. Models on a
+CDO server can be worked on offline too (below). `OfflineModels`, in `org.vernacular.app`,
+reaches the server for either:
 
 - `commit(document)` saves the local copy, once the save participants agree, and sends its
   changes. A copy behind the server fails with EDOC-703; Sync brings it up to date first.
@@ -2068,8 +2069,8 @@ reaches the server:
 Each returns a diagnostic: OK, or Bindery's error. `isCommitNeeded(document)` says whether the
 copy has changes the server hasn't received.
 
-`org.vernacular.vellum.ui` puts them in a workbench application. Install it once, when the
-application creates its workbench advisor:
+`OfflineActions`, in `org.vernacular.app.ui`, puts them in a workbench application. Install it
+once, when the application creates its workbench advisor:
 
 ```java
 protected ModelWorkbenchAdvisor createAdvisor() {
@@ -2080,12 +2081,12 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 ```
 
 - **Commit, Update and Sync** follow Save As... in the File menu and Save in the toolbar, with
-  Bindery's Vellum icons, then **Resolve Conflicts...**. Each is enabled from the local copy's
+  Bindery's Vellum icons when its Vellum UI is installed, then **Resolve Conflicts...**. Each is enabled from the local copy's
   state: Commit while it has changes the server hasn't received, none of them while objects are
   in conflict. Update saves unsaved changes first, as Commit and Sync do. A Commit behind the
   server (EDOC-703) says so; Sync brings their versions in and commits.
 - **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
-  model on a Vellum server, which it checks out. `getShareAction()` and `getCheckoutAction()`
+  model on a server of any installed offline engine, which it checks out. `getShareAction()` and `getCheckoutAction()`
   are in no menu, for applications that turn off sharing on New or checking out on Open.
 - **Out of date.** While the server has a newer version than the local copy, the model's top
   objects show Bindery's Out of date overlay in the top right, and the window title and status
@@ -2094,9 +2095,25 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 - **Overlays.** Objects saved and not yet committed show New or Changed, and objects an Update or
   Sync left in conflict show Conflict, as for shared models.
 - **Conflicts.** An Update or Sync that conflicts asks once with the conflict dialog shared
-  models use, without Roll Back, which Vellum doesn't have: keep mine or theirs for each object,
-  then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog with
-  `setConflictResolver`.
+  models use, without Roll Back, which offline copies don't have: keep mine or theirs for each
+  object, then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog
+  with `setConflictResolver`.
+
+**Offline against a CDO server.** Add the optional `org.vernacular.cdo.offline.feature` beside
+`org.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps
+the local copy in a small CDO repository of its own on the user's machine (CDO's workspaces,
+with CDO's DB store and H2). Open from Server... then checks a `cdo://` model out into a local
+copy, and the same Commit, Update, Sync, out-of-date note, overlays and conflict dialog apply.
+The server's repository must make IDs on the client and keep history and branches; Bindery
+refuses to check out any other. A CDO model opened online stays online, with the shared-model
+actions above, and those actions leave a local copy alone. Reopening a recent CDO model opens it
+online; Open from Server... resumes the local copy.
+
+Each offline engine has a binding, an `OfflineEngine` contributed to the
+`org.vernacular.app.offlineEngines` extension point (or registered with
+`OfflineModels.register` outside OSGi), which says whether a document is a local copy and passes
+Commit, Update and Sync to Bindery. `org.vernacular.vellum` and `org.vernacular.cdo.ui`
+contribute the two; another engine adds its own.
 
 ## Where each customization goes
 
@@ -2142,7 +2159,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
   their authors as lines, and books without an author in red. Its palette creates writers and
   books, and its Author tool draws a line from a book to its writer.
-- working offline: File > Open from Server... checks a library out from a Vellum server, and
+- working offline: File > Open from Server... checks a library out from a Vellum or CDO server, and
   Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
   `LibraryApplication`). The window title says "out of date" while the server has a newer version.
 
@@ -2265,7 +2282,8 @@ xvfb-run -a releng/application-check/check.sh
 | `features/org.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
 | `features/org.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
 | `features/org.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
-| `features/org.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the offline UI |
+| `features/org.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
+| `features/org.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
 | `features/org.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/org.vernacular.repository` | p2 repository of the features and their source features |
 | `tests/org.vernacular.validation.tests` | Runtime tests |

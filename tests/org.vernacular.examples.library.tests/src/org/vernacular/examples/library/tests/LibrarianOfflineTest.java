@@ -42,8 +42,8 @@ import org.vernacular.app.DocumentListener;
 import org.vernacular.app.ModelDocument;
 import org.vernacular.examples.library.Library;
 import org.vernacular.transaction.TransactionalDomains;
-import org.vernacular.vellum.OfflineModels;
-import org.vernacular.vellum.ui.OfflineActions;
+import org.vernacular.app.OfflineModels;
+import org.vernacular.app.ui.OfflineActions;
 
 import com.humanfactor.bindery.core.EDocument;
 import com.humanfactor.bindery.core.EDocumentCredentialProvider;
