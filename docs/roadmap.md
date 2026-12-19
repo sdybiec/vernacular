@@ -407,7 +407,7 @@ browser apps. The design is in [customization.md](customization.md#maven-central
 | ✅ | Its user interface as web components: the application shell, navigator, table, form and problems |
 | ✅ | Librarian in the browser, a check that the Java and TypeScript cores agree on Librarian, and CI for both |
 
-## Stage 24: Behavior and wizards in the browser
+## Stage 24: Behavior and wizards in the browser (done)
 
 Goal: browser Vernacular runs an application's behavior and asks for new objects' values, as the
 desktop does (stages 11 and 12). The design is in
