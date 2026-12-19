@@ -221,3 +221,63 @@ test("a page the application replaces is shown in the wizard, and Finish waits f
   await wizard.waitFor({ state: "detached" });
   assert.equal(await bookValue(page, "Felix Holt", "pages"), "480");
 });
+
+test("Edit > Find lists matches by text, follows changes, and choosing one reveals its object", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("tree").getByRole("treeitem").first().click();
+  await page.keyboard.press("Control+f");
+  assert.equal(await page.getByRole("tab", { name: "Find" }).getAttribute("aria-selected"), "true");
+  const text = page.getByRole("searchbox", { name: "Find:" });
+  assert.equal(await text.evaluate((input) => input === (input.getRootNode() as ShadowRoot).activeElement), true);
+  await text.fill("austen");
+  await text.press("Enter");
+  const matches = page.getByRole("grid", { name: "Matches" });
+  const objects = () => matches.locator("tbody tr td:first-child").allTextContents();
+  assert.deepEqual(await objects(), ["Austen", "Emma by Austen", "Persuasion by Austen"]);
+  assert.match(await page.locator("vn-find .summary").textContent() ?? "", /^3 matches for "austen"$/);
+  await matches.getByRole("gridcell", { name: "Persuasion by Austen" }).click();
+  assert.match(await page.getByRole("tree").locator('[aria-selected="true"]').textContent() ?? "", /Persuasion/);
+  assert.equal(await page.getByLabel("ISBN").inputValue(), "123");
+  // The search runs again as the model changes.
+  await page.getByRole("textbox", { name: "Title" }).fill("Sense");
+  await page.getByRole("textbox", { name: "Title" }).press("Tab");
+  await matches.getByRole("gridcell", { name: "Sense by Austen" }).waitFor();
+  assert.deepEqual(await objects(), ["Austen", "Emma by Austen", "Sense by Austen"]);
+  // From the keyboard: arrows move among the matches, Enter chooses one.
+  await matches.getByRole("gridcell", { name: "Sense by Austen" }).focus();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  assert.match(await page.getByRole("tree").locator('[aria-selected="true"]').textContent() ?? "", /Emma/);
+});
+
+test("Find by a condition, only in the selected object, and says when a condition applies to nothing", async () => {
+  const page = await librarianPage();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: /^Find/ }).click();
+  const text = page.getByRole("searchbox", { name: "Find:" });
+  await page.getByRole("radio", { name: /A condition/ }).check();
+  await text.fill("category = Fiction");
+  await page.getByRole("button", { name: "Find", exact: true }).click();
+  const summary = page.locator("vn-find .summary");
+  assert.match(await summary.textContent() ?? "", /^\d+ match(es)? for "category = Fiction"$/);
+  assert.ok((await page.getByRole("grid", { name: "Matches" }).locator("tbody tr").allTextContents())
+    .every((row) => row.includes("Condition")));
+  await text.fill("overdue");
+  await text.press("Enter");
+  assert.match(await summary.textContent() ?? "", /^The condition "overdue" doesn't apply to anything here/);
+  assert.equal(await page.getByRole("grid", { name: "Matches" }).count(), 0);
+  // Only in an object: the choice names it, and is off while nothing is selected.
+  const only = page.getByRole("checkbox", { name: /^Only in/ });
+  assert.equal(await only.isDisabled(), true);
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("tree").getByRole("treeitem", { name: "Austen", exact: true }).click();
+  assert.equal(await page.getByRole("checkbox", { name: "Only in Austen" }).isDisabled(), false);
+  await page.getByRole("radio", { name: "Text in labels and values" }).check();
+  await page.getByRole("checkbox", { name: "Only in Austen" }).check();
+  await text.fill("e");
+  await text.press("Enter");
+  assert.match(await summary.textContent() ?? "", /^\d+ match(es)? for "e" in Austen$/);
+  assert.deepEqual(await page.getByRole("grid", { name: "Matches" }).locator("tbody tr td:first-child").allTextContents(),
+    ["Austen"]);
+});

@@ -9,9 +9,9 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As) and Edit (Undo, Redo) menus
- * following the WAI-ARIA menu bar pattern, and the navigator, a table, a form and the problems, kept
- * in step by what is selected.
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As) and Edit (Undo, Redo, Find) menus
+ * following the WAI-ARIA menu bar pattern, and the navigator, a table, a form, and the problems and
+ * Find as tabs below them, kept in step by what is selected.
  */
 
 import { EReference, type EObject } from "@emf-sapwood/core";
@@ -20,13 +20,14 @@ import type { EDocumentEngines } from "@humanfactor/bindery-web";
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
 import type { TreeNode } from "../navigator.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
 import { NavigatorElement } from "./navigator.ts";
 import type { WizardReplacements } from "./new-object.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
-export type AppCommand = "new" | "open" | "save" | "save-as" | "close" | "undo" | "redo";
+export type AppCommand = "new" | "open" | "save" | "save-as" | "close" | "undo" | "redo" | "find";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -72,7 +73,12 @@ const STYLE = `
 vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
 .main { grid-area: main; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
 vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
-vn-problems { grid-area: problems; border-top: 1px solid var(--vn-border, #d2d2d7); }
+.bottom { grid-area: problems; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--vn-border, #d2d2d7); }
+[role="tablist"] { display: flex; gap: 2px; padding: 2px 4px 0; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+[role="tab"] { font: inherit; border: 1px solid transparent; border-bottom: 0; background: none; padding: 2px 12px; border-radius: 4px 4px 0 0; color: inherit; }
+[role="tab"][aria-selected="true"] { background: var(--vn-background, #fff); border-color: var(--vn-border, #d2d2d7); }
+[role="tabpanel"] { min-height: 0; overflow: auto; }
+[role="tabpanel"] > * { height: 100%; }
 [role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
 `;
 
@@ -97,6 +103,9 @@ export class AppElement extends HTMLElement {
   readonly table = new TableElement();
   readonly formView = new FormElement();
   readonly problems = new ProblemsElement();
+  readonly findView = new FindElement();
+  readonly #tabs: HTMLButtonElement[] = [];
+  readonly #panels: HTMLElement[] = [];
   readonly #menubar: HTMLElement;
   readonly #title: HTMLElement;
   readonly #status: HTMLElement;
@@ -112,8 +121,8 @@ export class AppElement extends HTMLElement {
     this.#menubar = el("div", { role: "menubar", "aria-label": "Application" });
     this.#title = el("span", { class: "title" });
     this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
-    this.root.append(style, this.#menubar, this.navigator, el("div", { class: "main" }, this.table, this.formView), this.problems,
-      this.#status);
+    this.root.append(style, this.#menubar, this.navigator, el("div", { class: "main" }, this.table, this.formView),
+      this.#buildTabs(), this.#status);
     this.#buildMenus();
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
     this.addEventListener("keydown", (event) => this.#shortcut(event));
@@ -128,7 +137,7 @@ export class AppElement extends HTMLElement {
     this.#stop?.();
     this.#stop = null;
     this.#model = model;
-    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+    for (const view of this.#views()) {
       view.model = model;
     }
     this.table.rows = [];
@@ -141,10 +150,49 @@ export class AppElement extends HTMLElement {
 
   /** What the views have selected. */
   select(objects: readonly EObject[]): void {
-    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+    for (const view of this.#views()) {
       view.selection = objects;
     }
     this.#rowsFor(objects);
+  }
+
+  /** Shows the Problems or the Find tab below the table and form. */
+  showTab(tab: "problems" | "find"): void {
+    const index = tab === "problems" ? 0 : 1;
+    this.#tabs.forEach((each, i) => {
+      each.setAttribute("aria-selected", String(i === index));
+      each.tabIndex = i === index ? 0 : -1;
+      this.#panels[i].hidden = i !== index;
+    });
+  }
+
+  #views() {
+    return [this.navigator, this.table, this.formView, this.problems, this.findView];
+  }
+
+  #buildTabs(): HTMLElement {
+    const tablist = el("div", { role: "tablist", "aria-label": "Below" });
+    const bottom = el("div", { class: "bottom" }, tablist);
+    const named: ["problems" | "find", string, HTMLElement][] = [["problems", "Problems", this.problems], ["find", "Find", this.findView]];
+    named.forEach(([id, title, view], i) => {
+      const tab = el("button", { type: "button", role: "tab", id: `vn-tab-${id}`, "aria-controls": `vn-panel-${id}` }, title);
+      const panel = el("div", { role: "tabpanel", id: `vn-panel-${id}`, "aria-labelledby": `vn-tab-${id}` }, view);
+      tab.addEventListener("click", () => this.showTab(id));
+      tab.addEventListener("keydown", (event) => {
+        const to = moveIndex(event.key, i, named.length, "ArrowLeft", "ArrowRight");
+        if (to !== null) {
+          event.preventDefault();
+          this.showTab(named[to][0]);
+          this.#tabs[to].focus();
+        }
+      });
+      this.#tabs.push(tab);
+      this.#panels.push(panel);
+      tablist.append(tab);
+      bottom.append(panel);
+    });
+    this.showTab("problems");
+    return bottom;
   }
 
   /** Shows a message in the status line, where screen readers hear it. */
@@ -212,6 +260,12 @@ export class AppElement extends HTMLElement {
       case "redo":
         model?.redo();
         return;
+      case "find":
+        if (model !== null) {
+          this.showTab("find");
+          this.findView.focusInput();
+        }
+        return;
       case "save":
         if (model !== null) {
           await model.save();
@@ -276,7 +330,7 @@ export class AppElement extends HTMLElement {
   #selected(event: CustomEvent<SelectDetail>): void {
     const source = event.composedPath()[0];
     const { objects, node } = event.detail;
-    for (const view of [this.navigator, this.table, this.formView, this.problems]) {
+    for (const view of this.#views()) {
       if (view !== source && !view.shadowRoot!.contains(source as Node)) {
         view.selection = objects;
       }
@@ -336,6 +390,7 @@ export class AppElement extends HTMLElement {
       ["Edit", [
         { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
         { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
+        { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
       ]],
     ];
     const buttons: HTMLButtonElement[] = [];
@@ -452,6 +507,7 @@ export class AppElement extends HTMLElement {
       : key === "z" ? (event.shiftKey ? "redo" : "undo")
       : key === "y" ? "redo"
       : key === "o" ? "open"
+      : key === "f" ? "find"
       : null;
     if (command === null) {
       return;

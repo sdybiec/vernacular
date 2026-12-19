@@ -14,6 +14,7 @@
  */
 
 import { AppElement } from "./app.ts";
+import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
 import { NavigatorElement } from "./navigator.ts";
 import { NewObjectElement } from "./new-object.ts";
@@ -22,6 +23,7 @@ import { TableElement } from "./table.ts";
 
 export * from "./app.ts";
 export * from "./base.ts";
+export * from "./find.ts";
 export * from "./form.ts";
 export * from "./navigator.ts";
 export * from "./new-object.ts";
@@ -35,6 +37,7 @@ export const ELEMENTS = {
   "vn-form": FormElement,
   "vn-new-object": NewObjectElement,
   "vn-problems": ProblemsElement,
+  "vn-find": FindElement,
   "vn-app": AppElement,
 } as const;
 
@@ -51,6 +54,7 @@ declare global {
     "vn-form": FormElement;
     "vn-new-object": NewObjectElement;
     "vn-problems": ProblemsElement;
+    "vn-find": FindElement;
     "vn-app": AppElement;
   }
 }
