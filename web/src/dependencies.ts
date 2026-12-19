@@ -17,6 +17,7 @@ import {
   type ResourceSet,
 } from "@emf-sapwood/core";
 import { hasFeature, items } from "./annotations.ts";
+import { derivedDependencies } from "./behavior.ts";
 import { accepts, isEObject, type ModelPath, type Step } from "./path.ts";
 
 /** How often one update runs in one batch, at most: a cycle stops there. */
@@ -250,7 +251,7 @@ export class Watch {
   /** @internal Follows the paths again, watching what they reach now. */
   rewatch(): void {
     const reached = new Map<EObject, Set<EStructuralFeature>>();
-    const visited = new Map<EObject, Set<number>>();
+    const visited = new Map<readonly Step[], Map<EObject, Set<number>>>();
     for (const path of this.#paths) {
       this.#walk(path.steps, 0, this.owner, reached, visited);
     }
@@ -276,15 +277,20 @@ export class Watch {
     index: number,
     object: EObject,
     reached: Map<EObject, Set<EStructuralFeature>>,
-    visited: Map<EObject, Set<number>>,
+    visited: Map<readonly Step[], Map<EObject, Set<number>>>,
   ): void {
     if (index === steps.length) {
       return;
     }
-    let indices = visited.get(object);
+    let byObject = visited.get(steps);
+    if (byObject === undefined) {
+      byObject = new Map();
+      visited.set(steps, byObject);
+    }
+    let indices = byObject.get(object);
     if (indices === undefined) {
       indices = new Set();
-      visited.set(object, indices);
+      byObject.set(object, indices);
     }
     if (indices.has(index)) {
       return;
@@ -322,6 +328,12 @@ export class Watch {
       return; // reached through a subclass's reference, or an object of another class
     }
     reach(object, step.feature);
+    if (step.feature.derived) {
+      // A derived value changes when what it is computed from does, as the desktop's derived notifications say.
+      for (const dependency of derivedDependencies(step.feature)) {
+        this.#walk(dependency.steps, 0, object, reached, visited);
+      }
+    }
     if (step.repeated) {
       this.#walk(steps, index + 1, object, reached, visited);
     }

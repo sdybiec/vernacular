@@ -1452,8 +1452,8 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: wizards and initializers, behavior (derived values, operations,
-reactions), diagrams, Find, import and export, preference pages, transactions, and the CDO and
+**Not in the browser yet**: wizards and initializers, behavior other than derived values and
+conversions (operations, reactions, initial values, conditional editing, value choices), diagrams, Find, import and export, preference pages, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 

@@ -1,0 +1,400 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// Behavior written in code, as the desktop's Behavior: derived values and conversions, with the same names. Java
+// EMF runs it through setting and conversion delegates; Sapwood keeps behavior on the class, so installing a
+// behavior makes a package's classes create objects of a class that asks it for derived values, and gives the
+// package's factory the conversions.
+import {
+  BasicEObject,
+  create,
+  EClass,
+  EDataType,
+  EEnum,
+  EPackage,
+  setInstanceConstructor,
+  type EFactory,
+  type EList,
+  type EObject,
+  type EStructuralFeature,
+} from "@emf-sapwood/core";
+import { domainAnnotation } from "./annotations.ts";
+import { ModelPath } from "./path.ts";
+
+/** How a data type's values are stored as text: parsed from and formatted to the text saved in a model file. */
+export interface Conversion {
+  readonly parse: (text: string) => unknown;
+  readonly format: (value: unknown) => string;
+}
+
+interface Derived {
+  readonly compute: (object: EObject) => unknown;
+  readonly paths: readonly ModelPath[];
+}
+
+/** The behavior installed for each package. */
+const installed = new Map<EPackage, Behavior>();
+
+/** The conversions a behavior gave a factory, so installing another removes only those. */
+const conversionsInstalled = new WeakSet<object>();
+
+/**
+ * Behavior that the model runs, written in code: derived values and conversions.
+ *
+ * A derived value is computed by a function of the object, and declares the paths it is computed from, so what
+ * watches the derived feature is told when any of them changes, as a `dependsOn` annotation does:
+ *
+ * ```ts
+ * const behavior = Behavior.create()
+ *   .derived(bookCount, (writer) => (writer.eGet(books) as EList<EObject>).size, "books");
+ * ```
+ *
+ * {@link install} puts it in place for a package. Sapwood keeps behavior on the class, not in delegates, so:
+ * - Install a behavior before its objects are made: a document given one installs it before it opens, and objects
+ *   made earlier don't compute.
+ * - A class with generated code keeps it: installing reports each derived value registered for one as having no
+ *   effect, as the desktop does for generated code without a delegate.
+ *
+ * A registration belongs to its feature, so subclasses inherit it. Installing another behavior for the same package
+ * replaces it.
+ */
+export class Behavior {
+  readonly #derived = new Map<EStructuralFeature, Derived>();
+  readonly #conversions = new Map<EDataType, Conversion>();
+
+  private constructor() {}
+
+  /** A behavior with nothing registered. */
+  static create(): Behavior {
+    return new Behavior();
+  }
+
+  /**
+   * Computes a derived feature with a function, and declares the paths it is computed from, in the `dependsOn`
+   * syntax (see {@link ModelPath}). Without paths, a `dependsOn` annotation on the feature says what it reads, if
+   * it has one. A many-valued feature's function returns an array or another iterable.
+   * @throws Error if the feature is not derived or a path can't be read
+   */
+  derived(feature: EStructuralFeature, compute: (object: EObject) => unknown, dependsOn?: string | null): this {
+    if (!feature.derived) {
+      throw new Error(`${name(feature)} is not derived`);
+    }
+    const owner = feature.eContainingClass;
+    if (owner === null) {
+      throw new Error(`${name(feature)} belongs to no class`);
+    }
+    const paths = dependsOn === undefined || dependsOn === null || dependsOn.trim() === ""
+      ? []
+      : ModelPath.parseList(owner, dependsOn);
+    this.#derived.set(feature, { compute, paths });
+    return this;
+  }
+
+  /**
+   * Stores a data type's values as text with functions, where Sapwood doesn't convert them itself.
+   * @throws Error if the type is an enumeration, which is stored by its literals
+   */
+  conversion<T>(type: EDataType, parse: (text: string) => T, format: (value: T) => string): this {
+    if (type instanceof EEnum) {
+      throw new Error(`${type.name} is an enumeration, stored by its literals`);
+    }
+    this.#conversions.set(type, { parse, format: (value) => format(value as T) });
+    return this;
+  }
+
+  /** The data types this behavior converts. */
+  getConvertedTypes(): Set<EDataType> {
+    return new Set(this.#conversions.keys());
+  }
+
+  /** The derived features this behavior computes. */
+  getDerivedFeatures(): Set<EStructuralFeature> {
+    return new Set(this.#derived.keys());
+  }
+
+  /** The paths a derived feature's function declared, or none. */
+  getDependencies(feature: EStructuralFeature): ModelPath[] {
+    return [...(this.#derived.get(feature)?.paths ?? [])];
+  }
+
+  /** Whether this behavior computes a feature. */
+  computes(feature: EStructuralFeature): boolean {
+    return this.#derived.has(feature);
+  }
+
+  /**
+   * Computes a derived feature of an object with its function.
+   * @throws Error if no function computes it
+   */
+  compute(object: EObject, feature: EStructuralFeature): unknown {
+    const registered = this.#derived.get(feature);
+    if (registered === undefined) {
+      throw new Error(`No function computes ${name(feature)}`);
+    }
+    return registered.compute(object);
+  }
+
+  /**
+   * Whether an object can compute this behavior's derived values: false only for a dynamic object made before a
+   * behavior was installed for its class, which reads its stored values instead.
+   */
+  isComputedBy(object: EObject): boolean {
+    return object instanceof BehaviorEObject || Object.getPrototypeOf(object) !== BasicEObject.prototype;
+  }
+
+  /** The behavior installed for an object's class, or null. */
+  static of(objectOrClass: EObject | EClass | null): Behavior | null {
+    if (objectOrClass === null) {
+      return null;
+    }
+    const eClass = objectOrClass instanceof EClass ? objectOrClass : objectOrClass.eClass();
+    for (const each of [eClass, ...eClass.eAllSuperTypes]) {
+      const found = installedFor(each.ePackage);
+      if (found !== null) {
+        return found;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Installs this behavior for a package and its subpackages, or, without one, for every package its registrations
+   * belong to. Returns what has no effect, such as a derived value of a class with generated code.
+   */
+  install(ePackage?: EPackage): string[] {
+    const problems: string[] = [];
+    const packages = ePackage === undefined ? this.#packages() : [ePackage];
+    for (const each of packages) {
+      installed.set(each, this);
+      this.#install(each, problems);
+    }
+    return problems;
+  }
+
+  /** Removes the behavior installed for a package: its classes create plain objects again, and its conversions go. */
+  static uninstall(ePackage: EPackage): void {
+    installed.delete(ePackage);
+    for (const eClass of classesOf(ePackage)) {
+      if (isConcrete(eClass) && create(eClass) instanceof BehaviorEObject) {
+        setInstanceConstructor(eClass, null);
+      }
+    }
+    const factory = factoryOf(ePackage);
+    for (const type of dataTypesOf(ePackage)) {
+      if (conversionsInstalled.has(type)) {
+        factory?.setConversion(type, null);
+        conversionsInstalled.delete(type);
+      }
+    }
+  }
+
+  /** Whether this behavior computes a feature of a class in a package or its subpackages. */
+  declaresAny(ePackage: EPackage): boolean {
+    for (const feature of this.#derived.keys()) {
+      for (let p: EPackage | null = feature.eContainingClass?.ePackage ?? null; p !== null; p = superPackage(p)) {
+        if (p === ePackage) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** A derived feature's value for an object, checked: a many-valued one is a read-only list. @internal */
+  value(object: EObject, feature: EStructuralFeature): unknown {
+    const value = this.compute(object, feature);
+    if (!feature.many) {
+      return value ?? null;
+    }
+    if (value === null || value === undefined) {
+      return new ComputedList([]);
+    }
+    if (typeof value === "string" || typeof (value as Iterable<unknown>)[Symbol.iterator] !== "function") {
+      throw new Error(`The function for ${name(feature)} must return an array or another iterable`);
+    }
+    return new ComputedList([...(value as Iterable<unknown>)]);
+  }
+
+  #packages(): EPackage[] {
+    const packages = new Set<EPackage>();
+    for (const feature of this.#derived.keys()) {
+      const ePackage = feature.eContainingClass?.ePackage ?? null;
+      if (ePackage !== null) {
+        packages.add(ePackage);
+      }
+    }
+    for (const type of this.#conversions.keys()) {
+      if (type.ePackage !== null) {
+        packages.add(type.ePackage);
+      }
+    }
+    return [...packages];
+  }
+
+  #install(ePackage: EPackage, problems: string[]): void {
+    for (const eClass of classesOf(ePackage)) {
+      const computed = eClass.eAllStructuralFeatures.filter((feature) => this.#derived.has(feature));
+      if (computed.length === 0 || !isConcrete(eClass)) {
+        continue;
+      }
+      const probe = create(eClass);
+      if (probe instanceof BehaviorEObject) {
+        continue;
+      }
+      if (Object.getPrototypeOf(probe) !== BasicEObject.prototype) {
+        for (const feature of computed) {
+          problems.push(`${eClass.name}.${feature.name} is computed by ${eClass.name}'s generated code, so its`
+            + " function has no effect");
+        }
+        continue;
+      }
+      setInstanceConstructor(eClass, BehaviorEObject);
+    }
+    const factory = factoryOf(ePackage);
+    for (const type of ePackage.eClassifiers.toArray().filter(isConvertible)) {
+      const conversion = this.#conversions.get(type);
+      if (conversion !== undefined) {
+        factory?.setConversion(type, {
+          createFromString: (literal) => conversion.parse(literal),
+          convertToString: (value) => conversion.format(value),
+        });
+        conversionsInstalled.add(type);
+      } else if (conversionsInstalled.has(type)) {
+        factory?.setConversion(type, null);
+        conversionsInstalled.delete(type);
+      }
+    }
+    for (const subpackage of ePackage.eSubpackages) {
+      this.#install(subpackage, problems);
+    }
+  }
+}
+
+/**
+ * The paths a derived feature is computed from: those its behavior's function declared, else its `dependsOn`
+ * annotation's, else none. The dependency engine follows them where a path reaches the derived feature.
+ */
+export function derivedDependencies(feature: EStructuralFeature): ModelPath[] {
+  if (!feature.derived || feature.eContainingClass === null) {
+    return [];
+  }
+  const declared = Behavior.of(feature.eContainingClass)?.getDependencies(feature) ?? [];
+  if (declared.length > 0) {
+    return declared;
+  }
+  const dependsOn = domainAnnotation(feature, "dependsOn");
+  if (dependsOn === null || dependsOn.trim() === "") {
+    return [];
+  }
+  try {
+    return ModelPath.parseList(feature.eContainingClass, dependsOn);
+  } catch {
+    return []; // the model file check reports a path it can't read
+  }
+}
+
+/** An object whose class's installed behavior computes derived values. */
+class BehaviorEObject extends BasicEObject {
+  protected override eDerivedGet(id: number, feature: EStructuralFeature): unknown {
+    const behavior = Behavior.of(this);
+    if (behavior !== null && behavior.computes(feature)) {
+      return behavior.value(this, feature);
+    }
+    return super.eDerivedGet(id, feature);
+  }
+}
+
+/** A many-valued derived feature's values, which can't be changed. */
+class ComputedList<T> implements EList<T> {
+  readonly #items: readonly T[];
+
+  constructor(items: readonly T[]) {
+    this.#items = items;
+  }
+
+  get size(): number {
+    return this.#items.length;
+  }
+
+  get(index: number): T {
+    if (index < 0 || index >= this.#items.length) {
+      throw new RangeError(`index ${index} is out of bounds for size ${this.#items.length}`);
+    }
+    return this.#items[index];
+  }
+
+  contains(value: T): boolean {
+    return this.#items.includes(value);
+  }
+
+  indexOf(value: T): number {
+    return this.#items.indexOf(value);
+  }
+
+  toArray(): T[] {
+    return [...this.#items];
+  }
+
+  [Symbol.iterator](): Iterator<T> {
+    return this.#items[Symbol.iterator]();
+  }
+
+  add(): boolean { return unchangeable(); }
+  addAt(): void { unchangeable(); }
+  addAll(): boolean { return unchangeable(); }
+  addAllAt(): boolean { return unchangeable(); }
+  set(): T { return unchangeable(); }
+  remove(): boolean { return unchangeable(); }
+  removeAt(): T { return unchangeable(); }
+  removeAll(): boolean { return unchangeable(); }
+  move(): T { return unchangeable(); }
+  clear(): void { unchangeable(); }
+}
+
+function unchangeable(): never {
+  throw new Error("A derived value can't be changed");
+}
+
+function installedFor(ePackage: EPackage | null): Behavior | null {
+  for (let p = ePackage; p !== null; p = superPackage(p)) {
+    const found = installed.get(p);
+    if (found !== undefined) {
+      return found;
+    }
+  }
+  return null;
+}
+
+function superPackage(ePackage: EPackage): EPackage | null {
+  const container = ePackage.eContainer();
+  return container instanceof EPackage ? container : null;
+}
+
+function classesOf(ePackage: EPackage): EClass[] {
+  return ePackage.eClassifiers.toArray().filter((each): each is EClass => each instanceof EClass);
+}
+
+function dataTypesOf(ePackage: EPackage): EDataType[] {
+  return ePackage.eClassifiers.toArray().filter(isConvertible);
+}
+
+function isConvertible(classifier: unknown): classifier is EDataType {
+  return classifier instanceof EDataType && !(classifier instanceof EEnum);
+}
+
+function isConcrete(eClass: EClass): boolean {
+  return !eClass.abstract && !eClass.interface;
+}
+
+function factoryOf(ePackage: EPackage): EFactory | null {
+  return (ePackage.eGet("eFactoryInstance") as EFactory | null) ?? null;
+}
+
+function name(feature: EStructuralFeature): string {
+  return `${feature.eContainingClass?.name ?? "?"}.${feature.name}`;
+}
