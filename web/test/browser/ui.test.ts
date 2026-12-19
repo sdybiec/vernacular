@@ -141,3 +141,17 @@ test("Cancel in an operation's dialog changes nothing", async () => {
   assert.equal(await bookValue(page, "Origin", "author"), null);
   assert.equal(await page.locator("vn-app .title").textContent(), "City");
 });
+
+test("New on a partition makes a book with its initial title, undone in one step", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book" }).click();
+  assert.equal(await bookValue(page, "Untitled", "title"), "Untitled");
+  await page.getByRole("treeitem", { name: "Untitled", exact: true }).waitFor();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).textContent(), "Undo New BookCtrl+Z");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Untitled", "title"), null);
+});

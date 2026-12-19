@@ -14,8 +14,8 @@
  * the model is validated again after each one.
  */
 
-import type { EObject, EStructuralFeature } from "@emf-sapwood/core";
-import { SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
+import { create, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
+import { AddCommand, CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
@@ -40,6 +40,14 @@ export interface Customizations {
    * compute them. Its operations are added to the interaction's actions.
    */
   readonly behavior?: Behavior;
+}
+
+/** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
+export interface NewChild {
+  readonly reference: EReference;
+  readonly eClass: EClass;
+  /** The class's name, and the reference's when the class can be held by more than one. */
+  readonly label: string;
 }
 
 /** What changed: the model, through a command, undo or redo; the problems; or the document's saved state. */
@@ -206,6 +214,56 @@ export class VernacularDocument {
       throw new Error("Nothing to do");
     }
     this.execute(command);
+  }
+
+  /**
+   * The kinds of object that can be made in an object, as the desktop's New Child menu lists them: for each
+   * containment reference that can take another value, its type and its subclasses, leaving out abstract classes and
+   * interfaces. None in a read-only document.
+   */
+  newChildren(parent: EObject): NewChild[] {
+    if (this.isReadOnly) {
+      return [];
+    }
+    const found: { reference: EReference; eClass: EClass }[] = [];
+    for (const reference of parent.eClass().eAllContainments) {
+      const type = reference.eReferenceType;
+      if (type === null || reference.derived || !reference.changeable
+        || (!reference.many && parent.eGet(reference) !== null)
+        || (reference.many && reference.upperBound > 0
+          && (parent.eGet(reference) as { size: number }).size >= reference.upperBound)) {
+        continue;
+      }
+      const classes = (type.ePackage?.eClassifiers.toArray() ?? [type]).filter(
+        (each): each is EClass => each instanceof EClass && type.isSuperTypeOf(each) && !each.abstract && !each.interface,
+      );
+      for (const eClass of classes) {
+        found.push({ reference, eClass });
+      }
+    }
+    return found.map(({ reference, eClass }) => ({
+      reference,
+      eClass,
+      label: found.filter((each) => each.eClass === eClass).length > 1
+        ? `${this.presentation.nameOf(eClass)} (${this.presentation.nameOf(reference)})`
+        : this.presentation.nameOf(eClass),
+    }));
+  }
+
+  /**
+   * Makes an object in another, with the initial values its behavior gives it, as one command undone as "New" and
+   * the class's name. Returns the object made.
+   * @throws Error if the document is read-only or the object can't be added
+   */
+  addNew(parent: EObject, child: NewChild): EObject {
+    const object = create(child.eClass);
+    Behavior.of(object)?.initialize(object, parent);
+    const domain = this.document.editingDomain;
+    const command: Command = child.reference.many
+      ? new AddCommand(domain, parent, child.reference, [object])
+      : new SetCommand(domain, parent, child.reference, object);
+    this.execute(new CompoundCommand([command], `New ${this.presentation.nameOf(child.eClass)}`));
+    return object;
   }
 
   /** The arguments to ask for before running an operation's action on an object. */

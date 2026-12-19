@@ -203,7 +203,7 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
       item.addEventListener("contextmenu", (event) => {
         event.preventDefault();
         this.#choose(row);
-        this.#menu(event.clientX, event.clientY);
+        this.#menu(event.clientX, event.clientY, row.node);
       });
       tree.append(item);
     });
@@ -333,21 +333,27 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
           event.preventDefault();
           this.#choose(row);
           const box = (event.target as HTMLElement).getBoundingClientRect();
-          this.#menu(box.left + 16, box.bottom);
+          this.#menu(box.left + 16, box.bottom, row.node);
         }
         break;
     }
   }
 
-  /** Shows the selected objects' actions in a menu. */
-  #menu(x: number, y: number): void {
+  /**
+   * Shows a menu for a row: New for what can be made in it, then the selected objects' actions. A group or partition
+   * offers New for its reference, in the object that holds it.
+   */
+  #menu(x: number, y: number, node: TreeNode): void {
     const model = this.model;
-    const objects = this.selection;
-    if (model === null || objects.length === 0) {
+    if (model === null) {
       return;
     }
-    const actions = model.actionsFor(objects);
-    if (actions.length === 0) {
+    const objects = node.kind === "object" ? this.selection : [];
+    const parent = node.kind === "object" ? (objects.length === 1 ? objects[0] : null) : node.owner;
+    const actions = objects.length === 0 ? [] : model.actionsFor(objects);
+    const children = parent === null ? [] : model.newChildren(parent)
+      .filter((child) => node.kind === "object" || child.reference === node.reference);
+    if (actions.length + children.length === 0) {
       return;
     }
     this.root.querySelector('[role="menu"]')?.remove();
@@ -364,27 +370,47 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
         this.#focusRow(this.#focused);
       }
     };
-    const items = actions.map((action) => {
-      const reason = action.whyDisabled(objects);
+    const entries: { label: string; reason: string | null; run: () => void }[] = [
+      ...children.map((child) => ({
+        label: `New ${child.label}`,
+        reason: null,
+        run: () => attempt(() => {
+          const made = model.addNew(parent!, child);
+          this.select([made]);
+        }, (message) => {
+          this.#message = message;
+          this.render();
+        }),
+      })),
+      ...actions.map((action) => ({
+        label: action.label,
+        reason: action.whyDisabled(objects),
+        run: () => {
+          if (action.needsArguments) {
+            this.#ask(action, objects);
+            return;
+          }
+          attempt(() => model.run(action, objects), (message) => {
+            this.#message = message;
+            this.render();
+          });
+        },
+      })),
+    ];
+    const items = entries.map((entry) => {
+      const reason = entry.reason;
       const item = el("div", {
         role: "menuitem",
         tabindex: -1,
         "aria-disabled": reason !== null ? "true" : null,
         title: reason,
-      }, action.label);
+      }, entry.label);
       const run = () => {
         if (reason !== null) {
           return;
         }
         close(true);
-        if (action.needsArguments) {
-          this.#ask(action, objects);
-          return;
-        }
-        attempt(() => model.run(action, objects), (message) => {
-          this.#message = message;
-          this.render();
-        });
+        entry.run();
       };
       item.addEventListener("click", run);
       item.addEventListener("keydown", (event) => {

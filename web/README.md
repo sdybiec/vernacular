@@ -14,7 +14,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
-| `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions and conversions |
+| `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions, initial values, conditional editing, value choices and conversions |
 | `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
 | `ui/` | The user interface as standard web components (below) |
@@ -63,6 +63,13 @@ const document = await VernacularDocument.open(engines, uri, { file, behavior })
   returns runs as part of that command, so one undo takes back both. Reactions to the reaction's changes follow,
   each once per object, for at most 16 rounds. Changes that don't go through the document's commands, such as
   Update on a Vellum document, set off nothing, and neither do changes to an object before it is in the model.
+- `initial(feature, (object, parent) => value)` gives a new object a value it doesn't have yet, from it and the
+  object it is made in. New in the navigator's menu uses it, and `behavior.initialize(object, parent)` applies it
+  to an object an application makes.
+- `editable(feature, (object) => boolean)` lets a field in the form be changed only while every condition for its
+  feature holds.
+- `choices(feature, (object, offered) => values)` narrows what a field in the form offers, such as only the
+  writers of the book's own library. Several apply in the order they were added.
 - `conversion(dataType, parse, format)` stores a data type's values as text, for data types Sapwood can't read on
   its own. Enumerations keep their literals.
 - `Behavior.of(object or class)` finds the behavior that applies, and `Behavior.uninstall(package)` removes it.
@@ -81,7 +88,7 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | Element | What it shows |
 | --- | --- |
 | `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Close, Undo, Redo), the title with `*` while unsaved, and the four views below, kept in step by the selection |
-| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and the selected objects' actions in a context menu |
+| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), then the selected objects' actions, with a dialog for an operation's arguments |
 | `<vn-table>` | The table columns of its `rows`' class |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
