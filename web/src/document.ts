@@ -15,7 +15,7 @@
  */
 
 import { EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
-import { SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
+import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
@@ -28,6 +28,7 @@ import { Navigator } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
+import type { Exporter, Importer, ImportSource } from "./transfer.ts";
 import { ProblemTracker, Validator } from "./validation.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
@@ -46,6 +47,10 @@ export interface Customizations {
   readonly initialization?: Initialization;
   /** Searches the document, with the application's search providers. */
   readonly finder?: Finder;
+  /** Importers File > Import lists; more can be added to the document. */
+  readonly importers?: readonly Importer[];
+  /** Exporters File > Export lists; more can be added to the document. */
+  readonly exporters?: readonly Exporter[];
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -69,6 +74,8 @@ export class VernacularDocument {
   readonly problems: ProblemTracker;
   /** Searches the document; add search providers to it. */
   readonly finder: Finder;
+  readonly #importers: Importer[];
+  readonly #exporters: Exporter[];
   readonly navigator: Navigator;
   /** The behavior the document was given, or null. */
   readonly behavior: Behavior | null;
@@ -91,6 +98,8 @@ export class VernacularDocument {
     this.initialization = customizations.initialization ?? Initialization.create();
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
     this.finder = customizations.finder ?? new Finder();
+    this.#importers = [...customizations.importers ?? []];
+    this.#exporters = [...customizations.exporters ?? []];
     const behavior = this.behavior;
     if (behavior !== null) {
       const ids = new Set(this.interaction.codeActions.map((action) => action.id));
@@ -306,6 +315,71 @@ export class VernacularDocument {
     return this.finder.find(scope, typeof query === "string" ? FindQuery.text(query) : query, this.presentation);
   }
 
+  /** Adds an importer, which File > Import lists. */
+  addImporter(importer: Importer): void {
+    this.#importers.push(importer);
+  }
+
+  removeImporter(importer: Importer): void {
+    remove(this.#importers, importer);
+  }
+
+  /** The importers, in the order they were added. */
+  get importers(): readonly Importer[] {
+    return [...this.#importers];
+  }
+
+  /** Adds an exporter, which File > Export lists. */
+  addExporter(exporter: Exporter): void {
+    this.#exporters.push(exporter);
+  }
+
+  removeExporter(exporter: Exporter): void {
+    remove(this.#exporters, exporter);
+  }
+
+  /** The exporters, in the order they were added. */
+  get exporters(): readonly Exporter[] {
+    return [...this.#exporters];
+  }
+
+  /**
+   * Imports a file into the model with an importer, as one command labeled "Import from" the file,
+   * so one Undo reverses it.
+   * @throws Error saying why the file couldn't be imported
+   */
+  async importFrom(importer: Importer, source: ImportSource): Promise<void> {
+    if (this.isReadOnly) {
+      throw new Error(`${this.displayName} is read-only.`);
+    }
+    let command: Command | null;
+    try {
+      command = await importer.read(this, source);
+    } catch (e) {
+      throw new Error(`${source.name} could not be imported: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (command === null) {
+      throw new Error(`${source.name} has nothing to import.`);
+    }
+    this.execute(new CompoundCommand([command], `Import from ${source.name}`, importer.name));
+  }
+
+  /**
+   * What an exporter writes for the model, as a file's contents.
+   * @throws Error saying why it couldn't be written
+   */
+  async exportWith(exporter: Exporter): Promise<Blob> {
+    let written: string | Blob;
+    try {
+      written = await exporter.write(this);
+    } catch (e) {
+      throw new Error(`${exporter.name} could not be written: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    return typeof written === "string"
+      ? new Blob([written], { type: exporter.mediaType ?? "text/plain;charset=utf-8" })
+      : written;
+  }
+
   form(object: EObject): ObjectForm {
     return ObjectForm.of(object, this.layouts, {
       presentation: this.presentation,
@@ -404,5 +478,12 @@ function checkComputes(behavior: Behavior, root: EObject): void {
       throw new Error(`The ${object.eClass().name} was made before the behavior that computes ${feature.name} was`
         + " installed: install it first, with behavior.install()");
     }
+  }
+}
+
+function remove<T>(list: T[], item: T): void {
+  const index = list.indexOf(item);
+  if (index >= 0) {
+    list.splice(index, 1);
   }
 }

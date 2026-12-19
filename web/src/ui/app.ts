@@ -9,7 +9,7 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As) and Edit (Undo, Redo, Find) menus
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export) and Edit (Undo, Redo, Find) menus
  * following the WAI-ARIA menu bar pattern, and the navigator, a table, a form, and the problems and
  * Find as tabs below them, kept in step by what is selected.
  */
@@ -18,6 +18,7 @@ import { EReference, type EObject } from "@emf-sapwood/core";
 import type { EDocumentEngines } from "@humanfactor/bindery-web";
 
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
+import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
 import { FindElement } from "./find.ts";
@@ -27,7 +28,7 @@ import type { WizardReplacements } from "./new-object.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
-export type AppCommand = "new" | "open" | "save" | "save-as" | "close" | "undo" | "redo" | "find";
+export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "find";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -46,11 +47,18 @@ interface FilePickers {
   showSaveFilePicker?(options?: unknown): Promise<FileSystemFileHandle>;
 }
 
+/** A file handle that can be written, as the File System Access API's is. */
+interface Writable {
+  createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
+}
+
 interface MenuItem {
   readonly command: AppCommand;
   readonly label: () => string;
   readonly enabled: () => boolean;
   readonly shortcut: string | null;
+  /** Whether the item is listed; always, if not given. */
+  readonly shown?: () => boolean;
 }
 
 const STYLE = `
@@ -68,6 +76,7 @@ const STYLE = `
   border: 1px solid var(--vn-border, #d2d2d7); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); }
 [role="menuitem"] { display: flex; justify-content: space-between; gap: 24px; padding: 4px 12px; cursor: default; }
 [role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
+[role="menuitem"][hidden] { display: none; }
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
 .shortcut { color: var(--vn-muted, #6e6e73); }
 vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
@@ -79,6 +88,12 @@ vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
 [role="tab"][aria-selected="true"] { background: var(--vn-background, #fff); border-color: var(--vn-border, #d2d2d7); }
 [role="tabpanel"] { min-height: 0; overflow: auto; }
 [role="tabpanel"] > * { height: 100%; }
+dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; min-width: 280px; font: inherit; color: inherit; background: var(--vn-background, #fff); }
+dialog::backdrop { background: rgb(0 0 0 / 0.2); }
+dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
+dialog ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+dialog ul button { font: inherit; width: 100%; text-align: left; padding: 4px 8px; }
+dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 [role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
 `;
 
@@ -260,6 +275,16 @@ export class AppElement extends HTMLElement {
       case "redo":
         model?.redo();
         return;
+      case "import":
+        if (model !== null) {
+          await this.#import(model);
+        }
+        return;
+      case "export":
+        if (model !== null) {
+          await this.#export(model);
+        }
+        return;
       case "find":
         if (model !== null) {
           this.showTab("find");
@@ -301,6 +326,97 @@ export class AppElement extends HTMLElement {
         return;
       }
     }
+  }
+
+  /** Asks which importer to use, if there are several, then for a file, and imports it as one undoable command. */
+  async #import(model: VernacularDocument): Promise<void> {
+    const importer = await this.#choose("Import", model.importers);
+    if (importer === null) {
+      return;
+    }
+    const file = await this.#pickFile(acceptedFiles(importer.extensions));
+    if (file === null) {
+      return;
+    }
+    await model.importFrom(importer, file);
+    this.say(`Imported ${file.name}`);
+  }
+
+  /** Asks which exporter to use, if there are several, then saves what it writes or downloads it. */
+  async #export(model: VernacularDocument): Promise<void> {
+    const exporter = await this.#choose("Export", model.exporters);
+    if (exporter === null) {
+      return;
+    }
+    const contents = await model.exportWith(exporter);
+    const name = exportFileName(model, exporter);
+    const pickers = window as unknown as FilePickers;
+    if (pickers.showSaveFilePicker !== undefined) {
+      const extension = exporter.extensions?.[0];
+      const handle = await pickers.showSaveFilePicker({
+        suggestedName: name,
+        ...(extension === undefined ? {} : {
+          types: [{ description: exporter.name, accept: { [contents.type.split(";")[0] || "application/octet-stream"]: [`.${extension}`] } }],
+        }),
+      }) as unknown as Writable & { name?: string };
+      const writable = await handle.createWritable();
+      await writable.write(contents);
+      await writable.close();
+      this.say(`Exported ${handle.name ?? name}`);
+    } else {
+      const link = el("a", { href: URL.createObjectURL(contents), download: name, hidden: true });
+      this.root.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+      this.say(`Exported ${name}`);
+    }
+  }
+
+  /** The only choice, or the one the user picks in a dialog; null if there is none or they cancel. */
+  #choose<T extends { readonly name: string }>(title: string, choices: readonly T[]): Promise<T | null> {
+    if (choices.length <= 1) {
+      return Promise.resolve(choices[0] ?? null);
+    }
+    return new Promise((resolve) => {
+      const heading = el("h2", { id: "vn-choose-title" }, `${title} as`);
+      const list = el("ul");
+      const cancel = el("button", { type: "button" }, "Cancel");
+      const dialog = el("dialog", { "aria-labelledby": "vn-choose-title" }, heading, list, el("div", { class: "buttons" }, cancel));
+      const finish = (chosen: T | null) => {
+        dialog.close();
+        dialog.remove();
+        resolve(chosen);
+      };
+      for (const choice of choices) {
+        const button = el("button", { type: "button" }, choice.name);
+        button.addEventListener("click", () => finish(choice));
+        list.append(el("li", {}, button));
+      }
+      cancel.addEventListener("click", () => finish(null));
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        finish(null);
+      });
+      this.root.append(dialog);
+      dialog.showModal();
+      list.querySelector("button")?.focus();
+    });
+  }
+
+  /** A file the user picks, of the types `accept` names, or null if they cancel. */
+  #pickFile(accept: string): Promise<File | null> {
+    return new Promise((resolve) => {
+      const input = el("input", { type: "file", accept, hidden: true });
+      const done = (file: File | null) => {
+        input.remove();
+        resolve(file);
+      };
+      input.addEventListener("change", () => done(input.files?.[0] ?? null));
+      input.addEventListener("cancel", () => done(null));
+      this.root.append(input);
+      input.click();
+    });
   }
 
   #pickers(): FilePickers {
@@ -370,6 +486,7 @@ export class AppElement extends HTMLElement {
     const model = this.#model;
     this.#title.textContent = model === null ? "" : `${model.isSaveNeeded ? "*" : ""}${model.displayName}`;
     for (const [item, entry] of this.#items) {
+      item.hidden = !(entry.shown?.() ?? true);
       item.setAttribute("aria-disabled", String(!entry.enabled()));
       item.querySelector(".text")!.textContent = entry.label();
     }
@@ -385,6 +502,10 @@ export class AppElement extends HTMLElement {
         { command: "open", label: () => "Open…", enabled: () => true, shortcut: null },
         { command: "save", label: () => "Save", enabled: () => has() && this.#model!.isSaveNeeded, shortcut: "Ctrl+S" },
         { command: "save-as", label: () => "Save As…", enabled: has, shortcut: null },
+        { command: "import", label: () => "Import…", enabled: () => has() && !this.#model!.isReadOnly, shortcut: null,
+          shown: () => (this.#model?.importers.length ?? 0) > 0 },
+        { command: "export", label: () => "Export…", enabled: has, shortcut: null,
+          shown: () => (this.#model?.exporters.length ?? 0) > 0 },
         { command: "close", label: () => "Close", enabled: has, shortcut: null },
       ]],
       ["Edit", [
@@ -422,11 +543,11 @@ export class AppElement extends HTMLElement {
         };
         item.addEventListener("click", activate);
         item.addEventListener("keydown", (event) => {
-          const index = items.indexOf(item);
-          const to = moveIndex(event.key, index, items.length);
+          const listed = items.filter((each) => !each.hidden);
+          const to = moveIndex(event.key, listed.indexOf(item), listed.length);
           if (to !== null) {
             event.preventDefault();
-            items[to].focus();
+            listed[to].focus();
           } else if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
             activate();
@@ -481,7 +602,7 @@ export class AppElement extends HTMLElement {
     button.setAttribute("aria-expanded", "true");
     this.#openMenu = button;
     if (focus) {
-      menu.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
+      menu.querySelector<HTMLElement>('[role="menuitem"]:not([hidden])')?.focus();
     }
   }
 

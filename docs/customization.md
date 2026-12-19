@@ -1452,7 +1452,7 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: diagrams, import and export, preference pages, transactions, and the CDO and
+**Not in the browser yet**: diagrams, preference pages, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 
@@ -1543,6 +1543,13 @@ on the server isn't in the browser, as Bindery's web engines don't run queries o
 desktop: each has a name and file extensions, and an importer returns one undoable command.
 File > Import and Export list them; the file comes from the browser's file picker or is
 downloaded. Reports are exporters.
+
+**Built:** `Importer` and `Exporter` in `transfer.ts`, registered with `VernacularDocument.addImporter` and
+`addExporter` or given in the customizations. `importFrom` runs an import as one command labeled "Import from" the
+file; `exportWith` gives what an exporter writes as a `Blob`. As the browser can't write to a path, an exporter
+returns its text or bytes rather than writing to a target, and `<vn-app>` saves them. File > Import and Export
+appear only when there is something to list, as on the desktop, and a dialog asks which to use when there are
+several. Imports read the file through a file input, which every browser has.
 
 **Preferences.** Values are already read as `$name` in conditions and templates. This stage adds
 a `vn-preferences` element, which shows the declared preferences on pages by category, and a
