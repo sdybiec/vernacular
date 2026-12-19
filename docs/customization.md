@@ -1453,8 +1453,9 @@ They follow the WAI-ARIA tree, grid and form patterns, so they work from the key
 screen readers, and are styled through CSS custom properties.
 
 **Not in the browser yet**: wizards and initializers, behavior (derived values, operations,
-reactions), diagrams, Find, import and export, preferences, transactions, and the CDO and
-EMFStore engines, which Bindery's web package doesn't have.
+reactions), diagrams, Find, import and export, preference pages, transactions, and the CDO and
+EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
+two](#browser-vernacular-part-two) plans all but the last two.
 
 **One model, two platforms.** A check runs Librarian's model and model file through both the Java
 and the TypeScript cores and compares their labels, decorators, columns and problems, so the two
@@ -1463,6 +1464,93 @@ don't drift.
 **Example.** Librarian runs in the browser from the same `library.ecore` and `.vernacular` file as
 the desktop application, with documents in the browser's private file system or in files the user
 picks. Tests run the core under Node and the user interface in Chromium.
+
+## Browser Vernacular, part two
+
+Browser Vernacular's first version (stage 23) shows and edits a model, but leaves out much of what
+the desktop does. Three stages bring the rest of it, in the order later ones build on earlier
+ones. Transactions stay desktop-only, and so do the CDO and EMFStore engines, since Bindery's web
+package has neither.
+
+Each stage follows the same rules as the first version:
+
+- **The same declarations.** What the Vernacular model file and the annotations declare works in
+  the browser with no code, read by the TypeScript core as the Java core reads it.
+- **Code is written per platform, in the same shape.** Where the desktop takes Java code, the
+  browser takes TypeScript with the same names, arguments and order of precedence (code over the
+  file over annotations), so an application ported from one to the other changes syntax, not
+  structure.
+- **The agreement check grows.** Each stage adds what it computes to the report that the Java and
+  TypeScript cores must both produce for Librarian, so the two don't drift.
+
+### Stage 24: behavior and wizards
+
+**Behavior.** A TypeScript `Behavior` mirrors the desktop's: `Behavior.create()`, then `derived`,
+`operation`, `react`, `initial`, `editable`, `choices` and `conversion`, each taking a feature,
+operation or data type of the model and a function. It is registered on the document, which
+installs what the model file and the domain annotations declare (derived values with
+`dependsOn`, initial values, conditions for editing) beneath it.
+
+- **Derived values** are computed on read and refresh through the dependency engine, as on the
+  desktop: what reads them (labels, decorators, columns, forms) is told when what they read
+  changes.
+- **Operations** become object actions in the navigator's context menu and the form, with their
+  parameters asked in a small dialog; their changes are one undoable command.
+- **Reactions** run after a command changes the feature they watch, inside the same undo step,
+  and not for incoming changes (Update and Sync on Vellum documents), as on the desktop.
+- **Initial values, conditional editing and value choices** shape new objects and the form's
+  fields.
+- **Conversions** parse and format a data type's values, for dynamic models whose data types
+  have no generated factory.
+
+**Wizards.** A `vn-new-object` element asks for a new object's values before it is added, as the
+desktop's wizard does: pages from the class's wizard layout (or its feature categories),
+sections, fields with their value editors, conditions that show or hide them, and initializers
+that set values first. New Child in the navigator opens it where the class has a wizard; Finish
+adds the object in one undoable command and Cancel leaves the model as it was. Pages and the
+whole wizard can be replaced per class from code, as on the desktop.
+
+**Agreement.** The report adds each derived value, each new object's initial values, and the
+choices each reference offers.
+
+### Stage 25: Find, import and export, and preferences
+
+**Find.** `Finder` searches a document or a subtree for text (in labels and values as shown) or
+for objects matching a condition, as the desktop's does, with search providers from code. A
+`vn-find` element asks for the query and lists the results; choosing one selects the object in
+the navigator. Results refresh as the model changes.
+
+**Import and export.** Importers and exporters are registered in code on the document, as on the
+desktop: each has a name and file extensions, and an importer returns one undoable command.
+File > Import and Export list them; the file comes from the browser's file picker or is
+downloaded. Reports are exporters.
+
+**Preferences.** Values are already read as `$name` in conditions and templates. This stage adds
+a `vn-preferences` element, which shows the declared preferences on pages by category, and a
+store that keeps their values in the browser's local storage, so they stay between visits.
+Changing one refreshes what reads it.
+
+**Agreement.** The report adds Find results for a few text and condition queries.
+
+### Stage 26: diagrams
+
+The diagrams the model file declares for the desktop (stage 20) open in the browser too, from
+the same declaration: nodes for the declared classes with their labels, icons, decorators and
+declared styles, edges for the declared references, compartments, and the same editing (create
+from a palette, connect, reconnect, delete, direct edit, context menus), each change one undoable
+command. Creation tools open stage 24's wizard when the class has one.
+
+**Rendering and layout.** A `vn-diagram` element draws the diagram as SVG. It is Vernacular's
+own, like the desktop's GEF editor, rather than a diagram library with its own look and model.
+Automatic layout comes from elkjs, the Eclipse Layout Kernel in JavaScript (EPL-2.0, on npm).
+Zest's algorithms map onto ELK's (tree to mrtree, spring to force, grid to box, radial to
+radial), so one declaration lays out alike on both platforms, though not to the pixel.
+
+**Positions moved by hand** are kept per user, as on the desktop: in the browser's storage, keyed
+by the document's URI and the diagram's name, never in the model or on a Vellum server.
+
+**Agreement.** The report adds each diagram's nodes and edges for Librarian: what is shown and
+connected, not where.
 
 ## Decisions
 
@@ -1527,6 +1615,10 @@ picks. Tests run the core under Node and the user interface in Chromium.
 - **Browser Vernacular is a headless TypeScript core with standard web components.** It shares
   the Vernacular model file and annotations with the desktop; code customizations are written
   per platform.
+- **The browser catches up in three stages**: behavior and wizards, then Find, import and export
+  and preferences, then diagrams. Its code API mirrors the desktop's names and shape; diagrams
+  are drawn as Vernacular's own SVG with elkjs layouts; the agreement check grows with each
+  stage.
 
 ## Open questions
 
