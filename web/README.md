@@ -12,6 +12,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `presentation.ts`, `label.ts`, `decorators.ts`, `tree.ts` | Names, labels, tooltips, icons, decorators, order, filters, groups and partitions |
 | `navigator.ts`, `columns.ts` | The navigator's tree and tabs; table and tree-table columns and cells |
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
+| `initialization.ts` | Initializers that prepare, check and relate new objects, and the form a wizard fills in |
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
 | `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions, initial values, conditional editing, value choices and conversions |
@@ -74,6 +75,23 @@ const document = await VernacularDocument.open(engines, uri, { file, behavior })
   its own. Enumerations keep their literals.
 - `Behavior.of(object or class)` finds the behavior that applies, and `Behavior.uninstall(package)` removes it.
 
+## New objects
+
+New in the navigator makes an object of a kind `newChildren(parent)` offers. When its class has wizard pages (in
+the model file, the `wizard` annotation or `Layouts.wizard`), or its features have categories, it opens the
+`<vn-new-object>` wizard first; otherwise the object is added at once.
+
+- `document.newObject(parent, child)` makes the object with its behavior's initial values, then its initializer's
+  `prepare`, and returns a `NewObjectForm`: its pages, each page's problem, and whether it is complete. The object
+  isn't in the model yet, so nothing needs undoing if the wizard is cancelled. A reference's choices come from the
+  parent's resource.
+- `document.finish(form)` adds it, then runs the initializer's `relate` command, in one undoable command named
+  `New <class>`. `document.addNew(parent, child)` does both without a wizard.
+- An `Initialization`, given as the `initialization` customization, holds initializers by class, as the desktop's:
+  `Initialization.create().initializer(eClass, { prepare, check, relate })`, each part optional and used for
+  subclasses too. `check` returns problems beside a field, or for the form with a null feature, and Finish waits
+  until there are none.
+
 The document installs its behavior before it reads any object, since only objects made after that compute.
 `VernacularDocument.create` refuses a root made earlier, and an application that makes objects itself calls
 `behavior.install()` first. A class with generated code keeps computing as its code says; installing reports that
@@ -82,16 +100,25 @@ computes once that package's behavior is installed too. Operations follow the sa
 
 ## The user interface
 
-Importing `@humanfactor/vernacular-web/ui` defines five custom elements. `<vn-app>` is a whole application; the
+Importing `@humanfactor/vernacular-web/ui` defines six custom elements. `<vn-app>` is a whole application; the
 others can be placed on any page, each given a `VernacularDocument` as its `model`.
 
 | Element | What it shows |
 | --- | --- |
 | `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Close, Undo, Redo), the title with `*` while unsaved, and the four views below, kept in step by the selection |
-| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), then the selected objects' actions, with a dialog for an operation's arguments |
+| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments |
+| `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
+
+An application can replace a class's whole wizard, or one page by its title, as on the desktop:
+`app.wizards.wizard(eClass, factory)` or `app.wizards.page(eClass, title, factory)` (`navigator.wizard.replacements`
+outside `<vn-app>`). The factory gets the `NewObjectForm` and returns `{ element, complete? }`: what the page
+shows, and whether the user has given what it needs. Input and change events from the element update the wizard's
+buttons. Replacements apply to subclasses too, a replaced page is skipped while its page's condition doesn't hold,
+and a replaced wizard opens even for a class without pages. The class's initializer still checks the object and
+Finish still adds it.
 
 ```ts
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";

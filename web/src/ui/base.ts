@@ -152,13 +152,22 @@ export abstract class VernacularElement extends HTMLElement {
 
   protected abstract render(): void;
 
-  /** Replaces everything after the style with the nodes given. */
+  /** Nodes {@link replace} leaves in place, after the others, such as an open dialog. */
+  protected readonly kept = new Set<Node>();
+
+  /** Replaces everything after the style, except what is {@link kept}, with the nodes given. */
   protected replace(...nodes: Node[]): void {
-    while (this.root.childNodes.length > 1) {
-      this.root.lastChild!.remove();
+    for (const child of [...this.root.childNodes].slice(1)) {
+      if (!this.kept.has(child)) {
+        child.remove();
+      }
     }
-    this.root.append(...nodes);
+    const anchor = [...this.root.childNodes].find((child) => this.kept.has(child)) ?? null;
+    for (const node of nodes) {
+      this.root.insertBefore(node, anchor);
+    }
   }
+
 }
 
 /** Makes an element with attributes and children; text is always set as text, never as markup. */

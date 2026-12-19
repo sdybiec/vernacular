@@ -14,10 +14,11 @@
  * on the document, so it can be undone.
  */
 
-import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwood/core";
+import type { EObject } from "@emf-sapwood/core";
 
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
-import { attempt, el, moveIndex, VernacularElement } from "./base.ts";
+import { el, moveIndex, VernacularElement } from "./base.ts";
+import { FIELD_STYLE, fieldRow, pagePanel } from "./fields.ts";
 
 let nextId = 1;
 
@@ -34,19 +35,7 @@ h2 { font-size: 1.1em; margin: 0 0 8px; }
 [role="tablist"] { display: flex; gap: 2px; border-bottom: 1px solid var(--vn-border, #d2d2d7); margin-bottom: 8px; }
 [role="tab"] { border: 0; background: none; font: inherit; padding: 4px 10px; cursor: pointer; }
 [role="tab"][aria-selected="true"] { border-bottom: 2px solid var(--vn-accent, #0b63ce); background: none; }
-fieldset { border: 1px solid var(--vn-border, #e5e5ea); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
-legend { font-weight: 600; padding: 0 4px; }
-fieldset.plain { border: 0; padding: 0; }
-.fields { display: grid; gap: 6px 16px; }
-.field { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; align-items: center; gap: 2px 8px; }
-.field label { color: var(--vn-label, #3a3a3c); }
-.field input:not([type="checkbox"]), .field select { font: inherit; padding: 3px 6px; min-width: 0; width: 100%;
-  border: 1px solid var(--vn-border, #c7c7cc); border-radius: 3px; background: var(--vn-input, #fff); color: inherit; }
-.field [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
-.field output { padding: 3px 0; }
-.message { grid-column: 2; font-size: 0.9em; }
-.required::after { content: " *"; color: var(--vn-error, #c4161c); }
-`;
+${FIELD_STYLE}`;
   }
 
   /** The object shown: the selection's only object, unless set. */
@@ -131,121 +120,23 @@ fieldset.plain { border: 0; padding: 0; }
   }
 
   #panel(page: FormPage, id: string, labelledBy: string | null): HTMLElement {
-    const form = this.#form!;
-    const panel = el("form", {
+    return pagePanel(this.#form!, page, {
       id,
       role: labelledBy === null ? null : "tabpanel",
       "aria-labelledby": labelledBy,
       "aria-label": labelledBy === null ? page.title : null,
-    });
-    panel.addEventListener("submit", (event) => event.preventDefault());
-    for (const section of page.sections) {
-      if (!form.isShown(section)) {
-        continue;
-      }
-      const fields = section.fields.filter((field) => field.shown);
-      if (fields.length === 0) {
-        continue;
-      }
-      const title = section.layout.title;
-      const set = el("fieldset", { class: title === null ? "plain" : null });
-      if (title !== null) {
-        set.append(el("legend", {}, title));
-      }
-      const grid = el("div", {
-        class: "fields",
-        style: `grid-template-columns: repeat(${section.layout.columns}, minmax(0, 1fr))`,
-      });
-      for (const field of fields) {
-        grid.append(this.#field(field));
-      }
-      set.append(grid);
-      panel.append(set);
-    }
-    return panel;
+    }, (field) => this.#field(field));
   }
+
 
   #field(field: Field): HTMLElement {
     const model = this.model!;
     const form = this.#form!;
-    const index = form.fields.indexOf(field);
-    const id = `${this.#id}-field-${index}`;
-    const messageId = `${id}-message`;
     const problem = field.feature === null ? null : model.problems.problem(form.object, field.feature);
-    const message = field.error ?? problem?.message ?? null;
-    const severity = field.error !== null ? "error" : problem?.severity ?? null;
-    const row = el("div", { class: "field" });
-    const label = el("label", { for: id, class: field.required ? "required" : null }, field.label);
-    if (field.description !== null) {
-      label.title = field.description;
-    }
-    const editor = this.#editor(field, id);
-    if (message !== null) {
-      editor.setAttribute("aria-describedby", messageId);
-      if (severity === "error") {
-        editor.setAttribute("aria-invalid", "true");
-      }
-    }
-    if (field.required) {
-      editor.setAttribute("aria-required", "true");
-    }
-    row.append(label, editor);
-    if (message !== null) {
-      row.append(el("div", { id: messageId, class: `message severity-${severity}` }, message));
-    }
-    return row;
-  }
-
-  /** The editor for a field: read-only text, a check box, a list of choices, or a text field. */
-  #editor(field: Field, id: string): HTMLElement {
-    const model = this.model!;
-    const feature = field.feature;
-    const report = () => this.render();
-    if (feature === null || !field.editable) {
-      return el("output", { id, "aria-readonly": "true" }, field.text);
-    }
-    const type = feature.eType;
-    const widget = field.widget;
-    if (feature instanceof EAttribute && type !== null && /^(boolean|java\.lang\.Boolean)$/.test(type.instanceClassName ?? "")
-      && widget !== "text") {
-      const box = el("input", { id, type: "checkbox" });
-      box.checked = field.value === true;
-      box.addEventListener("change", () => {
-        field.setValue(box.checked);
-        report();
-      });
-      return box;
-    }
-    if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
-      const choices = field.choices;
-      const select = el("select", { id });
-      choices.forEach((choice, i) => {
-        const text = choice === null ? "" : model.presentation.text(choice) ?? "";
-        const option = el("option", { value: String(i) }, text);
-        option.selected = choice === field.value || (choice === null && (field.value === null || field.value === undefined));
-        select.append(option);
-      });
-      select.addEventListener("change", () => {
-        field.setValue(choices[Number(select.value)]);
-        report();
-      });
-      return select;
-    }
-    const input = el("input", {
-      id,
-      type: model.presentation.isPassword(feature) ? "password" : "text",
-      autocomplete: model.presentation.isPassword(feature) ? "off" : null,
+    return fieldRow(field, `${this.#id}-field-${form.fields.indexOf(field)}`, model.presentation, {
+      message: field.error ?? problem?.message ?? null,
+      severity: field.error !== null ? "error" : problem?.severity ?? null,
+      changed: () => this.render(),
     });
-    input.value = model.presentation.isPassword(feature) ? String(field.value ?? "") : field.text;
-    input.addEventListener("change", () => {
-      attempt(() => field.setText(input.value), () => undefined);
-      report();
-    });
-    input.addEventListener("keydown", (event) => {
-      if (event.key === "Escape") {
-        input.value = field.text;
-      }
-    });
-    return input;
   }
 }

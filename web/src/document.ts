@@ -14,13 +14,14 @@
  * the model is validated again after each one.
  */
 
-import { create, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
-import { AddCommand, CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
+import { EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
+import { SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior } from "./behavior.ts";
 import { TableColumns } from "./columns.ts";
+import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
@@ -40,6 +41,8 @@ export interface Customizations {
    * compute them. Its operations are added to the interaction's actions.
    */
   readonly behavior?: Behavior;
+  /** Initializers that prepare, check and relate new objects. */
+  readonly initialization?: Initialization;
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -58,6 +61,7 @@ export class VernacularDocument {
   readonly presentation: Presentation;
   readonly columns: TableColumns;
   readonly layouts: Layouts;
+  readonly initialization: Initialization;
   readonly interaction: Interaction;
   readonly problems: ProblemTracker;
   readonly navigator: Navigator;
@@ -79,6 +83,7 @@ export class VernacularDocument {
     this.presentation = customizations.presentation ?? Presentation.fromAnnotations();
     this.columns = customizations.columns ?? TableColumns.fromAnnotations();
     this.layouts = customizations.layouts ?? Layouts.fromAnnotations(this.presentation);
+    this.initialization = customizations.initialization ?? Initialization.create();
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
     const behavior = this.behavior;
     if (behavior !== null) {
@@ -251,20 +256,35 @@ export class VernacularDocument {
   }
 
   /**
-   * Makes an object in another, with the initial values its behavior gives it, as one command undone as "New" and
-   * the class's name. Returns the object made.
-   * @throws Error if the document is read-only or the object can't be added
+   * A new object of a kind {@link newChildren} offers, with its initial values and its initializer's preparation,
+   * for a wizard to fill in before {@link finish} adds it. Its pages are the class's wizard pages, else pages by
+   * category; none means it needs no wizard.
+   */
+  newObject(parent: EObject, child: NewChild): NewObjectForm {
+    return new NewObjectForm(parent, child.reference, child.eClass, this.document.editingDomain, {
+      layouts: this.layouts,
+      presentation: this.presentation,
+      initialization: this.initialization,
+    });
+  }
+
+  /**
+   * Adds a new object filled in on its form, with its initializer's related changes, as one undoable command.
+   * @throws Error naming the form's first problem, or why the command can't run
+   */
+  finish(form: NewObjectForm): EObject {
+    this.execute(form.command());
+    return form.object;
+  }
+
+  /**
+   * Makes and adds a new object without a wizard: its initial values and its initializer, in one undoable command.
+   * @throws Error when its initializer finds a problem, or a required value is missing from a page it would show
    */
   addNew(parent: EObject, child: NewChild): EObject {
-    const object = create(child.eClass);
-    Behavior.of(object)?.initialize(object, parent);
-    const domain = this.document.editingDomain;
-    const command: Command = child.reference.many
-      ? new AddCommand(domain, parent, child.reference, [object])
-      : new SetCommand(domain, parent, child.reference, object);
-    this.execute(new CompoundCommand([command], `New ${this.presentation.nameOf(child.eClass)}`));
-    return object;
+    return this.finish(this.newObject(parent, child));
   }
+
 
   /** The arguments to ask for before running an operation's action on an object. */
   argumentsFor(action: ObjectAction, object: EObject): OperationArguments {

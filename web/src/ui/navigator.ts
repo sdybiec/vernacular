@@ -17,7 +17,9 @@ import type { EObject } from "@emf-sapwood/core";
 
 import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
 import type { ObjectAction } from "../actions.ts";
+import type { NewChild } from "../document.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+import { NewObjectElement } from "./new-object.ts";
 
 interface Row {
   readonly node: TreeNode;
@@ -50,12 +52,20 @@ export function nodeKey(node: TreeNode): string {
 }
 
 export class NavigatorElement extends VernacularElement {
+  /** The wizard New opens; set its `replacements` to replace wizards or pages per class. */
+  readonly wizard = new NewObjectElement();
   readonly #expanded = new Set<string>();
   #focused: string | null = null;
   #selectedKey: string | null = null;
   #tab = 0;
   #rows: Row[] = [];
   #message = "";
+
+  constructor() {
+    super();
+    this.kept.add(this.wizard);
+    this.root.append(this.wizard);
+  }
 
   protected css(): string {
     return `
@@ -374,13 +384,7 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
       ...children.map((child) => ({
         label: `New ${child.label}`,
         reason: null,
-        run: () => attempt(() => {
-          const made = model.addNew(parent!, child);
-          this.select([made]);
-        }, (message) => {
-          this.#message = message;
-          this.render();
-        }),
+        run: () => this.#create(parent!, child),
       })),
       ...actions.map((action) => ({
         label: action.label,
@@ -440,6 +444,20 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
   }
 
   /** Asks for an operation's arguments in a dialog, then runs it; Cancel runs nothing. */
+  /** Makes a new object through the wizard, or at once when it needs none, then selects it. */
+  #create(parent: EObject, child: NewChild): void {
+    this.wizard.model = this.model;
+    this.wizard.create(parent, child).then((made) => {
+      if (made !== null) {
+        this.select([made]);
+      }
+      this.#focusRow(this.#focused);
+    }, (e: unknown) => {
+      this.#message = e instanceof Error ? e.message : String(e);
+      this.render();
+    });
+  }
+
   #ask(action: ObjectAction, objects: readonly EObject[]): void {
     const model = this.model;
     if (model === null) {
@@ -478,6 +496,7 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
     const done = () => {
       dialog.close();
       dialog.remove();
+      this.kept.delete(dialog);
       this.#focusRow(this.#focused);
     };
     cancel.addEventListener("click", done);
@@ -504,6 +523,7 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
         done();
       }
     });
+    this.kept.add(dialog);
     this.root.append(dialog);
     dialog.showModal();
     inputs[0]?.focus();

@@ -1452,7 +1452,7 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: wizards and initializers, diagrams, Find, import and export, preference pages, transactions, and the CDO and
+**Not in the browser yet**: diagrams, Find, import and export, preference pages, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 
@@ -1510,6 +1510,13 @@ sections, fields with their value editors, conditions that show or hide them, an
 that set values first. New Child in the navigator opens it where the class has a wizard; Finish
 adds the object in one undoable command and Cancel leaves the model as it was. Pages and the
 whole wizard can be replaced per class from code, as on the desktop.
+
+**Built:** `NewObjectForm` and `Initialization` in `initialization.ts` are the headless side, as the desktop's
+`InitializationForm` and `Initialization.initializer`: the object is made with its initial values and its
+initializer's `prepare`, but isn't added until Finish, so Cancel needs no undo. `CreationCommand` adds it, then
+runs the initializer's `relate` command, built once the object is in the model. `WizardReplacements` takes the
+factories for replaced wizards and pages, which return an element and whether it is complete. A new object's
+reference fields offer what is in the parent's resource.
 
 **Agreement.** The report adds each derived value, each new object's initial values, and the
 choices each reference offers.
