@@ -407,6 +407,44 @@ browser apps. The design is in [customization.md](customization.md#maven-central
 | ✅ | Its user interface as web components: the application shell, navigator, table, form and problems |
 | ✅ | Librarian in the browser, a check that the Java and TypeScript cores agree on Librarian, and CI for both |
 
+## Stage 24: Behavior and wizards in the browser
+
+Goal: browser Vernacular runs an application's behavior and asks for new objects' values, as the
+desktop does (stages 11 and 12). The design is in
+[customization.md](customization.md#stage-24-behavior-and-wizards).
+
+| | |
+|---|---|
+| ✅ | The design note and stages 24 to 26 |
+| | A TypeScript `Behavior` with the desktop's names and shape, registered on the document: derived values with their dependencies, from code, the model file and annotations, and conversions |
+| | Operations as object actions, and reactions |
+| | Initial values, conditional editing and value choices |
+| | The new-object wizard as a web component: pages, sections and fields from layouts or feature categories, conditions, initializers, and replacing pages or the wizard per class |
+| | Librarian using them, and the agreement report extended with derived values, initial values and choices |
+
+## Stage 25: Find, import and export, and preferences in the browser
+
+Goal: the rest of stage 13 in the browser. The design is in
+[customization.md](customization.md#stage-25-find-import-and-export-and-preferences).
+
+| | |
+|---|---|
+| | Find: text and condition queries over a document or subtree, search providers, and a `vn-find` element whose results select objects |
+| | Import and export: importers and exporters registered on the document, in the File menu, through the browser's file picker and downloads |
+| | Preferences: a `vn-preferences` element with pages by category, and values kept in local storage |
+| | Librarian using them, and Find results in the agreement report |
+
+## Stage 26: Diagrams in the browser
+
+Goal: stage 20's diagrams in the browser, from the same declarations. The design is in
+[customization.md](customization.md#stage-26-diagrams).
+
+| | |
+|---|---|
+| | A `vn-diagram` element drawing nodes, edges, compartments, labels, icons, decorators and styles as SVG, with elkjs layouts and positions kept per user in browser storage |
+| | Editing: palette, create (through the wizard), connect, reconnect, delete, direct edit and context menus, each one undoable command |
+| | Librarian's diagram in the browser, and its nodes and edges in the agreement report |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and

@@ -13,9 +13,10 @@ Vernacular grows out of three frameworks that have been used to build Eclipse RC
 applications for years. They're being rebuilt here in stages, with tests and a headless build
 (see the [roadmap](docs/roadmap.md)).
 
-> **Status:** early. Stages 1 to 21 of the [roadmap](docs/roadmap.md) are done, from validation
-> and the application framework to shared models, diagrams and working offline; stage 22 adds
-> more offline engines.
+> **Status:** early. Stages 1 to 23 of the [roadmap](docs/roadmap.md) are done, from validation
+> and the application framework to shared models, diagrams, working offline and Vernacular in the
+> browser; stages 24 to 26 bring the browser's behavior, wizards, Find, import and export,
+> preferences and diagrams up to the desktop's.
 > APIs may change before 1.0.
 
 ## Validation
