@@ -391,7 +391,7 @@ built. The design is in [customization.md](customization.md#more-offline-engines
 | ✅ | Move Vernacular's Bindery pin to it |
 | ✅ | Vernacular's support for EMFStore documents: the binding, an optional feature with Bindery's engine and migrator, and Librarian working offline against an EMFStore server |
 
-## Stage 23: Maven Central and the browser
+## Stage 23: Maven Central and the browser (done)
 
 Goal: Bindery's and Vernacular's builds ready to publish to Maven Central, and Vernacular in
 browser apps. The design is in [customization.md](customization.md#maven-central-and-the-browser).
