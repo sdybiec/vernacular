@@ -16,6 +16,7 @@ export * from "./condition.ts";
 export * from "./decorators.ts";
 export * from "./dependencies.ts";
 export * from "./file.ts";
+export * from "./find.ts";
 export * from "./label.ts";
 export * from "./metamodels.ts";
 export * from "./navigator.ts";

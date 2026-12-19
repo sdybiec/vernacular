@@ -21,6 +21,7 @@ import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior } from "./behavior.ts";
 import { TableColumns } from "./columns.ts";
+import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
@@ -43,6 +44,8 @@ export interface Customizations {
   readonly behavior?: Behavior;
   /** Initializers that prepare, check and relate new objects. */
   readonly initialization?: Initialization;
+  /** Searches the document, with the application's search providers. */
+  readonly finder?: Finder;
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -64,6 +67,8 @@ export class VernacularDocument {
   readonly initialization: Initialization;
   readonly interaction: Interaction;
   readonly problems: ProblemTracker;
+  /** Searches the document; add search providers to it. */
+  readonly finder: Finder;
   readonly navigator: Navigator;
   /** The behavior the document was given, or null. */
   readonly behavior: Behavior | null;
@@ -85,6 +90,7 @@ export class VernacularDocument {
     this.layouts = customizations.layouts ?? Layouts.fromAnnotations(this.presentation);
     this.initialization = customizations.initialization ?? Initialization.create();
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
+    this.finder = customizations.finder ?? new Finder();
     const behavior = this.behavior;
     if (behavior !== null) {
       const ids = new Set(this.interaction.codeActions.map((action) => action.id));
@@ -295,6 +301,11 @@ export class VernacularDocument {
   }
 
   /** A form for an object, whose changes are commands on this document. */
+  /** Finds objects in the document, or only in `scope` and what it holds. */
+  find(query: FindQuery | string, scope: EObject = this.root): FindResult {
+    return this.finder.find(scope, typeof query === "string" ? FindQuery.text(query) : query, this.presentation);
+  }
+
   form(object: EObject): ObjectForm {
     return ObjectForm.of(object, this.layouts, {
       presentation: this.presentation,

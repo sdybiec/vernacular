@@ -1452,7 +1452,7 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: diagrams, Find, import and export, preference pages, transactions, and the CDO and
+**Not in the browser yet**: diagrams, import and export, preference pages, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 
@@ -1532,6 +1532,12 @@ object's form, and the Java core writes the same lines.
 for objects matching a condition, as the desktop's does, with search providers from code. A
 `vn-find` element asks for the query and lists the results; choosing one selects the object in
 the navigator. Results refresh as the model changes.
+
+**Built:** `Finder`, `FindQuery`, `FindResult` and search providers in `find.ts`, with a `finder` on each
+`VernacularDocument`, which an application can give its own. `<vn-app>` shows Problems and Find as tabs below the
+table and form; Edit > Find (Ctrl+F) opens the Find tab, where the query, by text or by a condition, in the
+whole document or only in the selected object, is part of the element rather than a dialog. Stage 19's search
+on the server isn't in the browser, as Bindery's web engines don't run queries on a server.
 
 **Import and export.** Importers and exporters are registered in code on the document, as on the
 desktop: each has a name and file extensions, and an importer returns one undoable command.

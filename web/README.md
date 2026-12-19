@@ -15,6 +15,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `initialization.ts` | Initializers that prepare, check and relate new objects, and the form a wizard fills in |
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
+| `find.ts` | Finding objects by text in labels and values as shown, or by a condition, in a document or a subtree, with search providers from code |
 | `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions, initial values, conditional editing, value choices and conversions |
 | `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
@@ -100,17 +101,18 @@ computes once that package's behavior is installed too. Operations follow the sa
 
 ## The user interface
 
-Importing `@humanfactor/vernacular-web/ui` defines six custom elements. `<vn-app>` is a whole application; the
+Importing `@humanfactor/vernacular-web/ui` defines seven custom elements. `<vn-app>` is a whole application; the
 others can be placed on any page, each given a `VernacularDocument` as its `model`.
 
 | Element | What it shows |
 | --- | --- |
-| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Close, Undo, Redo), the title with `*` while unsaved, and the four views below, kept in step by the selection |
+| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Close, Undo, Redo, Find), the title with `*` while unsaved, and the views below, with Problems and Find as tabs, kept in step by the selection |
 | `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
+| `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
 
 An application can replace a class's whole wizard, or one page by its title, as on the desktop:
 `app.wizards.wizard(eClass, factory)` or `app.wizards.page(eClass, title, factory)` (`navigator.wizard.replacements`
@@ -135,11 +137,11 @@ await app.open("opfs:/City.library");
 - **Selection.** Each view sends a bubbling `vn-select` event with the chosen `objects`; `<vn-app>` passes it to
   the other views. Choosing a group or partition fills the table with its objects.
 - **Commands.** Every menu command first sends a cancelable `vn-command` event with its `command` name (`new`,
-  `open`, `save`, `save-as`, `close`, `undo`, `redo`), so a page can replace Open with its own file chooser.
+  `open`, `save`, `save-as`, `close`, `undo`, `redo`, `find`), so a page can replace Open with its own file chooser.
   Open, New and Save As use the File System Access pickers where the browser has them.
 - **Keyboard and screen readers.** The views follow the WAI-ARIA tree, grid, tabs and menu patterns: arrow keys,
-  Home and End, Enter or Space to choose, Shift+F10 for the context menu, and Ctrl+S, Ctrl+Z, Ctrl+Y and Ctrl+O
-  in `<vn-app>`. A refused value stays in its field, marked invalid, with the reason read out.
+  Home and End, Enter or Space to choose, Shift+F10 for the context menu, and Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+O and
+  Ctrl+F in `<vn-app>`. A refused value stays in its field, marked invalid, with the reason read out.
 - **Styling.** Colors and fonts come from `--vn-*` custom properties (`--vn-font`, `--vn-text`,
   `--vn-background`, `--vn-border`, `--vn-selection`, `--vn-accent`, `--vn-error`, `--vn-warning` and others),
   set on the elements or any ancestor.
@@ -148,7 +150,13 @@ await app.open("opfs:/City.library");
 The browser tests (`test/browser/`) bundle a page with esbuild and drive Librarian in Chromium through
 Playwright, by role and name.
 
-Not in the browser yet: wizards, table editing, multi-valued editors, drag and drop, and preferences pages.
+`VernacularDocument.find(query, scope?)` searches in code, as the desktop's `Finder` does: a string finds text,
+`FindQuery.condition("not lost")` a condition and `FindQuery.matching(test)` a test in code. Text matches an
+object's label, or a value as its form shows it (an enumeration value by its display name), but never a password.
+Add search providers with `document.finder.addProvider((scope, query) => matches)`, or give the document a
+`Finder` of your own in its customizations.
+
+Not in the browser yet: table editing, multi-valued editors, drag and drop, import and export, and preferences pages.
 
 ## Librarian in the browser
 
