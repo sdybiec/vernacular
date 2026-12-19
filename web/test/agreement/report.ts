@@ -9,13 +9,16 @@
 // What the TypeScript core shows of agreement/City.library: the same report the Java core writes in
 // LibrarianAgreementTest, compared with the same snapshot, librarian.txt, so the two cores can't drift apart.
 import { readFileSync } from "node:fs";
-import { EClass, EReference, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
+import { create, EClass, EReference, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
 import { VernacularDocument } from "../../src/document.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { nodeLabel, type TreeNode } from "../../src/navigator.ts";
+import { isEObject } from "../../src/path.ts";
 import { Validator, type Problem } from "../../src/validation.ts";
+import { librarianBehavior } from "../../examples/librarian/behavior.ts";
 import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
 
 export const FIXTURE = new URL("City.library", import.meta.url);
@@ -27,6 +30,10 @@ const SEVERITIES = { error: "Error", warning: "Warning", info: "Info" } as const
 function imageName(image: unknown): string {
   const text = String(image);
   return text.slice(text.lastIndexOf("/") + 1);
+}
+
+function libraryClass(ePackage: { getEClassifier(name: string): unknown }): EClass {
+  return ePackage.getEClassifier("Library") as EClass;
 }
 
 export async function typeScriptReport(): Promise<string> {
@@ -42,6 +49,7 @@ export async function typeScriptReport(): Promise<string> {
   engines.register(new XmiDocumentEngine({ memory }));
   const model = await VernacularDocument.open(engines, "mem:/City.library", {
     validator: Validator.fromAnnotations([ePackage]),
+    behavior: Behavior.of(libraryClass(ePackage)) ?? librarianBehavior(ePackage),
   });
   await model.validate();
   try {
@@ -79,6 +87,35 @@ export async function typeScriptReport(): Promise<string> {
     lines.push(columns.map((column) => columnHeader(column, book, presentation)).join(" | "));
     for (const row of model.root.eGet("books") as Iterable<EObject>) {
       lines.push(columns.map((column) => cellText(column, row, presentation)).join(" | "));
+    }
+
+    lines.push("# Derived values");
+    for (const object of objects) {
+      for (const feature of object.eClass().eAllStructuralFeatures) {
+        if (feature.derived) {
+          lines.push([object.eClass().name, presentation.labelText(object), feature.name,
+            String(object.eGet(feature))].join(" | "));
+        }
+      }
+    }
+
+    lines.push("# Initial values");
+    for (const reference of model.root.eClass().eAllContainments) {
+      const made = create(reference.eReferenceType as EClass);
+      const set = Behavior.of(made)?.initialize(made, model.root) ?? [];
+      lines.push([`${reference.name} ${made.eClass().name}`,
+        set.map((feature) => `${feature.name} = ${String(made.eGet(feature))}`).join(", ") || "-"].join(" | "));
+    }
+
+    lines.push("# Choices");
+    for (const object of objects) {
+      for (const field of model.form(object).fields) {
+        if (field.feature instanceof EReference) {
+          const choices = field.choices.map((choice) => isEObject(choice) ? presentation.labelText(choice) : "(none)");
+          lines.push([object.eClass().name, presentation.labelText(object), field.feature.name, choices.join(", ")]
+            .join(" | "));
+        }
+      }
     }
 
     lines.push("# Problems");

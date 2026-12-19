@@ -25,6 +25,9 @@ import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
@@ -38,8 +41,12 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
+import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.table.Column;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
@@ -146,6 +153,46 @@ class LibrarianAgreementTest {
 			}
 		} finally {
 			shell.dispose();
+		}
+
+		lines.add("# Derived values");
+		for (EObject object : objects) {
+			for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
+				if (feature.isDerived()) {
+					lines.add(String.join(" | ", object.eClass().getName(), label(adapterFactory, object),
+							feature.getName(), String.valueOf(object.eGet(feature))));
+				}
+			}
+		}
+
+		lines.add("# Initial values");
+		for (EReference reference : root.eClass().getEAllContainments()) {
+			EObject made = EcoreUtil.create(reference.getEReferenceType());
+			Behavior behavior = Behavior.of(made);
+			List<EStructuralFeature> set = behavior == null ? List.of() : behavior.initialize(made, root);
+			String values = set.stream().map(feature -> feature.getName() + " = " + made.eGet(feature))
+					.collect(Collectors.joining(", "));
+			lines.add(String.join(" | ", reference.getName() + " " + made.eClass().getName(),
+					values.isEmpty() ? "-" : values));
+		}
+
+		lines.add("# Choices");
+		Initialization initialization = Initialization.fromAnnotations();
+		for (EObject object : objects) {
+			ObjectForm form = ObjectForm.of(object, document.getEditingDomain(), initialization, adapterFactory);
+			try {
+				for (Field field : form.getFields()) {
+					if (field.getFeature() instanceof EReference) {
+						String choices = field.getChoices().stream()
+								.map(choice -> choice instanceof EObject chosen ? label(adapterFactory, chosen) : "(none)")
+								.collect(Collectors.joining(", "));
+						lines.add(String.join(" | ", object.eClass().getName(), label(adapterFactory, object),
+								field.getFeature().getName(), choices));
+					}
+				}
+			} finally {
+				form.dispose();
+			}
 		}
 
 		lines.add("# Problems");

@@ -420,7 +420,7 @@ desktop does (stages 11 and 12). The design is in
 | ✅ | Operations as object actions, and reactions |
 | ✅ | Initial values, conditional editing and value choices |
 | ✅ | The new-object wizard as a web component: pages, sections and fields from layouts or feature categories, conditions, initializers, and replacing pages or the wizard per class |
-| | Librarian using them, and the agreement report extended with derived values, initial values and choices |
+| ✅ | Librarian using them, and the agreement report extended with derived values, initial values and choices |
 
 ## Stage 25: Find, import and export, and preferences in the browser
 

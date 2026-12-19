@@ -36,6 +36,21 @@ Pride and Prejudice by Jane Austen |  | 0 | Fiction | Jane Austen
 Anonymous |  | 0 | History | 
 Anonymous |  | 0 | Biography | 
  |  | 12 | Fiction | 
+# Derived values
+Writer | Jane Austen | bookCount | 3
+Writer | Charles Darwin | bookCount | 1
+Writer |  | bookCount | 0
+# Initial values
+writers Writer | -
+books Book | title = Untitled
+# Choices
+Book | Emma by Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | Persuasion by Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | On the Origin of Species by Charles Darwin | author | (none), Jane Austen, Charles Darwin, 
+Book | Pride and Prejudice by Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
+Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
+Book |  | author | (none), Jane Austen, Charles Darwin, 
 # Problems
 Error | City Library | books | 2 books are titled 'Anonymous'.
 Error |  | name | Name must not be blank.
