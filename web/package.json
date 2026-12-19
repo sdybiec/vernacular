@@ -23,11 +23,11 @@
     "librarian": "node examples/librarian/build.mjs"
   },
   "dependencies": {
-    "@emf-sapwood/core": "0.2.0",
-    "@emf-sapwood/edit": "^0.2.0",
-    "@emf-sapwood/storage": "^0.2.0",
-    "@emf-sapwood/validation": "0.2.0",
-    "@emf-sapwood/xmi": "0.2.0",
+    "@emf-sapwood/core": "0.4.0",
+    "@emf-sapwood/edit": "^0.4.0",
+    "@emf-sapwood/storage": "^0.4.0",
+    "@emf-sapwood/validation": "0.4.0",
+    "@emf-sapwood/xmi": "0.4.0",
     "@humanfactor/bindery-web": "file:../../bindery/web"
   },
   "devDependencies": {

@@ -1413,9 +1413,10 @@ model-driven application from the model and its Vernacular model file.
 
 **Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, unpublished
 like Bindery's web package. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
-user interface. It depends on Sapwood 0.2.0 and on Bindery's web package, built from the Bindery
-commit CI pins. Bindery's web package pins Sapwood 0.1.0, so a Bindery pull request moves it to
-0.2.0 first; storage stays at 0.1.0, its latest.
+user interface. It depends on Sapwood 0.4.0 and on Bindery's web package, built from the Bindery
+commit CI pins. Both use one copy of Sapwood: Bindery's web packages and Vellum's binding move to a
+new Sapwood release before Vernacular does. 0.4.0 is the first to read a single-valued reference
+whose many-valued opposite is transient, such as Librarian's `Book.author`.
 
 **The headless core.** It ports what the desktop's headless bundles do, in TypeScript, for
 models Sapwood reads:
