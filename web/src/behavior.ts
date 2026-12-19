@@ -43,6 +43,12 @@ export interface Conversion {
  */
 export type Reaction = (domain: EditingDomain, object: EObject, change: Notification) => Command | null;
 
+/** A new object's initial value for a feature, from the object and the object it is made in (null if not known). */
+export type Initial = (object: EObject, parent: EObject | null) => unknown;
+
+/** Narrows the values offered for an object's feature, chosen from those that would otherwise be, null among them. */
+export type Choices = (object: EObject, offered: readonly unknown[]) => readonly unknown[] | null;
+
 /** An operation's implementation: what it does to an object with its arguments, in parameter order, and returns. */
 export type Invocation = (object: EObject, args: unknown[]) => unknown;
 
@@ -82,6 +88,9 @@ export class Behavior {
   readonly #conversions = new Map<EDataType, Conversion>();
   readonly #operations = new Map<EOperation, Invocation>();
   readonly #reactions = new Map<EStructuralFeature, Reaction[]>();
+  readonly #initials = new Map<EStructuralFeature, Initial>();
+  readonly #editable = new Map<EStructuralFeature, ((object: EObject) => boolean)[]>();
+  readonly #choices = new Map<EStructuralFeature, Choices[]>();
 
   private constructor() {}
 
@@ -135,6 +144,87 @@ export class Behavior {
       registered.push(reaction);
     }
     return this;
+  }
+
+  /**
+   * Gives new objects that have a feature an initial value. Registering another for the same feature replaces it.
+   * @throws Error if the feature can't be set
+   */
+  initial(feature: EStructuralFeature, initial: Initial): this {
+    if (feature.derived || !feature.changeable) {
+      throw new Error(`${name(feature)} can't be set, so it has no initial value`);
+    }
+    this.#initials.set(feature, initial);
+    return this;
+  }
+
+  /**
+   * Sets the initial values registered for a new object's features, except those it already has, and returns the
+   * features set.
+   * @throws Error if a many-valued feature's initial value isn't an array or another iterable
+   */
+  initialize(object: EObject, parent: EObject | null = null): EStructuralFeature[] {
+    const set: EStructuralFeature[] = [];
+    for (const feature of object.eClass().eAllStructuralFeatures) {
+      const initial = this.#initials.get(feature);
+      if (initial === undefined || object.eIsSet(feature)) {
+        continue;
+      }
+      const value = initial(object, parent);
+      if (value === null || value === undefined) {
+        continue;
+      }
+      if (feature.many) {
+        if (typeof value === "string" || typeof (value as Iterable<unknown>)[Symbol.iterator] !== "function") {
+          throw new Error(`${name(feature)} is many-valued, so its initial value must be an array or another iterable`);
+        }
+        const values = [...(value as Iterable<unknown>)];
+        if (values.length === 0) {
+          continue;
+        }
+        object.eSet(feature, values);
+      } else {
+        object.eSet(feature, value);
+      }
+      set.push(feature);
+    }
+    return set;
+  }
+
+  /** Lets an object's feature be changed only while a condition holds of the object. All must hold. */
+  editable(feature: EStructuralFeature, when: (object: EObject) => boolean): this {
+    const registered = this.#editable.get(feature);
+    if (registered === undefined) {
+      this.#editable.set(feature, [when]);
+    } else {
+      registered.push(when);
+    }
+    return this;
+  }
+
+  /** Whether every condition registered for a feature holds of an object: true if none is. */
+  canEdit(object: EObject, feature: EStructuralFeature): boolean {
+    return (this.#editable.get(feature) ?? []).every((when) => when(object));
+  }
+
+  /** Narrows the values offered for a feature, of any object that has it, in the order they were added. */
+  choices(feature: EStructuralFeature, narrow: Choices): this {
+    const registered = this.#choices.get(feature);
+    if (registered === undefined) {
+      this.#choices.set(feature, [narrow]);
+    } else {
+      registered.push(narrow);
+    }
+    return this;
+  }
+
+  /** The values to offer for an object's feature: those given, narrowed by what is registered for it. */
+  getChoices(object: EObject, feature: EStructuralFeature, offered: readonly unknown[]): unknown[] {
+    let narrowed = offered;
+    for (const narrow of this.#choices.get(feature) ?? []) {
+      narrowed = narrow(object, narrowed) ?? [];
+    }
+    return [...narrowed];
   }
 
   /**
@@ -306,7 +396,8 @@ export class Behavior {
 
   #packages(): EPackage[] {
     const packages = new Set<EPackage>();
-    for (const member of [...this.#derived.keys(), ...this.#operations.keys(), ...this.#reactions.keys()]) {
+    for (const member of [...this.#derived.keys(), ...this.#operations.keys(), ...this.#reactions.keys(),
+      ...this.#initials.keys(), ...this.#editable.keys(), ...this.#choices.keys()]) {
       const ePackage = member.eContainingClass?.ePackage ?? null;
       if (ePackage !== null) {
         packages.add(ePackage);

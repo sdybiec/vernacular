@@ -29,8 +29,9 @@ async function start(sources: Sources): Promise<void> {
     contents: sources.vernacular,
     translations: [sources.properties],
   });
-  // Librarian's behavior in code, as the Java example's: addBook(title) adds a book by the writer, and a title loses
-  // the spaces around it.
+  // Librarian's behavior in code, as the Java example's: addBook(title) adds a book by the writer, a new book starts
+  // out "Untitled", a book's author is chosen from the writers of its own library, and a title loses the spaces
+  // around it.
   const writer = ePackage.getEClassifier("Writer") as EClass;
   const book = ePackage.getEClassifier("Book") as EClass;
   const title = book.getEStructuralFeature("title")!;
@@ -42,6 +43,9 @@ async function start(sources: Sources): Promise<void> {
       added.eSet("author", author);
       return null;
     })
+    .initial(title, () => "Untitled")
+    .choices(book.getEStructuralFeature("author")!, (changed, offered) =>
+      offered.filter((each) => each === null || (each as EObject).eContainer() === changed.eContainer()))
     .react(title, (domain, changed, change) => typeof change.newValue === "string"
         && change.newValue !== change.newValue.trim()
       ? new SetCommand(domain, changed, title, change.newValue.trim())

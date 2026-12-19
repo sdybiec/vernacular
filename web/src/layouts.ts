@@ -26,6 +26,7 @@ import {
 } from "@emf-sapwood/core";
 
 import { category, presentationAnnotation } from "./annotations.ts";
+import { Behavior } from "./behavior.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings, type PageSettings } from "./file.ts";
 import { isEObject, ModelPath } from "./path.ts";
@@ -502,8 +503,10 @@ export class Field {
 
   get editable(): boolean {
     const feature = this.feature;
+    const object = this.form.object;
     return feature !== null && this.form.holds(this.layout.enabledWhen) && this.form.changeable(feature)
-      && !this.form.presentation.isReadOnly(this.form.object, feature);
+      && !this.form.presentation.isReadOnly(object, feature)
+      && (Behavior.of(object)?.canEdit(object, feature) ?? true);
   }
 
   /** The widget the layout names, or null to let the view choose. */
@@ -590,7 +593,10 @@ export class Field {
     return value === null || value === undefined || (typeof value === "string" && value.trim() === "");
   }
 
-  /** The values an enumeration or boolean field can take, with null first when it isn't required. */
+  /**
+   * The values an enumeration or reference field can take, with null first when it isn't required, narrowed by the
+   * object's behavior.
+   */
   get choices(): unknown[] {
     const feature = this.feature;
     const choices: unknown[] = this.required ? [] : [null];
@@ -605,7 +611,8 @@ export class Field {
         }
       }
     }
-    return choices;
+    const behavior = Behavior.of(this.form.object);
+    return feature === null || behavior === null ? choices : behavior.getChoices(this.form.object, feature, choices);
   }
 }
 
