@@ -7,7 +7,8 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // The page the user interface tests drive in Chromium: Librarian in <vn-app>, on Bindery's XMI engine in memory.
-import { create, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
+import { create, MemoryURIHandler, type EClass, type EObject } from "@emf-sapwood/core";
+import { AddCommand } from "@emf-sapwood/edit";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { loadEcore } from "../../src/metamodels.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
@@ -70,4 +71,37 @@ function bookValue(title: string, feature: string): unknown {
   return value === null || value === undefined ? null : app.model!.presentation.text(value);
 }
 
-Object.assign(window, { harness: { start, bookValue } });
+/**
+ * Gives the open document an importer of writers, one name a line, and exporters of the books' titles: one, or two
+ * so File > Export asks which.
+ */
+function addTransfers(exporters: number): void {
+  const app = (window as unknown as { app: AppElement }).app;
+  const model = app.model!;
+  const ePackage = model.root.eClass().ePackage!;
+  const writer = ePackage.getEClassifier("Writer") as EClass;
+  model.addImporter({
+    name: "Writers, one a line",
+    extensions: ["txt"],
+    async read(document, source) {
+      const names = (await source.text()).split("\n").map((line) => line.trim()).filter((line) => line !== "");
+      if (names.length === 0) {
+        return null;
+      }
+      const writers = names.map((name) => {
+        const made = create(writer);
+        made.eSet("name", name);
+        return made;
+      });
+      return new AddCommand(document.document.editingDomain, document.root,
+        document.root.eClass().getEStructuralFeature("writers")!, writers);
+    },
+  });
+  const titles = () => [...(model.root.eGet("books") as Iterable<EObject>)].map((book) => String(book.eGet("title")));
+  model.addExporter({ name: "Titles as text", extensions: ["txt"], write: () => titles().join("\n") });
+  if (exporters > 1) {
+    model.addExporter({ name: "Titles as CSV", extensions: ["csv"], mediaType: "text/csv", write: () => `title\n${titles().join("\n")}` });
+  }
+}
+
+Object.assign(window, { harness: { start, bookValue, addTransfers } });

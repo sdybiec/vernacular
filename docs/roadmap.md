@@ -430,7 +430,7 @@ Goal: the rest of stage 13 in the browser. The design is in
 | | |
 |---|---|
 | ✅ | Find: text and condition queries over a document or subtree, search providers, and a `vn-find` element whose results select objects |
-| | Import and export: importers and exporters registered on the document, in the File menu, through the browser's file picker and downloads |
+| ✅ | Import and export: importers and exporters registered on the document, in the File menu, through the browser's file picker and downloads |
 | | Preferences: a `vn-preferences` element with pages by category, and values kept in local storage |
 | | Librarian using them, and Find results in the agreement report |
 

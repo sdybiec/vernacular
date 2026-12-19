@@ -24,6 +24,7 @@ export * from "./path.ts";
 export * from "./preferences.ts";
 export * from "./presentation.ts";
 export * from "./set-values.ts";
+export * from "./transfer.ts";
 export * from "./tree.ts";
 export * from "./layouts.ts";
 export * from "./initialization.ts";

@@ -281,3 +281,86 @@ test("Find by a condition, only in the selected object, and says when a conditio
   assert.deepEqual(await page.getByRole("grid", { name: "Matches" }).locator("tbody tr td:first-child").allTextContents(),
     ["Austen"]);
 });
+
+function addTransfers(page: Page, exporters: number): Promise<void> {
+  return page.evaluate((count) =>
+    (window as unknown as { harness: { addTransfers(n: number): void } }).harness.addTransfers(count), exporters);
+}
+
+test("File > Import is listed once there is an importer, and an import is one undoable change", async () => {
+  const page = await librarianPage();
+  await page.getByRole("menuitem", { name: "File" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: "Import…" }).isVisible(), false);
+  assert.equal(await page.getByRole("menuitem", { name: "Export…" }).isVisible(), false);
+  await page.keyboard.press("Escape");
+  await addTransfers(page, 1);
+  await page.getByRole("menuitem", { name: "File" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Import…" }).click();
+  const files = await chooser;
+  assert.equal(await files.element().getAttribute("accept"), ".txt");
+  await files.setFiles({ name: "writers.txt", mimeType: "text/plain", buffer: Buffer.from("Brontë\nEliot\n") });
+  await page.getByRole("status").filter({ hasText: "Imported writers.txt" }).waitFor();
+  await page.getByRole("tab", { name: "People" }).click();
+  const writers = () => page.getByRole("tree").getByRole("treeitem").allTextContents();
+  assert.ok((await writers()).some((each) => each.includes("Eliot")));
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).locator(".text").textContent(), "Undo Import from writers.txt");
+  await page.getByRole("menuitem", { name: /^Undo/ }).click();
+  assert.ok(!(await writers()).some((each) => each.includes("Eliot")));
+  // A file with nothing in it is refused, and says so.
+  await page.getByRole("menuitem", { name: "File" }).click();
+  const again = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Import…" }).click();
+  await (await again).setFiles({ name: "empty.txt", mimeType: "text/plain", buffer: Buffer.from("\n") });
+  await page.getByRole("status").filter({ hasText: "empty.txt has nothing to import." }).waitFor();
+});
+
+test("File > Export downloads what the exporter writes where the browser has no save picker", async () => {
+  const page = await librarianPage();
+  await addTransfers(page, 1);
+  await page.evaluate(() => { (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker = undefined; });
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: "Export…" }).click();
+  const file = await download;
+  assert.equal(file.suggestedFilename(), "City.txt");
+  const chunks: Buffer[] = [];
+  for await (const chunk of await file.createReadStream()) {
+    chunks.push(chunk as Buffer);
+  }
+  assert.equal(Buffer.concat(chunks).toString(), "Emma\nPersuasion\nEvolution");
+  await page.getByRole("status").filter({ hasText: "Exported City.txt" }).waitFor();
+});
+
+test("File > Export asks which exporter when there are several, and saves through the save picker", async () => {
+  const page = await librarianPage();
+  await addTransfers(page, 2);
+  await page.evaluate(() => {
+    const record = window as unknown as { written?: string; suggested?: string; showSaveFilePicker: unknown };
+    record.showSaveFilePicker = async (options: { suggestedName: string }) => {
+      record.suggested = options.suggestedName;
+      return {
+        name: "catalog.csv",
+        createWritable: async () => ({
+          write: async (data: Blob) => { record.written = await data.text(); },
+          close: async () => {},
+        }),
+      };
+    };
+  });
+  await page.getByRole("menuitem", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: "Export…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Export as" });
+  assert.deepEqual(await dialog.getByRole("listitem").allTextContents(), ["Titles as text", "Titles as CSV"]);
+  await page.keyboard.press("Escape");
+  assert.equal(await dialog.count(), 0, "Escape exports nothing");
+  await page.getByRole("menuitem", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: "Export…" }).click();
+  await page.getByRole("dialog", { name: "Export as" }).getByRole("button", { name: "Titles as CSV" }).click();
+  await page.getByRole("status").filter({ hasText: "Exported catalog.csv" }).waitFor();
+  assert.deepEqual(await page.evaluate(() => {
+    const record = window as unknown as { written?: string; suggested?: string };
+    return [record.suggested, record.written];
+  }), ["City.csv", "title\nEmma\nPersuasion\nEvolution"]);
+});
