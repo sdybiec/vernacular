@@ -364,3 +364,64 @@ test("File > Export asks which exporter when there are several, and saves throug
     return [record.suggested, record.written];
   }), ["City.csv", "title\nEmma\nPersuasion\nEvolution"]);
 });
+
+function preferenceState(page: Page, name: string): Promise<{ value: unknown; stored: unknown }> {
+  return page.evaluate((n) =>
+    (window as unknown as { harness: { preferenceState(n: string): { value: unknown; stored: unknown } } }).harness.preferenceState(n), name);
+}
+
+test("Edit > Preferences shows the file's preference, and changing it marks books at once and is kept", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  const evolution = page.getByRole("tree").getByRole("treeitem", { name: "E", exact: true });
+  await evolution.click();
+  await page.keyboard.press("ArrowRight");
+  const marks = () => page.getByRole("tree").getByRole("treeitem", { name: "Evolution" }).locator("img.decoration").count();
+  assert.equal(await marks(), 1);
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: "Preferences…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Preferences" });
+  assert.equal(await dialog.getByRole("tablist").count(), 0, "one page needs no tabs");
+  assert.equal(await dialog.getByRole("heading", { name: "General" }).count(), 1);
+  const check = dialog.getByRole("checkbox", { name: "Mark books without an author" });
+  assert.equal(await check.isChecked(), true);
+  await check.uncheck();
+  assert.equal(await marks(), 0, "the decoration follows the preference");
+  assert.deepEqual(await preferenceState(page, "flagUnattributed"), { value: false, stored: { flagUnattributed: "false" } });
+  await dialog.getByRole("button", { name: "Restore Defaults" }).click();
+  assert.equal(await check.isChecked(), true);
+  assert.equal(await marks(), 1);
+  assert.deepEqual(await preferenceState(page, "flagUnattributed"), { value: true, stored: null },
+    "only values that differ from their defaults are kept");
+  await page.keyboard.press("Escape");
+  assert.equal(await dialog.count(), 0);
+});
+
+test("preferences in categories have pages of their own, and a value of the wrong kind is refused in place", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => (window as unknown as { harness: { declarePreferences(): void } }).harness.declarePreferences());
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: "Preferences…" }).click();
+  const dialog = page.getByRole("dialog", { name: "Preferences" });
+  assert.deepEqual(await dialog.getByRole("tab").allTextContents(), ["General", "Lists"]);
+  await dialog.getByRole("tab", { name: "General" }).focus();
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await dialog.getByRole("tab", { name: "Lists" }).getAttribute("aria-selected"), "true");
+  const size = dialog.getByRole("textbox", { name: "Books a page:" });
+  assert.equal(await size.inputValue(), "20");
+  await size.fill("lots");
+  await size.press("Tab");
+  assert.equal(await size.getAttribute("aria-invalid"), "true");
+  assert.match(await dialog.getByRole("alert").filter({ hasText: /./ }).textContent() ?? "", /whole number, not 'lots'/);
+  assert.equal((await preferenceState(page, "pageSize")).value, 20, "a refused value isn't kept");
+  await size.fill("30");
+  await size.press("Tab");
+  assert.equal(await size.getAttribute("aria-invalid"), null);
+  await dialog.getByRole("combobox", { name: "Sort by:" }).selectOption("author");
+  assert.deepEqual(await preferenceState(page, "sortBy"), { value: "author", stored: { pageSize: "30", sortBy: "author" } });
+  await dialog.getByRole("button", { name: "Restore Defaults" }).click();
+  assert.equal(await size.inputValue(), "20");
+  assert.deepEqual(await preferenceState(page, "pageSize"), { value: 20, stored: null });
+  await dialog.getByRole("button", { name: "Close" }).click();
+  assert.equal(await dialog.count(), 0);
+});

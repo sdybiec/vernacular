@@ -26,6 +26,7 @@ import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
+import { Preferences } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
 import type { Exporter, Importer, ImportSource } from "./transfer.ts";
@@ -61,8 +62,11 @@ export interface NewChild {
   readonly label: string;
 }
 
-/** What changed: the model, through a command, undo or redo; the problems; or the document's saved state. */
-export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed";
+/**
+ * What changed: the model, through a command, undo or redo; the problems; the document's saved state; or a
+ * preference, which labels, decorators and conditions may read.
+ */
+export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed" | "preferences";
 
 export class VernacularDocument {
   readonly document: EDocument;
@@ -84,6 +88,7 @@ export class VernacularDocument {
   readonly #listeners = new Set<(change: DocumentChange) => void>();
   readonly #bindery: EDocumentListener;
   readonly #stackListener: () => void;
+  readonly #stopPreferences: () => void;
   readonly #reactions: Reactions | null;
   #validation: Promise<unknown> = Promise.resolve();
   #closed = false;
@@ -125,6 +130,10 @@ export class VernacularDocument {
       void this.validate();
     };
     document.commandStack.addCommandStackListener(this.#stackListener);
+    this.#stopPreferences = Preferences.default.listen(() => {
+      this.#fire("preferences");
+      void this.validate();
+    });
   }
 
   /** Opens the document at `uri` through the engine that serves it, and validates it. */
@@ -452,6 +461,7 @@ export class VernacularDocument {
     this.problems.clear();
     this.document.commandStack.removeCommandStackListener(this.#stackListener);
     this.document.removeListener(this.#bindery);
+    this.#stopPreferences();
     this.#listeners.clear();
   }
 
