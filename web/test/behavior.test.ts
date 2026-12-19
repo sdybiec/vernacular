@@ -30,71 +30,10 @@ import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior, derivedDependencies } from "../src/behavior.ts";
 import { ChangeBatches, Dependencies } from "../src/dependencies.ts";
 import { VernacularDocument } from "../src/document.ts";
-import { loadEcore } from "../src/metamodels.ts";
 import { ModelPath } from "../src/path.ts";
+import { shop, type Shop } from "./shop.ts";
 
-const ECORE = (nsURI: string) => `<?xml version="1.0" encoding="UTF-8"?>
-<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="shop" nsURI="${nsURI}" nsPrefix="shop">
-  <eClassifiers xsi:type="ecore:EClass" name="Store">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="items" upperBound="-1" eType="#//Item" containment="true"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="itemCount" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
-        changeable="false" volatile="true" transient="true" derived="true"/>
-    <eStructuralFeatures xsi:type="ecore:EReference" name="expensive" upperBound="-1" eType="#//Item"
-        changeable="false" volatile="true" transient="true" derived="true"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="total" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
-        changeable="false" volatile="true" transient="true" derived="true">
-      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
-        <details key="dependsOn" value="items.price"/>
-      </eAnnotations>
-    </eStructuralFeatures>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Item">
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="price" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="code" eType="#//Code"/>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="label" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"
-        changeable="false" volatile="true" transient="true" derived="true"/>
-  </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Gift" eSuperTypes="#//Item"/>
-  <eClassifiers xsi:type="ecore:EDataType" name="Code" instanceClassName="org.example.Code"/>
-  <eClassifiers xsi:type="ecore:EEnum" name="Size">
-    <eLiterals name="SMALL"/>
-  </eClassifiers>
-</ecore:EPackage>
-`;
 
-let models = 0;
-
-/** A fresh copy of the shop model, so each test installs its behavior on packages of its own. */
-async function shop() {
-  const nsURI = `http://example.org/shop/${++models}`;
-  const [ePackage] = await loadEcore([{ uri: `mem:/shop${models}.ecore`, contents: ECORE(nsURI) }]);
-  const eClass = (name: string) => ePackage.getEClassifier(name) as EClass;
-  const feature = (owner: string, name: string) => eClass(owner).getEStructuralFeature(name)!;
-  const store = eClass("Store");
-  const item = eClass("Item");
-  const f = {
-    items: feature("Store", "items"),
-    itemCount: feature("Store", "itemCount"),
-    expensive: feature("Store", "expensive"),
-    total: feature("Store", "total"),
-    name: feature("Item", "name"),
-    price: feature("Item", "price"),
-    code: feature("Item", "code"),
-    label: feature("Item", "label"),
-  };
-  const makeItem = (name: string, price: number, eClassOf: EClass = item) => {
-    const made = create(eClassOf);
-    made.eSet("name", name);
-    made.eSet("price", price);
-    return made;
-  };
-  return { ePackage, nsURI, eClass, store, item, gift: eClass("Gift"), f, makeItem };
-}
-
-type Shop = Awaited<ReturnType<typeof shop>>;
 
 function countAndExpensive({ f }: Shop): Behavior {
   return Behavior.create()

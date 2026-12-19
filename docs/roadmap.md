@@ -417,7 +417,7 @@ desktop does (stages 11 and 12). The design is in
 |---|---|
 | ✅ | The design note and stages 24 to 26 |
 | ✅ | A TypeScript `Behavior` with the desktop's names and shape, registered on the document: derived values with their dependencies, from code, the model file and annotations, and conversions |
-| | Operations as object actions, and reactions |
+| ✅ | Operations as object actions, and reactions |
 | | Initial values, conditional editing and value choices |
 | | The new-object wizard as a web component: pages, sections and fields from layouts or feature categories, conditions, initializers, and replacing pages or the wizard per class |
 | | Librarian using them, and the agreement report extended with derived values, initial values and choices |

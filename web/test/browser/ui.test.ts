@@ -104,3 +104,40 @@ test("the context menu runs the file's action, and Save clears the dirty mark", 
   await page.getByRole("menuitem", { name: "Edit" }).click();
   assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).textContent(), "Undo File Under ScienceCtrl+Z");
 });
+
+test("an operation asks for its arguments in a dialog, and its book's title is trimmed in the same undo step", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("treeitem", { name: "Austen", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Add book" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add book" });
+  const title = dialog.getByRole("textbox", { name: /Title/ });
+  assert.equal(await title.evaluate((input) => (input.getRootNode() as ShadowRoot).activeElement === input), true,
+    "the first field has the focus");
+  // OK without a title says what is missing and keeps the dialog open.
+  await dialog.getByRole("button", { name: "OK" }).click();
+  assert.equal(await dialog.getByRole("alert").textContent(), "Title is required.");
+  await title.fill("  Mansfield Park ");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Mansfield Park", "author"), "Austen");
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).textContent(), "Undo Add bookCtrl+Z");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Mansfield Park", "author"), null, "one undo takes back the book and the trim");
+  assert.equal(await bookValue(page, "  Mansfield Park ", "author"), null);
+});
+
+test("Cancel in an operation's dialog changes nothing", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("treeitem", { name: "Darwin", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Add book" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add book" });
+  await dialog.getByRole("textbox", { name: /Title/ }).fill("Origin");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Origin", "author"), null);
+  assert.equal(await page.locator("vn-app .title").textContent(), "City");
+});

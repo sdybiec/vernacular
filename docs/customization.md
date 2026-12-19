@@ -1452,8 +1452,8 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: wizards and initializers, behavior other than derived values and
-conversions (operations, reactions, initial values, conditional editing, value choices), diagrams, Find, import and export, preference pages, transactions, and the CDO and
+**Not in the browser yet**: wizards and initializers, initial values, conditional editing,
+value choices, diagrams, Find, import and export, preference pages, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 
@@ -1494,8 +1494,8 @@ installs what the model file and the domain annotations declare (derived values 
 - **Derived values** are computed on read and refresh through the dependency engine, as on the
   desktop: what reads them (labels, decorators, columns, forms) is told when what they read
   changes.
-- **Operations** become object actions in the navigator's context menu and the form, with their
-  parameters asked in a small dialog; their changes are one undoable command.
+- **Operations** become object actions in the navigator's context menu, as on the desktop, with
+  their parameters asked in a small dialog; their changes are one undoable command.
 - **Reactions** run after a command changes the feature they watch, inside the same undo step,
   and not for incoming changes (Update and Sync on Vellum documents), as on the desktop.
 - **Initial values, conditional editing and value choices** shape new objects and the form's
