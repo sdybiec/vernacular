@@ -1521,6 +1521,11 @@ reference fields offer what is in the parent's resource.
 **Agreement.** The report adds each derived value, each new object's initial values, and the
 choices each reference offers.
 
+**Built:** browser Librarian runs the Java example's behavior, from `web/examples/librarian/behavior.ts`, which
+the browser tests and the agreement report also use. The report lists each object's derived features, the
+values a new object of each kind the library holds is given, and the choices of each reference field in each
+object's form, and the Java core writes the same lines.
+
 ### Stage 25: Find, import and export, and preferences
 
 **Find.** `Finder` searches a document or a subtree for text (in labels and values as shown) or

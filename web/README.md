@@ -158,10 +158,16 @@ run time, so both applications use one `library.ecore`, one `library.vernacular`
 icons. Serve the folder from any web server. It opens `City.library` in the browser's private file system, made
 from a small sample the first time, and File > Open and Save As can use files you pick.
 
+Its behavior is the Java example's, in `examples/librarian/behavior.ts`: a writer's `bookCount` counts their books,
+Add book on a writer adds one by them, a new book starts out "Untitled", a book's author is chosen from its own
+library's writers, and a title loses the spaces around it. New Book opens the wizard the model file lays out, on
+the Book and Details pages. The browser tests and the agreement report use the same behavior.
+
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
-object's label, tooltip and decorators, each navigator tab, the books table, and the problems. The TypeScript core
+object's label, tooltip and decorators, each navigator tab, the books table, each derived value, the initial
+values of each kind of object the library can hold, the choices each reference field offers, and the problems. The TypeScript core
 (`test/agreement.test.ts`) and the Java core (`LibrarianAgreementTest`, in Librarian's test bundle) each write that
 report and compare it with the snapshot, so a change to one core that the other doesn't make fails a build. For a
 change both make, rewrite the snapshot from either side: `UPDATE_SNAPSHOT=1 npm test`, or the Java test with

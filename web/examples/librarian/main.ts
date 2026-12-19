@@ -12,6 +12,7 @@ import { create, type EClass, type EObject, type EPackage } from "@emf-sapwood/c
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { loadEcore, loadVernacularFiles, translationsBeside, Validator } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
+import { librarianBehavior } from "./behavior.ts";
 
 /** The library the app opens first, in the browser's private file system. */
 export const LIBRARY = "opfs:/City.library";
@@ -74,12 +75,15 @@ async function exists(name: string): Promise<boolean> {
 /** Starts Librarian in the page: opens the library in the private file system, or makes and saves the sample. */
 export async function start(): Promise<AppElement> {
   const ePackage = await loadLibrarian();
+  // Installed before any object is made or read, so writers count their books.
+  const behavior = librarianBehavior(ePackage);
+  behavior.install();
   const engines = new EDocumentEngines();
   engines.register(new XmiDocumentEngine());
   const app = document.createElement("vn-app") as AppElement;
   app.style.height = "100%";
   app.engines = engines;
-  app.customizations = { validator: Validator.fromAnnotations([ePackage]) };
+  app.customizations = { validator: Validator.fromAnnotations([ePackage]), behavior };
   app.newRoot = () => make(ePackage, "Library", { name: "New Library" });
   document.body.append(app);
   if (await exists(LIBRARY.slice("opfs:/".length))) {
