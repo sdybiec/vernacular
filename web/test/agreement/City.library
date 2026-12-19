@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<library:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:library="http://www.humanfactor.com/vernacular/library/2.0.0" name="City Library">
+  <writers name="Jane Austen"/>
+  <writers name="Charles Darwin"/>
+  <writers name=" "/>
+  <books title="Emma" isbn="9780141439587" pages="474" author="//@writers.0"/>
+  <books title="Persuasion" isbn="123" author="//@writers.0"/>
+  <books title="On the Origin of Species" isbn="9780451529060" pages="20000" category="Science" author="//@writers.1"/>
+  <books title="Pride and Prejudice" category="Fiction" author="//@writers.0"/>
+  <books title="Anonymous" category="History"/>
+  <books title="Anonymous" category="Biography"/>
+  <books title="" pages="12"/>
+</library:Library>

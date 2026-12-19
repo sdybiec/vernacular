@@ -46,6 +46,7 @@ function library(): { root: EObject; book: (title: string | null) => EObject } {
 test("messages format as Java's MessageFormat does", () => {
   assert.equal(formatMessage("{2} books are titled ''{1}''.", "Books", "Emma", 2), "2 books are titled 'Emma'.");
   assert.equal(formatMessage("'{0}' is {0}", "x"), "{0} is x");
+  assert.equal(formatMessage("between {0} and {1}; it is {2}", 0, 10000, 2.71828), `between 0 and ${(10000).toLocaleString()}; it is ${(2.718).toLocaleString()}`);
 });
 
 test("Librarian's declared rules find what the desktop finds", async () => {
@@ -60,7 +61,7 @@ test("Librarian's declared rules find what the desktop finds", async () => {
   const problems = await validator.validate(root);
   const messages = problems.map((p) => `${p.severity} ${p.rule}: ${p.message}`).sort();
   assert.deepEqual(messages, [
-    "error library.Book.pages.range: Pages must be between 0 and 10000; it is 20000.",
+    "error library.Book.pages.range: Pages must be between 0 and 10,000; it is 20,000.",
     "error library.Book.title.notBlank: Title must not be blank.",
     "error library.Library.books.unique: 2 books are titled 'Emma'.",
     "warning library.Book.isbn.pattern: ISBN should be 13 digits.",

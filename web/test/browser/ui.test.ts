@@ -19,26 +19,28 @@ function bookValue(page: Page, title: string, feature: string): Promise<unknown>
     (window as unknown as { harness: { bookValue(t: string, f: string): unknown } }).harness.bookValue(t, f), [title, feature]);
 }
 
-test("the navigator shows Librarian's tabs, group and partitions, and opens from the keyboard", async () => {
+test("the navigator shows Librarian's tabs and partitions, and opens from the keyboard", async () => {
   const page = await librarianPage();
   const tree = page.getByRole("tree");
   await assert.doesNotReject(page.getByRole("tab", { name: "People" }).waitFor());
   await page.getByRole("tab", { name: "Holdings" }).click();
-  const group = tree.getByRole("treeitem", { name: "Books" });
-  await group.click();
+  // A tab that shows one grouped list shows its partitions at the top, as the desktop's tabs do.
+  const names = () => tree.getByRole("treeitem").allTextContents().then((all) => all.map((n) => n.replace(/^[▸▾]/, "")));
+  assert.deepEqual(await names(), ["E", "P"]);
+  const partition = tree.getByRole("treeitem", { name: "E", exact: true });
+  await partition.click();
   await page.keyboard.press("ArrowRight");
-  assert.equal(await group.getAttribute("aria-expanded"), "true");
-  const names = await tree.getByRole("treeitem").allTextContents();
-  assert.deepEqual(names.map((n) => n.replace(/^[▸▾]/, "")), ["Books", "E", "P"]);
-  // The group's books show in the table.
-  assert.deepEqual(await page.getByRole("grid", { name: "Books" }).getByRole("columnheader").allTextContents(),
+  assert.equal(await partition.getAttribute("aria-expanded"), "true");
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+  // The partition's books show in the table, named after it.
+  assert.deepEqual(await page.getByRole("grid", { name: "E", exact: true }).getByRole("columnheader").allTextContents(),
     ["Book", "ISBN", "Pages", "Category", "Author"]);
 });
 
 test("choosing a book in the table shows it in the form, and editing it is undoable", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();
-  await page.getByRole("treeitem", { name: "Books" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
   await page.getByRole("gridcell", { name: "Emma by Austen" }).click();
   assert.equal(await page.getByRole("textbox", { name: "ISBN" }).inputValue(), "9780141439587");
   // A page of the form, by its tab.
@@ -60,7 +62,7 @@ test("choosing a book in the table shows it in the form, and editing it is undoa
 test("a bad value is refused in place and announced", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();
-  await page.getByRole("treeitem", { name: "Books" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
   await page.getByRole("gridcell", { name: "Emma by Austen" }).click();
   await page.getByRole("tab", { name: "Details" }).click();
   const pages = page.getByRole("textbox", { name: "Pages" });
@@ -89,9 +91,7 @@ test("problems list the declared rules, and choosing one reveals its book", asyn
 test("the context menu runs the file's action, and Save clears the dirty mark", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();
-  await page.getByRole("treeitem", { name: "Books" }).click();
-  await page.keyboard.press("ArrowRight");
-  await page.getByRole("treeitem", { name: "E" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
   await page.keyboard.press("ArrowRight");
   const emma = page.getByRole("treeitem", { name: "Emma by Austen" });
   await emma.click({ button: "right" });

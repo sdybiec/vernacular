@@ -1,0 +1,189 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.examples.library.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.TreeItem;
+import org.eclipse.ui.PlatformUI;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
+import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.ui.table.Column;
+import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
+import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
+import com.humanfactor.emf.vernacular.examples.library.Library;
+import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
+import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
+
+/**
+ * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
+ * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
+ * decorators, navigator, table and problems on the desktop and in the browser. Run with
+ * {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change both cores make.
+ */
+class LibrarianAgreementTest {
+
+	/** The agreement files, beside the TypeScript test in this repository's {@code web/}. */
+	private static final Path AGREEMENT = Path.of("../../web/test/agreement").toAbsolutePath().normalize();
+
+	private static final Map<Integer, String> SEVERITIES = Map.of(Diagnostic.ERROR, "Error", Diagnostic.WARNING,
+			"Warning", Diagnostic.INFO, "Info");
+
+	private final ModelDocument document = Library.getDocument();
+
+	@TempDir
+	Path folder;
+
+	@AfterEach
+	void tearDown() {
+		document.close();
+	}
+
+	private static void settle() {
+		Display display = Display.getCurrent();
+		while (display.readAndDispatch()) {
+			// Keep going.
+		}
+	}
+
+	@Test
+	void agreesWithTheSnapshotTheTypeScriptCoreShares() throws IOException {
+		Path file = folder.resolve("City.library");
+		Files.copy(AGREEMENT.resolve("City.library"), file);
+		Diagnostic opened = document.open(URI.createFileURI(file.toString()));
+		assertEquals(Diagnostic.OK, opened.getSeverity(), opened.toString());
+		settle();
+
+		String report = report();
+		Path snapshot = AGREEMENT.resolve("librarian.txt");
+		if (Boolean.getBoolean("vernacular.updateSnapshot")) {
+			Files.writeString(snapshot, report, StandardCharsets.UTF_8);
+		}
+		Files.writeString(Path.of("target/librarian-agreement.txt"), report, StandardCharsets.UTF_8);
+		assertEquals(Files.readString(snapshot, StandardCharsets.UTF_8), report,
+				"the desktop's report, in target/librarian-agreement.txt, differs from " + snapshot);
+	}
+
+	private String report() {
+		AdapterFactory adapterFactory = document.getLabelAdapterFactory();
+		Presentation presentation = Presentation.fromAnnotations();
+		EObject root = document.getRoot();
+		List<EObject> objects = new ArrayList<>();
+		objects.add(root);
+		root.eAllContents().forEachRemaining(objects::add);
+		List<String> lines = new ArrayList<>();
+
+		lines.add("# Labels");
+		for (EObject object : objects) {
+			IItemToolTipProvider tooltips = (IItemToolTipProvider) adapterFactory.adapt(object, IItemToolTipProvider.class);
+			String tooltip = tooltips == null ? null : tooltips.getToolTipText(object);
+			List<String> decorations = new ArrayList<>();
+			for (Decorator decorator : presentation.getDecorators(object.eClass())) {
+				Decoration decoration = decorator.apply(object);
+				if (decoration != null) {
+					decorations.add(decoration.corner().id() + " " + imageName(decoration.image()));
+				}
+			}
+			decorations.sort(null);
+			lines.add(String.join(" | ", object.eClass().getName(), label(adapterFactory, object),
+					tooltip == null ? "-" : tooltip, decorations.isEmpty() ? "-" : String.join(", ", decorations)));
+		}
+
+		LibraryNavigator navigator = (LibraryNavigator) PlatformUI.getWorkbench().getActiveWorkbenchWindow()
+				.getActivePage().findView(LibraryNavigator.ID);
+		for (Tab tab : navigator.getTabs()) {
+			navigator.showTab(tab);
+			settle();
+			navigator.getViewer().expandAll();
+			lines.add("# Navigator: " + tab.title());
+			tree(navigator.getViewer().getTree().getItems(), 0, lines);
+		}
+
+		lines.add("# Table: Book");
+		Shell shell = new Shell(Display.getCurrent());
+		try {
+			List<Column> columns = TableColumns.fromAnnotations().getColumns(Library.BOOK);
+			ModelTable table = new ModelTable(shell, document.getEditingDomain(), adapterFactory, columns);
+			table.setInput(root, Library.LIBRARY_BOOKS);
+			lines.add(columns.stream().map(column -> table.getTableColumn(column).getText())
+					.collect(Collectors.joining(" | ")));
+			for (Object book : (List<?>) root.eGet(Library.LIBRARY_BOOKS)) {
+				lines.add(columns.stream().map(column -> nonNull(table.getText(column, book)))
+						.collect(Collectors.joining(" | ")));
+			}
+		} finally {
+			shell.dispose();
+		}
+
+		lines.add("# Problems");
+		ProblemList problems = new ProblemList(document.getValidation().getTracker());
+		try {
+			List<Problem> sorted = new ArrayList<>(problems.getProblems());
+			sorted.sort(Comparator.<Problem>comparingInt(problem -> objects.indexOf(problem.object()))
+					.thenComparing(problem -> problem.feature() == null ? "" : problem.feature().getName())
+					.thenComparing(Problem::message));
+			for (Problem problem : sorted) {
+				lines.add(String.join(" | ", SEVERITIES.get(problem.severity()), label(adapterFactory, problem.object()),
+						problem.feature() == null ? "-" : problem.feature().getName(), problem.message()));
+			}
+		} finally {
+			problems.dispose();
+		}
+		return String.join("\n", lines) + "\n";
+	}
+
+	private static void tree(TreeItem[] items, int depth, List<String> lines) {
+		for (TreeItem item : items) {
+			lines.add("  ".repeat(depth) + "- " + item.getText());
+			tree(item.getItems(), depth + 1, lines);
+		}
+	}
+
+	private static String label(AdapterFactory adapterFactory, EObject object) {
+		IItemLabelProvider labels = (IItemLabelProvider) adapterFactory.adapt(object, IItemLabelProvider.class);
+		return nonNull(labels.getText(object));
+	}
+
+	/** The last segment of an image's address: the desktop's are bundle URIs, the browser's its own. */
+	private static String imageName(Object image) {
+		String text = String.valueOf(image);
+		return text.substring(text.lastIndexOf('/') + 1);
+	}
+
+	private static String nonNull(String text) {
+		return text == null ? "" : text;
+	}
+}
