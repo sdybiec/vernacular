@@ -16,6 +16,7 @@
 import type { EObject } from "@emf-sapwood/core";
 
 import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
+import type { ObjectAction } from "../actions.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
 
 interface Row {
@@ -70,6 +71,12 @@ export class NavigatorElement extends VernacularElement {
 [role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
 [role="status"] { color: var(--vn-error, #c4161c); padding: 2px 6px; }
+dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; min-width: 280px; }
+dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
+dialog label { display: block; margin: 6px 0 2px; }
+dialog input, dialog select { width: 100%; box-sizing: border-box; font: inherit; }
+dialog [role="alert"] { color: var(--vn-error, #c4161c); min-height: 1.2em; margin: 6px 0; }
+dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 `;
   }
 
@@ -370,6 +377,10 @@ export class NavigatorElement extends VernacularElement {
           return;
         }
         close(true);
+        if (action.needsArguments) {
+          this.#ask(action, objects);
+          return;
+        }
         attempt(() => model.run(action, objects), (message) => {
           this.#message = message;
           this.render();
@@ -400,5 +411,75 @@ export class NavigatorElement extends VernacularElement {
     });
     this.root.append(menu);
     items[0].focus();
+  }
+
+  /** Asks for an operation's arguments in a dialog, then runs it; Cancel runs nothing. */
+  #ask(action: ObjectAction, objects: readonly EObject[]): void {
+    const model = this.model;
+    if (model === null) {
+      return;
+    }
+    const args = model.argumentsFor(action, objects[0]);
+    const problem = el("div", { role: "alert" });
+    const fields: HTMLElement[] = [];
+    const inputs: (HTMLInputElement | HTMLSelectElement)[] = [];
+    args.arguments.forEach((argument, index) => {
+      const id = `argument-${index}`;
+      const label = el("label", { for: id }, argument.required ? `${argument.label} *` : argument.label);
+      let input: HTMLInputElement | HTMLSelectElement;
+      if (argument.isText) {
+        input = el("input", { id, type: "text", value: argument.text, title: argument.description,
+          "aria-required": argument.required ? "true" : null });
+        input.addEventListener("change", () => {
+          argument.setText((input as HTMLInputElement).value);
+          input.setAttribute("aria-invalid", argument.error === null ? "false" : "true");
+        });
+      } else {
+        const choices = argument.choices;
+        input = el("select", { id, title: argument.description, "aria-required": argument.required ? "true" : null },
+          ...choices.map((choice, at) => el("option", { value: at, selected: choice === argument.value },
+            argument.textOf(choice))));
+        input.addEventListener("change", () => argument.setValue(choices[Number(input.value)]));
+      }
+      inputs.push(input);
+      fields.push(label, input);
+    });
+    const ok = el("button", { type: "submit" }, "OK");
+    const cancel = el("button", { type: "button" }, "Cancel");
+    const form = el("form", { method: "dialog" }, el("h2", {}, action.label), ...fields, problem,
+      el("div", { class: "buttons" }, ok, cancel));
+    const dialog = el("dialog", { "aria-label": action.label }, form);
+    const done = () => {
+      dialog.close();
+      dialog.remove();
+      this.#focusRow(this.#focused);
+    };
+    cancel.addEventListener("click", done);
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      done();
+    });
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      // A text field changed without leaving it hasn't been read yet.
+      args.arguments.forEach((argument, index) => {
+        if (argument.isText) {
+          argument.setText((inputs[index] as HTMLInputElement).value);
+        }
+      });
+      const reason = args.problem;
+      if (reason !== null) {
+        problem.textContent = reason;
+        return;
+      }
+      if (attempt(() => model.run(action, objects, args.values), (message) => {
+        problem.textContent = message;
+      })) {
+        done();
+      }
+    });
+    this.root.append(dialog);
+    dialog.showModal();
+    inputs[0]?.focus();
   }
 }

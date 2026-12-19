@@ -14,7 +14,8 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
-| `behavior.ts` | Behavior in code, as the desktop's: derived values and conversions |
+| `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions and conversions |
+| `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
 | `ui/` | The user interface as standard web components (below) |
 
@@ -41,6 +42,10 @@ desktop's names, and registers it on the document:
 ```ts
 const behavior = Behavior.create()
   .derived(bookCount, (writer) => (writer.eGet(books) as EList<EObject>).size, "books")
+  .operation(addBook, (writer, [title]) => addBookBy(writer, title as string))
+  .react(title, (domain, book, change) => typeof change.newValue === "string" && change.newValue !== change.newValue.trim()
+    ? new SetCommand(domain, book, title, change.newValue.trim())
+    : null)
   .conversion(isbnType, (text) => Isbn.parse(text), (isbn) => isbn.toString());
 const document = await VernacularDocument.open(engines, uri, { file, behavior });
 ```
@@ -49,6 +54,15 @@ const document = await VernacularDocument.open(engines, uri, { file, behavior })
   reads, in the `dependsOn` syntax; without them, the feature's `dependsOn` annotation does. Whatever watches the
   derived value through the dependency engine (labels, decorators, columns, conditions) is told when they change.
   A many-valued result is a read-only list.
+- `operation(operation, invocation)` implements an operation: `eInvoke` runs the function with the object and its
+  arguments. Each operation is also an object action in the navigator's context menu, named after the operation.
+  One with parameters takes one object and asks for their values in a dialog first, as the desktop's does
+  (`OperationArguments` is the dialog's headless side); it can't have a many-valued parameter. Running it is one
+  undoable command, under its name.
+- `react(feature, reaction)` runs a reaction after a command the document runs changes the feature: the command it
+  returns runs as part of that command, so one undo takes back both. Reactions to the reaction's changes follow,
+  each once per object, for at most 16 rounds. Changes that don't go through the document's commands, such as
+  Update on a Vellum document, set off nothing, and neither do changes to an object before it is in the model.
 - `conversion(dataType, parse, format)` stores a data type's values as text, for data types Sapwood can't read on
   its own. Enumerations keep their literals.
 - `Behavior.of(object or class)` finds the behavior that applies, and `Behavior.uninstall(package)` removes it.
@@ -57,7 +71,7 @@ The document installs its behavior before it reads any object, since only object
 `VernacularDocument.create` refuses a root made earlier, and an application that makes objects itself calls
 `behavior.install()` first. A class with generated code keeps computing as its code says; installing reports that
 the function has no effect, and the document logs it, as the desktop does. A subclass in another package
-computes once that package's behavior is installed too.
+computes once that package's behavior is installed too. Operations follow the same rules.
 
 ## The user interface
 

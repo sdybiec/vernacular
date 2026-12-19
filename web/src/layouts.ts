@@ -20,6 +20,7 @@ import {
   EEnum,
   EEnumLiteral,
   EReference,
+  type EClassifier,
   type EObject,
   type EStructuralFeature,
 } from "@emf-sapwood/core";
@@ -563,7 +564,7 @@ export class Field {
     }
     let value: unknown;
     try {
-      value = parse(feature, text, this.label, this.form.presentation);
+      value = parseText(feature.eAttributeType, text, this.label, this.form.presentation);
     } catch (e) {
       this.#error = e instanceof Error ? e.message : String(e);
       return this.#error;
@@ -622,8 +623,12 @@ function collect(object: EObject, type: EClass, into: unknown[]): void {
   }
 }
 
-function parse(attribute: EAttribute, text: string, label: string, presentation: Presentation): unknown {
-  const type = attribute.eAttributeType;
+/**
+ * Reads text typed for a value of a data type: an enumeration's literal by its name as shown, else by name or
+ * literal; any other data type through its factory.
+ * @throws Error naming `label` if the text is not a value of the type
+ */
+export function parseText(type: EClassifier | null, text: string, label: string, presentation: Presentation): unknown {
   if (type instanceof EEnum) {
     const wanted = text.trim();
     const literal = [...type.eLiterals].find((each: EEnumLiteral) => presentation.nameOf(each) === wanted)

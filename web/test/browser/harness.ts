@@ -7,8 +7,10 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // The page the user interface tests drive in Chromium: Librarian in <vn-app>, on Bindery's XMI engine in memory.
-import { create, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
+import { create, MemoryURIHandler, type EClass, type EList, type EObject } from "@emf-sapwood/core";
+import { SetCommand } from "@emf-sapwood/edit";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { Behavior } from "../../src/behavior.ts";
 import { loadEcore } from "../../src/metamodels.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { Validator } from "../../src/validation.ts";
@@ -27,6 +29,24 @@ async function start(sources: Sources): Promise<void> {
     contents: sources.vernacular,
     translations: [sources.properties],
   });
+  // Librarian's behavior in code, as the Java example's: addBook(title) adds a book by the writer, and a title loses
+  // the spaces around it.
+  const writer = ePackage.getEClassifier("Writer") as EClass;
+  const book = ePackage.getEClassifier("Book") as EClass;
+  const title = book.getEStructuralFeature("title")!;
+  const behavior = Behavior.create()
+    .operation(writer.eOperations.get(0), (author, [text]) => {
+      const added = create(book);
+      ((author.eContainer() as EObject).eGet("books") as EList<EObject>).add(added);
+      added.eSet(title, text);
+      added.eSet("author", author);
+      return null;
+    })
+    .react(title, (domain, changed, change) => typeof change.newValue === "string"
+        && change.newValue !== change.newValue.trim()
+      ? new SetCommand(domain, changed, title, change.newValue.trim())
+      : null);
+  behavior.install();
   const make = (name: string, values: Record<string, unknown>) => {
     const object = create(ePackage.getEClassifier(name) as never);
     for (const [feature, value] of Object.entries(values)) {
@@ -49,7 +69,7 @@ async function start(sources: Sources): Promise<void> {
   const app = document.createElement("vn-app") as AppElement;
   app.style.height = "100vh";
   app.engines = engines;
-  app.customizations = { validator: Validator.fromAnnotations([ePackage]) };
+  app.customizations = { validator: Validator.fromAnnotations([ePackage]), behavior };
   app.newRoot = () => make("Library", { name: "New Library" });
   document.body.style.margin = "0";
   document.body.append(app);

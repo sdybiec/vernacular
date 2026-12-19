@@ -23,7 +23,9 @@ import { Behavior } from "./behavior.ts";
 import { TableColumns } from "./columns.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
+import { OperationArguments } from "./operations.ts";
 import { Presentation } from "./presentation.ts";
+import { Reactions } from "./reactions.ts";
 import { ProblemTracker, Validator } from "./validation.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
@@ -33,7 +35,10 @@ export interface Customizations {
   readonly layouts?: Layouts;
   readonly interaction?: Interaction;
   readonly validator?: Validator;
-  /** Derived values and conversions, installed before the document opens, so its objects compute them. */
+  /**
+   * Derived values, operations, reactions and conversions, installed before the document opens, so its objects
+   * compute them. Its operations are added to the interaction's actions.
+   */
   readonly behavior?: Behavior;
 }
 
@@ -55,6 +60,7 @@ export class VernacularDocument {
   readonly #listeners = new Set<(change: DocumentChange) => void>();
   readonly #bindery: EDocumentListener;
   readonly #stackListener: () => void;
+  readonly #reactions: Reactions | null;
   #validation: Promise<unknown> = Promise.resolve();
   #closed = false;
 
@@ -66,6 +72,18 @@ export class VernacularDocument {
     this.columns = customizations.columns ?? TableColumns.fromAnnotations();
     this.layouts = customizations.layouts ?? Layouts.fromAnnotations(this.presentation);
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
+    const behavior = this.behavior;
+    if (behavior !== null) {
+      const ids = new Set(this.interaction.codeActions.map((action) => action.id));
+      for (const action of behavior.getActions()) {
+        if (!ids.has(action.id)) {
+          this.interaction.action(action);
+        }
+      }
+    }
+    this.#reactions = behavior !== null && behavior.hasReactions()
+      ? Reactions.attach(document.editingDomain, behavior)
+      : null;
     this.problems = new ProblemTracker(customizations.validator ?? new Validator({ presentation: this.presentation }));
     this.navigator = new Navigator(this.presentation);
     this.#bindery = {
@@ -135,7 +153,7 @@ export class VernacularDocument {
   }
 
   /**
-   * Runs a command on the document's command stack.
+   * Runs a command on the document's command stack, with the reactions it sets off in the same undo step.
    * @throws Error if the document is read-only or the command can't run
    */
   execute(command: Command): void {
@@ -147,7 +165,7 @@ export class VernacularDocument {
       command.dispose();
       throw new Error(`${command.label || "The change"} can't be made.`);
     }
-    this.document.editingDomain.execute(command);
+    this.document.editingDomain.execute(this.#reactions === null ? command : this.#reactions.wrap(command));
   }
 
   /** Sets a feature's value, or unsets it for null, as an undoable command. */
@@ -170,10 +188,11 @@ export class VernacularDocument {
   }
 
   /**
-   * Runs an action on objects: its command, undoable under the action's undo label, or what it performs.
-   * @throws Error saying why it can't run
+   * Runs an action on objects: its command, undoable under the action's undo label, or what it performs. An
+   * operation's action with parameters takes their values, in parameter order (see {@link OperationArguments}).
+   * @throws Error saying why it can't run, or if it needs arguments and none are given
    */
-  run(action: ObjectAction, objects: readonly EObject[]): void {
+  run(action: ObjectAction, objects: readonly EObject[], args?: readonly unknown[]): void {
     const reason = action.whyDisabled(objects);
     if (reason !== null) {
       throw new Error(reason);
@@ -182,11 +201,19 @@ export class VernacularDocument {
       action.perform(this.document.editingDomain, objects);
       return;
     }
-    const command = action.createCommand(this.document.editingDomain, objects, this.presentation);
+    const command = action.createCommand(this.document.editingDomain, objects, this.presentation, args);
     if (command === null) {
       throw new Error("Nothing to do");
     }
     this.execute(command);
+  }
+
+  /** The arguments to ask for before running an operation's action on an object. */
+  argumentsFor(action: ObjectAction, object: EObject): OperationArguments {
+    if (action.operation === null) {
+      throw new Error(`${action.id} runs no operation`);
+    }
+    return new OperationArguments(object, action.operation, this.presentation);
   }
 
   /** A form for an object, whose changes are commands on this document. */
@@ -258,6 +285,7 @@ export class VernacularDocument {
       this.#closed = false;
       throw e;
     }
+    this.#reactions?.detach();
     this.problems.clear();
     this.document.commandStack.removeCommandStackListener(this.#stackListener);
     this.document.removeListener(this.#bindery);

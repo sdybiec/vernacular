@@ -6,24 +6,29 @@
 //
 // SPDX-License-Identifier: EPL-2.0
 
-// Behavior written in code, as the desktop's Behavior: derived values and conversions, with the same names. Java
-// EMF runs it through setting and conversion delegates; Sapwood keeps behavior on the class, so installing a
-// behavior makes a package's classes create objects of a class that asks it for derived values, and gives the
-// package's factory the conversions.
+// Behavior written in code, as the desktop's Behavior: derived values, operations, reactions and conversions, with
+// the same names. Java EMF runs it through setting, invocation and conversion delegates; Sapwood keeps behavior on
+// the class, so installing a behavior makes a package's classes create objects of a class that asks it for derived
+// values and operations, and gives the package's factory the conversions. Reactions run on the document's commands.
 import {
   BasicEObject,
   create,
   EClass,
   EDataType,
   EEnum,
+  EOperation,
   EPackage,
   setInstanceConstructor,
   type EFactory,
   type EList,
   type EObject,
   type EStructuralFeature,
+  type Notification,
 } from "@emf-sapwood/core";
+import type { Command, EditingDomain } from "@emf-sapwood/edit";
+import { ObjectAction } from "./actions.ts";
 import { domainAnnotation } from "./annotations.ts";
+import { canAskFor, operationName } from "./operations.ts";
 import { ModelPath } from "./path.ts";
 
 /** How a data type's values are stored as text: parsed from and formatted to the text saved in a model file. */
@@ -31,6 +36,15 @@ export interface Conversion {
   readonly parse: (text: string) => unknown;
   readonly format: (value: unknown) => string;
 }
+
+/**
+ * What follows a change to a feature: a command to run after it, in the same undo step, or null for nothing.
+ * `change` is the notification of the change.
+ */
+export type Reaction = (domain: EditingDomain, object: EObject, change: Notification) => Command | null;
+
+/** An operation's implementation: what it does to an object with its arguments, in parameter order, and returns. */
+export type Invocation = (object: EObject, args: unknown[]) => unknown;
 
 interface Derived {
   readonly compute: (object: EObject) => unknown;
@@ -66,6 +80,8 @@ const conversionsInstalled = new WeakSet<object>();
 export class Behavior {
   readonly #derived = new Map<EStructuralFeature, Derived>();
   readonly #conversions = new Map<EDataType, Conversion>();
+  readonly #operations = new Map<EOperation, Invocation>();
+  readonly #reactions = new Map<EStructuralFeature, Reaction[]>();
 
   private constructor() {}
 
@@ -96,6 +112,32 @@ export class Behavior {
   }
 
   /**
+   * Implements an operation with a function. Each operation is also an object action (see {@link getActions}).
+   * @throws Error if the operation belongs to no class
+   */
+  operation(operation: EOperation, invocation: Invocation): this {
+    if (operation.eContainingClass === null) {
+      throw new Error(`${operation.name} belongs to no class`);
+    }
+    this.#operations.set(operation, invocation);
+    return this;
+  }
+
+  /**
+   * Adds a reaction to changes of a feature, of any object that has it. Reactions run after a command the document
+   * runs, as part of it, and not for changes that come in from elsewhere, such as Update on a shared model.
+   */
+  react(feature: EStructuralFeature, reaction: Reaction): this {
+    const registered = this.#reactions.get(feature);
+    if (registered === undefined) {
+      this.#reactions.set(feature, [reaction]);
+    } else {
+      registered.push(reaction);
+    }
+    return this;
+  }
+
+  /**
    * Stores a data type's values as text with functions, where Sapwood doesn't convert them itself.
    * @throws Error if the type is an enumeration, which is stored by its literals
    */
@@ -122,6 +164,48 @@ export class Behavior {
     return [...(this.#derived.get(feature)?.paths ?? [])];
   }
 
+  /** The reactions to changes of a feature, in the order they were added; empty if none. */
+  getReactions(feature: EStructuralFeature): Reaction[] {
+    return [...(this.#reactions.get(feature) ?? [])];
+  }
+
+  /** Whether a feature has a reaction. */
+  hasReactionsTo(feature: EStructuralFeature): boolean {
+    return this.#reactions.has(feature);
+  }
+
+  /** Whether any feature has a reaction. */
+  hasReactions(): boolean {
+    return this.#reactions.size > 0;
+  }
+
+  /** The operations that have a function, in the order they were registered. */
+  getOperations(): EOperation[] {
+    return [...this.#operations.keys()];
+  }
+
+  /** Whether this behavior implements an operation. */
+  implements(operation: EOperation): boolean {
+    return this.#operations.has(operation);
+  }
+
+  /**
+   * Runs an operation's function, as `eInvoke` does once the behavior is installed.
+   * @throws Error if no function implements it
+   */
+  invoke(object: EObject, operation: EOperation, args: readonly unknown[] = []): unknown {
+    const invocation = this.#operations.get(operation);
+    if (invocation === undefined) {
+      throw new Error(`No function implements ${operationName(operation)}`);
+    }
+    return invocation(object, [...args]);
+  }
+
+  /** An object action for each operation whose parameters can be asked for, in the order they were registered. */
+  getActions(): ObjectAction[] {
+    return this.getOperations().filter(canAskFor).map((operation) => ObjectAction.forOperation(operation));
+  }
+
   /** Whether this behavior computes a feature. */
   computes(feature: EStructuralFeature): boolean {
     return this.#derived.has(feature);
@@ -140,8 +224,8 @@ export class Behavior {
   }
 
   /**
-   * Whether an object can compute this behavior's derived values: false only for a dynamic object made before a
-   * behavior was installed for its class, which reads its stored values instead.
+   * Whether an object can compute this behavior's derived values and run its operations: false only for a dynamic
+   * object made before a behavior was installed for its class, which reads its stored values instead.
    */
   isComputedBy(object: EObject): boolean {
     return object instanceof BehaviorEObject || Object.getPrototypeOf(object) !== BasicEObject.prototype;
@@ -193,10 +277,10 @@ export class Behavior {
     }
   }
 
-  /** Whether this behavior computes a feature of a class in a package or its subpackages. */
+  /** Whether this behavior computes a feature or implements an operation of a class in a package or its subpackages. */
   declaresAny(ePackage: EPackage): boolean {
-    for (const feature of this.#derived.keys()) {
-      for (let p: EPackage | null = feature.eContainingClass?.ePackage ?? null; p !== null; p = superPackage(p)) {
+    for (const member of [...this.#derived.keys(), ...this.#operations.keys()]) {
+      for (let p: EPackage | null = member.eContainingClass?.ePackage ?? null; p !== null; p = superPackage(p)) {
         if (p === ePackage) {
           return true;
         }
@@ -222,8 +306,8 @@ export class Behavior {
 
   #packages(): EPackage[] {
     const packages = new Set<EPackage>();
-    for (const feature of this.#derived.keys()) {
-      const ePackage = feature.eContainingClass?.ePackage ?? null;
+    for (const member of [...this.#derived.keys(), ...this.#operations.keys(), ...this.#reactions.keys()]) {
+      const ePackage = member.eContainingClass?.ePackage ?? null;
       if (ePackage !== null) {
         packages.add(ePackage);
       }
@@ -239,7 +323,8 @@ export class Behavior {
   #install(ePackage: EPackage, problems: string[]): void {
     for (const eClass of classesOf(ePackage)) {
       const computed = eClass.eAllStructuralFeatures.filter((feature) => this.#derived.has(feature));
-      if (computed.length === 0 || !isConcrete(eClass)) {
+      const implemented = eClass.eAllOperations.filter((operation) => this.#operations.has(operation));
+      if (computed.length + implemented.length === 0 || !isConcrete(eClass)) {
         continue;
       }
       const probe = create(eClass);
@@ -250,6 +335,10 @@ export class Behavior {
         for (const feature of computed) {
           problems.push(`${eClass.name}.${feature.name} is computed by ${eClass.name}'s generated code, so its`
             + " function has no effect");
+        }
+        for (const operation of implemented) {
+          problems.push(`${eClass.name}.${operation.name}() is implemented by ${eClass.name}'s generated code, so`
+            + " its function has no effect");
         }
         continue;
       }
@@ -306,6 +395,14 @@ class BehaviorEObject extends BasicEObject {
       return behavior.value(this, feature);
     }
     return super.eDerivedGet(id, feature);
+  }
+
+  protected override eDerivedInvoke(id: number, operation: EOperation, args: readonly unknown[]): unknown {
+    const behavior = Behavior.of(this);
+    if (behavior !== null && behavior.implements(operation)) {
+      return behavior.invoke(this, operation, args);
+    }
+    return super.eDerivedInvoke(id, operation, args);
   }
 }
 
@@ -398,3 +495,4 @@ function factoryOf(ePackage: EPackage): EFactory | null {
 function name(feature: EStructuralFeature): string {
   return `${feature.eContainingClass?.name ?? "?"}.${feature.name}`;
 }
+

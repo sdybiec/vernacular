@@ -14,12 +14,13 @@
  * selection, enablement and undo label, run as one command.
  */
 
-import type { EClass, EObject } from "@emf-sapwood/core";
+import type { EClass, EObject, EOperation } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand, type Command, type EditingDomain } from "@emf-sapwood/edit";
 
 import { presentationAnnotation } from "./annotations.ts";
 import { FileSettings } from "./file.ts";
 import { LabelTemplate } from "./label.ts";
+import { OperationCommand } from "./operations.ts";
 import { Presentation } from "./presentation.ts";
 import { parseSetValuesList, type SetValuesAction } from "./set-values.ts";
 
@@ -46,6 +47,7 @@ interface Parts {
   readonly forSeveral: ForSeveral | null;
   readonly perform: Perform | null;
   readonly undoLabel: string | null;
+  readonly operation: EOperation | null;
   readonly group: string | null;
   readonly submenu: string | null;
   readonly order: number;
@@ -70,6 +72,27 @@ export class ObjectAction {
   /** An action on any objects a test accepts. */
   static matching(matches: (object: EObject) => boolean, id: string, label: string): ObjectAction {
     return new ObjectAction({ ...EMPTY, id, label, matches });
+  }
+
+  /**
+   * The action that runs an operation, labelled with the operation's name. One with parameters takes one object and
+   * needs its arguments (see {@link needsArguments}); one without takes any number.
+   */
+  static forOperation(operation: EOperation, presentation: Presentation = Presentation.fromAnnotations()): ObjectAction {
+    const owner = operation.eContainingClass;
+    if (owner === null) {
+      throw new Error(`${operation.name} belongs to no class`);
+    }
+    const label = presentation.nameOf(operation);
+    return new ObjectAction({
+      ...EMPTY,
+      id: `operation:${owner.name}.${operation.name}`,
+      label,
+      eClass: owner,
+      selection: operation.eParameters.size === 0 ? "any" : "one",
+      forOne: (_domain, object) => new OperationCommand(object, operation, [], label),
+      operation,
+    });
   }
 
   /** The action a set-values declaration describes: it sets each value, when its condition holds for every object. */
@@ -160,6 +183,16 @@ export class ObjectAction {
     return this.#parts.order;
   }
 
+  /** The operation the action runs, or null. */
+  get operation(): EOperation | null {
+    return this.#parts.operation;
+  }
+
+  /** Whether the action runs an operation with parameters, whose values are asked for first. */
+  get needsArguments(): boolean {
+    return this.#parts.operation !== null && this.#parts.operation.eParameters.size > 0;
+  }
+
   get undoLabelTemplate(): string | null {
     return this.#parts.undoLabel;
   }
@@ -214,12 +247,24 @@ export class ObjectAction {
     return LabelTemplate.compile(template, object.eClass()).render(object, (value) => presentation.text(value));
   }
 
-  /** The command that does the action, labelled for undo, or null if there's nothing to run. */
+  /**
+   * The command that does the action, labelled for undo, or null if there's nothing to run. An operation's action
+   * that needs arguments takes them in parameter order, and runs on one object.
+   * @throws Error if the action needs arguments and none are given
+   */
   createCommand(domain: EditingDomain, objects: readonly EObject[],
-    presentation: Presentation = Presentation.fromAnnotations()): Command | null {
-    const { forOne, forSeveral } = this.#parts;
+    presentation: Presentation = Presentation.fromAnnotations(), args?: readonly unknown[]): Command | null {
+    const { forOne, forSeveral, operation } = this.#parts;
     let command: Command | null;
-    if (objects.length > 1 && forSeveral !== null) {
+    if (this.needsArguments) {
+      if (args === undefined) {
+        throw new Error(`${this.id} needs arguments`);
+      }
+      if (objects.length !== 1) {
+        return null;
+      }
+      command = new OperationCommand(objects[0], operation!, args, this.label);
+    } else if (objects.length > 1 && forSeveral !== null) {
       command = forSeveral(domain, [...objects]);
     } else if (objects.length === 1 && forOne !== null) {
       command = forOne(domain, objects[0]);
@@ -251,6 +296,7 @@ const EMPTY: Omit<Parts, "id" | "label"> = {
   forSeveral: null,
   perform: null,
   undoLabel: null,
+  operation: null,
   group: null,
   submenu: null,
   order: 0,
