@@ -2154,8 +2154,9 @@ document.undo();
 document.problems.severityOf(document.root);   // rolled up from what it contains
 ```
 
-Its user interface is five standard web components: `<vn-app>` is a whole application, with File and Edit
-menus, and `<vn-navigator>`, `<vn-table>`, `<vn-form>` and `<vn-problems>` can be placed on any page. They follow
+Its user interface is six standard web components: `<vn-app>` is a whole application, with File and Edit
+menus, and `<vn-navigator>`, `<vn-table>`, `<vn-form>`, `<vn-problems>` and the new-object wizard
+`<vn-new-object>` can be placed on any page. They follow
 the WAI-ARIA patterns for keyboards and screen readers, and take their colors from `--vn-*` custom properties.
 
 ```ts
@@ -2171,7 +2172,7 @@ Librarian runs in the browser too, from the same model folder as the desktop exa
 `web/`), and a check in both builds compares what the Java and TypeScript cores show for one library, so they
 don't drift.
 
-Not in the browser yet: wizards and initializers, behavior, diagrams, Find, import and export, preferences pages,
+Not in the browser yet: diagrams, Find, import and export, preferences pages,
 transactions, and shared models. See [web/README.md](web/README.md).
 
 ## Where each customization goes

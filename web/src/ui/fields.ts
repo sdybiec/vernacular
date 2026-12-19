@@ -1,0 +1,154 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * Fields as `<vn-form>` and `<vn-new-object>` show them: a page's sections as groups of fields, and a value editor per
+ * field, chosen by the feature's type.
+ */
+
+import { EAttribute, EClass, EEnum, EReference } from "@emf-sapwood/core";
+
+import type { Field, FormPage, ObjectForm } from "../layouts.ts";
+import type { Presentation } from "../presentation.ts";
+import { attempt, el } from "./base.ts";
+
+export const FIELD_STYLE = `
+fieldset { border: 1px solid var(--vn-border, #e5e5ea); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
+legend { font-weight: 600; padding: 0 4px; }
+fieldset.plain { border: 0; padding: 0; }
+.fields { display: grid; gap: 6px 16px; }
+.field { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; align-items: center; gap: 2px 8px; }
+.field label { color: var(--vn-label, #3a3a3c); }
+.field input:not([type="checkbox"]), .field select { font: inherit; padding: 3px 6px; min-width: 0; width: 100%;
+  border: 1px solid var(--vn-border, #c7c7cc); border-radius: 3px; background: var(--vn-input, #fff); color: inherit; }
+.field [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
+.field output { padding: 3px 0; }
+.message { grid-column: 2; font-size: 0.9em; }
+.required::after { content: " *"; color: var(--vn-error, #c4161c); }
+`;
+
+export interface FieldOptions {
+  /** A message shown below the editor, or null. */
+  readonly message: string | null;
+  readonly severity: string | null;
+  /** Called after the user changes the value. */
+  readonly changed: () => void;
+}
+
+/** A page's shown sections, each a group of its shown fields in its columns, inside a form element. */
+export function pagePanel(
+  form: ObjectForm,
+  page: FormPage,
+  attributes: Record<string, string | null>,
+  row: (field: Field) => HTMLElement,
+): HTMLFormElement {
+  const panel = el("form", attributes);
+  panel.addEventListener("submit", (event) => event.preventDefault());
+  for (const section of page.sections) {
+    if (!form.isShown(section)) {
+      continue;
+    }
+    const fields = section.fields.filter((field) => field.shown);
+    if (fields.length === 0) {
+      continue;
+    }
+    const title = section.layout.title;
+    const set = el("fieldset", { class: title === null ? "plain" : null });
+    if (title !== null) {
+      set.append(el("legend", {}, title));
+    }
+    const grid = el("div", {
+      class: "fields",
+      style: `grid-template-columns: repeat(${section.layout.columns}, minmax(0, 1fr))`,
+    });
+    for (const field of fields) {
+      grid.append(row(field));
+    }
+    set.append(grid);
+    panel.append(set);
+  }
+  return panel;
+}
+
+/** A field's label, editor and message. */
+export function fieldRow(field: Field, id: string, presentation: Presentation, options: FieldOptions): HTMLElement {
+  const messageId = `${id}-message`;
+  const row = el("div", { class: "field" });
+  const label = el("label", { for: id, class: field.required ? "required" : null }, field.label);
+  if (field.description !== null) {
+    label.title = field.description;
+  }
+  const editor = fieldEditor(field, id, presentation, options.changed);
+  if (options.message !== null) {
+    editor.setAttribute("aria-describedby", messageId);
+    if (options.severity === "error") {
+      editor.setAttribute("aria-invalid", "true");
+    }
+  }
+  if (field.required) {
+    editor.setAttribute("aria-required", "true");
+  }
+  row.append(label, editor);
+  if (options.message !== null) {
+    row.append(el("div", { id: messageId, class: `message severity-${options.severity}` }, options.message));
+  }
+  return row;
+}
+
+/** The editor for a field: read-only text, a check box, a list of choices, or a text field. */
+export function fieldEditor(field: Field, id: string, presentation: Presentation, changed: () => void): HTMLElement {
+  const feature = field.feature;
+  if (feature === null || !field.editable) {
+    return el("output", { id, "aria-readonly": "true" }, field.text);
+  }
+  const type = feature.eType;
+  const widget = field.widget;
+  if (feature instanceof EAttribute && type !== null && /^(boolean|java\.lang\.Boolean)$/.test(type.instanceClassName ?? "")
+    && widget !== "text") {
+    const box = el("input", { id, type: "checkbox" });
+    box.checked = field.value === true;
+    box.addEventListener("change", () => {
+      field.setValue(box.checked);
+      changed();
+    });
+    return box;
+  }
+  if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
+    const choices = field.choices;
+    const select = el("select", { id });
+    choices.forEach((choice, i) => {
+      const text = choice === null ? "" : presentation.text(choice) ?? "";
+      const option = el("option", { value: String(i) }, text);
+      option.selected = choice === field.value || (choice === null && (field.value === null || field.value === undefined));
+      select.append(option);
+    });
+    select.addEventListener("change", () => {
+      field.setValue(choices[Number(select.value)]);
+      changed();
+    });
+    return select;
+  }
+  const input = el("input", {
+    id,
+    type: presentation.isPassword(feature) ? "password" : "text",
+    autocomplete: presentation.isPassword(feature) ? "off" : null,
+  });
+  input.value = presentation.isPassword(feature) ? String(field.value ?? "") : field.text;
+  input.addEventListener("change", () => {
+    attempt(() => field.setText(input.value), () => undefined);
+    changed();
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      input.value = field.text;
+    }
+  });
+  return input;
+}

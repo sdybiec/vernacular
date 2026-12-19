@@ -369,6 +369,11 @@ export interface ObjectFormOptions {
   readonly set?: Setter;
   /** Whether a feature can be changed at all, such as when the document is read-only. */
   readonly changeable?: (feature: EStructuralFeature) => boolean;
+  /**
+   * Where a reference's choices are looked for when the object isn't in a resource yet, such as a new object's
+   * parent; by default the object's own resource.
+   */
+  readonly scope?: EObject | null;
 }
 
 export interface FormSection {
@@ -390,12 +395,15 @@ export class ObjectForm {
   readonly object: EObject;
   readonly pages: readonly FormPage[];
   readonly presentation: Presentation;
+  /** Where references' choices are looked for when the object is in no resource. */
+  readonly scope: EObject | null;
   readonly #set: Setter;
   readonly #changeable: (feature: EStructuralFeature) => boolean;
 
   constructor(object: EObject, pages: readonly Page[], options: ObjectFormOptions = {}) {
     this.object = object;
     this.presentation = options.presentation ?? Presentation.fromAnnotations();
+    this.scope = options.scope ?? null;
     this.#set = options.set ?? defaultSet;
     this.#changeable = options.changeable ?? (() => true);
     this.pages = pages.map((page) => ({
@@ -604,7 +612,7 @@ export class Field {
     if (type instanceof EEnum) {
       choices.push(...type.eLiterals);
     } else if (feature instanceof EReference && type instanceof EClass) {
-      const resource = this.form.object.eResource();
+      const resource = this.form.object.eResource() ?? this.form.scope?.eResource() ?? null;
       if (resource !== null) {
         for (const root of resource.contents) {
           collect(root, type, choices);

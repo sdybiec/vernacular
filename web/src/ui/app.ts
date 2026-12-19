@@ -22,6 +22,7 @@ import type { TreeNode } from "../navigator.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
 import { FormElement } from "./form.ts";
 import { NavigatorElement } from "./navigator.ts";
+import type { WizardReplacements } from "./new-object.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
@@ -84,6 +85,15 @@ export class AppElement extends HTMLElement {
   /** Makes a new document's root, for New. */
   newRoot: (() => EObject) | null = null;
   readonly navigator = new NavigatorElement();
+  /** The wizards and pages the application replaces, for New in the navigator. */
+  get wizards(): WizardReplacements {
+    return this.navigator.wizard.replacements;
+  }
+
+  set wizards(replacements: WizardReplacements) {
+    this.navigator.wizard.replacements = replacements;
+  }
+
   readonly table = new TableElement();
   readonly formView = new FormElement();
   readonly problems = new ProblemsElement();

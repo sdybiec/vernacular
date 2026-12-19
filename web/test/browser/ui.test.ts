@@ -142,16 +142,82 @@ test("Cancel in an operation's dialog changes nothing", async () => {
   assert.equal(await page.locator("vn-app .title").textContent(), "City");
 });
 
-test("New on a partition makes a book with its initial title, undone in one step", async () => {
+test("New on a partition opens the wizard, whose pages, conditions and Finish make one undoable book", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();
   await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
   await page.getByRole("menuitem", { name: "New Book" }).click();
-  assert.equal(await bookValue(page, "Untitled", "title"), "Untitled");
-  await page.getByRole("treeitem", { name: "Untitled", exact: true }).waitFor();
+  const wizard = page.getByRole("dialog", { name: "New Book" });
+  await wizard.getByRole("heading", { name: "Book", exact: true }).waitFor();
+  const title = wizard.getByRole("textbox", { name: "Title" });
+  assert.equal(await title.inputValue(), "Untitled", "the initial value is there before the user types");
+  assert.equal(await title.evaluate((input) => (input.getRootNode() as ShadowRoot).activeElement === input), true,
+    "the first field has the focus");
+  assert.equal(await wizard.getByRole("button", { name: "Back" }).isDisabled(), true);
+  await title.fill("Middlemarch");
+  await wizard.getByRole("button", { name: "Next" }).click();
+  await wizard.getByRole("heading", { name: "Details" }).waitFor();
+  assert.equal(await wizard.getByText("Books by them").count(), 0, "a field shown only once there is an author");
+  await wizard.getByRole("combobox", { name: "Author" }).selectOption({ label: "Austen" });
+  await wizard.getByText("Books by them").waitFor();
+  await wizard.getByRole("button", { name: "Back" }).click();
+  assert.equal(await wizard.getByRole("textbox", { name: "Title" }).inputValue(), "Middlemarch", "Back keeps what was typed");
+  assert.equal(await bookValue(page, "Middlemarch", "author"), null, "nothing is added before Finish");
+  await wizard.getByRole("button", { name: "Finish" }).click();
+  await wizard.waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Middlemarch", "author"), "Austen");
+  await page.getByRole("treeitem", { name: /^Middlemarch/ }).waitFor();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).textContent(), "Undo New BookCtrl+Z");
   await page.keyboard.press("Escape");
   await page.keyboard.press("Control+z");
-  assert.equal(await bookValue(page, "Untitled", "title"), null);
+  assert.equal(await bookValue(page, "Middlemarch", "title"), null);
+});
+
+test("Cancel and Escape in the wizard leave the model as it was", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  for (const close of ["Cancel", "Escape"]) {
+    await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "New Book" }).click();
+    const wizard = page.getByRole("dialog", { name: "New Book" });
+    await wizard.getByRole("textbox", { name: "Title" }).fill("Daniel Deronda");
+    if (close === "Cancel") {
+      await wizard.getByRole("button", { name: "Cancel" }).click();
+    } else {
+      await page.keyboard.press("Escape");
+    }
+    await wizard.waitFor({ state: "hidden" });
+    assert.equal(await bookValue(page, "Daniel Deronda", "title"), null, close);
+  }
+  assert.equal(await page.locator("vn-app .title").textContent(), "City");
+});
+
+test("a page the application replaces is shown in the wizard, and Finish waits for it", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => {
+    const { app, ePackage } = window as unknown as {
+      app: { wizards: { page(c: unknown, t: string, f: (form: { object: { eSet(f: string, v: unknown): void } }) => unknown): void } };
+      ePackage: { getEClassifier(name: string): unknown };
+    };
+    app.wizards.page(ePackage.getEClassifier("Book"), "Details", (form) => {
+      const input = document.createElement("input");
+      input.setAttribute("aria-label", "Page count");
+      input.addEventListener("input", () => form.object.eSet("pages", Number(input.value)));
+      return { element: input, complete: () => input.value !== "" };
+    });
+  });
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book" }).click();
+  const wizard = page.getByRole("dialog", { name: "New Book" });
+  await wizard.getByRole("textbox", { name: "Title" }).fill("Felix Holt");
+  assert.equal(await wizard.getByRole("button", { name: "Finish" }).isDisabled(), true, "the replaced page isn't complete");
+  await wizard.getByRole("button", { name: "Next" }).click();
+  const count = wizard.getByRole("textbox", { name: "Page count" });
+  await count.fill("480");
+  assert.equal(await wizard.getByRole("button", { name: "Finish" }).isDisabled(), false);
+  await wizard.getByRole("button", { name: "Finish" }).click();
+  await wizard.waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Felix Holt", "pages"), "480");
 });
