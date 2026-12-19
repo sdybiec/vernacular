@@ -19,6 +19,7 @@ import { SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
+import { Behavior } from "./behavior.ts";
 import { TableColumns } from "./columns.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
@@ -32,6 +33,8 @@ export interface Customizations {
   readonly layouts?: Layouts;
   readonly interaction?: Interaction;
   readonly validator?: Validator;
+  /** Derived values and conversions, installed before the document opens, so its objects compute them. */
+  readonly behavior?: Behavior;
 }
 
 /** What changed: the model, through a command, undo or redo; the problems; or the document's saved state. */
@@ -45,14 +48,20 @@ export class VernacularDocument {
   readonly interaction: Interaction;
   readonly problems: ProblemTracker;
   readonly navigator: Navigator;
+  /** The behavior the document was given, or null. */
+  readonly behavior: Behavior | null;
+  /** What installing the behavior said has no effect, such as a derived value of a class with generated code. */
+  readonly behaviorProblems: readonly string[];
   readonly #listeners = new Set<(change: DocumentChange) => void>();
   readonly #bindery: EDocumentListener;
   readonly #stackListener: () => void;
   #validation: Promise<unknown> = Promise.resolve();
   #closed = false;
 
-  private constructor(document: EDocument, customizations: Customizations) {
+  private constructor(document: EDocument, customizations: Customizations, behaviorProblems: readonly string[]) {
     this.document = document;
+    this.behavior = customizations.behavior ?? null;
+    this.behaviorProblems = behaviorProblems;
     this.presentation = customizations.presentation ?? Presentation.fromAnnotations();
     this.columns = customizations.columns ?? TableColumns.fromAnnotations();
     this.layouts = customizations.layouts ?? Layouts.fromAnnotations(this.presentation);
@@ -75,13 +84,23 @@ export class VernacularDocument {
   /** Opens the document at `uri` through the engine that serves it, and validates it. */
   static async open(engines: EDocumentEngines, uri: string, customizations: Customizations = {},
     options?: EDocumentOptions): Promise<VernacularDocument> {
-    return VernacularDocument.#ready(new VernacularDocument(await engines.open(uri, options), customizations));
+    const problems = installBehavior(customizations);
+    return VernacularDocument.#ready(new VernacularDocument(await engines.open(uri, options), customizations, problems));
   }
 
-  /** Stores `root` as a new document at `uri` and opens it. */
+  /**
+   * Stores `root` as a new document at `uri` and opens it. With a behavior, install it before making the root, so
+   * its objects compute derived values.
+   * @throws Error if the root or an object in it was made before the behavior that computes its derived values
+   */
   static async create(engines: EDocumentEngines, uri: string, root: EObject, customizations: Customizations = {},
     options?: EDocumentOptions): Promise<VernacularDocument> {
-    return VernacularDocument.#ready(new VernacularDocument(await engines.create(uri, root, options), customizations));
+    const problems = installBehavior(customizations);
+    if (customizations.behavior !== undefined) {
+      checkComputes(customizations.behavior, root);
+    }
+    return VernacularDocument.#ready(
+      new VernacularDocument(await engines.create(uri, root, options), customizations, problems));
   }
 
   static async #ready(document: VernacularDocument): Promise<VernacularDocument> {
@@ -248,6 +267,25 @@ export class VernacularDocument {
   #fire(change: DocumentChange): void {
     for (const listener of this.#listeners) {
       listener(change);
+    }
+  }
+}
+
+/** Installs a document's behavior for its packages, and warns of what has no effect. */
+function installBehavior(customizations: Customizations): string[] {
+  const problems = customizations.behavior?.install() ?? [];
+  problems.forEach((problem) => console.warn(problem));
+  return problems;
+}
+
+/** Fails if an object in the tree was made before the behavior that computes its derived values was installed. */
+function checkComputes(behavior: Behavior, root: EObject): void {
+  const computed = behavior.getDerivedFeatures();
+  for (const object of [root, ...root.eAllContents()]) {
+    const feature = object.eClass().eAllStructuralFeatures.find((each) => computed.has(each));
+    if (feature !== undefined && !behavior.isComputedBy(object)) {
+      throw new Error(`The ${object.eClass().name} was made before the behavior that computes ${feature.name} was`
+        + " installed: install it first, with behavior.install()");
     }
   }
 }

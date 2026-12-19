@@ -1,7 +1,7 @@
 # @humanfactor/vernacular-web
 
 Vernacular in the browser: the headless core, in TypeScript on [Sapwood](https://www.npmjs.com/org/emf-sapwood)
-0.2.0 and Bindery's web package. It reads the same `.ecore` annotations and `.vernacular` model file as the
+0.4.0 and Bindery's web package. It reads the same `.ecore` annotations and `.vernacular` model file as the
 desktop, and gives the same labels, columns, forms, problems and actions. Unpublished, like Bindery's web package.
 See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-browser).
 
@@ -14,6 +14,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
+| `behavior.ts` | Behavior in code, as the desktop's: derived values and conversions |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
 | `ui/` | The user interface as standard web components (below) |
 
@@ -31,6 +32,32 @@ npm run test:browser
 Bindery's web package has its own copy of Sapwood, and Sapwood checks classes by identity, so the tests load
 `test/dedupe.ts`, which sends every Sapwood import to this package's copy. A bundler does the same with its dedupe
 option.
+
+## Behavior in code
+
+As on the desktop, an application gives code for what declarations can't say through a `Behavior`, with the
+desktop's names, and registers it on the document:
+
+```ts
+const behavior = Behavior.create()
+  .derived(bookCount, (writer) => (writer.eGet(books) as EList<EObject>).size, "books")
+  .conversion(isbnType, (text) => Isbn.parse(text), (isbn) => isbn.toString());
+const document = await VernacularDocument.open(engines, uri, { file, behavior });
+```
+
+- `derived(feature, compute, dependsOn?)` computes a derived feature on read. The paths say what the function
+  reads, in the `dependsOn` syntax; without them, the feature's `dependsOn` annotation does. Whatever watches the
+  derived value through the dependency engine (labels, decorators, columns, conditions) is told when they change.
+  A many-valued result is a read-only list.
+- `conversion(dataType, parse, format)` stores a data type's values as text, for data types Sapwood can't read on
+  its own. Enumerations keep their literals.
+- `Behavior.of(object or class)` finds the behavior that applies, and `Behavior.uninstall(package)` removes it.
+
+The document installs its behavior before it reads any object, since only objects made after that compute.
+`VernacularDocument.create` refuses a root made earlier, and an application that makes objects itself calls
+`behavior.install()` first. A class with generated code keeps computing as its code says; installing reports that
+the function has no effect, and the document logs it, as the desktop does. A subclass in another package
+computes once that package's behavior is installed too.
 
 ## The user interface
 
