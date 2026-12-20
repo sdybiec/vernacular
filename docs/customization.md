@@ -1601,6 +1601,18 @@ the desktop opens one as an editor tab: from a Diagram menu or an object's conte
 list the diagrams its class declares. Several can be open at once, and closing one keeps its
 positions.
 
+**Built:** `<vn-diagram>` draws nodes, compartments, edges, labels, icons, decorators and
+styles as SVG, with the desktop editor's sizes (padding, compartment spacing, rounded corners)
+and straight edges clipped to each shape. `diagram-layout.ts` lays top-level nodes out with
+elkjs and places them as the desktop's editor does: moved by hand first, then where they were,
+then the layout for the rest, over edges taken through the top-level nodes they're in.
+elkjs is loaded only on the first layout, in-process by default or in a worker when the page
+serves elkjs's worker and names it; Librarian's build splits it into a chunk of its own. Places
+are kept in local storage as JSON, under `vernacular.diagram:` and the document's URI; damaged
+entries are ignored with a warning. In `vn-app` diagrams open as tabs from the Diagram menu or
+the navigator's context menu, join the selection like the other views, and close when their
+object is deleted.
+
 **Positions moved by hand** are kept per user, as on the desktop: in the browser's storage, keyed
 by the document's URI and the diagram's name, never in the model or on a Vellum server.
 

@@ -10,6 +10,7 @@
 import { create, MemoryURIHandler, type EClass, type EObject } from "@emf-sapwood/core";
 import { AddCommand } from "@emf-sapwood/edit";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { elkEngine, setDefaultLayoutEngine } from "../../src/diagram-layout.ts";
 import { loadEcore } from "../../src/metamodels.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { preference, Preferences } from "../../src/preferences.ts";
@@ -24,6 +25,8 @@ export interface Sources {
 }
 
 async function start(sources: Sources): Promise<void> {
+  // Diagrams are laid out in elkjs's worker, as an application serving it would.
+  setDefaultLayoutEngine(elkEngine({ workerUrl: "/elk-worker.js" }));
   const [ePackage] = await loadEcore([{ uri: "mem:/model/versions/2.0.0/library.ecore", contents: sources.ecore }]);
   await loadVernacularFiles(ePackage, {
     uri: "mem:/model/library.vernacular",
