@@ -422,7 +422,7 @@ desktop does (stages 11 and 12). The design is in
 | ✅ | The new-object wizard as a web component: pages, sections and fields from layouts or feature categories, conditions, initializers, and replacing pages or the wizard per class |
 | ✅ | Librarian using them, and the agreement report extended with derived values, initial values and choices |
 
-## Stage 25: Find, import and export, and preferences in the browser
+## Stage 25: Find, import and export, and preferences in the browser (done)
 
 Goal: the rest of stage 13 in the browser. The design is in
 [customization.md](customization.md#stage-25-find-import-and-export-and-preferences).
