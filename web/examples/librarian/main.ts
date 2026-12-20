@@ -7,12 +7,14 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // Librarian in the browser: the desktop example's library.ecore, library.vernacular and translations, read from
-// model/ beside the page, with libraries kept in the browser's private file system or in files the user picks.
+// model/ beside the page, with libraries kept in the browser's private file system or in files the user picks. Books
+// import from and export to CSV, as on the desktop, Edit > Find searches, and preferences are kept between visits.
 import { create, type EClass, type EObject, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { loadEcore, loadVernacularFiles, translationsBeside, Validator } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { librarianBehavior } from "./behavior.ts";
+import { booksCsv } from "./books-csv.ts";
 
 /** The library the app opens first, in the browser's private file system. */
 export const LIBRARY = "opfs:/City.library";
@@ -82,8 +84,16 @@ export async function start(): Promise<AppElement> {
   engines.register(new XmiDocumentEngine());
   const app = document.createElement("vn-app") as AppElement;
   app.style.height = "100%";
+  // Preferences, such as marking books without an author, kept in local storage under Librarian's own key.
+  app.setAttribute("preferences-key", "librarian");
   app.engines = engines;
-  app.customizations = { validator: Validator.fromAnnotations([ePackage]), behavior };
+  const csv = booksCsv(ePackage);
+  app.customizations = {
+    validator: Validator.fromAnnotations([ePackage]),
+    behavior,
+    importers: [csv.importer],
+    exporters: [csv.exporter],
+  };
   app.newRoot = () => make(ePackage, "Library", { name: "New Library" });
   document.body.append(app);
   if (await exists(LIBRARY.slice("opfs:/".length))) {

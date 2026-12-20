@@ -44,12 +44,16 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.find.FindMatch;
+import com.humanfactor.emf.vernacular.edit.find.FindQuery;
+import com.humanfactor.emf.vernacular.edit.find.FindResult;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.table.Column;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
+import com.humanfactor.emf.vernacular.examples.library.BooksCsv;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
@@ -58,7 +62,8 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 /**
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
- * decorators, navigator, table and problems on the desktop and in the browser. Run with
+ * decorators, navigator, table, derived values, initial values, choices, problems, Find results and
+ * the books CSV export on the desktop and in the browser. Run with
  * {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change both cores make.
  */
 class LibrarianAgreementTest {
@@ -104,7 +109,12 @@ class LibrarianAgreementTest {
 				"the desktop's report, in target/librarian-agreement.txt, differs from " + snapshot);
 	}
 
-	private String report() {
+	/** The searches both cores run: text in labels and values, and conditions, one of which applies to nothing. */
+	private static final List<FindQuery> QUERIES = List.of(FindQuery.text("austen"), FindQuery.text("nature"),
+			FindQuery.condition("no author"), FindQuery.condition("category = Fiction and no isbn"),
+			FindQuery.condition("overdue"));
+
+	private String report() throws IOException {
 		AdapterFactory adapterFactory = document.getLabelAdapterFactory();
 		Presentation presentation = Presentation.fromAnnotations();
 		EObject root = document.getRoot();
@@ -209,6 +219,22 @@ class LibrarianAgreementTest {
 		} finally {
 			problems.dispose();
 		}
+		lines.add("# Find");
+		for (FindQuery query : QUERIES) {
+			FindResult result = document.getFinder().find(root, query, adapterFactory);
+			lines.add(result.describe());
+			for (FindMatch match : result.matches()) {
+				lines.add("- " + label(adapterFactory, match.object()) + " | " + match.where());
+			}
+			if (result.problem() != null) {
+				lines.add("! " + result.problem());
+			}
+		}
+
+		lines.add("# Export: Books as CSV");
+		Path csv = folder.resolve("books.csv");
+		BooksCsv.EXPORTER.write(document, URI.createFileURI(csv.toString()));
+		lines.addAll(Files.readString(csv, StandardCharsets.UTF_8).lines().toList());
 		return String.join("\n", lines) + "\n";
 	}
 

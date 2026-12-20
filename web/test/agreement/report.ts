@@ -14,15 +14,26 @@ import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
 import { VernacularDocument } from "../../src/document.ts";
+import { FindQuery } from "../../src/find.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { nodeLabel, type TreeNode } from "../../src/navigator.ts";
 import { isEObject } from "../../src/path.ts";
 import { Validator, type Problem } from "../../src/validation.ts";
 import { librarianBehavior } from "../../examples/librarian/behavior.ts";
+import { booksCsv } from "../../examples/librarian/books-csv.ts";
 import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
 
 export const FIXTURE = new URL("City.library", import.meta.url);
 export const SNAPSHOT = new URL("librarian.txt", import.meta.url);
+
+/** The searches both cores run: text in labels and values, and conditions, one of which applies to nothing. */
+export const QUERIES = [
+  FindQuery.text("austen"),
+  FindQuery.text("nature"),
+  FindQuery.condition("no author"),
+  FindQuery.condition("category = Fiction and no isbn"),
+  FindQuery.condition("overdue"),
+];
 
 const SEVERITIES = { error: "Error", warning: "Warning", info: "Info" } as const;
 
@@ -126,6 +137,20 @@ export async function typeScriptReport(): Promise<string> {
       lines.push([SEVERITIES[problem.severity], presentation.labelText(problem.object), problem.feature?.name ?? "-",
         problem.message].join(" | "));
     }
+    lines.push("# Find");
+    for (const query of QUERIES) {
+      const result = model.find(query);
+      lines.push(result.describe());
+      for (const match of result.matches) {
+        lines.push(`- ${presentation.labelText(match.object)} | ${match.where}`);
+      }
+      if (result.problem !== null) {
+        lines.push(`! ${result.problem}`);
+      }
+    }
+
+    lines.push("# Export: Books as CSV");
+    lines.push(...(await (await model.exportWith(booksCsv(ePackage).exporter)).text()).split("\n").slice(0, -1));
     return lines.join("\n") + "\n";
   } finally {
     await model.close();

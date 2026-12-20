@@ -104,3 +104,58 @@ test("a change saved in Librarian is there when it's opened again", async () => 
   await second.getByRole("tab", { name: "Details" }).click();
   assert.equal(await second.getByRole("textbox", { name: "Pages" }).inputValue(), "500");
 });
+
+test("Librarian's preference is kept between visits, Find searches, and books export and import as CSV", async () => {
+  const shared = await context();
+  const first = await open(shared);
+  await first.getByRole("menuitem", { name: "Edit" }).click();
+  await first.getByRole("menuitem", { name: "Preferences…" }).click();
+  await first.getByRole("dialog", { name: "Preferences" }).getByRole("checkbox", { name: "Mark books without an author" }).uncheck();
+  await first.getByRole("dialog", { name: "Preferences" }).getByRole("button", { name: "Close" }).click();
+  await first.close();
+
+  const page = await open(shared);
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "B", exact: true }).click();
+  await page.getByRole("gridcell", { name: "Beowulf" }).waitFor();
+  assert.equal(await page.getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration").count(), 0,
+    "the preference turned off on the first visit is still off");
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("librarian") ?? "null")), { flagUnattributed: "false" });
+
+  await page.keyboard.press("Control+f");
+  const text = page.getByRole("searchbox", { name: "Find:" });
+  await text.fill("austen");
+  await text.press("Enter");
+  assert.deepEqual(await page.getByRole("grid", { name: "Matches" }).locator("tbody tr td:first-child").allTextContents(),
+    ["Jane Austen", "Emma by Jane Austen", "Persuasion by Jane Austen"]);
+
+  await page.evaluate(() => { (window as unknown as { showSaveFilePicker?: unknown }).showSaveFilePicker = undefined; });
+  const download = page.waitForEvent("download");
+  await page.getByRole("menuitem", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: "Export…" }).click();
+  const file = await download;
+  assert.equal(file.suggestedFilename(), "City.csv");
+  const chunks: Buffer[] = [];
+  for await (const chunk of await file.createReadStream()) {
+    chunks.push(chunk as Buffer);
+  }
+  assert.equal(Buffer.concat(chunks).toString(), [
+    "title,isbn,pages,category,author",
+    "Emma,9780141439587,474,Fiction,Jane Austen",
+    "Persuasion,9780141439686,,Fiction,Jane Austen",
+    "On the Origin of Species,,,Fiction,Charles Darwin",
+    "Beowulf,,,Fiction,",
+    "",
+  ].join("\n"));
+
+  await page.getByRole("menuitem", { name: "File" }).click();
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("menuitem", { name: "Import…" }).click();
+  await (await chooser).setFiles({ name: "more.csv", mimeType: "text/csv",
+    buffer: Buffer.from("title,isbn,pages,category,author\n\"Middlemarch, a Study\",,880,Fiction,George Eliot\n") });
+  await page.getByRole("status").filter({ hasText: "Imported more.csv" }).waitFor();
+  await page.getByRole("tab", { name: "People" }).click();
+  assert.ok((await page.getByRole("tree").getByRole("treeitem").allTextContents()).some((each) => each.includes("George Eliot")));
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).locator(".text").textContent(), "Undo Import from more.csv");
+});

@@ -206,11 +206,18 @@ Add book on a writer adds one by them, a new book starts out "Untitled", a book'
 library's writers, and a title loses the spaces around it. New Book opens the wizard the model file lays out, on
 the Book and Details pages. The browser tests and the agreement report use the same behavior.
 
+Books export to and import from CSV through File > Export and Import, as on the desktop
+(`examples/librarian/books-csv.ts`, the Java example's `BooksCsv`): title, ISBN, pages, category and author, after a
+header line, with a writer added for each author the library doesn't know yet, as one undoable import. Edit > Find
+searches the library, and Edit > Preferences turns off marking books without an author, kept in local storage under
+the key `librarian` between visits.
+
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
 object's label, tooltip and decorators, each navigator tab, the books table, each derived value, the initial
-values of each kind of object the library can hold, the choices each reference field offers, and the problems. The TypeScript core
+values of each kind of object the library can hold, the choices each reference field offers, the problems, the
+results of a few searches by text and by condition, and the books exported as CSV. The TypeScript core
 (`test/agreement.test.ts`) and the Java core (`LibrarianAgreementTest`, in Librarian's test bundle) each write that
 report and compare it with the snapshot, so a change to one core that the other doesn't make fails a build. For a
 change both make, rewrite the snapshot from either side: `UPDATE_SNAPSHOT=1 npm test`, or the Java test with
