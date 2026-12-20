@@ -24,6 +24,17 @@ import { loadXmi } from "@emf-sapwood/xmi";
 import { items } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { Decorator, parseCorner } from "./decorators.ts";
+import {
+  ARROWS,
+  DiagramDefinition,
+  Diagrams,
+  LINE_STYLES,
+  NODE_SHAPES,
+  Style,
+  type DiagramBuilder,
+  type EdgeBuilder,
+  type NodeBuilder,
+} from "./diagrams.ts";
 import { LabelTemplate } from "./label.ts";
 import { VERNACULAR_ECORE } from "./metamodel.ts";
 import { loadEcore } from "./metamodels.ts";
@@ -279,6 +290,7 @@ export class FileSettings {
   /** @internal */ readonly treeColumns = new Map<EClass, ColumnSettings[]>();
   /** @internal */ readonly wizards = new Map<EClass, PageSettings[]>();
   /** @internal */ readonly forms = new Map<EClass, PageSettings[]>();
+  /** @internal */ readonly diagrams = new Map<EClass, DiagramDefinition[]>();
   /** @internal */ readonly groupings = new Map<EStructuralFeature, GroupingSettings>();
   /** @internal */ readonly partitionings = new Map<EStructuralFeature, PartitioningSettings>();
   /** @internal */ readonly editors = new Map<EStructuralFeature, string>();
@@ -376,6 +388,11 @@ export class FileSettings {
     return this.forms.get(eClass) ?? [];
   }
 
+  /** The diagrams a class's objects can be opened as, declared on the class itself. */
+  diagramsOf(eClass: EClass): readonly DiagramDefinition[] {
+    return this.diagrams.get(eClass) ?? [];
+  }
+
   grouping(feature: EStructuralFeature): GroupingSettings | null {
     return this.groupings.get(feature) ?? null;
   }
@@ -463,6 +480,39 @@ function list(object: EObject, name: string): EObject[] {
   return items(object.eGet(name)) as EObject[];
 }
 
+/** The name of an enumeration attribute's value, or null when it has none. */
+function literal(object: EObject, name: string): string | null {
+  const value = object.eGet(name) as EEnumLiteral | null | undefined;
+  return value?.name ?? null;
+}
+
+function oneOf<T extends string>(values: readonly T[], name: string | null): T | null {
+  return values.find((each) => each === name) ?? null;
+}
+
+function number(object: EObject, name: string): number | null {
+  const value = object.eGet(name);
+  return typeof value === "number" ? value : null;
+}
+
+function styleCondition(style: EObject): string {
+  const condition = blankToNull(str(style, "condition"));
+  if (condition === null) {
+    throw new Error("a style has no condition");
+  }
+  return condition;
+}
+
+function styleOf(entry: EObject): Style {
+  return Style.of({
+    foreground: str(entry, "foreground"),
+    background: str(entry, "background"),
+    lineWidth: number(entry, "lineWidth"),
+    shape: entry.eIsSet("shape") ? oneOf(NODE_SHAPES, literal(entry, "shape")) : null,
+    lineStyle: entry.eIsSet("lineStyle") ? oneOf(LINE_STYLES, literal(entry, "lineStyle")) : null,
+  });
+}
+
 function blankToNull(text: string | null): string | null {
   return text === null || text.trim() === "" ? null : text;
 }
@@ -533,10 +583,7 @@ function descendants(rootType: EClass): EClass[] {
   return [...found];
 }
 
-/**
- * Checks model files against a package and combines them, collecting every mistake before giving up. Diagrams, which
- * the browser doesn't show yet, are read but not checked.
- */
+/** Checks model files against a package and combines them, collecting every mistake before giving up. */
 class FileChecker {
   readonly #ePackage: EPackage;
   readonly #base: string;
@@ -847,6 +894,10 @@ class FileChecker {
         this.#checkPages(pages, eClass, kind, (result, checked) => result[map].set(eClass, checked));
       }
     }
+    const diagrams = list(entry, "diagrams");
+    if (diagrams.length > 0) {
+      this.#checkDiagrams(diagrams, eClass);
+    }
     const featureNames = new Set<string>();
     for (const featureEntry of list(entry, "features")) {
       const name = str(featureEntry, "name");
@@ -863,6 +914,98 @@ class FileChecker {
         this.#addFeature(featureEntry, feature);
       }
     }
+  }
+
+  #checkDiagrams(entries: EObject[], eClass: EClass): void {
+    const checked: DiagramDefinition[] = [];
+    const names = new Set<string>();
+    let ok = true;
+    for (const entry of entries) {
+      const where = `${eClass.name}'s diagram ${quote(str(entry, "name"))}`;
+      const name = this.#text(`${where}'s name`, str(entry, "name"));
+      if (name === null) {
+        if (blankToNull(str(entry, "name")) === null) {
+          this.#error(`${eClass.name}'s diagram has no name`);
+        }
+        ok = false;
+        continue;
+      }
+      if (names.has(name)) {
+        this.#error(`${where} is declared twice`);
+        ok = false;
+        continue;
+      }
+      names.add(name);
+      try {
+        const builder: DiagramBuilder = DiagramDefinition.on(eClass, name)
+          .layout(Diagrams.layout(literal(entry, "layout") ?? "tree"));
+        for (const node of list(entry, "nodes")) {
+          builder.node(str(node, "path") ?? "", (configure) => this.#node(configure, node));
+        }
+        for (const edge of list(entry, "edges")) {
+          builder.edge(this.#diagramClass(str(edge, "source")), str(edge, "reference") ?? "",
+            (configure) => this.#edge(configure, edge));
+        }
+        checked.push(builder.build());
+      } catch (e) {
+        this.#error(`${where}: ${(e as Error).message}`);
+        ok = false;
+      }
+    }
+    if (ok) {
+      this.#setting((result) => result.diagrams.set(eClass, checked));
+    }
+  }
+
+  #node(node: NodeBuilder, entry: EObject): void {
+    if (blankToNull(str(entry, "type")) !== null) {
+      node.type(this.#diagramClass(str(entry, "type")));
+    }
+    const tool = entry.eGet("tool");
+    if (typeof tool === "boolean") {
+      node.tool(tool);
+    }
+    node.style(Style.of({
+      shape: oneOf(NODE_SHAPES, literal(entry, "shape")) ?? "rectangle",
+      width: number(entry, "width"),
+      height: number(entry, "height"),
+      foreground: str(entry, "foreground"),
+      background: str(entry, "background"),
+    }));
+    for (const style of list(entry, "styles")) {
+      node.when(styleCondition(style), styleOf(style));
+    }
+    for (const nested of list(entry, "nodes")) {
+      node.node(str(nested, "path") ?? "", (configure) => this.#node(configure, nested));
+    }
+  }
+
+  #edge(edge: EdgeBuilder, entry: EObject): void {
+    const tool = entry.eGet("tool");
+    if (typeof tool === "boolean") {
+      edge.tool(tool);
+    }
+    edge.style(Style.of({
+      lineStyle: oneOf(LINE_STYLES, literal(entry, "lineStyle")) ?? "solid",
+      lineWidth: number(entry, "lineWidth"),
+      arrow: oneOf(ARROWS, literal(entry, "arrow")) ?? "open",
+      foreground: str(entry, "foreground"),
+    }));
+    for (const style of list(entry, "styles")) {
+      edge.when(styleCondition(style), styleOf(style));
+    }
+  }
+
+  /** A class a diagram names, in the described package. */
+  #diagramClass(name: string | null): EClass {
+    if (name === null || name.trim() === "") {
+      throw new Error("an edge names no class");
+    }
+    const classifier = this.#ePackage.getEClassifier(name.trim());
+    if (!(classifier instanceof EClass)) {
+      throw new Error(`${this.#ePackage.name} has no class ${quote(name.trim())}${suggestion(name.trim(), this.#classes())}`);
+    }
+    return classifier;
   }
 
   #checkDecorators(entries: EObject[], eClass: EClass): void {

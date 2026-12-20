@@ -18,8 +18,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -44,6 +46,9 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
+import com.humanfactor.emf.vernacular.edit.diagram.Style;
 import com.humanfactor.emf.vernacular.edit.find.FindMatch;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
@@ -235,6 +240,19 @@ class LibrarianAgreementTest {
 		Path csv = folder.resolve("books.csv");
 		BooksCsv.EXPORTER.write(document, URI.createFileURI(csv.toString()));
 		lines.addAll(Files.readString(csv, StandardCharsets.UTF_8).lines().toList());
+
+		for (DiagramDefinition diagram : document.getDiagrams().getDiagrams(root.eClass())) {
+			lines.add("# Diagram: " + diagram.name() + " (" + lower(diagram.layout()) + ")");
+			DiagramContent content = diagram.content(root);
+			for (DiagramContent.Node node : content.nodes()) {
+				String inside = node.parent() == null ? "" : " in " + label(adapterFactory, node.parent());
+				lines.add("- " + label(adapterFactory, node.object()) + inside + " | " + styleText(node.style()));
+			}
+			for (DiagramContent.Edge edge : content.edges()) {
+				lines.add("- " + label(adapterFactory, edge.source()) + " -" + edge.definition().reference().getName()
+						+ "-> " + label(adapterFactory, edge.target()) + " | " + styleText(edge.style()));
+			}
+		}
 		return String.join("\n", lines) + "\n";
 	}
 
@@ -254,6 +272,17 @@ class LibrarianAgreementTest {
 	private static String imageName(Object image) {
 		String text = String.valueOf(image);
 		return text.substring(text.lastIndexOf('/') + 1);
+	}
+
+	/** A style's values in a fixed order, with - for what is unset, as the TypeScript report writes them. */
+	private static String styleText(Style style) {
+		return Stream.of(lower(style.shape()), style.width(), style.height(), style.foreground(), style.background(),
+				lower(style.lineStyle()), style.lineWidth(), lower(style.arrow()))
+				.map(value -> value == null ? "-" : String.valueOf(value)).collect(Collectors.joining(" "));
+	}
+
+	private static String lower(Enum<?> value) {
+		return value == null ? null : value.name().toLowerCase(Locale.ROOT);
 	}
 
 	private static String nonNull(String text) {

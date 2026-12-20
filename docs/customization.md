@@ -1581,17 +1581,34 @@ declared styles, edges for the declared references, compartments, and the same e
 from a palette, connect, reconnect, delete, direct edit, context menus), each change one undoable
 command. Creation tools open stage 24's wizard when the class has one.
 
+**Built:** the declaration is ported to `diagrams.ts`, with the desktop's names: `DiagramDefinition.on(...)`
+builds a diagram in code, `Diagrams` finds a class's diagrams in code, the model file and the `diagram` presentation
+annotation (one of a class's own hides a supertype's of the same name), and `content(root)` works out the nodes,
+nested nodes, edges and each one's style, as `DiagramContent` does on the desktop. The model file's diagrams are now
+checked like the rest of the file, with the desktop's messages, and a document has `diagrams` among its
+customizations.
+
 **Rendering and layout.** A `vn-diagram` element draws the diagram as SVG. It is Vernacular's
 own, like the desktop's GEF editor, rather than a diagram library with its own look and model.
 Automatic layout comes from elkjs, the Eclipse Layout Kernel in JavaScript (EPL-2.0, on npm).
 Zest's algorithms map onto ELK's (tree to mrtree, spring to force, grid to box, radial to
-radial), so one declaration lays out alike on both platforms, though not to the pixel.
+radial), so one declaration lays out alike on both platforms, though not to the pixel. elkjs is
+large, so it is loaded only when the first diagram opens and runs in a web worker, so a layout
+doesn't hold up the page; apps without diagrams never load it.
+
+**Where diagrams open.** In `vn-app`, a diagram opens as a tab beside the tables and form, as
+the desktop opens one as an editor tab: from a Diagram menu or an object's context menu, which
+list the diagrams its class declares. Several can be open at once, and closing one keeps its
+positions.
 
 **Positions moved by hand** are kept per user, as on the desktop: in the browser's storage, keyed
 by the document's URI and the diagram's name, never in the model or on a Vellum server.
 
 **Agreement.** The report adds each diagram's nodes and edges for Librarian: what is shown and
 connected, not where.
+
+**Built:** for each of the library's diagrams, the report lists every node, with the node it is inside, and every
+edge, each with its style as declared and as its conditions change it.
 
 ## Decisions
 

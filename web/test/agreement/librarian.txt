@@ -83,3 +83,18 @@ Pride and Prejudice,,,Fiction,Jane Austen
 Anonymous,,,History,
 Anonymous,,,Biography,
 ,,12,Fiction,
+# Diagram: Writers and books (spring)
+- Jane Austen | ellipse - - - #e6eefc - - -
+- Charles Darwin | ellipse - - - #e6eefc - - -
+-  | ellipse - - - #e6eefc - - -
+- Emma by Jane Austen | rounded - - - #fff6d8 - - -
+- Persuasion by Jane Austen | rounded - - - #fff6d8 - - -
+- On the Origin of Species by Charles Darwin | rounded - - - #fff6d8 - - -
+- Pride and Prejudice by Jane Austen | rounded - - - #fff6d8 - - -
+- Anonymous | rounded - - #b42318 #fff6d8 - - -
+- Anonymous | rounded - - #b42318 #fff6d8 - - -
+-  | rounded - - #b42318 #fff6d8 - - -
+- Emma by Jane Austen -author-> Jane Austen | - - - - - solid 1 open
+- Persuasion by Jane Austen -author-> Jane Austen | - - - - - solid 1 open
+- On the Origin of Species by Charles Darwin -author-> Charles Darwin | - - - - - solid 1 open
+- Pride and Prejudice by Jane Austen -author-> Jane Austen | - - - - - solid 1 open

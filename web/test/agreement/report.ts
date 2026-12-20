@@ -13,6 +13,7 @@ import { create, EClass, EReference, MemoryURIHandler, type EObject } from "@emf
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
+import { Style } from "../../src/diagrams.ts";
 import { VernacularDocument } from "../../src/document.ts";
 import { FindQuery } from "../../src/find.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
@@ -45,6 +46,12 @@ function imageName(image: unknown): string {
 
 function libraryClass(ePackage: { getEClassifier(name: string): unknown }): EClass {
   return ePackage.getEClassifier("Library") as EClass;
+}
+
+/** A style's values in a fixed order, with - for what is unset. */
+function styleText(style: Style): string {
+  return [style.shape, style.width, style.height, style.foreground, style.background, style.lineStyle, style.lineWidth,
+    style.arrow].map((value) => value ?? "-").join(" ");
 }
 
 export async function typeScriptReport(): Promise<string> {
@@ -151,6 +158,19 @@ export async function typeScriptReport(): Promise<string> {
 
     lines.push("# Export: Books as CSV");
     lines.push(...(await (await model.exportWith(booksCsv(ePackage).exporter)).text()).split("\n").slice(0, -1));
+
+    for (const diagram of model.diagrams.diagramsOf(model.root.eClass())) {
+      lines.push(`# Diagram: ${diagram.name} (${diagram.layout})`);
+      const content = diagram.content(model.root);
+      for (const node of content.nodes) {
+        const inside = node.parent === null ? "" : ` in ${presentation.labelText(node.parent)}`;
+        lines.push(`- ${presentation.labelText(node.object)}${inside} | ${styleText(node.style())}`);
+      }
+      for (const edge of content.edges) {
+        lines.push(`- ${presentation.labelText(edge.source)} -${edge.definition.reference.name}-> `
+          + `${presentation.labelText(edge.target)} | ${styleText(edge.style())}`);
+      }
+    }
     return lines.join("\n") + "\n";
   } finally {
     await model.close();
