@@ -6,8 +6,9 @@
 //
 // SPDX-License-Identifier: EPL-2.0
 
-// Builds Librarian for the browser into a folder of static files (dist/ unless one is given): the page, one script,
-// and the desktop example's model folder, which the page reads at run time.
+// Builds Librarian for the browser into a folder of static files (dist/ unless one is given): the page, its script, the
+// chunks the script loads only when needed (elkjs, when a diagram first opens), and the desktop example's model folder,
+// which the page reads at run time.
 import { cpSync, mkdirSync, rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
@@ -30,8 +31,11 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 await build({
   entryPoints: [`${here}main.ts`],
-  outfile: `${out}/librarian.js`,
+  outdir: out,
+  entryNames: "librarian",
+  chunkNames: "chunks/[name]-[hash]",
   bundle: true,
+  splitting: true,
   format: "esm",
   target: "chrome120",
   sourcemap: true,

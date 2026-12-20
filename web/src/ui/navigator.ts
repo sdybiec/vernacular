@@ -19,6 +19,7 @@ import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { NewChild } from "../document.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
 
 interface Row {
@@ -363,7 +364,8 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
     const actions = objects.length === 0 ? [] : model.actionsFor(objects);
     const children = parent === null ? [] : model.newChildren(parent)
       .filter((child) => node.kind === "object" || child.reference === node.reference);
-    if (actions.length + children.length === 0) {
+    const diagrams = node.kind === "object" && objects.length === 1 ? model.diagrams.diagramsOf(objects[0].eClass()) : [];
+    if (actions.length + children.length + diagrams.length === 0) {
       return;
     }
     this.root.querySelector('[role="menu"]')?.remove();
@@ -399,6 +401,15 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
             this.render();
           });
         },
+      })),
+      ...diagrams.map((diagram) => ({
+        label: `Open Diagram: ${diagram.name}`,
+        reason: null,
+        run: () => this.dispatchEvent(new CustomEvent<OpenDiagramDetail>(OPEN_DIAGRAM_EVENT, {
+          detail: { object: objects[0], diagram },
+          bubbles: true,
+          composed: true,
+        })),
       })),
     ];
     const items = entries.map((entry) => {

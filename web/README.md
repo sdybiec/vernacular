@@ -117,7 +117,30 @@ const content = document.diagrams.diagramsOf(library)[0].content(document.root);
 ```
 
 `content.nodes` are the objects shown, each with the node it is inside and its style; `content.edges` the lines
-between them. Drawing them comes in a later pull request.
+between them.
+
+`<vn-diagram>` draws one diagram of one object as SVG, and `vn-app` opens diagrams as tabs beside the table and
+form: Diagram > Open Diagram… for the selected object, or the document's root when the selected object's class has
+none, or Open Diagram in an object's context menu in the navigator. Nodes show the document's labels, icons,
+decorators and tooltips in their declared shapes and colors; nested nodes are stacked inside theirs; edges are
+straight lines with the declared line style and arrowhead. The nodes are a listbox: clicking one, or moving to it
+with the arrow keys, selects its object everywhere, and each node tells screen readers where its edges lead.
+
+Top-level nodes are laid out by [elkjs](https://github.com/kieler/elkjs), the Eclipse Layout Kernel in JavaScript
+(EPL-2.0), with ELK's counterparts of the desktop's Zest layouts: `tree` as mrtree, `spring` as force, `radial` as
+radial, `grid` and `manual` as box. elkjs is loaded only when the first diagram is laid out, so apps without diagrams
+never load it. By default it runs in the page; to run it in a web worker, serve `elkjs/lib/elk-worker.min.js` and
+say where:
+
+```ts
+setDefaultLayoutEngine(elkEngine({ workerUrl: "/elk-worker.js" }));
+```
+
+A top-level node dragged to a new place stays there: places are kept per user in local storage, under
+`vernacular.diagram:` and the document's URI, by diagram, the object it is of, and the node's object, never in the
+model. Arrange All forgets them and lays the diagram out again. The toolbar also zooms. Closing a diagram's tab
+(its × button, Diagram > Close Diagram, or Delete on the tab) keeps its places; a diagram whose object is deleted
+closes.
 
 ## The user interface
 

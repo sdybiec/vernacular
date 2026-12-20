@@ -28,7 +28,8 @@
     "@emf-sapwood/storage": "^0.4.0",
     "@emf-sapwood/validation": "0.4.0",
     "@emf-sapwood/xmi": "0.4.0",
-    "@humanfactor/bindery-web": "file:../../bindery/web"
+    "@humanfactor/bindery-web": "file:../../bindery/web",
+    "elkjs": "0.12.2"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

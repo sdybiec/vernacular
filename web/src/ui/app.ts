@@ -9,9 +9,10 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export) and Edit (Undo, Redo, Find,
- * Preferences) menus following the WAI-ARIA menu bar pattern, and the navigator, a table, a form, and the problems and
- * Find as tabs below them, kept in step by what is selected. Preference values are kept in local storage, under the
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Find,
+ * Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA menu bar pattern, and
+ * the navigator, a table, a form, and the problems and Find as tabs below them, kept in step by what is selected.
+ * Diagrams open as tabs beside the table and form. Preference values are kept in local storage, under the
  * `preferences-key` attribute's key or one for the page's path.
  */
 
@@ -22,7 +23,9 @@ import { VernacularDocument, type Customizations, type DocumentChange } from "..
 import { LocalPreferenceStore, Preferences } from "../preferences.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
+import type { DiagramDefinition } from "../diagrams.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
 import { NavigatorElement } from "./navigator.ts";
@@ -32,7 +35,7 @@ import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "find"
-  | "preferences";
+  | "preferences" | "open-diagram" | "arrange-all" | "close-diagram";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -84,7 +87,14 @@ const STYLE = `
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
 .shortcut { color: var(--vn-muted, #6e6e73); }
 vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
-.main { grid-area: main; display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.main { grid-area: main; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.main > .tabs { display: flex; align-items: stretch; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+.main > .tabs[hidden] { display: none; }
+.main > .tabs [role="tablist"] { border-bottom: 0; flex: 1; overflow-x: auto; }
+.main > .tabs .close { font: inherit; border: 0; background: none; padding: 0 10px; color: inherit; }
+.views { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
+.views[hidden], .diagram[hidden] { display: none; }
+.diagram { min-height: 0; display: grid; }
 vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
 .bottom { grid-area: problems; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--vn-border, #d2d2d7); }
 [role="tablist"] { display: flex; gap: 2px; padding: 2px 4px 0; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
@@ -126,6 +136,15 @@ export class AppElement extends HTMLElement {
   readonly problems = new ProblemsElement();
   readonly findView = new FindElement();
   readonly #tabs: HTMLButtonElement[] = [];
+  /** The tabs beside the table and form: the table and form first, then each open diagram. */
+  readonly #mainTabs: HTMLElement;
+  readonly #mainTablist: HTMLElement;
+  readonly #closeDiagram: HTMLButtonElement;
+  readonly #viewsPanel: HTMLElement;
+  readonly #main: HTMLElement;
+  #diagrams: { readonly view: DiagramElement; readonly tab: HTMLButtonElement; readonly panel: HTMLElement }[] = [];
+  /** The diagram shown, or null for the table and form. */
+  #shownDiagram: DiagramElement | null = null;
   readonly #panels: HTMLElement[] = [];
   readonly #menubar: HTMLElement;
   readonly #title: HTMLElement;
@@ -142,10 +161,26 @@ export class AppElement extends HTMLElement {
     this.#menubar = el("div", { role: "menubar", "aria-label": "Application" });
     this.#title = el("span", { class: "title" });
     this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
-    this.root.append(style, this.#menubar, this.navigator, el("div", { class: "main" }, this.table, this.formView),
-      this.#buildTabs(), this.#status);
+    this.#mainTablist = el("div", { role: "tablist", "aria-label": "Views" });
+    this.#closeDiagram = el("button", { type: "button", class: "close", title: "Close the diagram" }, "×");
+    this.#closeDiagram.addEventListener("click", () => this.closeDiagram());
+    this.#mainTabs = el("div", { class: "tabs", hidden: true }, this.#mainTablist, this.#closeDiagram);
+    this.#viewsPanel = el("div", { class: "views", role: "tabpanel", id: "vn-panel-views", "aria-labelledby": "vn-tab-views" },
+      this.table, this.formView);
+    this.#main = el("div", { class: "main" }, this.#mainTabs, this.#viewsPanel);
+    const viewsTab = el("button", { type: "button", role: "tab", id: "vn-tab-views", "aria-controls": "vn-panel-views" },
+      "Table and form");
+    viewsTab.addEventListener("click", () => this.#showMain(null));
+    viewsTab.addEventListener("keydown", (event) => this.#mainTabKey(event, 0));
+    this.#mainTablist.append(viewsTab);
+    this.root.append(style, this.#menubar, this.navigator, this.#main, this.#buildTabs(), this.#status);
     this.#buildMenus();
+    this.#showMain(null);
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
+    this.root.addEventListener(OPEN_DIAGRAM_EVENT, (event) => {
+      const { object, diagram } = (event as CustomEvent<OpenDiagramDetail>).detail;
+      this.openDiagram(object, diagram);
+    });
     this.addEventListener("keydown", (event) => this.#shortcut(event));
   }
 
@@ -165,6 +200,9 @@ export class AppElement extends HTMLElement {
   set model(model: VernacularDocument | null) {
     this.#stop?.();
     this.#stop = null;
+    for (const each of [...this.#diagrams]) {
+      this.closeDiagram(each.view);
+    }
     this.#model = model;
     for (const view of this.#views()) {
       view.model = model;
@@ -196,7 +234,113 @@ export class AppElement extends HTMLElement {
   }
 
   #views() {
-    return [this.navigator, this.table, this.formView, this.problems, this.findView];
+    return [this.navigator, this.table, this.formView, this.problems, this.findView, ...this.#diagrams.map((each) => each.view)];
+  }
+
+  /** The diagrams open, in their tabs' order. */
+  get diagrams(): readonly DiagramElement[] {
+    return this.#diagrams.map((each) => each.view);
+  }
+
+  /** The diagram shown, or null when the table and form are. */
+  get shownDiagram(): DiagramElement | null {
+    return this.#shownDiagram;
+  }
+
+  /** Opens a diagram of an object in a tab beside the table and form, or shows its tab if it is open already. */
+  openDiagram(object: EObject, diagram: DiagramDefinition): DiagramElement {
+    const open = this.#diagrams.find((each) => each.view.object === object && each.view.diagram === diagram);
+    if (open !== undefined) {
+      this.#showMain(open.view);
+      return open.view;
+    }
+    const view = new DiagramElement();
+    view.model = this.#model;
+    view.diagram = diagram;
+    view.object = object;
+    view.selection = this.navigator.selection;
+    const id = `vn-diagram-${++this.#diagramCount}`;
+    const tab = el("button", { type: "button", role: "tab", id: `${id}-tab`, "aria-controls": `${id}-panel` }, view.heading);
+    const panel = el("div", { class: "diagram", role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab` }, view);
+    tab.addEventListener("click", () => this.#showMain(view));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key === "Delete") {
+        event.preventDefault();
+        this.closeDiagram(view);
+        return;
+      }
+      this.#mainTabKey(event, this.#diagrams.findIndex((each) => each.view === view) + 1);
+    });
+    this.#diagrams.push({ view, tab, panel });
+    this.#mainTablist.append(tab);
+    this.#main.append(panel);
+    this.#showMain(view);
+    this.#refresh();
+    return view;
+  }
+
+  #diagramCount = 0;
+
+  /** Closes a diagram's tab, the one shown if none is given; where its nodes were moved stays kept. */
+  closeDiagram(view: DiagramElement | null = this.#shownDiagram): void {
+    const index = this.#diagrams.findIndex((each) => each.view === view);
+    if (index < 0) {
+      return;
+    }
+    const [closed] = this.#diagrams.splice(index, 1);
+    closed.tab.remove();
+    closed.panel.remove();
+    closed.view.model = null;
+    if (this.#shownDiagram === closed.view) {
+      this.#showMain(this.#diagrams[index - 1]?.view ?? this.#diagrams[index]?.view ?? null);
+    }
+    this.#refresh();
+  }
+
+  #showMain(view: DiagramElement | null): void {
+    this.#shownDiagram = view;
+    this.#mainTabs.hidden = this.#diagrams.length === 0;
+    this.#closeDiagram.hidden = view === null;
+    if (view !== null) {
+      this.#closeDiagram.setAttribute("aria-label", `Close ${view.heading}`);
+    }
+    const tabs = [...this.#mainTablist.children] as HTMLElement[];
+    tabs.forEach((tab, i) => {
+      const shown = i === 0 ? view === null : this.#diagrams[i - 1].view === view;
+      tab.setAttribute("aria-selected", String(shown));
+      tab.tabIndex = shown ? 0 : -1;
+    });
+    this.#viewsPanel.hidden = view !== null;
+    for (const each of this.#diagrams) {
+      each.panel.hidden = each.view !== view;
+    }
+    this.#refresh();
+  }
+
+  #mainTabKey(event: KeyboardEvent, index: number): void {
+    const count = this.#diagrams.length + 1;
+    const to = moveIndex(event.key, index, count, "ArrowLeft", "ArrowRight");
+    if (to !== null) {
+      event.preventDefault();
+      this.#showMain(to === 0 ? null : this.#diagrams[to - 1].view);
+      (this.#mainTablist.children[to] as HTMLElement).focus();
+    }
+  }
+
+  /** The object Open Diagram opens a diagram of: the one selected if it has any, else the document's root. */
+  #diagramTarget(): { object: EObject; diagrams: readonly DiagramDefinition[] } | null {
+    const model = this.#model;
+    if (model === null) {
+      return null;
+    }
+    const selected = this.navigator.selection.length === 1 ? this.navigator.selection[0] : null;
+    for (const object of selected === null ? [model.root] : [selected, model.root]) {
+      const diagrams = model.diagrams.diagramsOf(object.eClass());
+      if (diagrams.length > 0) {
+        return { object, diagrams };
+      }
+    }
+    return null;
   }
 
   #buildTabs(): HTMLElement {
@@ -308,6 +452,23 @@ export class AppElement extends HTMLElement {
       case "preferences":
         await this.#showPreferences();
         return;
+      case "open-diagram": {
+        const target = this.#diagramTarget();
+        if (target !== null) {
+          const label = model!.presentation.labelText(target.object);
+          const diagram = await this.#choose("Open Diagram", target.diagrams, `Open a diagram of ${label}`);
+          if (diagram !== null) {
+            this.openDiagram(target.object, diagram);
+          }
+        }
+        return;
+      }
+      case "arrange-all":
+        await this.#shownDiagram?.arrangeAll();
+        return;
+      case "close-diagram":
+        this.closeDiagram();
+        return;
       case "save":
         if (model !== null) {
           await model.save();
@@ -414,12 +575,12 @@ export class AppElement extends HTMLElement {
   }
 
   /** The only choice, or the one the user picks in a dialog; null if there is none or they cancel. */
-  #choose<T extends { readonly name: string }>(title: string, choices: readonly T[]): Promise<T | null> {
+  #choose<T extends { readonly name: string }>(title: string, choices: readonly T[], prompt = `${title} as`): Promise<T | null> {
     if (choices.length <= 1) {
       return Promise.resolve(choices[0] ?? null);
     }
     return new Promise((resolve) => {
-      const heading = el("h2", { id: "vn-choose-title" }, `${title} as`);
+      const heading = el("h2", { id: "vn-choose-title" }, prompt);
       const list = el("ul");
       const cancel = el("button", { type: "button" }, "Cancel");
       const dialog = el("dialog", { "aria-labelledby": "vn-choose-title" }, heading, list, el("div", { class: "buttons" }, cancel));
@@ -476,6 +637,16 @@ export class AppElement extends HTMLElement {
   }
 
   #changed(change: DocumentChange): void {
+    if (change === "model") {
+      // A diagram whose object was deleted closes; the others' tabs show their objects' labels as they are now.
+      for (const each of [...this.#diagrams]) {
+        if (each.view.object?.eResource() == null) {
+          this.closeDiagram(each.view);
+        } else {
+          each.tab.textContent = each.view.heading;
+        }
+      }
+    }
     if (change === "model" || change === "preferences") {
       // Rows may have gone or come; show the selection's reference again.
       this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
@@ -554,6 +725,11 @@ export class AppElement extends HTMLElement {
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
           shown: () => Preferences.default.allDeclared().length > 0 },
+      ]],
+      ["Diagram", [
+        { command: "open-diagram", label: () => "Open Diagram…", enabled: () => this.#diagramTarget() !== null, shortcut: null },
+        { command: "arrange-all", label: () => "Arrange All", enabled: () => this.#shownDiagram !== null, shortcut: null },
+        { command: "close-diagram", label: () => "Close Diagram", enabled: () => this.#shownDiagram !== null, shortcut: null },
       ]],
     ];
     const buttons: HTMLButtonElement[] = [];

@@ -13,6 +13,8 @@ import { chromium, type Browser, type Page } from "playwright";
 import { librarianText } from "../fixtures.ts";
 
 const web = fileURLToPath(new URL("../../", import.meta.url));
+/** elkjs's worker, served at /elk-worker.js, where the harness lays diagrams out. */
+const elkWorker = fileURLToPath(new URL("../../node_modules/elkjs/lib/elk-worker.min.js", import.meta.url));
 
 // Bindery's web package is linked by path and has its own copy of Sapwood: send every Sapwood import to this
 // package's copy, as test/dedupe.ts does under Node.
@@ -51,6 +53,8 @@ export async function librarianPage(): Promise<Page> {
   const script = await harness();
   await page.route("http://localhost/**", (route) => route.request().url().endsWith("/harness.js")
     ? route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script })
+    : route.request().url().endsWith("/elk-worker.js")
+    ? route.fulfill({ contentType: "text/javascript; charset=utf-8", path: elkWorker })
     : route.fulfill({ contentType: "text/html; charset=utf-8",
       body: "<!DOCTYPE html><html lang=\"en\"><head><title>Librarian</title><script src=\"/harness.js\"></script></head><body></body></html>" }));
   await page.goto("http://localhost/");
