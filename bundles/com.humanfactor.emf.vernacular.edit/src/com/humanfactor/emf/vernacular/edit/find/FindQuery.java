@@ -9,7 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.edit.find;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -38,7 +38,8 @@ public final class FindQuery {
 	private final String text;
 	private final String conditionText;
 	private final Predicate<EObject> predicate;
-	private final Map<EClass, Optional<Condition>> conditions = new HashMap<>();
+	// In the order the classes were tried, so the reason a condition applies to nothing names the first.
+	private final Map<EClass, Optional<Condition>> conditions = new LinkedHashMap<>();
 
 	private FindQuery(String text, String conditionText, Predicate<EObject> predicate) {
 		this.text = text;
@@ -113,7 +114,7 @@ public final class FindQuery {
 		return conditionText == null || conditions.values().stream().anyMatch(Optional::isPresent);
 	}
 
-	/** Why the written condition did not apply, from one of the classes tried, or {@code null}. */
+	/** Why the written condition did not apply, from the first class tried that it does not apply to, or {@code null}. */
 	String whyNotApplied() {
 		for (EClass eClass : conditions.keySet()) {
 			try {

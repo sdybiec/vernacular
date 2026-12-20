@@ -1568,6 +1568,11 @@ where the desktop has Window > Preferences, as its menu bar has no Window menu. 
 
 **Agreement.** The report adds Find results for a few text and condition queries.
 
+**Built:** the report lists, for two searches by text and three by condition (one that applies to nothing), the
+summary, each match with where it matched, and the reason a condition applies to nothing; and the books as Librarian
+exports them to CSV, which the browser example now does with a port of the desktop's `BooksCsv`. The browser
+Librarian also imports books from CSV, and keeps its preference in local storage under its own key.
+
 ### Stage 26: diagrams
 
 The diagrams the model file declares for the desktop (stage 20) open in the browser too, from

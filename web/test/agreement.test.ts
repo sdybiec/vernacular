@@ -8,7 +8,7 @@
 
 // The TypeScript core shows Librarian's agreement library as the snapshot says, which the Java core also checks
 // (LibrarianAgreementTest): one model file, the same labels, decorators, navigator, table, derived values, initial
-// values, choices and problems.
+// values, choices, problems, Find results and the books exported as CSV.
 // UPDATE_SNAPSHOT=1 rewrites the snapshot, for a change both cores make.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";

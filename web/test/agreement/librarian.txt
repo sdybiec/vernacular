@@ -57,3 +57,29 @@ Error |  | name | Name must not be blank.
 Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
 Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
 Error |  | title | Title must not be blank.
+# Find
+4 matches for "austen"
+- Jane Austen | Label
+- Emma by Jane Austen | Label
+- Persuasion by Jane Austen | Label
+- Pride and Prejudice by Jane Austen | Label
+1 match for "nature"
+- On the Origin of Species by Charles Darwin | Category
+3 matches for "no author"
+- Anonymous | Condition
+- Anonymous | Condition
+-  | Condition
+2 matches for "category = Fiction and no isbn"
+- Pride and Prejudice by Jane Austen | Condition
+-  | Condition
+No matches for "overdue"
+! The condition "overdue" doesn't apply to anything here: Condition 'overdue' for Library: Library has no feature 'overdue'
+# Export: Books as CSV
+title,isbn,pages,category,author
+Emma,9780141439587,474,Fiction,Jane Austen
+Persuasion,123,,Fiction,Jane Austen
+On the Origin of Species,9780451529060,20000,Science,Charles Darwin
+Pride and Prejudice,,,Fiction,Jane Austen
+Anonymous,,,History,
+Anonymous,,,Biography,
+,,12,Fiction,
