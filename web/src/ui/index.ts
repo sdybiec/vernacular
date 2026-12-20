@@ -25,6 +25,7 @@ import { TableElement } from "./table.ts";
 
 export * from "./app.ts";
 export * from "./base.ts";
+export * from "./delete.ts";
 export * from "./diagram.ts";
 export * from "./find.ts";
 export * from "./form.ts";

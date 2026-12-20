@@ -159,3 +159,29 @@ test("Librarian's preference is kept between visits, Find searches, and books ex
   await page.getByRole("menuitem", { name: "Edit" }).click();
   assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).locator(".text").textContent(), "Undo Import from more.csv");
 });
+
+test("Delete in Librarian refuses a writer with books, and deletes a book as one step that undoes", async () => {
+  const page = await open(await context());
+  await page.getByRole("tab", { name: "People" }).click();
+  const austen = page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Jane Austen" }).first();
+  await austen.click({ button: "right" });
+  await page.getByRole("menu", { name: "Actions" }).getByRole("menuitem", { name: "Delete" }).click();
+  const refusal = page.getByRole("alertdialog", { name: "Cannot Delete" });
+  await refusal.waitFor();
+  assert.match(await refusal.textContent() ?? "", /cannot be deleted while other objects refer to (it|them):.*the author of Emma/s);
+  await refusal.getByRole("button", { name: "OK" }).click();
+  await refusal.waitFor({ state: "detached" });
+  assert.ok(await austen.isVisible(), "the writer stays");
+
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).press("ArrowRight");
+  const emma = page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Emma" }).first();
+  await emma.click();
+  await emma.press("Delete");
+  await page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Emma" }).waitFor({ state: "detached" });
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: /^Undo/ }).locator(".text").textContent(), "Undo Delete Emma by Jane Austen");
+  await page.getByRole("menuitem", { name: /^Undo/ }).click();
+  await page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Emma" }).first().waitFor();
+});

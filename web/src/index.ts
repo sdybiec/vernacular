@@ -14,6 +14,7 @@ export * from "./reactions.ts";
 export * from "./columns.ts";
 export * from "./condition.ts";
 export * from "./decorators.ts";
+export * from "./deletion.ts";
 export * from "./dependencies.ts";
 export * from "./diagram-layout.ts";
 export * from "./diagrams.ts";

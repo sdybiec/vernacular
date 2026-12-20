@@ -425,3 +425,37 @@ test("preferences in categories have pages of their own, and a value of the wron
   await dialog.getByRole("button", { name: "Close" }).click();
   assert.equal(await dialog.count(), 0);
 });
+
+test("Edit > Delete deletes what the navigator has selected, and is off while nothing is", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: "Delete" }).getAttribute("aria-disabled"), "true");
+  await page.keyboard.press("Escape");
+  const tree = page.getByRole("tree");
+  await tree.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  await tree.getByRole("treeitem", { name: "Evolution" }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await tree.getByRole("treeitem", { name: "Evolution" }).waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Evolution", "title"), null);
+  await page.keyboard.press("Control+z");
+  await tree.getByRole("treeitem", { name: "Evolution" }).waitFor();
+});
+
+test("Delete on a writer with books says why it can't, and Escape closes the dialog", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "People" }).click();
+  const austen = page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Austen" }).first();
+  await austen.click();
+  await austen.press("Delete");
+  const refusal = page.getByRole("alertdialog", { name: "Cannot Delete" });
+  assert.deepEqual(await refusal.getByRole("listitem").allTextContents(), ["Cannot delete Austen: the author of Emma by Austen refers to it.",
+    "Cannot delete Austen: the author of Persuasion by Austen refers to it."]);
+  assert.ok(await refusal.getByRole("button", { name: "OK" }).evaluate((button) =>
+    (button.getRootNode() as ShadowRoot).activeElement === button), "OK has the focus");
+  await page.keyboard.press("Escape");
+  await refusal.waitFor({ state: "detached" });
+  assert.ok(await austen.isVisible());
+});

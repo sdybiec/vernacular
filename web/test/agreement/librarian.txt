@@ -74,6 +74,18 @@ Error |  | title | Title must not be blank.
 -  | Condition
 No matches for "overdue"
 ! The condition "overdue" doesn't apply to anything here: Condition 'overdue' for Library: Library has no feature 'overdue'
+# Deletion
+- refused | Cannot delete Jane Austen: the author of Emma by Jane Austen refers to it. Cannot delete Jane Austen: the author of Persuasion by Jane Austen refers to it. Cannot delete Jane Austen: the author of Pride and Prejudice by Jane Austen refers to it. Delete Jane Austen.
+- refused | Cannot delete Charles Darwin: the author of On the Origin of Species by Charles Darwin refers to it. Delete Charles Darwin.
+- allowed | Delete .
+- allowed | Delete Emma by Jane Austen.
+- allowed | Delete Persuasion by Jane Austen.
+- allowed | Delete On the Origin of Species by Charles Darwin.
+- allowed | Delete Pride and Prejudice by Jane Austen.
+- allowed | Delete Anonymous.
+- allowed | Delete Anonymous.
+- allowed | Delete .
+- refused | Cannot delete Jane Austen: the author of Emma by Jane Austen refers to it. Cannot delete Jane Austen: the author of Persuasion by Jane Austen refers to it. Cannot delete Jane Austen: the author of Pride and Prejudice by Jane Austen refers to it. Cannot delete Charles Darwin: the author of On the Origin of Species by Charles Darwin refers to it. Delete Jane Austen. Delete Charles Darwin. Delete .
 # Export: Books as CSV
 title,isbn,pages,category,author
 Emma,9780141439587,474,Fiction,Jane Austen
