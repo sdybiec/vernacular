@@ -13,6 +13,7 @@ import { create, EClass, EReference, MemoryURIHandler, type EObject } from "@emf
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
+import { DeletionPlan, DeletionRules } from "../../src/deletion.ts";
 import { Style } from "../../src/diagrams.ts";
 import { VernacularDocument } from "../../src/document.ts";
 import { FindQuery } from "../../src/find.ts";
@@ -154,6 +155,18 @@ export async function typeScriptReport(): Promise<string> {
       if (result.problem !== null) {
         lines.push(`! ${result.problem}`);
       }
+    }
+
+    lines.push("# Deletion");
+    const rules = DeletionRules.fromAnnotations();
+    const writerList = [...(model.root.eGet("writers") as Iterable<EObject>)];
+    const bookList = [...(model.root.eGet("books") as Iterable<EObject>)];
+    const resourceSet = model.document.editingDomain.resourceSet;
+    const selections: EObject[][] = [...writerList.map((each) => [each]), ...bookList.map((each) => [each]), writerList];
+    for (const selection of selections) {
+      const plan = DeletionPlan.create(selection, rules, resourceSet);
+      lines.push(`- ${plan.isAllowed ? "allowed" : "refused"} | `
+        + plan.describe((object) => presentation.labelText(object), (reference) => presentation.nameOf(reference)).join(" "));
     }
 
     lines.push("# Export: Books as CSV");

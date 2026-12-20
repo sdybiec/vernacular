@@ -1613,6 +1613,20 @@ entries are ignored with a warning. In `vn-app` diagrams open as tabs from the D
 the navigator's context menu, join the selection like the other views, and close when their
 object is deleted.
 
+**Safe deletion.** Deleting from a diagram must follow the same `onDelete` rules as the
+navigator, and the browser had no safe deletion, so it comes first, as its own pull request.
+
+**Built:** `deletion.ts` ports the desktop's `DeletionRules`, `DeletionPlan` and
+`SafeDeleteCommand`: the rules come from code or the `onDelete` annotation (code wins), a plan
+works out what goes, what cascades, which references are cleared and what forbids it, and
+describes it in the desktop's sentences, and the command clears the references and removes the
+objects as one undoable step labeled as on the desktop ("Delete Emma", "Delete 2 Books"). A
+document's `planDeletion` and `delete` use it, refusing changes while the document is read-only.
+In `vn-app`, Delete is in the navigator's context menu, on its Delete key and in the Edit menu;
+`deleteSelection` in `ui/delete.ts` shows the desktop's dialogs (Cannot Delete with the reasons,
+or a question when other objects change too) and is there for the diagram to use. The agreement
+report adds Librarian's deletion plans.
+
 **Positions moved by hand** are kept per user, as on the desktop: in the browser's storage, keyed
 by the document's URI and the diagram's name, never in the model or on a Vellum server.
 

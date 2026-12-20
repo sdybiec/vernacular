@@ -45,6 +45,8 @@ import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
@@ -67,8 +69,8 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 /**
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
- * decorators, navigator, table, derived values, initial values, choices, problems, Find results and
- * the books CSV export on the desktop and in the browser. Run with
+ * decorators, navigator, table, derived values, initial values, choices, problems, Find results,
+ * deletion plans, the books CSV export and diagrams on the desktop and in the browser. Run with
  * {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change both cores make.
  */
 class LibrarianAgreementTest {
@@ -234,6 +236,21 @@ class LibrarianAgreementTest {
 			if (result.problem() != null) {
 				lines.add("! " + result.problem());
 			}
+		}
+
+		lines.add("# Deletion");
+		DeletionRules rules = DeletionRules.fromAnnotations();
+		List<List<EObject>> selections = new ArrayList<>();
+		for (EReference reference : List.of(Library.LIBRARY_WRITERS, Library.LIBRARY_BOOKS)) {
+			for (Object object : (List<?>) root.eGet(reference)) {
+				selections.add(List.of((EObject) object));
+			}
+		}
+		selections.add(((List<?>) root.eGet(Library.LIBRARY_WRITERS)).stream().map(EObject.class::cast).toList());
+		for (List<EObject> selection : selections) {
+			DeletionPlan plan = DeletionPlan.create(selection, rules, document.getEditingDomain().getResourceSet());
+			lines.add("- " + (plan.isAllowed() ? "allowed" : "refused") + " | "
+					+ String.join(" ", plan.describe(object -> label(adapterFactory, (EObject) object))));
 		}
 
 		lines.add("# Export: Books as CSV");

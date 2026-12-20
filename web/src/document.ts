@@ -25,8 +25,9 @@ import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Diagrams } from "./diagrams.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
-import { Navigator } from "./navigator.ts";
+import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
+import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand } from "./deletion.ts";
 import { Preferences } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
@@ -55,6 +56,8 @@ export interface Customizations {
   readonly exporters?: readonly Exporter[];
   /** The diagrams objects can be opened as. */
   readonly diagrams?: Diagrams;
+  /** What happens to objects that refer to deleted ones; as the model's `onDelete` annotations say, if not given. */
+  readonly deletionRules?: DeletionRules;
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -83,6 +86,8 @@ export class VernacularDocument {
   readonly finder: Finder;
   /** The diagrams objects can be opened as. */
   readonly diagrams: Diagrams;
+  /** What happens to objects that refer to deleted ones. */
+  readonly deletionRules: DeletionRules;
   readonly #importers: Importer[];
   readonly #exporters: Exporter[];
   readonly navigator: Navigator;
@@ -109,6 +114,7 @@ export class VernacularDocument {
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
     this.finder = customizations.finder ?? new Finder();
     this.diagrams = customizations.diagrams ?? Diagrams.fromAnnotations();
+    this.deletionRules = customizations.deletionRules ?? DeletionRules.fromAnnotations();
     this.#importers = [...customizations.importers ?? []];
     this.#exporters = [...customizations.exporters ?? []];
     const behavior = this.behavior;
@@ -209,6 +215,24 @@ export class VernacularDocument {
       throw new Error(`${command.label || "The change"} can't be made.`);
     }
     this.document.editingDomain.execute(this.#reactions === null ? command : this.#reactions.wrap(command));
+  }
+
+  /**
+   * What deleting objects would do, without changing anything: what goes, what is cleared, and what forbids it. Group
+   * and partition nodes stand for their values.
+   * @throws Error if a deletion rule is malformed
+   */
+  planDeletion(selection: Iterable<EObject | TreeNode>): DeletionPlan {
+    const guard = (object: EObject) => this.isReadOnly ? "read-only" : null;
+    return DeletionPlan.create(selection, this.deletionRules, this.document.editingDomain.resourceSet, guard);
+  }
+
+  /**
+   * Carries out an allowed deletion plan as one undoable command, labelled "Delete".
+   * @throws Error if the plan isn't allowed, or the document is read-only
+   */
+  delete(plan: DeletionPlan): void {
+    this.execute(safeDeleteCommand(this.document.editingDomain, plan, deletionLabel(plan, this.presentation)));
   }
 
   /** Sets a feature's value, or unsets it for null, as an undoable command. */

@@ -19,6 +19,7 @@ import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { NewChild } from "../document.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+import { deleteSelection } from "./delete.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
 
@@ -88,6 +89,7 @@ dialog label { display: block; margin: 6px 0 2px; }
 dialog input, dialog select { width: 100%; box-sizing: border-box; font: inherit; }
 dialog [role="alert"] { color: var(--vn-error, #c4161c); min-height: 1.2em; margin: 6px 0; }
 dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overflow: auto; }
 `;
   }
 
@@ -338,6 +340,11 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
         event.preventDefault();
         this.#choose(row);
         break;
+      case "Delete":
+        event.preventDefault();
+        this.#choose(row);
+        this.#delete(row.node);
+        break;
       case "ContextMenu":
       case "F10":
         if (event.key === "ContextMenu" || event.shiftKey) {
@@ -365,9 +372,6 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
     const children = parent === null ? [] : model.newChildren(parent)
       .filter((child) => node.kind === "object" || child.reference === node.reference);
     const diagrams = node.kind === "object" && objects.length === 1 ? model.diagrams.diagramsOf(objects[0].eClass()) : [];
-    if (actions.length + children.length + diagrams.length === 0) {
-      return;
-    }
     this.root.querySelector('[role="menu"]')?.remove();
     const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
     let open = true;
@@ -411,6 +415,11 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
           composed: true,
         })),
       })),
+      {
+        label: "Delete",
+        reason: model.isReadOnly ? "The document is read-only." : null,
+        run: () => this.#delete(node),
+      },
     ];
     const items = entries.map((entry) => {
       const reason = entry.reason;
@@ -455,6 +464,26 @@ dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top
   }
 
   /** Asks for an operation's arguments in a dialog, then runs it; Cancel runs nothing. */
+  /**
+   * Deletes the selected objects, or a group's or partition's values, after asking when other objects change too.
+   */
+  #delete(node: TreeNode): void {
+    const model = this.model;
+    if (model === null || model.isReadOnly) {
+      return;
+    }
+    const selection = node.kind === "object" ? this.selection : [node];
+    deleteSelection(this.root, model, selection).then((deleted) => {
+      if (deleted) {
+        this.select([]);
+      }
+      this.#focusRow(this.#focused);
+    }, (e: unknown) => {
+      this.#message = e instanceof Error ? e.message : String(e);
+      this.render();
+    });
+  }
+
   /** Makes a new object through the wizard, or at once when it needs none, then selects it. */
   #create(parent: EObject, child: NewChild): void {
     this.wizard.model = this.model;

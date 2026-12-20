@@ -9,7 +9,7 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Find,
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Delete, Find,
  * Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA menu bar pattern, and
  * the navigator, a table, a form, and the problems and Find as tabs below them, kept in step by what is selected.
  * Diagrams open as tabs beside the table and form. Preference values are kept in local storage, under the
@@ -25,6 +25,7 @@ import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { DiagramDefinition } from "../diagrams.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { deleteSelection } from "./delete.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
@@ -34,7 +35,7 @@ import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
-export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "find"
+export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "preferences" | "open-diagram" | "arrange-all" | "close-diagram";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
@@ -110,6 +111,7 @@ dialog ul button { font: inherit; width: 100%; text-align: left; padding: 4px 8p
 dialog.preferences { width: min(640px, 90vw); }
 dialog vn-preferences { max-height: 60vh; border: 1px solid var(--vn-border, #d2d2d7); }
 dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
+dialog ul.deletion { list-style: disc; display: block; margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overflow: auto; }
 [role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
 `;
 
@@ -433,6 +435,15 @@ export class AppElement extends HTMLElement {
       case "redo":
         model?.redo();
         return;
+      case "delete":
+        if (model !== null && this.#canDelete()) {
+          if (await deleteSelection(this.root, model, this.navigator.selection)) {
+            for (const view of this.#views()) {
+              view.selection = [];
+            }
+          }
+        }
+        return;
       case "import":
         if (model !== null) {
           await this.#import(model);
@@ -722,6 +733,7 @@ export class AppElement extends HTMLElement {
       ["Edit", [
         { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
         { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
+        { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
           shown: () => Preferences.default.allDeclared().length > 0 },
@@ -835,6 +847,11 @@ export class AppElement extends HTMLElement {
     if (refocus) {
       button.focus();
     }
+  }
+
+  /** Whether Edit > Delete can delete: objects are selected in the navigator of a document that can change. */
+  #canDelete(): boolean {
+    return this.#model !== null && !this.#model.isReadOnly && this.navigator.selection.length > 0;
   }
 
   #shortcut(event: KeyboardEvent): void {

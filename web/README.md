@@ -149,8 +149,8 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 
 | Element | What it shows |
 | --- | --- |
-| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems and Find as tabs, kept in step by the selection |
-| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments |
+| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Delete, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems and Find as tabs, kept in step by the selection |
+| `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments, and Delete (also on the Delete key) |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
@@ -181,10 +181,10 @@ await app.open("opfs:/City.library");
 - **Selection.** Each view sends a bubbling `vn-select` event with the chosen `objects`; `<vn-app>` passes it to
   the other views. Choosing a group or partition fills the table with its objects.
 - **Commands.** Every menu command first sends a cancelable `vn-command` event with its `command` name (`new`,
-  `open`, `save`, `save-as`, `import`, `export`, `close`, `undo`, `redo`, `find`, `preferences`), so a page can replace Open with its own file chooser.
+  `open`, `save`, `save-as`, `import`, `export`, `close`, `undo`, `redo`, `delete`, `find`, `preferences`), so a page can replace Open with its own file chooser.
   Open, New and Save As use the File System Access pickers where the browser has them.
 - **Keyboard and screen readers.** The views follow the WAI-ARIA tree, grid, tabs and menu patterns: arrow keys,
-  Home and End, Enter or Space to choose, Shift+F10 for the context menu, and Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+O and
+  Home and End, Enter or Space to choose, Shift+F10 for the context menu, Delete in the navigator, and Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+O and
   Ctrl+F in `<vn-app>`. A refused value stays in its field, marked invalid, with the reason read out.
 - **Styling.** Colors and fonts come from `--vn-*` custom properties (`--vn-font`, `--vn-text`,
   `--vn-background`, `--vn-border`, `--vn-selection`, `--vn-accent`, `--vn-error`, `--vn-warning` and others),
@@ -199,6 +199,23 @@ Playwright, by role and name.
 object's label, or a value as its form shows it (an enumeration value by its display name), but never a password.
 Add search providers with `document.finder.addProvider((scope, query) => matches)`, or give the document a
 `Finder` of your own in its customizations.
+
+Delete is safe, as on the desktop: `model.planDeletion(selection)` works out what deleting objects (or a group's
+or partition's values) would do under the `onDelete` rules (`clear`, the default, `cascade` or `restrict`, from the
+annotation or `DeletionRules` in code, given as `deletionRules` in the customizations), and `model.delete(plan)`
+carries out an allowed plan as one undoable command. `deleteSelection(host, model, selection)` from the UI module
+adds the desktop's dialogs: Cannot Delete with the reasons, or a question when other objects change too.
+
+```ts
+const plan = model.planDeletion([writer]);
+if (plan.isAllowed) {
+  model.delete(plan);                         // "Undo Delete Jane Austen"
+} else {
+  const { presentation } = model;
+  console.log(plan.describe((o) => presentation.labelText(o), (r) => presentation.nameOf(r)));
+  // "Cannot delete Jane Austen: the author of Emma refers to it."
+}
+```
 
 Importers and exporters are registered on the document, as on the desktop, with `addImporter` and `addExporter`,
 or given to every document as `importers` and `exporters` in its customizations. File > Import and Export list
