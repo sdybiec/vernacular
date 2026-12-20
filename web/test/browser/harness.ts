@@ -12,6 +12,7 @@ import { AddCommand } from "@emf-sapwood/edit";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { loadEcore } from "../../src/metamodels.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
+import { preference, Preferences } from "../../src/preferences.ts";
 import { Validator } from "../../src/validation.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { librarianBehavior } from "../../examples/librarian/behavior.ts";
@@ -104,4 +105,16 @@ function addTransfers(exporters: number): void {
   }
 }
 
-Object.assign(window, { harness: { start, bookValue, addTransfers } });
+/** Declares preferences on a page of their own, beside the file's one without a category. */
+function declarePreferences(): void {
+  Preferences.default.declare(preference("pageSize", "integer", "20", "Books a page", "Lists"));
+  Preferences.default.declare(preference("sortBy", "choice", null, "Sort by", "Lists", ["title", "author"]));
+}
+
+/** A preference's value, and what local storage keeps for the app. */
+function preferenceState(name: string): { value: unknown; stored: unknown } {
+  const text = localStorage.getItem("vernacular.preferences:/");
+  return { value: Preferences.default.get(name), stored: text === null ? null : JSON.parse(text) };
+}
+
+Object.assign(window, { harness: { start, bookValue, addTransfers, declarePreferences, preferenceState } });

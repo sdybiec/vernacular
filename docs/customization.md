@@ -1452,7 +1452,7 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: diagrams, preference pages, transactions, and the CDO and
+**Not in the browser yet**: diagrams, transactions, and the CDO and
 EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
 two](#browser-vernacular-part-two) plans all but the last two.
 
@@ -1555,6 +1555,16 @@ several. Imports read the file through a file input, which every browser has.
 a `vn-preferences` element, which shows the declared preferences on pages by category, and a
 store that keeps their values in the browser's local storage, so they stay between visits.
 Changing one refreshes what reads it.
+
+**Built:** `Preferences` keeps values in a `PreferenceStore`, as the desktop's `Preferences.Store`: only values
+that differ from their defaults, as text, and `set` checks a value's kind and refuses an undeclared name, as the
+desktop's does. `useLocalStorage` keeps them in one local-storage entry per app, which `<vn-app>` sets up under its
+`preferences-key` attribute or a key for the page's path; a stored value that no longer fits is ignored with a
+console warning, and another tab's change is heard. `<vn-preferences>` shows one page for the preferences without a
+category and one per category, as the desktop's pages, with Restore Defaults on each; a value is kept as soon as it
+is changed and valid, as browser settings pages do, rather than on OK. `<vn-app>` opens it from Edit > Preferences,
+where the desktop has Window > Preferences, as its menu bar has no Window menu. A change makes each document send a
+`preferences` change, so every view renders again, and validate again.
 
 **Agreement.** The report adds Find results for a few text and condition queries.
 

@@ -9,15 +9,17 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export) and Edit (Undo, Redo, Find) menus
- * following the WAI-ARIA menu bar pattern, and the navigator, a table, a form, and the problems and
- * Find as tabs below them, kept in step by what is selected.
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export) and Edit (Undo, Redo, Find,
+ * Preferences) menus following the WAI-ARIA menu bar pattern, and the navigator, a table, a form, and the problems and
+ * Find as tabs below them, kept in step by what is selected. Preference values are kept in local storage, under the
+ * `preferences-key` attribute's key or one for the page's path.
  */
 
 import { EReference, type EObject } from "@emf-sapwood/core";
 import type { EDocumentEngines } from "@humanfactor/bindery-web";
 
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
+import { LocalPreferenceStore, Preferences } from "../preferences.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
@@ -25,10 +27,12 @@ import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
 import { NavigatorElement } from "./navigator.ts";
 import type { WizardReplacements } from "./new-object.ts";
+import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
-export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "find";
+export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "find"
+  | "preferences";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -93,6 +97,8 @@ dialog::backdrop { background: rgb(0 0 0 / 0.2); }
 dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
 dialog ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 dialog ul button { font: inherit; width: 100%; text-align: left; padding: 4px 8px; }
+dialog.preferences { width: min(640px, 90vw); }
+dialog vn-preferences { max-height: 60vh; border: 1px solid var(--vn-border, #d2d2d7); }
 dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 [role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
 `;
@@ -141,6 +147,14 @@ export class AppElement extends HTMLElement {
     this.#buildMenus();
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
     this.addEventListener("keydown", (event) => this.#shortcut(event));
+  }
+
+  connectedCallback(): void {
+    const key = this.getAttribute("preferences-key") ?? undefined;
+    const store = Preferences.default.store;
+    if (!(store instanceof LocalPreferenceStore) || (key !== undefined && store.key !== key)) {
+      Preferences.default.useLocalStorage({ key });
+    }
   }
 
   /** The document shown. */
@@ -291,6 +305,9 @@ export class AppElement extends HTMLElement {
           this.findView.focusInput();
         }
         return;
+      case "preferences":
+        await this.#showPreferences();
+        return;
       case "save":
         if (model !== null) {
           await model.save();
@@ -373,6 +390,29 @@ export class AppElement extends HTMLElement {
     }
   }
 
+  /** Shows the preference pages in a dialog until it is closed; values are kept as they are changed. */
+  #showPreferences(): Promise<void> {
+    return new Promise((resolve) => {
+      const pages = new PreferencesElement();
+      pages.pageTitle = "General";
+      const close = el("button", { type: "button" }, "Close");
+      const dialog = el("dialog", { class: "preferences", "aria-labelledby": "vn-preferences-title" },
+        el("h2", { id: "vn-preferences-title" }, "Preferences"), pages, el("div", { class: "buttons" }, close));
+      const finish = () => {
+        dialog.close();
+        dialog.remove();
+        resolve();
+      };
+      close.addEventListener("click", finish);
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        finish();
+      });
+      this.root.append(dialog);
+      dialog.showModal();
+    });
+  }
+
   /** The only choice, or the one the user picks in a dialog; null if there is none or they cancel. */
   #choose<T extends { readonly name: string }>(title: string, choices: readonly T[]): Promise<T | null> {
     if (choices.length <= 1) {
@@ -436,7 +476,7 @@ export class AppElement extends HTMLElement {
   }
 
   #changed(change: DocumentChange): void {
-    if (change === "model") {
+    if (change === "model" || change === "preferences") {
       // Rows may have gone or come; show the selection's reference again.
       this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
     }
@@ -512,6 +552,8 @@ export class AppElement extends HTMLElement {
         { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
         { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
+        { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
+          shown: () => Preferences.default.allDeclared().length > 0 },
       ]],
     ];
     const buttons: HTMLButtonElement[] = [];

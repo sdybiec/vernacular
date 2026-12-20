@@ -69,6 +69,7 @@ test("conditions test values, references, enumerations and preferences", async (
     Preferences.default.set("testFlag", true);
     assert.equal(flagged.test(orphan), true);
   } finally {
+    Preferences.default.reset("testFlag");
     Preferences.default.undeclare("testFlag");
   }
   assert.throws(() => Condition.parse(bookClass, "category = Poetry"), /Poetry/);
