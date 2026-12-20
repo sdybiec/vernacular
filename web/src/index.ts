@@ -15,6 +15,7 @@ export * from "./columns.ts";
 export * from "./condition.ts";
 export * from "./decorators.ts";
 export * from "./dependencies.ts";
+export * from "./diagrams.ts";
 export * from "./file.ts";
 export * from "./find.ts";
 export * from "./label.ts";

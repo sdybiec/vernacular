@@ -23,6 +23,7 @@ import { Behavior } from "./behavior.ts";
 import { TableColumns } from "./columns.ts";
 import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
+import { Diagrams } from "./diagrams.ts";
 import { Layouts, ObjectForm } from "./layouts.ts";
 import { Navigator } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
@@ -52,6 +53,8 @@ export interface Customizations {
   readonly importers?: readonly Importer[];
   /** Exporters File > Export lists; more can be added to the document. */
   readonly exporters?: readonly Exporter[];
+  /** The diagrams objects can be opened as. */
+  readonly diagrams?: Diagrams;
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -78,6 +81,8 @@ export class VernacularDocument {
   readonly problems: ProblemTracker;
   /** Searches the document; add search providers to it. */
   readonly finder: Finder;
+  /** The diagrams objects can be opened as. */
+  readonly diagrams: Diagrams;
   readonly #importers: Importer[];
   readonly #exporters: Exporter[];
   readonly navigator: Navigator;
@@ -103,6 +108,7 @@ export class VernacularDocument {
     this.initialization = customizations.initialization ?? Initialization.create();
     this.interaction = customizations.interaction ?? Interaction.fromAnnotations();
     this.finder = customizations.finder ?? new Finder();
+    this.diagrams = customizations.diagrams ?? Diagrams.fromAnnotations();
     this.#importers = [...customizations.importers ?? []];
     this.#exporters = [...customizations.exporters ?? []];
     const behavior = this.behavior;

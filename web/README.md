@@ -101,6 +101,24 @@ The document installs its behavior before it reads any object, since only object
 the function has no effect, and the document logs it, as the desktop does. A subclass in another package
 computes once that package's behavior is installed too. Operations follow the same rules.
 
+## Diagrams
+
+The diagrams the model file declares for the desktop are read in the browser too, from `<diagrams>` in a class's
+entry, the class's `diagram` presentation annotation, or code, with the desktop's names:
+
+```ts
+const writersAndBooks = DiagramDefinition.on(library, "Writers and books").layout("spring")
+  .node("writers", (node) => node.style(Style.of({ shape: "ellipse" })))
+  .node("books", (node) => node.when("no author", Style.of({ foreground: "#b42318" })))
+  .edge(book, "author")
+  .build();
+const document = await VernacularDocument.open(engines, uri, { diagrams: Diagrams.fromAnnotations().add(writersAndBooks) });
+const content = document.diagrams.diagramsOf(library)[0].content(document.root);
+```
+
+`content.nodes` are the objects shown, each with the node it is inside and its style; `content.edges` the lines
+between them. Drawing them comes in a later pull request.
+
 ## The user interface
 
 Importing `@humanfactor/vernacular-web/ui` defines eight custom elements. `<vn-app>` is a whole application; the
@@ -217,7 +235,8 @@ the key `librarian` between visits.
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
 object's label, tooltip and decorators, each navigator tab, the books table, each derived value, the initial
 values of each kind of object the library can hold, the choices each reference field offers, the problems, the
-results of a few searches by text and by condition, and the books exported as CSV. The TypeScript core
+results of a few searches by text and by condition, the books exported as CSV, and the nodes and edges of each of
+the library's diagrams, with their styles. The TypeScript core
 (`test/agreement.test.ts`) and the Java core (`LibrarianAgreementTest`, in Librarian's test bundle) each write that
 report and compare it with the snapshot, so a change to one core that the other doesn't make fails a build. For a
 change both make, rewrite the snapshot from either side: `UPDATE_SNAPSHOT=1 npm test`, or the Java test with
