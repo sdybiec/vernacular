@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Safe deletion: choose the domain policy</title><desc>Conceptual onDelete comparison. Clear removes the incoming reference, cascade removes the referring object, restrict refuses deletion while a referring object remains. Librarian uses restrict on Book.author.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  08</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">Safe deletion: choose the domain policy</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">Deleting a referenced Writer has three possible outcomes, depending on Book.author’s onDelete rule.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Conceptual diagram</text>
+<text x="56" y="210" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="start">Starting relationship</text>
+<rect x="520" y="177" width="250" height="86" rx="12" fill="#EAF0F7" stroke="#3F6D99" stroke-width="2"/>
+<text x="645.0" y="227.41000000000003" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#1E3444" text-anchor="middle">Book: Emma</text>
+<rect x="960" y="177" width="290" height="86" rx="12" fill="#EAF0F7" stroke="#3F6D99" stroke-width="2"/>
+<text x="1105.0" y="227.41000000000003" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#1E3444" text-anchor="middle">Writer: Jane Austen</text>
+<line x1="770" y1="220" x2="957" y2="220" stroke="#A75B20" stroke-width="3" stroke-linecap="round" marker-end="url(#amber)"/>
+<text x="863" y="208" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#A75B20" text-anchor="middle">author</text>
+<text x="56" y="252" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">User requests deletion of Writer.</text>
+<rect x="56" y="294" width="476" height="512" rx="14" fill="#EAF0F7" stroke="#CBD8DE" stroke-width="2"/>
+<text x="80" y="333" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#3F6D99" text-anchor="start">CLEAR</text>
+<text x="80" y="364" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#516873" text-anchor="start">onDelete = clear</text>
+<line x1="80" y1="383" x2="508" y2="383" stroke="#CBD8DE" stroke-width="1.5" stroke-linecap="round"/>
+<text x="80" y="418" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">After delete request</text>
+<rect x="80" y="438" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="98" y="469" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="start">Book: Emma</text>
+<text x="98" y="499" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">author = null</text>
+<rect x="80" y="559" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#B53A33" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="98" y="590" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#B53A33" text-anchor="start">Writer: Jane Austen</text>
+<text x="98" y="620" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#B53A33" text-anchor="start">Deleted</text>
+<line x1="294" y1="521" x2="294" y2="557" stroke="#516873" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<line x1="284" y1="535" x2="304" y2="549" stroke="#B53A33" stroke-width="3" stroke-linecap="round"/>
+<line x1="304" y1="535" x2="284" y2="549" stroke="#B53A33" stroke-width="3" stroke-linecap="round"/>
+<text x="80" y="675" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">Book stays; author is cleared.</text>
+<rect x="80" y="748" width="428" height="36" rx="5" fill="#FFFFFF"/>
+<text x="294" y="772" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#3F6D99" text-anchor="middle">One undoable change</text>
+<rect x="562" y="294" width="476" height="512" rx="14" fill="#FFF2DE" stroke="#CBD8DE" stroke-width="2"/>
+<text x="586" y="333" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#A75B20" text-anchor="start">CASCADE</text>
+<text x="586" y="364" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#516873" text-anchor="start">onDelete = cascade</text>
+<line x1="586" y1="383" x2="1014" y2="383" stroke="#CBD8DE" stroke-width="1.5" stroke-linecap="round"/>
+<text x="586" y="418" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">After delete request</text>
+<rect x="586" y="438" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#B53A33" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="604" y="469" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#B53A33" text-anchor="start">Book: Emma</text>
+<text x="604" y="499" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#B53A33" text-anchor="start">Deleted</text>
+<rect x="586" y="559" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#B53A33" stroke-width="2" stroke-dasharray="7 5"/>
+<text x="604" y="590" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#B53A33" text-anchor="start">Writer: Jane Austen</text>
+<text x="604" y="620" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#B53A33" text-anchor="start">Deleted</text>
+<line x1="800" y1="521" x2="800" y2="557" stroke="#516873" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<line x1="790" y1="535" x2="810" y2="549" stroke="#B53A33" stroke-width="3" stroke-linecap="round"/>
+<line x1="810" y1="535" x2="790" y2="549" stroke="#B53A33" stroke-width="3" stroke-linecap="round"/>
+<text x="586" y="675" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">Book is deleted with its contents.</text>
+<rect x="586" y="748" width="428" height="36" rx="5" fill="#FFFFFF"/>
+<text x="800" y="772" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#A75B20" text-anchor="middle">One undoable change</text>
+<rect x="1068" y="294" width="476" height="512" rx="14" fill="#E8F4F2" stroke="#CBD8DE" stroke-width="2"/>
+<text x="1092" y="333" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#247D7A" text-anchor="start">RESTRICT</text>
+<text x="1092" y="364" font-family="DejaVu Sans Mono" font-size="18" font-weight="400" fill="#516873" text-anchor="start">onDelete = restrict</text>
+<line x1="1092" y1="383" x2="1520" y2="383" stroke="#CBD8DE" stroke-width="1.5" stroke-linecap="round"/>
+<text x="1092" y="418" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">After delete request</text>
+<rect x="1092" y="438" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1110" y="469" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="start">Book: Emma</text>
+<text x="1110" y="499" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">author = Jane Austen</text>
+<rect x="1092" y="559" width="428" height="83" rx="9" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1110" y="590" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="start">Writer: Jane Austen</text>
+<text x="1110" y="620" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#247D7A" text-anchor="start">Retained</text>
+<line x1="1306" y1="521" x2="1306" y2="557" stroke="#247D7A" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arr)"/>
+<text x="1092" y="675" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">Delete is refused because the Book</text>
+<text x="1092" y="702" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">refers to Writer.</text>
+<rect x="1092" y="748" width="428" height="36" rx="5" fill="#FFFFFF"/>
+<text x="1306" y="772" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#247D7A" text-anchor="middle">Librarian uses this policy</text>
+</svg>

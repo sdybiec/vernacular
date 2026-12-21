@@ -3,6 +3,11 @@
 Write rules in the domain's own terms. Vernacular keeps every object's problems current as the
 user edits, and shows them as icon overlays in the navigator.
 
+![Validation: a problem becomes visible immediately](../guide/images/07_incremental_validation.svg)
+
+*Librarian in the browser: changing Emma's pages from 474 to 10,001 breaks `Book.pages`'s maximum,
+and the table, the form and Problems all show it at once.*
+
 ```java
 ValidatorRegistry rules = new ValidatorRegistry()
     .register(ClassValidator.<Book>of(LibraryPackage.Literals.BOOK,

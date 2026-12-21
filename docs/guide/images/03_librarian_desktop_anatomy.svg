@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Anatomy of a Vernacular workbench</title><desc>Annotated source-informed desktop mockup, not a screenshot. The placement of tabbed views and toolbar appearance are illustrative; actual Eclipse layouts vary. Numbered labels identify implemented concepts.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  03</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">Anatomy of a Vernacular workbench</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">Librarian provides standard model-aware views; the application chooses its own perspective.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Source-informed desktop mockup</text>
+<g transform="translate(56 190) scale(1.02)">
+<rect x="0" y="0" width="1120" height="592" rx="8" fill="#FFFFFF" stroke="#8498A2" stroke-width="2"/>
+<rect x="1" y="1" width="1118" height="31" rx="7" fill="#DEE5E8"/>
+<text x="18" y="23" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#1E3444" text-anchor="start">City — Librarian</text>
+<line x1="1080" y1="14" x2="1093" y2="14" stroke="#516873" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="1100" y="9" width="10" height="10" rx="0" fill="none" stroke="#516873" stroke-width="1"/>
+<rect x="1" y="33" width="1118" height="34" rx="0" fill="#F1F4F5"/>
+<text x="18" y="56" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#1E3444" text-anchor="start">File</text>
+<text x="93" y="56" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#1E3444" text-anchor="start">Edit</text>
+<text x="168" y="56" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#1E3444" text-anchor="start">Window</text>
+<text x="243" y="56" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#1E3444" text-anchor="start">Help</text>
+<rect x="1" y="68" width="1118" height="34" rx="0" fill="#F9FAFA" stroke="#CBD8DE" stroke-width="1"/>
+<rect x="20" y="73" width="56" height="23" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="48" y="90" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="middle">New</text>
+<rect x="82" y="73" width="56" height="23" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="110" y="90" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="middle">Open</text>
+<rect x="157" y="73" width="56" height="23" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="185" y="90" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="middle">Save</text>
+<rect x="224" y="73" width="56" height="23" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="252" y="90" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="middle">Undo</text>
+<rect x="296" y="73" width="56" height="23" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="324" y="90" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="middle">Redo</text>
+<rect x="1" y="103" width="277" height="488" rx="0" fill="#FAFBFB" stroke="#CBD8DE" stroke-width="1"/>
+<rect x="1" y="103" width="277" height="30" rx="0" fill="#DCE5EA"/>
+<text x="13" y="124" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#1E3444" text-anchor="start">Navigator</text>
+<rect x="9" y="139" width="92" height="26" rx="2" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="55" y="157" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="middle">People</text>
+<rect x="108" y="139" width="104" height="26" rx="2" fill="#E8F4F2" stroke="#247D7A" stroke-width="1"/>
+<text x="160" y="157" font-family="Liberation Sans" font-size="16" font-weight="700" fill="#247D7A" text-anchor="middle">Holdings</text>
+<line x1="12" y1="173" x2="265" y2="173" stroke="#CBD8DE" stroke-width="1.5" stroke-linecap="round"/>
+<text x="19" y="196" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="start">▸ B</text>
+<text x="19" y="226" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="start">▾ E</text>
+<rect x="5" y="235" width="267" height="31" rx="2" fill="#D9EBF5"/>
+<rect x="31" y="242" width="12" height="17" rx="1" fill="#EAF0F7" stroke="#3F6D99" stroke-width="1"/>
+<text x="52" y="256" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#1E3444" text-anchor="start">Emma</text>
+<text x="104" y="256" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#516873" text-anchor="start">by Jane Austen</text>
+<text x="19" y="291" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="start">▸ O</text>
+<text x="19" y="321" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="start">▸ P</text>
+<text x="13" y="547" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#516873" text-anchor="start">Partitioned by first letter</text>
+<rect x="279" y="103" width="840" height="250" rx="0" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<rect x="279" y="103" width="840" height="31" rx="0" fill="#DDE5EA"/>
+<rect x="284" y="106" width="104" height="25" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="298" y="125" font-family="Liberation Sans" font-size="17" font-weight="700" fill="#1E3444" text-anchor="start">Books</text>
+<rect x="395" y="106" width="159" height="25" rx="3" fill="#ECF0F2" stroke="#CBD8DE" stroke-width="1"/>
+<text x="405" y="125" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="start">Writers and books</text>
+<rect x="279" y="135" width="839" height="31" rx="0" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="1"/>
+<text x="293" y="157" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Book</text>
+<text x="602" y="157" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">ISBN</text>
+<text x="783" y="157" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Pages</text>
+<text x="855" y="157" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Category</text>
+<text x="965" y="157" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Author</text>
+<rect x="280" y="167" width="838" height="28" rx="0" fill="#D9EBF5"/>
+<text x="293" y="186" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Emma by Jane Austen</text>
+<text x="602" y="186" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">9780141439587</text>
+<text x="793" y="186" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">474</text>
+<text x="855" y="186" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="965" y="186" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Jane Austen</text>
+<text x="293" y="215" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Beowulf</text>
+<text x="602" y="215" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start"></text>
+<text x="783" y="215" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">0</text>
+<text x="855" y="215" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="965" y="215" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start"></text>
+<line x1="280" y1="225" x2="1118" y2="225" stroke="#CBD8DE" stroke-width="1" stroke-linecap="round"/>
+<text x="293" y="245" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">On the Origin of Species</text>
+<text x="602" y="245" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start"></text>
+<text x="783" y="245" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">0</text>
+<text x="855" y="245" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="965" y="245" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Charles Darwin</text>
+<line x1="280" y1="255" x2="1118" y2="255" stroke="#CBD8DE" stroke-width="1" stroke-linecap="round"/>
+<text x="293" y="275" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Persuasion</text>
+<text x="602" y="275" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">9780141439686</text>
+<text x="783" y="275" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">0</text>
+<text x="855" y="275" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="965" y="275" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Jane Austen</text>
+<line x1="280" y1="285" x2="1118" y2="285" stroke="#CBD8DE" stroke-width="1" stroke-linecap="round"/>
+<rect x="279" y="354" width="840" height="237" rx="0" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<rect x="279" y="354" width="840" height="34" rx="0" fill="#DDE5EA"/>
+<rect x="289" y="359" width="116" height="27" rx="3" fill="#EAF0F2" stroke="#CBD8DE" stroke-width="1.3"/>
+<text x="347.0" y="378" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="middle">Problems</text>
+<rect x="409" y="359" width="124" height="27" rx="3" fill="#EAF0F2" stroke="#CBD8DE" stroke-width="1.3"/>
+<text x="471.0" y="378" font-family="Liberation Sans" font-size="16" font-weight="400" fill="#1E3444" text-anchor="middle">Properties</text>
+<rect x="537" y="359" width="87" height="27" rx="3" fill="#FFFFFF" stroke="#247D7A" stroke-width="1.3"/>
+<text x="580.5" y="378" font-family="Liberation Sans" font-size="16" font-weight="700" fill="#247D7A" text-anchor="middle">Form</text>
+<text x="294" y="412" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#1E3444" text-anchor="start">Emma by Jane Austen</text>
+<text x="296" y="438" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Book</text>
+<text x="362" y="438" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#247D7A" text-anchor="start">Details</text>
+<line x1="355" y1="445" x2="418" y2="445" stroke="#247D7A" stroke-width="2" stroke-linecap="round"/>
+<rect x="292" y="453" width="814" height="58" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="306" y="474" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Catalog</text>
+<text x="307" y="496" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Pages</text>
+<rect x="385" y="478" width="128" height="26" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="395" y="497" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">474</text>
+<text x="650" y="496" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Category</text>
+<rect x="733" y="478" width="353" height="26" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="743" y="497" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="1066" y="497" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">▾</text>
+<rect x="292" y="518" width="814" height="64" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="307" y="538" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">Author</text>
+<text x="307" y="564" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Author</text>
+<rect x="385" y="544" width="310" height="27" rx="3" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="395" y="563" font-family="Liberation Sans" font-size="15" font-weight="400" fill="#1E3444" text-anchor="start">Jane Austen</text>
+<text x="676" y="563" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">▾</text>
+<text x="728" y="564" font-family="Liberation Sans" font-size="14" font-weight="400" fill="#1E3444" text-anchor="start">Books by them</text>
+<text x="883" y="564" font-family="Liberation Sans" font-size="15" font-weight="700" fill="#1E3444" text-anchor="start">2</text>
+<circle cx="251" cy="147" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="251" y="154" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="251" cy="227" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="251" y="234" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="1085" cy="146" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1085" y="153" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<circle cx="1100" cy="410" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1100" y="417" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<circle cx="396" cy="371" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="396" y="378" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<circle cx="551" cy="371" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="551" y="378" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<circle cx="181" cy="85" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="181" y="92" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<circle cx="551" cy="118" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="551" y="125" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+</g>
+<text x="56" y="823" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#A75B20" text-anchor="start">Illustrative desktop arrangement — not a capture of running Eclipse RCP.</text>
+<circle cx="1238" cy="214" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="221" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="1268" y="210" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Bounded-context tabs</text>
+<text x="1268" y="233" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">People and Holdings</text>
+<circle cx="1238" cy="289" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="296" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="1268" y="285" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Virtual partitions</text>
+<text x="1268" y="308" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Books by initial letter</text>
+<circle cx="1238" cy="364" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="371" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="1268" y="360" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Table editor</text>
+<text x="1268" y="383" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Columns follow metadata</text>
+<circle cx="1238" cy="439" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="446" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="1268" y="435" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Object form</text>
+<text x="1268" y="458" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Fields reflect selection</text>
+<circle cx="1238" cy="514" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="521" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="1268" y="510" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Problems</text>
+<text x="1268" y="533" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Live diagnostics</text>
+<circle cx="1238" cy="589" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="596" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="1268" y="585" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Properties / Form</text>
+<text x="1268" y="608" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Alternative object editors</text>
+<circle cx="1238" cy="664" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="671" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="1268" y="660" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Document actions</text>
+<text x="1268" y="683" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Save, Undo and Redo</text>
+<circle cx="1238" cy="739" r="19" fill="#247D7A" stroke="#FFFFFF" stroke-width="3"/>
+<text x="1238" y="746" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="1268" y="735" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Diagram tab</text>
+<text x="1268" y="758" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Objects and references</text>
+</svg>

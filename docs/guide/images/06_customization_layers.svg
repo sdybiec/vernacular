@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Customization: put each concern in its proper place</title><desc>Where customization belongs and the precedence for matching presentation settings. Code wins over loaded files, later files override earlier settings, and annotations are fallback. Decorators can combine; domain and validation semantics are not a blanket override stack.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  06</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">Customization: put each concern in its proper place</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">Separate what the domain means from how an application presents and operates on it.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Conceptual diagram</text>
+<text x="56" y="209" font-family="Liberation Sans" font-size="29" font-weight="700" fill="#1E3444" text-anchor="start">Responsibility map</text>
+<rect x="56" y="232" width="929" height="100" rx="10" fill="#EAF0F7" stroke="#CBD8DE" stroke-width="1.5"/>
+<rect x="56" y="232" width="8" height="100" rx="4" fill="#3F6D99"/>
+<text x="78" y="264" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#3F6D99" text-anchor="start">Ecore model</text>
+<text x="78" y="294" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Domain structure + meaning</text>
+<text x="430" y="272" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Containment, references, onDelete, validation rules</text>
+<rect x="56" y="346" width="929" height="100" rx="10" fill="#E8F4F2" stroke="#CBD8DE" stroke-width="1.5"/>
+<rect x="56" y="346" width="8" height="100" rx="4" fill="#247D7A"/>
+<text x="78" y="378" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#247D7A" text-anchor="start">Vernacular metadata</text>
+<text x="78" y="408" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">.vernacular file</text>
+<text x="430" y="386" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Labels, tabs, wizards, columns, preferences, diagrams</text>
+<rect x="56" y="460" width="929" height="100" rx="10" fill="#FFF2DE" stroke="#CBD8DE" stroke-width="1.5"/>
+<rect x="56" y="460" width="8" height="100" rx="4" fill="#A75B20"/>
+<text x="78" y="492" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#A75B20" text-anchor="start">Behavior</text>
+<text x="78" y="522" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Application logic</text>
+<text x="430" y="500" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Derived values, operations, reactions, editing conditions</text>
+<rect x="56" y="574" width="929" height="100" rx="10" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="1.5"/>
+<rect x="56" y="574" width="8" height="100" rx="4" fill="#516873"/>
+<text x="78" y="606" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#516873" text-anchor="start">Application customization</text>
+<text x="78" y="636" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Advanced services and UI</text>
+<text x="430" y="614" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Save participants, importers, exporters, policies</text>
+<rect x="56" y="688" width="929" height="100" rx="10" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="1.5"/>
+<rect x="56" y="688" width="8" height="100" rx="4" fill="#516873"/>
+<text x="78" y="720" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#516873" text-anchor="start">GenModel</text>
+<text x="78" y="750" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Generator settings</text>
+<text x="430" y="728" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Root class, product name, plug-in ID and file extension</text>
+<rect x="1020" y="184" width="524" height="633" rx="14" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1044" y="220" font-family="Liberation Sans" font-size="29" font-weight="700" fill="#1E3444" text-anchor="start">Presentation precedence</text>
+<text x="1044" y="253" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#516873" text-anchor="start">For matching supported settings</text>
+<rect x="1044" y="279" width="476" height="101" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1282.0" y="321.095" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#1E3444" text-anchor="middle">Code configuration</text>
+<text x="1282.0" y="355.14500000000004" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="middle">Highest priority</text>
+<line x1="1282" y1="380" x2="1282" y2="414" stroke="#247D7A" stroke-width="3" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="1044" y="416" width="476" height="102" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1282.0" y="458.91" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#1E3444" text-anchor="middle">Loaded .vernacular files</text>
+<text x="1282.0" y="491.81" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#516873" text-anchor="middle">Later files override earlier settings</text>
+<line x1="1282" y1="518" x2="1282" y2="552" stroke="#247D7A" stroke-width="3" stroke-linecap="round" marker-end="url(#arr)"/>
+<rect x="1044" y="554" width="476" height="100" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="1282.0" y="595.91" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#1E3444" text-anchor="middle">Presentation annotations</text>
+<text x="1282.0" y="628.81" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#516873" text-anchor="middle">Fallback declarations</text>
+<rect x="1044" y="678" width="476" height="115" rx="9" fill="#FFF2DE"/>
+<text x="1062" y="710" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#A75B20" text-anchor="start">Important boundary</text>
+<text x="1062" y="737" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#1E3444" text-anchor="start">Decorators can combine. Domain facts and</text>
+<text x="1062" y="761" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#1E3444" text-anchor="start">validation rules are not presentation overrides.</text>
+</svg>

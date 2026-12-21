@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>The Human Factor framework ecosystem</title><desc>Vernacular supplies application services. Bindery provides document APIs on Java and a separate web package. Cambium, Tessera and optional collaboration engines support relevant desktop paths. ModelForge supplies headless generation; Sapwood is the browser EMF-style model runtime.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  05</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">The Human Factor framework ecosystem</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">Conceptual roles and integration paths — not a strict package dependency graph.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Conceptual diagram</text>
+<rect x="56" y="184" width="397" height="121" rx="12" fill="#EAF0F7" stroke="#3F6D99" stroke-width="2"/>
+<text x="254.5" y="223.77999999999997" font-family="Liberation Sans" font-size="28" font-weight="700" fill="#1E3444" text-anchor="middle">ModelForge</text>
+<text x="254.5" y="258.97999999999996" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="middle">Headless EMF + Vernacular</text>
+<text x="254.5" y="284.17999999999995" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="middle">generation</text>
+<rect x="502" y="184" width="596" height="121" rx="12" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="2"/>
+<text x="800.0" y="236.35000000000002" font-family="Liberation Sans" font-size="30" font-weight="700" fill="#1E3444" text-anchor="middle">Ecore + .vernacular</text>
+<text x="800.0" y="273.85" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#516873" text-anchor="middle">Shared model and presentation definitions</text>
+<rect x="1147" y="184" width="397" height="121" rx="12" fill="#FFF2DE" stroke="#DAB98F" stroke-width="2"/>
+<text x="1345.5" y="236.41000000000003" font-family="Liberation Sans" font-size="26" font-weight="700" fill="#1E3444" text-anchor="middle">Application code</text>
+<text x="1345.5" y="269.31" font-family="Liberation Sans" font-size="20" font-weight="400" fill="#516873" text-anchor="middle">Java or TypeScript behavior</text>
+<path d="M502 246 H455" fill="none" stroke="#3F6D99" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M255 305 V354" fill="none" stroke="#3F6D99" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M800 305 V354" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1345 305 V333 H1210 V354" fill="none" stroke="#A75B20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#amber)"/>
+<rect x="56" y="354" width="1488" height="99" rx="12" fill="#174B52"/>
+<text x="800" y="395" font-family="Liberation Sans" font-size="34" font-weight="700" fill="#FFFFFF" text-anchor="middle">VERNACULAR</text>
+<text x="800" y="429" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#D4EFED" text-anchor="middle">Application generation and model-aware presentation, validation, commands and interaction</text>
+<path d="M419 453 V486" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1181 453 V486" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="56" y="488" width="730" height="329" rx="12" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="2"/>
+<text x="76" y="522" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#3F6D99" text-anchor="start">DESKTOP  /  Eclipse RCP + EMF</text>
+<rect x="76" y="538" width="690" height="69" rx="12" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="421.0" y="565.325" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Bindery</text>
+<text x="421.0" y="597.075" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Document lifecycle and engine abstraction</text>
+<path d="M421 607 V620 H185 V636" fill="none" stroke="#3F6D99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M421 607 V636" fill="none" stroke="#3F6D99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M421 620 H651 V636" fill="none" stroke="#3F6D99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<rect x="76" y="638" width="211" height="111" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="181.5" y="674.9549999999999" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">Cambium</text>
+<text x="181.5" y="704.405" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Model version</text>
+<text x="181.5" y="726.005" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">migration</text>
+<rect x="299" y="638" width="214" height="111" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="406.0" y="674.9549999999999" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">Tessera</text>
+<text x="406.0" y="704.405" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Partitioning / XMI</text>
+<text x="406.0" y="726.005" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">integration</text>
+<rect x="525" y="638" width="241" height="111" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="645.5" y="674.67" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#1E3444" text-anchor="middle">Remote engines</text>
+<text x="645.5" y="702.9699999999999" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">CDO · Vellum ·</text>
+<text x="645.5" y="724.5699999999999" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">EMFStore</text>
+<text x="76" y="778" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#247D7A" text-anchor="start">Vellum via Bindery’s EMFStore-NG client integration</text>
+<text x="76" y="804" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Remote capabilities depend on installed features and engine.</text>
+<rect x="814" y="488" width="730" height="329" rx="12" fill="#E8F4F2" stroke="#A4D2CA" stroke-width="2"/>
+<text x="834" y="522" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#247D7A" text-anchor="start">BROWSER  /  TypeScript</text>
+<rect x="834" y="538" width="690" height="69" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1179.0" y="565.325" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Bindery web</text>
+<text x="1179.0" y="597.075" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Web document engines</text>
+<path d="M1179 607 V620 H1002 V636" fill="none" stroke="#247D7A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1179 620 H1357 V636" fill="none" stroke="#247D7A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="834" y="638" width="335" height="111" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1001.5" y="685.725" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Sapwood</text>
+<text x="1001.5" y="717.475" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">EMF-style model runtime</text>
+<rect x="1189" y="638" width="335" height="111" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1356.5" y="685.725" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">XMI + OPFS</text>
+<text x="1356.5" y="717.475" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">Librarian local storage</text>
+<text x="834" y="778" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#247D7A" text-anchor="start">Shared declarations; separate runtime implementation</text>
+<text x="834" y="804" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="start">Desktop remote-model workflows are not at browser parity.</text>
+</svg>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>From Ecore to a working application</title><desc>The two Library containment lists become navigator contexts. Book metadata supplies the displayed label, columns and form; behavior contributes bookCount, actions and rules. The screen is a simplified source-informed sketch.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  02</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">From Ecore to a working application</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">Librarian illustrates how domain structure, presentation metadata and behavior combine.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Conceptual application sketch</text>
+<rect x="56" y="184" width="590" height="268" rx="14" fill="#EAF0F7" stroke="#3F6D99" stroke-width="1.5"/>
+<text x="78" y="218" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#3F6D99" text-anchor="start">1  Ecore domain structure</text>
+<rect x="260" y="238" width="180" height="57" rx="12" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="350.0" y="273.625" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Library</text>
+<path d="M305 295 V316 H198 V335" fill="none" stroke="#3F6D99" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M395 295 V316 H505 V335" fill="none" stroke="#3F6D99" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<text x="199" y="326" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#3F6D99" text-anchor="middle">writers 0..*</text>
+<text x="506" y="326" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#3F6D99" text-anchor="middle">books 0..*</text>
+<rect x="82" y="341" width="226" height="80" rx="12" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="195.0" y="373.53999999999996" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="middle">Writer</text>
+<text x="195.0" y="404.14" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">name · bookCount</text>
+<rect x="408" y="341" width="214" height="80" rx="12" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="515.0" y="373.53999999999996" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="middle">Book</text>
+<text x="515.0" y="404.14" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">title · isbn · pages</text>
+<line x1="408" y1="396" x2="311" y2="396" stroke="#A75B20" stroke-width="2" stroke-linecap="round" marker-end="url(#amber)"/>
+<text x="359" y="387" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#A75B20" text-anchor="middle">author</text>
+<rect x="56" y="471" width="590" height="150" rx="14" fill="#E8F4F2" stroke="#247D7A" stroke-width="1.5"/>
+<text x="78" y="505" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#247D7A" text-anchor="start">2  .vernacular presentation</text>
+<text x="78" y="541" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">People / Holdings tabs</text>
+<text x="78" y="568" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">Label: {title}[ by {author}]</text>
+<text x="78" y="595" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">First-letter partitions · columns · wizard layout</text>
+<rect x="56" y="641" width="590" height="161" rx="14" fill="#FFF2DE" stroke="#DAB98F" stroke-width="1.5"/>
+<text x="78" y="675" font-family="Liberation Sans" font-size="27" font-weight="700" fill="#A75B20" text-anchor="start">3  Domain behavior</text>
+<text x="78" y="711" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="start">bookCount · addBook(title)</text>
+<text x="78" y="739" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">Initial title · author choices · trim title</text>
+<text x="78" y="769" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">Validation rules live in Ecore or Java code.</text>
+<path d="M646 320 H725" fill="none" stroke="#3F6D99" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue)"/>
+<path d="M646 541 H725" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M646 720 H725" fill="none" stroke="#A75B20" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#amber)"/>
+<rect x="725" y="184" width="819" height="618" rx="15" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<rect x="725" y="184" width="819" height="55" rx="13" fill="#174B52"/>
+<text x="747" y="219" font-family="Liberation Sans" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="start">Librarian</text>
+<text x="1520" y="219" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#D4EFED" text-anchor="end">City Library</text>
+<rect x="741" y="252" width="234" height="532" rx="7" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="756" y="284" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Navigator</text>
+<rect x="755" y="300" width="90" height="37" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1"/>
+<text x="800" y="324" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#1E3444" text-anchor="middle">People</text>
+<rect x="850" y="300" width="111" height="37" rx="4" fill="#E8F4F2" stroke="#247D7A" stroke-width="1.5"/>
+<text x="906" y="324" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="middle">Holdings</text>
+<text x="758" y="368" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">▸ B</text>
+<text x="758" y="405" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">▾ E</text>
+<text x="758" y="471" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">▸ O</text>
+<text x="758" y="508" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#1E3444" text-anchor="start">▸ P</text>
+<rect x="748" y="416" width="219" height="36" rx="4" fill="#D9EBF5"/>
+<text x="778" y="440" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#1E3444" text-anchor="start">Emma</text>
+<text x="856" y="440" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">by Austen</text>
+<rect x="989" y="252" width="537" height="225" rx="7" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1007" y="284" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#1E3444" text-anchor="start">Books in E</text>
+<rect x="1003" y="302" width="508" height="40" rx="4" fill="#EFF3F5"/>
+<text x="1013" y="328" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#1E3444" text-anchor="start">Book</text>
+<text x="1226" y="328" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#1E3444" text-anchor="start">Pages</text>
+<text x="1323" y="328" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#1E3444" text-anchor="start">Category</text>
+<text x="1442" y="328" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#1E3444" text-anchor="start">Author</text>
+<rect x="1003" y="348" width="508" height="42" rx="4" fill="#D9EBF5"/>
+<text x="1013" y="375" font-family="Liberation Sans" font-size="19" font-weight="700" fill="#1E3444" text-anchor="start">Emma</text>
+<text x="1230" y="375" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#1E3444" text-anchor="start">474</text>
+<text x="1323" y="375" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="1442" y="375" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#1E3444" text-anchor="start">Austen</text>
+<rect x="989" y="492" width="537" height="292" rx="7" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1007" y="528" font-family="Liberation Sans" font-size="22" font-weight="700" fill="#1E3444" text-anchor="start">Book details</text>
+<text x="1007" y="566" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#1E3444" text-anchor="start">Pages</text>
+<rect x="1157" y="545" width="163" height="35" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1170" y="569" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">474</text>
+<text x="1007" y="613" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#1E3444" text-anchor="start">Category</text>
+<rect x="1157" y="592" width="352" height="35" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1170" y="616" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Fiction</text>
+<text x="1007" y="660" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#1E3444" text-anchor="start">Author</text>
+<rect x="1157" y="639" width="352" height="35" rx="4" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="1.5"/>
+<text x="1170" y="663" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#1E3444" text-anchor="start">Jane Austen</text>
+<text x="1007" y="707" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#1E3444" text-anchor="start">Books by them</text>
+<text x="1170" y="707" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#A75B20" text-anchor="start">2</text>
+<text x="1007" y="747" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="start">Computed from the writer’s books.</text>
+</svg>

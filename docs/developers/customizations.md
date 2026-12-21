@@ -3,6 +3,11 @@
 Vernacular reads an application's customizations from four places. Each kind belongs in one of
 them; code wins over the Vernacular model file, and the file over annotations.
 
+![Customization: put each concern in its proper place](../guide/images/06_customization_layers.svg)
+
+*Where each concern belongs, and which wins when presentation settings meet. Decorators combine, and
+domain facts and validation rules aren't presentation settings to override.*
+
 | Place | What goes there | Examples |
 |---|---|---|
 | **Domain annotations** in the `.ecore` (`http://www.humanfactor.com/vernacular/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |

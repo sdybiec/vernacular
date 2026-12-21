@@ -36,6 +36,14 @@ model and its rules, not on controller and view code.
 
     [Contributing](contributing/index.md) · [Roadmap](roadmap.md)
 
+-   **User guide**
+
+    ---
+
+    An overview of Vernacular and a tour of Librarian, with illustrations, also as a PDF to download.
+
+    [User guide](guide/index.md) · [Desktop and browser](guide/platforms.md)
+
 -   **Try it**
 
     ---
@@ -47,9 +55,9 @@ model and its rules, not on controller and view code.
 </div>
 
 !!! note "Status: early"
-    Stages 1 to 25 of the [roadmap](roadmap.md) are done, from validation and the application framework
-    to shared models, diagrams, working offline and Vernacular in the browser; stage 26 brings diagrams to
-    the browser. APIs may change before 1.0.
+    Stages 1 to 26 of the [roadmap](roadmap.md) are done, from validation and the application framework
+    to shared models, diagrams, working offline and Vernacular in the browser, with its diagrams; stage 27
+    brings working offline to the browser. APIs may change before 1.0.
 
 ## What you get
 
