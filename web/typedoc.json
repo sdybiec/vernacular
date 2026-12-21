@@ -1,0 +1,15 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "Vernacular for the browser",
+  "entryPoints": ["src/index.ts", "src/ui/index.ts"],
+  "out": "../site/api/typescript",
+  "readme": "none",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "includeVersion": false,
+  "githubPages": false,
+  "sourceLinkTemplate": "https://github.com/sdybiec/vernacular/blob/main/web/{path}#L{line}",
+  "disableGit": true,
+  "validation": { "notExported": false, "invalidLink": true, "notDocumented": false },
+  "treatWarningsAsErrors": true
+}

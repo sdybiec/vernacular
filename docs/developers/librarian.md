@@ -44,3 +44,13 @@ Vellum server in process: it checks a library out, changes it while the server i
 updates and syncs once it is back. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
 the same against a CDO and an EMFStore server, with another librarian's changes coming in by
 Update and Sam's going out by Sync.
+
+## Try it in your browser
+
+The browser version of Librarian runs below: the same model file, built from `web/examples/librarian`
+on [browser Vernacular](application/browser.md). It opens a sample library, kept in your browser's
+private file system, so changes stay on your computer and are still there when you come back.
+<a href="../../demo/librarian/" target="_blank">Open it in its own tab</a>.
+
+<iframe src="../../demo/librarian/" title="Librarian in the browser" loading="lazy"
+        style="width: 100%; height: 640px; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px;"></iframe>
