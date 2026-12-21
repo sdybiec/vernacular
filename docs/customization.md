@@ -1454,9 +1454,10 @@ framework can host them:
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
 
-**Not in the browser yet**: diagrams, transactions, and the CDO and
-EMFStore engines, which Bindery's web package doesn't have. [Browser Vernacular, part
-two](#browser-vernacular-part-two) plans all but the last two.
+**Not in the browser yet**: transactions, and the CDO and EMFStore engines, which Bindery's web
+package doesn't have. [Browser Vernacular, part two](#browser-vernacular-part-two) brought the rest
+of the desktop's features, and [stage 27](#stage-27-working-offline-in-the-browser) brings offline work
+on Vellum.
 
 **One model, two platforms.** A check runs Librarian's model and model file through both the Java
 and the TypeScript cores and compares their labels, decorators, columns and problems, so the two
@@ -1656,6 +1657,77 @@ copies beside the page as `elk-worker.js`. A browser test opens the diagram, che
 worker and that a book without an author has its declared style, gives the book an author with the palette's Author
 line, drags a writer, saves, and opens the library again in a new page to find the line and the writer's place as
 they were left.
+
+## Browser Vernacular, part three
+
+Two more stages follow the same rules as part two: the same declarations, code per platform in
+the same shape, and the agreement check where there is something to compare.
+
+### Stage 27: working offline in the browser
+
+Stage 21's offline work, on Bindery's browser Vellum engine (`@humanfactor/bindery-web-vellum`,
+WEB-07), which already does the server's side: Checkout, Share, Commit, Update, Sync, conflicts
+and their resolution, element state, attachments and watching for new versions. Vernacular adds
+what the desktop adds on top of Bindery's Java engine.
+
+- **Optional, as on the desktop.** Vellum support is its own entry point,
+  `@humanfactor/vernacular-web/vellum`, so an app that only opens files never loads Vellum's
+  packages. It registers Bindery's `VellumDocumentEngine` beside the XMI engine; the app gives it
+  the functions Bindery asks for (`workspace`, `metamodel`, `watch`, `content`), built with
+  `@emf-vellum/client`: IndexedDB for the workspace and for attachment content, and the server's
+  version events for watching.
+- **Documents.** A `vellum://<server>/<project>/<model>` URI opens as a `VernacularDocument`, like
+  a file. Its offline actions are on the document, named as on the desktop: `commit`, `update`,
+  `sync`, `share` and `checkout`, with `isShared`, `isOutOfDate` and `elementState(object)`. A
+  document whose engine has none of them doesn't offer them, so XMI documents are unchanged.
+- **Incoming changes as one batch.** As on the desktop, Update, Sync and Resolve start a change
+  batch before calling Bindery and end it after: one refresh of labels, derived values,
+  decorators, tables, forms and diagrams, no reactions and no unsaved changes. They empty the
+  undo history, as Bindery does.
+- **Out of date.** When the server announces a newer version, the document says so: an Out of
+  date overlay on the document's icon, and a note in the title and status line. Nothing changes
+  until the user runs Update or Sync.
+- **Element state and conflicts.** The navigator, tables and diagrams show the desktop's overlays
+  for new, changed and conflicting objects. An Update or Sync that conflicts leaves the model as
+  it was and opens a `vn-conflicts` dialog, ported from the desktop's: each conflicting object
+  with mine and theirs side by side, Keep Mine or Keep Theirs for one object or for all, applied
+  through Bindery's `resolve` and `resolveKeepingTheirs`. The dialog has no Roll Back, as on the
+  desktop for Vellum.
+- **The File menu.** `vn-app` adds Checkout…, Share, Commit, Update, Sync and Resolve Conflicts…
+  when Vellum is registered, enabled as the document allows, with Bindery's icons. Commit asks for
+  a message, as on the desktop.
+- **Signing in.** The app gives the connection's credentials through `@emf-vellum/client`;
+  Vernacular asks for nothing itself. Librarian uses the server's own sign-in.
+- **Tests.** Unit tests run in Node against `@emf-vellum/testkit`'s offline workspace, which
+  needs no server. A CI job also fetches Vellum's server from Maven Central
+  (`com.humanfactor.emf:repository-server`, at the version of `@emf-vellum/client` the browser
+  uses), starts it with a small Java launcher that allows the test page's origin (`ServerLauncher`'s
+  `allowedOrigins`), and runs Librarian in Chromium against it: Checkout, a Commit from one page,
+  an Update in another, and a conflict resolved both ways.
+- **Librarian.** It stays file-based by default, so the documentation site's demo needs no
+  server. Naming a server (`?vellum=https://host:port`, or the preference it sets) registers the
+  Vellum engine and shows the offline actions. The operators' guide covers serving it beside a
+  Vellum server, with the server allowing the page's origin.
+
+Not in this stage: Vellum's history, branches and locks, which the desktop doesn't offer for
+Vellum either.
+
+### Stage 28: generated browser applications
+
+Stage 16's generator writes a desktop application from a GenModel; stage 28 writes a browser one
+from the same GenModel and Vernacular model file, so a team gets both from one model.
+
+- **What it writes**: `main.ts` (engines, the model's packages, `vn-app`), an empty `behavior.ts`
+  in the shape of the desktop's `<Model>Customization` (Behavior, initializers, value editors,
+  importers and exporters, each with a comment on where code goes), `index.html`, a build script
+  like Librarian's (copying the model folder and elkjs's worker), `package.json` and
+  `tsconfig.json`. The starter model file is the one stage 16 writes, so both applications read
+  one file.
+- **Where it runs**: as another generator in Vernacular's codegen bundle, so it runs from Eclipse
+  and through ModelForge in plain Maven (stage 18), and as an npm script for teams without Java.
+- **Vellum**: an option adds stage 27's offline support to what it writes.
+- **Tests**: CI generates Librarian's browser app from its GenModel, builds it, and runs a short
+  browser test that opens it, as stage 16's job does for the desktop.
 
 ## Decisions
 

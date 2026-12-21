@@ -447,6 +447,30 @@ Goal: stage 20's diagrams in the browser, from the same declarations. The design
 | ✅ | Editing: palette, create (through the wizard), connect, reconnect, delete, direct edit and context menus, each one undoable command |
 | ✅ | Librarian's diagram in the browser |
 
+## Stage 27: Working offline in the browser
+
+Goal: stage 21's offline work in the browser, on Bindery's browser Vellum engine. The design is in
+[customization.md](customization.md#stage-27-working-offline-in-the-browser).
+
+| | |
+|---|---|
+| | Vellum documents in the TypeScript core: Commit, Update, Sync, Share and Checkout, incoming changes as one batch, out of date, element state and conflicts, tested in Node against Vellum's test kit |
+| | The File menu's offline actions, the overlays, and a `vn-conflicts` dialog |
+| | A CI job that starts Vellum's server from Maven Central and runs browser tests against it |
+| | Librarian with an optional Vellum server, and the operators' guide |
+
+## Stage 28: Generated browser applications
+
+Goal: stage 16's generator for the browser: a starter browser application from the same GenModel and
+model file. The design is in
+[customization.md](customization.md#stage-28-generated-browser-applications).
+
+| | |
+|---|---|
+| | The browser generator: `main.ts`, `behavior.ts`, `index.html`, build script, `package.json` and `tsconfig.json`, with Vellum as an option |
+| | Run from Eclipse, through ModelForge in Maven, and as an npm script |
+| | CI generates Librarian's browser application, builds it and opens it in a browser |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
