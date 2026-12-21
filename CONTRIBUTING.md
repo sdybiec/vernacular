@@ -13,21 +13,14 @@ test that reproduces the bug. Tests live in `tests/<bundle>.tests` and run headl
 
 ## Working in Eclipse
 
-Use the Eclipse IDE for RCP and RAP Developers, run on a JDK of at least the bundles' Java level.
+The README's Working in Eclipse section sets up an IDE in one step with the Eclipse Installer, or
+by hand: import every project, searching for nested projects, and set
+`releng/com.humanfactor.emf.vernacular.ide/vernacular-ide.target` as the active target platform. It
+has Bindery, from the p2 repository Bindery publishes, so its projects needn't be in the workspace.
 
-1. File > Import > General > Existing Projects into Workspace, select the clone, and check
-   "Search for nested projects".
-2. Open `releng/com.humanfactor.emf.vernacular.target/com.humanfactor.emf.vernacular.target.target` and click "Set as Active
-   Target Platform".
-3. Import Bindery's projects from its checkout beside this one (`../bindery`) the same way. The
-   application bundles need them, and the target platform doesn't include Bindery: the Maven
-   build reads it from a p2 repository built from that checkout. Keep Vernacular's target
-   platform active: it includes everything Bindery needs.
-
-Each project's `.classpath` and `.settings` set its Java level, from its manifest's
-`Bundle-RequiredExecutionEnvironment`, and UTF-8 source. If a project changes Java level, change
-its manifest, `.classpath` and `org.eclipse.jdt.core.prefs` together. Tycho compiles with the
-same settings.
+Each project's `.classpath` and `.settings` set Java 21 and UTF-8 source, as Tycho compiles. After
+adding a module or a test bundle, or changing the build's target platform, run
+`python3 releng/com.humanfactor.emf.vernacular.ide/eclipse.py --write`; CI checks it.
 
 ## Code
 
