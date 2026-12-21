@@ -26,7 +26,7 @@ built and tested with:
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.1.1 | Human Factor | EPL-2.0 |
-| `com.humanfactor.emf.partitioning` | Tessera 2.6.0-SNAPSHOT, built from the commit Bindery pins | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.partitioning` | Tessera 2.6.0 | Human Factor | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
 

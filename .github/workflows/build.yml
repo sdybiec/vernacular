@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 522a70e3ad4fc88924fc29fdadbe129b06dd3b31
+  BINDERY_REF: c3d9f153e6c03dcb933a9ac8f31d1dfd2c9f2c00
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -77,23 +77,6 @@ jobs:
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
-      - name: Read Bindery's Tessera pin
-        # Bindery's XMI engine builds against Tessera from source, at the commit Bindery pins, until
-        # a Tessera release with the fixes Bindery pins is out.
-        id: tessera
-        run: echo "ref=$(grep -v '^#' bindery/releng/tessera.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-      - name: Check out Tessera
-        uses: actions/checkout@v4
-        with:
-          repository: sdybiec/EMF-Model-Partitioning
-          ref: ${{ steps.tessera.outputs.ref }}
-          path: bindery/.tessera
-          persist-credentials: false
-      - name: Build Tessera
-        # Installs it into the local Maven repository as 2.6.0-SNAPSHOT, where Bindery's and Vernacular's
-        # target platforms find it.
-        working-directory: bindery
-        run: releng/tessera.sh
       - name: Build Bindery
         # Writes the p2 repository that Vernacular's root pom points to (bindery.repository).
         working-directory: bindery
