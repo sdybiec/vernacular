@@ -36,6 +36,14 @@ model and its rules, not on controller and view code.
 
     [Contributing](contributing/index.md) · [Roadmap](roadmap.md)
 
+-   **Try it**
+
+    ---
+
+    Librarian, the example application, running in your browser.
+
+    [Librarian](developers/librarian.md#try-it-in-your-browser) · [API reference](api.md#reference-documentation)
+
 </div>
 
 !!! note "Status: early"

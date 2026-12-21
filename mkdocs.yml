@@ -103,6 +103,8 @@ nav:
       - Reference:
           - Where customizations go: developers/customizations.md
           - API: api.md
+          - Java API: https://sdybiec.github.io/vernacular/api/java/
+          - TypeScript API: https://sdybiec.github.io/vernacular/api/typescript/
           - Design: customization.md
   - Operators:
       - operators/index.md

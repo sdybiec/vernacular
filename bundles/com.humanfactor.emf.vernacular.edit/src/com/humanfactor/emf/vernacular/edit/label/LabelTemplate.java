@@ -49,7 +49,7 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
  * italic can be nested; a color cannot be combined with another style. Views
  * that show plain text show the text without the tags. A {@code <} that is not
  * followed by a letter or {@code /} is an ordinary character.</li>
- * <li>{@code \{}, {@code \[}, {@code \]}, {@code \<} and {@code \\} stand
+ * <li><code>\&#123;</code>, <code>\[</code>, <code>\]</code>, <code>\&lt;</code> and <code>\\</code> stand
  * for the characters themselves.</li>
  * </ul>
  * Templates are checked against a class when they are compiled, so a typo

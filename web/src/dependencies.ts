@@ -102,7 +102,7 @@ export class ChangeBatches {
     }
   }
 
-  /** As {@link update}, but not if an update with the key has already run in this batch. */
+  /** As {@link ChangeBatches.update | update}, but not if an update with the key has already run in this batch. */
   updateOnce(key: unknown, update: () => void): void {
     if (!this.#ran.has(key)) {
       this.update(key, update);
