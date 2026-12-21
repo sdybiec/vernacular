@@ -434,7 +434,7 @@ Goal: the rest of stage 13 in the browser. The design is in
 | ✅ | Preferences: a `vn-preferences` element with pages by category, and values kept in local storage |
 | ✅ | Librarian using them, and Find results in the agreement report |
 
-## Stage 26: Diagrams in the browser
+## Stage 26: Diagrams in the browser (done)
 
 Goal: stage 20's diagrams in the browser, from the same declarations. The design is in
 [customization.md](customization.md#stage-26-diagrams).
