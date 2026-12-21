@@ -33,7 +33,8 @@ jobs:
           path: vernacular
       - name: Find the Bindery commit the build pins
         # One pin for both workflows: build.yml's BINDERY_REF.
-        run: echo "BINDERY_REF=$(sed -n 's/^  BINDERY_REF: *//p' vernacular/.github/workflows/build.yml)" >> "$GITHUB_ENV"
+        run: |
+          echo "BINDERY_REF=$(sed -n 's/^  BINDERY_REF: *//p' vernacular/.github/workflows/build.yml)" >> "$GITHUB_ENV"
       - name: Check out Bindery
         uses: actions/checkout@v4
         with:
