@@ -1,5 +1,11 @@
 # Shared models
 
+![Choose a persistence and collaboration mode](../../guide/images/09_persistence_collaboration_modes.svg)
+
+*A local file, a shared model on a CDO server, and local copies kept offline with Vellum, CDO or
+EMFStore ([Working offline](offline.md)). Dashed arrows are exchanges the user starts, not a
+connection that stays open.*
+
 A document that Bindery's CDO engine opens from a server is shared: other users commit to the same
 model while it's open. Add the optional `com.humanfactor.emf.vernacular.cdo.feature` feature, which installs
 Bindery's CDO engine and brings CDO and Net4j from the Eclipse release; `ModelDocument` needs

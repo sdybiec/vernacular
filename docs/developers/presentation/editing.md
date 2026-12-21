@@ -16,6 +16,11 @@ A `ModelDocument` gives its own with `getModelAccess()`.
 
 ## Deleting safely
 
+![Safe deletion: choose the domain policy](../../guide/images/08_safe_deletion_policies.svg)
+
+*What deleting a writer does to a book that names them, under each `onDelete` rule on
+`Book.author`. Librarian uses `restrict`.*
+
 Use `VernacularEditingDomain` in place of `AdapterFactoryEditingDomain`, and EMF's Delete
 action follows the model's deletion rules. Its commands come from `VernacularCommands`, so
 another kind of domain, such as a transactional one, gets the same by implementing

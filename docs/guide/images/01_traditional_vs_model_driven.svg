@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 900" width="1600" height="900">
+<title>Develop the domain. Reuse the infrastructure.</title><desc>Conceptual comparison of a conventional application and a Vernacular-based application. Specialized views, integrations and business logic still need application code.</desc>
+<defs><marker id="arr" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#247D7A"/></marker><marker id="gray" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#516873"/></marker><marker id="amber" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#A75B20"/></marker><marker id="red" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#B53A33"/></marker><marker id="blue" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#3F6D99"/></marker></defs>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1600" height="8" rx="0" fill="#247D7A"/>
+<text x="56" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#247D7A" text-anchor="start">VERNACULAR</text>
+<text x="1544" y="44" font-family="Liberation Sans" font-size="18" font-weight="700" fill="#516873" text-anchor="end">VISUAL GUIDE  /  01</text>
+<text x="56" y="101" font-family="Liberation Sans" font-size="46" font-weight="700" fill="#1E3444" text-anchor="start">Develop the domain. Reuse the infrastructure.</text>
+<text x="56" y="137" font-family="Liberation Sans" font-size="23" font-weight="400" fill="#516873" text-anchor="start">A conventional application repeats infrastructure work; Vernacular supplies a model-aware runtime.</text>
+<line x1="56" y1="156" x2="1544" y2="156" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<line x1="56" y1="842" x2="1544" y2="842" stroke="#CBD8DE" stroke-width="2" stroke-linecap="round"/>
+<text x="56" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="start">Vernacular 0.1.0-SNAPSHOT   •   Source: 1955968</text>
+<text x="1544" y="873" font-family="Liberation Sans" font-size="17" font-weight="400" fill="#516873" text-anchor="end">Conceptual diagram</text>
+<rect x="56" y="184" width="724" height="625" rx="16" fill="#EFF3F5" stroke="#CBD8DE" stroke-width="2"/>
+<rect x="820" y="184" width="724" height="625" rx="16" fill="#E8F4F2" stroke="#A4D2CA" stroke-width="2"/>
+<text x="86" y="228" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#1E3444" text-anchor="start">Conventional application</text>
+<text x="850" y="228" font-family="Liberation Sans" font-size="32" font-weight="700" fill="#1E3444" text-anchor="start">Vernacular application</text>
+<text x="86" y="264" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">Application team implements or integrates each layer.</text>
+<text x="850" y="264" font-family="Liberation Sans" font-size="21" font-weight="400" fill="#516873" text-anchor="start">Application team focuses on domain-specific choices.</text>
+<rect x="90" y="291" width="656" height="70" rx="12" fill="#FFFFFF" stroke="#3F6D99" stroke-width="2"/>
+<text x="418.0" y="318.825" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Domain model</text>
+<text x="418.0" y="350.575" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Classes, relationships, rules</text>
+<line x1="418" y1="361" x2="418" y2="378" stroke="#516873" stroke-width="2" stroke-linecap="round" marker-end="url(#gray)"/>
+<rect x="90" y="382" width="656" height="69" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="418.0" y="408.755" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">Persistence adapters</text>
+<text x="418.0" y="438.205" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Document I/O and save lifecycle</text>
+<line x1="418" y1="451" x2="418" y2="465" stroke="#516873" stroke-width="2" stroke-linecap="round" marker-end="url(#gray)"/>
+<rect x="90" y="468" width="656" height="69" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="418.0" y="494.755" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">Business and command infrastructure</text>
+<text x="418.0" y="524.205" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Transactions, editing, undo and validation</text>
+<line x1="418" y1="537" x2="418" y2="551" stroke="#516873" stroke-width="2" stroke-linecap="round" marker-end="url(#gray)"/>
+<rect x="90" y="554" width="656" height="69" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="418.0" y="580.755" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">Presentation and synchronization</text>
+<text x="418.0" y="610.205" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Controllers, view state and notifications</text>
+<line x1="418" y1="623" x2="418" y2="637" stroke="#516873" stroke-width="2" stroke-linecap="round" marker-end="url(#gray)"/>
+<rect x="90" y="640" width="656" height="69" rx="12" fill="#FFFFFF" stroke="#CBD8DE" stroke-width="2"/>
+<text x="418.0" y="666.755" font-family="Liberation Sans" font-size="23" font-weight="700" fill="#1E3444" text-anchor="middle">User interface</text>
+<text x="418.0" y="696.205" font-family="Liberation Sans" font-size="18" font-weight="400" fill="#516873" text-anchor="middle">Navigator, forms, tables and dialogs</text>
+<rect x="850" y="291" width="314" height="100" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1007.0" y="333.225" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Ecore model</text>
+<text x="1007.0" y="364.975" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">Domain structure + rules</text>
+<rect x="1180" y="291" width="334" height="100" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1347.0" y="332.94" font-family="Liberation Sans" font-size="24" font-weight="700" fill="#1E3444" text-anchor="middle">.vernacular + code</text>
+<text x="1347.0" y="363.54" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">Presentation + behavior</text>
+<path d="M1007 391 V411 H1182 V430" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1347 391 V411 H1182 V430" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="850" y="435" width="664" height="180" rx="12" fill="#174B52"/>
+<text x="1182" y="478" font-family="Liberation Sans" font-size="28" font-weight="700" fill="#FFFFFF" text-anchor="middle">VERNACULAR RUNTIME</text>
+<text x="1182" y="515" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#D4EFED" text-anchor="middle">Model-aware presentation, validation, dependencies</text>
+<text x="1182" y="546" font-family="Liberation Sans" font-size="22" font-weight="400" fill="#D4EFED" text-anchor="middle">Commands, wizards, document lifecycle and views</text>
+<text x="1182" y="582" font-family="Liberation Sans" font-size="20" font-weight="700" fill="#FFFFFF" text-anchor="middle">Reuse platform-specific runtime services</text>
+<path d="M1182 615 V635 H1008 V653" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1182 635 H1348 V653" fill="none" stroke="#247D7A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<rect x="850" y="655" width="314" height="76" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1007.0" y="685.225" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Desktop</text>
+<text x="1007.0" y="716.975" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">Eclipse RCP / EMF</text>
+<rect x="1180" y="655" width="334" height="76" rx="12" fill="#FFFFFF" stroke="#247D7A" stroke-width="2"/>
+<text x="1347.0" y="685.225" font-family="Liberation Sans" font-size="25" font-weight="700" fill="#1E3444" text-anchor="middle">Browser</text>
+<text x="1347.0" y="716.975" font-family="Liberation Sans" font-size="19" font-weight="400" fill="#516873" text-anchor="middle">Sapwood / web components</text>
+<text x="418" y="774" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#516873" text-anchor="middle">More custom infrastructure in each application</text>
+<text x="1182" y="774" font-family="Liberation Sans" font-size="21" font-weight="700" fill="#247D7A" text-anchor="middle">Less repetitive infrastructure; extend where needed</text>
+</svg>

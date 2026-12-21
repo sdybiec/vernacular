@@ -67,6 +67,10 @@ validation:
 
 nav:
   - Home: index.md
+  - User guide:
+      - guide/index.md
+      - A tour of Librarian: guide/tour.md
+      - Desktop and browser: guide/platforms.md
   - Developers:
       - developers/index.md
       - Get started: developers/get-started.md
