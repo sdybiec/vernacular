@@ -185,3 +185,48 @@ test("Delete in Librarian refuses a writer with books, and deletes a book as one
   await page.getByRole("menuitem", { name: /^Undo/ }).click();
   await page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Emma" }).first().waitFor();
 });
+
+test("Librarian's diagram is laid out in elkjs's worker, edited, saved, and opens again as it was left", async () => {
+  const shared = await context();
+  const first = await open(shared);
+  const workers: string[] = [];
+  first.on("worker", (worker) => workers.push(worker.url()));
+  const openDiagram = async (page: Page) => {
+    await page.getByRole("menuitem", { name: "Diagram" }).click();
+    await page.getByRole("menuitem", { name: "Open Diagram…" }).click();
+    const diagram = page.getByRole("listbox", { name: "Writers and books (City Library)" });
+    await diagram.getByRole("option").first().waitFor();
+    return diagram;
+  };
+  const diagram = await openDiagram(first);
+  assert.deepEqual(workers, ["http://localhost/elk-worker.js"], "laid out in the worker served beside the page");
+  const stroke = (name: string) => diagram.getByRole("option", { name, exact: true }).locator(".shape").getAttribute("stroke");
+  // A book without an author is drawn in the color its declared style gives it.
+  assert.equal(await stroke("Beowulf"), "#b42318");
+  // The palette's Author line gives Beowulf an author, and the style follows.
+  await first.getByRole("toolbar", { name: "Palette" }).getByRole("button", { name: "Author" }).click();
+  await diagram.getByRole("option", { name: "Beowulf", exact: true }).click();
+  await diagram.getByRole("option", { name: "Jane Austen", exact: true }).click();
+  await diagram.getByRole("option", { name: "Beowulf by Jane Austen", exact: true }).waitFor();
+  assert.notEqual(await stroke("Beowulf by Jane Austen"), "#b42318");
+  // A writer dragged to a new place stays there.
+  const before = await diagram.getByRole("option", { name: "Charles Darwin", exact: true }).getAttribute("transform");
+  const box = (await diagram.getByRole("option", { name: "Charles Darwin", exact: true }).boundingBox())!;
+  const center = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await first.mouse.move(center.x, center.y);
+  await first.mouse.down();
+  await first.mouse.move(center.x + 60, center.y + 40, { steps: 5 });
+  await first.mouse.up();
+  const place = await diagram.getByRole("option", { name: "Charles Darwin", exact: true }).getAttribute("transform");
+  assert.notEqual(place, before, "dragged");
+  await first.getByRole("menuitem", { name: "File" }).click();
+  await first.getByRole("menuitem", { name: "Save", exact: true }).click();
+  await first.waitForFunction(() =>
+    !(window as unknown as { librarian: { model: { isSaveNeeded: boolean } } }).librarian.model.isSaveNeeded);
+  await first.close();
+
+  const second = await open(shared);
+  const again = await openDiagram(second);
+  await again.getByRole("option", { name: "Beowulf by Jane Austen", exact: true }).waitFor();
+  assert.equal(await again.getByRole("option", { name: "Charles Darwin", exact: true }).getAttribute("transform"), place);
+});

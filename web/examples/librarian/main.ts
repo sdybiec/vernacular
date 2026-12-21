@@ -11,7 +11,7 @@
 // import from and export to CSV, as on the desktop, Edit > Find searches, and preferences are kept between visits.
 import { create, type EClass, type EObject, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
-import { loadEcore, loadVernacularFiles, translationsBeside, Validator } from "../../src/index.ts";
+import { elkEngine, loadEcore, loadVernacularFiles, setDefaultLayoutEngine, translationsBeside, Validator } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { librarianBehavior } from "./behavior.ts";
 import { booksCsv } from "./books-csv.ts";
@@ -80,6 +80,8 @@ export async function start(): Promise<AppElement> {
   // Installed before any object is made or read, so writers count their books.
   const behavior = librarianBehavior(ePackage);
   behavior.install();
+  // Diagrams are laid out in elkjs's worker, served beside the page, so a layout doesn't hold the page up.
+  setDefaultLayoutEngine(elkEngine({ workerUrl: new URL("elk-worker.js", location.href) }));
   const engines = new EDocumentEngines();
   engines.register(new XmiDocumentEngine());
   const app = document.createElement("vn-app") as AppElement;
