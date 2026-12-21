@@ -1365,8 +1365,8 @@ fail every build that uses it. Several Eclipse bundles aren't on Central, as che
   Bindery's views, editors and wizards require, so those bundles aren't published.
 - CDO, EMF Transaction and Workspace, GEF Classic and EMFStore 1.9, so the bundles for shared
   models, transactions, diagrams and EMFStore stay p2-only.
-- Bindery's XMI engine builds against a Tessera snapshot until Tessera releases the fixes it pins,
-  so it and the bundles that require it, Vernacular's `app` among them, wait for that release.
+- Bindery's XMI engine isn't published yet, so the bundles that require it, Vernacular's `app`
+  among them, wait for it. Tessera, which it builds on, is on Central from 2.6.0.
 
 That leaves Bindery's core and code generation bundles, and eight of Vernacular's: `model`,
 `model.edit`, `validation`, `validation.edit`, `edit`, the two code generators
@@ -1413,10 +1413,12 @@ model-driven application from the model and its Vernacular model file.
 
 **Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, unpublished
 like Bindery's web package. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
-user interface. It depends on Sapwood 0.4.0 and on Bindery's web package, built from the Bindery
+user interface. It depends on Sapwood 0.5.1 and on Bindery's web package, built from the Bindery
 commit CI pins. Both use one copy of Sapwood: Bindery's web packages and Vellum's binding move to a
 new Sapwood release before Vernacular does. 0.4.0 is the first to read a single-valued reference
-whose many-valued opposite is transient, such as Librarian's `Book.author`.
+whose many-valued opposite is transient, such as Librarian's `Book.author`, and 0.5.1 the first to
+undo setting it from one writer to another, which puts back `Writer.books`, a list that can't be
+changed.
 
 **The headless core.** It ports what the desktop's headless bundles do, in TypeScript, for
 models Sapwood reads:

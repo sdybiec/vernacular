@@ -2,8 +2,7 @@
 <?pde version="3.8"?>
 <!-- Target platform: Eclipse 2025-09 (4.37). Bundles target Java 21.
      Bindery comes from the p2 repository named in the root pom (bindery.repository); Cambium, which
-     Bindery requires, comes from Maven Central, and Tessera from the local Maven repository, at the
-     versions Bindery pins. -->
+     Bindery requires, and Tessera come from Maven Central, at the versions Bindery pins. -->
 <target name="Vernacular - Eclipse 2025-09">
   <locations>
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
@@ -157,15 +156,14 @@
       <repository location="https://download.eclipse.org/nebula/updates/release/3.4.0"/>
       <unit id="org.eclipse.nebula.widgets.grid" version="0.0.0"/>
     </location>
-    <!-- Tessera (partitioning), which Bindery's XMI engine requires: built from the commit Bindery's
-         releng/tessera.ref pins and installed into the local Maven repository as 2.6.0-SNAPSHOT by Bindery's
-         releng/tessera.sh, since the eviction Bindery uses needs Tessera 2.5, which is not released yet. -->
+    <!-- Tessera (partitioning), which Bindery's XMI engine requires, from Maven Central: 2.6.0 is the first release
+         with the fixes the eviction Bindery uses needs. -->
     <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="true" missingManifest="error" type="Maven">
       <dependencies>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>partitioning</artifactId>
-          <version>2.6.0-SNAPSHOT</version>
+          <version>2.6.0</version>
           <type>jar</type>
         </dependency>
       </dependencies>

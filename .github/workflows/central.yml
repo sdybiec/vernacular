@@ -88,8 +88,7 @@ jobs:
         working-directory: vernacular
         run: python3 -I releng/central/pom.py check --online
 
-      # The target platform holds Bindery's p2 repository, built from the commit build.yml pins, with the Tessera
-      # commit Bindery pins, as in build.yml.
+      # The target platform holds Bindery's p2 repository, built from the commit build.yml pins, as in build.yml.
       - name: Read the Bindery pin
         id: bindery
         run: |
@@ -101,19 +100,6 @@ jobs:
           ref: ${{ steps.bindery.outputs.ref }}
           path: bindery
           persist-credentials: false
-      - name: Read Bindery's Tessera pin
-        id: tessera
-        run: echo "ref=$(grep -v '^#' bindery/releng/tessera.ref | tr -d '[:space:]')" >> "$GITHUB_OUTPUT"
-      - name: Check out Tessera
-        uses: actions/checkout@v4
-        with:
-          repository: sdybiec/EMF-Model-Partitioning
-          ref: ${{ steps.tessera.outputs.ref }}
-          path: bindery/.tessera
-          persist-credentials: false
-      - name: Build Tessera
-        working-directory: bindery
-        run: releng/tessera.sh
       - name: Build Bindery
         working-directory: bindery
         run: mvn -B -ntp package -DskipTests
