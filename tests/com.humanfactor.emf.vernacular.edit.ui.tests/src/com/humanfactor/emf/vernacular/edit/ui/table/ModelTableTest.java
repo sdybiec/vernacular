@@ -224,11 +224,29 @@ class ModelTableTest {
 		domain.getCommandStack().undo();
 		domain.getCommandStack().undo();
 		assertEquals(List.of("Dune", "Emma"), column(table, 0));
-		assertTrue(persuasion.eAdapters().stream().noneMatch(a -> a.getClass().getName().contains("ModelTable")),
+		assertTrue(persuasion.eAdapters().stream().noneMatch(ModelTableTest::isTables),
 				"stops watching removed rows");
+		assertTrue(dune.eAdapters().stream().anyMatch(ModelTableTest::isTables), "watches the rows shown");
 		table.setInput(null, null);
 		assertEquals(0, table.getViewer().getTable().getItemCount());
-		assertTrue(library.eAdapters().stream().noneMatch(a -> a.getClass().getName().contains("ModelTable")));
+		assertTrue(library.eAdapters().stream().noneMatch(ModelTableTest::isTables));
+		assertTrue(dune.eAdapters().stream().noneMatch(ModelTableTest::isTables));
+	}
+
+	/** Whether an adapter is one a table follows the model with. */
+	static boolean isTables(Object adapter) {
+		String name = adapter.getClass().getName();
+		return name.contains("ModelTable") || name.contains("ModelGrid") || name.contains("ListRows");
+	}
+
+	@Test
+	void columnsCanBeAligned() {
+		Column pages = Column.of(m.bookPages).withAlignment(SWT.CENTER);
+		ModelTable table = table(List.of(Column.label(), Column.of(m.bookTitle), pages));
+		assertEquals(SWT.CENTER, table.getTableColumn(pages).getAlignment());
+		assertEquals(SWT.LEFT, table.getTableColumn(Column.of(m.bookTitle)).getAlignment());
+		assertEquals(Column.of(m.bookPages), pages.withAlignment(SWT.LEFT), "left by default");
+		assertThrows(IllegalArgumentException.class, () -> pages.withAlignment(SWT.TOP));
 	}
 
 	@Test

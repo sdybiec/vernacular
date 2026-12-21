@@ -1048,6 +1048,10 @@ Column.computed(BOOK, "due", "Due", book -> nextDue(book), "loans.due")
 Any column can also have **tooltips** of its own: `Column.of(PAGES).withToolTip(book -> …)`.
 The label column shows the rows' tooltips unless given its own.
 
+A column's cells and header can be centered or right-aligned:
+`Column.of(PAGES).withAlignment(SWT.CENTER)`. In a tree table the first column, which holds the
+tree, stays left-aligned.
+
 #### Tree tables
 
 `ModelTreeTable` shows everything below one object as a tree, the way the navigator does (with its
@@ -1074,6 +1078,39 @@ tree.setInput(library);
 Editing, keyboard navigation, sorting (which sorts the children of each node) and `saveState` work
 as they do in `ModelTable`. Any change in the model refreshes the tree, and expanded nodes stay
 expanded.
+
+#### Grids
+
+`ModelGrid` is a `ModelTable` drawn by [Nebula's Grid](https://eclipse.dev/nebula/widgets/grid/grid.php),
+for tables that need what a grid adds:
+
+```java
+Column elapsed = Column.computed(CREW, "elapsed", "Elapsed", crew -> elapsed(crew), "results")
+        .withAlignment(SWT.CENTER);
+Column net = Column.computed(CREW, "net", "Net", crew -> net(crew), "results")
+        .withAlignment(SWT.CENTER);
+ModelGrid grid = new ModelGrid(parent, editingDomain, adapterFactory,
+        List.of(Column.label(), elapsed, net),
+        List.of(ModelGrid.ColumnGroup.of("Results", elapsed, net).withSummary(net)));
+grid.setInput(race, RacePackage.Literals.RACE__CREWS);
+```
+
+- A `ColumnGroup` puts consecutive columns under one header, whose toggle collapses the group to
+  its summary columns (by default its last). `withExpanded(false)` starts it collapsed, and
+  `setExpanded` changes it.
+- Columns fit their headers and cells, and keep fitting them as the model changes, until the user
+  resizes one. `packColumns()` fits them all again. A collapsed group's summary column widens to
+  fit the group's header.
+- Cells and headers are aligned as their columns say.
+- Otherwise it works as `ModelTable` does: editing, Enter or F2 and Tab, sorting by header
+  clicks, following the model, `hookContextMenu`. A click selects a cell, the way the grid's
+  focus cell moves with the arrow keys; the selection is still the rows' objects.
+- `saveState` keeps the widths the user chose, the column order, the sort order and which groups
+  are expanded.
+
+The grid is in the `org.eclipse.nebula.widgets.grid` bundle, from Nebula's p2 repository
+(`https://download.eclipse.org/nebula/updates/release/3.4.0`). The edit UI bundle requires it
+optionally, so only applications that use `ModelGrid` need to include it.
 
 ### Diagrams
 
@@ -2308,7 +2345,8 @@ checks Bindery out at the commit it pins.
 `verify` also builds a p2 repository named Vernacular in `releng/com.humanfactor.emf.vernacular.repository/target/repository`,
 zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
 Tools features with their sources, and Bindery, Cambium and Tessera, which the Vernacular feature
-requires. EMF and the rest come from the Eclipse 2025-09 release, which the repository references.
+requires. EMF and the rest come from the Eclipse 2025-09 release, which the repository references, as it
+references Nebula's for the grid `ModelGrid` uses.
 CI installs both features from it into a bare Eclipse platform. It also builds an application
 against the repository: the generator test generates the model, edit and application plug-ins
 from Librarian's own current model (`model/versions/2.0.0/library.ecore`, with EMF's default

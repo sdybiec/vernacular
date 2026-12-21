@@ -152,6 +152,11 @@
         </dependency>
       </dependencies>
     </location>
+    <!-- Nebula Grid, for the optional ModelGrid (com.humanfactor.emf.vernacular.edit.ui requires it optionally). -->
+    <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
+      <repository location="https://download.eclipse.org/nebula/updates/release/3.4.0"/>
+      <unit id="org.eclipse.nebula.widgets.grid" version="0.0.0"/>
+    </location>
     <!-- Tessera (partitioning), which Bindery's XMI engine requires: built from the commit Bindery's
          releng/tessera.ref pins and installed into the local Maven repository as 2.6.0-SNAPSHOT by Bindery's
          releng/tessera.sh, since the eviction Bindery uses needs Tessera 2.5, which is not released yet. -->

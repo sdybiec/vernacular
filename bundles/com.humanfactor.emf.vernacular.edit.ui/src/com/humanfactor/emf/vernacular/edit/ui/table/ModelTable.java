@@ -10,17 +10,10 @@
 package com.humanfactor.emf.vernacular.edit.ui.table;
 
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
-import org.eclipse.emf.common.notify.Notification;
-import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -35,17 +28,11 @@ import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.jface.viewers.TableViewerEditor;
 import org.eclipse.jface.viewers.TableViewerFocusCellManager;
-import org.eclipse.jface.viewers.Viewer;
-import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
-import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
-import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
@@ -81,31 +68,8 @@ public class ModelTable {
 	private final TableViewer viewer;
 	private final List<TableColumn> tableColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
-	private final Set<EObject> watched = new HashSet<>();
-	private final Dependencies dependencies = new Dependencies();
-	private final Map<EObject, Dependencies.Watch> pathWatches = new HashMap<>();
-	private final List<ModelPath> columnPaths;
-	private EObject owner;
-	private EReference reference;
+	private final ListRows rows;
 	private ValueEditors editors = ValueEditors.fromAnnotations();
-
-	private final AdapterImpl ownerListener = new AdapterImpl() {
-		@Override
-		public void notifyChanged(Notification notification) {
-			if (notification.getFeature() == reference && !notification.isTouch()) {
-				rowsChanged();
-			}
-		}
-	};
-
-	private final AdapterImpl rowListener = new AdapterImpl() {
-		@Override
-		public void notifyChanged(Notification notification) {
-			if (!notification.isTouch() && notification.getNotifier() instanceof EObject row) {
-				rowChanged(row);
-			}
-		}
-	};
 
 	/**
 	 * Creates the table, with no rows until {@link #setInput} is called.
@@ -116,7 +80,17 @@ public class ModelTable {
 	public ModelTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
 		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
-		this.columnPaths = this.columns.stream().flatMap(c -> c.getPaths().stream()).distinct().toList();
+		this.rows = new ListRows(this.columns, new ListRows.Changes() {
+			@Override
+			public void rowsChanged() {
+				viewer.refresh();
+			}
+
+			@Override
+			public void rowChanged(EObject row) {
+				ModelTable.this.rowChanged(row);
+			}
+		});
 		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		Table table = viewer.getTable();
 		table.setHeaderVisible(true);
@@ -128,7 +102,7 @@ public class ModelTable {
 		}
 		createEditor();
 		table.addDisposeListener(e -> {
-			unwatch();
+			rows.dispose();
 			cells.dispose();
 		});
 	}
@@ -150,6 +124,7 @@ public class ModelTable {
 		TableColumn tableColumn = viewerColumn.getColumn();
 		tableColumn.setWidth(column.isLabel() ? 200 : 120);
 		tableColumn.setMoveable(true);
+		tableColumn.setAlignment(column.alignment());
 		tableColumn.addListener(SWT.Selection, e -> sortBy(column));
 		tableColumns.add(tableColumn);
 		viewerColumn.setLabelProvider(cells.labelProvider(cellText, column));
@@ -172,30 +147,23 @@ public class ModelTable {
 	 * {@code null}. Headers name the reference's type's features.
 	 */
 	public void setInput(EObject owner, EReference reference) {
-		unwatch();
-		this.owner = owner;
-		this.reference = owner == null ? null : reference;
+		rows.setInput(owner, reference);
 		if (owner != null) {
-			if (!reference.isMany() || !owner.eClass().getEAllReferences().contains(reference)) {
-				throw new IllegalArgumentException(reference.getName() + " is not a list of " + owner.eClass().getName());
-			}
-			owner.eAdapters().add(ownerListener);
 			for (int i = 0; i < columns.size(); i++) {
 				tableColumns.get(i).setText(getHeader(columns.get(i), reference.getEReferenceType()));
 			}
 		}
-		watchRows();
-		viewer.setInput(owner == null ? List.of() : owner.eGet(reference));
+		viewer.setInput(rows.getViewerInput());
 	}
 
 	/** The list's owner, or {@code null}. */
 	public EObject getOwner() {
-		return owner;
+		return rows.getOwner();
 	}
 
 	/** The list shown, or {@code null}. */
 	public EReference getReference() {
-		return reference;
+		return rows.getReference();
 	}
 
 	public TableViewer getViewer() {
@@ -216,27 +184,9 @@ public class ModelTable {
 	 * nothing is selected, and whose New Sibling adds next to a selected row.
 	 */
 	public MenuManager hookContextMenu(EditorContextMenu menu) {
-		menu.setEmptySelectionTarget(this::getListNode)
-				.setChildFilter(parameter -> parameter.getFeature() == reference);
+		menu.setEmptySelectionTarget(() -> cells.getListNode(rows.getOwner(), rows.getReference()))
+				.setChildFilter(parameter -> parameter.getFeature() == rows.getReference());
 		return menu.hook(viewer);
-	}
-
-	/**
-	 * What new objects are added to: the list's group node if the presentation
-	 * groups it, which is where New Child offers it, or else its owner.
-	 */
-	private Object getListNode() {
-		if (owner == null) {
-			return null;
-		}
-		PresentationAdapterFactory presentation = cells.presentation();
-		if (presentation != null) {
-			Grouping grouping = presentation.getPresentation().getGrouping(owner.eClass(), reference);
-			if (grouping != null && grouping.isGrouped()) {
-				return presentation.getGroup(owner, reference);
-			}
-		}
-		return owner;
 	}
 
 	/** A column's header; by default the feature's display name, or the row type's for the label. */
@@ -266,11 +216,6 @@ public class ModelTable {
 
 	// Following the model
 
-	private void rowsChanged() {
-		watchRows();
-		viewer.refresh();
-	}
-
 	private void rowChanged(EObject row) {
 		if (viewer.getControl().isDisposed()) {
 			return;
@@ -280,58 +225,6 @@ public class ModelTable {
 		} else {
 			viewer.refresh();
 		}
-	}
-
-	private void watchRows() {
-		Set<EObject> rows = new HashSet<>();
-		if (owner != null) {
-			for (Object row : (Collection<?>) owner.eGet(reference)) {
-				rows.add((EObject) row);
-			}
-		}
-		for (EObject gone : new ArrayList<>(watched)) {
-			if (!rows.contains(gone)) {
-				gone.eAdapters().remove(rowListener);
-				watched.remove(gone);
-				Dependencies.Watch watch = pathWatches.remove(gone);
-				if (watch != null) {
-					watch.stop();
-				}
-			}
-		}
-		for (EObject row : rows) {
-			if (watched.add(row)) {
-				row.eAdapters().add(rowListener);
-				watchPaths(row);
-			}
-		}
-	}
-
-	/** Refreshes a row when anything its columns' paths reach changes. */
-	private void watchPaths(EObject row) {
-		List<ModelPath> paths = columnPaths.stream()
-				.filter(path -> startsFrom(path, row.eClass())).toList();
-		if (!paths.isEmpty()) {
-			pathWatches.put(row, dependencies.watch(row, paths, () -> rowChanged(row)));
-		}
-	}
-
-	/** Whether a path's first step applies to objects of a class. */
-	private static boolean startsFrom(ModelPath path, EClass eClass) {
-		return !(path.steps().get(0) instanceof ModelPath.FeatureStep first)
-				|| eClass.getEAllStructuralFeatures().contains(first.feature());
-	}
-
-	private void unwatch() {
-		if (owner != null) {
-			owner.eAdapters().remove(ownerListener);
-		}
-		for (EObject row : watched) {
-			row.eAdapters().remove(rowListener);
-		}
-		watched.clear();
-		pathWatches.values().forEach(Dependencies.Watch::stop);
-		pathWatches.clear();
 	}
 
 	// Sorting
@@ -371,18 +264,7 @@ public class ModelTable {
 		SortKey top = sortOrder.get(0);
 		table.setSortColumn(getTableColumn(top.column()));
 		table.setSortDirection(top.ascending() ? SWT.UP : SWT.DOWN);
-		viewer.setComparator(new ViewerComparator() {
-			@Override
-			public int compare(Viewer v, Object a, Object b) {
-				for (SortKey key : sortOrder) {
-					int result = ModelTable.this.compare(key.column(), a, b);
-					if (result != 0) {
-						return key.ascending() ? result : -result;
-					}
-				}
-				return 0;
-			}
-		});
+		viewer.setComparator(Cells.comparator(sortOrder, this::compare));
 	}
 
 	/**
@@ -417,53 +299,22 @@ public class ModelTable {
 			ids[i] = columns.get(order[i]).id();
 		}
 		settings.put(ORDER, ids);
-		settings.put(SORT, sortOrder.stream().map(key -> key.column().id() + (key.ascending() ? ":up" : ":down"))
-				.toArray(String[]::new));
+		settings.put(SORT, Cells.sortState(sortOrder));
 	}
 
 	/** Restores what {@link #saveState} saved, ignoring columns the table no longer has. */
 	public void restoreState(IDialogSettings settings) {
 		String[] widths = settings.getArray(WIDTHS);
 		if (widths != null) {
-			for (String entry : widths) {
-				int colon = entry.lastIndexOf(':');
-				Column column = byId(entry.substring(0, Math.max(colon, 0)));
-				if (column != null) {
-					try {
-						getTableColumn(column).setWidth(Integer.parseInt(entry.substring(colon + 1)));
-					} catch (NumberFormatException e) {
-						// Keep the default width.
-					}
-				}
-			}
+			Cells.parseWidths(widths, this::byId).forEach((column, width) -> getTableColumn(column).setWidth(width));
 		}
 		String[] ids = settings.getArray(ORDER);
 		if (ids != null) {
-			List<Integer> order = new ArrayList<>();
-			for (String id : ids) {
-				Column column = byId(id);
-				if (column != null && !order.contains(columns.indexOf(column))) {
-					order.add(columns.indexOf(column));
-				}
-			}
-			for (int i = 0; i < columns.size(); i++) {
-				if (!order.contains(i)) {
-					order.add(i);
-				}
-			}
-			viewer.getTable().setColumnOrder(order.stream().mapToInt(Integer::intValue).toArray());
+			viewer.getTable().setColumnOrder(Cells.parseOrder(ids, columns, this::byId));
 		}
 		String[] sort = settings.getArray(SORT);
 		if (sort != null) {
-			List<SortKey> order = new ArrayList<>();
-			for (String entry : sort) {
-				int colon = entry.lastIndexOf(':');
-				Column column = byId(entry.substring(0, Math.max(colon, 0)));
-				if (column != null) {
-					order.add(new SortKey(column, !entry.endsWith(":down")));
-				}
-			}
-			setSortOrder(order);
+			setSortOrder(Cells.parseSortState(sort, this::byId));
 		}
 	}
 

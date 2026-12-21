@@ -9,8 +9,6 @@
  */
 package com.humanfactor.emf.vernacular.edit.ui.table;
 
-import java.util.Objects;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.function.BiFunction;
@@ -20,6 +18,7 @@ import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.swt.SWT;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 
 /**
@@ -28,7 +27,8 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPath;
  * row, or a value computed in code.
  *
  * <p>
- * Any column can have a tooltip of its own, with {@link #withToolTip}.
+ * Any column can have a tooltip of its own, with {@link #withToolTip}, and
+ * its cells can be centered or right-aligned, with {@link #withAlignment}.
  *
  * @param id       how the column is saved and named in a spec: {@code label},
  *                 the feature's name, or the path
@@ -38,9 +38,11 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPath;
  * @param computed how a computed column finds its cells, or {@code null}
  * @param toolTip  the column's own tooltips, or {@code null}: the label
  *                 column then shows the rows' tooltips, and other columns none
+ * @param alignment how the column's cells and header are aligned:
+ *                  {@link SWT#LEFT}, {@link SWT#CENTER} or {@link SWT#RIGHT}
  */
 public record Column(String id, EStructuralFeature feature, ModelPath path, Computed computed,
-		Function<? super EObject, String> toolTip) {
+		Function<? super EObject, String> toolTip, int alignment) {
 
 	/** The label column's id. */
 	public static final String LABEL = "label";
@@ -73,6 +75,15 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 
 	public Column {
 		Objects.requireNonNull(id);
+		if (alignment != SWT.LEFT && alignment != SWT.CENTER && alignment != SWT.RIGHT) {
+			throw new IllegalArgumentException("Not SWT.LEFT, SWT.CENTER or SWT.RIGHT: " + alignment);
+		}
+	}
+
+	/** A left-aligned column. */
+	public Column(String id, EStructuralFeature feature, ModelPath path, Computed computed,
+			Function<? super EObject, String> toolTip) {
+		this(id, feature, path, computed, toolTip, SWT.LEFT);
 	}
 
 	/** A label or feature column. */
@@ -128,14 +139,14 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 	public Column withText(Function<Object, String> text) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), text, c.image(), c.edit(), c.paths()),
-				toolTip);
+				toolTip, alignment);
 	}
 
 	/** This computed column, with an icon in each cell. */
 	public Column withImage(Function<? super EObject, ?> image) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), c.text(), image, c.edit(), c.paths()),
-				toolTip);
+				toolTip, alignment);
 	}
 
 	/**
@@ -146,12 +157,21 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 	public Column withEdit(BiFunction<? super EObject, String, ? extends Command> edit) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), c.text(), c.image(), edit, c.paths()),
-				toolTip);
+				toolTip, alignment);
 	}
 
 	/** This column, with tooltips of its own; {@code null} from the function shows none. */
 	public Column withToolTip(Function<? super EObject, String> toolTip) {
-		return new Column(id, feature, path, computed, toolTip);
+		return new Column(id, feature, path, computed, toolTip, alignment);
+	}
+
+	/**
+	 * This column, with its cells and header aligned as given: {@link SWT#LEFT},
+	 * {@link SWT#CENTER} or {@link SWT#RIGHT}. A {@link ModelTreeTable}'s first
+	 * column, which holds the tree, stays left-aligned.
+	 */
+	public Column withAlignment(int alignment) {
+		return new Column(id, feature, path, computed, toolTip, alignment);
 	}
 
 	/** Whether this is the label column. */
