@@ -1651,6 +1651,12 @@ connected, not where.
 **Built:** for each of the library's diagrams, the report lists every node, with the node it is inside, and every
 edge, each with its style as declared and as its conditions change it.
 
+**Built:** Librarian in the browser lays its "Writers and books" diagram out in elkjs's worker, which its build
+copies beside the page as `elk-worker.js`. A browser test opens the diagram, checks that the layout ran in that
+worker and that a book without an author has its declared style, gives the book an author with the palette's Author
+line, drags a writer, saves, and opens the library again in a new page to find the line and the writer's place as
+they were left.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context

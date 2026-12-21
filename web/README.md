@@ -289,6 +289,10 @@ header line, with a writer added for each author the library doesn't know yet, a
 searches the library, and Edit > Preferences turns off marking books without an author, kept in local storage under
 the key `librarian` between visits.
 
+Diagram > Open Diagram… shows the model file's "Writers and books" diagram, laid out in elkjs's worker: the build
+copies the worker beside the page as `elk-worker.js`, and `main.ts` points the default layout engine at it with
+`setDefaultLayoutEngine(elkEngine({ workerUrl }))`. Serve it with the page.
+
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each

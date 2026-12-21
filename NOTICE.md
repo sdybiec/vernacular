@@ -71,6 +71,17 @@ release, which the p2 repository references, or from the Eclipse installation it
 | SLF4J API 2.0 | Cambium | MIT |
 | Eclipse CDO Model Repository: CDO and Net4j, with Net4j's TCP transport | Vernacular Shared Models (Bindery's CDO engine) | EPL-2.0 |
 
+### Included in the browser build
+
+Librarian's browser build (`web/examples/librarian/dist/`, also served as the documentation site's demo) bundles
+these npm packages into its scripts, and ships elkjs's worker script unmodified as `elk-worker.js`:
+
+| Package | Project | Provider | License |
+|---|---|---|---|
+| `elkjs` 0.12.2 | Eclipse Layout Kernel for JavaScript | Eclipse Layout Kernel contributors | EPL-2.0 OR GPL-3.0-or-later; used under EPL-2.0 |
+| `@emf-sapwood/core`, `edit`, `change`, `xmi`, `validation`, `storage` 0.5.1 | Sapwood | Human Factor | EPL-2.0 |
+| `@humanfactor/bindery-web` 0.1.0 | Bindery | Bindery contributors | EPL-2.0 |
+
 ### Tests
 
 The tests also use JUnit 5 and the JUnit Platform (EPL-2.0), with opentest4j and apiguardian
