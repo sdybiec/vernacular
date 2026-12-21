@@ -4,6 +4,28 @@ Vernacular's API is the set of packages its bundles export without `x-internal` 
 From 0.1.0 on, those packages follow [OSGi semantic versioning](https://docs.osgi.org/whitepaper/semantic-versioning/),
 and the build checks them against the last release.
 
+## Reference documentation
+
+<div class="grid cards" markdown>
+
+-   **Java API**
+
+    ---
+
+    Javadoc for every package a Vernacular bundle exports as API, without `x-internal` or `x-friends`.
+
+    <a href="java/">Open the Java API</a>
+
+-   **TypeScript API**
+
+    ---
+
+    The API of `@humanfactor/vernacular-web`, browser Vernacular's headless core and its web components.
+
+    <a href="typescript/">Open the TypeScript API</a>
+
+</div>
+
 ## Packages
 
 | Package | Bundle | Status |
