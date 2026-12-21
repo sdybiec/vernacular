@@ -48,8 +48,8 @@ jobs:
           node-version: '22'
       - name: Test the browser core
         # web/ is @humanfactor/vernacular-web, the headless core of Vernacular in the browser, on Sapwood and on
-        # Bindery's web package, linked from the Bindery checkout beside this one (docs/customization.md,
-        # Vernacular in the browser).
+        # Bindery's web packages (web and web-vellum), linked from the Bindery checkout beside this one
+        # (docs/customization.md, Vernacular in the browser). Its Vellum tests use Vellum's engine and test kit.
         working-directory: vernacular/web
         run: |
           npm ci --no-audit --no-fund

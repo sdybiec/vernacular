@@ -454,7 +454,7 @@ Goal: stage 21's offline work in the browser, on Bindery's browser Vellum engine
 
 | | |
 |---|---|
-| | Vellum documents in the TypeScript core: Commit, Update, Sync, Share and Checkout, incoming changes as one batch, out of date, element state and conflicts, tested in Node against Vellum's test kit |
+| ✅ | Vellum documents in the TypeScript core: Commit, Update, Sync, Share and Checkout, incoming changes as one batch, out of date, element state and conflicts, tested in Node against Vellum's test kit |
 | | The File menu's offline actions, the overlays, and a `vn-conflicts` dialog |
 | | A CI job that starts Vellum's server from Maven Central and runs browser tests against it |
 | | Librarian with an optional Vellum server, and the operators' guide |

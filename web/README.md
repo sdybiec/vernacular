@@ -161,6 +161,44 @@ Unless the document is read-only, a diagram is edited as on the desktop, each ch
 `diagram-editing.ts` gives the same tools and commands to apps with their own UI: `paletteOf`, `connect`,
 `disconnect`, `reconnectSource`, `reconnectTarget`, `removeLines` and `rename`.
 
+## Working offline on a Vellum server
+
+`@humanfactor/vernacular-web/vellum` is its own entry point, so an app that only opens files never loads Vellum. It
+gives Bindery's browser Vellum engine, which keeps `vellum://<server>/<project>/<model>` documents in a local
+workspace and reaches the server for Commit, Update and Sync. Register it beside the XMI engine, with the functions
+it asks for, built with `@emf-vellum/client`: `workspace(server, project)`, `metamodel(server, project)` and,
+optionally, `watch` for the server's version events and `content` for attachment content.
+
+```ts
+import { VellumDocumentEngine } from "@humanfactor/vernacular-web/vellum";
+
+engines.register(new XmiDocumentEngine());
+engines.register(new VellumDocumentEngine({ workspace, metamodel, watch }));
+const document = await VernacularDocument.open(engines, "vellum://models.example.com/city/city", customizations);
+```
+
+A `VernacularDocument` opened through it has the desktop's offline actions; a file's has none (`isOffline` says
+which):
+
+- `commit(message)` saves, then sends what the server hasn't received; `update()` brings the server's newer versions
+  in; `sync(message)` does both; `share()` publishes a project only the local workspace has.
+  `VernacularDocument.checkout(engines, uri, customizations, { confirm })` replaces the local copy with the server's,
+  once `confirm` agrees.
+- **One batch.** Update, Sync and `resolve` bring other users' changes in as one batch, as on the desktop: listeners
+  hear `incoming`, then `model` once, the model is validated once, no reactions run, nothing is left unsaved, and the
+  undo history is emptied.
+- **Out of date.** With `watch`, the document hears of other users' versions: `isOutOfDate` turns true and listeners
+  hear `server`. Nothing changes until Update or Sync.
+- **Element state.** `elementState(object)` is `NEW` or `CHANGED` for changes the server hasn't received, `CONFLICT`
+  until a conflict over it is resolved, and `CLEAN` otherwise; listeners hear `states` when states change other than
+  by an edit.
+- **Conflicts.** An Update or Sync that conflicts fails with EDOC-702 and leaves the model as it was.
+  `conflicts()` lists each conflicting object, whether another user deleted it, and the objects decided with it;
+  `resolve("KEEP_MINE")`, `resolve("KEEP_THEIRS")` or `resolve(map)`, one choice per object, settles them.
+
+The tests (`test/vellum.test.ts`) run two users' browsers in Node on Vellum's real engine and the in-memory server
+from `@emf-vellum/testkit`.
+
 ## The user interface
 
 Importing `@humanfactor/vernacular-web/ui` defines eight custom elements. `<vn-app>` is a whole application; the

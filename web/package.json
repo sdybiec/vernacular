@@ -10,7 +10,8 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./ui": "./src/ui/index.ts"
+    "./ui": "./src/ui/index.ts",
+    "./vellum": "./src/vellum.ts"
   },
   "files": [
     "src"
@@ -29,10 +30,15 @@
     "@emf-sapwood/storage": "^0.5.1",
     "@emf-sapwood/validation": "0.5.1",
     "@emf-sapwood/xmi": "0.5.1",
+    "@emf-vellum/client": "1.1.2",
+    "@emf-vellum/sapwood": "1.1.2",
     "@humanfactor/bindery-web": "file:../../bindery/web",
+    "@humanfactor/bindery-web-vellum": "file:../../bindery/web-vellum",
     "elkjs": "0.12.2"
   },
   "devDependencies": {
+    "@emf-vellum/engine": "1.1.2",
+    "@emf-vellum/testkit": "1.1.2",
     "@types/node": "^22.18.0",
     "esbuild": "^0.28.2",
     "playwright": "1.63.0",
