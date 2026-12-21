@@ -124,13 +124,16 @@ export class AppElement extends HTMLElement {
   /** Makes a new document's root, for New. */
   newRoot: (() => EObject) | null = null;
   readonly navigator = new NavigatorElement();
-  /** The wizards and pages the application replaces, for New in the navigator. */
+  /** The wizards and pages the application replaces, for New in the navigator and the diagrams. */
   get wizards(): WizardReplacements {
     return this.navigator.wizard.replacements;
   }
 
   set wizards(replacements: WizardReplacements) {
     this.navigator.wizard.replacements = replacements;
+    for (const { view } of this.#diagrams) {
+      view.wizard.replacements = replacements;
+    }
   }
 
   readonly table = new TableElement();
@@ -257,6 +260,7 @@ export class AppElement extends HTMLElement {
       return open.view;
     }
     const view = new DiagramElement();
+    view.wizard.replacements = this.wizards;
     view.model = this.#model;
     view.diagram = diagram;
     view.object = object;
@@ -436,6 +440,10 @@ export class AppElement extends HTMLElement {
         model?.redo();
         return;
       case "delete":
+        if (model !== null && !model.isReadOnly && (this.#shownDiagram?.selectedLines.length ?? 0) > 0) {
+          await this.#shownDiagram!.deleteSelected();
+          return;
+        }
         if (model !== null && this.#canDelete()) {
           if (await deleteSelection(this.root, model, this.navigator.selection)) {
             for (const view of this.#views()) {
@@ -851,7 +859,8 @@ export class AppElement extends HTMLElement {
 
   /** Whether Edit > Delete can delete: objects are selected in the navigator of a document that can change. */
   #canDelete(): boolean {
-    return this.#model !== null && !this.#model.isReadOnly && this.navigator.selection.length > 0;
+    return this.#model !== null && !this.#model.isReadOnly
+      && (this.navigator.selection.length > 0 || (this.#shownDiagram?.selectedLines.length ?? 0) > 0);
   }
 
   #shortcut(event: KeyboardEvent): void {

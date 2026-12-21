@@ -142,6 +142,25 @@ model. Arrange All forgets them and lays the diagram out again. The toolbar also
 (its × button, Diagram > Close Diagram, or Delete on the tab) keeps its places; a diagram whose object is deleted
 closes.
 
+Unless the document is read-only, a diagram is edited as on the desktop, each change one command for Undo and Redo:
+
+- **Palette.** Select, then an Objects tool for each class the diagram can make and a Lines tool for each reference
+  it can connect (an edge's `tool` turns one off). A creation tool makes the object through the new-object wizard,
+  with `vn-app`'s `wizards` replacements: click the canvas to put a top-level object there, or the node to make a
+  nested one in. A line tool connects the node clicked first to the node clicked next. The status line says what to
+  click; Escape drops it.
+- **Lines** are options of the diagram's listbox too, named for their reference and ends. A selected line has a
+  handle at each end to drag to another node, and Delete removes it (Ctrl-click selects several).
+- **Names.** F2, a double-click or Rename edits a node's name in place: the first attribute of its label template that
+  its form would let the user edit. Enter keeps it; Escape leaves it.
+- **Delete** on a node deletes the selected objects as the navigator does, following the `onDelete` rules.
+- **Context menus** on nodes, lines and the canvas: New for what can be made there, the objects' actions (those that
+  ask for arguments run from the navigator), Rename, Delete, Move Start…, Move End…, Remove Line, Arrange All and
+  zoom.
+
+`diagram-editing.ts` gives the same tools and commands to apps with their own UI: `paletteOf`, `connect`,
+`disconnect`, `reconnectSource`, `reconnectTarget`, `removeLines` and `rename`.
+
 ## The user interface
 
 Importing `@humanfactor/vernacular-web/ui` defines eight custom elements. `<vn-app>` is a whole application; the

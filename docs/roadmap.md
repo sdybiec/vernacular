@@ -444,7 +444,7 @@ Goal: stage 20's diagrams in the browser, from the same declarations. The design
 | ✅ | The declaration in the TypeScript core, from code, the model file and annotations, checked as the desktop checks it, with each diagram's nodes and edges in the agreement report |
 | ✅ | A `vn-diagram` element drawing nodes, edges, compartments, labels, icons, decorators and styles as SVG, with elkjs layouts and positions kept per user in browser storage |
 | ✅ | Safe deletion in the TypeScript core (the `onDelete` rules, deletion plans and one undoable command), with Delete in the navigator and Edit menu, its dialog, and Librarian's deletion plans in the agreement report |
-| | Editing: palette, create (through the wizard), connect, reconnect, delete, direct edit and context menus, each one undoable command |
+| ✅ | Editing: palette, create (through the wizard), connect, reconnect, delete, direct edit and context menus, each one undoable command |
 | | Librarian's diagram in the browser |
 
 ## Decisions
