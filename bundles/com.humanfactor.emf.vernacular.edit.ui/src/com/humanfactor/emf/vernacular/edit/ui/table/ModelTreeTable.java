@@ -152,6 +152,10 @@ public class ModelTreeTable {
 		TreeColumn treeColumn = viewerColumn.getColumn();
 		treeColumn.setWidth(column.isLabel() ? 240 : 120);
 		treeColumn.setMoveable(true);
+		if (!treeColumns.isEmpty()) {
+			// The first column holds the tree, which stays left-aligned.
+			treeColumn.setAlignment(column.alignment());
+		}
 		treeColumn.setText(getHeader(column));
 		treeColumn.addListener(SWT.Selection, e -> sortBy(column));
 		treeColumns.add(treeColumn);

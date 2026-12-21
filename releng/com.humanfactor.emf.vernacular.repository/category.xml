@@ -58,4 +58,6 @@
    <repository-reference location="https://download.eclipse.org/releases/2025-09/" enabled="true"/>
    <!-- EMFStore 1.9.0's client, for the EMFStore feature (com.humanfactor.emf.vernacular.emfstore.feature). -->
    <repository-reference location="https://download.eclipse.org/emfstore/releases_19/190" enabled="true"/>
+   <!-- Nebula's Grid, which the edit UI bundle requires optionally, for ModelGrid. -->
+   <repository-reference location="https://download.eclipse.org/nebula/updates/release/3.4.0" enabled="true"/>
 </site>

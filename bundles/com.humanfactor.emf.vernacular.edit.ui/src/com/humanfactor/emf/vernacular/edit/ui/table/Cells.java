@@ -10,9 +10,13 @@
 package com.humanfactor.emf.vernacular.edit.ui.table;
 
 import java.text.Collator;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
@@ -46,6 +50,8 @@ import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
 import org.eclipse.jface.viewers.ColumnViewerEditor;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
 import org.eclipse.jface.viewers.EditingSupport;
+import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
@@ -55,6 +61,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.swt.widgets.Composite;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
@@ -62,8 +69,8 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
 
 /**
- * What {@link ModelTable} and {@link ModelTreeTable} share: cells' text, icons,
- * order and editing.
+ * What {@link ModelTable}, {@link ModelGrid} and {@link ModelTreeTable} share:
+ * cells' text, icons, order and editing.
  */
 final class Cells {
 
@@ -267,7 +274,16 @@ final class Cells {
 	 * label column also shows styled labels and tooltips.
 	 */
 	CellLabelProvider labelProvider(CellText text, Column column) {
-		if (!column.isLabel()) {
+		return labelProvider(text, column, true);
+	}
+
+	/**
+	 * A label provider for one column, asking the owner for text and icons;
+	 * every column shows tooltips, and the label column shows styled labels if
+	 * the viewer paints them, as SWT's tables and trees do.
+	 */
+	CellLabelProvider labelProvider(CellText text, Column column, boolean styled) {
+		if (!column.isLabel() || !styled) {
 			return new ColumnLabelProvider() {
 				@Override
 				public String getText(Object element) {
@@ -453,6 +469,83 @@ final class Cells {
 		}
 	}
 
+	/** How a table compares two rows by one column. */
+	interface Comparison {
+		int compare(Column column, Object a, Object b);
+	}
+
+	/** Orders rows by a sort order, most significant column first. */
+	static ViewerComparator comparator(List<SortKey> sortOrder, Comparison comparison) {
+		return new ViewerComparator() {
+			@Override
+			public int compare(Viewer v, Object a, Object b) {
+				for (SortKey key : sortOrder) {
+					int result = comparison.compare(key.column(), a, b);
+					if (result != 0) {
+						return key.ascending() ? result : -result;
+					}
+				}
+				return 0;
+			}
+		};
+	}
+
+	/** A sort order as saved: each column's id, then {@code :up} or {@code :down}. */
+	static String[] sortState(List<SortKey> sortOrder) {
+		return sortOrder.stream().map(key -> key.column().id() + (key.ascending() ? ":up" : ":down"))
+				.toArray(String[]::new);
+	}
+
+	/** A sort order as {@link #sortState} saved it, without the columns a table no longer has. */
+	static List<SortKey> parseSortState(String[] entries, Function<String, Column> byId) {
+		List<SortKey> order = new ArrayList<>();
+		for (String entry : entries) {
+			int colon = entry.lastIndexOf(':');
+			Column column = byId.apply(entry.substring(0, Math.max(colon, 0)));
+			if (column != null) {
+				order.add(new SortKey(column, !entry.endsWith(":down")));
+			}
+		}
+		return order;
+	}
+
+	/** Column widths as saved: each column's id, a colon, and its width. */
+	static Map<Column, Integer> parseWidths(String[] entries, Function<String, Column> byId) {
+		Map<Column, Integer> widths = new LinkedHashMap<>();
+		for (String entry : entries) {
+			int colon = entry.lastIndexOf(':');
+			Column column = byId.apply(entry.substring(0, Math.max(colon, 0)));
+			if (column != null) {
+				try {
+					widths.put(column, Integer.parseInt(entry.substring(colon + 1)));
+				} catch (NumberFormatException e) {
+					// Keep the default width.
+				}
+			}
+		}
+		return widths;
+	}
+
+	/**
+	 * A column order as saved, as indexes into the columns: the saved ids a
+	 * table still has, then the columns that weren't saved.
+	 */
+	static int[] parseOrder(String[] ids, List<Column> columns, Function<String, Column> byId) {
+		List<Integer> order = new ArrayList<>();
+		for (String id : ids) {
+			Column column = byId.apply(id);
+			if (column != null && !order.contains(columns.indexOf(column))) {
+				order.add(columns.indexOf(column));
+			}
+		}
+		for (int i = 0; i < columns.size(); i++) {
+			if (!order.contains(i)) {
+				order.add(i);
+			}
+		}
+		return order.stream().mapToInt(Integer::intValue).toArray();
+	}
+
 	/** Edits with Enter, F2, a double click, or by tabbing into a cell. */
 	static ColumnViewerEditorActivationStrategy activation(ColumnViewer viewer) {
 		return new ColumnViewerEditorActivationStrategy(viewer) {
@@ -468,6 +561,25 @@ final class Cells {
 				};
 			}
 		};
+	}
+
+	/**
+	 * What new objects of a list are added to: the list's group node if the
+	 * presentation groups it, which is where New Child offers it, or else its
+	 * owner; {@code null} if there is no owner.
+	 */
+	Object getListNode(EObject owner, EReference reference) {
+		if (owner == null) {
+			return null;
+		}
+		PresentationAdapterFactory presentation = presentation();
+		if (presentation != null) {
+			Grouping grouping = presentation.getPresentation().getGrouping(owner.eClass(), reference);
+			if (grouping != null && grouping.isGrouped()) {
+				return presentation.getGroup(owner, reference);
+			}
+		}
+		return owner;
 	}
 
 	/** The presentation among the item providers, found through any decorators over it. */

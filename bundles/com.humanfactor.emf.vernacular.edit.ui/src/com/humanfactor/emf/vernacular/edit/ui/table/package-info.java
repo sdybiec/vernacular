@@ -9,6 +9,7 @@
  */
 /**
  * Tables of model objects: columns from annotations or code, cells edited as
- * undoable commands, sorting by several columns.
+ * undoable commands, sorting by several columns; {@link ModelGrid} adds
+ * Nebula grids with collapsible column groups.
  */
 package com.humanfactor.emf.vernacular.edit.ui.table;

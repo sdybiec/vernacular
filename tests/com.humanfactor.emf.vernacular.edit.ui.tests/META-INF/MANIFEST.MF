@@ -10,6 +10,7 @@ Automatic-Module-Name: com.humanfactor.emf.vernacular.edit.ui.tests
 Fragment-Host: com.humanfactor.emf.vernacular.edit.ui
 Require-Bundle: com.humanfactor.emf.vernacular.validation.tests,
  org.eclipse.swt,
+ org.eclipse.nebula.widgets.grid,
  org.eclipse.ui,
  org.eclipse.ui.ide.application;resolution:=optional
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
