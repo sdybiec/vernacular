@@ -40,12 +40,18 @@ import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
 import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
 import org.eclipse.jface.viewers.ILabelProviderListener;
 import org.eclipse.jface.viewers.StyledString;
+import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
+import org.eclipse.jface.viewers.ColumnViewerEditor;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
 import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.TableItem;
+import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.swt.widgets.Composite;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -314,7 +320,39 @@ final class Cells {
 			public String getToolTipText(Object element) {
 				return Cells.this.getToolTipText(column, element);
 			}
+
+			@Override
+			protected void paint(Event event, Object element) {
+				unselectOutsideFocusCell(getViewer(), event);
+				super.paint(event, element);
+			}
 		};
+	}
+
+	/**
+	 * Paints a cell of a selected row as unselected when another cell of the row has the focus. The focus cell
+	 * highlighter clears the selection from the row's other cells while they are erased, but a styled label is
+	 * painted afterwards, in a paint event still marked selected: on GTK its text came out in the selection's text
+	 * color on the unselected background, white on white.
+	 */
+	static void unselectOutsideFocusCell(ColumnViewer viewer, Event event) {
+		if ((event.detail & SWT.SELECTED) == 0) {
+			return;
+		}
+		ColumnViewerEditor editor = viewer.getColumnViewerEditor();
+		ViewerCell focus = editor == null ? null : editor.getFocusCell();
+		if (focus == null || focus.getItem() != event.item || focus.getColumnIndex() == event.index) {
+			return;
+		}
+		event.detail &= ~SWT.SELECTED;
+		Color foreground = null;
+		if (event.item instanceof TableItem item) {
+			foreground = item.getForeground(event.index);
+		} else if (event.item instanceof TreeItem item) {
+			foreground = item.getForeground(event.index);
+		}
+		event.gc.setForeground(foreground != null ? foreground
+				: event.display.getSystemColor(SWT.COLOR_LIST_FOREGROUND));
 	}
 
 	/** Where a column's label provider gets its cells from. */
