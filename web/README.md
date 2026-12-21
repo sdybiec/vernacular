@@ -1,7 +1,7 @@
 # @humanfactor/vernacular-web
 
 Vernacular in the browser: the headless core, in TypeScript on [Sapwood](https://www.npmjs.com/org/emf-sapwood)
-0.4.0 and Bindery's web package. It reads the same `.ecore` annotations and `.vernacular` model file as the
+0.5.1 and Bindery's web package. It reads the same `.ecore` annotations and `.vernacular` model file as the
 desktop, and gives the same labels, columns, forms, problems and actions. Unpublished, like Bindery's web package.
 See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-browser).
 

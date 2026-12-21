@@ -1,0 +1,122 @@
+# Vernacular's documentation site, built with MkDocs Material and published on GitHub Pages by
+# .github/workflows/docs.yml. Build it locally with: pip install -r docs/requirements.txt && mkdocs serve
+site_name: Vernacular
+site_description: Model-driven applications that speak the user's language.
+site_url: https://sdybiec.github.io/vernacular/
+repo_url: https://github.com/sdybiec/vernacular
+repo_name: sdybiec/vernacular
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Vernacular contributors. Eclipse Public License 2.0.
+
+# vernacular.target is a file for application developers, not a page.
+exclude_docs: |
+  vernacular.target
+  requirements.txt
+
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      toggle:
+        icon: material/brightness-7
+        name: Dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      toggle:
+        icon: material/brightness-4
+        name: Light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+plugins:
+  - search
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+nav:
+  - Home: index.md
+  - Developers:
+      - developers/index.md
+      - Get started: developers/get-started.md
+      - Librarian: developers/librarian.md
+      - Building against a release: developers/against-a-release.md
+      - Validation: developers/validation.md
+      - Presentation:
+          - developers/presentation/index.md
+          - Model files: developers/presentation/model-files.md
+          - Names: developers/presentation/names.md
+          - Labels and tooltips: developers/presentation/labels.md
+          - Icons and decorators: developers/presentation/icons.md
+          - Grouping and partitioning: developers/presentation/grouping.md
+          - Behavior: developers/presentation/behavior.md
+          - Changing and deleting: developers/presentation/editing.md
+          - New objects: developers/presentation/new-objects.md
+          - Context menus: developers/presentation/actions.md
+          - Tables: developers/presentation/tables.md
+          - Diagrams: developers/presentation/diagrams.md
+          - Properties: developers/presentation/properties.md
+      - Application:
+          - Documents: developers/application/documents.md
+          - Finding: developers/application/finding.md
+          - Importing and exporting: developers/application/import-export.md
+          - Preferences: developers/application/preferences.md
+          - Transactions: developers/application/transactions.md
+          - Model versions: developers/application/model-versions.md
+          - Navigator and views: developers/application/navigator.md
+          - The workbench: developers/application/workbench.md
+          - Generating: developers/application/generating.md
+          - Shared models: developers/application/shared-models.md
+          - Working offline: developers/application/offline.md
+          - In the browser: developers/application/browser.md
+      - Reference:
+          - Where customizations go: developers/customizations.md
+          - API: api.md
+          - Design: customization.md
+  - Operators:
+      - operators/index.md
+      - Installing: operators/installing.md
+      - CDO servers: operators/cdo.md
+      - EMFStore servers: operators/emfstore.md
+      - Vellum servers: operators/vellum.md
+      - Browser applications: operators/browser.md
+      - Upgrading models: operators/upgrading.md
+      - Troubleshooting: operators/troubleshooting.md
+  - Contributing:
+      - contributing/index.md
+      - Building: contributing/building.md
+      - Working in Eclipse: contributing/eclipse.md
+      - Maven Central: contributing/maven-central.md
+      - Releasing: releasing.md
+      - Roadmap: roadmap.md

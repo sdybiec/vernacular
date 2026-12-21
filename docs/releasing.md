@@ -86,7 +86,7 @@ platform. Check the diff, build, and merge it through a pull request.
 
 ## 5. Check the release
 
-- Download the zip from the release, and install it into Eclipse 2025-09 as the README's
-  Installing section describes.
-- Point [vernacular.target](vernacular.target) at the zip, set it as the target platform, and
+- Download the zip from the release, and install it into Eclipse 2025-09 as
+  [Installing](operators/installing.md) describes.
+- Point [vernacular.target](https://github.com/sdybiec/vernacular/blob/main/docs/vernacular.target) at the zip, set it as the target platform, and
   build an application against it.

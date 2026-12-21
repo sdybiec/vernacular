@@ -1,0 +1,118 @@
+# Validation
+
+Write rules in the domain's own terms. Vernacular keeps every object's problems current as the
+user edits, and shows them as icon overlays in the navigator.
+
+```java
+ValidatorRegistry rules = new ValidatorRegistry()
+    .register(ClassValidator.<Book>of(LibraryPackage.Literals.BOOK,
+        Rules.notBlank("book.title", LibraryPackage.Literals.BOOK__TITLE),
+        Rules.matches("book.isbn", LibraryPackage.Literals.BOOK__ISBN,
+            Pattern.compile("\\d{13}"), Diagnostic.WARNING, null),
+        Rule.<Book>of("book.author", (book, problems) -> {
+            if (book.getAuthor() == null && !book.isAnthology()) {
+                problems.error("Choose who wrote this book.", LibraryPackage.Literals.BOOK__AUTHOR);
+            }
+        })))
+    .register(ClassValidator.of(LibraryPackage.Literals.LIBRARY,
+        Rules.uniqueBy("library.uniqueTitles", LibraryPackage.Literals.LIBRARY__BOOKS,
+            LibraryPackage.Literals.BOOK__TITLE, Diagnostic.ERROR, null)));
+
+VernacularValidator validator = new VernacularValidator(rules);
+validator.setLabels(new ItemProviderLabels(adapterFactory)); // messages use the UI's words
+
+ValidationTracker tracker = new ValidationTracker(validator::validate);
+tracker.track(editingDomain.getResourceSet());
+
+// Tree icons show the worst problem in each subtree, including grouping nodes.
+AdapterFactory decorated = new ValidationDecoratorAdapterFactory(adapterFactory, tracker);
+viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
+```
+
+- **`VernacularValidator`** is a standard EMF `EValidator`. It runs EMF's own checks
+  (multiplicity, data type facets, generated invariants) and then your rules. Subclasses
+  inherit their supertypes' rules. Register it for your packages and EMF's own tools use it too.
+- **`ValidationTracker`** revalidates only what a change can affect, rolls severities up the
+  containment tree, and stops as soon as nothing changes. Wrap compound changes in
+  `runDeferred(...)` to validate each object once. Undo and redo work through ordinary
+  notifications.
+- **`ValidationDecoratorAdapterFactory`** adds overlay icons to any item providers without
+  changing them, and tells viewers when to refresh.
+- **Model Problems view** (`com.humanfactor.emf.vernacular.validation.ui`) lists the problems of the active
+  part (an editor, or a view such as the navigator) that adapts to `ValidationTracker`,
+  worst first, in the user's words. Toolbar toggles hide severities, and the view can follow
+  the part's selection. Group By in the view menu groups the problems by rule or by element,
+  with a count on each group. Opening a problem selects its element. `ProblemsTable` is the same
+  table without the workbench, for dialogs and forms.
+
+### In an EMF-generated editor
+
+`EditorValidation` sets all of this up for an editing domain: validator, tracker over the whole
+resource set, and overlay icons.
+
+```java
+// createModel(), after the editing domain exists
+validation = new EditorValidation(editingDomain, LibraryValidators.createRegistry());
+selectionViewer.setLabelProvider(new AdapterFactoryLabelProvider(validation.getAdapterFactory()));
+
+// getAdapter(Class<T> key): this is how the Model Problems view finds the editor's problems
+T adapter = validation.getAdapter(key);
+if (adapter != null) return adapter;
+
+// dispose()
+validation.dispose();
+```
+
+## Quick fixes
+
+A rule can offer fixes with the problem it reports. A fix describes its change through
+`ModelChanges`, so the same fix runs as one undoable command in an editor
+(`FixCommands.execute(editingDomain, fix)`) or directly in headless code
+(`fix.apply(ModelChanges.direct())`).
+
+```java
+Rule.<Book>of("book.author", (book, problems) -> {
+    if (book.getAuthor() == null) {
+        problems.error("Choose who wrote this book.", LibraryPackage.Literals.BOOK__AUTHOR,
+            Fix.set("Mark as anonymous", book, LibraryPackage.Literals.BOOK__AUTHOR, Writers.anonymous(book)));
+    }
+});
+```
+
+`Rules.inRange` offers to set the value to the bound it crossed. In the Model Problems view,
+the fixes for a problem are in its context menu, and run on the editor's command stack.
+
+## Rules in the model
+
+Simple rules can be declared on the Ecore model and generated. Add an annotation with source
+`http://www.humanfactor.com/vernacular/validation` to a feature:
+
+| Key | Applies to | Meaning |
+|---|---|---|
+| `notBlank` | single-valued attributes | `true`: must have a value that is not just spaces |
+| `pattern` | attributes | must match this regular expression |
+| `min`, `max` | numeric attributes | inclusive bounds; either may be left out |
+| `uniqueBy` | many-valued references | no two referenced objects may share this attribute |
+| `severity` | any of the above | `error` (default), `warning` or `info` |
+| `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
+
+`ModelRules` reads these annotations at run time, so a model validates without generated code:
+
+```java
+VernacularValidator validator = new VernacularValidator(ModelRules.registry(LibraryPackage.eINSTANCE));
+```
+
+A mistake in an annotation makes `registry` throw, listing every mistake.
+
+To generate the rules instead, choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
+generator writes a `<model>.validation` plug-in next to the model plug-in, with a
+`ClassValidator` for each class and a `<Prefix>Validators` class that registers them:
+
+```java
+VernacularValidator validator = new VernacularValidator(LibraryValidators.createRegistry());
+```
+
+Add hand-written rules to a generated validator's `createRules` and mark it `@generated NOT`;
+regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in annotations are
+reported as warnings, and the rest is still generated. The generator uses EMF's JET templates
+and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.

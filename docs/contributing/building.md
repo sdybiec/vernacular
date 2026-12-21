@@ -1,0 +1,120 @@
+# Building
+
+You need Java 21 and Maven 3.9.9 or later. The UI tests need a display; on Linux without one,
+use `xvfb-run`.
+
+```bash
+mvn verify
+```
+
+The document tests (`com.humanfactor.emf.vernacular.app.tests`, `com.humanfactor.emf.vernacular.app.ui.tests` and Librarian's)
+run twice: once as they are, and once, as the `transactional` execution, with every document
+in a transactional domain with workbench undo. Its reports are in
+`target/surefire-reports-transactional`. Another test bundle joins it by setting
+`vernacular.skipTransactional` to `false`.
+
+After changing a JET template, rebuild its Java class, then review the generated-code snapshots:
+
+```bash
+mvn verify -Dvernacular.updateTemplates=true
+```
+
+```bash
+mvn verify -Dvernacular.updateSnapshots=true
+```
+
+The Java code in `com.humanfactor.emf.vernacular.model` and `com.humanfactor.emf.vernacular.model.edit` is generated from
+`bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel`. After changing `vernacular.ecore`,
+reload the GenModel in Eclipse (Reload in its editor) and regenerate the model and edit code,
+in Eclipse or with [ModelForge](https://github.com/sdybiec/ModelForge), which runs EMF's
+generator in plain Maven:
+
+```bash
+releng/model-check/check.sh --update
+```
+
+Without `--update`, the script regenerates both bundles into copies under
+`releng/model-check/target` and fails if anything differs from what is checked in; CI runs it
+first. JMerge keeps methods marked `@generated NOT`, and EMF leaves the bundles' `MANIFEST.MF` and
+`build.properties` alone. ModelForge doesn't reload the GenModel, so the script stops first if the
+GenModel lacks a class, feature or literal of `vernacular.ecore`. It needs Maven and Python 3, not
+Eclipse.
+
+The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09
+(`releng/com.humanfactor.emf.vernacular.target`). Bundles require Java 21.
+
+The application bundles build on [Bindery](https://github.com/sdybiec/Bindery), which is not
+released yet, so the build takes it from a p2 repository built from Bindery's source. By default
+that is a checkout of Bindery beside this one, built with `mvn package`. Tessera, for its XMI
+engine, and Vellum, for its Vellum engine, come from Maven Central:
+
+```bash
+git clone https://github.com/sdybiec/Bindery ../bindery
+(cd ../bindery && mvn -B package -DskipTests)
+mvn verify
+```
+
+To use a repository elsewhere, pass `-Dbindery.repository=<URL>`. `.github/workflows/build.yml`
+checks Bindery out at the commit it pins.
+
+`verify` also builds a p2 repository named Vernacular in `releng/com.humanfactor.emf.vernacular.repository/target/repository`,
+zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
+Tools features with their sources, and Bindery, Cambium and Tessera, which the Vernacular feature
+requires. EMF and the rest come from the Eclipse 2025-09 release, which the repository references, as it
+references Nebula's for the grid `ModelGrid` uses.
+CI installs both features from it into a bare Eclipse platform. It also builds an application
+against the repository: the generator test generates the model, edit and application plug-ins
+from Librarian's own current model (`model/versions/2.0.0/library.ecore`, with EMF's default
+GenModel), and the check builds them using
+[docs/vernacular.target](https://github.com/sdybiec/vernacular/blob/main/docs/vernacular.target) as an application developer would, exports it as
+a product and starts it (`releng/application-check`). To run that check locally:
+
+```bash
+xvfb-run -a mvn verify -Dvernacular.generatedApplication=$PWD/releng/application-check/generated
+```
+
+```bash
+xvfb-run -a releng/application-check/check.sh
+```
+
+| Bundle | Contents |
+|---|---|
+| `bundles/com.humanfactor.emf.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
+| `bundles/com.humanfactor.emf.vernacular.validation.edit` | Overlay icons and item-provider labels for EMF.Edit |
+| `bundles/com.humanfactor.emf.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |
+| `bundles/com.humanfactor.emf.vernacular.validation.codegen` | Validation code generator (JET templates in `templates/`) |
+| `bundles/com.humanfactor.emf.vernacular.validation.codegen.ui` | Generate Validation Code command |
+| `bundles/com.humanfactor.emf.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
+| `bundles/com.humanfactor.emf.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
+| `bundles/com.humanfactor.emf.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
+| `bundles/com.humanfactor.emf.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
+| `bundles/com.humanfactor.emf.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
+| `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
+| `bundles/com.humanfactor.emf.vernacular.emfstore` | Optional: the offline actions' binding for Bindery's EMFStore engine |
+| `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application command |
+| `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
+| `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
+| `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
+| `features/com.humanfactor.emf.vernacular.diagram.feature` | Optional: the diagram editor, which brings GEF Classic (Draw2d, GEF and Zest's layouts) |
+| `features/com.humanfactor.emf.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
+| `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
+| `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
+| `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
+| `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
+| `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
+| `releng/com.humanfactor.emf.vernacular.ide` | For the Eclipse IDE: its target platform, the Oomph setup and `eclipse.py` (Working in Eclipse) |
+| `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
+| `tests/com.humanfactor.emf.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
+| `tests/com.humanfactor.emf.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
+| `tests/com.humanfactor.emf.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
+| `tests/com.humanfactor.emf.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/com.humanfactor.emf.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
+| `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
+| `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
+| `tests/com.humanfactor.emf.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
+| `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore 1.9.0 server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
+| `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
+| `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
+| `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

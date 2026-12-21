@@ -1,0 +1,106 @@
+# Vernacular model files
+
+A Vernacular model file (`.vernacular`) keeps an application's presentation apart from the
+domain model's `.ecore`, so several applications can present one model differently, and a model
+you don't own needs no changes. It is an EMF model itself, defined in `com.humanfactor.emf.vernacular.model`,
+and holds the same settings as the presentation annotations, each as its own structure: labels,
+tooltips, icons and decorators, hidden classes and tree filters, set-value actions, `groupReferences`, navigator tabs, columns and tree columns,
+wizard pages, diagrams, and per feature its grouping, partitioning, tree order and property editor. It also holds what annotations can't, such as
+[names](../../developers/presentation/names.md#names) for classes, features and enumeration values.
+
+```xml
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.example.org/library" modelVersion="2.0.0">
+  <classes name="Book" label="{title}[ by {author}]">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+  </classes>
+  <classes name="Library">
+    <features name="books">
+      <grouping label="Holdings"/>
+      <partitioning xsi:type="vernacular:FixedSizePartitions" size="50"/>
+    </features>
+  </classes>
+</vernacular:VernacularModel>
+```
+
+A file names classes and features within its package. Its `packageURI` is the package's nsURI
+without the version segment that model versions add, and `modelVersion` records the version it
+was last checked against, so a new model version breaks nothing unless names change. A feature's
+settings go in the entry for the class that declares it.
+
+An application loads its files once, at startup, from its own bundle:
+
+```java
+VernacularFiles.load(LibraryPackage.eINSTANCE,
+        URI.createPlatformPluginURI("/my.app/model/library.vernacular", true));
+```
+
+Loading checks every name against the package and lists every mistake at once, each with the
+closest existing name as a suggestion. Nothing is used until all are fixed. A file older than the
+model loads with a warning (`FileSettings.getWarnings()`); one written for a newer model doesn't
+load. Several files combine in the order given: a later file's setting replaces an earlier
+file's setting for the same thing and leaves its other settings alone. Two entries for the same
+class, or the same feature, in one file are a mistake. The combined settings are registered on
+the package, where every reader made with `fromAnnotations()` finds them (`Presentation`,
+`TableColumns`, `NavigatorTabs`, `Initialization`, `ValueEditors`); readers made with
+`empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
+
+## Checking files in the IDE
+
+With the tools feature installed, the IDE checks every `.vernacular` file in the workspace
+against the `.ecore` whose package it names, at the newest model version in the workspace. It
+checks a file again when it changes, and every file when an `.ecore` changes. Each mistake that
+loading would report is a problem marker on the line of the class or feature it is about, with
+the closest existing name as a suggestion. A file older than the model gets a warning. A file
+whose model isn't in the workspace gets an information marker and isn't checked.
+
+## Updating a file to a new model version
+
+When a new model version renames classes or features, a file checked against an older version
+still names the old ones. `ModelEvolution.updateFile` renames them through the same migrators the
+data goes through, step by step from the version the file records, and records the current
+version:
+
+```java
+VernacularModel file = (VernacularModel) VernacularFiles.newResourceSet()
+        .getResource(URI.createFileURI("model/library.vernacular"), true).getContents().get(0);
+ModelEvolution.FileUpdate update = Library.EVOLUTION.updateFile(file);
+update.renamed().forEach(System.out::println);  // Writer.fullName: fullName -> name, ...
+update.unmapped().forEach(System.err::println); // names to fix by hand
+file.eResource().save(null);
+```
+
+Run it from a test or a small `main` in the application, where the model's migrators are: the
+IDE can't run them, so there's no IDE command. A step whose copier is a
+`NameMatchingVersionCopier`, as `ModelEvolution.renaming` makes, maps each name through its
+renames and its code hooks (`mapToDifferentEClass`, `mapToDifferentFeature`). A step with
+another kind of migrator keeps the names the next version also has, and is listed, since its
+renames can't be seen.
+
+A class's or a feature's own entry is renamed exactly. Inside label templates, conditions,
+action values and paths, a feature name is renamed when every feature of that name in the
+package maps to the same new name; otherwise it's left as it was and listed. Preferences
+(`$name`), values after `=` and keywords are never renamed. The result is an ordinary change to
+the file, for review: nothing is renamed when a file loads.
+
+## Moving annotations into a file
+
+**Move Presentation to Vernacular Model File**, on an `.ecore` file's context menu in the IDE
+(from `com.humanfactor.emf.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
+into a new or existing `.vernacular` file in a project you choose:
+- `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
+  `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
+  `readOnlyWhen` and `editor` go into the file, as their typed
+  settings, with image paths rewritten to point at the same files from the new file;
+- `onDelete` and `dependsOn` move to the domain source, `http://www.humanfactor.com/vernacular/model`;
+- where the file already sets the same thing, the file's setting stays, and the annotation is
+  removed and listed as dropped; a malformed annotation is left in place and listed.
+
+It changes only the `.ecore` it's run on, and refuses an earlier version folder when a newer
+version of the model exists. Afterwards it checks the file and lists what it moved, dropped and
+found wrong. Your application still needs the load call above. The same move is available in
+code as `PresentationMove.move(ePackage, file)`, or `PresentationMove.moveFiles(ecore, file)` to
+load, move, check and save in one step.

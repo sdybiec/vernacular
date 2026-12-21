@@ -1,0 +1,90 @@
+# Shared models
+
+A document that Bindery's CDO engine opens from a server is shared: other users commit to the same
+model while it's open. Add the optional `com.humanfactor.emf.vernacular.cdo.feature` feature, which installs
+Bindery's CDO engine and brings CDO and Net4j from the Eclipse release; `ModelDocument` needs
+nothing more:
+
+- **Other users' commits** arrive as one change batch each, as a local command does: each label,
+  derived value and decoration they affect updates once. Reactions don't run for them, since the
+  committing user's application already ran them, and they put nothing on the command stack or
+  mark the document dirty. `DocumentListener.changedByOthers` follows each, on the display thread
+  in a workbench application (`setSharedEventExecutor` elsewhere).
+- **Conflicts.** While any object is in conflict, Undo and Redo are off and
+  `DocumentListener.conflictsChanged` says so; resolving the conflicts through Bindery's
+  `getConflicts()` turns them back on.
+- **Deleted by another user.** An editor showing an object another user deleted closes, and the
+  Form view and views that follow the selection drop it.
+- **Editing domains.** Shared documents use the standard domains; `TransactionalDomains` refuses
+  them, since EMF Transaction can't follow changes made on CDO's thread.
+- **History.** When the repository keeps history (CDO audits), `getHistory()` lists the model's
+  commits with their time, user and comment, or one object's. `save(comment)` records a comment
+  with the commit. `newDocument()` makes a document set up as this one, and `openPast(document,
+  commit)` opens the model in it as that commit left it, read-only; `getCounterpart` finds an
+  object's counterpart in the other document.
+- **Branches.** When the repository keeps branches, `getBranches()` gives Bindery's branches and
+  `getBranch()` the one the model is on. `switchBranch(branch)` moves the model to another branch,
+  refused while there are uncommitted changes; `createBranch(name, commit)` creates one under the
+  current branch, now or from a past commit, refusing a name already taken (EDOC-107); and
+  `mergeBranch(branch)` brings another branch's changes in, uncommitted, to commit or roll back,
+  with what conflicts marked as conflicts. Listeners hear `branchChanged`, and the switch or merge
+  refreshes views as other users' commits do.
+
+`com.humanfactor.emf.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
+when the application creates its advisor:
+
+```java
+protected ModelWorkbenchAdvisor createAdvisor() {
+    ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(document, "Librarian", PERSPECTIVE, List.of("library"));
+    SharedModels.install(advisor);
+    return advisor;
+}
+```
+
+- **Overlays.** New and changed objects show Bindery's New and Changed overlays in the top left,
+  objects in conflict its Conflict overlay in the top right, and locked objects its lock overlays in
+  the bottom right, through the decorator layer, so they share corners with the application's
+  decorators and validation's overlay. They update after each command, Commit, Rollback, other
+  users' commits and lock changes. Move one with `SharedStateAdapterFactory.setOverlay`.
+- **Commit and Rollback** follow Save As... in the File menu and Save in the toolbar. Commit is
+  Save; Rollback asks first, through `Interaction.confirmRollback`.
+- **File > Open Shared...** follows Open... and asks with Bindery's location dialog
+  (`Interaction.chooseShared`).
+- **Lock and Unlock** are object actions on the shared model's objects, in context menus and as
+  Eclipse commands like any other. Lock takes write locks on the selected objects, not their
+  contents; Commit and Rollback release them, and Unlock does earlier. An object another user
+  has locked can't be changed: its features are read-only in the property sheet, tables and the
+  Form view, its object actions are disabled, and Delete, drop and paste refuse it, Delete saying
+  who holds the lock. Its tooltip says so too.
+- **Conflicts.** When another user's commit leaves objects in conflict, or Commit is refused for
+  them (EDOC-701), the conflict dialog lists each object with its conflicting features, my value
+  and theirs. For each object the user keeps mine (the default: their changes, with mine reapplied
+  on top) or theirs; an object they deleted can only keep theirs. **Roll Back** discards every
+  uncommitted change, and Cancel leaves the conflicts for **File > Resolve Conflicts...**. Values
+  are shown with the value editors' text, and passwords stay hidden. Replace the dialog with
+  `setConflictResolver`, which gets a `ConflictChoices` to fill in (`com.humanfactor.emf.vernacular.app.ui.shared`,
+  with the dialog and `SharedStateAdapterFactory`, so offline models use them too). A commit refused because
+  another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
+  user.
+- **History.** File > History opens the History view (`HistoryView.ID`; add it to the
+  perspective's view shortcuts to list it under Show View). It lists the shared model's commits,
+  newest first, with each one's time, user and comment, or the commits of the object selected in
+  the navigator, a table or another view. **Open**, or a double-click, opens the model as the
+  commit left it in a second window, read-only, with the same navigator, tables and views; it
+  has only File > Close Window, Copy and Show View, and closing it closes that document
+  (`ModelWorkbenchAdvisor.openWindow` opens such a window on any document). **Compare with Now**
+  lists each object added, deleted or changed since, with each changed feature's value then and
+  now, as the conflict dialog shows values (`HistoryComparison`). In the second window the view
+  lists the commits up to its own, and Compare compares with now.
+- **Commit comments.** When the document's interaction asks for them
+  (`Interaction.commitComment(true)`), Commit asks for a comment with
+  `Interaction.askCommitComment`; cancelling leaves the changes uncommitted. The History view
+  shows it.
+- **Branches.** When the repository keeps branches, the window title and the navigator show the
+  model's branch, and the File menu has **Switch Branch...**, **New Branch...** and **Merge
+  Branch...**, after Commit and Rollback. Switch and New need the changes committed or rolled back
+  first; New asks for a name (`Interaction.askBranchName`) and moves to the new branch; Switch and
+  Merge choose from the other branches (`Interaction.chooseBranch`). A merge's conflicts open the
+  conflict dialog, as other users' do. The History view's **New Branch from This Commit...**
+  starts a branch at the selected commit. Applications add their own File menu actions after
+  these with `DocumentActions.addMenuAction`.

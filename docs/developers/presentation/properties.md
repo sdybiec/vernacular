@@ -1,0 +1,188 @@
+# Properties
+
+`ModelPropertySheetPage` is the Properties view's page for a model's objects. It is built on
+EMF's page, so edits are undoable commands, and it keeps that page's categories, advanced
+properties, Restore Default Value and Copy actions. On top of these:
+- properties are listed in the order the model declares them, not alphabetically;
+- a property with an error or warning has a marker on its value's icon, and the problem's
+  message appears in the status line;
+- editors come from `ValueEditors`, which table cells, wizards and operation dialogs use too;
+- a property's category is the item provider's, as a generated item provider gives it from the
+  GenModel, or else the feature's `category` annotation, with the domain source
+  `http://www.humanfactor.com/vernacular/model`.
+
+## Forms for existing objects
+
+`ObjectForm`, in `com.humanfactor.emf.vernacular.edit.init`, lays out an existing object as its layout says,
+without any user interface: the pages, sections and fields of its wizard, from
+`Initialization.getFormPages`, or one page of every feature a user fills in when the class has
+none. Unlike a wizard's form, each field changes the model at once, through one command on the
+domain's stack, so Undo takes it back:
+
+```java
+ObjectForm form = ObjectForm.of(book, document.getEditingDomain(), initialization, adapterFactory);
+form.setProblems((object, feature) -> problemFor(object, feature));
+form.addChangeListener(() -> display.asyncExec(this::refresh));
+String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when set
+```
+
+- Fields read the object as it stands, so a change made elsewhere, by another view, Undo or a
+  reaction, is what they show; change listeners hear of it, and a field's problem with its last
+  text is forgotten.
+- Conditions are checked against the object as it stands. A field is disabled while the
+  object's resource is read-only, when its presentation or behavior makes it read-only, and
+  for a path such as `author.name`.
+- Text that doesn't convert, breaks a facet or that the domain won't set changes nothing, and
+  the field's error says why. Setting the value a feature already has adds nothing to Undo.
+- `dispose()` stops listening to the object and the stack.
+
+By default a class's form uses its wizard's pages. When the two should differ, for example when
+the wizard asks for only a few features, declare a separate **form layout**: a `form` element
+beside `wizard` in the Vernacular model file, with the same pages, sections and fields; a `form`
+key among the presentation annotations, in the `wizard` key's syntax; or in code:
+
+```java
+initialization.form(BOOK, "Book: title, author | Details: isbn, pages");
+```
+
+Subclasses inherit it as they do wizard pages. Going from an object's class up through its
+superclasses, the first class with a form layout or wizard pages of its own gives the form's
+pages, its form layout before its wizard pages. Without either, the form has one page per
+category, and otherwise one page of every feature a user fills in.
+
+The **Form** view (`FormView`) shows the object selected in the navigator, a table or another
+view this way, beside the Properties view: its pages as tabs, laid out as in its wizard. Typed
+text changes the model when the user presses Enter or leaves the field, so each edit is one
+command; check boxes and drop-downs change it at once. Fields follow changes made elsewhere,
+pages, sections and fields appear and disappear with their conditions, and each field shows its
+feature's validation problems. The view can be pinned to its object, and clears when the object
+is deleted or the document closes. Open it from **Window > Show View**; Librarian shows it
+beside the Properties view. By default it reads layouts and value editors from annotations
+and loaded Vernacular model files; to use ones registered in code, subclass it and register the
+subclass as a view:
+
+```java
+public class MyFormView extends FormView {
+    @Override
+    protected Initialization getInitialization() {
+        return MyApplication.INITIALIZATION;   // the layouts the application registers in code
+    }
+}
+```
+
+`ObjectFormControl`, in `com.humanfactor.emf.vernacular.edit.ui`, lays out an `ObjectForm` in any composite, for
+an application that shows forms in a view or editor of its own.
+
+## Value editors
+
+`ValueEditors` (in `com.humanfactor.emf.vernacular.edit.value`) chooses how each value is edited, without any
+user interface, so the property sheet, table cells, new-object wizards and operation dialogs
+all edit a value the same way. For a feature it takes, in order:
+1. an editor set for the feature in code;
+2. the editor the Vernacular model file or the feature's `editor` annotation names;
+3. an editor for the feature's data type, then for its Java class;
+4. the default for its kind: a check box for booleans, a drop-down for enumerations and single
+   references, a color chooser for `RGB`, the values dialog for other multi-valued features,
+   and otherwise text.
+
+In the property sheet and tables, an item property descriptor that implements
+`CellEditorFactory` is asked first, and `ValueCellEditors` shows the rest; EMF's own editors are
+kept for check boxes, drop-downs and text shown as it is stored. Wizards and the operation
+dialog show the same editors as form fields (`ValueFields`).
+
+Eleven editors can be named in a model file or an annotation, and code can name more with
+`named`:
+
+| `editor` | For | |
+|---|---|---|
+| `color` | a string such as `#1E90FF`, or an `RGB` | A color chooser (always used for `RGB`) |
+| `suggest` | a string | A text field whose drop down offers the values used elsewhere in the model |
+| `values` | a multi-valued feature | The values dialog (the default for these features) |
+| `multiLine` | a string | Several lines of text |
+| `date` | a `LocalDate`, `LocalDateTime` or `Date` | Text in the display format with a button that picks a day from a calendar (the default for these types); empty text is no value, and a picked day keeps the time |
+| `spinner` | a whole number that always has a value | A spinner within the type's range and facet bounds |
+| `slider` | a whole number that always has a value, with both bounds | A scale with the number beside it |
+| `file` | a string, or a URI (EMF's or `java.net.URI`) | Text with a Browse button that picks a file; `file:*.csv;*.txt` offers those file name patterns, as `ValueEditor.file("*.csv", "*.txt")` does in code |
+| `folder` | the same | Text with a Browse button that picks a folder |
+| `checklist` | a many-valued enumeration or non-containment reference | A check box for each choice |
+| `password` | a string | Masked text; the property sheet, tables, label templates and tooltips show dots, and Find doesn't match it |
+
+A whole number "always has a value" when its type is primitive (`int`, `long`, ...) or its
+feature is required; otherwise a spinner or slider is shown as text, which can be left empty. A
+slider without both a lower and an upper bound is a spinner, and a `date` on a value that isn't
+a date is text. In the property sheet and tables, a date cell has the same calendar button, a
+spinner cell is a spinner, and a slider is typed in the display format.
+A `file` or `folder` on a value that isn't a string or URI is text, a `password` on one that
+isn't a string is text, and a `checklist` on a feature without choices is the values dialog (or,
+for one value, its own widget). In cells, a chooser opens the platform's dialog, a checklist the
+values dialog, and a password is typed masked. Label templates, tooltips and Find know a
+password from the `editor` the model file or an annotation names; a password editor registered
+only in code masks the value where that registry edits it, so name it in the file to hide it
+everywhere. The file checker reports a `file:` name that lists no patterns.
+
+```java
+ValueEditors editors = ValueEditors.fromAnnotations()
+        .feature(LibraryPackage.Literals.NOVEL__GENRE,
+                ValueEditor.suggest(novel -> List.of("Fantasy", "Mystery", "Science fiction")))
+        .feature(LibraryPackage.Literals.BOOK__SPINE, ValueEditor.custom(
+                (CellEditorFactory) (parent, object, descriptor) -> new SpineCellEditor(parent)));
+```
+
+A custom editor is a `CellEditorFactory` in the property sheet and tables; wizards edit its
+value as text.
+
+**Display formats.** Text is shown and typed in a `DisplayFormat`, apart from how it is stored:
+- one set in code for the data type or its Java class (`format(...)`), or on the editor itself
+  (`ValueEditor.text().withFormat(...)`);
+- otherwise a built-in one in the registry's locale (`locale(...)`, by default the user's):
+  whole numbers without grouping, decimals with the locale's separator, and `java.time` dates,
+  date-times and times in the locale's medium style, also accepting its short style and ISO;
+- otherwise, and always for a data type with a conversion delegate, the stored text.
+
+**Facets.** Typed values are checked against the data type's facets, as an XML Schema based
+model declares them in extended metadata, including those of the types it restricts: bounds,
+lengths, patterns and allowed values. A value that breaks one is not set, and the field says
+why ("Rating must be at most 5.").
+
+**Markers.** A wizard or dialog field with a problem has an error marker beside it, with the
+problem as its hover text. A missing required value is marked once the user has typed
+something; the page completes, and Finish or OK is enabled, once every field is valid.
+
+## Editing a list of values
+
+`FeatureValuesDialog` edits the values of a multi-valued feature, such as a book's keywords or
+a writer's co-authors. The values are on the right, where you can arrange them. On the left are
+the values to choose from, or, for a data type, a field to type a new value in. It improves on
+EMF's dialog:
+- choices are filtered by any part of their labels as you type, and a unique feature's chosen
+  values aren't offered again;
+- a typed value is checked as you type, and the dialog says what is wrong with it ("'ten' is not
+  a valid int.") instead of ignoring it;
+- Add stops at the feature's upper bound, and OK stays disabled until there are as many values
+  as the lower bound;
+- several values move up or down together, and removing a typed value puts it back in the field
+  so you can correct it.
+
+Nothing changes until OK, and then the new list is set as one undoable command. The property
+sheet and table cells open the dialog from a `FeatureValuesCellEditor`. To use it elsewhere:
+
+```java
+FeatureValuesDialog dialog = FeatureValuesDialog.forProperty(shell, book, descriptor);
+if (dialog.open() == Window.OK) {
+    domain.getCommandStack().execute(SetCommand.create(domain, book, feature, dialog.getResult()));
+}
+```
+
+In an application, the navigator and table editors give the Properties view a
+`DocumentPropertySheetPage`, which follows the document and its problems, and the default
+perspective shows the view. Override `createPropertySheetPage()` to use other editors.
+
+## With validation
+
+Build `EditorValidation` on an editing domain whose adapter factory is the
+`PresentationAdapterFactory`. Problem overlays then appear on group and partition nodes too,
+each showing the worst problem below it, and problem messages use the presentation's labels.
+
+The problem overlay is a decorator too: it is drawn in the bottom left corner with priority
+100, so a declared decorator with a higher priority there wins.
+`ValidationDecoratorAdapterFactory.setOverlayCorner(corner, priority)` moves it.

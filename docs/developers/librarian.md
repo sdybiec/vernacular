@@ -1,0 +1,46 @@
+# Example: Librarian
+
+`examples/com.humanfactor.emf.vernacular.examples.library` is a complete application with no generated code. It
+consists of `library.ecore`, a Vernacular model file `model/library.vernacular`, EMF's
+reflective item providers, and four small classes. Its file and annotations set up:
+- styled labels (`<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`) and book tooltips;
+- a decorator marking books without an author, books sorted by title, and a navigator filter
+  that hides books without an author;
+- a File Under Science action in the books' context menu, for fiction;
+- the navigator's People and Holdings tabs;
+- books partitioned by first letter;
+- the table's columns and the New Book wizard;
+- names translated from `model/library.properties`, such as "ISBN" for `isbn`;
+- the rule that a writer can't be deleted while a book names them;
+- validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
+  share a title. A Problems view lists the problems.
+- a preference, "Mark books without an author", that turns the decorator off
+  (`no author and $flagUnattributed`), under Window > Preferences.
+- a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
+  their authors as lines, and books without an author in red. Its palette creates writers and
+  books, and its Author tool draws a line from a book to its writer.
+- working offline: File > Open from Server... checks a library out from a Vellum, CDO or EMFStore server, and
+  Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
+  `LibraryApplication`). The window title says "out of date" while the server has a newer version.
+
+Its code (`Library.createBehavior()` and `Library.getDocument()`) adds:
+- a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";
+- new books starting out "Untitled", titles losing surrounding spaces, and a book's author
+  chosen from its own library's writers;
+- a warning before saving books without an author;
+- File > Import and Export of books as CSV (`BooksCsv`), where an import is one undoable
+  command that adds any writers it doesn't know.
+
+The model has two versions under `model/versions`. In 2.0.0 a writer's `fullName` became `name`
+and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgraded.
+
+To run it from Eclipse, import the projects and launch an Eclipse Application with the
+application `com.humanfactor.emf.vernacular.examples.library.application`.
+
+`tests/com.humanfactor.emf.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
+opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
+the preference, importing and exporting, and the diagram. `LibrarianOfflineTest` starts a
+Vellum server in process: it checks a library out, changes it while the server is down, then
+updates and syncs once it is back. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
+the same against a CDO and an EMFStore server, with another librarian's changes coming in by
+Update and Sam's going out by Sync.

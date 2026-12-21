@@ -118,11 +118,11 @@ applications, with both checked in CI.
 | ✅ | A p2 repository (`releng/com.humanfactor.emf.vernacular.repository`) with a category for each feature, built by `verify`. It holds only Vernacular's own features until the dependencies item is decided |
 | ✅ | Dependencies: the repository includes Bindery, Cambium and Tessera in a feature that the runtime feature requires (`com.humanfactor.emf.vernacular.bindery.feature`), and references the Eclipse 2025-09 release for EMF, the workbench and SLF4J |
 | ✅ | An install test in CI: install both features from the built repository into a bare Eclipse platform |
-| ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](vernacular.target), exports it as a product and starts it |
+| ✅ | Build a generated application against the repository as its target platform, in CI: `releng/application-check` builds the application the generator test produces with [vernacular.target](https://github.com/sdybiec/vernacular/blob/main/docs/vernacular.target), exports it as a product and starts it |
 | ✅ | Legal: `NOTICE.md` lists every bundle that is shipped or required, with its license; features carry the EPL-2.0 license and copyright; bundles and their source bundles include `about.html` |
 | ✅ | API: mark internal packages `x-internal`, review the exported packages before they are frozen, and add an API baseline check. The review is in [api.md](api.md): runtime packages are API, generator packages are internal, and CI compares each build with the latest published version, once there is one |
 | ✅ | Publishing workflow: a `v*` tag that matches the version in `pom.xml` builds, tests and install-checks the repository, and attaches it, zipped, to a GitHub Release. Moving to the next snapshot version afterwards is a manual step, described in [releasing.md](releasing.md) |
-| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
+| ✅ | Documentation: installing from the repository, a target definition for application developers ([vernacular.target](https://github.com/sdybiec/vernacular/blob/main/docs/vernacular.target)), and the publishing steps in [releasing.md](releasing.md) |
 
 ## Stages 7 to 13: Behavior and customization
 
