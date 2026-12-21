@@ -1712,6 +1712,15 @@ what the desktop adds on top of Bindery's Java engine.
 Not in this stage: Vellum's history, branches and locks, which the desktop doesn't offer for
 Vellum either.
 
+**Built:** `VernacularDocument` has `isOffline`, `isShared`, `isOutOfDate`, `conflictCount`, `elementState`,
+`commit`, `update`, `sync`, `share`, `conflicts`, `resolve` and `VernacularDocument.checkout`, on any Bindery document
+that offers them, so the core itself doesn't load Vellum; `@humanfactor/vernacular-web/vellum` gives Bindery's engine.
+Update, Sync and Resolve bring changes in as one batch: listeners hear `incoming` and one `model`, and the model is
+validated once. Listeners also hear `server` when the document goes out of date or catches up, and `states` when
+element states change. Tests run two users' browsers in Node on Vellum's real engine and `@emf-vellum/testkit`'s
+in-memory server: Commit, out of date, Update as one batch with no reactions, a conflict resolved object by object
+and for all, Sync and Checkout.
+
 ### Stage 28: generated browser applications
 
 Stage 16's generator writes a desktop application from a GenModel; stage 28 writes a browser one

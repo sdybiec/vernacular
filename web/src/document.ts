@@ -16,7 +16,9 @@
 
 import { EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
-import type { EDocument, EDocumentEngines, EDocumentListener, EDocumentOptions, UnsavedChanges } from "@humanfactor/bindery-web";
+import type {
+  EDocument, EDocumentEngine, EDocumentEngines, EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
+} from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior } from "./behavior.ts";
@@ -70,9 +72,57 @@ export interface NewChild {
 
 /**
  * What changed: the model, through a command, undo or redo; the problems; the document's saved state; or a
- * preference, which labels, decorators and conditions may read.
+ * preference, which labels, decorators and conditions may read. For a document kept on a server: `incoming`, when
+ * Update, Sync or resolving conflicts brought other users' changes in (with one `model` after it); `server`, when
+ * the server announced a version the document isn't based on, or it caught up; and `states`, when objects' states
+ * (new, changed, conflict) changed other than by an edit.
  */
-export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed" | "preferences";
+export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed" | "preferences" | "incoming" | "server"
+  | "states";
+
+/** How to settle a conflict: keep this user's change, or the other user's. */
+export type Resolution = "KEEP_MINE" | "KEEP_THEIRS";
+
+/**
+ * An object the last Update or Sync conflicted over: whether another user deleted it, so only theirs can be kept, and
+ * the objects decided together with it.
+ */
+export interface Conflict {
+  readonly element: EObject;
+  readonly deleted: boolean;
+  readonly linked: readonly EObject[];
+}
+
+/**
+ * What a document kept on a server offers, as Bindery's browser Vellum engine gives it (05-browser.md, Vellum
+ * engine): a local copy that Save keeps, with Commit, Update and Sync reaching the server.
+ */
+export interface OfflineEDocument {
+  /** Whether the project is on the server, and not only in the local workspace. */
+  readonly isShared: boolean;
+  /** Whether the server has a version the document isn't based on. */
+  readonly isOutOfDate: boolean;
+  /** How many objects the last Update or Sync conflicted over, until they're resolved. */
+  readonly conflictCount: number;
+  commit(message: string): Promise<void>;
+  update(): Promise<void>;
+  sync(message: string): Promise<void>;
+  share(options?: EDocumentOptions): Promise<void>;
+  conflicts(): Promise<readonly Conflict[]>;
+  resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void>;
+}
+
+/** An engine that checks a model out of a server into a local copy, replacing any copy already there. */
+export interface CheckoutEngine extends EDocumentEngine {
+  checkout(uri: string, options?: EDocumentOptions): Promise<EDocument>;
+}
+
+/** Whether a Bindery document is kept on a server, with Commit, Update and Sync. */
+export function isOfflineDocument(document: EDocument): document is EDocument & OfflineEDocument {
+  const offline = document as Partial<OfflineEDocument>;
+  return typeof offline.commit === "function" && typeof offline.update === "function"
+    && typeof offline.sync === "function" && typeof offline.resolve === "function";
+}
 
 export class VernacularDocument {
   readonly document: EDocument;
@@ -102,6 +152,7 @@ export class VernacularDocument {
   readonly #reactions: Reactions | null;
   #validation: Promise<unknown> = Promise.resolve();
   #closed = false;
+  #incoming = false;
 
   private constructor(document: EDocument, customizations: Customizations, behaviorProblems: readonly string[]) {
     this.document = document;
@@ -135,9 +186,14 @@ export class VernacularDocument {
       dirtyChanged: () => this.#fire("dirty"),
       saved: () => this.#fire("saved"),
       closed: () => this.#fire("closed"),
+      serverChanged: () => this.#fire("server"),
+      statesChanged: () => this.#fire("states"),
     };
     document.addListener(this.#bindery);
     this.#stackListener = () => {
+      if (this.#incoming) {
+        return; // the changes come in as one batch, told once they're all in
+      }
       this.#fire("model");
       void this.validate();
     };
@@ -168,6 +224,23 @@ export class VernacularDocument {
     }
     return VernacularDocument.#ready(
       new VernacularDocument(await engines.create(uri, root, options), customizations, problems));
+  }
+
+  /**
+   * Checks the model at `uri` out of its server into a local copy, replacing any copy already there with its saved
+   * changes, and opens it.
+   * @throws EDocumentException EDOC-104 if no engine serves `uri`
+   * @throws Error if its engine doesn't check models out
+   */
+  static async checkout(engines: EDocumentEngines, uri: string, customizations: Customizations = {},
+    options?: EDocumentOptions): Promise<VernacularDocument> {
+    const engine = engines.engineFor(uri) as Partial<CheckoutEngine>;
+    if (typeof engine.checkout !== "function") {
+      throw new Error(`${uri} can't be checked out: no engine for it keeps local copies of a server's models.`);
+    }
+    const problems = installBehavior(customizations);
+    return VernacularDocument.#ready(
+      new VernacularDocument(await engine.checkout(uri, options), customizations, problems));
   }
 
   static async #ready(document: VernacularDocument): Promise<VernacularDocument> {
@@ -476,6 +549,102 @@ export class VernacularDocument {
 
   saveAs(uri: string, options?: EDocumentOptions): Promise<void> {
     return this.document.saveAs(uri, options);
+  }
+
+  /** Whether the document is kept on a server, with Commit, Update and Sync; a file isn't. */
+  get isOffline(): boolean {
+    return isOfflineDocument(this.document);
+  }
+
+  /** Whether the project is on the server, and not only in the local workspace. False for a file. */
+  get isShared(): boolean {
+    return isOfflineDocument(this.document) && this.document.isShared;
+  }
+
+  /** Whether the server has a version the document isn't based on, until Update or Sync brings it in. */
+  get isOutOfDate(): boolean {
+    return isOfflineDocument(this.document) && this.document.isOutOfDate;
+  }
+
+  /** How many objects the last Update or Sync conflicted over, until they're resolved. */
+  get conflictCount(): number {
+    return isOfflineDocument(this.document) ? this.document.conflictCount : 0;
+  }
+
+  /**
+   * An object's state in a document kept on a server: `NEW` or `CHANGED` by changes the server hasn't received,
+   * `CONFLICT` until the last Update's conflict over it is resolved, else `CLEAN`; null for a file's objects.
+   */
+  elementState(object: EObject): EDocumentObjectState | null {
+    return this.isOffline ? this.document.objectState(object) : null;
+  }
+
+  /**
+   * Commit: saves, then sends the changes the server hasn't received as a new version, with a message.
+   * @throws EDocumentException EDOC-703 if the server has newer versions: Update or Sync first
+   */
+  commit(message: string): Promise<void> {
+    return this.#offline("Commit").commit(message);
+  }
+
+  /**
+   * Update: saves, then brings in the server's newer versions, as one batch of changes that sets off no reactions,
+   * leaves nothing unsaved, and empties the undo history.
+   * @throws EDocumentException EDOC-702 if changes conflict: the model stays as it was until they're resolved
+   */
+  update(): Promise<void> {
+    const document = this.#offline("Update");
+    return this.#bringingIn(() => document.update());
+  }
+
+  /** Sync: Update, then Commit if the update didn't conflict. */
+  sync(message: string): Promise<void> {
+    const document = this.#offline("Sync");
+    return this.#bringingIn(() => document.sync(message));
+  }
+
+  /** Share: publishes a document only the local workspace has as its project's first version. */
+  share(options?: EDocumentOptions): Promise<void> {
+    return this.#offline("Share").share(options);
+  }
+
+  /** The objects the last Update or Sync conflicted over, until they're resolved; none for a file. */
+  async conflicts(): Promise<readonly Conflict[]> {
+    return isOfflineDocument(this.document) ? this.document.conflicts() : [];
+  }
+
+  /**
+   * Settles the last Update's conflicts, keeping mine or theirs for all of them, or for each object as `choices`
+   * says (an object another user deleted keeps theirs), and brings the server's versions in as Update does.
+   */
+  resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void> {
+    const document = this.#offline("Resolve");
+    return this.#bringingIn(() => document.resolve(choices));
+  }
+
+  #offline(action: string): EDocument & OfflineEDocument {
+    if (!isOfflineDocument(this.document)) {
+      throw new Error(`${action} needs a document kept on a server; ${this.displayName} isn't.`);
+    }
+    return this.document;
+  }
+
+  /**
+   * Runs what brings other users' changes in as one batch: listeners hear nothing while they arrive, then `incoming`
+   * and `model` once, and the model is validated once, whether it worked or not.
+   */
+  async #bringingIn(run: () => Promise<void>): Promise<void> {
+    this.#incoming = true;
+    try {
+      await run();
+    } finally {
+      this.#incoming = false;
+      if (!this.#closed) {
+        this.#fire("incoming");
+        this.#fire("model");
+        void this.validate();
+      }
+    }
   }
 
   async close(unsavedChanges?: UnsavedChanges, options?: EDocumentOptions): Promise<void> {

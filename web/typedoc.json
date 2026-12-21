@@ -1,7 +1,7 @@
 {
   "$schema": "https://typedoc.org/schema.json",
   "name": "Vernacular for the browser",
-  "entryPoints": ["src/index.ts", "src/ui/index.ts"],
+  "entryPoints": ["src/index.ts", "src/ui/index.ts", "src/vellum.ts"],
   "out": "../site/api/typescript",
   "readme": "none",
   "excludePrivate": true,
