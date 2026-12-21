@@ -13,7 +13,7 @@ test that reproduces the bug. Tests live in `tests/<bundle>.tests` and run headl
 
 ## Working in Eclipse
 
-The README's Working in Eclipse section sets up an IDE in one step with the Eclipse Installer, or
+[Working in Eclipse](https://sdybiec.github.io/vernacular/contributing/eclipse/) sets up an IDE in one step with the Eclipse Installer, or
 by hand: import every project, searching for nested projects, and set
 `releng/com.humanfactor.emf.vernacular.ide/vernacular-ide.target` as the active target platform. It
 has Bindery, from the p2 repository Bindery publishes, so its projects needn't be in the workspace.

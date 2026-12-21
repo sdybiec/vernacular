@@ -1,0 +1,90 @@
+# Working offline
+
+`com.humanfactor.emf.vernacular.vellum` opens models on a Vellum server through Bindery's Vellum engine, over
+[EMFStore-NG](https://github.com/sdybiec/EMFStore-NG). The document is a local copy of the model
+(`vellum://<server>/<project>/<model>`): Open checks it out, or resumes the copy already there,
+and Save keeps changes in the copy, with or without the server. Add the optional
+`com.humanfactor.emf.vernacular.vellum.feature` feature, which installs Bindery's Vellum engine, EMFStore-NG's
+client bundles and the Vellum binding, and brings SLF4J from the Eclipse release. Models on a
+CDO server can be worked on offline too (below). `OfflineModels`, in `com.humanfactor.emf.vernacular.app`,
+reaches the server for either:
+
+- `commit(document)` saves the local copy, once the save participants agree, and sends its
+  changes. A copy behind the server fails with EDOC-703; Sync brings it up to date first.
+- `update(document)` brings the server's newer versions in as one change batch, as another user's
+  commit to a model shared online arrives: what depends on the changes refreshes once, reactions
+  don't run, there's no undo entry, and the document's listeners hear `changedByOthers`.
+- `sync(document)` saves, updates and commits.
+- An Update or Sync that conflicts with changes not yet committed changes nothing and fails with
+  EDOC-702. The document's conflicts then list each element, with my value and theirs, and
+  listeners hear `conflictsChanged`; `resolve(document, choices)` merges the newer versions in,
+  keeping theirs or mine for each element, as one change batch. My kept changes stay to commit.
+- `share(document)` and `checkout(document, uri)` serve applications that turn off sharing on
+  New or checking out on Open (`VellumDocumentEngine.OPTION_SHARE_ON_NEW` and
+  `OPTION_CHECKOUT_ON_OPEN`).
+- While connected, a document watches the server. When the server has a newer version, listeners
+  hear `serverChanged` and `isOutOfDate(document)` is true; the model doesn't change until the
+  user updates or syncs.
+
+Each returns a diagnostic: OK, or Bindery's error. `isCommitNeeded(document)` says whether the
+copy has changes the server hasn't received.
+
+`OfflineActions`, in `com.humanfactor.emf.vernacular.app.ui`, puts them in a workbench application. Install it
+once, when the application creates its workbench advisor:
+
+```java
+protected ModelWorkbenchAdvisor createAdvisor() {
+	ModelWorkbenchAdvisor advisor = new ModelWorkbenchAdvisor(document, "Librarian", PERSPECTIVE, List.of("library"));
+	OfflineActions.install(advisor);
+	return advisor;
+}
+```
+
+- **Commit, Update and Sync** follow Save As... in the File menu and Save in the toolbar, with
+  Bindery's Vellum icons when its Vellum UI is installed, then **Resolve Conflicts...**. Each is enabled from the local copy's
+  state: Commit while it has changes the server hasn't received, none of them while objects are
+  in conflict. Update saves unsaved changes first, as Commit and Sync do. A Commit behind the
+  server (EDOC-703) says so; Sync brings their versions in and commits.
+- **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
+  model on a server of any installed offline engine, which it checks out. `getShareAction()` and `getCheckoutAction()`
+  are in no menu, for applications that turn off sharing on New or checking out on Open.
+- **Out of date.** While the server has a newer version than the local copy, the model's top
+  objects show Bindery's Out of date overlay in the top right, and the window title and status
+  line say "out of date", until Update or Sync brings it in. Other front ends can add notes of
+  their own with `ModelWorkbenchAdvisor.addTitleNote`.
+- **Overlays.** Objects saved and not yet committed show New or Changed, and objects an Update or
+  Sync left in conflict show Conflict, as for shared models.
+- **Conflicts.** An Update or Sync that conflicts asks once with the conflict dialog shared
+  models use, without Roll Back, which offline copies don't have: keep mine or theirs for each
+  object, then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog
+  with `setConflictResolver`.
+
+**Offline against a CDO server.** Add the optional `com.humanfactor.emf.vernacular.cdo.offline.feature` beside
+`com.humanfactor.emf.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps
+the local copy in a small CDO repository of its own on the user's machine (CDO's workspaces,
+with CDO's DB store and H2). Open from Server... then checks a `cdo://` model out into a local
+copy, and the same Commit, Update, Sync, out-of-date note, overlays and conflict dialog apply.
+The server's repository must make IDs on the client and keep history and branches; Bindery
+refuses to check out any other. A CDO model opened online stays online, with the shared-model
+actions above, and those actions leave a local copy alone. Reopening a recent CDO model opens it
+online; Open from Server... resumes the local copy.
+
+**Offline against an EMFStore server.** Add the optional
+`com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
+documents as projects on EMFStore 1.9.0 servers (`emfstore://<host>[:<port>]/<projectId>`), its
+Cambium migrator, which upgrades local copies when the application's model is newer, and
+`com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from EMFStore's
+own site, which Vernacular's repository references. EMFStore trusts a server only through its
+certificate, so the application adds each one with `EmfStoreDocumentEngine.addServer(host, port,
+certificate)` before File > Open from Server... can offer it. New makes a project from
+`emfstore://<host>[:<port>]/new/<name>`, and the document then takes the project's ID. The same
+Commit, Update, Sync, Share, out-of-date note, overlays and conflict dialog apply. Bindery has no
+EMFStore icons, so Commit, Update and Sync show Vellum's when Bindery's Vellum UI is installed,
+and text otherwise. An EMFStore document's resource set is EMFStore's whole client workspace, so
+validation covers only the project's root element and what it contains.
+
+Each offline engine has a binding, an `OfflineEngine` contributed to the
+`com.humanfactor.emf.vernacular.app.offlineEngines` extension point (or registered with
+`OfflineModels.register` outside OSGi), which says whether a document is a local copy and passes
+Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum`, `com.humanfactor.emf.vernacular.cdo.ui`
+and `com.humanfactor.emf.vernacular.emfstore` contribute the three; another engine adds its own.

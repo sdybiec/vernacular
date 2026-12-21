@@ -1,0 +1,34 @@
+# In the browser
+
+`web/` is Vernacular's headless core in TypeScript, for browser applications on Sapwood and Bindery's web
+package. It reads the same model annotations and `.vernacular` file as the desktop, so one model file serves
+both applications; customizations in code are written once per platform.
+
+```ts
+import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { loadVernacularFiles, VernacularDocument } from "@humanfactor/vernacular-web";
+
+await loadVernacularFiles(libraryPackage, { uri: "library.vernacular", contents: modelFileText });
+const engines = new EDocumentEngines();
+engines.register(new XmiDocumentEngine());
+const document = await VernacularDocument.open(engines, "opfs:/City.library");
+
+const tree = document.navigator.roots([document.root]); // nodes for the navigator
+const book = document.root.eGet("books").get(0);
+const form = document.form(book);              // pages, sections and fields from the layouts
+form.field("pages")!.setText("320");           // an undoable command
+document.run(document.actionsFor([book])[0], [book]);
+document.undo();
+document.problems.severityOf(document.root);   // rolled up from what it contains
+```
+
+Librarian runs in the browser too, from the same model folder as the desktop example, and a check in both
+builds compares what the Java and TypeScript cores show for one library, so they don't drift.
+
+Not in the browser yet: editing in diagrams (they're shown, laid out and kept), table editing,
+multi-valued editors, drag and drop, transactions, and the CDO and EMFStore engines, which Bindery's
+web package doesn't have.
+
+The rest of this page is the web package's own guide, from `web/README.md`.
+
+--8<-- "web/README.md:8:"
