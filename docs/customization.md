@@ -1629,6 +1629,19 @@ In `vn-app`, Delete is in the navigator's context menu, on its Delete key and in
 or a question when other objects change too) and is there for the diagram to use. The agreement
 report adds Librarian's deletion plans.
 
+**Built:** `diagram-editing.ts` ports the desktop's `DiagramPalette` and `DiagramCommands`: the palette's tools with
+the desktop's names and descriptions, and the commands that connect two nodes, move either end of a line (moving its
+start is one "Reconnect"), remove lines ("Remove Line", "Remove Lines") and rename a node through the first editable
+attribute of its label template. `<vn-diagram>` edits with them, unless the document is read-only: a palette of
+Select, Objects and Lines; a creation tool makes the object through the new-object wizard (with the application's
+replacements), in the root where the canvas was clicked, which is where the new node goes, or in the node clicked
+for a nested one; a line tool connects the node clicked first to the node clicked next, with the status line saying
+what to click and Escape dropping it. Lines are options of the listbox beside the nodes: a selected line has handles
+to drag either end to another node, and its menu has Move Start…, Move End… and Remove Line. F2, a double-click or
+Rename edits a node's name in place (Enter keeps it, Escape doesn't); Delete removes the selected lines or deletes the
+selected objects through `deleteSelection`; and each node, line and the canvas has a context menu with New, the
+objects' actions, Rename and Delete, and Arrange All and zoom. Actions that ask for arguments run from the navigator.
+
 **Positions moved by hand** are kept per user, as on the desktop: in the browser's storage, keyed
 by the document's URI and the diagram's name, never in the model or on a Vellum server.
 

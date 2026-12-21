@@ -17,6 +17,7 @@ export * from "./decorators.ts";
 export * from "./deletion.ts";
 export * from "./dependencies.ts";
 export * from "./diagram-layout.ts";
+export * from "./diagram-editing.ts";
 export * from "./diagrams.ts";
 export * from "./file.ts";
 export * from "./find.ts";

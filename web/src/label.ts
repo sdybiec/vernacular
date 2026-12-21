@@ -83,6 +83,19 @@ export class LabelTemplate {
     return new LabelTemplate(template, new Parser(template, eClass).parse());
   }
 
+  /** The distinct features any path passes through, in the order the template names them, as the desktop's. */
+  get features(): EStructuralFeature[] {
+    const found = new Set<EStructuralFeature>();
+    for (const path of this.paths) {
+      for (const step of path.steps) {
+        if (step.kind === "feature") {
+          found.add(step.feature);
+        }
+      }
+    }
+    return [...found];
+  }
+
   /** The preferences the template shows, as `{$name}`. */
   get preferences(): Set<string> {
     const found = new Set<string>();

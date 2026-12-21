@@ -41,10 +41,11 @@ test("Diagram > Open Diagram opens the root's diagram in a tab beside the table 
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Table and form", TAB]);
   assert.equal(await tabs.getByRole("tab", { name: TAB }).getAttribute("aria-selected"), "true");
   assert.equal(await page.getByRole("tabpanel", { name: "Table and form" }).isVisible(), false);
-  assert.deepEqual((await diagram.getByRole("option").evaluateAll((all) => all.map((o) => o.getAttribute("aria-label")))).sort(),
-    ["Austen", "Darwin", "Emma by Austen", "Evolution", "Persuasion by Austen"]);
+  const labels = (await diagram.getByRole("option").evaluateAll((all) => all.map((o) => o.getAttribute("aria-label")))).sort();
+  assert.deepEqual(labels, ["Austen", "Author: Emma by Austen to Austen", "Author: Persuasion by Austen to Austen", "Darwin",
+    "Emma by Austen", "Evolution", "Persuasion by Austen"], "the nodes, and the lines between them");
   // Edges are told with the nodes they leave.
-  assert.equal(await diagram.getByRole("option", { name: "Emma by Austen" }).getAttribute("aria-description"), "Author: Austen");
+  assert.equal(await diagram.getByRole("option", { name: "Emma by Austen", exact: true }).getAttribute("aria-description"), "Author: Austen");
   // Every node has its own place.
   const places = await Promise.all(["Austen", "Darwin", "Emma by Austen"].map((name) => placeOf(page, name)));
   assert.equal(new Set(places.map((p) => `${p.x},${p.y}`)).size, 3);
@@ -57,8 +58,8 @@ test("Diagram > Open Diagram opens the root's diagram in a tab beside the table 
 test("choosing a node selects its object everywhere, and arrows move through the nodes", async () => {
   const page = await librarianPage();
   const diagram = await openDiagram(page);
-  await diagram.getByRole("option", { name: "Emma by Austen" }).click();
-  assert.equal(await diagram.getByRole("option", { name: "Emma by Austen" }).getAttribute("aria-selected"), "true");
+  await diagram.getByRole("option", { name: "Emma by Austen", exact: true }).click();
+  assert.equal(await diagram.getByRole("option", { name: "Emma by Austen", exact: true }).getAttribute("aria-selected"), "true");
   assert.equal(await page.getByRole("treeitem", { name: "Emma by Austen" }).getAttribute("aria-selected"), "true");
   const focusedLabel = () => page.evaluate(() => {
     const app = document.querySelector("vn-app")!;
@@ -79,7 +80,7 @@ test("choosing a node selects its object everywhere, and arrows move through the
   await page.getByRole("tab", { name: "People" }).click();
   await page.getByRole("treeitem", { name: "Darwin" }).click();
   await page.getByRole("tab", { name: TAB }).click();
-  assert.equal(await diagram.getByRole("option", { name: "Darwin" }).getAttribute("aria-selected"), "true");
+  assert.equal(await diagram.getByRole("option", { name: "Darwin", exact: true }).getAttribute("aria-selected"), "true");
 });
 
 test("a node dragged stays where it was put, across closing and opening, until Arrange All", async () => {
@@ -87,7 +88,7 @@ test("a node dragged stays where it was put, across closing and opening, until A
   await page.evaluate((key) => localStorage.removeItem(key), KEY);
   await openDiagram(page);
   const from = await placeOf(page, "Darwin");
-  const box = (await page.getByRole("option", { name: "Darwin" }).boundingBox())!;
+  const box = (await page.getByRole("option", { name: "Darwin", exact: true }).boundingBox())!;
   await page.mouse.move(box.x + 10, box.y + 10);
   await page.mouse.down();
   await page.mouse.move(box.x + 60, box.y + 40, { steps: 5 });
@@ -126,10 +127,10 @@ test("a change to the model is drawn at once, and so is undoing it", async () =>
     }
   }, title);
   await retitle("Emma, again");
-  await diagram.getByRole("option", { name: "Emma, again by Austen" }).waitFor();
+  await diagram.getByRole("option", { name: "Emma, again by Austen", exact: true }).waitFor();
   assert.equal(await page.getByRole("tab", { name: "Writers and books (City Library)" }).count(), 1);
   await retitle(null);
-  await diagram.getByRole("option", { name: "Emma by Austen" }).waitFor();
+  await diagram.getByRole("option", { name: "Emma by Austen", exact: true }).waitFor();
 });
 
 test("zoom changes the drawing's size, and the tab closes from the keyboard", async () => {
