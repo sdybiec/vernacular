@@ -2388,6 +2388,7 @@ xvfb-run -a releng/application-check/check.sh
 | `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
 | `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
 | `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
+| `releng/com.humanfactor.emf.vernacular.ide` | For the Eclipse IDE: its target platform, the Oomph setup and `eclipse.py` (Working in Eclipse) |
 | `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
 | `tests/com.humanfactor.emf.vernacular.validation.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-run |
 | `tests/com.humanfactor.emf.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
@@ -2401,6 +2402,48 @@ xvfb-run -a releng/application-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
+
+### Working in Eclipse
+
+The quickest start is the Eclipse Installer (Oomph). Start it, switch to Advanced Mode from its menu,
+and drag this link onto its title bar, or paste it with Apply Configuration from the menu:
+
+```
+https://raw.githubusercontent.com/sdybiec/vernacular/main/releng/com.humanfactor.emf.vernacular.ide/VernacularConfiguration.setup
+```
+
+It installs the Eclipse IDE for RCP and RAP Developers 2025-09 with Java 21, clones Vernacular, and Bindery
+beside it for the command-line build, imports Vernacular's projects into working sets, and makes
+`vernacular-ide.target` the active target platform. To add Vernacular to an Eclipse you already have,
+use **File > Import > Oomph > Projects into Workspace**, add
+`releng/com.humanfactor.emf.vernacular.ide/Vernacular.setup` with the **+** button under GitHub
+Projects, and pick the `main` stream.
+
+By hand, in Eclipse 2025-09 with the plug-in development tools: **File > Import > Existing Projects into
+Workspace**, pick the clone and check **Search for nested projects**, leaving out `web`. Then open
+`releng/com.humanfactor.emf.vernacular.ide/vernacular-ide.target` and choose **Set as Active Target
+Platform**.
+
+`vernacular-ide.target` is the build's target platform plus Bindery, which it installs from the p2
+repository Bindery publishes at `https://sdybiec.github.io/Bindery/p2/`, built from Bindery's main. The
+command-line build takes Bindery from a local build at the commit CI pins instead, which the IDE can't
+see. Bindery projects imported into the workspace take precedence over the target's.
+
+Each test bundle has a launch configuration of its own name, under **Run > Run Configurations > JUnit
+Plug-in Test**, that runs its tests as `mvn verify` does; the bundles whose tests the build runs again
+in transactional domains also have a `(transactional)` one. `Librarian.launch`, in the Librarian
+example, runs Librarian as an Eclipse application.
+
+`releng/com.humanfactor.emf.vernacular.ide/eclipse.py` keeps all this in step with the Maven build, and
+CI runs it. It checks that every module has the project files Eclipse imports, with the source folders
+`build.properties` compiles, Java 21 and UTF-8, and that the setup names the target. It generates the
+IDE target and the launch configurations; after adding a module or a test bundle, or changing the build's
+target platform, run it from the repository root with `--write`, which also adds the project files a new
+module lacks:
+
+```bash
+python3 releng/com.humanfactor.emf.vernacular.ide/eclipse.py --write
+```
 
 ### Installing
 

@@ -77,6 +77,11 @@ jobs:
         # ModelForge and fails if they differ from what is checked in.
         working-directory: vernacular
         run: releng/model-check/check.sh
+      - name: Check the Eclipse project files, IDE target and launch configurations
+        # Every module must import into Eclipse as the Maven build compiles it, and the generated IDE target and
+        # launch configurations must match the build (README, Working in Eclipse).
+        working-directory: vernacular
+        run: python3 -I releng/com.humanfactor.emf.vernacular.ide/eclipse.py
       - name: Build Bindery
         # Writes the p2 repository that Vernacular's root pom points to (bindery.repository).
         working-directory: bindery
