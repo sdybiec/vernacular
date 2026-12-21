@@ -36,11 +36,18 @@ import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.DialogSettings;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.RGB;
+import org.eclipse.swt.graphics.Rectangle;
+import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -328,5 +335,63 @@ class ModelTableTest {
 		assertEquals(2, styled.getStyleRanges().length, "bold title, colored pages");
 		assertEquals(null, table.getViewer().getLabelProvider(1).getToolTipText(dune),
 				"other columns have no row tooltip");
+	}
+
+	@Test
+	void theSelectedRowsLabelStaysReadableWhileAnotherCellHasTheFocus() {
+		ModelTable table = table();
+		Table control = table.getViewer().getTable();
+		shell.setLayout(new FillLayout());
+		shell.setSize(500, 200);
+		shell.open();
+		control.setFocus();
+		table.getViewer().setSelection(new StructuredSelection(emma));
+		drain();
+		// Clicking a cell of the selected row other than its label moves the focus cell there.
+		TableItem row = control.getItem(1);
+		Rectangle other = row.getBounds(1);
+		Event click = new Event();
+		click.x = other.x + 3;
+		click.y = other.y + 3;
+		click.button = 1;
+		control.notifyListeners(SWT.MouseDown, click);
+		assertEquals(1, table.getViewer().getColumnViewerEditor().getFocusCell().getColumnIndex());
+		control.redraw();
+		drain();
+
+		// The label's text, inside its cell: the icon beside it is dark either way.
+		Rectangle label = row.getTextBounds(0);
+		Image image = new Image(control.getDisplay(), control.getBounds().width, control.getBounds().height);
+		GC gc = new GC(control);
+		gc.copyArea(image, 0, 0);
+		gc.dispose();
+		ImageData data = image.getImageData();
+		image.dispose();
+		int dark = 0;
+		for (int x = label.x + 1; x < label.x + label.width - 1 && x < data.width; x++) {
+			for (int y = label.y + 1; y < label.y + label.height - 1 && y < data.height; y++) {
+				RGB rgb = data.palette.getRGB(data.getPixel(x, y));
+				if (rgb.red + rgb.green + rgb.blue < 3 * 128) {
+					dark++;
+				}
+			}
+		}
+		assertTrue(dark > 10, "the label's text is drawn in the normal color, not the selection's: " + dark
+				+ " dark pixels");
+	}
+
+	private static void drain() {
+		Display display = Display.getCurrent();
+		long end = System.currentTimeMillis() + 500;
+		while (System.currentTimeMillis() < end) {
+			if (!display.readAndDispatch()) {
+				try {
+					Thread.sleep(10);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return;
+				}
+			}
+		}
 	}
 }
