@@ -105,5 +105,6 @@ The downloadable guide was written against commit `1955968`. Since then:
   checked-in `Librarian.launch`; see [Working in Eclipse](../contributing/eclipse.md).
   `docs/vernacular.target` remains the target for building an application against a release.
 - **The browser uses Sapwood 0.5.1**, not 0.4.0 as section 15 says.
-- **Offline work in the browser is under way.** The guide is right that the browser has no shared
-  or offline models yet; [stage 27](../roadmap.md) brings working offline on a Vellum server to it.
+- **The browser works offline on a Vellum server.** The guide says the browser has no shared or
+  offline models; it now has Checkout, Commit, Update, Sync, conflicts and history on a
+  [Vellum server](../operators/vellum.md#browser-applications). It still has no CDO or EMFStore.

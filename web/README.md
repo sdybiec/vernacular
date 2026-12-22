@@ -244,9 +244,8 @@ which):
   customizations, whose `asOf` is the commit and `present` the document it was opened from; close it when done.
   `compareWithNow(commit)` lists each object added, deleted or changed since, with each changed feature's value then
   and now as text; `counterpart(object, other)` finds an object in another version. `commitTime(commit)` is its time
-  as text, or `""` when none was recorded: Vellum's browser client (1.3.0) sends no time with its commits, so only
-  those made from the desktop show one. Compare matches every object with the other version's, so on models
-  of many thousands of objects it takes seconds.
+  as text, or `""` when none was recorded: Vellum's browser client sends no time with its commits, and servers up to
+  1.3.0 don't record their own, so on those only commits made from the desktop show one.
 
 In `<vn-app>`, set `offline` to offer File > Checkout… and Save On Server… (a copy of a file's document, shared as a
 new project, through `VernacularDocument.saveOn`), and `serverAddress` to start their addresses with the app's

@@ -58,7 +58,15 @@ needs none. Open it once with the server's address, such as
 reached over HTTPS), and it keeps the address as its "Vellum server" preference for later visits; Edit >
 Preferences changes or clears it, from the next visit. With a server, File offers Checkout… and, for a
 library in the browser, Save On Server…, which shares a copy as a new project, and then Commit…, Update,
-Sync… and Resolve Conflicts….
+Sync… and Resolve Conflicts…. A library on the server also has a History tab (File > History): its commits
+with their users and comments, past versions opened read-only, and Compare with Now.
+
+### History
+
+- **Nothing to set up.** The server keeps every version of a project, and anyone who can read the project can
+  see its history. Vernacular's desktop History view is for CDO models only, for now.
+- **Commit times.** A desktop application records the time of each commit. The browser client leaves it to the
+  server, and servers up to Vellum 1.3.0 don't record one, so commits made in a browser show no time there.
 
 Vernacular's own CI starts Vellum's server from Maven Central for its browser tests, as
 `web/test/server/server.test.ts` shows:

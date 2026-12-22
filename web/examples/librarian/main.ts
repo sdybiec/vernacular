@@ -10,7 +10,7 @@
 // model/ beside the page, with libraries kept in the browser's private file system or in files the user picks. Books
 // import from and export to CSV, as on the desktop, Edit > Find searches, and preferences are kept between visits.
 // Naming a Vellum server (?vellum=https://host:port, kept as the "Vellum server" preference) adds working offline on
-// it: Checkout…, Save On Server…, Commit…, Update and Sync… in the File menu.
+// it: Checkout…, Save On Server…, Commit…, Update and Sync… in the File menu, and a library's History below its form.
 import { create, type EClass, type EObject, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import {

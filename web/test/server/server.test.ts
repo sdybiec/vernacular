@@ -310,6 +310,40 @@ test("Librarian names a Vellum server with ?vellum=, keeps it, and saves its lib
   await bob.getByRole("tab", { name: "Holdings" }).click();
   await bob.getByRole("treeitem", { name: "E", exact: true }).click();
   await bob.getByRole("gridcell", { name: /^Emma by/ }).waitFor();
+
+  // Bob retitles Emma and commits; Ana updates, and her History tab says who changed it, and why.
+  await bob.getByRole("gridcell", { name: /^Emma by/ }).click();
+  const field = bob.getByRole("textbox", { name: "Title" });
+  await field.fill("Emma, a novel");
+  await field.press("Tab");
+  await commit(bob, "The title page's title");
+  await update(ana);
+  await file(ana, "History");
+  await ana.getByRole("checkbox", { name: "Whole model" }).check();
+  const commits = ana.getByRole("grid", { name: "Commits" }).locator("tbody tr");
+  await commits.nth(1).waitFor({ timeout: 60_000 });
+  assert.equal(await commits.count(), 2);
+  assert.match(await commits.nth(0).textContent() ?? "", /bob.*The title page's title$/);
+  assert.match(await commits.nth(1).textContent() ?? "", /ana/);
+
+  // The library as Ana saved it, read-only, with Librarian's own labels.
+  await commits.nth(1).dblclick();
+  const past = ana.getByRole("tabpanel", { name: /^branch as of / });
+  await past.waitFor({ timeout: 60_000 });
+  await past.getByRole("tab", { name: "Holdings" }).click();
+  await past.getByRole("treeitem", { name: "E", exact: true }).click();
+  await past.getByRole("gridcell", { name: "Emma by Jane Austen", exact: true }).click();
+  assert.equal(await past.getByRole("status", { name: "Title" }).textContent(), "Emma");
+  assert.equal(await past.getByRole("textbox", { name: "Title" }).count(), 0, "a past version is read-only");
+  await ana.getByRole("button", { name: /^Close branch as of / }).click();
+
+  await commits.nth(1).click();
+  await ana.getByRole("button", { name: "Compare with Now" }).click();
+  const changes = ana.getByRole("dialog", { name: "Changes since the commit" });
+  await changes.waitFor({ timeout: 60_000 });
+  const rows = await changes.getByRole("row").allTextContents();
+  assert.ok(rows.includes("TitleEmmaEmma, a novel"), rows.join(" | "));
+  await changes.getByRole("button", { name: "Close" }).click();
 });
 
 test("Librarian without a server offers no offline actions", async () => {

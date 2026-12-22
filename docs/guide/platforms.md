@@ -25,7 +25,7 @@ below is current.*
 | Diagrams | Shown and edited, with the optional GEF Classic feature | Shown and edited: palette, lines, renaming, delete, context menus, positions and Arrange All |
 | Documents on the user's machine | Bindery's file engines | Bindery's web package, in the browser's private file system or files the user picks |
 | Shared models | Optional CDO feature: locks, conflicts, history and branches | No |
-| Working offline | Optional Vellum, CDO offline and EMFStore features | On a Vellum server |
+| Working offline | Optional Vellum, CDO offline and EMFStore features | On a Vellum server, with the history of each model |
 | Transactions | Optional EMF Transaction feature | No |
 
 A check runs Librarian's model and model file through both the Java and the TypeScript cores and
