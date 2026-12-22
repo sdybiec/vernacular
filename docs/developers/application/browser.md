@@ -28,7 +28,11 @@ builds compares what the Java and TypeScript cores show for one library, so they
 Offline work on a Vellum server is in the browser too: Checkout, Commit, Update, Sync, out of date and
 conflicts, through Bindery's browser Vellum engine and `VellumServers`.
 
-Not in the browser yet: table editing, multi-valued editors, drag and drop, transactions, and the
+Table cells are edited in place: Enter, F2 or a double click edits a cell with the form's value
+editor, Enter or Tab commits it as one undoable change, and Escape cancels. A cell that can't be
+edited says why in its tooltip and the status line.
+
+Not in the browser yet: tree-tables, multi-valued editors, drag and drop, transactions, and the
 CDO and EMFStore engines, which Bindery's web package doesn't have.
 
 The rest of this page is the web package's own guide, from `web/README.md`.

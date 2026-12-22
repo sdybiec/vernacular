@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { create, MemoryURIHandler, URI, type EObject } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { Column } from "../src/columns.ts";
 import { VernacularDocument } from "../src/document.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
 import { Validator } from "../src/validation.ts";
@@ -109,4 +110,32 @@ test("save writes through Bindery and a read-only document refuses changes", asy
   assert.throws(() => readOnly.set(reopened, reopened.eClass().getEStructuralFeature("title")!, "Emma"),
     { message: "City is read-only." });
   assert.equal(readOnly.form(reopened).field("title")!.editable, false);
+});
+
+test("a table cell edits its column's feature by a command that undoes, or says why it can't", async () => {
+  const { document, engines } = await librarian();
+  const book = firstBook(document);
+  const type = book.eClass();
+  const feature = (name: string) => type.getEStructuralFeature(name)!;
+  const pages = document.cell(Column.of(feature("pages")), book)!;
+  assert.equal(pages.form.object, book);
+  assert.equal(pages.editable, true);
+  assert.equal(pages.readOnlyReason, null);
+  assert.equal(pages.setText("320"), null);
+  assert.equal(book.eGet("pages"), 320);
+  document.undo();
+  assert.equal(book.eIsSet(feature("pages")), false);
+  // A conversion's error is kept, and nothing changes.
+  assert.match(pages.setText("many")!, /.+/);
+  assert.equal(book.eIsSet(feature("pages")), false);
+  // The label and computed columns have no field to edit.
+  assert.equal(document.cell(Column.label(), book), null);
+  assert.equal(document.cell(Column.computed(type, "twice", "Twice", () => 2), book), null);
+  // A read-only document says so.
+  await document.save();
+  await document.close();
+  const readOnly = await VernacularDocument.open(engines, "mem:/City.library", {}, { readOnly: true });
+  const cell = readOnly.cell(Column.of(feature("title")), firstBook(readOnly))!;
+  assert.equal(cell.editable, false);
+  assert.equal(cell.readOnlyReason, "the document is read-only");
 });

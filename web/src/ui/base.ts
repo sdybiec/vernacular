@@ -23,6 +23,9 @@ import { decorationsOf } from "../offline.ts";
 /** Sent when an element's selection changes; it bubbles out of shadow roots. */
 export const SELECT_EVENT = "vn-select";
 
+/** Sent by an element with a message for the status line, such as why a cell can't be edited; `vn-app` shows it. */
+export const STATUS_EVENT = "vn-status";
+
 export interface SelectDetail {
   readonly objects: readonly EObject[];
   /** The navigator node chosen, when the navigator sent it. */
@@ -133,6 +136,11 @@ export abstract class VernacularElement extends HTMLElement {
       bubbles: true,
       composed: true,
     }));
+  }
+
+  /** Sends a message for the status line. */
+  protected status(message: string): void {
+    this.dispatchEvent(new CustomEvent<string>(STATUS_EVENT, { detail: message, bubbles: true, composed: true }));
   }
 
   /** The document changed; by default renders again, once per task. */

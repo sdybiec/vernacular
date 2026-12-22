@@ -1818,13 +1818,18 @@ something to compare.
 
 ### Stage 29: editing in the browser
 
-- **Table cells.** `vn-table` and the tree-tables edit cells in place, as the desktop's tables do:
+- **Table cells.** `vn-table` edits cells in place, as the desktop's tables do:
   Enter, F2 or a double click starts editing a cell with the value editor the form uses for that
   feature (text, check box, choice list, date, number, or the application's own), Enter or Tab
   commits it as one undoable command, and Escape cancels. Cells whose feature conditional editing,
   an editing policy or `EditGuard` makes read-only don't start editing, and say why in their
   tooltip. The WAI-ARIA grid's keyboard navigation is unchanged outside an edit. A conversion's
   error stays in the cell, as it does in the form, until the text is fixed or the edit is cancelled.
+  Built: `VernacularDocument.cell(column, row)` gives a cell's field, laid out as the object's form
+  lays the feature out, and `Field.readOnlyReason` says why one can't be edited; `vn-table` edits
+  in place and sends the reason to the status line through a `vn-status` event. The browser has no
+  tree-table yet, so this is `vn-table` alone, and a many-valued cell is left to the form until
+  the multi-valued editor.
 - **Multi-valued features.** A form field for a many-valued feature shows its values and opens an
   editor, as the desktop's multi-valued feature dialog does: values from the feature's choices (or,
   for a reference, the candidates the scope allows) on one side and the chosen values on the other,

@@ -510,11 +510,34 @@ export class Field {
   }
 
   get editable(): boolean {
+    return this.readOnlyReason === null;
+  }
+
+  /**
+   * Why the field can't be edited now, as a phrase that completes "{label} can't be edited: ", or null if it can.
+   */
+  get readOnlyReason(): string | null {
     const feature = this.feature;
     const object = this.form.object;
-    return feature !== null && this.form.holds(this.layout.enabledWhen) && this.form.changeable(feature)
-      && !this.form.presentation.isReadOnly(object, feature)
-      && (Behavior.of(object)?.canEdit(object, feature) ?? true);
+    if (feature === null) {
+      return "it shows a path";
+    }
+    if (feature.derived) {
+      return "it is computed";
+    }
+    if (!feature.changeable) {
+      return "it can't be changed";
+    }
+    if (!this.form.changeable(feature)) {
+      return "the document is read-only";
+    }
+    if (this.form.presentation.isReadOnly(object, feature)) {
+      return "it is read-only";
+    }
+    if (!this.form.holds(this.layout.enabledWhen) || !(Behavior.of(object)?.canEdit(object, feature) ?? true)) {
+      return "the application doesn't allow it now";
+    }
+    return null;
   }
 
   /** The widget the layout names, or null to let the view choose. */

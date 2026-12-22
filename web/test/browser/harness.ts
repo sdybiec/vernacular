@@ -19,6 +19,7 @@ import { setOfflineIcons } from "../../src/offline.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { StandInServer } from "./stand-in-server.ts";
 import { librarianBehavior } from "../../examples/librarian/behavior.ts";
+import { Behavior } from "../../src/behavior.ts";
 
 export interface Sources {
   readonly ecore: string;
@@ -148,4 +149,11 @@ function serverCommits(): readonly string[] {
   return server!.states.get(OFFLINE_URI)!.commits;
 }
 
-Object.assign(window, { harness: { start, bookValue, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits } });
+/** Makes a class's feature never editable, through the document's Behavior, as an application's rule would. */
+function lock(className: string, feature: string): void {
+  const app = (window as unknown as { app: AppElement }).app;
+  const type = app.model!.root.eClass().ePackage!.getEClassifier(className) as EClass;
+  Behavior.of(type)!.editable(type.getEStructuralFeature(feature)!, () => false);
+}
+
+Object.assign(window, { harness: { start, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits } });
