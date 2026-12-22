@@ -648,7 +648,7 @@ test("Cut in the context menu deletes the object and Paste puts its copy back", 
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
 });
 
-test("dragging a book with Ctrl onto its partition copies it, and a drop where it can't go says why", async () => {
+test("dragging a book with Ctrl onto its partition copies it, and a link where it can't go says why", async () => {
   const page = await librarianPage();
   const { names } = await holdings(page);
   const tree = page.getByRole("tree");
@@ -659,7 +659,25 @@ test("dragging a book with Ctrl onto its partition copies it, and a drop where i
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "Evolution", "P"]);
   await page.keyboard.press("Control+z");
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+  // With Ctrl and Shift, a link: a book has no reference that can refer to another.
+  await page.keyboard.down("Control");
+  await page.keyboard.down("Shift");
   await evolution.dragTo(tree.getByRole("treeitem", { name: "Emma by Austen" }));
-  await page.getByRole("status").filter({ hasText: "Can't drop here: Emma by Austen has no place for Evolution." }).waitFor();
+  await page.keyboard.up("Shift");
+  await page.keyboard.up("Control");
+  await page.getByRole("status").filter({ hasText: "Can't drop here: Emma by Austen can't refer to Evolution." }).waitFor();
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});
+
+test("a book dragged from the table onto a writer becomes theirs, as Librarian's drop policy says", async () => {
+  const page = await librarianPage();
+  await holdings(page);
+  const grid = page.getByRole("grid", { name: "E", exact: true });
+  await grid.getByRole("gridcell", { name: "Evolution" }).waitFor();
+  await page.getByRole("tab", { name: "People" }).click();
+  const darwin = page.getByRole("tree").getByRole("treeitem").filter({ hasText: "Darwin" }).first();
+  await grid.getByRole("gridcell", { name: "Evolution" }).dragTo(darwin);
+  assert.equal(await bookValue(page, "Evolution", "author"), "Darwin");
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Evolution", "author"), null);
 });

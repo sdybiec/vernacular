@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -32,6 +33,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.command.CopyToClipboardCommand;
+import org.eclipse.emf.edit.command.DragAndDropCommand;
+import org.eclipse.emf.edit.command.DragAndDropFeedback;
+import org.eclipse.emf.edit.command.PasteFromClipboardCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
@@ -73,8 +79,9 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
  * decorators, navigator, table, derived values, initial values, choices, problems, Find results,
- * deletion plans, the books CSV export and diagrams on the desktop and in the browser. Run with
- * {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change both cores make.
+ * deletion plans, drops and pastes, the books CSV export and diagrams on the desktop and in the
+ * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
+ * both cores make.
  */
 class LibrarianAgreementTest {
 
@@ -278,6 +285,57 @@ class LibrarianAgreementTest {
 					+ String.join(" ", plan.describe(object -> label(adapterFactory, (EObject) object))));
 		}
 
+		// What a drop or a paste does, through each core's own commands: whether it is allowed, how, and the
+		// objects it leaves changed or added, each done and undone in turn.
+		lines.add("# Drops and pastes");
+		EditingDomain domain = document.getEditingDomain();
+		List<EObject> writerList = objects(root, Library.LIBRARY_WRITERS);
+		List<EObject> bookList = objects(root, Library.LIBRARY_BOOKS);
+		EObject austen = writerList.get(0);
+		EObject darwin = writerList.get(1);
+		EObject emma = bookList.get(0);
+		EObject persuasion = bookList.get(1);
+		record Drop(EObject dragged, EObject target, int operation) {
+		}
+		for (Drop drop : List.of(new Drop(emma, darwin, DragAndDropFeedback.DROP_MOVE),
+				new Drop(emma, root, DragAndDropFeedback.DROP_MOVE), new Drop(emma, root, DragAndDropFeedback.DROP_COPY),
+				new Drop(austen, darwin, DragAndDropFeedback.DROP_MOVE))) {
+			Command command = DragAndDropCommand.create(domain, drop.target(), 0.5f,
+					DragAndDropFeedback.DROP_MOVE | DragAndDropFeedback.DROP_COPY | DragAndDropFeedback.DROP_LINK,
+					drop.operation(), List.of(drop.dragged()));
+			String description = "- drop " + label(adapterFactory, drop.dragged()) + " on "
+					+ label(adapterFactory, drop.target()) + ", " + operationName(drop.operation());
+			int operation = command.canExecute() && command instanceof DragAndDropFeedback feedback
+					? feedback.getOperation() : DragAndDropFeedback.DROP_NONE;
+			if (operation == DragAndDropFeedback.DROP_NONE) {
+				lines.add(description + " | refused");
+				command.dispose();
+				continue;
+			}
+			domain.getCommandStack().execute(command);
+			lines.add(description + " | " + operationName(operation) + " | "
+					+ changed(adapterFactory, command.getAffectedObjects()));
+			domain.getCommandStack().undo();
+		}
+		Command copy = CopyToClipboardCommand.create(domain, List.of(persuasion));
+		if (!copy.canExecute()) {
+			throw new IllegalStateException("Copy can't copy " + label(adapterFactory, persuasion));
+		}
+		copy.execute();
+		for (EObject target : List.of(root, emma)) {
+			String description = "- paste " + label(adapterFactory, persuasion) + " into " + label(adapterFactory, target);
+			Command paste = PasteFromClipboardCommand.create(domain, target, null);
+			if (!paste.canExecute()) {
+				lines.add(description + " | refused");
+				paste.dispose();
+				continue;
+			}
+			domain.getCommandStack().execute(paste);
+			lines.add(description + " | pasted | " + changed(adapterFactory, paste.getResult()));
+			domain.getCommandStack().undo();
+		}
+		domain.setClipboard(null);
+
 		lines.add("# Export: Books as CSV");
 		Path csv = folder.resolve("books.csv");
 		BooksCsv.EXPORTER.write(document, URI.createFileURI(csv.toString()));
@@ -303,6 +361,33 @@ class LibrarianAgreementTest {
 			lines.add("  ".repeat(depth) + "- " + item.getText());
 			tree(item.getItems(), depth + 1, lines);
 		}
+	}
+
+	private static List<EObject> objects(EObject owner, EReference reference) {
+		return ((List<?>) owner.eGet(reference)).stream().map(EObject.class::cast).toList();
+	}
+
+	private static String operationName(int operation) {
+		return switch (operation) {
+			case DragAndDropFeedback.DROP_MOVE -> "move";
+			case DragAndDropFeedback.DROP_COPY -> "copy";
+			case DragAndDropFeedback.DROP_LINK -> "link";
+			default -> "none";
+		};
+	}
+
+	/** The objects a command changed or added, with each book's ISBN. */
+	private static String changed(AdapterFactory adapterFactory, java.util.Collection<?> objects) {
+		return objects.stream().filter(EObject.class::isInstance).map(EObject.class::cast)
+				.map(object -> object.eClass() == Library.BOOK
+						? label(adapterFactory, object) + " (isbn " + isbn(object) + ")"
+						: label(adapterFactory, object))
+				.collect(Collectors.joining(", "));
+	}
+
+	private static String isbn(EObject book) {
+		Object isbn = book.eGet(Library.BOOK.getEStructuralFeature("isbn"));
+		return isbn == null || isbn.toString().isEmpty() ? "-" : isbn.toString();
 	}
 
 	private static String label(AdapterFactory adapterFactory, EObject object) {

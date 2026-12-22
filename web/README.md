@@ -111,8 +111,10 @@ computes once that package's behavior is installed too. Operations follow the sa
 ## Drag and drop, Cut, Copy and Paste
 
 Objects dragged in `vn-navigator` move to the row they are dropped on; with Ctrl held they are copied, and with Ctrl
-and Shift a reference to them is added. Dropped near the top or bottom of a row, they go before or after it in its
-ordered reference. A row a drop can't go on says why in the status line. A table row's label can be dragged onto the
+and Shift a reference to them is added. Dropped in the top or bottom fifth of a row, they go before or after it in its
+container's list. As on the desktop, where EMF's drag and drop command decides, a drop that can't go on a row goes
+beside it, one near its edge that can't go beside it goes on it, and a move that can't be done is a copy. A row a drop
+can't go on says why in the status line. A table row's label can be dragged onto the
 navigator too. Cut, Copy and Paste are in the Edit menu, the navigator's context menu and on Ctrl+X, C and V: Copy keeps
 copies, Cut also deletes the originals through safe deletion, and Paste adds fresh copies into the selected row. Each is
 one undoable change, and the same works without the user interface:
@@ -405,7 +407,9 @@ from a small sample the first time, and File > Open and Save As can use files yo
 Its behavior is the Java example's, in `examples/librarian/behavior.ts`: a writer's `bookCount` counts their books,
 Add book on a writer adds one by them, a new book starts out "Untitled", a book's author is chosen from its own
 library's writers, and a title loses the spaces around it. New Book opens the wizard the model file lays out, on
-the Book and Details pages. The browser tests and the agreement report use the same behavior.
+the Book and Details pages. Its drop and copy policies are the Java example's too, from `librarianInteraction`: books
+dropped on a writer become theirs, and a copied book has no ISBN. The browser tests and the agreement report use the
+same behavior and policies.
 
 Books export to and import from CSV through File > Export and Import, as on the desktop
 (`examples/librarian/books-csv.ts`, the Java example's `BooksCsv`): title, ISBN, pages, category and author, after a

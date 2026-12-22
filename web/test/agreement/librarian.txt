@@ -90,6 +90,13 @@ No matches for "overdue"
 - allowed | Delete Anonymous.
 - allowed | Delete .
 - refused | Cannot delete Jane Austen: the author of Emma by Jane Austen refers to it. Cannot delete Jane Austen: the author of Persuasion by Jane Austen refers to it. Cannot delete Jane Austen: the author of Pride and Prejudice by Jane Austen refers to it. Cannot delete Charles Darwin: the author of On the Origin of Species by Charles Darwin refers to it. Delete Jane Austen. Delete Charles Darwin. Delete .
+# Drops and pastes
+- drop Emma by Jane Austen on Charles Darwin, move | link | Emma by Charles Darwin (isbn 9780141439587)
+- drop Emma by Jane Austen on City Library, move | copy | Emma (isbn -)
+- drop Emma by Jane Austen on City Library, copy | copy | Emma (isbn -)
+- drop Jane Austen on Charles Darwin, move | move | Jane Austen
+- paste Persuasion by Jane Austen into City Library | pasted | Persuasion (isbn -)
+- paste Persuasion by Jane Austen into Emma by Jane Austen | refused
 # Export: Books as CSV
 title,isbn,pages,category,author
 Emma,9780141439587,474,Fiction,Jane Austen

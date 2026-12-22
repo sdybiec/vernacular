@@ -11,8 +11,10 @@
 // loses the spaces around it whenever it changes, a new book starts out "Untitled", and a book's author is chosen
 // from the writers of its own library.
 import { create, type EClass, type EList, type EObject, type EPackage } from "@emf-sapwood/core";
-import { SetCommand } from "@emf-sapwood/edit";
+import { CompoundCommand, SetCommand } from "@emf-sapwood/edit";
+import { Interaction } from "../../src/actions.ts";
 import { Behavior } from "../../src/behavior.ts";
+import { CopyPolicy, Drop } from "../../src/policies.ts";
 
 export function librarianBehavior(ePackage: EPackage): Behavior {
   const writer = ePackage.getEClassifier("Writer") as EClass;
@@ -40,4 +42,23 @@ export function librarianBehavior(ePackage: EPackage): Behavior {
       typeof change.newValue === "string" && change.newValue !== change.newValue.trim()
         ? new SetCommand(domain, changed, title, change.newValue.trim())
         : null);
+}
+
+/**
+ * Librarian's object actions from its model's annotations, and its drop and copy policies, as the Java example's
+ * Library.createInteraction(): books dropped on a writer become theirs, whatever the drop's keys asked for, and a copied
+ * book has no ISBN, since an ISBN names one book.
+ */
+export function librarianInteraction(ePackage: EPackage): Interaction {
+  const writer = ePackage.getEClassifier("Writer") as EClass;
+  const book = ePackage.getEClassifier("Book") as EClass;
+  const author = book.getEStructuralFeature("author")!;
+  return Interaction.fromAnnotations()
+    .drop(writer, (request) => request.objects.every((each) => book.isSuperTypeOf(each.eClass()))
+      ? Drop.link(request.objects.length === 1
+        ? new SetCommand(request.domain, request.objects[0], author, request.target)
+        : new CompoundCommand(request.objects.map((each) => new SetCommand(request.domain, each, author, request.target)),
+          `Change Author of ${request.objects.length} Books`))
+      : null)
+    .copy(book, CopyPolicy.clearing(book.getEStructuralFeature("isbn")!));
 }

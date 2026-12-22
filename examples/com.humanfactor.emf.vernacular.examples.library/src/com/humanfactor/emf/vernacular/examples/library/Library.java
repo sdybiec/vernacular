@@ -11,6 +11,8 @@ package com.humanfactor.emf.vernacular.examples.library;
 
 import java.util.List;
 
+import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -18,17 +20,22 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ModelEvolution;
 import com.humanfactor.emf.vernacular.app.SaveCheck;
 import com.humanfactor.emf.vernacular.app.SaveParticipant;
 import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.policy.CopyPolicy;
+import com.humanfactor.emf.vernacular.edit.policy.DropPolicy;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.transaction.TransactionalDomains;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
@@ -129,6 +136,34 @@ public final class Library {
 	}
 
 	/**
+	 * The object actions from the model's annotations, and the drop and copy
+	 * policies: books dropped on a writer become theirs, whatever the drop's
+	 * keys asked for, and a copied book has no ISBN, since an ISBN names one
+	 * book.
+	 */
+	public static Interaction createInteraction() {
+		EStructuralFeature author = BOOK.getEStructuralFeature("author");
+		return Interaction.fromAnnotations()
+				.drop(WRITER, request -> request.objects().stream().allMatch(BOOK::isInstance)
+						? DropPolicy.Drop.link(authorOf(request.domain(), request.objects(), author, request.target()))
+						: null)
+				.copy(BOOK, CopyPolicy.clearing(BOOK.getEStructuralFeature("isbn")));
+	}
+
+	/** Makes a writer the author of books: one command, which the editing domain labels for one book. */
+	private static Command authorOf(EditingDomain domain, List<EObject> books, EStructuralFeature author,
+			EObject writer) {
+		if (books.size() == 1) {
+			return SetCommand.create(domain, books.get(0), author, writer);
+		}
+		CompoundCommand command = new CompoundCommand("Change Author of " + books.size() + " Books");
+		for (EObject book : books) {
+			command.append(SetCommand.create(domain, book, author, writer));
+		}
+		return command;
+	}
+
+	/**
 	 * Before a save, warns of books without an author, so the user can save
 	 * anyway or go back and fill them in.
 	 */
@@ -161,6 +196,7 @@ public final class Library {
 			}
 			document.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGE)));
 			document.setBehavior(createBehavior());
+			document.setInteraction(createInteraction());
 			document.addSaveParticipant(UNATTRIBUTED);
 			document.addImporter(BooksCsv.IMPORTER);
 			document.addExporter(BooksCsv.EXPORTER);

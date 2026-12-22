@@ -485,7 +485,7 @@ and drop with cut, copy and paste. The design is in
 | ✅ | Editing cells in place in tables and tree-tables |
 | ✅ | The multi-valued feature editor |
 | ✅ | Drop, copy and paste policies on `Interaction` and edit guards on the document; drag and drop in the navigator; Cut, Copy and Paste |
-| | Librarian using them, drops and pastes in the agreement report, and the documentation |
+| ✅ | Librarian using them, drops and pastes in the agreement report, and the documentation |
 
 ## Stage 30: History on a Vellum server
 

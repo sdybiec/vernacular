@@ -1870,6 +1870,17 @@ something to compare.
 - **Agreement.** The agreement report adds, for Librarian's library, what a drop and a paste would
   do (allowed or not, and the command's label) for a few fixed cases, from both cores.
 
+  Built: Librarian has the same drop and copy policies on both platforms (`Library.createInteraction()`
+  and `librarianInteraction` in `web/examples/librarian/behavior.ts`): books dropped on a writer become
+  theirs, and a copied book has no ISBN. The report's "Drops and pastes" section gives, for four drops
+  and two pastes, whether each is refused or how it is done, and the objects it changes or adds with
+  each book's ISBN, each done and undone. It compares those rather than command labels, since the
+  desktop's own drops keep EMF's label, "Drag and Drop". The comparison found that the browser
+  refused two drops the desktop does, so the browser now falls back as EMF's `DragAndDropCommand`
+  does: a drop that can't go on an object goes before or after it, one in the top or bottom fifth
+  of a row that can't go beside it goes on it, and a move that can't be done copies when the drag
+  allows copying.
+
 ### Stage 30: history on a Vellum server
 
 - **Bindery.** Bindery's browser Vellum engine gives a shared document's history, as its Java
