@@ -1884,21 +1884,23 @@ something to compare.
 ### Stage 30: history on a Vellum server
 
 - **Bindery.** Bindery's browser Vellum engine gives a shared document's history, as its Java
-  engines do (ON-06): `history()` lists the commits of the document's branch, newest first, with
-  time, user, comment and the objects each changed; `openVersion(version)` opens the document as of
-  a commit, read-only; `commit(comment)` takes a comment. Vellum's client already reads a branch's
+  engines do (ON-06): `history.getCommits()` lists the commits of the document's branch, newest
+  first, with time, user and comment, or those that changed one object; `history.open(commit)` opens
+  the document as of a commit, read-only; `commit(comment)` takes a comment. Vellum's client already reads a branch's
   history and a past version; this is a Bindery pull request first, then Vernacular's pin moves.
 - **History panel.** `vn-history`, a tab beside Problems and Find in `vn-app`, lists the open shared
   document's commits, and the selected object's when one is selected, as the desktop's History
-  view does. Documents with no history (files, or a document not yet shared) show none.
+  view does; Whole model lists them all whatever is selected. Files have no History tab, and a
+  document not yet shared says so in it.
 - **Past versions.** Opening a commit shows the model as it was in a read-only tab of its own, with
   the same navigator, tables, form and diagrams, so the user keeps working in the current one.
-  Closing the tab closes the version.
+  Closing the tab closes the version. While it is shown, the Edit and Diagram menus act on it, and
+  the File menu still on the current document.
 - **Compare.** Compare lists what changed between a commit and the current document, object by
   object and feature by feature, with the value editors' text, as the conflict dialog does, and
   choosing a row selects the object.
-- **Commit comments.** Commit asks for a comment when the application wants one, as
-  `Interaction.commitComment` does on the desktop, and the History panel shows it.
+- **Commit comments.** Commit and Sync already ask for a message in the browser (stage 27), so there
+  is no counterpart to the desktop's `Interaction.commitComment`; the History panel shows it.
 - **Branches** (Switch, New and Merge Branch) are left for a later stage.
 - **Tests.** Node tests against Vellum's test kit, and the real-server browser tests (stage 27)
   add a commit with a comment, its listing, opening it and Compare.

@@ -497,7 +497,7 @@ versions, Compare and commit comments. The design is in
 |---|---|
 | ✅ | Bindery: history, past versions and commit comments in its browser Vellum engine |
 | ✅ | Vernacular's Bindery pin moved to it |
-| | `vn-history`, past versions in read-only tabs, Compare and commit comments |
+| ✅ | `vn-history`, past versions in read-only tabs, Compare and commit comments |
 | | Librarian, and the real-server browser tests |
 
 ## Stage 31: The workbench: icons

@@ -14,10 +14,12 @@
  */
 
 import { AppElement } from "./app.ts";
+import { ComparisonElement } from "./comparison.ts";
 import { ConflictsElement } from "./conflicts.ts";
 import { DiagramElement } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
+import { HistoryElement } from "./history.ts";
 import { NavigatorElement } from "./navigator.ts";
 import { NewObjectElement } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
@@ -26,11 +28,13 @@ import { TableElement } from "./table.ts";
 
 export * from "./app.ts";
 export * from "./base.ts";
+export * from "./comparison.ts";
 export * from "./conflicts.ts";
 export * from "./delete.ts";
 export * from "./diagram.ts";
 export * from "./find.ts";
 export * from "./form.ts";
+export * from "./history.ts";
 export * from "./navigator.ts";
 export * from "./new-object.ts";
 export * from "./preferences.ts";
@@ -49,6 +53,8 @@ export const ELEMENTS = {
   "vn-preferences": PreferencesElement,
   "vn-diagram": DiagramElement,
   "vn-conflicts": ConflictsElement,
+  "vn-history": HistoryElement,
+  "vn-comparison": ComparisonElement,
   "vn-app": AppElement,
 } as const;
 
@@ -69,6 +75,8 @@ declare global {
     "vn-preferences": PreferencesElement;
     "vn-diagram": DiagramElement;
     "vn-conflicts": ConflictsElement;
+    "vn-history": HistoryElement;
+    "vn-comparison": ComparisonElement;
     "vn-app": AppElement;
   }
 }

@@ -26,7 +26,9 @@ Librarian runs in the browser too, from the same model folder as the desktop exa
 builds compares what the Java and TypeScript cores show for one library, so they don't drift.
 
 Offline work on a Vellum server is in the browser too: Checkout, Commit, Update, Sync, out of date and
-conflicts, through Bindery's browser Vellum engine and `VellumServers`.
+conflicts, through Bindery's browser Vellum engine and `VellumServers`. So is a shared document's history:
+a History tab lists its commits, a past version opens in a read-only tab, and Compare with Now lists
+what has changed since.
 
 Table cells are edited in place: Enter, F2 or a double click edits a cell with the form's value
 editor, Enter or Tab commits it as one undoable change, and Escape cancels. A cell that can't be

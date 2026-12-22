@@ -29,7 +29,7 @@ import { type EngineBundle, MemoryRealtimeServer, MemoryVellumServer } from "@em
 import { loadEngineBundle } from "@emf-vellum/testkit/engine";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { MemoryURIHandler } from "@emf-sapwood/core";
-import { VellumDocumentEngine, type VellumWorkspace } from "../src/vellum.ts";
+import { VellumDocumentEngine, type VellumHistorySource, type VellumWorkspace } from "../src/vellum.ts";
 
 export { MemoryRealtimeServer };
 
@@ -109,10 +109,20 @@ export class Browser {
     engines.register(new VellumDocumentEngine({
       workspace: (server, project) => this.workspace(server, project),
       metamodel: () => nsURI,
+      history: (server) => historySource(this.servers.get(server)!),
       watch: realtime === undefined ? undefined : (_server, project, onVersion) => this.watch(realtime, project, onVersion),
     }));
     return engines;
   }
+}
+
+/** A server's history, as VellumServers builds it from `@emf-vellum/client`, here over the in-memory server. */
+function historySource(server: MemoryVellumServer): VellumHistorySource {
+  return {
+    history: async (project, branch) => server.historyRows(project, branch),
+    getChanges: (project, from, to) => server.getChanges(project, from, to),
+    checkoutVersion: (project, version) => server.checkoutVersion(project, version),
+  };
 }
 
 /** What the server does after a commit: announces the project's new head on its version-event stream. */

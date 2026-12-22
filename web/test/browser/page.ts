@@ -18,12 +18,12 @@ const elkWorker = fileURLToPath(new URL("../../node_modules/elkjs/lib/elk-worker
 /** Bindery's icons, served at /icons/, where the offline harness says they are. */
 const icons = fileURLToPath(new URL("../../node_modules/@humanfactor/bindery-web/icons/", import.meta.url));
 
-// Bindery's web package is linked by path and has its own copy of Sapwood: send every Sapwood import to this
-// package's copy, as test/dedupe.ts does under Node.
+// Bindery's web packages are linked by path, so their imports would look in the Bindery checkout, which has no packages
+// installed in CI, or has its own copies: send them to this package's, as test/dedupe.ts does under Node.
 const dedupe: Plugin = {
-  name: "dedupe-sapwood",
+  name: "dedupe",
   setup(on) {
-    on.onResolve({ filter: /^@emf-sapwood\// }, (args) =>
+    on.onResolve({ filter: /^@(emf-sapwood|emf-vellum|humanfactor\/bindery-web)/ }, (args) =>
       args.pluginData === dedupe ? undefined : on.resolve(args.path, { resolveDir: web, kind: args.kind, pluginData: dedupe }));
   },
 };
