@@ -39,3 +39,4 @@ export * from "./validation.ts";
 export * from "./actions.ts";
 export * from "./document.ts";
 export * from "./offline.ts";
+export * from "./history.ts";

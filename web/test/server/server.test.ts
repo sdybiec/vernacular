@@ -319,3 +319,45 @@ test("Librarian without a server offers no offline actions", async () => {
     assert.equal(await page.getByRole("menuitem", { name, exact: true }).count(), 0, name);
   }
 });
+
+test("the History tab lists a real server's commits, opens one, and compares it with now", async () => {
+  const uri = `vellum://${SERVER}/annex/annex`;
+  const page = await librarian("ana");
+  await page.evaluate((u) => (window as unknown as { harness: { share(u: string): Promise<void> } }).harness.share(u), uri);
+  await retitle(page, "Emma", "Emma, a novel");
+  // Vellum's browser client records no time with its commits (1.3.0), so this one is given one on its way, as a client
+  // that records it sends it.
+  await page.route(/\/commit\?/, async (route) => {
+    const body = route.request().postDataJSON() as { log?: object; changePackage?: { logMessage?: object } };
+    const timestamp = "2026-12-22T09:30:00Z";
+    Object.assign(body.log ?? {}, { timestamp });
+    Object.assign(body.changePackage?.logMessage ?? {}, { timestamp });
+    await route.continue({ postData: JSON.stringify(body) });
+  });
+  await commit(page, "A longer title");
+  await file(page, "History");
+  const commits = page.getByRole("grid", { name: "Commits" }).locator("tbody tr");
+  await commits.nth(1).waitFor({ timeout: 60_000 });
+  await page.getByText("History of Emma, a novel by Austen", { exact: true }).waitFor();
+  assert.equal(await commits.count(), 2);
+  const latest = await commits.nth(0).textContent() ?? "";
+  assert.match(latest, /ana/);
+  assert.match(latest, /A longer title/);
+  assert.match(latest, /Dec 22, 2026/);
+  assert.equal(await commits.nth(1).textContent(), "anaShared annex", "a commit without a time shows none");
+
+  await commits.nth(1).dblclick();
+  const past = page.getByRole("tabpanel", { name: "annex as of Shared annex" });
+  await past.waitFor({ timeout: 60_000 });
+  await past.getByRole("tab", { name: "Holdings" }).click();
+  await past.getByRole("treeitem", { name: "E", exact: true }).click();
+  await past.getByRole("gridcell", { name: "Emma by Austen" }).waitFor();
+  await page.getByRole("button", { name: /^Close annex as of/ }).click();
+
+  await page.getByRole("button", { name: "Compare with Now" }).click();
+  const dialog = page.getByRole("dialog", { name: "Changes since the commit" });
+  await dialog.waitFor({ timeout: 60_000 });
+  const rows = await dialog.getByRole("row").allTextContents();
+  assert.ok(rows.includes("TitleEmmaEmma, a novel"), rows.join(" | "));
+  await dialog.getByRole("button", { name: "Close" }).click();
+});

@@ -12,26 +12,29 @@
  * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Cut, Copy,
  * Paste, Delete, Find, Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA
  * menu bar pattern, and
- * the navigator, a table, a form, and the problems and Find as tabs below them, kept in step by what is selected.
- * Diagrams open as tabs beside the table and form. Preference values are kept in local storage, under the
+ * the navigator, a table, a form, and the problems, Find and a shared document's History as tabs below them, kept in
+ * step by what is selected. Diagrams, and past versions of a shared document, open as tabs beside the table and form. Preference values are kept in local storage, under the
  * `preferences-key` attribute's key or one for the page's path.
  */
 
 import { EReference, type EObject } from "@emf-sapwood/core";
-import { EDocumentException, type EDocumentEngines } from "@humanfactor/bindery-web";
+import { EDocumentException, type EDocumentCommit, type EDocumentEngines } from "@humanfactor/bindery-web";
 
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
+import { commitTime } from "../history.ts";
 import { LocalPreferenceStore, Preferences } from "../preferences.ts";
 import { offlineIcon, type OfflineIcon } from "../offline.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { DiagramDefinition } from "../diagrams.ts";
 import { el, moveIndex, SELECT_EVENT, STATUS_EVENT, type SelectDetail } from "./base.ts";
+import { ComparisonElement } from "./comparison.ts";
 import { ConflictsElement } from "./conflicts.ts";
 import { deleteSelection } from "./delete.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
+import { COMPARE_COMMIT_EVENT, HistoryElement, OPEN_COMMIT_EVENT, type CommitDetail } from "./history.ts";
 import { NavigatorElement } from "./navigator.ts";
 import type { WizardReplacements } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
@@ -41,7 +44,7 @@ import { TableElement } from "./table.ts";
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "cut" | "copy" | "paste"
   | "preferences" | "open-diagram" | "arrange-all" | "close-diagram"
-  | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve";
+  | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve" | "history";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -65,6 +68,13 @@ interface Writable {
   createWritable(): Promise<{ write(data: Blob): Promise<void>; close(): Promise<void> }>;
 }
 
+/** The tabs below the table and form. */
+export type BottomTab = "problems" | "find" | "history";
+
+/** The commands that act on the past version shown, when one is, and otherwise on the document. */
+const VIEW_COMMANDS: ReadonlySet<AppCommand> = new Set<AppCommand>(["undo", "redo", "cut", "copy", "paste", "delete", "find", "history",
+  "open-diagram", "arrange-all", "close-diagram"]);
+
 interface MenuItem {
   readonly command: AppCommand;
   readonly label: () => string;
@@ -74,6 +84,15 @@ interface MenuItem {
   readonly shown?: () => boolean;
   /** Bindery's icon for the item, drawn if the app says where Bindery's icons are ({@link setOfflineIcons}). */
   readonly icon?: OfflineIcon;
+}
+
+/** The bottom tabs in their order; History, last, is offered only for a document that keeps one. */
+const BOTTOM_TABS: readonly BottomTab[] = ["problems", "find", "history"];
+
+/** A past version's name: the document's, and its commit's time, or its comment if the server recorded none. */
+function versionName(past: VernacularDocument): string {
+  const commit = past.asOf!;
+  return `${past.displayName} as of ${commitTime(commit) || commit.comment || "a past commit"}`;
 }
 
 const STYLE = `
@@ -107,10 +126,14 @@ vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7)
 .views { display: grid; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); min-height: 0; }
 .views[hidden], .diagram[hidden] { display: none; }
 .diagram { min-height: 0; display: grid; }
+.diagram > * { min-width: 0; min-height: 0; }
+:host([embedded]) { grid-template-rows: 0 minmax(0, 1fr) minmax(80px, 30%) 0; }
+:host([embedded]) > [role="menubar"], :host([embedded]) > .line { display: none; }
 vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
 .bottom { grid-area: problems; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--vn-border, #d2d2d7); }
 [role="tablist"] { display: flex; gap: 2px; padding: 2px 4px 0; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
 [role="tab"] { font: inherit; border: 1px solid transparent; border-bottom: 0; background: none; padding: 2px 12px; border-radius: 4px 4px 0 0; color: inherit; }
+[role="tab"][hidden] { display: none; }
 [role="tab"][aria-selected="true"] { background: var(--vn-background, #fff); border-color: var(--vn-border, #d2d2d7); }
 [role="tabpanel"] { min-height: 0; overflow: auto; }
 [role="tabpanel"] > * { height: 100%; }
@@ -147,6 +170,8 @@ export class AppElement extends HTMLElement {
   serverAddress = "";
   /** The dialog that settles an Update's conflicts. */
   readonly conflictsView = new ConflictsElement();
+  /** The dialog that lists what changed since a commit. */
+  readonly comparisonView = new ComparisonElement();
   readonly navigator = new NavigatorElement();
   /** The wizards and pages the application replaces, for New in the navigator and the diagrams. */
   get wizards(): WizardReplacements {
@@ -155,7 +180,7 @@ export class AppElement extends HTMLElement {
 
   set wizards(replacements: WizardReplacements) {
     this.navigator.wizard.replacements = replacements;
-    for (const { view } of this.#diagrams) {
+    for (const view of this.diagrams) {
       view.wizard.replacements = replacements;
     }
   }
@@ -164,21 +189,26 @@ export class AppElement extends HTMLElement {
   readonly formView = new FormElement();
   readonly problems = new ProblemsElement();
   readonly findView = new FindElement();
+  /** The commits of a document kept on a server, in the History tab. */
+  readonly historyView = new HistoryElement();
   readonly #tabs: HTMLButtonElement[] = [];
-  /** The tabs beside the table and form: the table and form first, then each open diagram. */
+  /** The tabs beside the table and form: the table and form first, then each open diagram and past version. */
   readonly #mainTabs: HTMLElement;
   readonly #mainTablist: HTMLElement;
-  readonly #closeDiagram: HTMLButtonElement;
+  readonly #closeTab: HTMLButtonElement;
   readonly #viewsPanel: HTMLElement;
   readonly #main: HTMLElement;
-  #diagrams: { readonly view: DiagramElement; readonly tab: HTMLButtonElement; readonly panel: HTMLElement }[] = [];
-  /** The diagram shown, or null for the table and form. */
-  #shownDiagram: DiagramElement | null = null;
+  #opened: { readonly view: DiagramElement | AppElement; readonly tab: HTMLButtonElement; readonly panel: HTMLElement }[] = [];
+  /** The diagram or past version shown, or null for the table and form. */
+  #shown: DiagramElement | AppElement | null = null;
+  /** The past versions being opened, by commit, so asking twice opens one. */
+  readonly #opening = new Map<string, Promise<AppElement | null>>();
   readonly #panels: HTMLElement[] = [];
   readonly #menubar: HTMLElement;
   readonly #title: HTMLElement;
   readonly #status: HTMLElement;
   #model: VernacularDocument | null = null;
+  #bottomTab: BottomTab = "problems";
   #stop: (() => void) | null = null;
   #openMenu: HTMLElement | null = null;
 
@@ -191,9 +221,9 @@ export class AppElement extends HTMLElement {
     this.#title = el("span", { class: "title" });
     this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
     this.#mainTablist = el("div", { role: "tablist", "aria-label": "Views" });
-    this.#closeDiagram = el("button", { type: "button", class: "close", title: "Close the diagram" }, "×");
-    this.#closeDiagram.addEventListener("click", () => this.closeDiagram());
-    this.#mainTabs = el("div", { class: "tabs", hidden: true }, this.#mainTablist, this.#closeDiagram);
+    this.#closeTab = el("button", { type: "button", class: "close", title: "Close the tab" }, "×");
+    this.#closeTab.addEventListener("click", () => this.#closeView(this.#shown));
+    this.#mainTabs = el("div", { class: "tabs", hidden: true }, this.#mainTablist, this.#closeTab);
     this.#viewsPanel = el("div", { class: "views", role: "tabpanel", id: "vn-panel-views", "aria-labelledby": "vn-tab-views" },
       this.table, this.formView);
     this.#main = el("div", { class: "main" }, this.#mainTabs, this.#viewsPanel);
@@ -202,19 +232,46 @@ export class AppElement extends HTMLElement {
     viewsTab.addEventListener("click", () => this.#showMain(null));
     viewsTab.addEventListener("keydown", (event) => this.#mainTabKey(event, 0));
     this.#mainTablist.append(viewsTab);
-    this.root.append(style, this.#menubar, this.navigator, this.#main, this.#buildTabs(), this.#status, this.conflictsView);
+    this.root.append(style, this.#menubar, this.navigator, this.#main, this.#buildTabs(), this.#status, this.conflictsView,
+      this.comparisonView);
     this.#buildMenus();
     this.#showMain(null);
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
-    this.root.addEventListener(STATUS_EVENT, (event) => this.say((event as CustomEvent<string>).detail));
+    this.root.addEventListener(STATUS_EVENT, (event) => {
+      if (!this.embedded) {
+        this.say((event as CustomEvent<string>).detail);
+      }
+    });
+    // A past version's own History panel asks the application it is shown in.
+    this.root.addEventListener(OPEN_COMMIT_EVENT, (event) => {
+      if (!this.embedded) {
+        void this.#attempt(() => this.openVersion((event as CustomEvent<CommitDetail>).detail.commit));
+      }
+    });
+    this.root.addEventListener(COMPARE_COMMIT_EVENT, (event) => {
+      if (!this.embedded) {
+        void this.#attempt(() => this.compareWithNow((event as CustomEvent<CommitDetail>).detail.commit));
+      }
+    });
     this.root.addEventListener(OPEN_DIAGRAM_EVENT, (event) => {
+      if (this.embedded) {
+        event.stopPropagation();
+      }
       const { object, diagram } = (event as CustomEvent<OpenDiagramDetail>).detail;
       this.openDiagram(object, diagram);
     });
     this.addEventListener("keydown", (event) => this.#shortcut(event));
   }
 
+  /** Whether this shows a past version in another `<vn-app>`'s tab, whose menus and status line it uses. */
+  get embedded(): boolean {
+    return this.hasAttribute("embedded");
+  }
+
   connectedCallback(): void {
+    if (this.embedded) {
+      return;
+    }
     const key = this.getAttribute("preferences-key") ?? undefined;
     const store = Preferences.default.store;
     if (!(store instanceof LocalPreferenceStore) || (key !== undefined && store.key !== key)) {
@@ -230,8 +287,8 @@ export class AppElement extends HTMLElement {
   set model(model: VernacularDocument | null) {
     this.#stop?.();
     this.#stop = null;
-    for (const each of [...this.#diagrams]) {
-      this.closeDiagram(each.view);
+    for (const each of [...this.#opened]) {
+      this.#closeView(each.view);
     }
     this.#model = model;
     for (const view of this.#views()) {
@@ -253,9 +310,11 @@ export class AppElement extends HTMLElement {
     this.#rowsFor(objects);
   }
 
-  /** Shows the Problems or the Find tab below the table and form. */
-  showTab(tab: "problems" | "find"): void {
-    const index = tab === "problems" ? 0 : 1;
+  /** Shows the Problems, Find or History tab below the table and form. */
+  showTab(tab: BottomTab): void {
+    const index = BOTTOM_TABS.indexOf(tab);
+    this.#bottomTab = tab;
+    this.historyView.active = tab === "history";
     this.#tabs.forEach((each, i) => {
       each.setAttribute("aria-selected", String(i === index));
       each.tabIndex = i === index ? 0 : -1;
@@ -264,25 +323,35 @@ export class AppElement extends HTMLElement {
   }
 
   #views() {
-    return [this.navigator, this.table, this.formView, this.problems, this.findView, ...this.#diagrams.map((each) => each.view)];
+    return [this.navigator, this.table, this.formView, this.problems, this.findView, this.historyView, ...this.diagrams];
   }
 
   /** The diagrams open, in their tabs' order. */
   get diagrams(): readonly DiagramElement[] {
-    return this.#diagrams.map((each) => each.view);
+    return this.#opened.map((each) => each.view).filter((view) => view instanceof DiagramElement);
   }
 
-  /** The diagram shown, or null when the table and form are. */
+  /** The past versions open, in their tabs' order, each an application of its own on the version's document. */
+  get versions(): readonly AppElement[] {
+    return this.#opened.map((each) => each.view).filter((view) => view instanceof AppElement);
+  }
+
+  /** The past version shown, or null. */
+  get shownVersion(): AppElement | null {
+    return this.#shown instanceof AppElement ? this.#shown : null;
+  }
+
+  /** The diagram shown, or null when the table and form, or a past version, are. */
   get shownDiagram(): DiagramElement | null {
-    return this.#shownDiagram;
+    return this.#shown instanceof DiagramElement ? this.#shown : null;
   }
 
   /** Opens a diagram of an object in a tab beside the table and form, or shows its tab if it is open already. */
   openDiagram(object: EObject, diagram: DiagramDefinition): DiagramElement {
-    const open = this.#diagrams.find((each) => each.view.object === object && each.view.diagram === diagram);
+    const open = this.diagrams.find((each) => each.object === object && each.diagram === diagram);
     if (open !== undefined) {
-      this.#showMain(open.view);
-      return open.view;
+      this.#showMain(open);
+      return open;
     }
     const view = new DiagramElement();
     view.wizard.replacements = this.wizards;
@@ -290,70 +359,140 @@ export class AppElement extends HTMLElement {
     view.diagram = diagram;
     view.object = object;
     view.selection = this.navigator.selection;
-    const id = `vn-diagram-${++this.#diagramCount}`;
-    const tab = el("button", { type: "button", role: "tab", id: `${id}-tab`, "aria-controls": `${id}-panel` }, view.heading);
+    this.#addTab(view, view.heading);
+    return view;
+  }
+
+  /**
+   * Opens the model as a commit left it in a read-only tab beside the table and form, or shows its tab if it is open
+   * already. Closing the tab closes the version. Null if the document was closed meanwhile.
+   */
+  openVersion(commit: EDocumentCommit): Promise<AppElement | null> {
+    const open = this.versions.find((each) => each.model?.asOf?.id === commit.id);
+    if (open !== undefined) {
+      this.#showMain(open);
+      return Promise.resolve(open);
+    }
+    let opening = this.#opening.get(commit.id);
+    if (opening === undefined) {
+      opening = this.#openVersion(commit).finally(() => this.#opening.delete(commit.id));
+      this.#opening.set(commit.id, opening);
+    }
+    return opening;
+  }
+
+  async #openVersion(commit: EDocumentCommit): Promise<AppElement | null> {
+    const model = this.#model;
+    if (model === null) {
+      return null;
+    }
+    const past = await model.openPast(commit);
+    if (this.#model !== model) {
+      await past.close("discard");
+      return null;
+    }
+    const view = new AppElement();
+    view.toggleAttribute("embedded", true);
+    view.model = past;
+    const heading = versionName(past);
+    this.#addTab(view, heading);
+    this.say(`Opened ${heading}, read-only`);
+    return view;
+  }
+
+  /** Lists what changed between a commit and the document now, and selects the object the user chooses. */
+  async compareWithNow(commit: EDocumentCommit): Promise<void> {
+    const model = this.#model;
+    if (model === null) {
+      return;
+    }
+    const changes = await model.compareWithNow(commit);
+    const time = commitTime(commit);
+    const chosen = await this.comparisonView.open(changes,
+      `${model.displayName} as of ${time === "" ? commit.comment || "the commit" : time} and now`);
+    if (chosen !== null && this.#model === model) {
+      this.#showMain(null);
+      this.select([chosen]);
+    }
+  }
+
+  #addTab(view: DiagramElement | AppElement, heading: string): void {
+    const id = `vn-view-${++this.#viewCount}`;
+    const tab = el("button", { type: "button", role: "tab", id: `${id}-tab`, "aria-controls": `${id}-panel` }, heading);
     const panel = el("div", { class: "diagram", role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab` }, view);
     tab.addEventListener("click", () => this.#showMain(view));
     tab.addEventListener("keydown", (event) => {
       if (event.key === "Delete") {
         event.preventDefault();
-        this.closeDiagram(view);
+        event.stopPropagation();
+        this.#closeView(view);
         return;
       }
-      this.#mainTabKey(event, this.#diagrams.findIndex((each) => each.view === view) + 1);
+      this.#mainTabKey(event, this.#opened.findIndex((each) => each.view === view) + 1);
     });
-    this.#diagrams.push({ view, tab, panel });
+    this.#opened.push({ view, tab, panel });
     this.#mainTablist.append(tab);
     this.#main.append(panel);
     this.#showMain(view);
     this.#refresh();
-    return view;
   }
 
-  #diagramCount = 0;
+  #viewCount = 0;
 
   /** Closes a diagram's tab, the one shown if none is given; where its nodes were moved stays kept. */
-  closeDiagram(view: DiagramElement | null = this.#shownDiagram): void {
-    const index = this.#diagrams.findIndex((each) => each.view === view);
+  closeDiagram(view: DiagramElement | null = this.shownDiagram): void {
+    this.#closeView(view);
+  }
+
+  /** Closes a past version's tab, the one shown if none is given, and the version with it. */
+  closeVersion(view: AppElement | null = this.shownVersion): void {
+    this.#closeView(view);
+  }
+
+  #closeView(view: DiagramElement | AppElement | null): void {
+    const index = this.#opened.findIndex((each) => each.view === view);
     if (index < 0) {
       return;
     }
-    const [closed] = this.#diagrams.splice(index, 1);
+    const [closed] = this.#opened.splice(index, 1);
     closed.tab.remove();
     closed.panel.remove();
+    const past = closed.view instanceof AppElement ? closed.view.model : null;
     closed.view.model = null;
-    if (this.#shownDiagram === closed.view) {
-      this.#showMain(this.#diagrams[index - 1]?.view ?? this.#diagrams[index]?.view ?? null);
+    past?.close("discard").catch((e: unknown) => this.say(e instanceof Error ? e.message : String(e)));
+    if (this.#shown === closed.view) {
+      this.#showMain(this.#opened[index - 1]?.view ?? this.#opened[index]?.view ?? null);
     }
     this.#refresh();
   }
 
-  #showMain(view: DiagramElement | null): void {
-    this.#shownDiagram = view;
-    this.#mainTabs.hidden = this.#diagrams.length === 0;
-    this.#closeDiagram.hidden = view === null;
+  #showMain(view: DiagramElement | AppElement | null): void {
+    this.#shown = view;
+    this.#mainTabs.hidden = this.#opened.length === 0;
+    this.#closeTab.hidden = view === null;
     if (view !== null) {
-      this.#closeDiagram.setAttribute("aria-label", `Close ${view.heading}`);
+      this.#closeTab.setAttribute("aria-label",
+        `Close ${view instanceof DiagramElement ? view.heading : versionName(view.model!)}`);
     }
     const tabs = [...this.#mainTablist.children] as HTMLElement[];
     tabs.forEach((tab, i) => {
-      const shown = i === 0 ? view === null : this.#diagrams[i - 1].view === view;
+      const shown = i === 0 ? view === null : this.#opened[i - 1].view === view;
       tab.setAttribute("aria-selected", String(shown));
       tab.tabIndex = shown ? 0 : -1;
     });
     this.#viewsPanel.hidden = view !== null;
-    for (const each of this.#diagrams) {
+    for (const each of this.#opened) {
       each.panel.hidden = each.view !== view;
     }
     this.#refresh();
   }
 
   #mainTabKey(event: KeyboardEvent, index: number): void {
-    const count = this.#diagrams.length + 1;
+    const count = this.#opened.length + 1;
     const to = moveIndex(event.key, index, count, "ArrowLeft", "ArrowRight");
     if (to !== null) {
       event.preventDefault();
-      this.#showMain(to === 0 ? null : this.#diagrams[to - 1].view);
+      this.#showMain(to === 0 ? null : this.#opened[to - 1].view);
       (this.#mainTablist.children[to] as HTMLElement).focus();
     }
   }
@@ -377,13 +516,14 @@ export class AppElement extends HTMLElement {
   #buildTabs(): HTMLElement {
     const tablist = el("div", { role: "tablist", "aria-label": "Below" });
     const bottom = el("div", { class: "bottom" }, tablist);
-    const named: ["problems" | "find", string, HTMLElement][] = [["problems", "Problems", this.problems], ["find", "Find", this.findView]];
+    const named: [BottomTab, string, HTMLElement][] = [["problems", "Problems", this.problems], ["find", "Find", this.findView],
+      ["history", "History", this.historyView]];
     named.forEach(([id, title, view], i) => {
       const tab = el("button", { type: "button", role: "tab", id: `vn-tab-${id}`, "aria-controls": `vn-panel-${id}` }, title);
       const panel = el("div", { role: "tabpanel", id: `vn-panel-${id}`, "aria-labelledby": `vn-tab-${id}` }, view);
       tab.addEventListener("click", () => this.showTab(id));
       tab.addEventListener("keydown", (event) => {
-        const to = moveIndex(event.key, i, named.length, "ArrowLeft", "ArrowRight");
+        const to = moveIndex(event.key, i, this.#model?.keepsHistory ? named.length : named.length - 1, "ArrowLeft", "ArrowRight");
         if (to !== null) {
           event.preventDefault();
           this.showTab(named[to][0]);
@@ -401,6 +541,10 @@ export class AppElement extends HTMLElement {
 
   /** Shows a message in the status line, where screen readers hear it. */
   say(message: string): void {
+    if (this.embedded) {
+      this.dispatchEvent(new CustomEvent<string>(STATUS_EVENT, { detail: message, bubbles: true, composed: true }));
+      return;
+    }
     this.#status.textContent = message;
   }
 
@@ -415,8 +559,15 @@ export class AppElement extends HTMLElement {
     if (!proceed) {
       return;
     }
+    await this.#attempt(() => VIEW_COMMANDS.has(command) && this.shownVersion !== null
+      ? this.shownVersion.#run(command)
+      : this.#run(command));
+  }
+
+  /** Runs what the user asked for, and says why in the status line if it fails. */
+  async #attempt(run: () => Promise<unknown>): Promise<void> {
     try {
-      await this.#run(command);
+      await run();
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") {
         return; // the user closed a file picker
@@ -480,8 +631,8 @@ export class AppElement extends HTMLElement {
         this.navigator.paste();
         return;
       case "delete":
-        if (model !== null && !model.isReadOnly && (this.#shownDiagram?.selectedLines.length ?? 0) > 0) {
-          await this.#shownDiagram!.deleteSelected();
+        if (model !== null && !model.isReadOnly && (this.shownDiagram?.selectedLines.length ?? 0) > 0) {
+          await this.shownDiagram!.deleteSelected();
           return;
         }
         if (model !== null && this.#canDelete()) {
@@ -508,6 +659,12 @@ export class AppElement extends HTMLElement {
           this.findView.focusInput();
         }
         return;
+      case "history":
+        if (model?.keepsHistory) {
+          this.showTab("history");
+          this.#tabs[BOTTOM_TABS.indexOf("history")].focus();
+        }
+        return;
       case "preferences":
         await this.#showPreferences();
         return;
@@ -523,7 +680,7 @@ export class AppElement extends HTMLElement {
         return;
       }
       case "arrange-all":
-        await this.#shownDiagram?.arrangeAll();
+        await this.shownDiagram?.arrangeAll();
         return;
       case "close-diagram":
         this.closeDiagram();
@@ -841,11 +998,14 @@ export class AppElement extends HTMLElement {
   #changed(change: DocumentChange): void {
     if (change === "model") {
       // A diagram whose object was deleted closes; the others' tabs show their objects' labels as they are now.
-      for (const each of [...this.#diagrams]) {
-        if (each.view.object?.eResource() == null) {
-          this.closeDiagram(each.view);
+      for (const { view, tab } of [...this.#opened]) {
+        if (!(view instanceof DiagramElement)) {
+          continue;
+        }
+        if (view.object?.eResource() == null) {
+          this.closeDiagram(view);
         } else {
-          each.tab.textContent = each.view.heading;
+          tab.textContent = view.heading;
         }
       }
     }
@@ -860,6 +1020,9 @@ export class AppElement extends HTMLElement {
   }
 
   #selected(event: CustomEvent<SelectDetail>): void {
+    if (this.embedded) {
+      event.stopPropagation(); // a past version's objects mean nothing to the document's own views
+    }
     const source = event.composedPath()[0];
     const { objects, node } = event.detail;
     for (const view of this.#views()) {
@@ -902,11 +1065,22 @@ export class AppElement extends HTMLElement {
     const model = this.#model;
     this.#title.textContent = model === null ? ""
       : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.isOutOfDate ? " (out of date)" : ""}`;
-    for (const [item, entry] of this.#items) {
+    const keepsHistory = model?.keepsHistory ?? false;
+    this.#tabs[BOTTOM_TABS.indexOf("history")].hidden = !keepsHistory;
+    if (!keepsHistory && this.#bottomTab === "history") {
+      this.showTab("problems");
+    }
+    const version = this.shownVersion;
+    for (const [item, own] of this.#items) {
+      const entry = version !== null && VIEW_COMMANDS.has(own.command) ? version.#entry(own.command) : own;
       item.hidden = !(entry.shown?.() ?? true);
       item.setAttribute("aria-disabled", String(!entry.enabled()));
       item.querySelector(".text")!.textContent = entry.label();
     }
+  }
+
+  #entry(command: AppCommand): MenuItem {
+    return [...this.#items.values()].find((each) => each.command === command)!;
   }
 
   readonly #items = new Map<HTMLElement, MenuItem>();
@@ -939,6 +1113,8 @@ export class AppElement extends HTMLElement {
           shown: offlineShown, icon: "sync" },
         { command: "resolve", label: () => "Resolve Conflicts…", enabled: () => (this.#model?.conflictCount ?? 0) > 0,
           shortcut: null, shown: offlineShown },
+        { command: "history", label: () => "History", enabled: () => this.#model?.keepsHistory ?? false, shortcut: null,
+          shown: offlineShown },
         { command: "close", label: () => "Close", enabled: has, shortcut: null },
       ]],
       ["Edit", [
@@ -956,8 +1132,8 @@ export class AppElement extends HTMLElement {
       ]],
       ["Diagram", [
         { command: "open-diagram", label: () => "Open Diagram…", enabled: () => this.#diagramTarget() !== null, shortcut: null },
-        { command: "arrange-all", label: () => "Arrange All", enabled: () => this.#shownDiagram !== null, shortcut: null },
-        { command: "close-diagram", label: () => "Close Diagram", enabled: () => this.#shownDiagram !== null, shortcut: null },
+        { command: "arrange-all", label: () => "Arrange All", enabled: () => this.shownDiagram !== null, shortcut: null },
+        { command: "close-diagram", label: () => "Close Diagram", enabled: () => this.shownDiagram !== null, shortcut: null },
       ]],
     ];
     const buttons: HTMLButtonElement[] = [];
@@ -1070,10 +1246,13 @@ export class AppElement extends HTMLElement {
   /** Whether Edit > Delete can delete: objects are selected in the navigator of a document that can change. */
   #canDelete(): boolean {
     return this.#model !== null && !this.#model.isReadOnly
-      && (this.navigator.selection.length > 0 || (this.#shownDiagram?.selectedLines.length ?? 0) > 0);
+      && (this.navigator.selection.length > 0 || (this.shownDiagram?.selectedLines.length ?? 0) > 0);
   }
 
   #shortcut(event: KeyboardEvent): void {
+    if (this.embedded) {
+      return; // the application it is shown in runs them on the version shown
+    }
     if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) {
       return;
     }

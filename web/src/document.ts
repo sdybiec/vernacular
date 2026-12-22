@@ -17,13 +17,15 @@
 import { EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type {
-  EDocument, EDocumentEngine, EDocumentEngines, EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
+  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentListener, EDocumentObjectState,
+  EDocumentOptions, UnsavedChanges,
 } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior } from "./behavior.ts";
 import { cellTarget, TableColumns, type Column } from "./columns.ts";
 import { Finder, FindQuery, type FindResult } from "./find.ts";
+import { compareWithPast, type ChangedObject } from "./history.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Diagrams } from "./diagrams.ts";
 import { FieldLayout, Layouts, ObjectForm, Page, Section, type Field } from "./layouts.ts";
@@ -162,6 +164,11 @@ export class VernacularDocument {
   readonly behaviorProblems: readonly string[];
   /** The copies Copy and Cut keep for Paste, within this document. */
   readonly clipboard = new Clipboard();
+  /** For a past version, the commit whose model it shows; null for the document as it is now. */
+  readonly asOf: EDocumentCommit | null;
+  /** The document of the model now: this one, or for a past version the one it was opened from. */
+  readonly present: VernacularDocument;
+  readonly #customizations: Customizations;
   readonly #guards: EditGuard[] = [];
   readonly #listeners = new Set<(change: DocumentChange) => void>();
   readonly #bindery: EDocumentListener;
@@ -172,8 +179,12 @@ export class VernacularDocument {
   #closed = false;
   #incoming = false;
 
-  private constructor(document: EDocument, customizations: Customizations, behaviorProblems: readonly string[]) {
+  private constructor(document: EDocument, customizations: Customizations, behaviorProblems: readonly string[],
+    past: { readonly present: VernacularDocument; readonly commit: EDocumentCommit } | null = null) {
     this.document = document;
+    this.asOf = past?.commit ?? null;
+    this.present = past?.present ?? this;
+    this.#customizations = customizations;
     this.behavior = customizations.behavior ?? null;
     this.behaviorProblems = behaviorProblems;
     this.presentation = customizations.presentation ?? Presentation.fromAnnotations();
@@ -772,6 +783,78 @@ export class VernacularDocument {
   resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void> {
     const document = this.#offline("Resolve");
     return this.#bringingIn(() => document.resolve(choices));
+  }
+
+  /**
+   * The document's version history (ON-06), as Bindery gives it: null for a document never shared or closed, and
+   * undefined for one whose engine keeps none, such as a file.
+   */
+  get history(): EDocumentHistory | null | undefined {
+    return this.document.history;
+  }
+
+  /** Whether the document's engine keeps versions, so the user interface offers their history. */
+  get keepsHistory(): boolean {
+    return this.history !== undefined;
+  }
+
+  /**
+   * The document's commits, newest first, or only those that added or changed an object (not what it contains). None
+   * without a history. For a past version, the commits up to its own.
+   * @throws EDocumentException EDOC-601 if the server can't be reached
+   */
+  async commits(object?: EObject): Promise<readonly EDocumentCommit[]> {
+    return await this.history?.getCommits(object) ?? [];
+  }
+
+  /**
+   * Opens the model as a commit left it: a second document, read-only, with this one's customizations, whose `present`
+   * is the document of the model now. The caller closes it.
+   * @throws Error if the document has no history
+   */
+  async openPast(commit: EDocumentCommit): Promise<VernacularDocument> {
+    return VernacularDocument.#ready(await this.#past(commit));
+  }
+
+  /**
+   * What changed between a commit and the model now, each object with its features' values then and now as text
+   * ({@link compareWithPast}). From a past version too, the comparison is with now.
+   * @throws Error if the document has no history
+   */
+  async compareWithNow(commit: EDocumentCommit): Promise<ChangedObject[]> {
+    const past = await this.#past(commit);
+    try {
+      return compareWithPast(past, this.present);
+    } finally {
+      await past.close("discard");
+    }
+  }
+
+  /** The object of another version of this document that is the same as `object` in this one, or null if it has none. */
+  counterpart(object: EObject, other: VernacularDocument): EObject | null {
+    return this.history?.getCounterpart(object, other.document) ?? null;
+  }
+
+  async #past(commit: EDocumentCommit): Promise<VernacularDocument> {
+    const present = this.present;
+    const history = present.history;
+    if (history === null || history === undefined) {
+      throw new Error(`${this.displayName} has no history.`);
+    }
+    const customizations = {
+      ...present.#customizations,
+      presentation: present.presentation,
+      columns: present.columns,
+      layouts: present.layouts,
+      interaction: present.interaction,
+      initialization: present.initialization,
+      finder: present.finder,
+      diagrams: present.diagrams,
+      deletionRules: present.deletionRules,
+      importers: [],
+      exporters: present.exporters,
+    };
+    return new VernacularDocument(await history.open(commit), customizations, [], { present, commit });
   }
 
   #offline(action: string): EDocument & OfflineEDocument {

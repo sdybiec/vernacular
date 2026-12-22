@@ -206,7 +206,7 @@ Unless the document is read-only, a diagram is edited as on the desktop, each ch
 gives Bindery's browser Vellum engine, which keeps `vellum://<server>/<project>/<model>` documents in a local
 workspace and reaches the server for Commit, Update and Sync. Register it beside the XMI engine, with the functions
 it asks for, built with `@emf-vellum/client`: `workspace(server, project)`, `metamodel(server, project)` and,
-optionally, `watch` for the server's version events and `content` for attachment content.
+optionally, `watch` for the server's version events, `history` for its versions and `content` for attachment content.
 
 ```ts
 import { VellumDocumentEngine } from "@humanfactor/vernacular-web/vellum";
@@ -238,11 +238,25 @@ which):
   `ConflictChoices` keeps a dialog's choices as the desktop's does: mine unless another user deleted the object,
   then only theirs; `conflictText` shows a value as the desktop's dialog does.
 
+- **History.** With the engine's `history`, a shared document has one (`keepsHistory`): `commits()` lists its commits,
+  newest first, each with its `time`, `user` and `comment`, and `commits(object)` those that added or changed an
+  object. `openPast(commit)` opens the model as a commit left it: a second document, read-only, with the same
+  customizations, whose `asOf` is the commit and `present` the document it was opened from; close it when done.
+  `compareWithNow(commit)` lists each object added, deleted or changed since, with each changed feature's value then
+  and now as text; `counterpart(object, other)` finds an object in another version. `commitTime(commit)` is its time
+  as text, or `""` when none was recorded: Vellum's browser client (1.3.0) sends no time with its commits, so only
+  those made from the desktop show one. Compare matches every object with the other version's, so on models
+  of many thousands of objects it takes seconds.
+
 In `<vn-app>`, set `offline` to offer File > Checkout… and Save On Server… (a copy of a file's document, shared as a
 new project, through `VernacularDocument.saveOn`), and `serverAddress` to start their addresses with the app's
 server; `signIn(server)` asks for a user and password, for `VellumServers`' `signIn`; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
 any document kept on a server. Commit and Sync ask for a message, an Update that conflicts opens `<vn-conflicts>`,
-and a newer version on the server shows as "(out of date)" in the title. Bindery's icons and overlays show once the
+and a newer version on the server shows as "(out of date)" in the title. A document that keeps a history has a History
+tab beside Problems and Find (File > History) with the commits of the selected object, or of the whole model. Open (or a
+double click) shows the model as the commit left it in a read-only tab of its own, with its own navigator, table, form,
+diagrams and bottom tabs; while it is shown, the Edit and Diagram menus act on it, and the File menu still on the
+document. Compare with Now lists what has changed since, and choosing an object there selects it. Bindery's icons and overlays show once the
 app says where it serves them:
 
 ```ts
@@ -280,12 +294,12 @@ starts it, and runs two users' Librarian in Chromium against it (`test/server/`)
 
 ## The user interface
 
-Importing `@humanfactor/vernacular-web/ui` defines nine custom elements. `<vn-app>` is a whole application; the
+Importing `@humanfactor/vernacular-web/ui` defines these custom elements. `<vn-app>` is a whole application; the
 others can be placed on any page, each given a `VernacularDocument` as its `model`.
 
 | Element | What it shows |
 | --- | --- |
-| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Delete, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems and Find as tabs, kept in step by the selection |
+| `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Delete, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems, Find and a shared document's History as tabs, kept in step by the selection |
 | `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments, and Delete (also on the Delete key) |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`) |
@@ -294,6 +308,8 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
 | `<vn-preferences>` | The declared preferences on pages: one titled `pageTitle` ("General") for those without a category, then one per category, with Restore Defaults. A value is kept as soon as it is changed and valid; one of the wrong kind stays in its field, marked invalid, with the reason read out. It needs no document |
 | `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it; `<vn-app>` has one as `conflictsView` |
+| `<vn-history>` | A shared document's commits, newest first, with each one's time, user and comment: those of the selected object, or of the whole model when none is selected or Whole model is checked. Open and Compare with Now send `vn-open-commit` and `vn-compare-commit`, which `<vn-app>` answers. Turn `active` off while it is hidden, so it doesn't ask the server |
+| `<vn-comparison>` | The dialog Compare with Now shows: each object added, deleted or changed since a commit, with its values then and now. `open(changes, what)` shows it and gives the object the user chose; `<vn-app>` has one as `comparisonView` |
 
 An application can replace a class's whole wizard, or one page by its title, as on the desktop:
 `app.wizards.wizard(eClass, factory)` or `app.wizards.page(eClass, title, factory)` (`navigator.wizard.replacements`

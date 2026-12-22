@@ -11,11 +11,14 @@
 // page. The tests tell it what the server holds: a newer version, or one whose change to a book's title conflicts with
 // the user's. Vellum's real engine is tested in Node (test/vellum.test.ts) and against a real server in CI.
 import type { EObject } from "@emf-sapwood/core";
+import { copyOf } from "@humanfactor/bindery-web-vellum";
 import {
   type EDocument,
+  type EDocumentCommit,
   type EDocumentEngine,
   EDocumentError,
   EDocumentException,
+  type EDocumentHistory,
   type EDocumentListener,
   type EDocumentObjectState,
   type EDocumentOptions,
@@ -35,9 +38,34 @@ export class StandInState {
   incoming: Incoming | null = null;
   conflicts: Conflict[] = [];
   readonly commits: string[] = [];
+  /** Each version, oldest first: its commit and a copy of the model as it left it. */
+  readonly versions: { readonly commit: EDocumentCommit; readonly root: EObject }[] = [];
   /** Each book's title as the server last saw it. */
   readonly committed = new Map<EObject, unknown>();
   readonly listeners = new Set<EDocumentListener>();
+}
+
+/** What makes an object the same one in each version, as Vellum's element IDs do. */
+const IDS = new WeakMap<EObject, number>();
+let ids = 0;
+
+const all = (root: EObject): EObject[] => [root, ...root.eAllContents()] as EObject[];
+
+/** The object's identity, given the first time it is asked for. */
+function idOf(object: EObject): number {
+  let id = IDS.get(object);
+  if (id === undefined) {
+    IDS.set(object, id = ++ids);
+  }
+  return id;
+}
+
+/** A copy of a model whose objects have the identities of the ones they copy. */
+function snapshot(root: EObject): EObject {
+  const copy = copyOf(root);
+  const copies = all(copy);
+  all(root).forEach((each, i) => IDS.set(copies[i], idOf(each)));
+  return copy;
 }
 
 export class StandInServer implements EDocumentEngine {
@@ -78,6 +106,46 @@ export class StandInServer implements EDocumentEngine {
       }
     };
     remember();
+    const record = (comment: string) => {
+      const n = state.versions.length + 1;
+      state.versions.push({
+        commit: { id: `v${n}`, time: new Date(2026, 11, 20 + n, 9, 30), user: "ana", comment },
+        root: snapshot(file.root),
+      });
+    };
+    if (state.versions.length === 0) {
+      record("Shared");
+    }
+    /** The history up to version `count`, or of the document as it is now. */
+    const historyOf = (count?: number): EDocumentHistory => ({
+      async getCommits(element) {
+        const versions = state.versions.slice(0, count);
+        const titleIn = (root: EObject | undefined) => root === undefined ? undefined
+          : all(root).filter((each) => idOf(each) === idOf(element!)).map((each) => `${each.eGet(each.eClass().eAllAttributes[0])}`)[0];
+        return versions.filter((each, i) => element === undefined || titleIn(each.root) !== titleIn(versions[i - 1]?.root))
+          .map((each) => each.commit).reverse();
+      },
+      async getChanged() {
+        return [];
+      },
+      open: async (commit) => {
+        const at = state.versions.findIndex((each) => each.commit.id === commit.id);
+        const past = await engine.#files.create(`mem:/past/${++ids}/City.library`, snapshot(state.versions[at].root));
+        const history = historyOf(at + 1);
+        return new Proxy(past, {
+          get(target, property) {
+            if (property === "isReadOnly" || property === "history") {
+              return property === "history" ? history : true;
+            }
+            const value = Reflect.get(target, property, target);
+            return typeof value === "function" ? value.bind(target) : value;
+          },
+        });
+      },
+      getCounterpart: (element, other) => all(other.root).find((each) => idOf(each) === idOf(element)) ?? null,
+    });
+    const engine = this;
+    const history = historyOf();
     let self: EDocument;
     const tell = (event: "serverChanged" | "statesChanged") => {
       for (const listener of state.listeners) {
@@ -110,6 +178,9 @@ export class StandInServer implements EDocumentEngine {
       get isShared() {
         return state.shared;
       },
+      get history() {
+        return state.shared ? history : null;
+      },
       get isOutOfDate() {
         return state.outOfDate;
       },
@@ -119,6 +190,7 @@ export class StandInServer implements EDocumentEngine {
       async commit(message: string) {
         await file.save();
         state.commits.push(message);
+        record(message);
         remember();
         tell("statesChanged");
       },
