@@ -459,7 +459,7 @@ Goal: stage 21's offline work in the browser, on Bindery's browser Vellum engine
 | ✅ | A CI job that starts Vellum's server from Maven Central and runs browser tests against it |
 | ✅ | Librarian with an optional Vellum server, and the operators' guide |
 
-## Stage 28: Generated browser applications
+## Stage 28: Generated browser applications (done)
 
 Goal: stage 16's generator for the browser: a starter browser application from the same GenModel and
 model file. The design is in
