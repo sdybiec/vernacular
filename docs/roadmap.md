@@ -500,6 +500,22 @@ versions, Compare and commit comments. The design is in
 | | `vn-history`, past versions in read-only tabs, Compare and commit comments |
 | | Librarian, and the real-server browser tests |
 
+## Stage 31: The workbench: icons
+
+Goal: the first Vernacular Workbench tools, for icons: designs generated for every class and group
+and then customized, an icon designer and an icon library in the Eclipse IDE, the application's
+palette, and SVG icons written into the application. The design is in
+[customization.md](customization.md#stage-31-icons).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap |
+| | The icon design model and generator, headless: defaults from the GenModel and model file, SVG output, the Maven goal and the check that committed icons are current |
+| | The icon designer, an editor for `.icongen` files in the IDE |
+| | The palette editor and its checks |
+| | The icon library view, and assigning library icons |
+| | Librarian with a designed icon set, and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
