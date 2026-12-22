@@ -169,7 +169,7 @@
         </dependency>
       </dependencies>
     </location>
-    <!-- EMFStore-NG, for the Vellum engine Bindery's offline models use (com.humanfactor.emf.vernacular.vellum): Vellum 1.0.1 from
+    <!-- EMFStore-NG, for the Vellum engine Bindery's offline models use (com.humanfactor.emf.vernacular.vellum): Vellum 1.2.0 from
          Maven Central, as Bindery takes it. The server and H2 are only for the tests, which start a server in
          process. -->
     <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" missingManifest="error" type="Maven">
@@ -177,37 +177,37 @@
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-core</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-client</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-clientkit</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-clientkit-emf</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>com.vellum.ui.host</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-server</artifactId>
-          <version>1.0.1</version>
+          <version>1.2.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
