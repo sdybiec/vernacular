@@ -124,5 +124,6 @@ nav:
       - Building: contributing/building.md
       - Working in Eclipse: contributing/eclipse.md
       - Maven Central: contributing/maven-central.md
+      - npm: contributing/npm.md
       - Releasing: releasing.md
       - Roadmap: roadmap.md

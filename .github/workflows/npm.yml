@@ -1,0 +1,106 @@
+name: Publish to npm
+
+# Publishes @humanfactor/vernacular-web, the browser package in web/, to npm with provenance, built by
+# web/scripts/stage-npm.mjs (docs/customization.md, Stage 28). README.md, "npm", gives the one-time setup.
+#
+# It runs only when started by hand, and publishes the version web/package.json states. It needs Bindery's browser
+# packages on npm at the version it depends on (Bindery's own "Publish to npm" workflow publishes them), and builds
+# against Bindery at the commit build.yml pins. A version already on npm is skipped. npm versions are permanent:
+# after 72 hours one can only be deprecated, and a version number can never be used twice. Tick dry_run to see what
+# npm would publish without publishing.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Build, test and check, and show what npm would publish, without publishing"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  # Trusted publishing: npm exchanges the workflow's OIDC token for a short-lived publish token, and signs the
+  # provenance statement with it.
+  id-token: write
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: vernacular
+      - name: Find the pinned Bindery commit
+        id: bindery
+        run: |
+          echo "ref=$(sed -n 's/^  BINDERY_REF: //p' vernacular/.github/workflows/build.yml)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: sdybiec/Bindery
+          ref: ${{ steps.bindery.outputs.ref }}
+          path: bindery
+          token: ${{ secrets.BINDERY_READ_TOKEN }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install -g npm@^11.5.1 && npm --version
+      - name: Tests
+        working-directory: vernacular/web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run check
+          npm test
+      - name: Build and check the package
+        run: |
+          npm ci --prefix bindery/releng/npm --no-audit --no-fund
+          npm ci --prefix bindery/web --no-audit --no-fund
+          npm ci --prefix bindery/web-vellum --no-audit --no-fund
+          node bindery/releng/npm/stage.mjs
+          node vernacular/web/scripts/stage-npm.mjs --smoke
+      - name: Publish
+        working-directory: vernacular/web/target/npm
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          # Only for a first publish, before the package has a trusted publisher; see README.md, "npm".
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          status() {
+            curl -sS --retry 6 --retry-all-errors --retry-max-time 120 -o /dev/null -w '%{http_code}' \
+              "https://registry.npmjs.org/${1/\//%2F}/${2}" || echo "000"
+          }
+          # Its Bindery dependencies must be on npm, or apps can't install it.
+          for DEP in @humanfactor/bindery-web @humanfactor/bindery-web-vellum; do
+            DEP_VERSION=$(node -p "const p = require('./package.json'); (p.dependencies['${DEP}'] ?? p.peerDependencies['${DEP}']).replace('^', '')")
+            if [ "$(status "$DEP" "$DEP_VERSION")" != "200" ]; then
+              echo "::error::${DEP}@${DEP_VERSION} isn't on npm: publish Bindery's browser packages first. Not publishing."
+              exit 1
+            fi
+          done
+          case "$(status "$NAME" "$VERSION")" in
+            200) echo "::notice::${NAME}@${VERSION} is already on npm; nothing to publish."; exit 0 ;;
+            404) ;;
+            *)   echo "::error::Could not tell whether ${NAME}@${VERSION} is on npm; stopping."; exit 1 ;;
+          esac
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "Publishing with the NPM_TOKEN secret. Delete it once the package has a trusted publisher."
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$HOME/.npmrc"
+          else
+            echo "Publishing through trusted publishing."
+          fi
+          if [ "$DRY_RUN" = "true" ]; then
+            npm publish --ignore-scripts --dry-run
+            echo "::notice::Dry run: nothing was published."
+          else
+            npm publish --ignore-scripts
+          fi

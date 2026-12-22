@@ -467,8 +467,8 @@ model file. The design is in
 
 | | |
 |---|---|
-| | Bindery's web packages ready to publish on npm |
-| | Vernacular's web package ready to publish on npm, with a publishing workflow started by hand |
+| ✅ | Bindery's web packages ready to publish on npm |
+| ✅ | Vernacular's web package ready to publish on npm, with a publishing workflow started by hand |
 | | The browser generator: shared templates (`main.ts`, `behavior.ts`, `index.html`, build script, `package.json`, `tsconfig.json`, with Vellum as an option), the Java renderer, Eclipse's Generate Browser Application and ModelForge |
 | | The npm script, `vernacular-generate`, and a test that both renderers write the same files |
 | | CI generates Librarian's browser application, builds it and opens it in a browser; documentation |

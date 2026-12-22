@@ -1411,8 +1411,8 @@ Sapwood, EMF for TypeScript, with XMI (WEB-01 to WEB-06) and Vellum (WEB-07) eng
 item providers or user interface. Browser Vernacular adds what Vernacular adds on the desktop: a
 model-driven application from the model and its Vernacular model file.
 
-**Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, unpublished
-like Bindery's web package. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
+**Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, which stage 28
+makes ready to publish on npm, with Bindery's web packages. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
 user interface. It depends on Sapwood 0.5.1 and on Bindery's web package, built from the Bindery
 commit CI pins. Both use one copy of Sapwood: Bindery's web packages and Vellum's binding move to a
 new Sapwood release before Vernacular does. 0.4.0 is the first to read a single-valued reference
@@ -1775,6 +1775,12 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
   publishing workflow that runs only when started by hand), as stage 23 did for Maven Central;
   publishing stays the maintainer's step. Until they are published, the generator takes the paths
   of local checkouts instead and writes `file:` dependencies.
+  Built: Bindery's `releng/npm/stage.mjs` and Vernacular's `web/scripts/stage-npm.mjs` build the
+  packages into the form npm publishes (JavaScript with declarations, exports naming `dist/`,
+  compatible `^` versions, and Vellum as optional peer dependencies of Vernacular's), CI installs
+  them from their tarballs into an empty project, imports them and type-checks an app against them,
+  and each repository's "Publish to npm" workflow publishes them when started by hand
+  ([npm](contributing/npm.md)).
 - **Vellum**: an option adds stage 27's offline support to what it writes: the optional server
   setting, the worker and the engine bundles in the build, as Librarian has them.
 - **Tests**: CI generates Librarian's browser app from its GenModel, builds it, and runs a short
