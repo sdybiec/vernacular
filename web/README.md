@@ -23,7 +23,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
 | `ui/` | The user interface as standard web components (below) |
-| `generate/` | `vernacular-generate`: a browser application's files from a GenModel or `.ecore` files, from the Java generator's templates ([Generating](../docs/developers/application/generating.md#without-java)) |
+| `generate/` | `vernacular-generate`: a browser application's files from a GenModel or `.ecore` files, from the Java generator's templates (Generating, "Without Java") |
 
 Bindery's web package is linked from a Bindery checkout beside this repository's (`../../bindery/web`), at the
 commit `.github/workflows/build.yml` pins:
