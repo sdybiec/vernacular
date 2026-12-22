@@ -1766,10 +1766,17 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
   the TypeScript they write. A small Java renderer runs them in the codegen bundle; a small
   TypeScript one runs them in `web/`. A test has both write Librarian's application and fails if a
   single byte differs.
+  Built: `web/src/generate/template.ts` is the TypeScript renderer; `web/test/generate.test.ts`
+  generates from the GenModels the Java tests save in `snapshots/inputs` and compares the files, and
+  the starter model file, with the Java generator's snapshots.
 - **Where it runs**: as another generator in Vernacular's codegen bundle, so it runs from Eclipse
   (Generate Browser Application beside Generate Application) and through ModelForge in plain Maven
   (stage 18); and as an npm script, `vernacular-generate`, for teams without Java, which reads the
   `.ecore` and model file, and the GenModel if there is one, for names such as the model's prefix.
+  Built: the `vernacular-generate` command of `@humanfactor/vernacular-web`, in `web/src/generate`,
+  which reads a GenModel through Sapwood with GenModel's metamodel embedded in the package, or
+  `.ecore` files alone with EMF's defaults, and writes starter model files as the Java generator
+  does ([Generating](developers/application/generating.md#without-java)).
 - **Packages**: a generated `package.json` names `@humanfactor/vernacular-web`, and through it
   Bindery's `@humanfactor/bindery-web` and, with Vellum, `@humanfactor/bindery-web-vellum`, by
   version. Today these are private and linked from a checkout. Stage 28 makes all three ready to

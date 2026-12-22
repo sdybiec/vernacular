@@ -12,7 +12,11 @@
     ".": "./src/index.ts",
     "./ui": "./src/ui/index.ts",
     "./vellum": "./src/vellum.ts",
-    "./vellum-worker": "./src/vellum-worker.ts"
+    "./vellum-worker": "./src/vellum-worker.ts",
+    "./generate": "./src/generate/index.ts"
+  },
+  "bin": {
+    "vernacular-generate": "./src/generate/cli.ts"
   },
   "files": [
     "src"
@@ -24,7 +28,8 @@
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs",
     "librarian": "node examples/librarian/build.mjs",
-    "docs": "typedoc"
+    "docs": "typedoc",
+    "embed:genmodel": "node scripts/embed-genmodel.mjs"
   },
   "dependencies": {
     "@emf-sapwood/core": "0.5.1",

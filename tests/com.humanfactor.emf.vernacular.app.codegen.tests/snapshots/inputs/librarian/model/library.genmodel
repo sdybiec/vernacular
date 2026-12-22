@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="ASCII"?>
+<genmodel:GenModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" xmlns:genmodel="http://www.eclipse.org/emf/2002/GenModel" copyrightText="Librarian's model, generated for the application check." modelDirectory="/librarian/src" editDirectory="/librarian.edit/src" modelPluginID="librarian" modelName="Library" updateClasspath="false" rootExtendsClass="org.eclipse.emf.ecore.impl.MinimalEObjectImpl$Container" complianceLevel="17.0" copyrightFields="false" editPluginID="librarian.edit">
+  <genAnnotations source="http://www.humanfactor.com/vernacular/application">
+    <details key="webVellum" value="true"/>
+  </genAnnotations>
+  <genPackages prefix="Library" basePackage="com.humanfactor.emf.vernacular.examples.generated" disposableProviderFactory="true">
+    <ecorePackage href="library.ecore#/"/>
+    <genEnums typeSafeEnumCompatible="false">
+      <ecoreEnum href="library.ecore#//Category"/>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="library.ecore#//Category/Fiction"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="library.ecore#//Category/Biography"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="library.ecore#//Category/Science"/>
+      </genEnumLiterals>
+      <genEnumLiterals>
+        <ecoreEnumLiteral href="library.ecore#//Category/History"/>
+      </genEnumLiterals>
+    </genEnums>
+    <genClasses>
+      <ecoreClass href="library.ecore#//Library"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Library/name"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="library.ecore#//Library/writers"/>
+      </genFeatures>
+      <genFeatures property="None" children="true" createChild="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="library.ecore#//Library/books"/>
+      </genFeatures>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="library.ecore#//Writer"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Writer/name"/>
+      </genFeatures>
+      <genFeatures property="Readonly" notify="false" createChild="false">
+        <ecoreFeature xsi:type="ecore:EReference" href="library.ecore#//Writer/books"/>
+      </genFeatures>
+      <genFeatures property="Readonly" createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Writer/bookCount"/>
+      </genFeatures>
+      <genOperations>
+        <ecoreOperation href="library.ecore#//Writer/addBook"/>
+        <genParameters>
+          <ecoreParameter href="library.ecore#//Writer/addBook/title"/>
+        </genParameters>
+      </genOperations>
+    </genClasses>
+    <genClasses>
+      <ecoreClass href="library.ecore#//Book"/>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Book/title"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Book/isbn"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Book/pages"/>
+      </genFeatures>
+      <genFeatures createChild="false">
+        <ecoreFeature xsi:type="ecore:EAttribute" href="library.ecore#//Book/category"/>
+      </genFeatures>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true">
+        <ecoreFeature xsi:type="ecore:EReference" href="library.ecore#//Book/author"/>
+      </genFeatures>
+    </genClasses>
+  </genPackages>
+</genmodel:GenModel>
