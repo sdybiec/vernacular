@@ -36,7 +36,7 @@ A form shows many-valued features as their values with an **Edit** button, which
 dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,
 Up and Down. OK sets them as one undoable change.
 
-Not in the browser yet: tree-tables, drag and drop, transactions, and the
+Not in the browser yet: tree-tables, transactions, and the
 CDO and EMFStore engines, which Bindery's web package doesn't have.
 
 The rest of this page is the web package's own guide, from `web/README.md`.

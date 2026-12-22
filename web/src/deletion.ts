@@ -472,10 +472,23 @@ export interface DeletionNames {
  * empty), else "Delete 3 Writers", by the plural of the classes' common class, or "Delete 2 Objects".
  */
 export function deletionLabel(plan: DeletionPlan, names: DeletionNames): string {
-  const objects = plan.selected;
+  return selectionLabel("Delete", plan.selected, names);
+}
+
+/**
+ * A command's label for what it does to some objects, as the desktop's: "Move Frank Herbert" for one object (its
+ * class's name if its label is empty), else "Copy 3 Writers", by the plural of the classes' common class, or "Paste 2
+ * Objects".
+ */
+export function selectionLabel(verb: string, objects: readonly EObject[], names: DeletionNames): string {
+  return `${verb} ${some(objects, names)}`;
+}
+
+/** Objects as a command's label names them: one object's label, else "3 Writers" or "2 Objects". */
+export function some(objects: readonly EObject[], names: DeletionNames): string {
   if (objects.length === 1) {
     const text = names.labelText(objects[0]);
-    return `Delete ${text.trim() === "" ? names.nameOf(objects[0].eClass()) : text}`;
+    return text.trim() === "" ? names.nameOf(objects[0].eClass()) : text;
   }
   let common: EClass | null = objects[0]?.eClass() ?? null;
   for (const object of objects) {
@@ -484,10 +497,10 @@ export function deletionLabel(plan: DeletionPlan, names: DeletionNames): string 
     }
   }
   if (common === null) {
-    return `Delete ${objects.length} Objects`;
+    return `${objects.length} Objects`;
   }
   const plural = names.pluralOf(common);
-  return `Delete ${objects.length} ${plural === names.nameOf(common) ? english(plural) : plural}`;
+  return `${objects.length} ${plural === names.nameOf(common) ? english(plural) : plural}`;
 }
 
 /** A plural by English's regular rules, for a class without a plural of its own: "Books", "Libraries", "Boxes". */

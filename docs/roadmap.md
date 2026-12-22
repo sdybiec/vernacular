@@ -484,7 +484,7 @@ and drop with cut, copy and paste. The design is in
 | ✅ | The design note and the roadmap for stages 29 and 30 |
 | ✅ | Editing cells in place in tables and tree-tables |
 | ✅ | The multi-valued feature editor |
-| | Drop, copy and paste policies and `EditGuard` on `Behavior`; drag and drop in the navigator; Cut, Copy and Paste |
+| ✅ | Drop, copy and paste policies on `Interaction` and edit guards on the document; drag and drop in the navigator; Cut, Copy and Paste |
 | | Librarian using them, drops and pastes in the agreement report, and the documentation |
 
 ## Stage 30: History on a Vellum server

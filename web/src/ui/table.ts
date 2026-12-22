@@ -12,6 +12,7 @@
  * `<vn-table>`: objects as rows with their class's declared columns, following the WAI-ARIA grid
  * pattern: arrow keys move between cells, and Space selects a row. Enter, F2 or a double click edits a cell in place
  * with the value editor the form uses; Enter or Tab commits the edit as one undoable command, and Escape cancels it.
+ * A row's label can be dragged onto the navigator to move, copy or link its object there.
  */
 
 import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwood/core";
@@ -19,6 +20,7 @@ import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwoo
 import { cellText, columnHeader, Column } from "../columns.ts";
 import type { Field } from "../layouts.ts";
 import { el, moveIndex, objectLabel, severityText, VernacularElement } from "./base.ts";
+import { endDrag, startDrag } from "./drag.ts";
 
 let nextId = 1;
 
@@ -131,6 +133,9 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
           }
         }
         if (Column.isLabel(column)) {
+          td.draggable = true;
+          td.addEventListener("dragstart", (event) => startDrag(event, model, this.selection.includes(row) ? this.selection : [row]));
+          td.addEventListener("dragend", () => endDrag());
           td.append(objectLabel(model, row));
           if (severity !== null) {
             td.append(" ", el("span", { class: `severity-${severity}`, title: severityText(severity) }, severity === "error" ? "✖" : "⚠"));

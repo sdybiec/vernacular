@@ -10,7 +10,8 @@
 
 /**
  * `<vn-navigator>`: the model as a tree, following the WAI-ARIA tree pattern, with the navigator's
- * tabs, labels, icons and decorators, and the selected objects' actions in a context menu.
+ * tabs, labels, icons and decorators, and the selected objects' actions in a context menu. Objects are dragged to move
+ * them, with Ctrl to copy them and Ctrl and Shift to link them; Cut, Copy and Paste work on the selected row.
  */
 
 import type { EObject } from "@emf-sapwood/core";
@@ -19,7 +20,8 @@ import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { NewChild } from "../document.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
-import { deleteSelection } from "./delete.ts";
+import { cutSelection, deleteSelection } from "./delete.ts";
+import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
 
@@ -83,6 +85,10 @@ export class NavigatorElement extends VernacularElement {
 [role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
 [role="status"] { color: var(--vn-error, #c4161c); padding: 2px 6px; }
+[role="treeitem"][data-drop="on"] { outline: 2px solid var(--vn-accent, #0b63ce); outline-offset: -2px; }
+[role="treeitem"][data-drop="before"] { box-shadow: inset 0 2px 0 var(--vn-accent, #0b63ce); }
+[role="treeitem"][data-drop="after"] { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce); }
+[role="treeitem"][data-drop="refused"] { cursor: no-drop; }
 dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; min-width: 280px; }
 dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
 dialog label { display: block; margin: 6px 0 2px; }
@@ -218,6 +224,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         this.#choose(row);
         this.#menu(event.clientX, event.clientY, row.node);
       });
+      this.#dragAndDrop(item, row);
       tree.append(item);
     });
     nodes.push(tree);
@@ -268,6 +275,160 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       current = owner;
     }
     this.#focused = nodeKey({ kind: "object", object });
+  }
+
+  /** The row last chosen, or null. */
+  get selectedNode(): TreeNode | null {
+    return this.#rows.find((row) => row.key === this.#selectedKey)?.node ?? null;
+  }
+
+  /** Puts copies of the selected objects on the document's clipboard. */
+  copySelection(): void {
+    const node = this.selectedNode;
+    const model = this.model;
+    if (model === null || node === null) {
+      return;
+    }
+    model.copy(node.kind === "object" ? this.selection : [node]);
+    this.status(`Copied ${model.clipboard.objects.length === 1 ? model.presentation.labelText(model.clipboard.objects[0])
+      : `${model.clipboard.objects.length} objects`}.`);
+  }
+
+  /** Cuts the selected objects, after asking when other objects change too. */
+  cutSelection(): Promise<boolean> {
+    const node = this.selectedNode;
+    const model = this.model;
+    if (model === null || node === null || model.isReadOnly) {
+      return Promise.resolve(false);
+    }
+    return cutSelection(this.root, model, node.kind === "object" ? this.selection : [node]).then((cut) => {
+      if (cut) {
+        this.select([]);
+      }
+      this.#focusRow(this.#focused);
+      return cut;
+    });
+  }
+
+  /** Why Paste can't paste into the selected row now, or null if it can. */
+  get pasteRefusal(): string | null {
+    const node = this.selectedNode;
+    const model = this.model;
+    if (model === null || node === null) {
+      return "nothing is selected";
+    }
+    return model.planPaste(node).reason;
+  }
+
+  /** Pastes the clipboard's copies into the selected row and selects them; says why in the status line if it can't. */
+  paste(): void {
+    const node = this.selectedNode;
+    const model = this.model;
+    if (model === null || node === null) {
+      return;
+    }
+    const reason = model.planPaste(node).reason;
+    if (reason !== null) {
+      this.status(`Can't paste: ${reason}.`);
+      return;
+    }
+    attempt(() => {
+      const pasted = model.paste(node);
+      if (pasted.length > 0) {
+        this.#reveal(pasted[0]);
+        this.#selectedKey = nodeKey({ kind: "object", object: pasted[0] });
+        this.select(pasted.slice(0, 1));
+      }
+    }, (message) => this.status(message));
+  }
+
+  /** Lets a row's objects be dragged, and objects be dropped on it. */
+  #dragAndDrop(item: HTMLElement, row: Row): void {
+    const model = this.model;
+    if (model === null) {
+      return;
+    }
+    const node = row.node;
+    if (node.kind === "object") {
+      item.draggable = true;
+      item.addEventListener("dragstart", (event) => {
+        const objects = this.selection.includes(node.object) ? this.selection : [node.object];
+        startDrag(event, model, objects);
+      });
+      item.addEventListener("dragend", () => {
+        endDrag();
+        this.#clearDrop();
+      });
+    }
+    let said: string | null = null;
+    const plan = (event: DragEvent) => {
+      const objects = draggedObjects(model);
+      return objects === null ? null : model.planDrop(node, objects, { location: locationIn(event, item), operation: operationOf(event) });
+    };
+    item.addEventListener("dragover", (event) => {
+      const decided = plan(event);
+      if (decided === null) {
+        return;
+      }
+      event.preventDefault();
+      this.#clearDrop(item);
+      if (decided.operation === null) {
+        item.dataset.drop = "refused";
+        if (event.dataTransfer !== null) {
+          event.dataTransfer.dropEffect = "none";
+        }
+        const message = `Can't drop here: ${decided.reason ?? "it isn't allowed"}.`;
+        if (message !== said) {
+          said = message;
+          this.status(message);
+        }
+        return;
+      }
+      item.dataset.drop = decided.place;
+      if (event.dataTransfer !== null) {
+        event.dataTransfer.dropEffect = decided.operation;
+      }
+      if (said !== null) {
+        said = null;
+        this.status("");
+      }
+    });
+    item.addEventListener("dragleave", (event) => {
+      if (!item.contains(event.relatedTarget as Node | null)) {
+        delete item.dataset.drop;
+      }
+    });
+    item.addEventListener("drop", (event) => {
+      const decided = plan(event);
+      if (decided === null) {
+        return;
+      }
+      event.preventDefault();
+      this.#clearDrop();
+      endDrag();
+      if (decided.operation === null) {
+        this.status(`Can't drop here: ${decided.reason ?? "it isn't allowed"}.`);
+        return;
+      }
+      attempt(() => {
+        const dropped = model.drop(decided);
+        if (decided.operation !== "link" && dropped.length > 0) {
+          this.#reveal(dropped[0]);
+          this.#selectedKey = nodeKey({ kind: "object", object: dropped[0] });
+          this.select(dropped.slice(0, 1));
+        }
+        this.status("");
+      }, (message) => this.status(message));
+    });
+  }
+
+  /** Takes the drop indicators off every row but `except`. */
+  #clearDrop(except: Element | null = null): void {
+    for (const each of this.root.querySelectorAll<HTMLElement>("[data-drop]")) {
+      if (each !== except) {
+        delete each.dataset.drop;
+      }
+    }
   }
 
   #choose(row: Row): void {
@@ -345,6 +506,23 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         this.#choose(row);
         this.#delete(row.node);
         break;
+      case "c":
+      case "x":
+      case "v":
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
+          event.preventDefault();
+          if (this.#selectedKey !== row.key) {
+            this.#choose(row);
+          }
+          if (event.key === "c") {
+            this.copySelection();
+          } else if (event.key === "x") {
+            void this.cutSelection();
+          } else {
+            this.paste();
+          }
+        }
+        break;
       case "ContextMenu":
       case "F10":
         if (event.key === "ContextMenu" || event.shiftKey) {
@@ -415,6 +593,21 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
           composed: true,
         })),
       })),
+      {
+        label: "Cut",
+        reason: model.isReadOnly ? "The document is read-only." : null,
+        run: () => void this.cutSelection(),
+      },
+      {
+        label: "Copy",
+        reason: null,
+        run: () => this.copySelection(),
+      },
+      {
+        label: "Paste",
+        reason: sentence(model.planPaste(node).reason),
+        run: () => this.paste(),
+      },
       {
         label: "Delete",
         reason: model.isReadOnly ? "The document is read-only." : null,
@@ -568,4 +761,9 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     dialog.showModal();
     inputs[0]?.focus();
   }
+}
+
+/** A reason as a sentence for a disabled menu item's tooltip, or null. */
+function sentence(reason: string | null): string | null {
+  return reason === null ? null : `${reason[0].toUpperCase()}${reason.slice(1)}.`;
 }

@@ -29,7 +29,11 @@ import { Diagrams } from "./diagrams.ts";
 import { FieldLayout, Layouts, ObjectForm, Page, Section, type Field } from "./layouts.ts";
 import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
-import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand } from "./deletion.ts";
+import { Clipboard, copyAll, type EditingContext, type PastePlan } from "./clipboard.ts";
+import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand, selectionLabel } from "./deletion.ts";
+import { planDrop, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
+import { isEObject } from "./path.ts";
+import type { EditGuard } from "./policies.ts";
 import { Preferences } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
@@ -156,6 +160,9 @@ export class VernacularDocument {
   readonly behavior: Behavior | null;
   /** What installing the behavior said has no effect, such as a derived value of a class with generated code. */
   readonly behaviorProblems: readonly string[];
+  /** The copies Copy and Cut keep for Paste, within this document. */
+  readonly clipboard = new Clipboard();
+  readonly #guards: EditGuard[] = [];
   readonly #listeners = new Set<(change: DocumentChange) => void>();
   readonly #bindery: EDocumentListener;
   readonly #stackListener: () => void;
@@ -318,7 +325,7 @@ export class VernacularDocument {
    * @throws Error if a deletion rule is malformed
    */
   planDeletion(selection: Iterable<EObject | TreeNode>): DeletionPlan {
-    const guard = (object: EObject) => this.isReadOnly ? "read-only" : null;
+    const guard = (object: EObject) => this.isReadOnly ? "read-only" : this.refusal(object);
     return DeletionPlan.create(selection, this.deletionRules, this.document.editingDomain.resourceSet, guard);
   }
 
@@ -330,11 +337,110 @@ export class VernacularDocument {
     this.execute(safeDeleteCommand(this.document.editingDomain, plan, deletionLabel(plan, this.presentation)));
   }
 
+  /**
+   * Adds a guard: objects it refuses can't be changed through the document's forms, tables, drops, pastes and
+   * deletions, as the desktop's `VernacularCommands.addGuard` does.
+   */
+  addGuard(guard: EditGuard): void {
+    this.#guards.push(guard);
+    this.#fire("model");
+  }
+
+  removeGuard(guard: EditGuard): void {
+    const index = this.#guards.indexOf(guard);
+    if (index >= 0) {
+      this.#guards.splice(index, 1);
+      this.#fire("model");
+    }
+  }
+
+  /** Why an object can't be changed now, from the first guard that refuses it, such as "locked by Bo"; or null. */
+  refusal(object: EObject | null): string | null {
+    if (object === null) {
+      return null;
+    }
+    for (const guard of this.#guards) {
+      const reason = guard(object);
+      if (reason !== null) {
+        return reason;
+      }
+    }
+    return null;
+  }
+
+  get #editing(): EditingContext {
+    return {
+      domain: this.document.editingDomain,
+      interaction: this.interaction,
+      names: this.presentation,
+      isReadOnly: this.isReadOnly,
+      guardRefusal: (object) => this.refusal(object),
+    };
+  }
+
+  /**
+   * What dropping objects on an object, or a group or partition node, would do, without changing anything: the drop
+   * policy's decision for the target's class, or else Vernacular's own.
+   */
+  planDrop(target: EObject | TreeNode, objects: readonly EObject[], options: DropOptions = {}): DropPlan {
+    return planDrop(this.#editing, target, objects, options);
+  }
+
+  /**
+   * Carries out an allowed drop as one undoable command.
+   * @returns the objects the drop moved, copied or linked: for a copy, the copies
+   * @throws Error if the drop is refused
+   */
+  drop(plan: DropPlan): EObject[] {
+    if (plan.command === null) {
+      throw new Error(`Can't drop here: ${plan.reason ?? "the drop is refused"}.`);
+    }
+    this.execute(plan.command);
+    return plan.command.result.filter(isEObject);
+  }
+
+  /** Puts copies of objects on the clipboard, made by the copy policies, for Paste. */
+  copy(objects: Iterable<EObject | TreeNode>): void {
+    this.clipboard.copy(DeletionPlan.expand(objects), this.interaction);
+  }
+
+  /**
+   * Cuts what an allowed deletion plan deletes: copies of the selected objects go on the clipboard, and they are
+   * deleted as one undoable command, labelled "Cut".
+   * @throws Error if the plan isn't allowed, or the document is read-only
+   */
+  cut(plan: DeletionPlan): void {
+    const command = safeDeleteCommand(this.document.editingDomain, plan, selectionLabel("Cut", plan.selected, this.presentation));
+    const copies = copyAll(plan.selected, this.interaction);
+    this.execute(command);
+    this.clipboard.set(copies);
+  }
+
+  /** What pasting into an object, or a group or partition node, would do, without changing anything. */
+  planPaste(target: EObject | TreeNode): PastePlan {
+    return this.clipboard.plan(this.#editing, target);
+  }
+
+  /**
+   * Pastes fresh copies of the clipboard's objects as one undoable command, followed by the paste policy's changes.
+   * @returns the pasted copies
+   * @throws Error if the paste isn't allowed
+   */
+  paste(target: EObject | TreeNode): EObject[] {
+    const command = this.clipboard.command(this.#editing, this.planPaste(target));
+    this.execute(command);
+    return command.result.filter(isEObject);
+  }
+
   /** Sets a feature's value, or unsets it for null, as an undoable command. */
   set(object: EObject, feature: EStructuralFeature, value: unknown): void {
     const unset = value === null || value === undefined;
     if (unset ? !object.eIsSet(feature) : object.eIsSet(feature) && object.eGet(feature) === value) {
       return;
+    }
+    const refusal = this.refusal(object);
+    if (refusal !== null) {
+      throw new Error(`${this.presentation.labelText(object)} is ${refusal}.`);
     }
     const command = new SetCommand(this.document.editingDomain, object, feature, unset ? UNSET_VALUE : value);
     if (!command.canExecute()) {
@@ -519,6 +625,7 @@ export class VernacularDocument {
       presentation: this.presentation,
       set: (owner, feature, value) => this.set(owner, feature, value),
       changeable: () => !this.isReadOnly,
+      guard: (object) => this.refusal(object),
     });
   }
 
@@ -541,6 +648,7 @@ export class VernacularDocument {
       presentation: this.presentation,
       set: (owner, feature, value) => this.set(owner, feature, value),
       changeable: () => !this.isReadOnly,
+      guard: (object) => this.refusal(object),
     }).fields[0];
   }
 

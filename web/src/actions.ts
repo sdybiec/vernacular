@@ -23,6 +23,7 @@ import { LabelTemplate } from "./label.ts";
 import { OperationCommand } from "./operations.ts";
 import { Presentation } from "./presentation.ts";
 import { parseSetValuesList, type SetValuesAction } from "./set-values.ts";
+import { nearest, type CopyPolicy, type DropPolicy, type PastePolicy } from "./policies.ts";
 
 /** How many objects an action takes: exactly one, more than one, or any number but none. */
 export type Selection = "one" | "several" | "any";
@@ -312,6 +313,9 @@ export const ACTIONS = "actions";
 export class Interaction {
   readonly #useAnnotations: boolean;
   readonly #actions: ObjectAction[] = [];
+  readonly #dropPolicies = new Map<EClass, DropPolicy>();
+  readonly #copyPolicies = new Map<EClass, CopyPolicy>();
+  readonly #pastePolicies = new Map<EClass, PastePolicy>();
 
   private constructor(useAnnotations: boolean) {
     this.#useAnnotations = useAnnotations;
@@ -334,6 +338,42 @@ export class Interaction {
   actions(eClass: EClass, spec: string): this {
     this.#actions.push(...parseSetValuesList(eClass, spec).map(ObjectAction.setValues));
     return this;
+  }
+
+  /**
+   * Sets what dropping objects on an object of a class (or a subclass), or on one of its group nodes, does. The policy
+   * is asked before Vernacular's own drop.
+   */
+  drop(eClass: EClass, policy: DropPolicy): this {
+    this.#dropPolicies.set(eClass, policy);
+    return this;
+  }
+
+  /** Sets what a copy of an object of a class (or a subclass) contains and how it is set up. */
+  copy(eClass: EClass, policy: CopyPolicy): this {
+    this.#copyPolicies.set(eClass, policy);
+    return this;
+  }
+
+  /** Sets what may be pasted into an object of a class (or a subclass), and what changes on the way in. */
+  paste(eClass: EClass, policy: PastePolicy): this {
+    this.#pastePolicies.set(eClass, policy);
+    return this;
+  }
+
+  /** The drop policy for a class: its own, or its nearest superclass's; or null. */
+  getDropPolicy(eClass: EClass): DropPolicy | null {
+    return nearest(this.#dropPolicies, eClass);
+  }
+
+  /** The copy policy for a class: its own, or its nearest superclass's; or null. */
+  getCopyPolicy(eClass: EClass): CopyPolicy | null {
+    return nearest(this.#copyPolicies, eClass);
+  }
+
+  /** The paste policy for a class: its own, or its nearest superclass's; or null. */
+  getPastePolicy(eClass: EClass): PastePolicy | null {
+    return nearest(this.#pastePolicies, eClass);
   }
 
   /** The actions added in code. */
