@@ -45,6 +45,10 @@ async function committed(): Promise<Page> {
 
 const commits = (page: Page) => page.getByRole("grid", { name: "Commits" }).locator("tbody tr");
 
+/** The text selected in the History panel, which only its own shadow root's selection tells (Chromium). */
+const selectedText = (page: Page) => page.locator("vn-history").first().evaluate((history) =>
+  (history.shadowRoot as unknown as { getSelection(): Selection }).getSelection().toString());
+
 test("a file has no History tab or menu item", async () => {
   const page = await librarianPage();
   assert.equal(await page.getByRole("tab", { name: "History" }).count(), 0);
@@ -86,7 +90,8 @@ test("the History tab lists the selected object's commits, or the whole model's,
 test("a past version opens in a read-only tab with views of its own, and closing the tab closes it", async () => {
   const page = await committed();
   await menu(page, "File", "History");
-  await commits(page).nth(1).dblclick();
+  await commits(page).nth(1).locator("td").last().dblclick({ position: { x: 16, y: 10 } }); // on the comment's first word
+  assert.equal(await selectedText(page), "", "opening a commit selects no text");
   const name = /^City as of Dec 21, 2026/;
   await page.getByRole("tab", { name }).waitFor();
   assert.match(await status(page).textContent() ?? "", /^Opened City as of Dec 21, 2026.*, read-only$/);

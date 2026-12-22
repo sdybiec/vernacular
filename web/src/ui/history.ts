@@ -207,6 +207,11 @@ tr { cursor: default; }
         el("td", { role: "gridcell" }, commit.comment));
       // A row stays the same element when it is chosen, so a double click reaches it.
       row.addEventListener("click", () => this.#pick(i));
+      row.addEventListener("mousedown", (event) => {
+        if (event.detail > 1) {
+          event.preventDefault(); // a double click opens the commit, rather than selecting a word
+        }
+      });
       row.addEventListener("dblclick", () => this.#ask(OPEN_COMMIT_EVENT));
       row.addEventListener("keydown", (event) => {
         const to = moveIndex(event.key, i, this.#commits.length);
