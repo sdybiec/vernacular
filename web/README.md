@@ -354,7 +354,15 @@ Preferences.default.useLocalStorage({ key: "librarian" });
 Preferences.default.set("pageSize", 50);       // kept as {"pageSize":"50"} under "librarian"
 ```
 
-Not in the browser yet: tree-tables, multi-valued editors, and drag and drop.
+A form field for a many-valued feature (`Field.many`) shows its values, joined by commas, and an Edit button
+that opens the values dialog, `editValues(host, field)`: the feature's choices with a filter, or a field to type a
+value in, beside its values in order, with Add, Remove, Up and Down. A unique feature's chosen values aren't offered
+again, a typed value is checked as it is typed, Add stops at the upper bound and OK waits for the lower one. OK calls
+`Field.setValues`, which sets them as one undoable change and does nothing if they haven't changed. Forms show such
+features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
+(`fillsIn`).
+
+Not in the browser yet: tree-tables and drag and drop.
 
 ## Librarian in the browser
 

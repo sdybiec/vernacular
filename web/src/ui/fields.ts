@@ -18,6 +18,7 @@ import { EAttribute, EClass, EEnum, EReference } from "@emf-sapwood/core";
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
 import type { Presentation } from "../presentation.ts";
 import { attempt, el } from "./base.ts";
+import { editValues } from "./values.ts";
 
 export const FIELD_STYLE = `
 fieldset { border: 1px solid var(--vn-border, #e5e5ea); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
@@ -30,6 +31,8 @@ fieldset.plain { border: 0; padding: 0; }
   border: 1px solid var(--vn-border, #c7c7cc); border-radius: 3px; background: var(--vn-input, #fff); color: inherit; }
 .field [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
 .field output { padding: 3px 0; }
+.field .values { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.field .values output { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message { grid-column: 2; font-size: 0.9em; }
 .required::after { content: " *"; color: var(--vn-error, #c4161c); }
 `;
@@ -85,7 +88,9 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
   if (field.description !== null) {
     label.title = field.description;
   }
-  const editor = fieldEditor(field, id, presentation, options.changed);
+  const shown = fieldEditor(field, id, presentation, options.changed);
+  // A many-valued field's state belongs to its values, not to the group around them and their Edit button.
+  const editor = shown.classList.contains("values") ? shown.querySelector("output")! : shown;
   if (options.message !== null) {
     editor.setAttribute("aria-describedby", messageId);
     if (options.severity === "error") {
@@ -95,18 +100,24 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
   if (field.required) {
     editor.setAttribute("aria-required", "true");
   }
-  row.append(label, editor);
+  row.append(label, shown);
   if (options.message !== null) {
     row.append(el("div", { id: messageId, class: `message severity-${options.severity}` }, options.message));
   }
   return row;
 }
 
-/** The editor for a field: read-only text, a check box, a list of choices, or a text field. */
+/**
+ * The editor for a field: read-only text, a check box, a list of choices, a text field, or for a many-valued field
+ * its values with an Edit button that opens the values dialog.
+ */
 export function fieldEditor(field: Field, id: string, presentation: Presentation, changed: () => void): HTMLElement {
   const feature = field.feature;
   if (feature === null || !field.editable) {
     return el("output", { id, "aria-readonly": "true" }, field.text);
+  }
+  if (field.many) {
+    return valuesEditor(field, id, changed);
   }
   const type = feature.eType;
   const widget = field.widget;
@@ -151,4 +162,21 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
     }
   });
   return input;
+}
+
+/** A many-valued field: its values as text, and Edit…, which opens the values dialog. */
+function valuesEditor(field: Field, id: string, changed: () => void): HTMLElement {
+  // The row's label names the values; the button says what it edits.
+  const text = el("output", { id, "aria-live": "polite" }, field.text);
+  const edit = el("button", { id: `${id}-edit`, type: "button", "aria-label": `Edit ${field.label}` }, "Edit\u2026");
+  edit.addEventListener("click", () => {
+    void editValues(edit.getRootNode() as ParentNode, field).then((set) => {
+      if (set || field.error !== null) {
+        changed();
+      } else {
+        edit.focus();
+      }
+    });
+  });
+  return el("div", { class: "values" }, text, edit);
 }

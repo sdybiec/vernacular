@@ -51,6 +51,10 @@ Book | Pride and Prejudice by Jane Austen | author | (none), Jane Austen, Charle
 Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
 Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
 Book |  | author | (none), Jane Austen, Charles Darwin, 
+# Forms
+Library | Library: name
+Writer | Writer: name
+Book | Book: title, isbn | Details: pages, category, author, author.bookCount
 # Problems
 Error | City Library | books | 2 books are titled 'Anonymous'.
 Error |  | name | Name must not be blank.

@@ -519,3 +519,90 @@ test("Delete on a writer with books says why it can't, and Escape closes the dia
   await refusal.waitFor({ state: "detached" });
   assert.ok(await austen.isVisible());
 });
+
+/** A team's form in place of Librarian, and its values of a feature as names or numbers. */
+async function teamPage(): Promise<{ page: Page; values(feature: string): Promise<string[]>; undo(): Promise<void> }> {
+  const page = await librarianPage();
+  await page.evaluate(() => (window as unknown as { harness: { showTeam(): Promise<void> } }).harness.showTeam());
+  type Club = { club: { values(f: string): string[]; document: { undo(): void } } };
+  return {
+    page,
+    values: (feature) => page.evaluate((f) => (window as unknown as Club).club.values(f), feature),
+    undo: () => page.evaluate(() => (window as unknown as Club).club.document.undo()),
+  };
+}
+
+test("a many-valued field's Edit opens the values dialog: choices are added, ordered and removed, and OK is one undoable change", async () => {
+  const { page, values, undo } = await teamPage();
+  const form = page.locator("vn-form");
+  const row = form.locator(".field").filter({ hasText: "Members" });
+  assert.equal(await row.locator("output").textContent(), "Person Ann");
+  await row.getByRole("button", { name: "Edit Members" }).click();
+  const dialog = page.getByRole("dialog", { name: "Members of Team Reds" });
+  await dialog.waitFor();
+  const choices = dialog.getByRole("listbox", { name: "Choices" });
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Person Bob", "Person Cy"], "Ann is chosen already");
+  assert.equal(await dialog.getByText("Members takes at least 1 and at most 3 values.").count(), 1);
+  // The filter narrows the choices; double-clicking one adds it.
+  await dialog.getByRole("searchbox", { name: "Filter choices" }).fill("cy");
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Person Cy"]);
+  await choices.locator("option").first().dblclick();
+  await dialog.getByRole("searchbox", { name: "Filter choices" }).fill("");
+  await choices.selectOption({ label: "Person Bob" });
+  await dialog.getByRole("button", { name: "Add \u203a" }).click();
+  assert.equal(await dialog.getByRole("button", { name: "Add \u203a" }).isDisabled(), true, "three is the upper bound");
+  const list = dialog.getByRole("listbox", { name: "Members" });
+  assert.deepEqual(await list.locator("option").allTextContents(), ["Person Ann", "Person Cy", "Person Bob"]);
+  // Up moves the selected value; Up is off for the first.
+  await list.selectOption({ label: "Person Bob" });
+  await dialog.getByRole("button", { name: "Up" }).click();
+  await dialog.getByRole("button", { name: "Up" }).click();
+  assert.equal(await dialog.getByRole("button", { name: "Up" }).isDisabled(), true);
+  // Removing Ann gives her back to the choices.
+  await list.selectOption({ label: "Person Ann" });
+  await dialog.getByRole("button", { name: "\u2039 Remove" }).click();
+  assert.deepEqual(await choices.locator("option").allTextContents(), ["Person Ann"]);
+  assert.deepEqual(await values("members"), ["Ann"], "nothing changes before OK");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await dialog.waitFor({ state: "detached" });
+  assert.deepEqual(await values("members"), ["Bob", "Cy"]);
+  assert.equal(await row.locator("output").textContent(), "Person Bob, Person Cy");
+  await undo();
+  assert.deepEqual(await values("members"), ["Ann"], "OK was one change");
+});
+
+test("the values dialog checks typed values, keeps OK off below the lower bound, and Cancel changes nothing", async () => {
+  const { page, values } = await teamPage();
+  const form = page.locator("vn-form");
+  const scores = form.locator(".field").filter({ hasText: "Scores" });
+  await scores.getByRole("button", { name: "Edit Scores" }).click();
+  const dialog = page.getByRole("dialog", { name: "Scores of Team Reds" });
+  const typed = dialog.getByRole("textbox", { name: "Value:" });
+  await typed.fill("seven");
+  assert.equal(await typed.getAttribute("aria-invalid"), "true");
+  assert.match(await dialog.getByRole("status").textContent() ?? "", /Scores/);
+  assert.equal(await dialog.getByRole("button", { name: "Add \u203a" }).isDisabled(), true);
+  await typed.fill("7");
+  await typed.press("Enter");
+  await typed.fill("7");
+  await typed.press("Enter");
+  const list = dialog.getByRole("listbox", { name: "Scores" });
+  assert.deepEqual(await list.locator("option").allTextContents(), ["7", "7"], "scores may repeat");
+  // Removing a typed value puts it back in the field to correct it.
+  await list.selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: "\u2039 Remove" }).click();
+  assert.equal(await typed.inputValue(), "7");
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await dialog.waitFor({ state: "detached" });
+  assert.deepEqual(await values("scores"), []);
+
+  const members = form.locator(".field").filter({ hasText: "Members" });
+  await members.getByRole("button", { name: "Edit Members" }).click();
+  const membersDialog = page.getByRole("dialog", { name: "Members of Team Reds" });
+  await membersDialog.getByRole("listbox", { name: "Members" }).selectOption({ label: "Person Ann" });
+  await membersDialog.getByRole("button", { name: "\u2039 Remove" }).click();
+  assert.equal(await membersDialog.getByRole("button", { name: "OK" }).isDisabled(), true, "a team needs a member");
+  await page.keyboard.press("Escape");
+  await membersDialog.waitFor({ state: "detached" });
+  assert.deepEqual(await values("members"), ["Ann"]);
+});

@@ -13,7 +13,8 @@ a page titled by it, in model order, and features without a category go on a fir
 by the class. A feature's category is its item provider's, as a generated item provider gives it
 from the GenModel, or else its `category` domain annotation, the same categories the
 [property sheet](../../developers/presentation/properties.md#properties) groups by. The features are those a user can fill in: changeable,
-stored, single-valued, and not containments. `Initialization.categoryPages(false)` turns this
+stored, single-valued, and not containments (a form for an existing object adds many-valued
+ones, as [Forms for existing objects](../../developers/presentation/properties.md#forms-for-existing-objects) says). `Initialization.categoryPages(false)` turns this
 off; a class whose features have no categories is created as usual.
 
 A class's pages are its layout. In a [Vernacular model file](../../developers/presentation/model-files.md#vernacular-model-files), a page

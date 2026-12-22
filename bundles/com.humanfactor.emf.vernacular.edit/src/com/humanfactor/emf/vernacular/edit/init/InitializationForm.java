@@ -466,6 +466,38 @@ public final class InitializationForm {
 			return feature == null ? Widget.TEXT : getEditing().getWidget();
 		}
 
+		/** The object the field's form shows. */
+		public EObject getObject() {
+			return InitializationForm.this.getObject();
+		}
+
+		/** Whether the field shows a many-valued feature, edited as a list in a values dialog. */
+		public boolean isMany() {
+			return feature != null && feature.isMany();
+		}
+
+		/**
+		 * A many-valued field's values, in order; a single-valued field's value,
+		 * if it has one, as the only one.
+		 */
+		public List<Object> getValues() {
+			Object value = getValue();
+			if (isMany()) {
+				return new ArrayList<>((Collection<?>) value);
+			}
+			return value == null ? new ArrayList<>() : new ArrayList<>(List.of(value));
+		}
+
+		/**
+		 * Whether a many-valued field's values are picked from
+		 * {@link #getChoices() choices}, enumeration values or objects, rather
+		 * than typed one by one.
+		 */
+		public boolean choosesValues() {
+			return feature != null && (feature.getEType() instanceof EEnum
+					|| feature instanceof EReference reference && !reference.isContainment());
+		}
+
 		/** The value: the feature's, or the first the path reaches. */
 		public Object getValue() {
 			if (feature == null) {
@@ -491,14 +523,41 @@ public final class InitializationForm {
 			}
 		}
 
+		/**
+		 * Sets a many-valued field's values, in order, as one change; nothing
+		 * changes if they are the values it has. A refusal is kept as the
+		 * field's {@link #getError() error}.
+		 */
+		public void setValues(List<?> values) {
+			if (!isMany()) {
+				throw new IllegalStateException(label + " has one value: set it with setValue");
+			}
+			if (getValues().equals(values)) {
+				error = null;
+				return;
+			}
+			setValue(new ArrayList<>(values));
+		}
+
 		/** Forgets the problem with the last text, as when the value changed elsewhere. */
 		void clearError() {
 			error = null;
 		}
 
-		/** The value as text: in the display format if it is typed, else as the form shows it. */
+		/**
+		 * The value as text: in the display format if it is typed, else as the
+		 * form shows it; a many-valued field's values each so, separated by
+		 * commas.
+		 */
 		public String getText() {
-			Object value = getValue();
+			if (isMany()) {
+				return getValues().stream().map(this::getText).collect(java.util.stream.Collectors.joining(", "));
+			}
+			return getText(getValue());
+		}
+
+		/** How one value of the field's feature is shown, as {@link #getText()} shows it. */
+		public String getText(Object value) {
 			if (value == null) {
 				return "";
 			}
@@ -537,10 +596,13 @@ public final class InitializationForm {
 			return error;
 		}
 
-		/** Whether a required field has no value. */
+		/** Whether a required field has no value; for a many-valued field, fewer than its lower bound. */
 		public boolean isMissing() {
 			if (!isRequired()) {
 				return false;
+			}
+			if (isMany()) {
+				return getValues().size() < feature.getLowerBound();
 			}
 			Object value = getValue();
 			return value == null || value instanceof String string && string.isBlank();
@@ -548,11 +610,12 @@ public final class InitializationForm {
 
 		/**
 		 * The values to choose from, with {@code null} first if the field is
-		 * optional, narrowed by the object's behavior.
+		 * optional (never for a many-valued field, whose values are chosen one by
+		 * one), narrowed by the object's behavior.
 		 */
 		public List<Object> getChoices() {
 			List<Object> choices = new ArrayList<>();
-			if (!isRequired()) {
+			if (!isRequired() && !isMany()) {
 				choices.add(null);
 			}
 			if (feature.getEType() instanceof EEnum eEnum) {

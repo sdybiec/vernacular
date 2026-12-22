@@ -137,6 +137,21 @@ export async function typeScriptReport(): Promise<string> {
       }
     }
 
+    // Each class's form, as both cores lay it out: its pages and the features or paths each shows.
+    lines.push("# Forms");
+    const shownClasses = new Set<string>();
+    for (const object of objects) {
+      const className = object.eClass().name ?? "";
+      if (shownClasses.has(className)) {
+        continue;
+      }
+      shownClasses.add(className);
+      const pages = model.form(object).pages.map((page) => `${page.title}: ${page.sections
+        .flatMap((section) => section.fields)
+        .map((field) => field.feature?.name ?? field.path!.toString()).join(", ")}`);
+      lines.push([className, ...pages].join(" | "));
+    }
+
     lines.push("# Problems");
     const order = (problem: Problem) => objects.indexOf(problem.object);
     const problems = [...model.problems.problems].sort((a, b) =>

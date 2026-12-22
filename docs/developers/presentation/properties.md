@@ -36,6 +36,18 @@ String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when 
   the field's error says why. Setting the value a feature already has adds nothing to Undo.
 - `dispose()` stops listening to the object and the stack.
 
+A form shows **many-valued features** too, as long as they can be changed and aren't
+containments: unlike a wizard, which fills in single values only, a form's default page, its
+category pages and its layout may name them. Such a field's `getValues()` lists its values,
+`getText()` joins them with commas, and `getChoices()` offers what can be picked, without an
+empty choice; `choosesValues()` says whether values are picked (enumeration values or objects) or
+typed. `setValues(list)` sets them in order as one command, and setting the values the feature
+already has adds nothing to Undo. A field is missing while it has fewer values than the
+feature's lower bound. In the Form view, the field shows the values with **Edit...** beside them,
+which opens the dialog described under
+[Editing a list of values](#editing-a-list-of-values); OK sets the values as one change. Containment lists aren't edited
+here: their objects are added with New and removed with Delete.
+
 By default a class's form uses its wizard's pages. When the two should differ, for example when
 the wizard asks for only a few features, declare a separate **form layout**: a `form` element
 beside `wizard` in the Vernacular model file, with the same pages, sections and fields; a `form`
@@ -48,7 +60,7 @@ initialization.form(BOOK, "Book: title, author | Details: isbn, pages");
 Subclasses inherit it as they do wizard pages. Going from an object's class up through its
 superclasses, the first class with a form layout or wizard pages of its own gives the form's
 pages, its form layout before its wizard pages. Without either, the form has one page per
-category, and otherwise one page of every feature a user fills in.
+category, and otherwise one page of every feature the form shows.
 
 The **Form** view (`FormView`) shows the object selected in the navigator, a table or another
 view this way, beside the Properties view: its pages as tabs, laid out as in its wizard. Typed

@@ -1837,6 +1837,13 @@ something to compare.
   command; values the feature refuses (uniqueness, bounds) are reported in the editor and keep OK
   disabled. Containment lists aren't edited here: their objects are added through New and removed
   through Delete, as on the desktop.
+  Built: forms on both platforms now show changeable, non-containment many-valued features, by
+  default and when a form layout names them (`Initialization.inForms` and `inForms`); the model
+  file checker accepts them on a form and still refuses them on a wizard. On the desktop, the Form
+  view's field shows the values with Edit..., which opens `FeatureValuesDialog`; in the browser,
+  `vn-form`'s field opens `editValues`, the same dialog in HTML. On both, `Field.setValues` sets
+  the values as one command and does nothing when they haven't changed. The agreement report now
+  lists each class's form pages and fields, so the two platforms' forms stay in step.
 - **Editing policies.** The desktop's drop, copy and paste policies, in TypeScript on `Behavior`:
   `dropPolicy(eClass, policy)`, `copyPolicy(eClass, policy)` and `pastePolicy(eClass, policy)`, in
   the shape of `DropPolicy`, `CopyPolicy` and `PastePolicy`, and `editGuard(guard)` as `EditGuard`.
