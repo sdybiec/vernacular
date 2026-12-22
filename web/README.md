@@ -23,6 +23,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
 | `ui/` | The user interface as standard web components (below) |
+| `generate/` | `vernacular-generate`: a browser application's files from a GenModel or `.ecore` files, from the Java generator's templates ([Generating](../docs/developers/application/generating.md#without-java)) |
 
 Bindery's web package is linked from a Bindery checkout beside this repository's (`../../bindery/web`), at the
 commit `.github/workflows/build.yml` pins:
@@ -35,6 +36,10 @@ npx playwright install chromium   # once, for the browser tests
 npm run test:browser
 npm run test:server             # Java 21 and Maven: against a real Vellum server
 ```
+
+`src/generate/genmodel-ecore.ts` holds EMF's `GenModel.ecore`, so `vernacular-generate` can read GenModels without
+Java. `npm run embed:genmodel -- <org.eclipse.emf.codegen.ecore jar or GenModel.ecore>` writes it again from a newer
+EMF.
 
 Bindery's web package has its own copy of Sapwood, and Sapwood checks classes by identity, so the tests load
 `test/dedupe.ts`, which sends every Sapwood import to this package's copy. A bundler does the same with its dedupe

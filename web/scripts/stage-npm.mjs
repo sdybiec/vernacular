@@ -7,15 +7,16 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // Builds @humanfactor/vernacular-web into the form npm publishes, in web/target/npm: JavaScript and type declarations
-// compiled from src/ into dist/, the README and the license, and a package.json whose exports name dist/. In the
-// repository the package keeps running from its TypeScript sources, for its tests and for Librarian.
+// compiled from src/ into dist/, vernacular-generate's templates, the README and the license, and a package.json whose
+// exports name dist/. In the repository the package keeps running from its TypeScript sources, for its tests and for
+// Librarian.
 //
 // It compiles against Bindery's browser packages as npm publishes them, which Bindery's releng/npm/stage.mjs builds
 // into the Bindery checkout's target/npm, so run that first.
 //
 //   node scripts/stage-npm.mjs           build the package and list what its tarball holds
 //   node scripts/stage-npm.mjs --smoke   also install it, with Bindery's two tarballs, into an empty project, import
-//                                        it in Node and type-check an app against it
+//                                        it in Node, type-check an app against it and run vernacular-generate
 
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -83,7 +84,8 @@ function stage() {
       inlineSources: true,
       strict: true,
       skipLibCheck: true,
-      types: [],
+      // Node's types for vernacular-generate, which reads and writes files; the rest uses none of them.
+      types: ["node"],
       rootDir: join(web, "src"),
       outDir: join(target, "dist"),
       paths: Object.fromEntries(Object.entries(staged).map(([name, { folder }]) => [name, [join(folder, "dist/index.d.ts")]])),
@@ -112,8 +114,9 @@ function stage() {
     type: "module",
     engines: manifest.engines,
     exports: Object.fromEntries(Object.entries(manifest.exports).map(([key, path]) => [key, entry(path)])),
+    bin: Object.fromEntries(Object.entries(manifest.bin).map(([key, path]) => [key, entry(path).import])),
     types: "./dist/index.d.ts",
-    files: ["dist"],
+    files: ["dist", "templates"],
     dependencies,
     peerDependencies,
     peerDependenciesMeta: Object.fromEntries(Object.keys(peerDependencies).map((name) => [name, { optional: true }])),
@@ -123,6 +126,9 @@ function stage() {
     keywords: ["emf", "ecore", "sapwood", "naked-objects", "model-driven", "web-components", "typescript"],
     publishConfig: { access: "public", provenance: true },
   }, null, 2) + "\n");
+  // vernacular-generate's templates, the ones the Java generator reads from the codegen bundle.
+  cpSync(join(web, "../bundles/com.humanfactor.emf.vernacular.app.codegen/src/com/humanfactor/emf/vernacular/app/codegen/browser"),
+    join(target, "templates/browser"), { recursive: true });
   cpSync(join(web, "README.md"), join(target, "README.md"));
   cpSync(join(web, "../LICENSE"), join(target, "LICENSE"));
   return staged;
@@ -174,6 +180,13 @@ function smoke(staged) {
     }));
     execFileSync(process.execPath, [tsc, "-p", join(work, "tsconfig.json")], { cwd: work, stdio: "inherit" });
     console.log("An app type-checks against its declarations.");
+    cpSync(join(web, "../examples/com.humanfactor.emf.vernacular.examples.library/model/versions/2.0.0/library.ecore"),
+      join(work, "model/library.ecore"), { recursive: true });
+    execFileSync("npx", ["--no-install", "vernacular-generate", "model/library.ecore", "--out", "library.web"], { cwd: work, stdio: "inherit" });
+    for (const file of ["package.json", "build.mjs", "src/main.ts", "model/library.vernacular"]) {
+      if (!existsSync(join(work, "library.web", file))) throw new Error(`vernacular-generate didn't write ${file}`);
+    }
+    console.log("vernacular-generate writes an application from the published templates.");
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

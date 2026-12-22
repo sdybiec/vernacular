@@ -83,6 +83,37 @@ npm run build
 npx serve dist
 ```
 
+### Without Java
+
+`vernacular-generate`, a command of the `@humanfactor/vernacular-web` npm package, writes the same files from the
+same templates, for teams without Java. It reads a `.genmodel` and the `.ecore` files it names, or `.ecore` files
+alone:
+
+```bash
+npx vernacular-generate model/library.genmodel --workspace .. --out ../library.web
+```
+
+```bash
+npx vernacular-generate model/library.ecore --out library.web --vellum
+```
+
+- With a `.genmodel`, the GenModel's names and its application settings are used, as in Eclipse: the model's name,
+  each package's prefix and file extensions, label features, properties and property categories for starter model
+  files, and `webProjectDirectory` for where the application goes. `--workspace` names the folder the GenModel's
+  projects are in, for `platform:/resource/` references and the desktop application's model files; by default it's
+  the folder above the model project's.
+- With `.ecore` files alone, it uses what EMF puts in a GenModel it makes from them: the first package's name as
+  the model's name, each package's name capitalized as its prefix, and as each class's label a `name` attribute, or
+  else an `id`, or else the first single-valued attribute. `--out` is needed then.
+- `--set key=value` gives an application setting as the GenModel's annotation would (`--vellum` and
+  `--checkouts <folder>` are short for `webVellum` and `webCheckouts`), and `--model-files <folder>` names the
+  Vernacular model files to read.
+
+A test in `web/` has it generate from the same GenModels as the Java generator's tests and fails if a byte differs
+from their snapshots; `RendererInputsTest` in the codegen tests keeps those GenModels in
+`snapshots/inputs`. In code, `generateBrowserApplication(model, options)` from
+`@humanfactor/vernacular-web/generate`, with `readGenModel` or `readEcores`, does the same.
+
 ## Generating without Eclipse
 
 The generators, the applications' and the validation code's, also run in plain Maven with

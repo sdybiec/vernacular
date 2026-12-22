@@ -56,6 +56,15 @@ ships these. EMFStore 1.9.0's client isn't shipped: it installs from EMFStore's 
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.emfstore`, `com.humanfactor.emf.bindery.engine.emfstore.migration` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
+### Included in the npm package
+
+`@humanfactor/vernacular-web` holds a copy of one file of EMF, unmodified except that its references to Ecore's
+types name Ecore's namespace URI in place of a relative path, so `vernacular-generate` can read GenModels:
+
+| File | Project | Provider | License |
+|---|---|---|---|
+| `GenModel.ecore`, in `web/src/generate/genmodel-ecore.ts` | Eclipse Modeling Framework 2.43.0 (`org.eclipse.emf.codegen.ecore`) | Eclipse Foundation | EPL-2.0 |
+
 ### Required, but not included
 
 Vernacular's features also require these. Installing takes them from the Eclipse 2025-09
