@@ -14,18 +14,22 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
+import { VellumClient } from "@emf-vellum/client";
 import { type Browser, chromium, type Page } from "playwright";
 import { librarianText } from "../fixtures.ts";
 
 const VELLUM_PORT = 47811;
 const PAGE_PORT = 5299;
 const PAGE = `http://localhost:${PAGE_PORT}`;
+/** Where the built Librarian is served. */
+const LIBRARIAN = "http://localhost:5300";
+const SERVER = `localhost:${VELLUM_PORT}`;
 const URI = `vellum://localhost:${VELLUM_PORT}/city/city`;
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -58,6 +62,7 @@ async function bundle(entry: string): Promise<string> {
 let data: string;
 let vellum: ChildProcess | null = null;
 let site: Server | null = null;
+let librarianSite: Server | null = null;
 let browser: Browser | null = null;
 
 async function waitFor(url: string, what: string, output: () => string): Promise<void> {
@@ -86,7 +91,7 @@ before(async () => {
       VELLUM_DB_URL: `jdbc:h2:file:${join(data, "vellum")}`,
       VELLUM_USERS: "ana:ana,bob:bob",
       VELLUM_EVENTS_ENABLED: "true",
-      VELLUM_ALLOWED_ORIGINS: PAGE,
+      VELLUM_ALLOWED_ORIGINS: `${PAGE},${LIBRARIAN}`,
       VELLUM_BLOB_DIR: join(data, "blobs"),
     },
   });
@@ -114,6 +119,20 @@ before(async () => {
     }
   });
   await new Promise<void>((resolve) => site!.listen(PAGE_PORT, "localhost", resolve));
+
+  // Librarian as its build makes it (examples/librarian/build.mjs), served as files.
+  const dist = join(data, "librarian");
+  execFileSync(process.execPath, [join(web, "examples/librarian/build.mjs"), dist]);
+  const types: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".svg": "image/svg+xml" };
+  librarianSite = createServer((request, response) => {
+    const path = join(dist, new URL(request.url ?? "/", LIBRARIAN).pathname.replace(/\/$/, "/index.html"));
+    if (path.startsWith(dist) && existsSync(path) && statSync(path).isFile()) {
+      response.writeHead(200, { "content-type": types[extname(path)] ?? "text/plain" }).end(readFileSync(path));
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve) => librarianSite!.listen(5300, "localhost", resolve));
   await waitFor(`http://localhost:${VELLUM_PORT}/`, "Vellum's server", () => output);
   browser = await chromium.launch();
 });
@@ -121,6 +140,7 @@ before(async () => {
 after(async () => {
   await browser?.close();
   site?.close();
+  librarianSite?.close();
   vellum?.kill();
   if (data !== undefined) {
     rmSync(data, { recursive: true, force: true });
@@ -236,4 +256,66 @@ test("two users share a library through a real Vellum server: Checkout, Commit, 
   await retitle(ana, "Emma, a novel", "Ana's Emma");
   await update(ana, "Theirs");
   assert.deepEqual(await titles(ana), ["Bob's Emma", "Bob's Persuasion"]);
+});
+
+/** The built Librarian for one user, in a browser context of its own; `vellum` names its server. */
+async function builtLibrarian(query = ""): Promise<Page> {
+  const context = await browser!.newContext({ viewport: { width: 1200, height: 800 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(`${LIBRARIAN}/${query}`);
+  await page.waitForFunction(() => "librarian" in window || document.body.textContent?.startsWith("Librarian couldn't"));
+  assert.deepEqual(errors, []);
+  return page;
+}
+
+async function signIn(page: Page, user: string): Promise<void> {
+  const dialog = page.getByRole("dialog", { name: `Sign in to ${SERVER}` });
+  await dialog.waitFor({ timeout: 60_000 });
+  await dialog.getByRole("textbox", { name: "User" }).fill(user);
+  await dialog.getByLabel("Password").fill(user);
+  await dialog.getByRole("button", { name: "Sign In" }).click();
+}
+
+test("Librarian names a Vellum server with ?vellum=, keeps it, and saves its library on the server for another user", async () => {
+  const ana = await builtLibrarian(`?vellum=http://${SERVER}`);
+  await file(ana, "Save On Server…");
+  const save = ana.getByRole("dialog", { name: "Save On Server" });
+  const address = save.getByRole("textbox", { name: "The new model's address on the server" });
+  assert.equal(await address.inputValue(), `vellum://${SERVER}/`, "the address starts with Librarian's server");
+  await address.fill(`vellum://${SERVER}/branch/branch`);
+  await save.getByRole("button", { name: "Save On Server" }).click();
+  await signIn(ana, "ana");
+  await said(ana, /^Saved City on the server as branch/);
+  await ana.getByRole("menuitem", { name: "File" }).click();
+  assert.ok(await ana.getByRole("menuitem", { name: "Commit…" }).isVisible());
+  await ana.keyboard.press("Escape");
+
+  // The project is Ana's; she lets Bob commit to it.
+  const client = VellumClient.open(`http://${SERVER}`);
+  await client.login("ana", "ana");
+  await client.acl.grant("branch", "bob", "WRITER");
+
+  // Bob's Librarian keeps the server it was given once, from one visit to the next, and checks the library out.
+  const bob = await builtLibrarian(`?vellum=http://${SERVER}`);
+  await bob.goto(`${LIBRARIAN}/`);
+  await bob.waitForFunction(() => "librarian" in window);
+  await file(bob, "Checkout…");
+  const checkout = bob.getByRole("dialog", { name: "Checkout" });
+  await checkout.getByRole("textbox", { name: "The model's address on the server" }).fill(`vellum://${SERVER}/branch/branch`);
+  await checkout.getByRole("button", { name: "Checkout" }).click();
+  await signIn(bob, "bob");
+  await said(bob, /^Checked out branch/);
+  await bob.getByRole("tab", { name: "Holdings" }).click();
+  await bob.getByRole("treeitem", { name: "E", exact: true }).click();
+  await bob.getByRole("gridcell", { name: /^Emma by/ }).waitFor();
+});
+
+test("Librarian without a server offers no offline actions", async () => {
+  const page = await builtLibrarian();
+  await page.getByRole("menuitem", { name: "File" }).click();
+  for (const name of ["Checkout…", "Save On Server…", "Commit…"]) {
+    assert.equal(await page.getByRole("menuitem", { name, exact: true }).count(), 0, name);
+  }
 });

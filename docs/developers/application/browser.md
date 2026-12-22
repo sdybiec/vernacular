@@ -25,9 +25,11 @@ document.problems.severityOf(document.root);   // rolled up from what it contain
 Librarian runs in the browser too, from the same model folder as the desktop example, and a check in both
 builds compares what the Java and TypeScript cores show for one library, so they don't drift.
 
+Offline work on a Vellum server is in the browser too: Checkout, Commit, Update, Sync, out of date and
+conflicts, through Bindery's browser Vellum engine and `VellumServers`.
+
 Not in the browser yet: table editing, multi-valued editors, drag and drop, transactions, and the
-CDO and EMFStore engines, which Bindery's web package doesn't have. Offline work on Vellum comes in
-stage 27.
+CDO and EMFStore engines, which Bindery's web package doesn't have.
 
 The rest of this page is the web package's own guide, from `web/README.md`.
 

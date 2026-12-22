@@ -30,3 +30,47 @@ Clients at the new version then open and commit it as usual, and clients still a
 refused. Until a project is migrated, a newer client asks (EDOC-202), then shows it upgraded and
 read-only, keeping no local copy; Save As... to a new project on the same server stores the upgraded
 copy there.
+
+## Browser applications
+
+Browser applications built with `VellumServers` (from `@humanfactor/vernacular-web/vellum`) work on the same
+projects as desktop applications: each user's local copy is kept in their browser's IndexedDB for the page's
+origin, and Vellum's merge engine runs in a web worker in the page.
+
+- **Allow the page's origin.** The browser refuses the server's answers unless the server names the page's
+  origin, such as `https://librarian.example.com`, in `VELLUM_ALLOWED_ORIGINS` (a comma-separated list).
+- **Version events.** With `VELLUM_EVENTS_ENABLED=true`, an open document shows "(out of date)" when another
+  user commits; without them it learns of newer versions only at Update or Sync.
+- **HTTPS.** Serve the page and the server over HTTPS, or both from `localhost`: a page served over HTTPS can't
+  reach a server over plain HTTP.
+- **Sign-in.** Users sign in with the server's own users, once per page and server.
+- **Access.** A project belongs to the user who shares it. Others need a role on it (`WRITER` to commit), which
+  its owner or an operator grants through Vellum's access API (`PUT /projects/{id}/acl/{user}`).
+- **Serving the application.** Besides its page and scripts, serve the worker script and the three engine
+  bundles the build puts beside the page (Librarian's are `vellum-worker.js` and `engine/`), and Bindery's
+  icons (`icons/`). The engine bundles are loaded only once a document on a server is opened.
+
+### Librarian on a Vellum server
+
+Librarian in the browser stays file-based unless it is given a server, so the documentation site's demo
+needs none. Open it once with the server's address, such as
+`https://librarian.example.com/?vellum=https://vellum.example.com:8080` (an address without a scheme is
+reached over HTTPS), and it keeps the address as its "Vellum server" preference for later visits; Edit >
+Preferences changes or clears it, from the next visit. With a server, File offers Checkout… and, for a
+library in the browser, Save On Server…, which shares a copy as a new project, and then Commit…, Update,
+Sync… and Resolve Conflicts….
+
+Vernacular's own CI starts Vellum's server from Maven Central for its browser tests, as
+`web/test/server/server.test.ts` shows:
+
+```bash
+VELLUM_REPOSITORY_PORT=8080 \
+VELLUM_DB_URL=jdbc:h2:file:/var/lib/vellum/vellum \
+VELLUM_USERS=ana:secret,bob:secret \
+VELLUM_EVENTS_ENABLED=true \
+VELLUM_ALLOWED_ORIGINS=https://librarian.example.com \
+java -cp "$CLASSPATH" com.humanfactor.emf.repository.launch.ServerLauncher
+```
+
+`$CLASSPATH` is `com.humanfactor.emf:repository-server` and a JDBC driver, such as H2's, with their
+dependencies (`mvn dependency:build-classpath` on a pom naming them, as `web/test/server/pom.xml` does).
