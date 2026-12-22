@@ -381,6 +381,11 @@ export interface ObjectFormOptions {
   /** Whether a feature can be changed at all, such as when the document is read-only. */
   readonly changeable?: (feature: EStructuralFeature) => boolean;
   /**
+   * Why an `EditGuard` says the object can't be changed now, as a phrase that completes "it is …", such as
+   * "locked by Bo"; or null.
+   */
+  readonly guard?: (object: EObject) => string | null;
+  /**
    * Where a reference's choices are looked for when the object isn't in a resource yet, such as a new object's
    * parent; by default the object's own resource.
    */
@@ -410,6 +415,7 @@ export class ObjectForm {
   readonly scope: EObject | null;
   readonly #set: Setter;
   readonly #changeable: (feature: EStructuralFeature) => boolean;
+  readonly #guard: (object: EObject) => string | null;
 
   constructor(object: EObject, pages: readonly Page[], options: ObjectFormOptions = {}) {
     this.object = object;
@@ -417,6 +423,7 @@ export class ObjectForm {
     this.scope = options.scope ?? null;
     this.#set = options.set ?? defaultSet;
     this.#changeable = options.changeable ?? (() => true);
+    this.#guard = options.guard ?? (() => null);
     this.pages = pages.map((page) => ({
       layout: page,
       title: page.title,
@@ -461,6 +468,11 @@ export class ObjectForm {
   }
 
   /** @internal */
+  /** Why a guard says the object can't be changed now, as a phrase that completes "it is …"; or null. */
+  get guardRefusal(): string | null {
+    return this.#guard(this.object);
+  }
+
   changeable(feature: EStructuralFeature): boolean {
     return this.#changeable(feature);
   }
@@ -541,6 +553,10 @@ export class Field {
     }
     if (!this.form.changeable(feature)) {
       return "the document is read-only";
+    }
+    const guarded = this.form.guardRefusal;
+    if (guarded !== null) {
+      return `it is ${guarded}`;
     }
     if (this.form.presentation.isReadOnly(object, feature)) {
       return "it is read-only";

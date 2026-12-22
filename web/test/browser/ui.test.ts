@@ -606,3 +606,60 @@ test("the values dialog checks typed values, keeps OK off below the lower bound,
   await membersDialog.waitFor({ state: "detached" });
   assert.deepEqual(await values("members"), ["Ann"]);
 });
+
+/** The Holdings tab with its E partition open, and the tree's row names. */
+async function holdings(page: Page): Promise<{ names(): Promise<string[]> }> {
+  const tree = page.getByRole("tree");
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await tree.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  return { names: () => tree.getByRole("treeitem").allTextContents().then((all) => all.map((n) => n.replace(/^[▸▾]/, ""))) };
+}
+
+test("Copy and Paste in the navigator add a copy as one undoable change, from the keyboard and Edit menu", async () => {
+  const page = await librarianPage();
+  const { names } = await holdings(page);
+  const tree = page.getByRole("tree");
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  assert.equal(await page.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled"), "true", "nothing has been copied");
+  await page.keyboard.press("Escape");
+  await tree.getByRole("treeitem", { name: "Evolution" }).click();
+  await page.keyboard.press("Control+c");
+  await page.getByRole("status").filter({ hasText: "Copied Evolution." }).waitFor();
+  await tree.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: "Paste" }).click();
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "Evolution", "P"]);
+  await page.keyboard.press("Control+z");
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});
+
+test("Cut in the context menu deletes the object and Paste puts its copy back", async () => {
+  const page = await librarianPage();
+  const { names } = await holdings(page);
+  const tree = page.getByRole("tree");
+  await tree.getByRole("treeitem", { name: "Evolution" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Cut" }).click();
+  await tree.getByRole("treeitem", { name: "Evolution" }).waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Evolution", "title"), null);
+  await tree.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("Control+v");
+  await tree.getByRole("treeitem", { name: "Evolution" }).waitFor();
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});
+
+test("dragging a book with Ctrl onto its partition copies it, and a drop where it can't go says why", async () => {
+  const page = await librarianPage();
+  const { names } = await holdings(page);
+  const tree = page.getByRole("tree");
+  const evolution = tree.getByRole("treeitem", { name: "Evolution" });
+  await page.keyboard.down("Control");
+  await evolution.dragTo(tree.getByRole("treeitem", { name: "E", exact: true }));
+  await page.keyboard.up("Control");
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "Evolution", "P"]);
+  await page.keyboard.press("Control+z");
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+  await evolution.dragTo(tree.getByRole("treeitem", { name: "Emma by Austen" }));
+  await page.getByRole("status").filter({ hasText: "Can't drop here: Emma by Austen has no place for Evolution." }).waitFor();
+  assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});

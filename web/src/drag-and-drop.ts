@@ -1,0 +1,219 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+/**
+ * Dropping objects on an object, or a group or partition node, as the desktop's navigator does through EMF's drag and
+ * drop command: the drop policy for the target's class decides first, and otherwise a drop on an object moves or
+ * copies the objects into the containment reference that can hold them, a drop near the top or bottom of an object's
+ * row puts them before or after it in its ordered reference, and a link adds them to a reference that can refer to
+ * them.
+ */
+
+import type { EObject, EReference } from "@emf-sapwood/core";
+import type { Command } from "@emf-sapwood/edit";
+import {
+  ChangeCommand, changeRefusal, copyAll, holdingReference, holds, noPlace, putInto, type EditingContext,
+} from "./clipboard.ts";
+import { selectionLabel, some } from "./deletion.ts";
+import type { TreeNode } from "./navigator.ts";
+import { isEObject } from "./path.ts";
+import { Drop, type DropOperation, type DropRequest } from "./policies.ts";
+
+/** Where in a target's row a drop lands: on the object, or before or after it in its container's ordered reference. */
+export type DropPlace = "on" | "before" | "after";
+
+/** A drop's place for a location in a row, from 0 (top) to 1 (bottom): its top and bottom quarters are between rows. */
+export function placeAt(location: number): DropPlace {
+  return location < 0.25 ? "before" : location > 0.75 ? "after" : "on";
+}
+
+/** How a drop is asked for. */
+export interface DropOptions {
+  /** Where in the target's row, from 0 (top) to 1 (bottom); 0.5, on the object, by default. */
+  readonly location?: number;
+  /** The operation the user asked for; a move by default. */
+  readonly operation?: DropOperation;
+  /** The operations the drag allows; all three by default. */
+  readonly operations?: readonly DropOperation[];
+}
+
+/** What a drop would do: its operation and place, and its command; or why it is refused. */
+export interface DropPlan {
+  /** What the drop does, or null when it is refused. */
+  readonly operation: DropOperation | null;
+  /** Where the objects go: on the target, or before or after it. */
+  readonly place: DropPlace;
+  /** Why the drop is refused, as a phrase that completes "Can't drop here: ", or null. */
+  readonly reason: string | null;
+  /** The drop's undo label, such as "Move Dune" or "Copy 2 Books"; empty when it is refused. */
+  readonly label: string;
+  /** The command that carries the drop out, or null when it is refused. */
+  readonly command: Command | null;
+}
+
+const VERBS: Record<DropOperation, string> = { move: "Move", copy: "Copy", link: "Link" };
+
+/**
+ * What dropping objects on a target would do, without changing anything: the drop policy's decision for the target's
+ * class, or else Vernacular's own.
+ */
+export function planDrop(context: EditingContext, target: EObject | TreeNode, objects: readonly EObject[],
+  options: DropOptions = {}): DropPlan {
+  const node = isEObject(target) ? null : target;
+  const owner = isEObject(target) ? target : target.kind === "object" ? target.object : target.owner;
+  const reference = node === null || node.kind === "object" ? null : node.reference;
+  const location = options.location ?? 0.5;
+  const operation = options.operation ?? "move";
+  const operations = options.operations ?? ["move", "copy", "link"];
+  const place = reference === null ? placeAt(location) : "on";
+  const refuse = (reason: string): DropPlan => ({ operation: null, place, reason, label: "", command: null });
+  if (objects.length === 0) {
+    return refuse("nothing is dragged");
+  }
+  if (!operations.includes(operation)) {
+    return refuse(`they can't be ${operation === "move" ? "moved" : operation === "copy" ? "copied" : "linked"}`);
+  }
+  const ownerRefusal = changeRefusal(context, owner);
+  if (ownerRefusal !== null) {
+    return refuse(ownerRefusal);
+  }
+  if (operation === "move") {
+    for (const object of objects) {
+      const refusal = changeRefusal(context, object) ?? changeRefusal(context, object.eContainer());
+      if (refusal !== null) {
+        return refuse(refusal);
+      }
+    }
+  }
+  const policy = context.interaction.getDropPolicy(owner.eClass());
+  if (policy !== null) {
+    const request: DropRequest = { domain: context.domain, target: owner, reference, objects, location, operations, operation };
+    const drop = policy(request);
+    if (drop !== null) {
+      return fromPolicy(drop, place, objects, context);
+    }
+  }
+  return ownDrop(context, owner, reference, objects, place, operation);
+}
+
+function fromPolicy(drop: Drop, place: DropPlace, objects: readonly EObject[], context: EditingContext): DropPlan {
+  if (!drop.isAllowed || drop.operation === null) {
+    return { operation: null, place, reason: drop.reason ?? "they can't be dropped here", label: "", command: null };
+  }
+  const label = drop.command!.label || selectionLabel(VERBS[drop.operation], objects, context.names);
+  return { operation: drop.operation, place, reason: null, label, command: drop.command };
+}
+
+function ownDrop(context: EditingContext, target: EObject, given: EReference | null, objects: readonly EObject[],
+  place: DropPlace, operation: DropOperation): DropPlan {
+  const names = context.names;
+  const refuse = (reason: string): DropPlan => ({ operation: null, place, reason, label: "", command: null });
+  const label = selectionLabel(VERBS[operation], objects, names);
+  if (operation === "link") {
+    if (place !== "on") {
+      return refuse("links are made on an object, not between objects");
+    }
+    const reference = linkReference(target, objects, given);
+    if (reference === null) {
+      return refuse(`${names.labelText(target) || names.nameOf(target.eClass())} can't refer to ${some(objects, names)}`);
+    }
+    const command = new ChangeCommand(context.domain, label, () => true, () => {
+      if (reference.many) {
+        const list = target.eGet(reference) as { add(value: unknown): boolean };
+        for (const object of objects) {
+          list.add(object);
+        }
+      } else {
+        target.eSet(reference, objects[0]);
+      }
+      return [...objects];
+    });
+    return { operation, place, reason: null, label, command };
+  }
+  // Before or after the target: into its container's ordered reference, beside it.
+  let owner = target;
+  let reference: EReference | null = null;
+  let index = -1;
+  const container = target.eContainer();
+  const feature = target.eContainmentFeature();
+  const fit = (into: EObject, candidate: EReference | null) => operation === "move"
+    ? holdingReference(into, objects, candidate)
+    : copyReference(into, objects, candidate);
+  if (place !== "on" && given === null && container !== null && feature !== null && feature.many && feature.ordered
+    && fit(container, feature) !== null) {
+    owner = container;
+    reference = feature;
+    index = [...container.eGet(feature) as Iterable<unknown>].indexOf(target) + (place === "after" ? 1 : 0);
+  }
+  if (reference === null) {
+    reference = fit(target, given);
+    if (reference === null) {
+      return refuse(noPlace(target, objects, names));
+    }
+  }
+  const into = reference;
+  if (operation === "move") {
+    for (const object of objects) {
+      if (object.eContainer() === null) {
+        return refuse(`${names.labelText(object) || names.nameOf(object.eClass())} is the document's root`);
+      }
+      for (let up: EObject | null = owner; up !== null; up = up.eContainer()) {
+        if (up === object) {
+          return refuse(`${names.labelText(object) || names.nameOf(object.eClass())} can't go inside itself`);
+        }
+      }
+    }
+    if (index < 0 && objects.every((object) => object.eContainer() === owner && object.eContainmentFeature() === into)) {
+      return refuse("they are already there");
+    }
+    const command = new ChangeCommand(context.domain, label, () => true, () => {
+      putInto(owner, into, objects, index);
+      return [...objects];
+    });
+    return { operation, place: index < 0 ? "on" : place, reason: null, label, command };
+  }
+  const command = new ChangeCommand(context.domain, label, () => true, () => {
+    const copies = copyAll(objects, context.interaction);
+    putInto(owner, into, copies, index);
+    return copies;
+  });
+  return { operation, place: index < 0 ? "on" : place, reason: null, label, command };
+}
+
+/** The containment reference copies of `objects` could go into: as {@link holdingReference}, counting them as new. */
+function copyReference(owner: EObject, objects: readonly EObject[], given: EReference | null): EReference | null {
+  const candidates = given !== null ? [given] : owner.eClass().eAllContainments;
+  return candidates.find((reference) => {
+    if (!reference.changeable || reference.derived || !objects.every((object) => holds(reference, object.eClass()))) {
+      return false;
+    }
+    if (!reference.many) {
+      return objects.length === 1 && !owner.eIsSet(reference);
+    }
+    const size = [...owner.eGet(reference) as Iterable<unknown>].length;
+    return reference.upperBound < 0 || size + objects.length <= reference.upperBound;
+  }) ?? null;
+}
+
+/** A reference of `owner` that can refer to `objects` without holding them: `given` if it can, else the first. */
+function linkReference(owner: EObject, objects: readonly EObject[], given: EReference | null): EReference | null {
+  const candidates = given !== null ? [given] : owner.eClass().eAllReferences;
+  return candidates.find((reference) => {
+    if (reference.containment || reference.container || !reference.changeable || reference.derived
+      || !objects.every((object) => holds(reference, object.eClass()))) {
+      return false;
+    }
+    if (!reference.many) {
+      return objects.length === 1;
+    }
+    const values = [...owner.eGet(reference) as Iterable<unknown>];
+    const coming = objects.filter((object) => !values.includes(object)).length;
+    return coming > 0 && (reference.upperBound < 0 || values.length + coming <= reference.upperBound);
+  }) ?? null;
+}
+

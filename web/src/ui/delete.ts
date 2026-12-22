@@ -29,6 +29,20 @@ export type DeleteConfirmation = "always" | "when-others-change" | "never";
  */
 export async function deleteSelection(host: ParentNode, model: VernacularDocument,
   selection: readonly (EObject | TreeNode)[], confirmation: DeleteConfirmation = "when-others-change"): Promise<boolean> {
+  return remove(host, model, selection, confirmation, "Delete");
+}
+
+/**
+ * Cuts what is selected: copies go on the document's clipboard and the objects are deleted, after the same dialogs
+ * Delete shows; resolves true if anything was cut.
+ */
+export async function cutSelection(host: ParentNode, model: VernacularDocument,
+  selection: readonly (EObject | TreeNode)[], confirmation: DeleteConfirmation = "when-others-change"): Promise<boolean> {
+  return remove(host, model, selection, confirmation, "Cut");
+}
+
+async function remove(host: ParentNode, model: VernacularDocument, selection: readonly (EObject | TreeNode)[],
+  confirmation: DeleteConfirmation, verb: "Delete" | "Cut"): Promise<boolean> {
   if (selection.length === 0) {
     return false;
   }
@@ -36,7 +50,7 @@ export async function deleteSelection(host: ParentNode, model: VernacularDocumen
   try {
     plan = model.planDeletion(selection);
   } catch (e) {
-    await showDeletion(host, "Cannot Delete", e instanceof Error ? e.message : String(e), [], false);
+    await showDeletion(host, `Cannot ${verb}`, e instanceof Error ? e.message : String(e), [], false, verb);
     return false;
   }
   if (plan.selected.length === 0) {
@@ -46,14 +60,19 @@ export async function deleteSelection(host: ParentNode, model: VernacularDocumen
   const name = (reference: Parameters<typeof model.presentation.nameOf>[0]) => model.presentation.nameOf(reference);
   const lines = plan.describe(label, name);
   if (!plan.isAllowed) {
-    await showDeletion(host, "Cannot Delete", plan.message(label), lines.filter((line) => line.startsWith("Cannot ")), false);
+    await showDeletion(host, `Cannot ${verb}`, plan.message(label), lines.filter((line) => line.startsWith("Cannot ")), false,
+      verb);
     return false;
   }
   const ask = confirmation === "always" || (confirmation === "when-others-change" && plan.changesOthers);
-  if (ask && !await showDeletion(host, "Delete", plan.message(label), plan.changesOthers ? lines : [], true)) {
+  if (ask && !await showDeletion(host, verb, plan.message(label), plan.changesOthers ? lines : [], true, verb)) {
     return false;
   }
-  model.delete(plan);
+  if (verb === "Cut") {
+    model.cut(plan);
+  } else {
+    model.delete(plan);
+  }
   return true;
 }
 
@@ -62,12 +81,12 @@ export async function deleteSelection(host: ParentNode, model: VernacularDocumen
  * Resolves true only for Delete.
  */
 function showDeletion(host: ParentNode, title: string, message: string, lines: readonly string[],
-  asking: boolean): Promise<boolean> {
+  asking: boolean, verb: string): Promise<boolean> {
   return new Promise((resolve) => {
     const heading = el("h2", { id: "vn-delete-title" }, title);
     const text = el("p", { id: "vn-delete-message" }, message);
     const list = el("ul", { class: "deletion" }, ...lines.map((line) => el("li", {}, line)));
-    const yes = el("button", { type: "button" }, asking ? "Delete" : "OK");
+    const yes = el("button", { type: "button" }, asking ? verb : "OK");
     const no = asking ? el("button", { type: "button" }, "Cancel") : null;
     const dialog = el("dialog", { role: asking ? "dialog" : "alertdialog", "aria-labelledby": "vn-delete-title",
       "aria-describedby": "vn-delete-message" }, heading, text, list, el("div", { class: "buttons" }, yes, ...(no === null ? [] : [no])));

@@ -1844,12 +1844,13 @@ something to compare.
   `vn-form`'s field opens `editValues`, the same dialog in HTML. On both, `Field.setValues` sets
   the values as one command and does nothing when they haven't changed. The agreement report now
   lists each class's form pages and fields, so the two platforms' forms stay in step.
-- **Editing policies.** The desktop's drop, copy and paste policies, in TypeScript on `Behavior`:
-  `dropPolicy(eClass, policy)`, `copyPolicy(eClass, policy)` and `pastePolicy(eClass, policy)`, in
-  the shape of `DropPolicy`, `CopyPolicy` and `PastePolicy`, and `editGuard(guard)` as `EditGuard`.
-  Without a policy, a drop or paste does what EMF's default commands do: a drop on an object
-  moves or copies into the containment reference that can hold what is dropped, and a paste
-  adds copies there. Each is one undoable command.
+- **Editing policies.** The desktop's drop, copy and paste policies, in TypeScript on `Interaction`,
+  as on the desktop: `drop(eClass, policy)`, `copy(eClass, policy)` and `paste(eClass, policy)`, in
+  the shape of `DropPolicy`, `CopyPolicy` and `PastePolicy`, and edit guards on the document with
+  `addGuard(guard)`, as `VernacularCommands.addGuard` on the desktop. Without a policy, a drop or
+  paste does what EMF's default commands do: a drop on an object moves or copies into the
+  containment reference that can hold what is dropped, and a paste adds copies there. Each is one
+  undoable command.
 - **Drag and drop.** Objects dragged in the navigator move to the object they are dropped on, or
   are copied with Ctrl held; between two objects they are put in that place in an ordered
   feature. The drop target shows whether the drop is allowed and what it would do, and a refused
@@ -1858,6 +1859,14 @@ something to compare.
   document: Copy keeps copies made by the copy policy, Cut does so and deletes the originals through
   safe deletion (stage 26), and Paste adds copies into the selected object through the paste
   policy. Pasting between documents or tabs is left for later.
+
+  Built: `web/src/policies.ts`, `clipboard.ts` and `drag-and-drop.ts` give the policies, an
+  EMF-style copier, the clipboard and drop plans; `VernacularDocument` gains `planDrop`, `drop`,
+  `copy`, `cut`, `planPaste`, `paste`, `addGuard` and `removeGuard`. The navigator takes drops, with
+  a line before or after a row for an ordered place and Ctrl to copy (Ctrl and Shift to link),
+  and a table row's label can be dragged onto it. Cut, Copy and Paste are in the Edit menu, the
+  navigator's context menu and on Ctrl+X, C and V. A guarded object's fields are read-only, saying
+  why.
 - **Agreement.** The agreement report adds, for Librarian's library, what a drop and a paste would
   do (allowed or not, and the command's label) for a few fixed cases, from both cores.
 

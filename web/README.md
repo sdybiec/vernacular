@@ -108,6 +108,36 @@ The document installs its behavior before it reads any object, since only object
 the function has no effect, and the document logs it, as the desktop does. A subclass in another package
 computes once that package's behavior is installed too. Operations follow the same rules.
 
+## Drag and drop, Cut, Copy and Paste
+
+Objects dragged in `vn-navigator` move to the row they are dropped on; with Ctrl held they are copied, and with Ctrl
+and Shift a reference to them is added. Dropped near the top or bottom of a row, they go before or after it in its
+ordered reference. A row a drop can't go on says why in the status line. A table row's label can be dragged onto the
+navigator too. Cut, Copy and Paste are in the Edit menu, the navigator's context menu and on Ctrl+X, C and V: Copy keeps
+copies, Cut also deletes the originals through safe deletion, and Paste adds fresh copies into the selected row. Each is
+one undoable change, and the same works without the user interface:
+
+```ts
+const plan = document.planDrop(shelf, [book], { operation: "copy" });
+if (plan.reason === null) document.drop(plan);      // else plan.reason says why not
+document.copy([book]);
+document.paste(otherShelf);                         // document.planPaste(target).reason says why not
+```
+
+Without a policy, a drop or paste goes into the containment reference of the target that can hold the objects, as
+EMF's commands do, and a copy keeps references between the copied objects and to others that have no opposite. Policies
+per class change that, on `Interaction` as on the desktop, nearest class first:
+
+```ts
+const interaction = Interaction.empty()
+  .drop(writer, (request) => Drop.link(new SetCommand(request.domain, request.objects[0], author, request.target)))
+  .copy(book, CopyPolicy.clearing(isbn).thenSettingUp((original, copy) => copy.eSet(title, `${original.eGet(title)} (copy)`)))
+  .paste(shelf, PastePolicy.allowWhen((request) => request.objects.length > 3 ? "a shelf holds three books" : null));
+```
+
+An edit guard, `document.addGuard((object) => lockedBy(object) ?? null)`, makes the objects it names read-only: their
+fields say why, and drops, pastes, deletions and `set` on them are refused.
+
 ## Diagrams
 
 The diagrams the model file declares for the desktop are read in the browser too, from `<diagrams>` in a class's
@@ -362,7 +392,7 @@ again, a typed value is checked as it is typed, Add stops at the upper bound and
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
 (`fillsIn`).
 
-Not in the browser yet: tree-tables and drag and drop.
+Not in the browser yet: tree-tables.
 
 ## Librarian in the browser
 

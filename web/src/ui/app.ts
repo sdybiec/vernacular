@@ -9,8 +9,9 @@
  */
 
 /**
- * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Delete, Find,
- * Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA menu bar pattern, and
+ * `<vn-app>`: an application shell. File (New, Open, Save, Save As, Import, Export), Edit (Undo, Redo, Cut, Copy,
+ * Paste, Delete, Find, Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA
+ * menu bar pattern, and
  * the navigator, a table, a form, and the problems and Find as tabs below them, kept in step by what is selected.
  * Diagrams open as tabs beside the table and form. Preference values are kept in local storage, under the
  * `preferences-key` attribute's key or one for the page's path.
@@ -38,6 +39,7 @@ import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
+  | "cut" | "copy" | "paste"
   | "preferences" | "open-diagram" | "arrange-all" | "close-diagram"
   | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve";
 
@@ -461,6 +463,21 @@ export class AppElement extends HTMLElement {
         return;
       case "redo":
         model?.redo();
+        return;
+      case "cut":
+        if (model !== null && this.#canDelete()) {
+          if (await this.navigator.cutSelection()) {
+            for (const view of this.#views()) {
+              view.selection = [];
+            }
+          }
+        }
+        return;
+      case "copy":
+        this.navigator.copySelection();
+        return;
+      case "paste":
+        this.navigator.paste();
         return;
       case "delete":
         if (model !== null && !model.isReadOnly && (this.#shownDiagram?.selectedLines.length ?? 0) > 0) {
@@ -927,6 +944,11 @@ export class AppElement extends HTMLElement {
       ["Edit", [
         { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
         { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
+        { command: "cut", label: () => "Cut", enabled: () => this.#canDelete() && this.navigator.selectedNode !== null,
+          shortcut: "Ctrl+X" },
+        { command: "copy", label: () => "Copy", enabled: () => this.navigator.selectedNode !== null, shortcut: "Ctrl+C" },
+        { command: "paste", label: () => "Paste", enabled: () => this.#model !== null && this.navigator.pasteRefusal === null,
+          shortcut: "Ctrl+V" },
         { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
@@ -1052,7 +1074,7 @@ export class AppElement extends HTMLElement {
   }
 
   #shortcut(event: KeyboardEvent): void {
-    if (!(event.ctrlKey || event.metaKey) || event.altKey) {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.defaultPrevented) {
       return;
     }
     const key = event.key.toLowerCase();
@@ -1061,12 +1083,21 @@ export class AppElement extends HTMLElement {
       : key === "y" ? "redo"
       : key === "o" ? "open"
       : key === "f" ? "find"
+      : !event.shiftKey && key === "x" ? "cut"
+      : !event.shiftKey && key === "c" ? "copy"
+      : !event.shiftKey && key === "v" ? "paste"
       : null;
     if (command === null) {
       return;
     }
-    // Text fields keep their own undo while they are being edited.
+    // Text fields and other elements keep their own Cut, Copy and Paste; the navigator handles its own.
     const target = event.composedPath()[0];
+    if ((command === "cut" || command === "copy" || command === "paste")
+      && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
+        || (target instanceof HTMLElement && target.isContentEditable) || window.getSelection()?.isCollapsed === false)) {
+      return;
+    }
+    // Text fields keep their own undo while they are being edited.
     if ((command === "undo" || command === "redo") && target instanceof HTMLInputElement && target.type !== "checkbox") {
       return;
     }
