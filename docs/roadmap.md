@@ -467,9 +467,11 @@ model file. The design is in
 
 | | |
 |---|---|
-| | The browser generator: `main.ts`, `behavior.ts`, `index.html`, build script, `package.json` and `tsconfig.json`, with Vellum as an option |
-| | Run from Eclipse, through ModelForge in Maven, and as an npm script |
-| | CI generates Librarian's browser application, builds it and opens it in a browser |
+| | Bindery's web packages ready to publish on npm |
+| | Vernacular's web package ready to publish on npm, with a publishing workflow started by hand |
+| | The browser generator: shared templates (`main.ts`, `behavior.ts`, `index.html`, build script, `package.json`, `tsconfig.json`, with Vellum as an option), the Java renderer, Eclipse's Generate Browser Application and ModelForge |
+| | The npm script, `vernacular-generate`, and a test that both renderers write the same files |
+| | CI generates Librarian's browser application, builds it and opens it in a browser; documentation |
 
 ## Decisions
 
@@ -492,3 +494,7 @@ model file. The design is in
   providers from GenModel extensions. Vernacular reads Ecore annotations (or code) through a
   decorator over any item providers. Changing a label or a grouping needs no regeneration,
   works with reflective editors, and is tested without generated code.
+
+- **Browser application templates are plain files, not JET.** Stage 28's generator is rendered by
+  both Java and TypeScript, so its templates are plain files with placeholders, which both can
+  read; the desktop generators stay in JET.
