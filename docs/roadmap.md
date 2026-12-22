@@ -473,6 +473,33 @@ model file. The design is in
 | ✅ | The npm script, `vernacular-generate`, and a test that both renderers write the same files |
 | ✅ | CI generates Librarian's browser application, builds it and opens it in a browser; documentation |
 
+## Stage 29: Editing in the browser
+
+Goal: the desktop's remaining editing in the browser: table cells, multi-valued features, and drag
+and drop with cut, copy and paste. The design is in
+[customization.md](customization.md#stage-29-editing-in-the-browser).
+
+| | |
+|---|---|
+| | The design note and the roadmap for stages 29 and 30 |
+| | Editing cells in place in tables and tree-tables |
+| | The multi-valued feature editor |
+| | Drop, copy and paste policies and `EditGuard` on `Behavior`; drag and drop in the navigator; Cut, Copy and Paste |
+| | Librarian using them, drops and pastes in the agreement report, and the documentation |
+
+## Stage 30: History on a Vellum server
+
+Goal: stage 19's history in the browser, for documents on a Vellum server: the History panel, past
+versions, Compare and commit comments. The design is in
+[customization.md](customization.md#stage-30-history-on-a-vellum-server).
+
+| | |
+|---|---|
+| | Bindery: history, past versions and commit comments in its browser Vellum engine |
+| | Vernacular's Bindery pin moved to it |
+| | `vn-history`, past versions in read-only tabs, Compare and commit comments |
+| | Librarian, and the real-server browser tests |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
