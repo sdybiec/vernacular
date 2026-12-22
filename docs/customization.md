@@ -1804,6 +1804,69 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
 - **Tests**: CI generates Librarian's browser app from its GenModel, builds it, and runs a short
   browser test that opens it, as stage 16's job does for the desktop.
 
+## Browser Vernacular, part four
+
+The browser shows everything the desktop shows, but some of the desktop's editing isn't there yet:
+table cells, multi-valued features and drag and drop. Stage 29 brings them, and stage 30 brings
+stage 19's history to documents on a Vellum server. They follow the rules of parts two and three:
+the same declarations, code per platform in the same shape, and the agreement check where there is
+something to compare.
+
+### Stage 29: editing in the browser
+
+- **Table cells.** `vn-table` and the tree-tables edit cells in place, as the desktop's tables do:
+  Enter, F2 or a double click starts editing a cell with the value editor the form uses for that
+  feature (text, check box, choice list, date, number, or the application's own), Enter or Tab
+  commits it as one undoable command, and Escape cancels. Cells whose feature conditional editing,
+  an editing policy or `EditGuard` makes read-only don't start editing, and say why in their
+  tooltip. The WAI-ARIA grid's keyboard navigation is unchanged outside an edit. A conversion's
+  error stays in the cell, as it does in the form, until the text is fixed or the edit is cancelled.
+- **Multi-valued features.** A form field for a many-valued feature shows its values and opens an
+  editor, as the desktop's multi-valued feature dialog does: values from the feature's choices (or,
+  for a reference, the candidates the scope allows) on one side and the chosen values on the other,
+  with Add, Remove, Up and Down, and text entry for data types. OK changes the feature in one
+  command; values the feature refuses (uniqueness, bounds) are reported in the editor and keep OK
+  disabled. Containment lists aren't edited here: their objects are added through New and removed
+  through Delete, as on the desktop.
+- **Editing policies.** The desktop's drop, copy and paste policies, in TypeScript on `Behavior`:
+  `dropPolicy(eClass, policy)`, `copyPolicy(eClass, policy)` and `pastePolicy(eClass, policy)`, in
+  the shape of `DropPolicy`, `CopyPolicy` and `PastePolicy`, and `editGuard(guard)` as `EditGuard`.
+  Without a policy, a drop or paste does what EMF's default commands do: a drop on an object
+  moves or copies into the containment reference that can hold what is dropped, and a paste
+  adds copies there. Each is one undoable command.
+- **Drag and drop.** Objects dragged in the navigator move to the object they are dropped on, or
+  are copied with Ctrl held; between two objects they are put in that place in an ordered
+  feature. The drop target shows whether the drop is allowed and what it would do, and a refused
+  drop says why in the status line. Objects can be dragged from a table onto the navigator too.
+- **Cut, Copy and Paste**, in the Edit menu, the context menus and with the usual keys, within one
+  document: Copy keeps copies made by the copy policy, Cut does so and deletes the originals through
+  safe deletion (stage 26), and Paste adds copies into the selected object through the paste
+  policy. Pasting between documents or tabs is left for later.
+- **Agreement.** The agreement report adds, for Librarian's library, what a drop and a paste would
+  do (allowed or not, and the command's label) for a few fixed cases, from both cores.
+
+### Stage 30: history on a Vellum server
+
+- **Bindery.** Bindery's browser Vellum engine gives a shared document's history, as its Java
+  engines do (ON-06): `history()` lists the commits of the document's branch, newest first, with
+  time, user, comment and the objects each changed; `openVersion(version)` opens the document as of
+  a commit, read-only; `commit(comment)` takes a comment. Vellum's client already reads a branch's
+  history and a past version; this is a Bindery pull request first, then Vernacular's pin moves.
+- **History panel.** `vn-history`, a tab beside Problems and Find in `vn-app`, lists the open shared
+  document's commits, and the selected object's when one is selected, as the desktop's History
+  view does. Documents with no history (files, or a document not yet shared) show none.
+- **Past versions.** Opening a commit shows the model as it was in a read-only tab of its own, with
+  the same navigator, tables, form and diagrams, so the user keeps working in the current one.
+  Closing the tab closes the version.
+- **Compare.** Compare lists what changed between a commit and the current document, object by
+  object and feature by feature, with the value editors' text, as the conflict dialog does, and
+  choosing a row selects the object.
+- **Commit comments.** Commit asks for a comment when the application wants one, as
+  `Interaction.commitComment` does on the desktop, and the History panel shows it.
+- **Branches** (Switch, New and Merge Branch) are left for a later stage.
+- **Tests.** Node tests against Vellum's test kit, and the real-server browser tests (stage 27)
+  add a commit with a comment, its listing, opening it and Compare.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
