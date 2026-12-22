@@ -67,6 +67,12 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: '**/pom.xml'
+      - name: Test the browser against a Vellum server
+        # Vellum's server from Maven Central (web/test/server/pom.xml), started with ServerLauncher, and two users'
+        # Librarian in Chromium sharing a library through it: Checkout, Commit, Update and conflicts
+        # (docs/customization.md, Stage 27).
+        working-directory: vernacular/web
+        run: npm run test:server
       - name: Check the Maven Central bundles' requirements
         # Every bundle releng/central/bundles.txt lists must require only artifacts its published POM can name
         # (docs/customization.md, Maven Central and the browser). central.yml also checks they are on Central.

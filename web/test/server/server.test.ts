@@ -1,0 +1,239 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+// Working offline against a real Vellum server (docs/customization.md, Stage 27): Vellum's server from Maven Central,
+// started with ServerLauncher and allowing the test page's origin, and Librarian in Chromium for two users, each in a
+// browser context of their own, so each keeps a local copy of their own in IndexedDB. Needs Java 21 and Maven.
+import assert from "node:assert/strict";
+import { after, before, test } from "node:test";
+import { type ChildProcess, execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { build, type Plugin } from "esbuild";
+import { type Browser, chromium, type Page } from "playwright";
+import { librarianText } from "../fixtures.ts";
+
+const VELLUM_PORT = 47811;
+const PAGE_PORT = 5299;
+const PAGE = `http://localhost:${PAGE_PORT}`;
+const URI = `vellum://localhost:${VELLUM_PORT}/city/city`;
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const web = fileURLToPath(new URL("../../", import.meta.url));
+const engine = join(web, "node_modules/@emf-vellum/engine/bundles");
+const icons = join(web, "node_modules/@humanfactor/bindery-web/icons");
+
+/** One copy of each package for the whole page: Sapwood tells model objects by class. */
+const dedupe: Plugin = {
+  name: "dedupe",
+  setup(on) {
+    on.onResolve({ filter: /^@(emf-sapwood|emf-vellum|humanfactor\/bindery-web)/ }, (args) =>
+      args.pluginData === dedupe ? undefined : on.resolve(args.path, { resolveDir: web, kind: args.kind, pluginData: dedupe }));
+  },
+};
+
+async function bundle(entry: string): Promise<string> {
+  const result = await build({
+    entryPoints: [entry],
+    bundle: true,
+    write: false,
+    format: "iife",
+    target: "chrome120",
+    plugins: [dedupe],
+    logLevel: "silent",
+  });
+  return result.outputFiles[0].text;
+}
+
+let data: string;
+let vellum: ChildProcess | null = null;
+let site: Server | null = null;
+let browser: Browser | null = null;
+
+async function waitFor(url: string, what: string, output: () => string): Promise<void> {
+  for (let i = 0; i < 240; i++) {
+    try {
+      await fetch(url);
+      return;
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  throw new Error(`${what} didn't start at ${url}:\n${output()}`);
+}
+
+before(async () => {
+  data = mkdtempSync(join(tmpdir(), "vernacular-web-vellum-"));
+  const classpath = join(data, "classpath.txt");
+  execFileSync("mvn", ["-B", "-ntp", "-q", "-f", join(here, "pom.xml"), "dependency:build-classpath",
+    `-Dmdep.outputFile=${classpath}`], { stdio: "inherit" });
+  vellum = spawn("java", ["-cp", readFileSync(classpath, "utf8").trim(), "com.humanfactor.emf.repository.launch.ServerLauncher"], {
+    stdio: ["ignore", "pipe", "pipe"],
+    env: {
+      ...process.env,
+      VELLUM_REPOSITORY_PORT: String(VELLUM_PORT),
+      VELLUM_ADMIN_PORT: "0",
+      VELLUM_DB_URL: `jdbc:h2:file:${join(data, "vellum")}`,
+      VELLUM_USERS: "ana:ana,bob:bob",
+      VELLUM_EVENTS_ENABLED: "true",
+      VELLUM_ALLOWED_ORIGINS: PAGE,
+      VELLUM_BLOB_DIR: join(data, "blobs"),
+    },
+  });
+  let output = "";
+  vellum.stdout!.on("data", (chunk) => (output += chunk));
+  vellum.stderr!.on("data", (chunk) => (output += chunk));
+
+  const files = new Map<string, { type: string; body: string | Buffer }>([
+    ["/", { type: "text/html", body: "<!DOCTYPE html><html lang=\"en\"><head><title>Librarian</title><script src=\"/harness.js\"></script></head><body></body></html>" }],
+    ["/harness.js", { type: "text/javascript", body: await bundle(join(here, "harness.ts")) }],
+    ["/vellum-worker.js", { type: "text/javascript", body: await bundle(join(web, "src/vellum-worker.ts")) }],
+    ["/engine/bootstrap.js", { type: "text/javascript", body: readFileSync(join(engine, "engine-bootstrap.bundle.js")) }],
+    ["/engine/jre.js", { type: "text/javascript", body: readFileSync(join(engine, "engine-jre-emulation.bundle.js")) }],
+    ["/engine/app.js", { type: "text/javascript", body: readFileSync(join(engine, "engine-app.bundle.js")) }],
+  ]);
+  site = createServer((request, response) => {
+    const path = new URL(request.url ?? "/", PAGE).pathname;
+    const file = files.get(path);
+    if (file !== undefined) {
+      response.writeHead(200, { "content-type": `${file.type}; charset=utf-8` }).end(file.body);
+    } else if (/^\/icons\/[a-z_-]+\.svg$/.test(path)) {
+      response.writeHead(200, { "content-type": "image/svg+xml" }).end(readFileSync(join(icons, path.slice("/icons/".length))));
+    } else {
+      response.writeHead(404).end();
+    }
+  });
+  await new Promise<void>((resolve) => site!.listen(PAGE_PORT, "localhost", resolve));
+  await waitFor(`http://localhost:${VELLUM_PORT}/`, "Vellum's server", () => output);
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser?.close();
+  site?.close();
+  vellum?.kill();
+  if (data !== undefined) {
+    rmSync(data, { recursive: true, force: true });
+  }
+});
+
+/** Librarian for one user, in a browser context of its own. */
+async function librarian(user: string): Promise<Page> {
+  const context = await browser!.newContext({ viewport: { width: 1200, height: 800 } });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(PAGE);
+  await page.evaluate(([sources, name]) =>
+    (window as unknown as { harness: { start(s: unknown, u: string): Promise<void> } }).harness.start(sources, name), [{
+    ecore: librarianText("model/versions/2.0.0/library.ecore"),
+    vernacular: librarianText("model/library.vernacular"),
+    properties: librarianText("model/library.properties"),
+  }, user] as const);
+  assert.deepEqual(errors, []);
+  return page;
+}
+
+const titles = (page: Page) => page.evaluate(() => (window as unknown as { harness: { titles(): string[] } }).harness.titles());
+const status = (page: Page) => page.locator("vn-app >> [role=status].line");
+
+async function file(page: Page, item: string): Promise<void> {
+  await page.getByRole("menuitem", { name: "File" }).click();
+  await page.getByRole("menuitem", { name: item, exact: true }).click();
+}
+
+async function said(page: Page, text: RegExp): Promise<void> {
+  await status(page).filter({ hasText: text }).waitFor({ timeout: 60_000 }).catch(async () => {
+    throw new Error(`Waiting for ${text}; the status line says "${await status(page).textContent()}"`);
+  });
+}
+
+async function retitle(page: Page, from: string, to: string): Promise<void> {
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: from[0], exact: true }).click();
+  await page.getByRole("gridcell", { name: `${from} by Austen` }).click();
+  const field = page.getByRole("textbox", { name: "Title" });
+  await field.fill(to);
+  await field.press("Tab");
+}
+
+async function commit(page: Page, message: string): Promise<void> {
+  await file(page, "Commit…");
+  const dialog = page.getByRole("dialog", { name: "Commit" });
+  await dialog.getByRole("textbox", { name: "Message" }).fill(message);
+  await dialog.getByRole("button", { name: "Commit" }).click();
+  await said(page, /^Committed /);
+}
+
+/** Update; if it conflicts, keeps `keep` for every object in the conflict dialog. */
+async function update(page: Page, keep?: "Mine" | "Theirs"): Promise<void> {
+  await file(page, "Update");
+  if (keep === undefined) {
+    await said(page, /^Updated /);
+    return;
+  }
+  const dialog = page.getByRole("dialog", { name: "Conflicts" });
+  await dialog.waitFor({ timeout: 60_000 });
+  await dialog.getByRole("button", { name: `Keep All ${keep}` }).click();
+  await dialog.getByRole("button", { name: "Resolve" }).click();
+  await said(page, /^Resolved the conflicts/);
+}
+
+test("two users share a library through a real Vellum server: Checkout, Commit, Update, and conflicts both ways", async () => {
+  const ana = await librarian("ana");
+  await ana.evaluate((uri) => (window as unknown as { harness: { share(u: string): Promise<void> } }).harness.share(uri), URI);
+  // The project is Ana's; she lets Bob commit to it.
+  await ana.evaluate((server) => (window as unknown as { harness: { grant(s: string, p: string, u: string): Promise<void> } })
+    .harness.grant(server, "city", "bob"), `localhost:${VELLUM_PORT}`);
+
+  // Bob checks the library out from the server.
+  const bob = await librarian("bob");
+  await file(bob, "Checkout…");
+  const checkout = bob.getByRole("dialog", { name: "Checkout" });
+  await checkout.getByRole("textbox", { name: "The model's address on the server" }).fill(URI);
+  await checkout.getByRole("button", { name: "Checkout" }).click();
+  await said(bob, /^Checked out city/);
+  assert.deepEqual(await titles(bob), ["Emma", "Persuasion"]);
+
+  // Ana commits a title; Bob's copy shows it is out of date until he updates.
+  await retitle(ana, "Emma", "Emma, a novel");
+  await commit(ana, "A longer title");
+  await bob.getByText("city (out of date)").waitFor({ timeout: 60_000 });
+  assert.deepEqual(await titles(bob), ["Emma", "Persuasion"], "nothing changes by itself");
+  await update(bob);
+  assert.deepEqual(await titles(bob), ["Emma, a novel", "Persuasion"]);
+  assert.equal(await bob.getByText("city (out of date)").count(), 0);
+
+  // Both retitle Persuasion; Bob's Update conflicts, shows both titles, and he keeps his.
+  await retitle(ana, "Persuasion", "Ana's Persuasion");
+  await commit(ana, "Ana's title");
+  await retitle(bob, "Persuasion", "Bob's Persuasion");
+  await file(bob, "Update");
+  const dialog = bob.getByRole("dialog", { name: "Conflicts" });
+  await dialog.waitFor({ timeout: 60_000 });
+  const rows = await dialog.getByRole("row").allTextContents();
+  assert.ok(rows.some((row) => row.includes("Bob's Persuasion") && row.includes("Ana's Persuasion")), rows.join(" | "));
+  await dialog.getByRole("button", { name: "Keep All Mine" }).click();
+  await dialog.getByRole("button", { name: "Resolve" }).click();
+  await said(bob, /^Resolved the conflicts/);
+  await commit(bob, "Bob's title wins");
+  await update(ana);
+  assert.deepEqual(await titles(ana), ["Emma, a novel", "Bob's Persuasion"]);
+
+  // Again, and this time Ana keeps Bob's.
+  await retitle(bob, "Emma, a novel", "Bob's Emma");
+  await commit(bob, "Bob's Emma");
+  await retitle(ana, "Emma, a novel", "Ana's Emma");
+  await update(ana, "Theirs");
+  assert.deepEqual(await titles(ana), ["Bob's Emma", "Bob's Persuasion"]);
+});

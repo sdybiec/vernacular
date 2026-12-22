@@ -1730,6 +1730,14 @@ Cancel, which leaves the conflicts for Resolve Conflicts…. With the icons set,
 and diagrams carry Bindery's overlays: new and changed at the top left, conflict at the top right, and out of date on
 the root. The browser tests run vn-app on a stand-in for the engine in the page; the real engine is tested in Node.
 
+`VellumServers` (from `@humanfactor/vernacular-web/vellum`) gives Bindery's engine what it asks for on real servers:
+one sign-in per server, Vellum's merge engine in a Web Worker per project (`vellum-worker.ts`) with its local copy in
+IndexedDB, the server's version events, and attachments. CI fetches Vellum's server from Maven Central
+(`web/test/server/pom.xml`, at the version of `@emf-vellum/client`), starts it with `ServerLauncher` allowing the
+test page's origin, and runs Librarian in Chromium for two users, each in a browser context of their own: Ana shares
+a library and lets Bob commit to it, Bob checks it out, Ana's commit makes Bob's copy out of date until he updates,
+and two conflicts are resolved, one keeping mine and one keeping theirs.
+
 ### Stage 28: generated browser applications
 
 Stage 16's generator writes a desktop application from a GenModel; stage 28 writes a browser one

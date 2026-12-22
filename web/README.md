@@ -32,6 +32,7 @@ npm run check
 npm test
 npx playwright install chromium   # once, for the browser tests
 npm run test:browser
+npm run test:server             # Java 21 and Maven: against a real Vellum server
 ```
 
 Bindery's web package has its own copy of Sapwood, and Sapwood checks classes by identity, so the tests load
@@ -214,8 +215,28 @@ app.offline = true;
 Labels then carry Bindery's overlays: new and changed objects at the top left, conflicts at the top right, and out of
 date on the root (`stateDecorations`, `decorationsOf`).
 
+`VellumServers` builds those functions on real servers with `@emf-vellum/client`: it signs in once per server, runs
+Vellum's merge engine in a Web Worker per project, keeping the local copy in IndexedDB, and listens for the server's
+version events. The page serves the worker (a bundle of `@humanfactor/vernacular-web/vellum-worker`) and the three
+engine bundles `@emf-vellum/engine` carries (`bundles/`), in load order:
+
+```ts
+import { VellumServers } from "@humanfactor/vernacular-web/vellum";
+
+const servers = new VellumServers({
+  signIn: async (server) => askForUserAndPassword(server), // null if the user cancels
+  engineScripts: ["engine/bootstrap.js", "engine/jre.js", "engine/app.js"],
+  worker: "vellum-worker.js",
+});
+engines.register(servers.engine());
+```
+
+The server must allow the page's origin (`VELLUM_ALLOWED_ORIGINS`), and send version events for out of date to show
+(`VELLUM_EVENTS_ENABLED`).
+
 The tests (`test/vellum.test.ts`) run two users' browsers in Node on Vellum's real engine and the in-memory server
-from `@emf-vellum/testkit`.
+from `@emf-vellum/testkit`. `npm run test:server` (Java 21 and Maven) fetches Vellum's server from Maven Central,
+starts it, and runs two users' Librarian in Chromium against it (`test/server/`).
 
 ## The user interface
 
