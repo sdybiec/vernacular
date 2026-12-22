@@ -40,9 +40,10 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ModelEvolution;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.FeatureLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 
@@ -177,20 +178,23 @@ class ModelEvolutionTest {
 		VernacularModel file = files.createVernacularModel();
 		file.setPackageURI("http://www.humanfactor.com/vernacular/shelf");
 		file.setModelVersion(version);
-		ClassSettings volume = files.createClassSettings();
+		ClassLanguage volume = files.createClassLanguage();
 		volume.setName("Volume");
 		volume.setLabel("caption: {caption}[ ({shelfMark})]");
-		FeatureSettings caption = files.createFeatureSettings();
+		FeatureLanguage caption = files.createFeatureLanguage();
 		caption.setName("caption");
 		volume.getFeatures().add(caption);
 		FeatureColumn column = files.createFeatureColumn();
 		column.setFeature("caption");
-		volume.getColumns().add(column);
-		file.getClasses().add(volume);
-		ClassSettings shelf = files.createClassSettings();
+		ClassTables volumeTables = files.createClassTables();
+		volumeTables.setName("Volume");
+		volumeTables.getColumns().add(column);
+		file.getTables().add(volumeTables);
+		file.getLanguage().add(volume);
+		ClassLanguage shelf = files.createClassLanguage();
 		shelf.setName("Shelf");
 		shelf.setLabel("{items#} volumes");
-		file.getClasses().add(shelf);
+		file.getLanguage().add(shelf);
 		return file;
 	}
 
@@ -203,14 +207,14 @@ class ModelEvolutionTest {
 		assertEquals("1.0.0", update.fromVersion());
 		assertEquals("2.0.0", update.toVersion());
 		assertEquals("2.0.0", file.getModelVersion());
-		ClassSettings book = file.getClasses().get(0);
+		ClassLanguage book = file.getLanguage().get(0);
 		assertEquals("Book", book.getName(), "Volume:Book");
 		assertEquals("caption: {title}[ ({shelfMark})]", book.getLabel(), "Volume/caption:title, in the template only");
 		assertEquals("title", book.getFeatures().get(0).getName());
-		assertEquals("title", ((FeatureColumn) book.getColumns().get(0)).getFeature());
-		assertEquals("{items#} volumes", file.getClasses().get(1).getLabel(), "items wasn't renamed");
+		assertEquals("title", ((FeatureColumn) file.getTables().get(0).getColumns().get(0)).getFeature());
+		assertEquals("{items#} volumes", file.getLanguage().get(1).getLabel(), "items wasn't renamed");
 		assertEquals(List.of(), update.unmapped());
-		assertEquals(4, update.renamed().size(), update.renamed().toString());
+		assertEquals(5, update.renamed().size(), update.renamed().toString());
 		// The updated file is one the current version accepts.
 		assertNotNull(VernacularFiles.check(evolution.getCurrentPackage(), List.of(file)));
 	}
@@ -222,7 +226,7 @@ class ModelEvolutionTest {
 		ModelEvolution.FileUpdate update = evolution.updateFile(file);
 
 		assertTrue(update.isCurrent());
-		assertEquals("Volume", file.getClasses().get(0).getName());
+		assertEquals("Volume", file.getLanguage().get(0).getName());
 	}
 
 	@Test

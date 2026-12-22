@@ -42,7 +42,7 @@ import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -199,12 +199,12 @@ class ComputedColumnsTest {
 		VernacularFactory files = VernacularFactory.eINSTANCE;
 		VernacularModel file = files.createVernacularModel();
 		file.setPackageURI(m.book.getEPackage().getNsURI());
-		ClassSettings bookEntry = files.createClassSettings();
+		ClassTables bookEntry = files.createClassTables();
 		bookEntry.setName("Book");
 		FeatureColumn author = files.createFeatureColumn();
 		author.setFeature("author.name");
 		bookEntry.getColumns().add(author);
-		file.getClasses().add(bookEntry);
+		file.getTables().add(bookEntry);
 		VernacularFiles.register(m.book.getEPackage(), file);
 		try {
 			assertEquals(List.of(Column.path(m.book, "author.name")),

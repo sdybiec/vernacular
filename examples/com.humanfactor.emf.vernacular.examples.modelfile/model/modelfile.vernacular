@@ -1,40 +1,101 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0" packageURI="http://www.humanfactor.com/vernacular/file" modelVersion="1.0">
-  <classes name="VernacularModel" label="{packageURI}">
-    <navigator title="Classes"><references>classes</references></navigator>
-    <navigator title="Enumerations"><references>enums</references></navigator>
-    <navigator title="Preferences"><references>preferences</references></navigator>
-    <features name="classes" order="name"/>
-  </classes>
-  <classes name="ClassSettings" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]" groupReferences="true">
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/file" modelVersion="1.0">
+  <language name="VernacularModel" label="{packageURI}"/>
+  <language name="ClassEntry" label="&lt;bold>{name}&lt;/bold>"/>
+  <language name="FeatureEntry" label="&lt;bold>{name}&lt;/bold>"/>
+  <language name="ClassLanguage" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]"/>
+  <language name="FeatureLanguage" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{displayName}&lt;/qualifier>]"/>
+  <language name="FeatureNavigation" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>by {order}&lt;/qualifier>]"/>
+  <language name="FeatureForms" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{editor}&lt;/qualifier>]"/>
+  <language name="EnumLanguage" label="&lt;bold>{name}&lt;/bold>"/>
+  <language name="LiteralLanguage" label="{name}[ &lt;qualifier>{displayName}&lt;/qualifier>]"/>
+  <language name="FeatureColumn" label="{feature}"/>
+  <language name="LabelColumn" label="{^.name}: label"/>
+  <language name="WizardPage" label="{title}[ &lt;qualifier>{features}&lt;/qualifier>]"/>
+  <language name="Section" label="{title}"/>
+  <language name="Field" label="{feature}[ &lt;qualifier>{label}&lt;/qualifier>]"/>
+  <language name="NavigatorTab" label="{title}[ &lt;qualifier>{references}&lt;/qualifier>]"/>
+  <language name="DecoratorSettings" label="{image} when {condition}"/>
+  <language name="FilterSettings" label="{name}[ &lt;qualifier>when {condition}&lt;/qualifier>]"/>
+  <language name="ActionSettings" label="{label}[ &lt;qualifier>{values}&lt;/qualifier>]"/>
+  <language name="PreferenceSettings" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]"/>
+  <language name="DiagramSettings" label="{name}"/>
+  <language name="NodeSettings" label="{path}"/>
+  <language name="EdgeSettings" label="{source}.{reference}"/>
+  <language name="StyleSettings" label="when {condition}"/>
+  <navigation name="VernacularModel">
+    <tabs title="Language">
+      <references>language</references>
+      <references>enums</references>
+    </tabs>
+    <tabs title="Icons">
+      <references>icons</references>
+    </tabs>
+    <tabs title="Navigation">
+      <references>navigation</references>
+    </tabs>
+    <tabs title="Forms">
+      <references>forms</references>
+    </tabs>
+    <tabs title="Tables">
+      <references>tables</references>
+    </tabs>
+    <tabs title="Diagrams">
+      <references>diagrams</references>
+    </tabs>
+    <tabs title="Actions">
+      <references>actions</references>
+    </tabs>
+    <tabs title="Preferences">
+      <references>preferences</references>
+    </tabs>
+    <features name="language" order="name"/>
+    <features name="enums" order="name"/>
+    <features name="icons" order="name"/>
+    <features name="navigation" order="name"/>
+    <features name="forms" order="name"/>
+    <features name="tables" order="name"/>
+    <features name="diagrams" order="name"/>
+    <features name="actions" order="name"/>
+  </navigation>
+  <navigation name="ClassNavigation" groupReferences="true"/>
+  <navigation name="ClassForms" groupReferences="true"/>
+  <navigation name="ClassTables" groupReferences="true"/>
+  <forms name="ClassEntry">
+    <wizard title="Class">
+      <features>name</features>
+    </wizard>
+  </forms>
+  <forms name="FeatureEntry">
+    <wizard title="Feature">
+      <features>name</features>
+    </wizard>
+  </forms>
+  <forms name="ClassLanguage">
+    <wizard title="Class">
+      <features>name</features>
+      <features>label</features>
+    </wizard>
+    <form title="Class">
+      <sections title="Shown as">
+        <fields feature="name" label="Class"/>
+        <fields feature="label"/>
+        <fields feature="tooltip"/>
+      </sections>
+      <sections title="Called">
+        <fields feature="displayName"/>
+        <fields feature="pluralName"/>
+        <fields feature="description" widget="multiLine"/>
+      </sections>
+    </form>
+  </forms>
+  <tables name="ClassLanguage">
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="label"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="tooltip"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="image"/>
-    <wizard title="Class"><features>name</features><features>label</features></wizard>
-    <form title="Class">
-      <sections title="Shown as"><fields feature="name" label="Class"/><fields feature="label"/><fields feature="tooltip"/><fields feature="image"/></sections>
-      <sections title="Called"><fields feature="displayName"/><fields feature="pluralName"/><fields feature="description" widget="multiLine"/></sections>
-      <sections title="Navigator" columns="2"><fields feature="hidden"/><fields feature="groupReferences"/></sections>
-    </form>
-  </classes>
-  <classes name="FeatureSettings" label="&lt;bold>{name}&lt;/bold>">
-    <wizard title="Feature"><features>name</features></wizard>
-  </classes>
-  <classes name="FeatureColumn" label="{feature}"/>
-  <classes name="LabelColumn" label="{^.name}: label"/>
-  <classes name="WizardPage" label="{title}[ &lt;qualifier>{features}&lt;/qualifier>]"/>
-  <classes name="Section" label="{title}"/>
-  <classes name="Field" label="{feature}[ &lt;qualifier>{label}&lt;/qualifier>]"/>
-  <classes name="NavigatorTab" label="{title}[ &lt;qualifier>{references}&lt;/qualifier>]"/>
-  <classes name="DecoratorSettings" label="{image} when {condition}"/>
-  <classes name="FilterSettings" label="{name}[ &lt;qualifier>when {condition}&lt;/qualifier>]"/>
-  <classes name="ActionSettings" label="{label}[ &lt;qualifier>{values}&lt;/qualifier>]"/>
-  <classes name="EnumSettings" label="&lt;bold>{name}&lt;/bold>"/>
-  <classes name="LiteralSettings" label="{name}[ &lt;qualifier>{displayName}&lt;/qualifier>]"/>
-  <classes name="PreferenceSettings" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]"/>
-  <classes name="DiagramSettings" label="{name}"/>
-  <classes name="NodeSettings" label="{path}"/>
-  <classes name="EdgeSettings" label="{source}.{reference}"/>
-  <classes name="StyleSettings" label="when {condition}"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="displayName"/>
+  </tables>
 </vernacular:VernacularModel>

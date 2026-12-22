@@ -25,6 +25,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
@@ -41,14 +42,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFile;
+import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses;
+import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses.Subject;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileForm;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -61,6 +66,7 @@ class ModelFileEditorTest {
 
 	private final ModelDocument document = ModelFile.getDocument();
 	private ModelFileNavigator navigator;
+	private ModelFileClasses classes;
 	private ModelFileForm form;
 	private Path file;
 
@@ -80,6 +86,7 @@ class ModelFileEditorTest {
 		ModelFile.setTarget(Library.PACKAGE);
 		assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity());
 		navigator = (ModelFileNavigator) page().showView(ModelFileNavigator.ID);
+		classes = (ModelFileClasses) page().showView(ModelFileClasses.ID);
 		form = (ModelFileForm) page().showView(ModelFileForm.ID, null, IWorkbenchPage.VIEW_VISIBLE);
 		settle();
 	}
@@ -91,34 +98,75 @@ class ModelFileEditorTest {
 	}
 
 	@Test
-	void showsTheFileAsATree() {
-		assertEquals(List.of("Classes", "Enumerations", "Preferences"),
+	void showsATabForEachContext() {
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Tables", "Diagrams", "Actions", "Preferences"),
 				navigator.getTabs().stream().map(tab -> tab.title()).toList());
+		navigator.showTab(navigator.getTabs().get(3));
 		TreeViewer viewer = navigator.getViewer();
 		viewer.expandAll();
-		List<String> texts = new ArrayList<>();
-		collect(viewer.getTree().getItems(), texts);
-		assertTrue(texts.containsAll(List.of("Library {name}", "Holdings books", "Details", "Catalog",
-				"author.bookCount Books by them", "Hide Books Without an Author when no author")), texts.toString());
-		assertEquals(List.of("Book", "Library", "Writer"), java.util.Arrays.stream(viewer.getTree().getItems())
-				.map(item -> ((ClassSettings) item.getData()).getName()).toList(), "ordered by name");
+		List<String> texts = texts(viewer);
+		assertTrue(texts.containsAll(List.of("Details", "Catalog", "author.bookCount Books by them")), texts.toString());
+		assertEquals(List.of("Book", "Writer"), java.util.Arrays.stream(viewer.getTree().getItems())
+				.map(item -> ((ClassEntry) item.getData()).getName()).toList(), "ordered by name");
+	}
+
+	@Test
+	void showsTheFileByClass() {
+		TreeViewer viewer = classes.getViewer();
+		assertEquals(List.of("Library", "Writer", "Book", "Category"), roots(viewer), "the model's own order");
+		TreeItem book = viewer.getTree().getItem(2);
+		viewer.expandAll();
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Tables", "Actions"),
+				java.util.Arrays.stream(book.getItems()).map(TreeItem::getText).toList());
+		List<String> texts = texts(viewer);
+		assertTrue(texts.containsAll(List.of("Hide Books Without an Author when no author", "Catalog", "isbn %isbn")),
+				texts.toString());
+
+		// What is selected here can be edited in the form.
+		page().activate(classes);
+		classes.selectReveal(new StructuredSelection(tables("Book").getColumns().get(1)));
+		settle();
+		assertEquals(List.of("title", "isbn", "pages", "category", "author"), offered(P.getFeatureColumn_Feature()));
+	}
+
+	@Test
+	void customizesAClassInAnotherContextAndFollowsRenames() {
+		TreeViewer viewer = classes.getViewer();
+		Subject writer = (Subject) viewer.getTree().getItem(1).getData();
+		assertEquals(List.of("Icons", "Navigation", "Tables", "Diagrams", "Actions"),
+				ModelFileClasses.missing(writer).stream().map(DisplayNames::name).toList());
+		classes.customize(writer, P.getVernacularModel_Icons());
+		settle();
+		viewer.expandAll();
+		assertEquals(List.of("Language", "Icons", "Forms"),
+				java.util.Arrays.stream(viewer.getTree().getItem(1).getItems()).map(TreeItem::getText).toList());
+
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, tables("Book"), P.getClassEntry_Name(), "Bok"));
+		settle();
+		assertEquals(List.of("Library", "Writer", "Book", "Category", "Bok not in the model"), roots(viewer));
+		domain.getCommandStack().undo();
+		domain.getCommandStack().undo();
+		settle();
+		assertEquals(List.of("Library", "Writer", "Book", "Category"), roots(viewer));
+		assertEquals(2, viewer.getTree().getItem(1).getItemCount());
 	}
 
 	@Test
 	void offersTheModelsNames() {
-		select(book());
-		assertEquals(List.of("Library", "Writer", "Book"), offered(P.getClassSettings_Name()));
-		select(book().getColumns().get(1));
+		select(tables("Book"));
+		assertEquals(List.of("Library", "Writer", "Book"), offered(P.getClassEntry_Name()));
+		select(tables("Book").getColumns().get(1));
 		assertEquals(List.of("title", "isbn", "pages", "category", "author"), offered(P.getFeatureColumn_Feature()));
 	}
 
 	@Test
 	void editsUndoAndSaveAFileThatStillLoads() throws Exception {
 		EditingDomain domain = document.getEditingDomain();
-		int before = book().getColumns().size();
-		domain.getCommandStack().execute(AddCommand.create(domain, book(), P.getClassSettings_Columns(),
+		int before = tables("Book").getColumns().size();
+		domain.getCommandStack().execute(AddCommand.create(domain, tables("Book"), P.getClassTables_Columns(),
 				VernacularFactory.eINSTANCE.createFeatureColumn()));
-		FeatureColumn column = (FeatureColumn) book().getColumns().get(before);
+		FeatureColumn column = (FeatureColumn) tables("Book").getColumns().get(before);
 		select(column);
 		Combo feature = combo(P.getFeatureColumn_Feature());
 		feature.setText("title");
@@ -140,9 +188,19 @@ class ModelFileEditorTest {
 		return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 	}
 
-	private static ClassSettings book() {
-		return ModelFile.getModel().getClasses().stream().filter(c -> "Book".equals(c.getName())).findFirst()
+	private static ClassTables tables(String className) {
+		return ModelFile.getModel().getTables().stream().filter(c -> className.equals(c.getName())).findFirst()
 				.orElseThrow();
+	}
+
+	private static List<String> roots(TreeViewer viewer) {
+		return java.util.Arrays.stream(viewer.getTree().getItems()).map(TreeItem::getText).toList();
+	}
+
+	private static List<String> texts(TreeViewer viewer) {
+		List<String> texts = new ArrayList<>();
+		collect(viewer.getTree().getItems(), texts);
+		return texts;
 	}
 
 	private void select(EObject object) {

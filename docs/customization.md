@@ -1949,8 +1949,8 @@ one document per window, where an IDE has many open files.
   Vernacular application, with only labels, forms and a navigator declared, and records what is
   awkward. The rest of this design is checked against it before the work goes on.
 - **Names stay in the file.** Files go on referring to the model by name, never by reference, so
-  Update to Current Model Version works as it does. The file's shape may change (see [Bounded
-  contexts](#bounded-contexts)).
+  Update to Current Model Version works as it does. The file's shape follows its [bounded
+  contexts](#bounded-contexts).
 - **References derived from the names.** The metamodel gains references that are derived and never
   saved, such as a class entry's `target`, an `EClass`, and a column's `target`, an
   `EStructuralFeature`. Reading one looks the name up in the application's model; setting one writes
@@ -2016,43 +2016,55 @@ already offers the application's classes and features for an attribute, so choic
 | No suggestions for a list of names | A tab's references and a page's features are typed as text | The values editor |
 | A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
 | Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
-| Tabs reach only the root's lists | A tab can't collect every class's wizards or diagrams | The model's shape, below |
+| Tabs reach only the root's lists | A tab couldn't collect every class's wizards or diagrams | Done: the model's shape, below |
+| A tree can't be organized by names | The view by class is a view in code, since its classes aren't objects of the file | The application as the domain |
 | Saving rewrites the file | Comments are lost, elements move and default values are left out | The workbench's save |
 
 #### Bounded contexts
 
-`ClassSettings` holds everything about a class, so the tree has every concern under every class, and
-no navigator tab can show one concern. The metamodel divides cleanly, though: each setting belongs to
-one context, and contexts share only the names of the model's classes and features, and the language
-of conditions and paths.
+The model file is divided into bounded contexts. Each setting belongs to one context, and contexts
+share only the names of the model's classes and features, and the language of conditions and paths.
+The file format follows them: the root has a list for each context, and a class has an entry of its
+own in each context that says something about it. Until now one `ClassSettings` held everything
+about a class, so the tree had every concern under every class, and no navigator tab could show one
+concern.
 
-| Context, and its tab | What it decides | From today's metamodel |
-|---|---|---|
-| **Domain** (read-only) | What there is to present: packages, classes, features, enums | The application's Ecore model |
-| **Language** | What things are called | `label`, `tooltip`, `displayName`, `pluralName`, `description`, literals |
-| **Icons** | What things look like | `image`, `decorators`; stage 32's designs and palette |
-| **Navigation** | How users find things | `navigator`, `grouping`, `partitioning`, `order`, `filters`, `hidden`, `groupReferences`, `treeColumns` |
-| **Forms** | How things are filled in | `wizard`, `form`, `editor`, `readOnlyWhen` |
-| **Tables** | How lists are compared | `columns` |
-| **Diagrams** | How things are drawn | `diagrams` |
-| **Actions** | What users can do | `actions` |
-| **Preferences** | What users can set | `preferences` |
+| Context, and its tab | What it decides | Entries in the file | What they hold |
+|---|---|---|---|
+| **Domain** (read-only) | What there is to present: packages, classes, features, enums | None: the application's Ecore model | |
+| **Language** | What things are called | `ClassLanguage`, `FeatureLanguage`, `EnumLanguage` | `label`, `tooltip`, `displayName`, `pluralName`, `description`, literals |
+| **Icons** | What things look like | `ClassIcons` | `image`, `decorators`; stage 32's designs and palette |
+| **Navigation** | How users find things | `ClassNavigation`, `FeatureNavigation` | `tabs`, `filters`, `hidden`, `groupReferences`; `grouping`, `partitioning`, `order` |
+| **Forms** | How things are filled in | `ClassForms`, `FeatureForms` | `wizard`, `form`; `editor`, `readOnlyWhen` |
+| **Tables** | How lists are shown | `ClassTables` | `columns`, `treeColumns` |
+| **Diagrams** | How things are drawn | `ClassDiagrams` | `diagrams` |
+| **Actions** | What users can do | `ClassActions` | `actions` |
+| **Preferences** | What users can set | `PreferenceSettings` | |
 
 Validation rules, which are annotations today, could become a context later.
 
-- **Aggregates.** Each context has its own root and its own entry for a class, such as a `ClassForm`
-  with its pages, which refers to the class by name. A change to one context never touches another.
+- **Aggregates.** A class's entry in a context, such as a `ClassForms` with its pages, is an aggregate
+  that refers to the class by name. A change to one context never touches another.
 - **Shared kernel.** The Domain context, conditions, paths and templates are shared by all, and
   belong to none.
 - **Across contexts.** From a class in the Domain tab, a developer goes to its entry in any
   context, and sees which contexts customize it.
 
-**Open: the file's shape.** Either the file format follows the contexts, with one containment per
-context at its root, or the format stays and the workbench shows contexts as views computed over it.
-The first is proposed. Vernacular's tabs, forms, New menus and undo then work on the file's own
-objects, and a team can keep contexts in files of their own. It changes the format, the loaders in
-Java and TypeScript, the move tool, the generators and their starters, and a Cambium migrator upgrades files. The second keeps the format, but a
-computed model that writes to another is something Vernacular's documents can't do today.
+- **Run time is unchanged.** The loaders combine the contexts into the same `FileSettings` as before,
+  so readers such as `Presentation` and `TableColumns` don't know about them.
+- **No migrator.** Vernacular has no users yet, so files in the earlier shape are not upgraded and the
+  format's version stays 1.0. This repository's files were converted.
+
+**Two views of one file.** Developers think by concern and by class, so the workbench shows both, over
+the same objects:
+
+- **By context**, the navigator's tabs: every form of the application together, every diagram together.
+- **By class**, a tree of the application's own model: every class and enum, customized or not, with its
+  entry in each context below it. Customize adds an entry in a context that has none, as one undoable
+  command. A name in the file that the model doesn't have is listed last, marked as not in the model.
+
+Selecting an entry in either edits it in the same form. The prototype has both; its Classes view is
+the start of the application as the domain, which adds features and what each setting inherits.
 
 #### Live testing
 

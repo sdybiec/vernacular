@@ -93,23 +93,23 @@ export function starterFile(pkg: PackageInfo): string {
     `    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"`,
     `    packageURI="${xml(presentationPackageURI(pkg))}"${version !== null ? ` modelVersion="${version}"` : ""}>`,
   ];
-  for (const each of entries(pkg)) {
-    const head = `  <classes name="${xml(each.name)}"${each.label !== null ? ` label="${xml(each.label)}"` : ""}`;
-    if (each.columns.length === 0 && each.pages.length === 0) {
-      out.push(`${head}/>`);
-      continue;
-    }
-    out.push(`${head}>`);
-    if (each.columns.length > 0) {
-      out.push(`    <columns xsi:type="vernacular:LabelColumn"/>`);
-      each.columns.forEach((column) => out.push(`    <columns xsi:type="vernacular:FeatureColumn" feature="${xml(column)}"/>`));
-    }
+  const classes = entries(pkg);
+  for (const each of classes.filter(({ label }) => label !== null)) {
+    out.push(`  <language name="${xml(each.name)}" label="${xml(each.label!)}"/>`);
+  }
+  for (const each of classes.filter(({ pages }) => pages.length > 0)) {
+    out.push(`  <forms name="${xml(each.name)}">`);
     for (const page of each.pages) {
       out.push(`    <wizard title="${xml(page.title)}">`);
       page.features.forEach((feature) => out.push(`      <features>${xml(feature)}</features>`));
       out.push(`    </wizard>`);
     }
-    out.push(`  </classes>`);
+    out.push(`  </forms>`);
+  }
+  for (const each of classes.filter(({ columns }) => columns.length > 0)) {
+    out.push(`  <tables name="${xml(each.name)}">`, `    <columns xsi:type="vernacular:LabelColumn"/>`);
+    each.columns.forEach((column) => out.push(`    <columns xsi:type="vernacular:FeatureColumn" feature="${xml(column)}"/>`));
+    out.push(`  </tables>`);
   }
   out.push(
     `  <!-- An example preference, used by nothing yet, to show the form: it appears under`,

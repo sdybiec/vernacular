@@ -95,16 +95,20 @@ ${body}
 test("every mistake is reported, with suggestions", async () => {
   assert.deepEqual(
     await problems(file(`
-  <classes name="Bok"/>
-  <classes name="Book" label="{titel}">
-    <columns xsi:type="vernacular:FeatureColumn" feature="pagez"/>
+  <language name="Bok"/>
+  <language name="Book" label="{titel}">
     <features name="isbn" displayName="%missing"/>
-  </classes>`), [""]),
+  </language>
+  <tables name="Book">
+    <columns xsi:type="vernacular:FeatureColumn" feature="pagez"/>
+  </tables>
+  <tables name="Book"/>`), [""]),
     [
       "there is no class 'Bok' in library; did you mean 'Book'?",
       "Book's label: " + (await labelError()),
-      "Book's columns: Book has no feature 'pagez'; did you mean 'pages'?",
       "Book.isbn's name: library.properties has no key 'missing'",
+      "Book's columns: Book has no feature 'pagez'; did you mean 'pages'?",
+      "class Book has two tables entries",
     ],
   );
 });
@@ -138,17 +142,17 @@ test("a file for another package, or no model file at all, is refused", async ()
 
 test("form fields must be features a form can show", async () => {
   const [message] = await problems(file(`
-  <classes name="Library">
+  <forms name="Library">
     <form><features>books</features></form>
-  </classes>`));
+  </forms>`));
   assert.equal(message, "Library's form: 'books' cannot be shown on a form: only changeable attributes and non-containment references can");
 });
 
 test("a wizard may not name a many-valued feature", async () => {
   const [message] = await problems(file(`
-  <classes name="Library">
+  <forms name="Library">
     <wizard><features>books</features></wizard>
-  </classes>`));
+  </forms>`));
   assert.equal(message, "Library's wizard: 'books' cannot be filled in: only changeable, single-valued attributes and references can");
 });
 
@@ -157,10 +161,10 @@ test("tree columns may name features of any class below", async () => {
   const settings = await loadVernacularFiles(ePackage, {
     uri: LIBRARIAN_FILE,
     contents: file(`
-  <classes name="Library">
+  <tables name="Library">
     <treeColumns xsi:type="vernacular:LabelColumn"/>
     <treeColumns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
-  </classes>`),
+  </tables>`),
   });
   FileSettings.unregister(ePackage);
   assert.equal(settings.treeColumnsOf(eClass(ePackage, "Library")).length, 2);

@@ -81,6 +81,18 @@ class FileChecksTest {
 	}
 
 	@Test
+	void aMistakeIsMarkedInTheContextItIsIn() throws Exception {
+		model("2.0.0", "title");
+		String text = new String(vernacularText("2.0.0", "Book", "titel"), StandardCharsets.UTF_8).replace(
+				"  <forms name=\"Book\">", "  <language name=\"Book\" label=\"{title}\"/>\n  <forms name=\"Book\">");
+		IFile file = file("app/shelf.vernacular", text.getBytes(StandardCharsets.UTF_8));
+		FileChecks.check(file);
+		List<String> markers = markers(file);
+		assertEquals(1, markers.size(), markers::toString);
+		assertTrue(markers.get(0).startsWith("error, line 7: Book has no feature 'titel'"), markers::toString);
+	}
+
+	@Test
 	void theNewestModelVersionInTheWorkspaceIsUsed() throws Exception {
 		model("1.0.0", "name");
 		model("10.0.0", "title");
@@ -172,9 +184,9 @@ class FileChecksTest {
 				<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
 				    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
 				    packageURI="http://www.example.org/shelf" modelVersion="%s">
-				  <classes name="%s">
+				  <forms name="%s">
 				    <features name="%s" editor="multiLine"/>
-				  </classes>
+				  </forms>
 				</vernacular:VernacularModel>
 				""".formatted(version, className, feature)).getBytes(StandardCharsets.UTF_8);
 	}

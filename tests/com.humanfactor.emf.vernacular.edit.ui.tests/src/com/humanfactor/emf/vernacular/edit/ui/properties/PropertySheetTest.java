@@ -223,13 +223,13 @@ class PropertySheetTest {
 		com.humanfactor.emf.vernacular.model.VernacularModel file = com.humanfactor.emf.vernacular.model.VernacularFactory.eINSTANCE
 				.createVernacularModel();
 		file.setPackageURI("test:editions");
-		com.humanfactor.emf.vernacular.model.ClassSettings entry = com.humanfactor.emf.vernacular.model.VernacularFactory.eINSTANCE
-				.createClassSettings();
+		com.humanfactor.emf.vernacular.model.ClassForms entry = com.humanfactor.emf.vernacular.model.VernacularFactory.eINSTANCE
+				.createClassForms();
 		entry.setName("Edition");
-		file.getClasses().add(entry);
+		file.getForms().add(entry);
 		for (String[] setting : new String[][] { { "notes", "suggest" }, { "cover", "suggest" } }) {
-			com.humanfactor.emf.vernacular.model.FeatureSettings feature = com.humanfactor.emf.vernacular.model.VernacularFactory.eINSTANCE
-					.createFeatureSettings();
+			com.humanfactor.emf.vernacular.model.FeatureForms feature = com.humanfactor.emf.vernacular.model.VernacularFactory.eINSTANCE
+					.createFeatureForms();
 			feature.setName(setting[0]);
 			feature.setEditor(setting[1]);
 			entry.getFeatures().add(feature);

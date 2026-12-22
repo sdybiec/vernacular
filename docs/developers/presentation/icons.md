@@ -31,9 +31,9 @@ Paths are model paths, so `author.name`, `^.open` and `books*` work too, and ico
 when anything on them changes. In the Vernacular model file:
 
 ```xml
-<classes name="Book">
+<icons name="Book">
   <decorators condition="no author" image="icons/no-author.png" corner="bottomRight"/>
-</classes>
+</icons>
 ```
 
 As an annotation, `decorators` lists them separated by `;`:

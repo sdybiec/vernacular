@@ -56,6 +56,9 @@ public final class FileChecks {
 	public static final String MARKER = "com.humanfactor.emf.vernacular.file.ui.problem";
 
 	private static final Pattern QUOTED = Pattern.compile("'([^']+)'");
+	/** The start of a class's or enumeration's entry in a context, with its name. */
+	private static final Pattern ENTRY = Pattern.compile(
+			"<(?:language|enums|icons|navigation|forms|tables|diagrams|actions)\\s[^>]*?name=\"([^\"]*)\"");
 
 	/** Packages read from {@code .ecore} files, kept until a file changes. */
 	private static final Map<IFile, Cached> MODELS = new HashMap<>();
@@ -204,23 +207,38 @@ public final class FileChecks {
 	 * line if neither is found.
 	 */
 	static int location(String text, String message, EPackage ePackage) {
-		int from = 0;
+		Matcher matcher = QUOTED.matcher(message);
+		String quoted = matcher.find() ? matcher.group(1) : null;
 		int space = message.indexOf(' ');
 		String first = (space < 0 ? message : message.substring(0, space)).split("[.']")[0];
+		int entry = -1;
 		if (!first.isEmpty() && ePackage.getEClassifier(first) != null) {
-			int found = lineIndex(text, "name=\"" + first + "\"", 0);
-			if (found >= 0) {
-				from = found;
+			// The class has an entry in each context: the mistake is in the one that holds the quoted name.
+			String name = "name=\"" + first + "\"";
+			String[] lines = text.split("\n", -1);
+			for (int start = lineIndex(text, name, 0); start >= 0; start = lineIndex(text, name, start + 1)) {
+				if (entry < 0) {
+					entry = start;
+				}
+				int found = quoted == null ? -1 : lineIndex(text, quoted, start);
+				if (found >= 0 && found < entryEnd(lines, start, ePackage)) {
+					return found + 1;
+				}
 			}
 		}
-		Matcher quoted = QUOTED.matcher(message);
-		if (quoted.find()) {
-			int found = lineIndex(text, quoted.group(1), from);
-			if (found >= 0) {
-				return found + 1;
+		int found = quoted == null ? -1 : lineIndex(text, quoted, Math.max(entry, 0));
+		return (found >= 0 ? found : Math.max(entry, 0)) + 1;
+	}
+
+	/** The line of the next class's or enumeration's entry after one, or the number of lines. */
+	private static int entryEnd(String[] lines, int start, EPackage ePackage) {
+		for (int i = start + 1; i < lines.length; i++) {
+			Matcher entry = ENTRY.matcher(lines[i]);
+			if (entry.find() && ePackage.getEClassifier(entry.group(1)) != null) {
+				return i;
 			}
 		}
-		return from + 1;
+		return lines.length;
 	}
 
 	private static int line(String text, String name, int from) {

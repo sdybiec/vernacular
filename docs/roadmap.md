@@ -509,7 +509,7 @@ Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-w
 |---|---|
 | ✅ | Design note and roadmap |
 | ✅ | Prototype: Librarian's model file open in a standalone Vernacular application, and what it shows about this design |
-| | The model file's bounded contexts, as navigator tabs |
+| ✅ | The model file's bounded contexts, as navigator tabs, and a view of the file by the application's classes |
 | | The gaps the prototype found in Vernacular: settings that change in open views, valid settings applied beside mistakes, problems on objects, one registry of value editors |
 | | References derived from the model file's names, and pickers for them |
 | | The application as the domain: every class, feature and enum, customized or not |

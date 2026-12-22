@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -42,7 +43,8 @@ import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.PresentationMove;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFileException;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
@@ -304,11 +306,18 @@ class DiagramsTest {
 		return model;
 	}
 
-	private ClassSettings entry(VernacularModel model, String className) {
-		ClassSettings entry = FILES.createClassSettings();
-		entry.setName(className);
-		model.getClasses().add(entry);
-		return entry;
+	private static ClassDiagrams diagrams(VernacularModel model, String className) {
+		return entry(model.getDiagrams(), className, FILES::createClassDiagrams);
+	}
+
+	/** A context's entry for a class, added if the context has none. */
+	private static <E extends ClassEntry> E entry(List<E> entries, String className, Supplier<E> create) {
+		return entries.stream().filter(e -> className.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(className);
+			entries.add(entry);
+			return entry;
+		});
 	}
 
 	private static NodeSettings node(String path) {
@@ -342,7 +351,7 @@ class DiagramsTest {
 		authorEdge.setLineStyle(com.humanfactor.emf.vernacular.model.LineStyle.DOTTED);
 		authorEdge.setArrow(com.humanfactor.emf.vernacular.model.ArrowStyle.NONE);
 		diagram.getEdges().add(authorEdge);
-		entry(model, "Library").getDiagrams().add(diagram);
+		diagrams(model, "Library").getDiagrams().add(diagram);
 		annotate(library, "Writers and books: nodes writers");
 
 		VernacularFiles.register(shelf, model);
@@ -365,7 +374,6 @@ class DiagramsTest {
 	@Test
 	void mistakesInTheFileAreReported() {
 		VernacularModel model = file();
-		ClassSettings entry = entry(model, "Library");
 		DiagramSettings unnamed = FILES.createDiagramSettings();
 		unnamed.getNodes().add(node("books"));
 		DiagramSettings badPath = FILES.createDiagramSettings();
@@ -385,7 +393,7 @@ class DiagramsTest {
 		style.setCondition("lots");
 		styled.getStyles().add(style);
 		badStyle.getNodes().add(styled);
-		entry.getDiagrams().addAll(List.of(unnamed, badPath, badEdge, badStyle));
+		diagrams(model, "Library").getDiagrams().addAll(List.of(unnamed, badPath, badEdge, badStyle));
 
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shelf, model));
@@ -410,7 +418,7 @@ class DiagramsTest {
 
 		assertEquals(List.of("Library: diagram"), result.moved());
 		assertNull(library.getEAnnotation(Presentation.SOURCE));
-		DiagramSettings moved = file.getClasses().get(0).getDiagrams().get(0);
+		DiagramSettings moved = file.getDiagrams().get(0).getDiagrams().get(0);
 		assertEquals("Writers and books", moved.getName());
 		assertEquals(com.humanfactor.emf.vernacular.model.DiagramLayout.GRID, moved.getLayout());
 		assertEquals(List.of("writers", "books"), moved.getNodes().stream().map(NodeSettings::getPath).toList());

@@ -31,9 +31,9 @@ import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
-import com.humanfactor.emf.vernacular.model.EnumSettings;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.EnumLanguage;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.model.provider.VernacularItemProviderAdapterFactory;
@@ -63,17 +63,22 @@ public final class ModelFile {
 		target = ePackage;
 	}
 
+	/** The model that the open file presents, or {@code null}. */
+	public static EPackage getTarget() {
+		return target;
+	}
+
 	private static ValueEditors createEditors() {
 		VernacularPackage p = VernacularPackage.eINSTANCE;
 		ValueEditor features = suggest(settings -> featuresOf(settings));
 		return ValueEditors.fromAnnotations()
-				.feature(p.getClassSettings_Name(), suggest(settings -> classifiers(EClass.class)))
-				.feature(p.getEnumSettings_Name(), suggest(settings -> classifiers(EEnum.class)))
-				.feature(p.getLiteralSettings_Name(), suggest(ModelFile::literalsOf))
-				.feature(p.getFeatureSettings_Name(), features)
+				.feature(p.getClassEntry_Name(), suggest(settings -> classifiers(EClass.class)))
+				.feature(p.getEnumLanguage_Name(), suggest(settings -> classifiers(EEnum.class)))
+				.feature(p.getLiteralLanguage_Name(), suggest(ModelFile::literalsOf))
+				.feature(p.getFeatureEntry_Name(), features)
 				.feature(p.getFeatureColumn_Feature(), features)
 				.feature(p.getField_Feature(), features)
-				.feature(p.getFeatureSettings_Order(), suggest(ModelFile::orderedBy));
+				.feature(p.getFeatureNavigation_Order(), suggest(ModelFile::orderedBy));
 	}
 
 	private static ValueEditor suggest(Function<EObject, List<String>> names) {
@@ -92,8 +97,8 @@ public final class ModelFile {
 	/** The class a setting is about: that of the class entry it is in. */
 	private static EClass classOf(EObject settings) {
 		for (EObject o = settings; o != null; o = o.eContainer()) {
-			if (o instanceof ClassSettings classSettings) {
-				return classSettings.getName() != null && target.getEClassifier(classSettings.getName()) instanceof EClass c
+			if (o instanceof ClassEntry entry) {
+				return entry.getName() != null && target.getEClassifier(entry.getName()) instanceof EClass c
 						? c : null;
 			}
 		}
@@ -102,7 +107,7 @@ public final class ModelFile {
 
 	private static List<String> orderedBy(EObject settings) {
 		EClass owner = classOf(settings);
-		String name = ((FeatureSettings) settings).getName();
+		String name = ((FeatureEntry) settings).getName();
 		EStructuralFeature feature = owner == null || name == null ? null : owner.getEStructuralFeature(name);
 		List<String> names = new ArrayList<>(List.of("label"));
 		if (feature != null && feature.getEType() instanceof EClass type) {
@@ -112,7 +117,7 @@ public final class ModelFile {
 	}
 
 	private static List<String> literalsOf(EObject settings) {
-		return settings.eContainer() instanceof EnumSettings owner && owner.getName() != null
+		return settings.eContainer() instanceof EnumLanguage owner && owner.getName() != null
 				&& target.getEClassifier(owner.getName()) instanceof EEnum eEnum
 						? eEnum.getELiterals().stream().map(ENamedElement::getName).toList() : List.of();
 	}

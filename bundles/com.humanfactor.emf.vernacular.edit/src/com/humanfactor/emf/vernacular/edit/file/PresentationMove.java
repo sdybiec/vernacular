@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
@@ -38,15 +39,24 @@ import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.model.ClassActions;
+import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassForms;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
 import com.humanfactor.emf.vernacular.model.Grouping;
@@ -208,54 +218,53 @@ public final class PresentationMove {
 			if (value == null) {
 				continue;
 			}
-			ClassSettings entry = classEntry(eClass);
 			String what = name + ": " + key;
 			try {
 				boolean set = switch (key) {
 				case Presentation.LABEL -> {
-					boolean free = entry.getLabel() == null;
+					boolean free = language(eClass).getLabel() == null;
 					if (free) {
-						entry.setLabel(value);
+						language(eClass).setLabel(value);
 					}
 					yield free;
 				}
 				case Presentation.TOOLTIP -> {
-					boolean free = entry.getTooltip() == null;
+					boolean free = language(eClass).getTooltip() == null;
 					if (free) {
-						entry.setTooltip(value);
+						language(eClass).setTooltip(value);
 					}
 					yield free;
 				}
 				case Presentation.IMAGE -> {
-					boolean free = entry.getImage() == null;
+					boolean free = icons(eClass).getImage() == null;
 					if (free) {
-						entry.setImage(relocate(value.strip()));
+						icons(eClass).setImage(relocate(value.strip()));
 					}
 					yield free;
 				}
-				case Presentation.DECORATORS -> fill(entry.getDecorators(), decorators(eClass, value));
+				case Presentation.DECORATORS -> fill(icons(eClass).getDecorators(), decorators(eClass, value));
 				case Presentation.HIDDEN -> {
-					boolean free = entry.getHidden() == null;
+					boolean free = navigation(eClass).getHidden() == null;
 					if (free) {
-						entry.setHidden(Boolean.valueOf(value.strip()));
+						navigation(eClass).setHidden(Boolean.valueOf(value.strip()));
 					}
 					yield free;
 				}
-				case Presentation.FILTERS -> fill(entry.getFilters(), filters(eClass, value));
-				case Interaction.ACTIONS -> fill(entry.getActions(), actions(eClass, value));
+				case Presentation.FILTERS -> fill(navigation(eClass).getFilters(), filters(eClass, value));
+				case Interaction.ACTIONS -> fill(actions(eClass).getActions(), actions(eClass, value));
 				case Presentation.GROUP_REFERENCES -> {
-					boolean free = entry.getGroupReferences() == null;
+					boolean free = navigation(eClass).getGroupReferences() == null;
 					if (free) {
-						entry.setGroupReferences(Boolean.valueOf(value.strip()));
+						navigation(eClass).setGroupReferences(Boolean.valueOf(value.strip()));
 					}
 					yield free;
 				}
-				case "navigator" -> fill(entry.getNavigator(), tabs(value));
-				case "columns" -> fill(entry.getColumns(), columns(value));
-				case "treeColumns" -> fill(entry.getTreeColumns(), columns(value));
-				case "form" -> fill(entry.getForm(), pages(value));
-				case Diagrams.KEY -> fill(entry.getDiagrams(), diagrams(eClass, value));
-				default -> fill(entry.getWizard(), pages(value));
+				case "navigator" -> fill(navigation(eClass).getTabs(), tabs(value));
+				case "columns" -> fill(tables(eClass).getColumns(), columns(value));
+				case "treeColumns" -> fill(tables(eClass).getTreeColumns(), columns(value));
+				case "form" -> fill(forms(eClass).getForm(), pages(value));
+				case Diagrams.KEY -> fill(diagrams(eClass).getDiagrams(), diagrams(eClass, value));
+				default -> fill(forms(eClass).getWizard(), pages(value));
 				};
 				done(eClass, key, what, set);
 			} catch (IllegalArgumentException e) {
@@ -366,29 +375,28 @@ public final class PresentationMove {
 			if (value == null) {
 				continue;
 			}
-			FeatureSettings entry = featureEntry(eClass, feature);
 			String what = eClass.getName() + "." + feature.getName() + ": " + key;
 			try {
 				boolean set = switch (key) {
 				case Presentation.GROUP -> {
-					boolean free = entry.getGrouping() == null;
+					boolean free = featureNavigation(eClass, feature).getGrouping() == null;
 					if (free) {
-						entry.setGrouping(grouping(value));
+						featureNavigation(eClass, feature).setGrouping(grouping(value));
 					}
 					yield free;
 				}
 				case Presentation.PARTITION -> {
-					boolean free = entry.getPartitioning() == null;
+					boolean free = featureNavigation(eClass, feature).getPartitioning() == null;
 					if (free) {
-						entry.setPartitioning(partitioning(value));
+						featureNavigation(eClass, feature).setPartitioning(partitioning(value));
 					}
 					yield free;
 				}
 				case Presentation.READ_ONLY_WHEN -> {
 					com.humanfactor.emf.vernacular.edit.decorate.Condition.parse(feature.getEContainingClass(), value); // fail early
-					boolean free = entry.getReadOnlyWhen() == null;
+					boolean free = featureForms(eClass, feature).getReadOnlyWhen() == null;
 					if (free) {
-						entry.setReadOnlyWhen(value.strip());
+						featureForms(eClass, feature).setReadOnlyWhen(value.strip());
 					}
 					yield free;
 				}
@@ -397,16 +405,16 @@ public final class PresentationMove {
 						throw new IllegalArgumentException("only a reference's values can be ordered");
 					}
 					TreeOrder.parse(reference.getEReferenceType(), value); // fail early
-					boolean free = entry.getOrder() == null;
+					boolean free = featureNavigation(eClass, feature).getOrder() == null;
 					if (free) {
-						entry.setOrder(value.strip());
+						featureNavigation(eClass, feature).setOrder(value.strip());
 					}
 					yield free;
 				}
 				default -> {
-					boolean free = entry.getEditor() == null;
+					boolean free = featureForms(eClass, feature).getEditor() == null;
 					if (free) {
-						entry.setEditor(value.strip());
+						featureForms(eClass, feature).setEditor(value.strip());
 					}
 					yield free;
 				}
@@ -469,28 +477,65 @@ public final class PresentationMove {
 		}
 	}
 
-	private ClassSettings classEntry(EClass eClass) {
-		for (ClassSettings entry : file.getClasses()) {
+	private ClassLanguage language(EClass eClass) {
+		return entry(file.getLanguage(), eClass, FILES::createClassLanguage);
+	}
+
+	private ClassIcons icons(EClass eClass) {
+		return entry(file.getIcons(), eClass, FILES::createClassIcons);
+	}
+
+	private ClassNavigation navigation(EClass eClass) {
+		return entry(file.getNavigation(), eClass, FILES::createClassNavigation);
+	}
+
+	private ClassForms forms(EClass eClass) {
+		return entry(file.getForms(), eClass, FILES::createClassForms);
+	}
+
+	private ClassTables tables(EClass eClass) {
+		return entry(file.getTables(), eClass, FILES::createClassTables);
+	}
+
+	private ClassDiagrams diagrams(EClass eClass) {
+		return entry(file.getDiagrams(), eClass, FILES::createClassDiagrams);
+	}
+
+	private ClassActions actions(EClass eClass) {
+		return entry(file.getActions(), eClass, FILES::createClassActions);
+	}
+
+	private FeatureNavigation featureNavigation(EClass eClass, EStructuralFeature feature) {
+		return entry(navigation(eClass).getFeatures(), feature, FILES::createFeatureNavigation);
+	}
+
+	private FeatureForms featureForms(EClass eClass, EStructuralFeature feature) {
+		return entry(forms(eClass).getFeatures(), feature, FILES::createFeatureForms);
+	}
+
+	/** A context's entry for a class, added if the context has none. */
+	private static <E extends ClassEntry> E entry(List<E> entries, EClass eClass, Supplier<E> create) {
+		for (E entry : entries) {
 			if (eClass.getName().equals(entry.getName())) {
 				return entry;
 			}
 		}
-		ClassSettings entry = FILES.createClassSettings();
+		E entry = create.get();
 		entry.setName(eClass.getName());
-		file.getClasses().add(entry);
+		entries.add(entry);
 		return entry;
 	}
 
-	private FeatureSettings featureEntry(EClass eClass, EStructuralFeature feature) {
-		ClassSettings classEntry = classEntry(eClass);
-		for (FeatureSettings entry : classEntry.getFeatures()) {
+	/** An entry for a feature, added if there is none. */
+	private static <E extends FeatureEntry> E entry(List<E> entries, EStructuralFeature feature, Supplier<E> create) {
+		for (E entry : entries) {
 			if (feature.getName().equals(entry.getName())) {
 				return entry;
 			}
 		}
-		FeatureSettings entry = FILES.createFeatureSettings();
+		E entry = create.get();
 		entry.setName(feature.getName());
-		classEntry.getFeatures().add(entry);
+		entries.add(entry);
 		return entry;
 	}
 

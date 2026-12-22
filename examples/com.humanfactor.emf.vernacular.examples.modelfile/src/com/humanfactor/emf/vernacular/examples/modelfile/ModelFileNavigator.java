@@ -14,7 +14,7 @@ import org.eclipse.swt.widgets.Composite;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.ModelNavigator;
 
-/** The model file's classes, enumerations and preferences. */
+/** The model file, with a tab for each of its contexts. */
 public class ModelFileNavigator extends ModelNavigator {
 
 	public static final String ID = "com.humanfactor.emf.vernacular.examples.modelfile.navigator";

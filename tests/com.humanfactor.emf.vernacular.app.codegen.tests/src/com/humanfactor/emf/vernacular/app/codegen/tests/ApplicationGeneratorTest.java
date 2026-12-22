@@ -314,7 +314,7 @@ class ApplicationGeneratorTest {
 		Path manifest = app.resolve("META-INF/MANIFEST.MF");
 		Files.writeString(manifest, read(manifest) + "Bundle-Localization: plugin\n", StandardCharsets.UTF_8);
 		Path presentation = app.resolve("model/library.vernacular");
-		String ownPresentation = read(presentation).replace("/>", ">\n  <classes name=\"Book\" label=\"{title}\"/>\n"
+		String ownPresentation = read(presentation).replace("/>", ">\n  <language name=\"Book\" label=\"{title}\"/>\n"
 				+ "</vernacular:VernacularModel>");
 		Files.writeString(presentation, ownPresentation, StandardCharsets.UTF_8);
 		root.getProject("lib.merge.app").refreshLocal(IProject.DEPTH_INFINITE, null);

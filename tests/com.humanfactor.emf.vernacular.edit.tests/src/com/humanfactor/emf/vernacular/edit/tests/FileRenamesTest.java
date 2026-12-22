@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -26,13 +27,21 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.file.FileRenames;
+import com.humanfactor.emf.vernacular.model.ClassActions;
+import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureLanguage;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
@@ -93,16 +102,12 @@ class FileRenamesTest {
 	@Test
 	void namesStandingAloneAreMappedExactly() {
 		VernacularModel file = file();
-		ClassSettings writerSettings = classSettings(file, "Writer");
-		FeatureSettings fullName = FILES.createFeatureSettings();
-		fullName.setName("fullName");
-		FeatureSettings name = FILES.createFeatureSettings();
-		name.setName("name");
-		writerSettings.getFeatures().addAll(List.of(fullName, name));
+		FeatureLanguage fullName = featureLanguage(file, "Writer", "fullName");
+		FeatureLanguage name = featureLanguage(file, "Writer", "name");
 
 		FileRenames.Result result = FileRenames.apply(file, library, mapping());
 
-		assertEquals("Author", writerSettings.getName());
+		assertEquals("Author", file.getLanguage().get(0).getName());
 		assertEquals("name", fullName.getName(), "Writer.fullName became name");
 		assertEquals("nickname", name.getName(), "Writer.name became nickname: exact, though Book.name stays");
 		assertEquals(List.of(), result.unmapped());
@@ -112,28 +117,26 @@ class FileRenamesTest {
 	@Test
 	void templatesRenameOnlyTheNamesInsideBraces() {
 		VernacularModel file = file();
-		ClassSettings settings = classSettings(file, "Book");
-		settings.setLabel("pageCount: {pageCount}[ \\{pageCount\\} by {author.fullName}]");
-		settings.setTooltip("<bold>{^(Writer).fullName}</bold>");
+		language(file, "Book").setLabel("pageCount: {pageCount}[ \\{pageCount\\} by {author.fullName}]");
+		language(file, "Book").setTooltip("<bold>{^(Writer).fullName}</bold>");
 
 		FileRenames.apply(file, library, mapping());
 
-		assertEquals("pageCount: {pages}[ \\{pageCount\\} by {author.name}]", settings.getLabel(),
+		assertEquals("pageCount: {pages}[ \\{pageCount\\} by {author.name}]", language(file, "Book").getLabel(),
 				"text outside braces and escaped braces stay");
-		assertEquals("<bold>{^(Author).name}</bold>", settings.getTooltip());
+		assertEquals("<bold>{^(Author).name}</bold>", language(file, "Book").getTooltip());
 	}
 
 	@Test
 	void conditionsKeepPreferencesValuesAndKeywords() {
 		VernacularModel file = file();
-		ClassSettings settings = classSettings(file, "Book");
 		DecoratorSettings decorator = FILES.createDecoratorSettings();
 		decorator.setCondition("not lost and pageCount or $pageCount = pageCount");
-		settings.getDecorators().add(decorator);
+		icons(file, "Book").getDecorators().add(decorator);
 		ActionSettings action = FILES.createActionSettings();
 		action.setValues("pageCount = 0, lost = true");
 		action.setCondition("any author.books: pageCount");
-		settings.getActions().add(action);
+		actions(file, "Book").getActions().add(action);
 
 		FileRenames.apply(file, library, mapping());
 
@@ -145,13 +148,12 @@ class FileRenamesTest {
 	@Test
 	void pathsInColumnsNavigatorAndDiagramsAreRenamed() {
 		VernacularModel file = file();
-		ClassSettings settings = classSettings(file, "Shelf");
 		FeatureColumn column = FILES.createFeatureColumn();
 		column.setFeature("books.author.fullName");
-		settings.getColumns().add(column);
+		tables(file, "Shelf").getColumns().add(column);
 		NavigatorTab tab = FILES.createNavigatorTab();
 		tab.getReferences().add("books");
-		settings.getNavigator().add(tab);
+		navigation(file, "Shelf").getTabs().add(tab);
 		DiagramSettings diagram = FILES.createDiagramSettings();
 		diagram.setName("Writers");
 		NodeSettings node = FILES.createNodeSettings();
@@ -162,11 +164,9 @@ class FileRenamesTest {
 		edge.setSource("Writer");
 		edge.setReference("books");
 		diagram.getEdges().add(edge);
-		settings.getDiagrams().add(diagram);
-		FeatureSettings books = FILES.createFeatureSettings();
-		books.setName("books");
+		diagrams(file, "Shelf").getDiagrams().add(diagram);
+		FeatureNavigation books = featureNavigation(file, "Shelf", "books");
 		books.setOrder("pageCount descending");
-		settings.getFeatures().add(books);
 
 		FileRenames.apply(file, library, mapping());
 
@@ -180,12 +180,11 @@ class FileRenamesTest {
 	@Test
 	void aNameThatMapsToDifferentNamesIsListedAndLeft() {
 		VernacularModel file = file();
-		ClassSettings settings = classSettings(file, "Book");
-		settings.setLabel("{name}");
+		language(file, "Book").setLabel("{name}");
 
 		FileRenames.Result result = FileRenames.apply(file, library, mapping());
 
-		assertEquals("{name}", settings.getLabel(), "Writer.name became nickname, Book.name stayed");
+		assertEquals("{name}", language(file, "Book").getLabel(), "Writer.name became nickname, Book.name stayed");
 		assertEquals(1, result.unmapped().size(), result.unmapped().toString());
 		assertTrue(result.unmapped().get(0).startsWith("Book.label: features named name map to different names"),
 				result.unmapped().get(0));
@@ -196,16 +195,13 @@ class FileRenamesTest {
 		renames = new HashMap<>();
 		renames.put("Book/lost", null);
 		VernacularModel file = file();
-		ClassSettings settings = classSettings(file, "Book");
-		FeatureSettings lost = FILES.createFeatureSettings();
-		lost.setName("lost");
-		settings.getFeatures().add(lost);
-		settings.setLabel("{lost}");
+		FeatureLanguage lost = featureLanguage(file, "Book", "lost");
+		language(file, "Book").setLabel("{lost}");
 
 		FileRenames.Result result = FileRenames.apply(file, library, mapping());
 
 		assertEquals("lost", lost.getName());
-		assertEquals("{lost}", settings.getLabel());
+		assertEquals("{lost}", language(file, "Book").getLabel());
 		assertEquals(List.of("Book.label: lost maps to no feature", "Book.lost: lost maps to no feature"),
 				result.unmapped());
 	}
@@ -217,11 +213,55 @@ class FileRenamesTest {
 		return file;
 	}
 
-	private static ClassSettings classSettings(VernacularModel file, String name) {
-		ClassSettings settings = FILES.createClassSettings();
-		settings.setName(name);
-		file.getClasses().add(settings);
-		return settings;
+	private static ClassLanguage language(VernacularModel model, String className) {
+		return entry(model.getLanguage(), className, FILES::createClassLanguage);
+	}
+
+	private static ClassIcons icons(VernacularModel model, String className) {
+		return entry(model.getIcons(), className, FILES::createClassIcons);
+	}
+
+	private static ClassNavigation navigation(VernacularModel model, String className) {
+		return entry(model.getNavigation(), className, FILES::createClassNavigation);
+	}
+
+	private static ClassTables tables(VernacularModel model, String className) {
+		return entry(model.getTables(), className, FILES::createClassTables);
+	}
+
+	private static ClassDiagrams diagrams(VernacularModel model, String className) {
+		return entry(model.getDiagrams(), className, FILES::createClassDiagrams);
+	}
+
+	private static ClassActions actions(VernacularModel model, String className) {
+		return entry(model.getActions(), className, FILES::createClassActions);
+	}
+
+	private static FeatureLanguage featureLanguage(VernacularModel model, String className, String name) {
+		return feature(language(model, className).getFeatures(), name, FILES::createFeatureLanguage);
+	}
+
+	private static FeatureNavigation featureNavigation(VernacularModel model, String className, String name) {
+		return feature(navigation(model, className).getFeatures(), name, FILES::createFeatureNavigation);
+	}
+
+	/** A context's entry for a class, added if the context has none. */
+	private static <E extends ClassEntry> E entry(List<E> entries, String className, Supplier<E> create) {
+		return entries.stream().filter(e -> className.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(className);
+			entries.add(entry);
+			return entry;
+		});
+	}
+
+	private static <E extends FeatureEntry> E feature(List<E> entries, String name, Supplier<E> create) {
+		return entries.stream().filter(e -> name.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(name);
+			entries.add(entry);
+			return entry;
+		});
 	}
 
 	private EClass eClass(String name) {

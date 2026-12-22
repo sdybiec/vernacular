@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
@@ -54,9 +55,17 @@ import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassActions;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassForms;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.PreferenceKind;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
@@ -150,18 +159,55 @@ class VernacularFilesTest {
 		return model;
 	}
 
-	private static ClassSettings entry(VernacularModel model, String className) {
-		ClassSettings entry = FILES.createClassSettings();
-		entry.setName(className);
-		model.getClasses().add(entry);
-		return entry;
+	private static ClassLanguage language(VernacularModel model, String className) {
+		return entry(model.getLanguage(), className, FILES::createClassLanguage);
 	}
 
-	private static FeatureSettings feature(ClassSettings entry, String name) {
-		FeatureSettings feature = FILES.createFeatureSettings();
-		feature.setName(name);
-		entry.getFeatures().add(feature);
-		return feature;
+	private static ClassIcons icons(VernacularModel model, String className) {
+		return entry(model.getIcons(), className, FILES::createClassIcons);
+	}
+
+	private static ClassNavigation navigation(VernacularModel model, String className) {
+		return entry(model.getNavigation(), className, FILES::createClassNavigation);
+	}
+
+	private static ClassForms forms(VernacularModel model, String className) {
+		return entry(model.getForms(), className, FILES::createClassForms);
+	}
+
+	private static ClassTables tables(VernacularModel model, String className) {
+		return entry(model.getTables(), className, FILES::createClassTables);
+	}
+
+	private static ClassActions actions(VernacularModel model, String className) {
+		return entry(model.getActions(), className, FILES::createClassActions);
+	}
+
+	private static FeatureNavigation featureNavigation(VernacularModel model, String className, String name) {
+		return feature(navigation(model, className).getFeatures(), name, FILES::createFeatureNavigation);
+	}
+
+	private static FeatureForms featureForms(VernacularModel model, String className, String name) {
+		return feature(forms(model, className).getFeatures(), name, FILES::createFeatureForms);
+	}
+
+	/** A context's entry for a class, added if the context has none. */
+	private static <E extends ClassEntry> E entry(List<E> entries, String className, Supplier<E> create) {
+		return entries.stream().filter(e -> className.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(className);
+			entries.add(entry);
+			return entry;
+		});
+	}
+
+	private static <E extends FeatureEntry> E feature(List<E> entries, String name, Supplier<E> create) {
+		return entries.stream().filter(e -> name.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(name);
+			entries.add(entry);
+			return entry;
+		});
 	}
 
 	private static WizardPage page(String title, String... features) {
@@ -182,23 +228,18 @@ class VernacularFilesTest {
 	/** A file setting everything Presentation and Initialization read, and the same as annotations. */
 	private VernacularModel everything() {
 		VernacularModel model = file("1.2.0");
-		ClassSettings itemEntry = entry(model, "Item");
-		itemEntry.setLabel("{name}");
-		itemEntry.getWizard().add(page("About", "name"));
-		ClassSettings storeEntry = entry(model, "Store");
-		storeEntry.setGroupReferences(false);
-		FeatureSettings productsEntry = feature(storeEntry, "products");
-		productsEntry.setGrouping(FILES.createGrouping());
-		productsEntry.getGrouping().setLabel("Stock");
-		productsEntry.setPartitioning(FILES.createFixedSizePartitions());
-		((com.humanfactor.emf.vernacular.model.FixedSizePartitions) productsEntry.getPartitioning()).setSize(20);
-		FeatureSettings suppliersEntry = feature(storeEntry, "suppliers");
-		suppliersEntry.setPartitioning(FILES.createClassifiedPartitions());
-		((com.humanfactor.emf.vernacular.model.ClassifiedPartitions) suppliersEntry.getPartitioning())
+		language(model, "Item").setLabel("{name}");
+		forms(model, "Item").getWizard().add(page("About", "name"));
+		navigation(model, "Store").setGroupReferences(false);
+		featureNavigation(model, "Store", "products").setGrouping(FILES.createGrouping());
+		featureNavigation(model, "Store", "products").getGrouping().setLabel("Stock");
+		featureNavigation(model, "Store", "products").setPartitioning(FILES.createFixedSizePartitions());
+		((com.humanfactor.emf.vernacular.model.FixedSizePartitions) featureNavigation(model, "Store", "products").getPartitioning()).setSize(20);
+		featureNavigation(model, "Store", "suppliers").setPartitioning(FILES.createClassifiedPartitions());
+		((com.humanfactor.emf.vernacular.model.ClassifiedPartitions) featureNavigation(model, "Store", "suppliers").getPartitioning())
 				.setClassifier(Presentation.FIRST_LETTER);
-		ClassSettings productEntry = entry(model, "Product");
-		productEntry.getWizard().add(page(null, "name"));
-		productEntry.getWizard().add(page("Price", "price"));
+		forms(model, "Product").getWizard().add(page(null, "name"));
+		forms(model, "Product").getWizard().add(page("Price", "price"));
 		return model;
 	}
 
@@ -247,8 +288,8 @@ class VernacularFilesTest {
 		annotate(item, Presentation.LABEL, "annotated {name}");
 		annotate(products, Presentation.GROUP, "false");
 		VernacularModel model = file("1.2.0");
-		entry(model, "Item").setLabel("filed {name}");
-		feature(entry(model, "Store"), "products").setGrouping(FILES.createGrouping());
+		language(model, "Item").setLabel("filed {name}");
+		featureNavigation(model, "Store", "products").setGrouping(FILES.createGrouping());
 		VernacularFiles.register(shop, model);
 
 		assertEquals("filed {name}", Presentation.fromAnnotations().getLabelTemplate(product).getSource());
@@ -264,13 +305,13 @@ class VernacularFilesTest {
 		assertEquals("annotated {name}", tooltipOf(Presentation.fromAnnotations()));
 
 		VernacularModel wrong = file("1.2.0");
-		entry(wrong, "Item").setTooltip("{nmae}");
+		language(wrong, "Item").setTooltip("{nmae}");
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, wrong));
 		assertTrue(e.getProblems().get(0).message().startsWith("Item's tooltip"), e.getMessage());
 
 		VernacularModel model = file("1.2.0");
-		entry(model, "Item").setTooltip("filed {name}");
+		language(model, "Item").setTooltip("filed {name}");
 		VernacularFiles.register(shop, model);
 		assertEquals("filed {name}", tooltipOf(Presentation.fromAnnotations()), "files win over annotations");
 		assertEquals("coded {name}", tooltipOf(Presentation.fromAnnotations().tooltip(item, "coded {name}")));
@@ -282,14 +323,13 @@ class VernacularFilesTest {
 		Files.write(folder.resolve("icons/item.png"), new byte[] { 1 });
 		Files.write(folder.resolve("icons/sale.png"), new byte[] { 2 });
 		VernacularModel model = file("1.2.0");
-		ClassSettings itemEntry = entry(model, "Item");
-		itemEntry.setImage("icons/item.png");
+		icons(model, "Item").setImage("icons/item.png");
 		DecoratorSettings sale = FILES.createDecoratorSettings();
 		sale.setCondition("price");
 		sale.setImage("icons/sale.png");
 		sale.setCorner(com.humanfactor.emf.vernacular.model.Corner.BOTTOM_RIGHT);
 		sale.setPriority(3);
-		entry(model, "Product").getDecorators().add(sale);
+		icons(model, "Product").getDecorators().add(sale);
 		URI saved = save(model, "shop.vernacular");
 		VernacularFiles.load(shop, saved);
 
@@ -311,11 +351,11 @@ class VernacularFilesTest {
 	@Test
 	void missingImagesAndBadDecoratorsAreReported() throws IOException {
 		VernacularModel model = file("1.2.0");
-		entry(model, "Item").setImage("icons/missing.png");
+		icons(model, "Item").setImage("icons/missing.png");
 		DecoratorSettings bad = FILES.createDecoratorSettings();
 		bad.setCondition("prise");
 		bad.setImage("icons/sale.png");
-		entry(model, "Product").getDecorators().add(bad);
+		icons(model, "Product").getDecorators().add(bad);
 		URI saved = save(model, "shop.vernacular");
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.load(shop, saved));
@@ -329,13 +369,13 @@ class VernacularFilesTest {
 	@Test
 	void navigatorOrdersHiddenClassesAndFiltersComeFromFiles() {
 		VernacularModel model = file("1.2.0");
-		feature(entry(model, "Store"), "products").setOrder("name descending");
-		entry(model, "Supplier").setHidden(true);
+		featureNavigation(model, "Store", "products").setOrder("name descending");
+		navigation(model, "Supplier").setHidden(true);
 		FilterSettings unnamed = FILES.createFilterSettings();
 		unnamed.setName("Hide Unnamed");
 		unnamed.setCondition("no name");
 		unnamed.setOn(true);
-		entry(model, "Item").getFilters().add(unnamed);
+		navigation(model, "Item").getFilters().add(unnamed);
 		VernacularFiles.register(shop, model);
 
 		Presentation presentation = Presentation.fromAnnotations();
@@ -358,12 +398,12 @@ class VernacularFilesTest {
 		free.setLabel("Make Free");
 		free.setValues("price = 0");
 		free.setCondition("price");
-		entry(model, "Product").getActions().add(free);
+		actions(model, "Product").getActions().add(free);
 		com.humanfactor.emf.vernacular.model.ActionSettings rename = FILES.createActionSettings();
 		rename.setId("clear-name");
 		rename.setLabel("Clear Name");
 		rename.setValues("name = null");
-		entry(model, "Item").getActions().add(rename);
+		actions(model, "Item").getActions().add(rename);
 		VernacularFiles.register(shop, model);
 		org.eclipse.emf.ecore.EObject boat = org.eclipse.emf.ecore.util.EcoreUtil.create(product);
 		boat.eSet(price, 5);
@@ -378,11 +418,10 @@ class VernacularFilesTest {
 		com.humanfactor.emf.vernacular.model.ActionSettings wrong = FILES.createActionSettings();
 		wrong.setLabel("Odd");
 		wrong.setValues("prise = 1");
-		ClassSettings badProduct = entry(bad, "Product");
-		badProduct.getActions().add(wrong);
+		actions(bad, "Product").getActions().add(wrong);
 		com.humanfactor.emf.vernacular.model.ActionSettings unlabeled = FILES.createActionSettings();
 		unlabeled.setValues("price = 1");
-		badProduct.getActions().add(unlabeled);
+		actions(bad, "Product").getActions().add(unlabeled);
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, bad));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
@@ -394,13 +433,12 @@ class VernacularFilesTest {
 	@Test
 	void badOrdersAndFiltersAreReported() {
 		VernacularModel model = file("1.2.0");
-		ClassSettings productEntry = entry(model, "Product");
-		feature(productEntry, "price").setOrder("label");
-		feature(entry(model, "Store"), "products").setOrder("nmae");
+		featureNavigation(model, "Product", "price").setOrder("label");
+		featureNavigation(model, "Store", "products").setOrder("nmae");
 		FilterSettings bad = FILES.createFilterSettings();
 		bad.setName("Odd");
 		bad.setCondition("prise");
-		productEntry.getFilters().add(bad);
+		navigation(model, "Product").getFilters().add(bad);
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, model));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
@@ -414,14 +452,14 @@ class VernacularFilesTest {
 	@Test
 	void fileEditorsNamePatternsAndAreChecked() {
 		VernacularModel model = file("1.2.0");
-		feature(entry(model, "Item"), "name").setEditor("file:*.csv; *.txt");
+		featureForms(model, "Item", "name").setEditor("file:*.csv; *.txt");
 		VernacularFiles.register(shop, model);
 		assertEquals(List.of("*.csv", "*.txt"), com.humanfactor.emf.vernacular.edit.value.ValueEditors.fromAnnotations()
 				.edit(EcoreUtil.create(product), itemName).getEditor().getPatterns());
 		VernacularFiles.unregister(shop);
 
 		VernacularModel bad = file("1.2.0");
-		feature(entry(bad, "Item"), "name").setEditor("file: ;");
+		featureForms(bad, "Item", "name").setEditor("file: ;");
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, bad));
 		assertEquals(List.of("Item.name's editor: 'file: ;' lists no file name patterns, as in file:*.csv;*.txt"),
@@ -431,14 +469,13 @@ class VernacularFilesTest {
 	@Test
 	void readOnlyConditionsComeFromFilesAndAreChecked() {
 		VernacularModel model = file("1.2.0");
-		ClassSettings productEntry = entry(model, "Product");
-		feature(productEntry, "price").setReadOnlyWhen("price");
+		featureForms(model, "Product", "price").setReadOnlyWhen("price");
 		VernacularFiles.register(shop, model);
 
 		assertEquals("price", Presentation.fromAnnotations().getReadOnlyWhen(price).getSource());
 
 		VernacularModel bad = file("1.2.0");
-		feature(entry(bad, "Product"), "price").setReadOnlyWhen("prise");
+		featureForms(bad, "Product", "price").setReadOnlyWhen("prise");
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, bad));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
@@ -449,11 +486,10 @@ class VernacularFilesTest {
 	@Test
 	void columnPathsAreChecked() {
 		VernacularModel model = file("1.2.0");
-		ClassSettings storeEntry = entry(model, "Store");
 		for (String path : List.of("products.name", "products.nmae", "^")) {
 			com.humanfactor.emf.vernacular.model.FeatureColumn column = FILES.createFeatureColumn();
 			column.setFeature(path);
-			storeEntry.getColumns().add(column);
+			tables(model, "Store").getColumns().add(column);
 		}
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, model));
@@ -470,11 +506,10 @@ class VernacularFilesTest {
 	@Test
 	void laterFilesWinSettingBySetting() {
 		VernacularModel base = file("1.2.0");
-		ClassSettings baseItem = entry(base, "Item");
-		baseItem.setLabel("base {name}");
-		baseItem.getWizard().add(page("Base", "name"));
+		language(base, "Item").setLabel("base {name}");
+		forms(base, "Item").getWizard().add(page("Base", "name"));
 		VernacularModel own = file("1.2.0");
-		entry(own, "Item").setLabel("own {name}");
+		language(own, "Item").setLabel("own {name}");
 
 		FileSettings settings = VernacularFiles.register(shop, base, own);
 		assertSame(settings, FileSettings.of(product.getEStructuralFeature("price")));
@@ -485,19 +520,19 @@ class VernacularFilesTest {
 	@Test
 	void everyMistakeIsListedAtOnceAndNothingIsRegistered() {
 		VernacularModel model = file("1.2.0");
-		entry(model, "Prodcut").setLabel("{name}");
-		ClassSettings productEntry = entry(model, "Product");
-		productEntry.setLabel("{nmae}");
-		feature(productEntry, "name").setEditor("suggest");
-		ClassSettings storeEntry = entry(model, "Store");
-		storeEntry.getWizard().add(page(null, "featured"));
-		storeEntry.getNavigator().add(FILES.createNavigatorTab());
-		storeEntry.getNavigator().get(0).getReferences().add("featured");
-		feature(storeEntry, "featured").setPartitioning(FILES.createNoPartitions());
+		language(model, "Prodcut").setLabel("{name}");
+		language(model, "Product").setLabel("{nmae}");
+		featureForms(model, "Product", "name").setEditor("suggest");
+		forms(model, "Store").getWizard().add(page(null, "featured"));
+		navigation(model, "Store").getTabs().add(FILES.createNavigatorTab());
+		navigation(model, "Store").getTabs().get(0).getReferences().add("featured");
+		featureNavigation(model, "Store", "featured").setPartitioning(FILES.createNoPartitions());
 		com.humanfactor.emf.vernacular.model.FeatureColumn column = FILES.createFeatureColumn();
 		column.setFeature("prise");
-		storeEntry.getTreeColumns().add(column);
-		entry(model, "Store");
+		tables(model, "Store").getTreeColumns().add(column);
+		ClassForms second = FILES.createClassForms();
+		second.setName("Store");
+		model.getForms().add(second);
 
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, model));
@@ -515,7 +550,7 @@ class VernacularFilesTest {
 				e.getMessage());
 		assertTrue(messages.stream().anyMatch(m -> m.contains("'prise'") && m.endsWith("did you mean 'price'?")),
 				e.getMessage());
-		assertTrue(messages.contains("class Store has two entries"), e.getMessage());
+		assertTrue(messages.contains("class Store has two forms entries"), e.getMessage());
 		assertNull(FileSettings.of(shop));
 	}
 
@@ -551,7 +586,7 @@ class VernacularFilesTest {
 	void unregisteringGoesBackToAnnotations() {
 		annotate(item, Presentation.LABEL, "annotated {name}");
 		VernacularModel model = file(null);
-		entry(model, "Item").setLabel("filed {name}");
+		language(model, "Item").setLabel("filed {name}");
 		VernacularFiles.register(shop, model);
 		VernacularFiles.unregister(shop);
 		assertNull(FileSettings.of(item));
@@ -581,7 +616,7 @@ class VernacularFilesTest {
 		priceField.setHelp("What it costs");
 		priceField.setEnabledWhen("name");
 		page.getSections().add(section);
-		entry(model, "Product").getWizard().add(page);
+		forms(model, "Product").getWizard().add(page);
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 
 		Initialization.Page loaded = Initialization.fromAnnotations().getPages(product).get(0);
@@ -611,9 +646,8 @@ class VernacularFilesTest {
 		field(section, "price").setCondition("price = ");
 		page.getSections().add(section);
 		page.getSections().add(FILES.createSection());
-		ClassSettings entry = entry(model, "Product");
-		entry.getWizard().add(empty);
-		entry.getWizard().add(page);
+		forms(model, "Product").getWizard().add(empty);
+		forms(model, "Product").getWizard().add(page);
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.load(shop, save(model, "shop.vernacular")));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
@@ -633,9 +667,8 @@ class VernacularFilesTest {
 	@Test
 	void formPagesComeFromFilesAndAnnotations() throws IOException {
 		VernacularModel model = file("1.2.0");
-		ClassSettings entry = entry(model, "Product");
-		entry.getWizard().add(page("New product", "name"));
-		entry.getForm().add(page("Product", "name", "price"));
+		forms(model, "Product").getWizard().add(page("New product", "name"));
+		forms(model, "Product").getForm().add(page("Product", "name", "price"));
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 		EObject sample = EcoreUtil.create(product);
 		try {
@@ -657,7 +690,7 @@ class VernacularFilesTest {
 	@Test
 	void formProblemsAreReported() throws IOException {
 		VernacularModel model = file("1.2.0");
-		entry(model, "Product").getForm().add(page("Sale", "prise"));
+		forms(model, "Product").getForm().add(page("Sale", "prise"));
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.load(shop, save(model, "shop.vernacular")));
 		assertTrue(e.getProblems().stream().map(FileProblem::message)
@@ -677,7 +710,7 @@ class VernacularFilesTest {
 		currency.getChoices().addAll(List.of("EUR", "USD"));
 		currency.setCategory("Money");
 		model.getPreferences().add(currency);
-		entry(model, "Product").setLabel("{name} ({$currency})");
+		language(model, "Product").setLabel("{name} ({$currency})");
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 		try {
 			Preference loaded = Preferences.getDefault().getPreference("currency");

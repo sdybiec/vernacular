@@ -18,6 +18,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
 
@@ -51,17 +52,24 @@ import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassForms;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.EnumLanguage;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
+import com.humanfactor.emf.vernacular.model.LiteralLanguage;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
-import com.humanfactor.emf.vernacular.model.EnumSettings;
-import com.humanfactor.emf.vernacular.model.LiteralSettings;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
@@ -122,23 +130,23 @@ final class FileChecker {
 			return;
 		}
 		checkVersion(model.getModelVersion());
-		Set<String> classNames = new HashSet<>();
-		for (ClassSettings entry : model.getClasses()) {
-			String name = entry.getName();
-			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
-			if (!(classifier instanceof EClass eClass)) {
-				error("there is no class " + quote(name) + " in " + ePackage.getName()
-						+ suggestion(name, classes(ePackage)));
-				continue;
+		classes("language", model.getLanguage(), this::addLanguage);
+		classes("icons", model.getIcons(), this::addIcons);
+		classes("navigation", model.getNavigation(), this::addNavigation);
+		classes("forms", model.getForms(), this::addForms);
+		classes("tables", model.getTables(), this::addTables);
+		classes("diagrams", model.getDiagrams(), (entry, eClass) -> {
+			if (!entry.getDiagrams().isEmpty()) {
+				checkDiagrams(entry.getDiagrams(), eClass);
 			}
-			if (!classNames.add(name)) {
-				error("class " + name + " has two entries");
-				continue;
+		});
+		classes("actions", model.getActions(), (entry, eClass) -> {
+			if (!entry.getActions().isEmpty()) {
+				checkActions(entry.getActions(), eClass);
 			}
-			addClass(entry, eClass);
-		}
+		});
 		Set<String> enumNames = new HashSet<>();
-		for (EnumSettings entry : model.getEnums()) {
+		for (EnumLanguage entry : model.getEnums()) {
 			String name = entry.getName();
 			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
 			if (!(classifier instanceof EEnum eEnum)) {
@@ -153,6 +161,44 @@ final class FileChecker {
 		Set<String> preferenceNames = new HashSet<>();
 		for (PreferenceSettings entry : model.getPreferences()) {
 			addPreference(entry, preferenceNames);
+		}
+	}
+
+	/** Checks each entry of a context against the class it names; a class has at most one entry in a context. */
+	private <E extends ClassEntry> void classes(String context, List<E> entries, BiConsumer<E, EClass> add) {
+		Set<String> names = new HashSet<>();
+		for (E entry : entries) {
+			String name = entry.getName();
+			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
+			if (!(classifier instanceof EClass eClass)) {
+				error("there is no class " + quote(name) + " in " + ePackage.getName()
+						+ suggestion(name, classes(ePackage)));
+			} else if (!names.add(name)) {
+				error("class " + name + " has two " + context + " entries");
+			} else {
+				add.accept(entry, eClass);
+			}
+		}
+	}
+
+	/** Checks each feature entry of a class's entry in a context against the feature it names. */
+	private <E extends FeatureEntry> void features(String context, List<E> entries, EClass eClass,
+			BiConsumer<E, EStructuralFeature> add) {
+		Set<String> names = new HashSet<>();
+		for (E entry : entries) {
+			String name = entry.getName();
+			EStructuralFeature feature = name == null ? null : eClass.getEStructuralFeature(name);
+			if (feature == null) {
+				error(eClass.getName() + " has no feature " + quote(name)
+						+ suggestion(name, eClass.getEAllStructuralFeatures()));
+			} else if (feature.getEContainingClass() != eClass) {
+				error(eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
+						+ ": set it in " + feature.getEContainingClass().getName() + "'s entry");
+			} else if (!names.add(name)) {
+				error(eClass.getName() + "." + name + " has two " + context + " entries");
+			} else {
+				add.accept(entry, feature);
+			}
 		}
 	}
 
@@ -182,9 +228,9 @@ final class FileChecker {
 		}
 	}
 
-	private void addEnum(EnumSettings entry, EEnum eEnum) {
+	private void addEnum(EnumLanguage entry, EEnum eEnum) {
 		Set<String> literalNames = new HashSet<>();
-		for (LiteralSettings literalEntry : entry.getLiterals()) {
+		for (LiteralLanguage literalEntry : entry.getLiterals()) {
 			String name = literalEntry.getName();
 			EEnumLiteral literal = name == null ? null : eEnum.getEEnumLiteral(name);
 			if (literal == null) {
@@ -314,7 +360,7 @@ final class FileChecker {
 		return uri;
 	}
 
-	private void addClass(ClassSettings entry, EClass eClass) {
+	private void addLanguage(ClassLanguage entry, EClass eClass) {
 		names(eClass, eClass.getName(), entry.getDisplayName(), entry.getDescription());
 		String plural = text(eClass.getName() + "'s plural name", entry.getPluralName());
 		if (plural != null) {
@@ -329,6 +375,20 @@ final class FileChecker {
 				error(eClass.getName() + "'s label: " + e.getMessage());
 			}
 		}
+		String tooltip = blankToNull(entry.getTooltip());
+		if (tooltip != null) {
+			try {
+				LabelTemplate.compile(tooltip, eClass);
+				setting(() -> result.tooltips.put(eClass, tooltip));
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s tooltip: " + e.getMessage());
+			}
+		}
+		features("language", entry.getFeatures(), eClass, (feature, eFeature) -> names(eFeature,
+				eClass.getName() + "." + eFeature.getName(), feature.getDisplayName(), feature.getDescription()));
+	}
+
+	private void addIcons(ClassIcons entry, EClass eClass) {
 		String image = blankToNull(entry.getImage());
 		if (image != null) {
 			Object uri = image(eClass.getName() + "'s image", image);
@@ -339,33 +399,12 @@ final class FileChecker {
 		if (!entry.getDecorators().isEmpty()) {
 			checkDecorators(entry.getDecorators(), eClass);
 		}
+	}
+
+	private void addNavigation(ClassNavigation entry, EClass eClass) {
 		Boolean hidden = entry.getHidden();
 		if (hidden != null) {
 			setting(() -> result.hidden.put(eClass, hidden));
-		}
-		if (!entry.getActions().isEmpty()) {
-			List<ObjectAction> actions = new ArrayList<>();
-			boolean ok = true;
-			for (ActionSettings action : entry.getActions()) {
-				String where = eClass.getName() + "'s action " + quote(action.getLabel());
-				String actionLabel = text(where + "'s label", action.getLabel());
-				if (actionLabel == null) {
-					error(eClass.getName() + "'s action has no label");
-					ok = false;
-					continue;
-				}
-				try {
-					actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
-							action.getCondition()));
-				} catch (IllegalArgumentException e) {
-					error(where + ": " + e.getMessage());
-					ok = false;
-				}
-			}
-			if (ok) {
-				List<ObjectAction> checked = List.copyOf(actions);
-				setting(() -> result.actions.put(eClass, checked));
-			}
 		}
 		if (!entry.getFilters().isEmpty()) {
 			List<TreeFilter> filters = new ArrayList<>();
@@ -391,22 +430,27 @@ final class FileChecker {
 				setting(() -> result.filters.put(eClass, checked));
 			}
 		}
-		String tooltip = blankToNull(entry.getTooltip());
-		if (tooltip != null) {
-			try {
-				LabelTemplate.compile(tooltip, eClass);
-				setting(() -> result.tooltips.put(eClass, tooltip));
-			} catch (IllegalArgumentException e) {
-				error(eClass.getName() + "'s tooltip: " + e.getMessage());
-			}
-		}
 		Boolean groupReferences = entry.getGroupReferences();
 		if (groupReferences != null) {
 			setting(() -> result.groupReferences.put(eClass, groupReferences));
 		}
-		if (!entry.getNavigator().isEmpty()) {
-			checkNavigator(entry.getNavigator(), eClass);
+		if (!entry.getTabs().isEmpty()) {
+			checkNavigator(entry.getTabs(), eClass);
 		}
+		features("navigation", entry.getFeatures(), eClass, this::addNavigation);
+	}
+
+	private void addForms(ClassForms entry, EClass eClass) {
+		if (!entry.getWizard().isEmpty()) {
+			checkWizard(entry.getWizard(), eClass, "wizard", pages -> result.wizards.put(eClass, pages));
+		}
+		if (!entry.getForm().isEmpty()) {
+			checkWizard(entry.getForm(), eClass, "form", pages -> result.forms.put(eClass, pages));
+		}
+		features("forms", entry.getFeatures(), eClass, this::addForms);
+	}
+
+	private void addTables(ClassTables entry, EClass eClass) {
 		if (!entry.getColumns().isEmpty()) {
 			checkColumns(entry.getColumns(), eClass, List.of(eClass), "columns",
 					columns -> result.columns.put(eClass, columns));
@@ -415,30 +459,30 @@ final class FileChecker {
 			checkColumns(entry.getTreeColumns(), eClass, descendants(eClass), "tree columns",
 					columns -> result.treeColumns.put(eClass, columns));
 		}
-		if (!entry.getWizard().isEmpty()) {
-			checkWizard(entry.getWizard(), eClass, "wizard", pages -> result.wizards.put(eClass, pages));
-		}
-		if (!entry.getForm().isEmpty()) {
-			checkWizard(entry.getForm(), eClass, "form", pages -> result.forms.put(eClass, pages));
-		}
-		if (!entry.getDiagrams().isEmpty()) {
-			checkDiagrams(entry.getDiagrams(), eClass);
-		}
-		Set<String> featureNames = new HashSet<>();
-		for (FeatureSettings featureEntry : entry.getFeatures()) {
-			String name = featureEntry.getName();
-			EStructuralFeature feature = name == null ? null : eClass.getEStructuralFeature(name);
-			if (feature == null) {
-				error(eClass.getName() + " has no feature " + quote(name)
-						+ suggestion(name, eClass.getEAllStructuralFeatures()));
-			} else if (feature.getEContainingClass() != eClass) {
-				error(eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
-						+ ": set it in " + feature.getEContainingClass().getName() + "'s entry");
-			} else if (!featureNames.add(name)) {
-				error(eClass.getName() + "." + name + " has two entries");
-			} else {
-				addFeature(featureEntry, feature);
+	}
+
+	private void checkActions(List<ActionSettings> entries, EClass eClass) {
+		List<ObjectAction> actions = new ArrayList<>();
+		boolean ok = true;
+		for (ActionSettings action : entries) {
+			String where = eClass.getName() + "'s action " + quote(action.getLabel());
+			String actionLabel = text(where + "'s label", action.getLabel());
+			if (actionLabel == null) {
+				error(eClass.getName() + "'s action has no label");
+				ok = false;
+				continue;
 			}
+			try {
+				actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
+						action.getCondition()));
+			} catch (IllegalArgumentException e) {
+				error(where + ": " + e.getMessage());
+				ok = false;
+			}
+		}
+		if (ok) {
+			List<ObjectAction> checked = List.copyOf(actions);
+			setting(() -> result.actions.put(eClass, checked));
 		}
 	}
 
@@ -720,9 +764,8 @@ final class FileChecker {
 		}
 	}
 
-	private void addFeature(FeatureSettings entry, EStructuralFeature feature) {
+	private void addNavigation(FeatureNavigation entry, EStructuralFeature feature) {
 		String name = feature.getEContainingClass().getName() + "." + feature.getName();
-		names(feature, name, entry.getDisplayName(), entry.getDescription());
 		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
 		if (entry.getGrouping() != null || entry.getPartitioning() != null) {
 			if (!groupable) {
@@ -743,6 +786,23 @@ final class FileChecker {
 				}
 			}
 		}
+		String order = blankToNull(entry.getOrder());
+		if (order != null) {
+			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";
+			if (!(feature instanceof EReference reference) || !reference.isMany()) {
+				error(where + ": only a many-valued reference's values can be ordered");
+			} else {
+				try {
+					TreeOrder.parse(reference.getEReferenceType(), order);
+					setting(() -> result.orders.put(reference, order.strip()));
+				} catch (IllegalArgumentException e) {
+					error(where + ": " + e.getMessage());
+				}
+			}
+		}
+	}
+
+	private void addForms(FeatureForms entry, EStructuralFeature feature) {
 		String editor = blankToNull(entry.getEditor());
 		if (editor != null && editorName(feature.getEContainingClass().getName() + "." + feature.getName()
 				+ "'s editor", editor)) {
@@ -756,20 +816,6 @@ final class FileChecker {
 			} catch (IllegalArgumentException e) {
 				error(feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
 						+ e.getMessage());
-			}
-		}
-		String order = blankToNull(entry.getOrder());
-		if (order != null) {
-			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";
-			if (!(feature instanceof EReference reference) || !reference.isMany()) {
-				error(where + ": only a many-valued reference's values can be ordered");
-			} else {
-				try {
-					TreeOrder.parse(reference.getEReferenceType(), order);
-					setting(() -> result.orders.put(reference, order.strip()));
-				} catch (IllegalArgumentException e) {
-					error(where + ": " + e.getMessage());
-				}
 			}
 		}
 	}

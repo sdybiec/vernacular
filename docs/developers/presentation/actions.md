@@ -53,9 +53,9 @@ Actions that set attributes to fixed values are declared without code. In the Ve
 file:
 
 ```xml
-<classes name="Book">
+<actions name="Book">
   <actions label="File Under Science" values="category = Science" condition="category = Fiction"/>
-</classes>
+</actions>
 ```
 
 As an annotation, `actions` lists them separated by `;`:

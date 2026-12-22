@@ -19,7 +19,14 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
 
 import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ArrowStyle;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassActions;
+import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassForms;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.Corner;
@@ -27,16 +34,19 @@ import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramLayout;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
-import com.humanfactor.emf.vernacular.model.EnumSettings;
+import com.humanfactor.emf.vernacular.model.EnumLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureLanguage;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
 import com.humanfactor.emf.vernacular.model.Grouping;
 import com.humanfactor.emf.vernacular.model.LabelColumn;
 import com.humanfactor.emf.vernacular.model.LineStyle;
-import com.humanfactor.emf.vernacular.model.LiteralSettings;
+import com.humanfactor.emf.vernacular.model.LiteralLanguage;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.NoPartitions;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
@@ -70,7 +80,84 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass classSettingsEClass = null;
+	private EClass classEntryEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureEntryEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classLanguageEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureLanguageEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classIconsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classNavigationEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureNavigationEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classFormsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureFormsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classTablesEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classDiagramsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classActionsEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -147,13 +234,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass featureSettingsEClass = null;
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
 	private EClass groupingEClass = null;
 
 	/**
@@ -189,14 +269,14 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass enumSettingsEClass = null;
+	private EClass enumLanguageEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	private EClass literalSettingsEClass = null;
+	private EClass literalLanguageEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -371,7 +451,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getVernacularModel_Classes() {
+	public EReference getVernacularModel_Language() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -391,7 +471,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getVernacularModel_Preferences() {
+	public EReference getVernacularModel_Icons() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -401,8 +481,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EClass getClassSettings() {
-		return classSettingsEClass;
+	public EReference getVernacularModel_Navigation() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -411,8 +491,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Name() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(0);
+	public EReference getVernacularModel_Forms() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(6);
 	}
 
 	/**
@@ -421,8 +501,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Label() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(1);
+	public EReference getVernacularModel_Tables() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(7);
 	}
 
 	/**
@@ -431,8 +511,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Tooltip() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(2);
+	public EReference getVernacularModel_Diagrams() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(8);
 	}
 
 	/**
@@ -441,8 +521,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Image() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(3);
+	public EReference getVernacularModel_Actions() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(9);
 	}
 
 	/**
@@ -451,8 +531,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Decorators() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(4);
+	public EReference getVernacularModel_Preferences() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -461,8 +541,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_DisplayName() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(5);
+	public EClass getClassEntry() {
+		return classEntryEClass;
 	}
 
 	/**
@@ -471,8 +551,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_PluralName() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(6);
+	public EAttribute getClassEntry_Name() {
+		return (EAttribute)classEntryEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -481,8 +561,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Description() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(7);
+	public EClass getFeatureEntry() {
+		return featureEntryEClass;
 	}
 
 	/**
@@ -491,8 +571,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_Hidden() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(8);
+	public EAttribute getFeatureEntry_Name() {
+		return (EAttribute)featureEntryEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -501,8 +581,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Filters() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(9);
+	public EClass getClassLanguage() {
+		return classLanguageEClass;
 	}
 
 	/**
@@ -511,8 +591,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Actions() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(10);
+	public EAttribute getClassLanguage_Label() {
+		return (EAttribute)classLanguageEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -521,8 +601,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getClassSettings_GroupReferences() {
-		return (EAttribute)classSettingsEClass.getEStructuralFeatures().get(11);
+	public EAttribute getClassLanguage_Tooltip() {
+		return (EAttribute)classLanguageEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -531,8 +611,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Navigator() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(12);
+	public EAttribute getClassLanguage_DisplayName() {
+		return (EAttribute)classLanguageEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -541,8 +621,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Columns() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(13);
+	public EAttribute getClassLanguage_PluralName() {
+		return (EAttribute)classLanguageEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -551,8 +631,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_TreeColumns() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(14);
+	public EAttribute getClassLanguage_Description() {
+		return (EAttribute)classLanguageEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -561,8 +641,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Wizard() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(15);
+	public EReference getClassLanguage_Features() {
+		return (EReference)classLanguageEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -571,8 +651,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Form() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(16);
+	public EClass getFeatureLanguage() {
+		return featureLanguageEClass;
 	}
 
 	/**
@@ -581,8 +661,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Diagrams() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(17);
+	public EAttribute getFeatureLanguage_DisplayName() {
+		return (EAttribute)featureLanguageEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -591,8 +671,278 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getClassSettings_Features() {
-		return (EReference)classSettingsEClass.getEStructuralFeatures().get(18);
+	public EAttribute getFeatureLanguage_Description() {
+		return (EAttribute)featureLanguageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassIcons() {
+		return classIconsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassIcons_Image() {
+		return (EAttribute)classIconsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassIcons_Decorators() {
+		return (EReference)classIconsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassNavigation() {
+		return classNavigationEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassNavigation_Hidden() {
+		return (EAttribute)classNavigationEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassNavigation_Filters() {
+		return (EReference)classNavigationEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getClassNavigation_GroupReferences() {
+		return (EAttribute)classNavigationEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassNavigation_Tabs() {
+		return (EReference)classNavigationEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassNavigation_Features() {
+		return (EReference)classNavigationEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureNavigation() {
+		return featureNavigationEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureNavigation_Grouping() {
+		return (EReference)featureNavigationEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureNavigation_Partitioning() {
+		return (EReference)featureNavigationEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureNavigation_Order() {
+		return (EAttribute)featureNavigationEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassForms() {
+		return classFormsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassForms_Wizard() {
+		return (EReference)classFormsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassForms_Form() {
+		return (EReference)classFormsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassForms_Features() {
+		return (EReference)classFormsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureForms() {
+		return featureFormsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureForms_Editor() {
+		return (EAttribute)featureFormsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureForms_ReadOnlyWhen() {
+		return (EAttribute)featureFormsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassTables() {
+		return classTablesEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassTables_Columns() {
+		return (EReference)classTablesEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassTables_TreeColumns() {
+		return (EReference)classTablesEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassDiagrams() {
+		return classDiagramsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassDiagrams_Diagrams() {
+		return (EReference)classDiagramsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassActions() {
+		return classActionsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassActions_Actions() {
+		return (EReference)classActionsEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -981,96 +1331,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EClass getFeatureSettings() {
-		return featureSettingsEClass;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_Name() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_DisplayName() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(1);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_Description() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(2);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getFeatureSettings_Grouping() {
-		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(3);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getFeatureSettings_Partitioning() {
-		return (EReference)featureSettingsEClass.getEStructuralFeatures().get(4);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_Editor() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(5);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_Order() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(6);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getFeatureSettings_ReadOnlyWhen() {
-		return (EAttribute)featureSettingsEClass.getEStructuralFeatures().get(7);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public EClass getGrouping() {
 		return groupingEClass;
 	}
@@ -1161,8 +1421,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EClass getEnumSettings() {
-		return enumSettingsEClass;
+	public EClass getEnumLanguage() {
+		return enumLanguageEClass;
 	}
 
 	/**
@@ -1171,8 +1431,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEnumSettings_Name() {
-		return (EAttribute)enumSettingsEClass.getEStructuralFeatures().get(0);
+	public EAttribute getEnumLanguage_Name() {
+		return (EAttribute)enumLanguageEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1181,8 +1441,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getEnumSettings_Literals() {
-		return (EReference)enumSettingsEClass.getEStructuralFeatures().get(1);
+	public EReference getEnumLanguage_Literals() {
+		return (EReference)enumLanguageEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -1191,8 +1451,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EClass getLiteralSettings() {
-		return literalSettingsEClass;
+	public EClass getLiteralLanguage() {
+		return literalLanguageEClass;
 	}
 
 	/**
@@ -1201,8 +1461,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getLiteralSettings_Name() {
-		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(0);
+	public EAttribute getLiteralLanguage_Name() {
+		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -1211,8 +1471,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getLiteralSettings_DisplayName() {
-		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(1);
+	public EAttribute getLiteralLanguage_DisplayName() {
+		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -1221,8 +1481,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getLiteralSettings_Description() {
-		return (EAttribute)literalSettingsEClass.getEStructuralFeatures().get(2);
+	public EAttribute getLiteralLanguage_Description() {
+		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -1707,30 +1967,68 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		vernacularModelEClass = createEClass(VERNACULAR_MODEL);
 		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__PACKAGE_URI);
 		createEAttribute(vernacularModelEClass, VERNACULAR_MODEL__MODEL_VERSION);
-		createEReference(vernacularModelEClass, VERNACULAR_MODEL__CLASSES);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__LANGUAGE);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ENUMS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ICONS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__NAVIGATION);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__FORMS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__TABLES);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__DIAGRAMS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ACTIONS);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PREFERENCES);
 
-		classSettingsEClass = createEClass(CLASS_SETTINGS);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__NAME);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__LABEL);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__TOOLTIP);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__IMAGE);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__DECORATORS);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DISPLAY_NAME);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__PLURAL_NAME);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__DESCRIPTION);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__HIDDEN);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__FILTERS);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__ACTIONS);
-		createEAttribute(classSettingsEClass, CLASS_SETTINGS__GROUP_REFERENCES);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__NAVIGATOR);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__COLUMNS);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__TREE_COLUMNS);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__WIZARD);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__FORM);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__DIAGRAMS);
-		createEReference(classSettingsEClass, CLASS_SETTINGS__FEATURES);
+		classEntryEClass = createEClass(CLASS_ENTRY);
+		createEAttribute(classEntryEClass, CLASS_ENTRY__NAME);
+
+		featureEntryEClass = createEClass(FEATURE_ENTRY);
+		createEAttribute(featureEntryEClass, FEATURE_ENTRY__NAME);
+
+		classLanguageEClass = createEClass(CLASS_LANGUAGE);
+		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__LABEL);
+		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__TOOLTIP);
+		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__DISPLAY_NAME);
+		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__PLURAL_NAME);
+		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__DESCRIPTION);
+		createEReference(classLanguageEClass, CLASS_LANGUAGE__FEATURES);
+
+		featureLanguageEClass = createEClass(FEATURE_LANGUAGE);
+		createEAttribute(featureLanguageEClass, FEATURE_LANGUAGE__DISPLAY_NAME);
+		createEAttribute(featureLanguageEClass, FEATURE_LANGUAGE__DESCRIPTION);
+
+		classIconsEClass = createEClass(CLASS_ICONS);
+		createEAttribute(classIconsEClass, CLASS_ICONS__IMAGE);
+		createEReference(classIconsEClass, CLASS_ICONS__DECORATORS);
+
+		classNavigationEClass = createEClass(CLASS_NAVIGATION);
+		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__HIDDEN);
+		createEReference(classNavigationEClass, CLASS_NAVIGATION__FILTERS);
+		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__GROUP_REFERENCES);
+		createEReference(classNavigationEClass, CLASS_NAVIGATION__TABS);
+		createEReference(classNavigationEClass, CLASS_NAVIGATION__FEATURES);
+
+		featureNavigationEClass = createEClass(FEATURE_NAVIGATION);
+		createEReference(featureNavigationEClass, FEATURE_NAVIGATION__GROUPING);
+		createEReference(featureNavigationEClass, FEATURE_NAVIGATION__PARTITIONING);
+		createEAttribute(featureNavigationEClass, FEATURE_NAVIGATION__ORDER);
+
+		classFormsEClass = createEClass(CLASS_FORMS);
+		createEReference(classFormsEClass, CLASS_FORMS__WIZARD);
+		createEReference(classFormsEClass, CLASS_FORMS__FORM);
+		createEReference(classFormsEClass, CLASS_FORMS__FEATURES);
+
+		featureFormsEClass = createEClass(FEATURE_FORMS);
+		createEAttribute(featureFormsEClass, FEATURE_FORMS__EDITOR);
+		createEAttribute(featureFormsEClass, FEATURE_FORMS__READ_ONLY_WHEN);
+
+		classTablesEClass = createEClass(CLASS_TABLES);
+		createEReference(classTablesEClass, CLASS_TABLES__COLUMNS);
+		createEReference(classTablesEClass, CLASS_TABLES__TREE_COLUMNS);
+
+		classDiagramsEClass = createEClass(CLASS_DIAGRAMS);
+		createEReference(classDiagramsEClass, CLASS_DIAGRAMS__DIAGRAMS);
+
+		classActionsEClass = createEClass(CLASS_ACTIONS);
+		createEReference(classActionsEClass, CLASS_ACTIONS__ACTIONS);
 
 		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CONDITION);
@@ -1780,16 +2078,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(fieldEClass, FIELD__CONDITION);
 		createEAttribute(fieldEClass, FIELD__ENABLED_WHEN);
 
-		featureSettingsEClass = createEClass(FEATURE_SETTINGS);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__NAME);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__DISPLAY_NAME);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__DESCRIPTION);
-		createEReference(featureSettingsEClass, FEATURE_SETTINGS__GROUPING);
-		createEReference(featureSettingsEClass, FEATURE_SETTINGS__PARTITIONING);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__EDITOR);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__ORDER);
-		createEAttribute(featureSettingsEClass, FEATURE_SETTINGS__READ_ONLY_WHEN);
-
 		groupingEClass = createEClass(GROUPING);
 		createEAttribute(groupingEClass, GROUPING__GROUPED);
 		createEAttribute(groupingEClass, GROUPING__LABEL);
@@ -1804,14 +2092,14 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		classifiedPartitionsEClass = createEClass(CLASSIFIED_PARTITIONS);
 		createEAttribute(classifiedPartitionsEClass, CLASSIFIED_PARTITIONS__CLASSIFIER);
 
-		enumSettingsEClass = createEClass(ENUM_SETTINGS);
-		createEAttribute(enumSettingsEClass, ENUM_SETTINGS__NAME);
-		createEReference(enumSettingsEClass, ENUM_SETTINGS__LITERALS);
+		enumLanguageEClass = createEClass(ENUM_LANGUAGE);
+		createEAttribute(enumLanguageEClass, ENUM_LANGUAGE__NAME);
+		createEReference(enumLanguageEClass, ENUM_LANGUAGE__LITERALS);
 
-		literalSettingsEClass = createEClass(LITERAL_SETTINGS);
-		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__NAME);
-		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DISPLAY_NAME);
-		createEAttribute(literalSettingsEClass, LITERAL_SETTINGS__DESCRIPTION);
+		literalLanguageEClass = createEClass(LITERAL_LANGUAGE);
+		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__NAME);
+		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__DISPLAY_NAME);
+		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__DESCRIPTION);
 
 		preferenceSettingsEClass = createEClass(PREFERENCE_SETTINGS);
 		createEAttribute(preferenceSettingsEClass, PREFERENCE_SETTINGS__NAME);
@@ -1894,6 +2182,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		// Set bounds for type parameters
 
 		// Add supertypes to classes
+		classLanguageEClass.getESuperTypes().add(this.getClassEntry());
+		featureLanguageEClass.getESuperTypes().add(this.getFeatureEntry());
+		classIconsEClass.getESuperTypes().add(this.getClassEntry());
+		classNavigationEClass.getESuperTypes().add(this.getClassEntry());
+		featureNavigationEClass.getESuperTypes().add(this.getFeatureEntry());
+		classFormsEClass.getESuperTypes().add(this.getClassEntry());
+		featureFormsEClass.getESuperTypes().add(this.getFeatureEntry());
+		classTablesEClass.getESuperTypes().add(this.getClassEntry());
+		classDiagramsEClass.getESuperTypes().add(this.getClassEntry());
+		classActionsEClass.getESuperTypes().add(this.getClassEntry());
 		labelColumnEClass.getESuperTypes().add(this.getColumn());
 		featureColumnEClass.getESuperTypes().add(this.getColumn());
 		noPartitionsEClass.getESuperTypes().add(this.getPartitioning());
@@ -1904,30 +2202,68 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(vernacularModelEClass, VernacularModel.class, "VernacularModel", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getVernacularModel_PackageURI(), ecorePackage.getEString(), "packageURI", null, 1, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getVernacularModel_ModelVersion(), ecorePackage.getEString(), "modelVersion", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getVernacularModel_Classes(), this.getClassSettings(), null, "classes", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getVernacularModel_Enums(), this.getEnumSettings(), null, "enums", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Language(), this.getClassLanguage(), null, "language", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Enums(), this.getEnumLanguage(), null, "enums", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Icons(), this.getClassIcons(), null, "icons", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Navigation(), this.getClassNavigation(), null, "navigation", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Forms(), this.getClassForms(), null, "forms", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Tables(), this.getClassTables(), null, "tables", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Diagrams(), this.getClassDiagrams(), null, "diagrams", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Actions(), this.getClassActions(), null, "actions", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Preferences(), this.getPreferenceSettings(), null, "preferences", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(classSettingsEClass, ClassSettings.class, "ClassSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getClassSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_Tooltip(), ecorePackage.getEString(), "tooltip", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Filters(), this.getFilterSettings(), null, "filters", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Actions(), this.getActionSettings(), null, "actions", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getClassSettings_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Navigator(), this.getNavigatorTab(), null, "navigator", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Form(), this.getWizardPage(), null, "form", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Diagrams(), this.getDiagramSettings(), null, "diagrams", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getClassSettings_Features(), this.getFeatureSettings(), null, "features", null, 0, -1, ClassSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEClass(classEntryEClass, ClassEntry.class, "ClassEntry", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassEntry_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassEntry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureEntryEClass, FeatureEntry.class, "FeatureEntry", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureEntry_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureEntry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classLanguageEClass, ClassLanguage.class, "ClassLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassLanguage_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassLanguage_Tooltip(), ecorePackage.getEString(), "tooltip", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassLanguage_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassLanguage_PluralName(), ecorePackage.getEString(), "pluralName", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassLanguage_Description(), ecorePackage.getEString(), "description", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassLanguage_Features(), this.getFeatureLanguage(), null, "features", null, 0, -1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureLanguageEClass, FeatureLanguage.class, "FeatureLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureLanguage_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, FeatureLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureLanguage_Description(), ecorePackage.getEString(), "description", null, 0, 1, FeatureLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classIconsEClass, ClassIcons.class, "ClassIcons", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassIcons_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassIcons_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classNavigationEClass, ClassNavigation.class, "ClassNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getClassNavigation_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassNavigation_Filters(), this.getFilterSettings(), null, "filters", null, 0, -1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassNavigation_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassNavigation_Tabs(), this.getNavigatorTab(), null, "tabs", null, 0, -1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassNavigation_Features(), this.getFeatureNavigation(), null, "features", null, 0, -1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureNavigationEClass, FeatureNavigation.class, "FeatureNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getFeatureNavigation_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureNavigation_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureNavigation_Order(), ecorePackage.getEString(), "order", null, 0, 1, FeatureNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classFormsEClass, ClassForms.class, "ClassForms", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getClassForms_Wizard(), this.getWizardPage(), null, "wizard", null, 0, -1, ClassForms.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassForms_Form(), this.getWizardPage(), null, "form", null, 0, -1, ClassForms.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassForms_Features(), this.getFeatureForms(), null, "features", null, 0, -1, ClassForms.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureFormsEClass, FeatureForms.class, "FeatureForms", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureForms_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureForms.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureForms_ReadOnlyWhen(), ecorePackage.getEString(), "readOnlyWhen", null, 0, 1, FeatureForms.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classTablesEClass, ClassTables.class, "ClassTables", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getClassTables_Columns(), this.getColumn(), null, "columns", null, 0, -1, ClassTables.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassTables_TreeColumns(), this.getColumn(), null, "treeColumns", null, 0, -1, ClassTables.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classDiagramsEClass, ClassDiagrams.class, "ClassDiagrams", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getClassDiagrams_Diagrams(), this.getDiagramSettings(), null, "diagrams", null, 0, -1, ClassDiagrams.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classActionsEClass, ClassActions.class, "ClassActions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getClassActions_Actions(), this.getActionSettings(), null, "actions", null, 0, -1, ClassActions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getDecoratorSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -1977,16 +2313,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getField_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getField_EnabledWhen(), ecorePackage.getEString(), "enabledWhen", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(featureSettingsEClass, FeatureSettings.class, "FeatureSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getFeatureSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFeatureSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFeatureSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getFeatureSettings_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getFeatureSettings_Partitioning(), this.getPartitioning(), null, "partitioning", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFeatureSettings_Editor(), ecorePackage.getEString(), "editor", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFeatureSettings_Order(), ecorePackage.getEString(), "order", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getFeatureSettings_ReadOnlyWhen(), ecorePackage.getEString(), "readOnlyWhen", null, 0, 1, FeatureSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-
 		initEClass(groupingEClass, Grouping.class, "Grouping", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getGrouping_Grouped(), ecorePackage.getEBoolean(), "grouped", "true", 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getGrouping_Label(), ecorePackage.getEString(), "label", null, 0, 1, Grouping.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2001,14 +2327,14 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(classifiedPartitionsEClass, ClassifiedPartitions.class, "ClassifiedPartitions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassifiedPartitions_Classifier(), ecorePackage.getEString(), "classifier", null, 1, 1, ClassifiedPartitions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(enumSettingsEClass, EnumSettings.class, "EnumSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getEnumSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, EnumSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getEnumSettings_Literals(), this.getLiteralSettings(), null, "literals", null, 0, -1, EnumSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEClass(enumLanguageEClass, EnumLanguage.class, "EnumLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getEnumLanguage_Name(), ecorePackage.getEString(), "name", null, 1, 1, EnumLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEnumLanguage_Literals(), this.getLiteralLanguage(), null, "literals", null, 0, -1, EnumLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
-		initEClass(literalSettingsEClass, LiteralSettings.class, "LiteralSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getLiteralSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getLiteralSettings_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getLiteralSettings_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEClass(literalLanguageEClass, LiteralLanguage.class, "LiteralLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getLiteralLanguage_Name(), ecorePackage.getEString(), "name", null, 1, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLiteralLanguage_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLiteralLanguage_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(preferenceSettingsEClass, PreferenceSettings.class, "PreferenceSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getPreferenceSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, PreferenceSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2116,7 +2442,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		  (vernacularModelEClass,
 		   source,
 		   new String[] {
-			   "documentation", "The root of a Vernacular model file."
+			   "documentation", "The root of a Vernacular model file: a list for each context, whose entries name the class they are about."
 		   });
 		addAnnotation
 		  (getVernacularModel_PackageURI(),
@@ -2131,94 +2457,256 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The model version the file was last checked against, such as 2.0.0."
 		   });
 		addAnnotation
+		  (getVernacularModel_Language(),
+		   source,
+		   new String[] {
+			   "documentation", "What classes and their features are called."
+		   });
+		addAnnotation
+		  (getVernacularModel_Enums(),
+		   source,
+		   new String[] {
+			   "documentation", "What enumerations\' values are called."
+		   });
+		addAnnotation
+		  (getVernacularModel_Icons(),
+		   source,
+		   new String[] {
+			   "documentation", "What objects look like."
+		   });
+		addAnnotation
+		  (getVernacularModel_Navigation(),
+		   source,
+		   new String[] {
+			   "documentation", "How users find objects in the navigator."
+		   });
+		addAnnotation
+		  (getVernacularModel_Forms(),
+		   source,
+		   new String[] {
+			   "documentation", "How objects are filled in."
+		   });
+		addAnnotation
+		  (getVernacularModel_Tables(),
+		   source,
+		   new String[] {
+			   "documentation", "How objects are listed and compared."
+		   });
+		addAnnotation
+		  (getVernacularModel_Diagrams(),
+		   source,
+		   new String[] {
+			   "documentation", "How objects are drawn."
+		   });
+		addAnnotation
+		  (getVernacularModel_Actions(),
+		   source,
+		   new String[] {
+			   "documentation", "What users can do to objects."
+		   });
+		addAnnotation
 		  (getVernacularModel_Preferences(),
 		   source,
 		   new String[] {
 			   "documentation", "The application\'s preferences, which its preference page shows and conditions and label templates read as $name."
 		   });
 		addAnnotation
-		  (classSettingsEClass,
+		  (classEntryEClass,
 		   source,
 		   new String[] {
-			   "documentation", "The settings for one class of the described package. A setting left unset leaves the class as declarations elsewhere make it."
+			   "documentation", "What one context says about one class. Each context has its own entry for a class, and they share nothing but the class\'s name."
 		   });
 		addAnnotation
-		  (getClassSettings_Label(),
+		  (featureEntryEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What one context says about one feature of an entry\'s class."
+		   });
+		addAnnotation
+		  (classLanguageEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What a class and its features are called: labels, names and descriptions."
+		   });
+		addAnnotation
+		  (getClassLanguage_Label(),
 		   source,
 		   new String[] {
 			   "documentation", "The label template for the class and its subclasses."
 		   });
 		addAnnotation
-		  (getClassSettings_Tooltip(),
+		  (getClassLanguage_Tooltip(),
 		   source,
 		   new String[] {
 			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects."
 		   });
 		addAnnotation
-		  (getClassSettings_Image(),
-		   source,
-		   new String[] {
-			   "documentation", "The icon for the class and its subclasses, as a path relative to the Vernacular model file or a URI."
-		   });
-		addAnnotation
-		  (getClassSettings_Decorators(),
-		   source,
-		   new String[] {
-			   "documentation", "Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own."
-		   });
-		addAnnotation
-		  (getClassSettings_DisplayName(),
+		  (getClassLanguage_DisplayName(),
 		   source,
 		   new String[] {
 			   "documentation", "The singular name shown for the class, such as in wizards and New Child menus. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
-		  (getClassSettings_PluralName(),
+		  (getClassLanguage_PluralName(),
 		   source,
 		   new String[] {
 			   "documentation", "The plural name shown for the class, such as on group nodes. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
-		  (getClassSettings_Description(),
+		  (getClassLanguage_Description(),
 		   source,
 		   new String[] {
 			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
-		  (getClassSettings_Hidden(),
+		  (getClassLanguage_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "What the class\'s features are called."
+		   });
+		addAnnotation
+		  (featureLanguageEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What a feature is called."
+		   });
+		addAnnotation
+		  (getFeatureLanguage_DisplayName(),
+		   source,
+		   new String[] {
+			   "documentation", "The name shown for it, such as in wizards and the property sheet. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (getFeatureLanguage_Description(),
+		   source,
+		   new String[] {
+			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
+		  (classIconsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What a class\'s objects look like."
+		   });
+		addAnnotation
+		  (getClassIcons_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon for the class and its subclasses, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getClassIcons_Decorators(),
+		   source,
+		   new String[] {
+			   "documentation", "Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own."
+		   });
+		addAnnotation
+		  (classNavigationEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How a class\'s objects are found in the navigator."
+		   });
+		addAnnotation
+		  (getClassNavigation_Hidden(),
 		   source,
 		   new String[] {
 			   "documentation", "Whether objects of the class and its subclasses are left out of the navigator. Counts, deletion and the model still see them."
 		   });
 		addAnnotation
-		  (getClassSettings_Filters(),
+		  (getClassNavigation_Filters(),
 		   source,
 		   new String[] {
 			   "documentation", "Filters the user can switch in the navigator, hiding objects of the class and its subclasses that meet a condition."
 		   });
 		addAnnotation
-		  (getClassSettings_Actions(),
-		   source,
-		   new String[] {
-			   "documentation", "Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."
-		   });
-		addAnnotation
-		  (getClassSettings_GroupReferences(),
+		  (getClassNavigation_GroupReferences(),
 		   source,
 		   new String[] {
 			   "documentation", "Whether the class groups those of its many-valued containment references that have no grouping of their own."
 		   });
 		addAnnotation
-		  (getClassSettings_Form(),
+		  (getClassNavigation_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "How the values of the class\'s references are arranged."
+		   });
+		addAnnotation
+		  (featureNavigationEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How a reference\'s values are arranged in the navigator."
+		   });
+		addAnnotation
+		  (getFeatureNavigation_Order(),
+		   source,
+		   new String[] {
+			   "documentation", "How the navigator orders a reference\'s values: label, or a path such as title, optionally followed by descending. The model keeps its own order."
+		   });
+		addAnnotation
+		  (classFormsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How a class\'s objects are filled in."
+		   });
+		addAnnotation
+		  (getClassForms_Form(),
 		   source,
 		   new String[] {
 			   "documentation", "The pages of the form for an existing object, such as in the Form view, when they should differ from its wizard\'s. Without them, the form uses the wizard\'s pages. Inherited by subclasses."
 		   });
 		addAnnotation
-		  (getClassSettings_Diagrams(),
+		  (getClassForms_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "How the class\'s features are edited."
+		   });
+		addAnnotation
+		  (featureFormsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How a feature is edited, wherever it is: in forms, wizards, tables and the property sheet."
+		   });
+		addAnnotation
+		  (getFeatureForms_Editor(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the property editor for the feature."
+		   });
+		addAnnotation
+		  (getFeatureForms_ReadOnlyWhen(),
+		   source,
+		   new String[] {
+			   "documentation", "A condition of the object, as for decorators, under which the feature can\'t be changed, such as checkedOut or status = lost."
+		   });
+		addAnnotation
+		  (classTablesEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How a class\'s objects are listed in tables, and what is below them in tree-tables."
+		   });
+		addAnnotation
+		  (classDiagramsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The diagrams a class\'s objects can be opened as."
+		   });
+		addAnnotation
+		  (getClassDiagrams_Diagrams(),
 		   source,
 		   new String[] {
 			   "documentation", "The diagrams that objects of the class, and of its subclasses, can be opened as."
+		   });
+		addAnnotation
+		  (classActionsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What users can do to a class\'s objects."
+		   });
+		addAnnotation
+		  (getClassActions_Actions(),
+		   source,
+		   new String[] {
+			   "documentation", "Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."
 		   });
 		addAnnotation
 		  (decoratorSettingsEClass,
@@ -2371,42 +2859,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "When the field can be changed, as a decorator\'s condition is written; always, unless the feature is read-only, if not given."
 		   });
 		addAnnotation
-		  (featureSettingsEClass,
-		   source,
-		   new String[] {
-			   "documentation", "The settings for one feature that its class declares."
-		   });
-		addAnnotation
-		  (getFeatureSettings_DisplayName(),
-		   source,
-		   new String[] {
-			   "documentation", "The name shown for it, such as in wizards and the property sheet. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
-		   });
-		addAnnotation
-		  (getFeatureSettings_Description(),
-		   source,
-		   new String[] {
-			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."
-		   });
-		addAnnotation
-		  (getFeatureSettings_Editor(),
-		   source,
-		   new String[] {
-			   "documentation", "The name of the property editor for the feature."
-		   });
-		addAnnotation
-		  (getFeatureSettings_Order(),
-		   source,
-		   new String[] {
-			   "documentation", "How the navigator orders a reference\'s values: label, or a path such as title, optionally followed by descending. The model keeps its own order."
-		   });
-		addAnnotation
-		  (getFeatureSettings_ReadOnlyWhen(),
-		   source,
-		   new String[] {
-			   "documentation", "A condition of the object, as for decorators, under which the feature can\'t be changed, such as checkedOut or status = lost."
-		   });
-		addAnnotation
 		  (groupingEClass,
 		   source,
 		   new String[] {
@@ -2419,25 +2871,25 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The group node\'s name; the reference\'s name when unset."
 		   });
 		addAnnotation
-		  (enumSettingsEClass,
+		  (enumLanguageEClass,
 		   source,
 		   new String[] {
 			   "documentation", "The settings for one enumeration of the described package."
 		   });
 		addAnnotation
-		  (literalSettingsEClass,
+		  (literalLanguageEClass,
 		   source,
 		   new String[] {
 			   "documentation", "The settings for one value of an enumeration, named by the literal\'s name."
 		   });
 		addAnnotation
-		  (getLiteralSettings_DisplayName(),
+		  (getLiteralLanguage_DisplayName(),
 		   source,
 		   new String[] {
 			   "documentation", "The name shown for it, such as in wizards and the property sheet. A name starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
-		  (getLiteralSettings_Description(),
+		  (getLiteralLanguage_Description(),
 		   source,
 		   new String[] {
 			   "documentation", "Help text describing it, shown in wizards and the property sheet. A description starting with % is a key looked up in the properties file beside the Vernacular model file."

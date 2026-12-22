@@ -102,26 +102,233 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
-	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassSettings} instances.
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassLanguage} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected ClassSettingsItemProvider classSettingsItemProvider;
+	protected ClassLanguageItemProvider classLanguageItemProvider;
 
 	/**
-	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassSettings}.
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassLanguage}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	@Override
-	public Adapter createClassSettingsAdapter() {
-		if (classSettingsItemProvider == null) {
-			classSettingsItemProvider = new ClassSettingsItemProvider(this);
+	public Adapter createClassLanguageAdapter() {
+		if (classLanguageItemProvider == null) {
+			classLanguageItemProvider = new ClassLanguageItemProvider(this);
 		}
 
-		return classSettingsItemProvider;
+		return classLanguageItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeatureLanguage} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeatureLanguageItemProvider featureLanguageItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeatureLanguage}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFeatureLanguageAdapter() {
+		if (featureLanguageItemProvider == null) {
+			featureLanguageItemProvider = new FeatureLanguageItemProvider(this);
+		}
+
+		return featureLanguageItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassIcons} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassIconsItemProvider classIconsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassIcons}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassIconsAdapter() {
+		if (classIconsItemProvider == null) {
+			classIconsItemProvider = new ClassIconsItemProvider(this);
+		}
+
+		return classIconsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassNavigation} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassNavigationItemProvider classNavigationItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassNavigation}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassNavigationAdapter() {
+		if (classNavigationItemProvider == null) {
+			classNavigationItemProvider = new ClassNavigationItemProvider(this);
+		}
+
+		return classNavigationItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeatureNavigation} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeatureNavigationItemProvider featureNavigationItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeatureNavigation}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFeatureNavigationAdapter() {
+		if (featureNavigationItemProvider == null) {
+			featureNavigationItemProvider = new FeatureNavigationItemProvider(this);
+		}
+
+		return featureNavigationItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassForms} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassFormsItemProvider classFormsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassForms}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassFormsAdapter() {
+		if (classFormsItemProvider == null) {
+			classFormsItemProvider = new ClassFormsItemProvider(this);
+		}
+
+		return classFormsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeatureForms} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeatureFormsItemProvider featureFormsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeatureForms}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFeatureFormsAdapter() {
+		if (featureFormsItemProvider == null) {
+			featureFormsItemProvider = new FeatureFormsItemProvider(this);
+		}
+
+		return featureFormsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassTables} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassTablesItemProvider classTablesItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassTables}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassTablesAdapter() {
+		if (classTablesItemProvider == null) {
+			classTablesItemProvider = new ClassTablesItemProvider(this);
+		}
+
+		return classTablesItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassDiagrams} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassDiagramsItemProvider classDiagramsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassDiagrams}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassDiagramsAdapter() {
+		if (classDiagramsItemProvider == null) {
+			classDiagramsItemProvider = new ClassDiagramsItemProvider(this);
+		}
+
+		return classDiagramsItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassActions} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassActionsItemProvider classActionsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassActions}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassActionsAdapter() {
+		if (classActionsItemProvider == null) {
+			classActionsItemProvider = new ClassActionsItemProvider(this);
+		}
+
+		return classActionsItemProvider;
 	}
 
 	/**
@@ -332,29 +539,6 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
-	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeatureSettings} instances.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	protected FeatureSettingsItemProvider featureSettingsItemProvider;
-
-	/**
-	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeatureSettings}.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Adapter createFeatureSettingsAdapter() {
-		if (featureSettingsItemProvider == null) {
-			featureSettingsItemProvider = new FeatureSettingsItemProvider(this);
-		}
-
-		return featureSettingsItemProvider;
-	}
-
-	/**
 	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.Grouping} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -447,49 +631,49 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
-	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.EnumSettings} instances.
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.EnumLanguage} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected EnumSettingsItemProvider enumSettingsItemProvider;
+	protected EnumLanguageItemProvider enumLanguageItemProvider;
 
 	/**
-	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.EnumSettings}.
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.EnumLanguage}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	@Override
-	public Adapter createEnumSettingsAdapter() {
-		if (enumSettingsItemProvider == null) {
-			enumSettingsItemProvider = new EnumSettingsItemProvider(this);
+	public Adapter createEnumLanguageAdapter() {
+		if (enumLanguageItemProvider == null) {
+			enumLanguageItemProvider = new EnumLanguageItemProvider(this);
 		}
 
-		return enumSettingsItemProvider;
+		return enumLanguageItemProvider;
 	}
 
 	/**
-	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.LiteralSettings} instances.
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.LiteralLanguage} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
-	protected LiteralSettingsItemProvider literalSettingsItemProvider;
+	protected LiteralLanguageItemProvider literalLanguageItemProvider;
 
 	/**
-	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.LiteralSettings}.
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.LiteralLanguage}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
 	@Override
-	public Adapter createLiteralSettingsAdapter() {
-		if (literalSettingsItemProvider == null) {
-			literalSettingsItemProvider = new LiteralSettingsItemProvider(this);
+	public Adapter createLiteralLanguageAdapter() {
+		if (literalLanguageItemProvider == null) {
+			literalLanguageItemProvider = new LiteralLanguageItemProvider(this);
 		}
 
-		return literalSettingsItemProvider;
+		return literalLanguageItemProvider;
 	}
 
 	/**
@@ -713,7 +897,16 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	@Override
 	public void dispose() {
 		if (vernacularModelItemProvider != null) vernacularModelItemProvider.dispose();
-		if (classSettingsItemProvider != null) classSettingsItemProvider.dispose();
+		if (classLanguageItemProvider != null) classLanguageItemProvider.dispose();
+		if (featureLanguageItemProvider != null) featureLanguageItemProvider.dispose();
+		if (classIconsItemProvider != null) classIconsItemProvider.dispose();
+		if (classNavigationItemProvider != null) classNavigationItemProvider.dispose();
+		if (featureNavigationItemProvider != null) featureNavigationItemProvider.dispose();
+		if (classFormsItemProvider != null) classFormsItemProvider.dispose();
+		if (featureFormsItemProvider != null) featureFormsItemProvider.dispose();
+		if (classTablesItemProvider != null) classTablesItemProvider.dispose();
+		if (classDiagramsItemProvider != null) classDiagramsItemProvider.dispose();
+		if (classActionsItemProvider != null) classActionsItemProvider.dispose();
 		if (decoratorSettingsItemProvider != null) decoratorSettingsItemProvider.dispose();
 		if (actionSettingsItemProvider != null) actionSettingsItemProvider.dispose();
 		if (filterSettingsItemProvider != null) filterSettingsItemProvider.dispose();
@@ -723,13 +916,12 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (wizardPageItemProvider != null) wizardPageItemProvider.dispose();
 		if (sectionItemProvider != null) sectionItemProvider.dispose();
 		if (fieldItemProvider != null) fieldItemProvider.dispose();
-		if (featureSettingsItemProvider != null) featureSettingsItemProvider.dispose();
 		if (groupingItemProvider != null) groupingItemProvider.dispose();
 		if (noPartitionsItemProvider != null) noPartitionsItemProvider.dispose();
 		if (fixedSizePartitionsItemProvider != null) fixedSizePartitionsItemProvider.dispose();
 		if (classifiedPartitionsItemProvider != null) classifiedPartitionsItemProvider.dispose();
-		if (enumSettingsItemProvider != null) enumSettingsItemProvider.dispose();
-		if (literalSettingsItemProvider != null) literalSettingsItemProvider.dispose();
+		if (enumLanguageItemProvider != null) enumLanguageItemProvider.dispose();
+		if (literalLanguageItemProvider != null) literalLanguageItemProvider.dispose();
 		if (preferenceSettingsItemProvider != null) preferenceSettingsItemProvider.dispose();
 		if (diagramSettingsItemProvider != null) diagramSettingsItemProvider.dispose();
 		if (nodeSettingsItemProvider != null) nodeSettingsItemProvider.dispose();

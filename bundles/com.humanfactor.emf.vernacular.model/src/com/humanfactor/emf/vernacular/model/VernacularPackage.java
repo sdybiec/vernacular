@@ -96,13 +96,13 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__MODEL_VERSION = 1;
 
 	/**
-	 * The feature id for the '<em><b>Classes</b></em>' containment reference list.
+	 * The feature id for the '<em><b>Language</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL__CLASSES = 2;
+	int VERNACULAR_MODEL__LANGUAGE = 2;
 
 	/**
 	 * The feature id for the '<em><b>Enums</b></em>' containment reference list.
@@ -114,13 +114,67 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__ENUMS = 3;
 
 	/**
+	 * The feature id for the '<em><b>Icons</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__ICONS = 4;
+
+	/**
+	 * The feature id for the '<em><b>Navigation</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__NAVIGATION = 5;
+
+	/**
+	 * The feature id for the '<em><b>Forms</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__FORMS = 6;
+
+	/**
+	 * The feature id for the '<em><b>Tables</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__TABLES = 7;
+
+	/**
+	 * The feature id for the '<em><b>Diagrams</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__DIAGRAMS = 8;
+
+	/**
+	 * The feature id for the '<em><b>Actions</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__ACTIONS = 9;
+
+	/**
 	 * The feature id for the '<em><b>Preferences</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL__PREFERENCES = 4;
+	int VERNACULAR_MODEL__PREFERENCES = 10;
 
 	/**
 	 * The number of structural features of the '<em>Model</em>' class.
@@ -129,7 +183,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL_FEATURE_COUNT = 5;
+	int VERNACULAR_MODEL_FEATURE_COUNT = 11;
 
 	/**
 	 * The number of operations of the '<em>Model</em>' class.
@@ -141,14 +195,14 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL_OPERATION_COUNT = 0;
 
 	/**
-	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl <em>Class Entry</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see com.humanfactor.emf.vernacular.model.impl.ClassSettingsImpl
-	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassEntry()
 	 * @generated
 	 */
-	int CLASS_SETTINGS = 1;
+	int CLASS_ENTRY = 1;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -157,7 +211,81 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__NAME = 0;
+	int CLASS_ENTRY__NAME = 0;
+
+	/**
+	 * The number of structural features of the '<em>Class Entry</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ENTRY_FEATURE_COUNT = 1;
+
+	/**
+	 * The number of operations of the '<em>Class Entry</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ENTRY_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureEntryImpl <em>Feature Entry</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FeatureEntryImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureEntry()
+	 * @generated
+	 */
+	int FEATURE_ENTRY = 2;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_ENTRY__NAME = 0;
+
+	/**
+	 * The number of structural features of the '<em>Feature Entry</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_ENTRY_FEATURE_COUNT = 1;
+
+	/**
+	 * The number of operations of the '<em>Feature Entry</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_ENTRY_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassLanguageImpl <em>Class Language</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassLanguageImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassLanguage()
+	 * @generated
+	 */
+	int CLASS_LANGUAGE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_LANGUAGE__NAME = CLASS_ENTRY__NAME;
 
 	/**
 	 * The feature id for the '<em><b>Label</b></em>' attribute.
@@ -166,7 +294,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__LABEL = 1;
+	int CLASS_LANGUAGE__LABEL = CLASS_ENTRY_FEATURE_COUNT + 0;
 
 	/**
 	 * The feature id for the '<em><b>Tooltip</b></em>' attribute.
@@ -175,25 +303,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__TOOLTIP = 2;
-
-	/**
-	 * The feature id for the '<em><b>Image</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__IMAGE = 3;
-
-	/**
-	 * The feature id for the '<em><b>Decorators</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__DECORATORS = 4;
+	int CLASS_LANGUAGE__TOOLTIP = CLASS_ENTRY_FEATURE_COUNT + 1;
 
 	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
@@ -202,7 +312,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DISPLAY_NAME = 5;
+	int CLASS_LANGUAGE__DISPLAY_NAME = CLASS_ENTRY_FEATURE_COUNT + 2;
 
 	/**
 	 * The feature id for the '<em><b>Plural Name</b></em>' attribute.
@@ -211,7 +321,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__PLURAL_NAME = 6;
+	int CLASS_LANGUAGE__PLURAL_NAME = CLASS_ENTRY_FEATURE_COUNT + 3;
 
 	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
@@ -220,97 +330,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__DESCRIPTION = 7;
-
-	/**
-	 * The feature id for the '<em><b>Hidden</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__HIDDEN = 8;
-
-	/**
-	 * The feature id for the '<em><b>Filters</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__FILTERS = 9;
-
-	/**
-	 * The feature id for the '<em><b>Actions</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__ACTIONS = 10;
-
-	/**
-	 * The feature id for the '<em><b>Group References</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__GROUP_REFERENCES = 11;
-
-	/**
-	 * The feature id for the '<em><b>Navigator</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__NAVIGATOR = 12;
-
-	/**
-	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__COLUMNS = 13;
-
-	/**
-	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__TREE_COLUMNS = 14;
-
-	/**
-	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__WIZARD = 15;
-
-	/**
-	 * The feature id for the '<em><b>Form</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__FORM = 16;
-
-	/**
-	 * The feature id for the '<em><b>Diagrams</b></em>' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int CLASS_SETTINGS__DIAGRAMS = 17;
+	int CLASS_LANGUAGE__DESCRIPTION = CLASS_ENTRY_FEATURE_COUNT + 4;
 
 	/**
 	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
@@ -319,25 +339,547 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS__FEATURES = 18;
+	int CLASS_LANGUAGE__FEATURES = CLASS_ENTRY_FEATURE_COUNT + 5;
 
 	/**
-	 * The number of structural features of the '<em>Class Settings</em>' class.
+	 * The number of structural features of the '<em>Class Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_FEATURE_COUNT = 19;
+	int CLASS_LANGUAGE_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 6;
 
 	/**
-	 * The number of operations of the '<em>Class Settings</em>' class.
+	 * The number of operations of the '<em>Class Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_SETTINGS_OPERATION_COUNT = 0;
+	int CLASS_LANGUAGE_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureLanguageImpl <em>Feature Language</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FeatureLanguageImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureLanguage()
+	 * @generated
+	 */
+	int FEATURE_LANGUAGE = 4;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE__NAME = FEATURE_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE__DISPLAY_NAME = FEATURE_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE__DESCRIPTION = FEATURE_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of structural features of the '<em>Feature Language</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of operations of the '<em>Feature Language</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE_OPERATION_COUNT = FEATURE_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl <em>Class Icons</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassIcons()
+	 * @generated
+	 */
+	int CLASS_ICONS = 5;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS__IMAGE = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Decorators</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS__DECORATORS = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of structural features of the '<em>Class Icons</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of operations of the '<em>Class Icons</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl <em>Class Navigation</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassNavigation()
+	 * @generated
+	 */
+	int CLASS_NAVIGATION = 6;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Hidden</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__HIDDEN = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Filters</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__FILTERS = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The feature id for the '<em><b>Group References</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__GROUP_REFERENCES = CLASS_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The feature id for the '<em><b>Tabs</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__TABS = CLASS_ENTRY_FEATURE_COUNT + 3;
+
+	/**
+	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__FEATURES = CLASS_ENTRY_FEATURE_COUNT + 4;
+
+	/**
+	 * The number of structural features of the '<em>Class Navigation</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 5;
+
+	/**
+	 * The number of operations of the '<em>Class Navigation</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureNavigationImpl <em>Feature Navigation</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FeatureNavigationImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureNavigation()
+	 * @generated
+	 */
+	int FEATURE_NAVIGATION = 7;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION__NAME = FEATURE_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Grouping</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION__GROUPING = FEATURE_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Partitioning</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION__PARTITIONING = FEATURE_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The feature id for the '<em><b>Order</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION__ORDER = FEATURE_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of structural features of the '<em>Feature Navigation</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 3;
+
+	/**
+	 * The number of operations of the '<em>Feature Navigation</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION_OPERATION_COUNT = FEATURE_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassFormsImpl <em>Class Forms</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassFormsImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassForms()
+	 * @generated
+	 */
+	int CLASS_FORMS = 8;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS__WIZARD = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Form</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS__FORM = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS__FEATURES = CLASS_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of structural features of the '<em>Class Forms</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 3;
+
+	/**
+	 * The number of operations of the '<em>Class Forms</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureFormsImpl <em>Feature Forms</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FeatureFormsImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureForms()
+	 * @generated
+	 */
+	int FEATURE_FORMS = 9;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS__NAME = FEATURE_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Editor</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS__EDITOR = FEATURE_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Read Only When</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS__READ_ONLY_WHEN = FEATURE_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of structural features of the '<em>Feature Forms</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of operations of the '<em>Feature Forms</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS_OPERATION_COUNT = FEATURE_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassTablesImpl <em>Class Tables</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassTablesImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassTables()
+	 * @generated
+	 */
+	int CLASS_TABLES = 10;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES__COLUMNS = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The feature id for the '<em><b>Tree Columns</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES__TREE_COLUMNS = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of structural features of the '<em>Class Tables</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 2;
+
+	/**
+	 * The number of operations of the '<em>Class Tables</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassDiagramsImpl <em>Class Diagrams</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassDiagramsImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassDiagrams()
+	 * @generated
+	 */
+	int CLASS_DIAGRAMS = 11;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DIAGRAMS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Diagrams</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DIAGRAMS__DIAGRAMS = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Class Diagrams</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DIAGRAMS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Class Diagrams</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DIAGRAMS_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassActionsImpl <em>Class Actions</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassActionsImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassActions()
+	 * @generated
+	 */
+	int CLASS_ACTIONS = 12;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ACTIONS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Actions</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ACTIONS__ACTIONS = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Class Actions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ACTIONS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Class Actions</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ACTIONS_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.
@@ -347,7 +889,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDecoratorSettings()
 	 * @generated
 	 */
-	int DECORATOR_SETTINGS = 2;
+	int DECORATOR_SETTINGS = 13;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -411,7 +953,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getActionSettings()
 	 * @generated
 	 */
-	int ACTION_SETTINGS = 3;
+	int ACTION_SETTINGS = 14;
 
 	/**
 	 * The feature id for the '<em><b>Id</b></em>' attribute.
@@ -475,7 +1017,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFilterSettings()
 	 * @generated
 	 */
-	int FILTER_SETTINGS = 4;
+	int FILTER_SETTINGS = 15;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -530,7 +1072,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNavigatorTab()
 	 * @generated
 	 */
-	int NAVIGATOR_TAB = 5;
+	int NAVIGATOR_TAB = 16;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -576,7 +1118,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getColumn()
 	 * @generated
 	 */
-	int COLUMN = 6;
+	int COLUMN = 17;
 
 	/**
 	 * The number of structural features of the '<em>Column</em>' class.
@@ -604,7 +1146,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLabelColumn()
 	 * @generated
 	 */
-	int LABEL_COLUMN = 7;
+	int LABEL_COLUMN = 18;
 
 	/**
 	 * The number of structural features of the '<em>Label Column</em>' class.
@@ -632,7 +1174,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureColumn()
 	 * @generated
 	 */
-	int FEATURE_COLUMN = 8;
+	int FEATURE_COLUMN = 19;
 
 	/**
 	 * The feature id for the '<em><b>Feature</b></em>' attribute.
@@ -669,7 +1211,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getWizardPage()
 	 * @generated
 	 */
-	int WIZARD_PAGE = 9;
+	int WIZARD_PAGE = 20;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -733,7 +1275,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getSection()
 	 * @generated
 	 */
-	int SECTION = 10;
+	int SECTION = 21;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -797,7 +1339,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getField()
 	 * @generated
 	 */
-	int FIELD = 11;
+	int FIELD = 22;
 
 	/**
 	 * The feature id for the '<em><b>Feature</b></em>' attribute.
@@ -872,106 +1414,6 @@ public interface VernacularPackage extends EPackage {
 	int FIELD_OPERATION_COUNT = 0;
 
 	/**
-	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see com.humanfactor.emf.vernacular.model.impl.FeatureSettingsImpl
-	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
-	 * @generated
-	 */
-	int FEATURE_SETTINGS = 12;
-
-	/**
-	 * The feature id for the '<em><b>Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__NAME = 0;
-
-	/**
-	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__DISPLAY_NAME = 1;
-
-	/**
-	 * The feature id for the '<em><b>Description</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__DESCRIPTION = 2;
-
-	/**
-	 * The feature id for the '<em><b>Grouping</b></em>' containment reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__GROUPING = 3;
-
-	/**
-	 * The feature id for the '<em><b>Partitioning</b></em>' containment reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__PARTITIONING = 4;
-
-	/**
-	 * The feature id for the '<em><b>Editor</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__EDITOR = 5;
-
-	/**
-	 * The feature id for the '<em><b>Order</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__ORDER = 6;
-
-	/**
-	 * The feature id for the '<em><b>Read Only When</b></em>' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS__READ_ONLY_WHEN = 7;
-
-	/**
-	 * The number of structural features of the '<em>Feature Settings</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS_FEATURE_COUNT = 8;
-
-	/**
-	 * The number of operations of the '<em>Feature Settings</em>' class.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 * @ordered
-	 */
-	int FEATURE_SETTINGS_OPERATION_COUNT = 0;
-
-	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.GroupingImpl <em>Grouping</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -979,7 +1421,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getGrouping()
 	 * @generated
 	 */
-	int GROUPING = 13;
+	int GROUPING = 23;
 
 	/**
 	 * The feature id for the '<em><b>Grouped</b></em>' attribute.
@@ -1025,7 +1467,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
 	 * @generated
 	 */
-	int PARTITIONING = 14;
+	int PARTITIONING = 24;
 
 	/**
 	 * The number of structural features of the '<em>Partitioning</em>' class.
@@ -1053,7 +1495,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
 	 * @generated
 	 */
-	int NO_PARTITIONS = 15;
+	int NO_PARTITIONS = 25;
 
 	/**
 	 * The number of structural features of the '<em>No Partitions</em>' class.
@@ -1081,7 +1523,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
 	 * @generated
 	 */
-	int FIXED_SIZE_PARTITIONS = 16;
+	int FIXED_SIZE_PARTITIONS = 26;
 
 	/**
 	 * The feature id for the '<em><b>Size</b></em>' attribute.
@@ -1118,7 +1560,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
 	 * @generated
 	 */
-	int CLASSIFIED_PARTITIONS = 17;
+	int CLASSIFIED_PARTITIONS = 27;
 
 	/**
 	 * The feature id for the '<em><b>Classifier</b></em>' attribute.
@@ -1149,14 +1591,14 @@ public interface VernacularPackage extends EPackage {
 
 
 	/**
-	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.EnumSettingsImpl <em>Enum Settings</em>}' class.
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl <em>Enum Language</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see com.humanfactor.emf.vernacular.model.impl.EnumSettingsImpl
-	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
+	 * @see com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEnumLanguage()
 	 * @generated
 	 */
-	int ENUM_SETTINGS = 18;
+	int ENUM_LANGUAGE = 28;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1165,7 +1607,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_SETTINGS__NAME = 0;
+	int ENUM_LANGUAGE__NAME = 0;
 
 	/**
 	 * The feature id for the '<em><b>Literals</b></em>' containment reference list.
@@ -1174,35 +1616,35 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_SETTINGS__LITERALS = 1;
+	int ENUM_LANGUAGE__LITERALS = 1;
 
 	/**
-	 * The number of structural features of the '<em>Enum Settings</em>' class.
+	 * The number of structural features of the '<em>Enum Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_SETTINGS_FEATURE_COUNT = 2;
+	int ENUM_LANGUAGE_FEATURE_COUNT = 2;
 
 	/**
-	 * The number of operations of the '<em>Enum Settings</em>' class.
+	 * The number of operations of the '<em>Enum Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_SETTINGS_OPERATION_COUNT = 0;
+	int ENUM_LANGUAGE_OPERATION_COUNT = 0;
 
 	/**
-	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.LiteralSettingsImpl <em>Literal Settings</em>}' class.
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl <em>Literal Language</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see com.humanfactor.emf.vernacular.model.impl.LiteralSettingsImpl
-	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
+	 * @see com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLiteralLanguage()
 	 * @generated
 	 */
-	int LITERAL_SETTINGS = 19;
+	int LITERAL_LANGUAGE = 29;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1211,7 +1653,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_SETTINGS__NAME = 0;
+	int LITERAL_LANGUAGE__NAME = 0;
 
 	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
@@ -1220,7 +1662,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_SETTINGS__DISPLAY_NAME = 1;
+	int LITERAL_LANGUAGE__DISPLAY_NAME = 1;
 
 	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
@@ -1229,26 +1671,25 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_SETTINGS__DESCRIPTION = 2;
+	int LITERAL_LANGUAGE__DESCRIPTION = 2;
 
 	/**
-	 * The number of structural features of the '<em>Literal Settings</em>' class.
+	 * The number of structural features of the '<em>Literal Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_SETTINGS_FEATURE_COUNT = 3;
+	int LITERAL_LANGUAGE_FEATURE_COUNT = 3;
 
 	/**
-	 * The number of operations of the '<em>Literal Settings</em>' class.
+	 * The number of operations of the '<em>Literal Language</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_SETTINGS_OPERATION_COUNT = 0;
-
+	int LITERAL_LANGUAGE_OPERATION_COUNT = 0;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.PreferenceSettingsImpl <em>Preference Settings</em>}' class.
@@ -1258,7 +1699,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceSettings()
 	 * @generated
 	 */
-	int PREFERENCE_SETTINGS = 20;
+	int PREFERENCE_SETTINGS = 30;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1340,7 +1781,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramSettings()
 	 * @generated
 	 */
-	int DIAGRAM_SETTINGS = 21;
+	int DIAGRAM_SETTINGS = 31;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1404,7 +1845,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeSettings()
 	 * @generated
 	 */
-	int NODE_SETTINGS = 22;
+	int NODE_SETTINGS = 32;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -1522,7 +1963,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEdgeSettings()
 	 * @generated
 	 */
-	int EDGE_SETTINGS = 23;
+	int EDGE_SETTINGS = 33;
 
 	/**
 	 * The feature id for the '<em><b>Source</b></em>' attribute.
@@ -1622,7 +2063,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getStyleSettings()
 	 * @generated
 	 */
-	int STYLE_SETTINGS = 24;
+	int STYLE_SETTINGS = 34;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -1704,7 +2145,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 25;
+	int CORNER = 35;
 
 
 	/**
@@ -1715,7 +2156,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 26;
+	int PREFERENCE_KIND = 36;
 
 
 	/**
@@ -1726,7 +2167,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
 	 * @generated
 	 */
-	int DIAGRAM_LAYOUT = 27;
+	int DIAGRAM_LAYOUT = 37;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
@@ -1736,7 +2177,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
 	 * @generated
 	 */
-	int NODE_SHAPE = 28;
+	int NODE_SHAPE = 38;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.LineStyle <em>Line Style</em>}' enum.
@@ -1746,7 +2187,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
 	 * @generated
 	 */
-	int LINE_STYLE = 29;
+	int LINE_STYLE = 39;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
@@ -1756,7 +2197,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
 	 * @generated
 	 */
-	int ARROW_STYLE = 30;
+	int ARROW_STYLE = 40;
 
 
 	/**
@@ -1792,15 +2233,15 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getVernacularModel_ModelVersion();
 
 	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getClasses <em>Classes</em>}'.
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getLanguage <em>Language</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Classes</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getClasses()
+	 * @return the meta object for the containment reference list '<em>Language</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getLanguage()
 	 * @see #getVernacularModel()
 	 * @generated
 	 */
-	EReference getVernacularModel_Classes();
+	EReference getVernacularModel_Language();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getEnums <em>Enums</em>}'.
@@ -1814,6 +2255,72 @@ public interface VernacularPackage extends EPackage {
 	EReference getVernacularModel_Enums();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getIcons <em>Icons</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Icons</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getIcons()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Icons();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getNavigation <em>Navigation</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Navigation</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getNavigation()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Navigation();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getForms <em>Forms</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Forms</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getForms()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Forms();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getTables <em>Tables</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Tables</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getTables()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Tables();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getDiagrams <em>Diagrams</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Diagrams</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getDiagrams()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Diagrams();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getActions <em>Actions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Actions</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getActions()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Actions();
+
+	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1825,223 +2332,443 @@ public interface VernacularPackage extends EPackage {
 	EReference getVernacularModel_Preferences();
 
 	/**
-	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassSettings <em>Class Settings</em>}'.
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassEntry <em>Class Entry</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Class Settings</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings
+	 * @return the meta object for class '<em>Class Entry</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassEntry
 	 * @generated
 	 */
-	EClass getClassSettings();
+	EClass getClassEntry();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getName <em>Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassEntry#getName <em>Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getName()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassEntry#getName()
+	 * @see #getClassEntry()
 	 * @generated
 	 */
-	EAttribute getClassSettings_Name();
+	EAttribute getClassEntry_Name();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getLabel <em>Label</em>}'.
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureEntry <em>Feature Entry</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Entry</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureEntry
+	 * @generated
+	 */
+	EClass getFeatureEntry();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureEntry#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureEntry#getName()
+	 * @see #getFeatureEntry()
+	 * @generated
+	 */
+	EAttribute getFeatureEntry_Name();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassLanguage <em>Class Language</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Language</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage
+	 * @generated
+	 */
+	EClass getClassLanguage();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getLabel <em>Label</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Label</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getLabel()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getLabel()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EAttribute getClassSettings_Label();
+	EAttribute getClassLanguage_Label();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getTooltip <em>Tooltip</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getTooltip <em>Tooltip</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Tooltip</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getTooltip()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getTooltip()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EAttribute getClassSettings_Tooltip();
+	EAttribute getClassLanguage_Tooltip();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getImage <em>Image</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Image</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getImage()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EAttribute getClassSettings_Image();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getDecorators <em>Decorators</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Decorators</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getDecorators()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Decorators();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getDisplayName <em>Display Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getDisplayName <em>Display Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Display Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getDisplayName()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getDisplayName()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EAttribute getClassSettings_DisplayName();
+	EAttribute getClassLanguage_DisplayName();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getPluralName <em>Plural Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getPluralName <em>Plural Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Plural Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getPluralName()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getPluralName()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EAttribute getClassSettings_PluralName();
+	EAttribute getClassLanguage_PluralName();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getDescription <em>Description</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getDescription <em>Description</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Description</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getDescription()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getDescription()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EAttribute getClassSettings_Description();
+	EAttribute getClassLanguage_Description();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getHidden <em>Hidden</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Hidden</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getHidden()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EAttribute getClassSettings_Hidden();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getFilters <em>Filters</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Filters</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getFilters()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Filters();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getActions <em>Actions</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Actions</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getActions()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Actions();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getGroupReferences <em>Group References</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Group References</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getGroupReferences()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EAttribute getClassSettings_GroupReferences();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getNavigator <em>Navigator</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Navigator</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getNavigator()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Navigator();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getColumns <em>Columns</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Columns</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getColumns()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Columns();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getTreeColumns <em>Tree Columns</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Tree Columns</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getTreeColumns()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_TreeColumns();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getWizard <em>Wizard</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Wizard</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getWizard()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Wizard();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getForm <em>Form</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Form</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getForm()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Form();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getDiagrams <em>Diagrams</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Diagrams</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getDiagrams()
-	 * @see #getClassSettings()
-	 * @generated
-	 */
-	EReference getClassSettings_Diagrams();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassSettings#getFeatures <em>Features</em>}'.
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassLanguage#getFeatures <em>Features</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the containment reference list '<em>Features</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings#getFeatures()
-	 * @see #getClassSettings()
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage#getFeatures()
+	 * @see #getClassLanguage()
 	 * @generated
 	 */
-	EReference getClassSettings_Features();
+	EReference getClassLanguage_Features();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureLanguage <em>Feature Language</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Language</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureLanguage
+	 * @generated
+	 */
+	EClass getFeatureLanguage();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureLanguage#getDisplayName <em>Display Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Display Name</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureLanguage#getDisplayName()
+	 * @see #getFeatureLanguage()
+	 * @generated
+	 */
+	EAttribute getFeatureLanguage_DisplayName();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureLanguage#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureLanguage#getDescription()
+	 * @see #getFeatureLanguage()
+	 * @generated
+	 */
+	EAttribute getFeatureLanguage_Description();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassIcons <em>Class Icons</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Icons</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassIcons
+	 * @generated
+	 */
+	EClass getClassIcons();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassIcons#getImage <em>Image</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Image</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassIcons#getImage()
+	 * @see #getClassIcons()
+	 * @generated
+	 */
+	EAttribute getClassIcons_Image();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassIcons#getDecorators <em>Decorators</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Decorators</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassIcons#getDecorators()
+	 * @see #getClassIcons()
+	 * @generated
+	 */
+	EReference getClassIcons_Decorators();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassNavigation <em>Class Navigation</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Navigation</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation
+	 * @generated
+	 */
+	EClass getClassNavigation();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getHidden <em>Hidden</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Hidden</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getHidden()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EAttribute getClassNavigation_Hidden();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getFilters <em>Filters</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Filters</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getFilters()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EReference getClassNavigation_Filters();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getGroupReferences <em>Group References</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Group References</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getGroupReferences()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EAttribute getClassNavigation_GroupReferences();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getTabs <em>Tabs</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Tabs</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getTabs()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EReference getClassNavigation_Tabs();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getFeatures <em>Features</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Features</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getFeatures()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EReference getClassNavigation_Features();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation <em>Feature Navigation</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Navigation</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureNavigation
+	 * @generated
+	 */
+	EClass getFeatureNavigation();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation#getGrouping <em>Grouping</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Grouping</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureNavigation#getGrouping()
+	 * @see #getFeatureNavigation()
+	 * @generated
+	 */
+	EReference getFeatureNavigation_Grouping();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation#getPartitioning <em>Partitioning</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Partitioning</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureNavigation#getPartitioning()
+	 * @see #getFeatureNavigation()
+	 * @generated
+	 */
+	EReference getFeatureNavigation_Partitioning();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation#getOrder <em>Order</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Order</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureNavigation#getOrder()
+	 * @see #getFeatureNavigation()
+	 * @generated
+	 */
+	EAttribute getFeatureNavigation_Order();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassForms <em>Class Forms</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Forms</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassForms
+	 * @generated
+	 */
+	EClass getClassForms();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassForms#getWizard <em>Wizard</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Wizard</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassForms#getWizard()
+	 * @see #getClassForms()
+	 * @generated
+	 */
+	EReference getClassForms_Wizard();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassForms#getForm <em>Form</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Form</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassForms#getForm()
+	 * @see #getClassForms()
+	 * @generated
+	 */
+	EReference getClassForms_Form();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassForms#getFeatures <em>Features</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Features</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassForms#getFeatures()
+	 * @see #getClassForms()
+	 * @generated
+	 */
+	EReference getClassForms_Features();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureForms <em>Feature Forms</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Forms</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureForms
+	 * @generated
+	 */
+	EClass getFeatureForms();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureForms#getEditor <em>Editor</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Editor</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureForms#getEditor()
+	 * @see #getFeatureForms()
+	 * @generated
+	 */
+	EAttribute getFeatureForms_Editor();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureForms#getReadOnlyWhen <em>Read Only When</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Read Only When</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureForms#getReadOnlyWhen()
+	 * @see #getFeatureForms()
+	 * @generated
+	 */
+	EAttribute getFeatureForms_ReadOnlyWhen();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassTables <em>Class Tables</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Tables</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassTables
+	 * @generated
+	 */
+	EClass getClassTables();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassTables#getColumns <em>Columns</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Columns</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassTables#getColumns()
+	 * @see #getClassTables()
+	 * @generated
+	 */
+	EReference getClassTables_Columns();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassTables#getTreeColumns <em>Tree Columns</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Tree Columns</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassTables#getTreeColumns()
+	 * @see #getClassTables()
+	 * @generated
+	 */
+	EReference getClassTables_TreeColumns();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassDiagrams <em>Class Diagrams</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Diagrams</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassDiagrams
+	 * @generated
+	 */
+	EClass getClassDiagrams();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassDiagrams#getDiagrams <em>Diagrams</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Diagrams</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassDiagrams#getDiagrams()
+	 * @see #getClassDiagrams()
+	 * @generated
+	 */
+	EReference getClassDiagrams_Diagrams();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassActions <em>Class Actions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Actions</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassActions
+	 * @generated
+	 */
+	EClass getClassActions();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassActions#getActions <em>Actions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Actions</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassActions#getActions()
+	 * @see #getClassActions()
+	 * @generated
+	 */
+	EReference getClassActions_Actions();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.DecoratorSettings <em>Decorator Settings</em>}'.
@@ -2452,104 +3179,6 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getField_EnabledWhen();
 
 	/**
-	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureSettings <em>Feature Settings</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Feature Settings</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings
-	 * @generated
-	 */
-	EClass getFeatureSettings();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getName <em>Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getName()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_Name();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getDisplayName <em>Display Name</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Display Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getDisplayName()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_DisplayName();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getDescription <em>Description</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Description</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getDescription()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_Description();
-
-	/**
-	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getGrouping <em>Grouping</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Grouping</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getGrouping()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EReference getFeatureSettings_Grouping();
-
-	/**
-	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getPartitioning <em>Partitioning</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference '<em>Partitioning</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getPartitioning()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EReference getFeatureSettings_Partitioning();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getEditor <em>Editor</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Editor</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getEditor()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_Editor();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getOrder <em>Order</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Order</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getOrder()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_Order();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeatureSettings#getReadOnlyWhen <em>Read Only When</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Read Only When</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings#getReadOnlyWhen()
-	 * @see #getFeatureSettings()
-	 * @generated
-	 */
-	EAttribute getFeatureSettings_ReadOnlyWhen();
-
-	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.Grouping <em>Grouping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2644,79 +3273,79 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getClassifiedPartitions_Classifier();
 
 	/**
-	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.EnumSettings <em>Enum Settings</em>}'.
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.EnumLanguage <em>Enum Language</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Enum Settings</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.EnumSettings
+	 * @return the meta object for class '<em>Enum Language</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EnumLanguage
 	 * @generated
 	 */
-	EClass getEnumSettings();
+	EClass getEnumLanguage();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EnumSettings#getName <em>Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EnumLanguage#getName <em>Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.EnumSettings#getName()
-	 * @see #getEnumSettings()
+	 * @see com.humanfactor.emf.vernacular.model.EnumLanguage#getName()
+	 * @see #getEnumLanguage()
 	 * @generated
 	 */
-	EAttribute getEnumSettings_Name();
+	EAttribute getEnumLanguage_Name();
 
 	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.EnumSettings#getLiterals <em>Literals</em>}'.
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.EnumLanguage#getLiterals <em>Literals</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the containment reference list '<em>Literals</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.EnumSettings#getLiterals()
-	 * @see #getEnumSettings()
+	 * @see com.humanfactor.emf.vernacular.model.EnumLanguage#getLiterals()
+	 * @see #getEnumLanguage()
 	 * @generated
 	 */
-	EReference getEnumSettings_Literals();
+	EReference getEnumLanguage_Literals();
 
 	/**
-	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.LiteralSettings <em>Literal Settings</em>}'.
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage <em>Literal Language</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for class '<em>Literal Settings</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.LiteralSettings
+	 * @return the meta object for class '<em>Literal Language</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage
 	 * @generated
 	 */
-	EClass getLiteralSettings();
+	EClass getLiteralLanguage();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralSettings#getName <em>Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getName <em>Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.LiteralSettings#getName()
-	 * @see #getLiteralSettings()
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage#getName()
+	 * @see #getLiteralLanguage()
 	 * @generated
 	 */
-	EAttribute getLiteralSettings_Name();
+	EAttribute getLiteralLanguage_Name();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralSettings#getDisplayName <em>Display Name</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getDisplayName <em>Display Name</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Display Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.LiteralSettings#getDisplayName()
-	 * @see #getLiteralSettings()
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage#getDisplayName()
+	 * @see #getLiteralLanguage()
 	 * @generated
 	 */
-	EAttribute getLiteralSettings_DisplayName();
+	EAttribute getLiteralLanguage_DisplayName();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralSettings#getDescription <em>Description</em>}'.
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getDescription <em>Description</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @return the meta object for the attribute '<em>Description</em>'.
-	 * @see com.humanfactor.emf.vernacular.model.LiteralSettings#getDescription()
-	 * @see #getLiteralSettings()
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage#getDescription()
+	 * @see #getLiteralLanguage()
 	 * @generated
 	 */
-	EAttribute getLiteralSettings_Description();
+	EAttribute getLiteralLanguage_Description();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.PreferenceSettings <em>Preference Settings</em>}'.
@@ -3252,12 +3881,12 @@ public interface VernacularPackage extends EPackage {
 		EAttribute VERNACULAR_MODEL__MODEL_VERSION = eINSTANCE.getVernacularModel_ModelVersion();
 
 		/**
-		 * The meta object literal for the '<em><b>Classes</b></em>' containment reference list feature.
+		 * The meta object literal for the '<em><b>Language</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference VERNACULAR_MODEL__CLASSES = eINSTANCE.getVernacularModel_Classes();
+		EReference VERNACULAR_MODEL__LANGUAGE = eINSTANCE.getVernacularModel_Language();
 
 		/**
 		 * The meta object literal for the '<em><b>Enums</b></em>' containment reference list feature.
@@ -3268,6 +3897,54 @@ public interface VernacularPackage extends EPackage {
 		EReference VERNACULAR_MODEL__ENUMS = eINSTANCE.getVernacularModel_Enums();
 
 		/**
+		 * The meta object literal for the '<em><b>Icons</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__ICONS = eINSTANCE.getVernacularModel_Icons();
+
+		/**
+		 * The meta object literal for the '<em><b>Navigation</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__NAVIGATION = eINSTANCE.getVernacularModel_Navigation();
+
+		/**
+		 * The meta object literal for the '<em><b>Forms</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__FORMS = eINSTANCE.getVernacularModel_Forms();
+
+		/**
+		 * The meta object literal for the '<em><b>Tables</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__TABLES = eINSTANCE.getVernacularModel_Tables();
+
+		/**
+		 * The meta object literal for the '<em><b>Diagrams</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__DIAGRAMS = eINSTANCE.getVernacularModel_Diagrams();
+
+		/**
+		 * The meta object literal for the '<em><b>Actions</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__ACTIONS = eINSTANCE.getVernacularModel_Actions();
+
+		/**
 		 * The meta object literal for the '<em><b>Preferences</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -3276,14 +3953,14 @@ public interface VernacularPackage extends EPackage {
 		EReference VERNACULAR_MODEL__PREFERENCES = eINSTANCE.getVernacularModel_Preferences();
 
 		/**
-		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassSettingsImpl <em>Class Settings</em>}' class.
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl <em>Class Entry</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see com.humanfactor.emf.vernacular.model.impl.ClassSettingsImpl
-		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassSettings()
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassEntry()
 		 * @generated
 		 */
-		EClass CLASS_SETTINGS = eINSTANCE.getClassSettings();
+		EClass CLASS_ENTRY = eINSTANCE.getClassEntry();
 
 		/**
 		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
@@ -3291,7 +3968,35 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__NAME = eINSTANCE.getClassSettings_Name();
+		EAttribute CLASS_ENTRY__NAME = eINSTANCE.getClassEntry_Name();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureEntryImpl <em>Feature Entry</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FeatureEntryImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureEntry()
+		 * @generated
+		 */
+		EClass FEATURE_ENTRY = eINSTANCE.getFeatureEntry();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_ENTRY__NAME = eINSTANCE.getFeatureEntry_Name();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassLanguageImpl <em>Class Language</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassLanguageImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassLanguage()
+		 * @generated
+		 */
+		EClass CLASS_LANGUAGE = eINSTANCE.getClassLanguage();
 
 		/**
 		 * The meta object literal for the '<em><b>Label</b></em>' attribute feature.
@@ -3299,7 +4004,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__LABEL = eINSTANCE.getClassSettings_Label();
+		EAttribute CLASS_LANGUAGE__LABEL = eINSTANCE.getClassLanguage_Label();
 
 		/**
 		 * The meta object literal for the '<em><b>Tooltip</b></em>' attribute feature.
@@ -3307,23 +4012,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__TOOLTIP = eINSTANCE.getClassSettings_Tooltip();
-
-		/**
-		 * The meta object literal for the '<em><b>Image</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute CLASS_SETTINGS__IMAGE = eINSTANCE.getClassSettings_Image();
-
-		/**
-		 * The meta object literal for the '<em><b>Decorators</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__DECORATORS = eINSTANCE.getClassSettings_Decorators();
+		EAttribute CLASS_LANGUAGE__TOOLTIP = eINSTANCE.getClassLanguage_Tooltip();
 
 		/**
 		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
@@ -3331,7 +4020,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__DISPLAY_NAME = eINSTANCE.getClassSettings_DisplayName();
+		EAttribute CLASS_LANGUAGE__DISPLAY_NAME = eINSTANCE.getClassLanguage_DisplayName();
 
 		/**
 		 * The meta object literal for the '<em><b>Plural Name</b></em>' attribute feature.
@@ -3339,7 +4028,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__PLURAL_NAME = eINSTANCE.getClassSettings_PluralName();
+		EAttribute CLASS_LANGUAGE__PLURAL_NAME = eINSTANCE.getClassLanguage_PluralName();
 
 		/**
 		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
@@ -3347,87 +4036,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute CLASS_SETTINGS__DESCRIPTION = eINSTANCE.getClassSettings_Description();
-
-		/**
-		 * The meta object literal for the '<em><b>Hidden</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute CLASS_SETTINGS__HIDDEN = eINSTANCE.getClassSettings_Hidden();
-
-		/**
-		 * The meta object literal for the '<em><b>Filters</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__FILTERS = eINSTANCE.getClassSettings_Filters();
-
-		/**
-		 * The meta object literal for the '<em><b>Actions</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__ACTIONS = eINSTANCE.getClassSettings_Actions();
-
-		/**
-		 * The meta object literal for the '<em><b>Group References</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute CLASS_SETTINGS__GROUP_REFERENCES = eINSTANCE.getClassSettings_GroupReferences();
-
-		/**
-		 * The meta object literal for the '<em><b>Navigator</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__NAVIGATOR = eINSTANCE.getClassSettings_Navigator();
-
-		/**
-		 * The meta object literal for the '<em><b>Columns</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__COLUMNS = eINSTANCE.getClassSettings_Columns();
-
-		/**
-		 * The meta object literal for the '<em><b>Tree Columns</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__TREE_COLUMNS = eINSTANCE.getClassSettings_TreeColumns();
-
-		/**
-		 * The meta object literal for the '<em><b>Wizard</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__WIZARD = eINSTANCE.getClassSettings_Wizard();
-
-		/**
-		 * The meta object literal for the '<em><b>Form</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__FORM = eINSTANCE.getClassSettings_Form();
-
-		/**
-		 * The meta object literal for the '<em><b>Diagrams</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference CLASS_SETTINGS__DIAGRAMS = eINSTANCE.getClassSettings_Diagrams();
+		EAttribute CLASS_LANGUAGE__DESCRIPTION = eINSTANCE.getClassLanguage_Description();
 
 		/**
 		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
@@ -3435,7 +4044,265 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference CLASS_SETTINGS__FEATURES = eINSTANCE.getClassSettings_Features();
+		EReference CLASS_LANGUAGE__FEATURES = eINSTANCE.getClassLanguage_Features();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureLanguageImpl <em>Feature Language</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FeatureLanguageImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureLanguage()
+		 * @generated
+		 */
+		EClass FEATURE_LANGUAGE = eINSTANCE.getFeatureLanguage();
+
+		/**
+		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_LANGUAGE__DISPLAY_NAME = eINSTANCE.getFeatureLanguage_DisplayName();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_LANGUAGE__DESCRIPTION = eINSTANCE.getFeatureLanguage_Description();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl <em>Class Icons</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassIcons()
+		 * @generated
+		 */
+		EClass CLASS_ICONS = eINSTANCE.getClassIcons();
+
+		/**
+		 * The meta object literal for the '<em><b>Image</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_ICONS__IMAGE = eINSTANCE.getClassIcons_Image();
+
+		/**
+		 * The meta object literal for the '<em><b>Decorators</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_ICONS__DECORATORS = eINSTANCE.getClassIcons_Decorators();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl <em>Class Navigation</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassNavigation()
+		 * @generated
+		 */
+		EClass CLASS_NAVIGATION = eINSTANCE.getClassNavigation();
+
+		/**
+		 * The meta object literal for the '<em><b>Hidden</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_NAVIGATION__HIDDEN = eINSTANCE.getClassNavigation_Hidden();
+
+		/**
+		 * The meta object literal for the '<em><b>Filters</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_NAVIGATION__FILTERS = eINSTANCE.getClassNavigation_Filters();
+
+		/**
+		 * The meta object literal for the '<em><b>Group References</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_NAVIGATION__GROUP_REFERENCES = eINSTANCE.getClassNavigation_GroupReferences();
+
+		/**
+		 * The meta object literal for the '<em><b>Tabs</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_NAVIGATION__TABS = eINSTANCE.getClassNavigation_Tabs();
+
+		/**
+		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_NAVIGATION__FEATURES = eINSTANCE.getClassNavigation_Features();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureNavigationImpl <em>Feature Navigation</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FeatureNavigationImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureNavigation()
+		 * @generated
+		 */
+		EClass FEATURE_NAVIGATION = eINSTANCE.getFeatureNavigation();
+
+		/**
+		 * The meta object literal for the '<em><b>Grouping</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_NAVIGATION__GROUPING = eINSTANCE.getFeatureNavigation_Grouping();
+
+		/**
+		 * The meta object literal for the '<em><b>Partitioning</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_NAVIGATION__PARTITIONING = eINSTANCE.getFeatureNavigation_Partitioning();
+
+		/**
+		 * The meta object literal for the '<em><b>Order</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_NAVIGATION__ORDER = eINSTANCE.getFeatureNavigation_Order();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassFormsImpl <em>Class Forms</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassFormsImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassForms()
+		 * @generated
+		 */
+		EClass CLASS_FORMS = eINSTANCE.getClassForms();
+
+		/**
+		 * The meta object literal for the '<em><b>Wizard</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_FORMS__WIZARD = eINSTANCE.getClassForms_Wizard();
+
+		/**
+		 * The meta object literal for the '<em><b>Form</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_FORMS__FORM = eINSTANCE.getClassForms_Form();
+
+		/**
+		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_FORMS__FEATURES = eINSTANCE.getClassForms_Features();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureFormsImpl <em>Feature Forms</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FeatureFormsImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureForms()
+		 * @generated
+		 */
+		EClass FEATURE_FORMS = eINSTANCE.getFeatureForms();
+
+		/**
+		 * The meta object literal for the '<em><b>Editor</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_FORMS__EDITOR = eINSTANCE.getFeatureForms_Editor();
+
+		/**
+		 * The meta object literal for the '<em><b>Read Only When</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_FORMS__READ_ONLY_WHEN = eINSTANCE.getFeatureForms_ReadOnlyWhen();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassTablesImpl <em>Class Tables</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassTablesImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassTables()
+		 * @generated
+		 */
+		EClass CLASS_TABLES = eINSTANCE.getClassTables();
+
+		/**
+		 * The meta object literal for the '<em><b>Columns</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_TABLES__COLUMNS = eINSTANCE.getClassTables_Columns();
+
+		/**
+		 * The meta object literal for the '<em><b>Tree Columns</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_TABLES__TREE_COLUMNS = eINSTANCE.getClassTables_TreeColumns();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassDiagramsImpl <em>Class Diagrams</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassDiagramsImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassDiagrams()
+		 * @generated
+		 */
+		EClass CLASS_DIAGRAMS = eINSTANCE.getClassDiagrams();
+
+		/**
+		 * The meta object literal for the '<em><b>Diagrams</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_DIAGRAMS__DIAGRAMS = eINSTANCE.getClassDiagrams_Diagrams();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassActionsImpl <em>Class Actions</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassActionsImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassActions()
+		 * @generated
+		 */
+		EClass CLASS_ACTIONS = eINSTANCE.getClassActions();
+
+		/**
+		 * The meta object literal for the '<em><b>Actions</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_ACTIONS__ACTIONS = eINSTANCE.getClassActions_Actions();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.
@@ -3762,80 +4629,6 @@ public interface VernacularPackage extends EPackage {
 		EAttribute FIELD__ENABLED_WHEN = eINSTANCE.getField_EnabledWhen();
 
 		/**
-		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureSettingsImpl <em>Feature Settings</em>}' class.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @see com.humanfactor.emf.vernacular.model.impl.FeatureSettingsImpl
-		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureSettings()
-		 * @generated
-		 */
-		EClass FEATURE_SETTINGS = eINSTANCE.getFeatureSettings();
-
-		/**
-		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__NAME = eINSTANCE.getFeatureSettings_Name();
-
-		/**
-		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__DISPLAY_NAME = eINSTANCE.getFeatureSettings_DisplayName();
-
-		/**
-		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__DESCRIPTION = eINSTANCE.getFeatureSettings_Description();
-
-		/**
-		 * The meta object literal for the '<em><b>Grouping</b></em>' containment reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference FEATURE_SETTINGS__GROUPING = eINSTANCE.getFeatureSettings_Grouping();
-
-		/**
-		 * The meta object literal for the '<em><b>Partitioning</b></em>' containment reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference FEATURE_SETTINGS__PARTITIONING = eINSTANCE.getFeatureSettings_Partitioning();
-
-		/**
-		 * The meta object literal for the '<em><b>Editor</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__EDITOR = eINSTANCE.getFeatureSettings_Editor();
-
-		/**
-		 * The meta object literal for the '<em><b>Order</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__ORDER = eINSTANCE.getFeatureSettings_Order();
-
-		/**
-		 * The meta object literal for the '<em><b>Read Only When</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute FEATURE_SETTINGS__READ_ONLY_WHEN = eINSTANCE.getFeatureSettings_ReadOnlyWhen();
-
-		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.GroupingImpl <em>Grouping</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -3918,14 +4711,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute CLASSIFIED_PARTITIONS__CLASSIFIER = eINSTANCE.getClassifiedPartitions_Classifier();
 
 		/**
-		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.EnumSettingsImpl <em>Enum Settings</em>}' class.
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl <em>Enum Language</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see com.humanfactor.emf.vernacular.model.impl.EnumSettingsImpl
-		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEnumSettings()
+		 * @see com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEnumLanguage()
 		 * @generated
 		 */
-		EClass ENUM_SETTINGS = eINSTANCE.getEnumSettings();
+		EClass ENUM_LANGUAGE = eINSTANCE.getEnumLanguage();
 
 		/**
 		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
@@ -3933,7 +4726,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute ENUM_SETTINGS__NAME = eINSTANCE.getEnumSettings_Name();
+		EAttribute ENUM_LANGUAGE__NAME = eINSTANCE.getEnumLanguage_Name();
 
 		/**
 		 * The meta object literal for the '<em><b>Literals</b></em>' containment reference list feature.
@@ -3941,17 +4734,17 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EReference ENUM_SETTINGS__LITERALS = eINSTANCE.getEnumSettings_Literals();
+		EReference ENUM_LANGUAGE__LITERALS = eINSTANCE.getEnumLanguage_Literals();
 
 		/**
-		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.LiteralSettingsImpl <em>Literal Settings</em>}' class.
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl <em>Literal Language</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
-		 * @see com.humanfactor.emf.vernacular.model.impl.LiteralSettingsImpl
-		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLiteralSettings()
+		 * @see com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLiteralLanguage()
 		 * @generated
 		 */
-		EClass LITERAL_SETTINGS = eINSTANCE.getLiteralSettings();
+		EClass LITERAL_LANGUAGE = eINSTANCE.getLiteralLanguage();
 
 		/**
 		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
@@ -3959,7 +4752,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute LITERAL_SETTINGS__NAME = eINSTANCE.getLiteralSettings_Name();
+		EAttribute LITERAL_LANGUAGE__NAME = eINSTANCE.getLiteralLanguage_Name();
 
 		/**
 		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
@@ -3967,7 +4760,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute LITERAL_SETTINGS__DISPLAY_NAME = eINSTANCE.getLiteralSettings_DisplayName();
+		EAttribute LITERAL_LANGUAGE__DISPLAY_NAME = eINSTANCE.getLiteralLanguage_DisplayName();
 
 		/**
 		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
@@ -3975,7 +4768,7 @@ public interface VernacularPackage extends EPackage {
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute LITERAL_SETTINGS__DESCRIPTION = eINSTANCE.getLiteralSettings_Description();
+		EAttribute LITERAL_LANGUAGE__DESCRIPTION = eINSTANCE.getLiteralLanguage_Description();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.PreferenceSettingsImpl <em>Preference Settings</em>}' class.

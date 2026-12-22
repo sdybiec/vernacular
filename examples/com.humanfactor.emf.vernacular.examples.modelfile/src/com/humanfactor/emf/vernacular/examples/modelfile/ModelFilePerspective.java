@@ -16,7 +16,7 @@ import org.eclipse.ui.IPageLayout;
 import com.humanfactor.emf.vernacular.app.ui.ModelPerspective;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
-/** The navigator, with the form, properties and problems below. */
+/** The contexts and the classes on the left, with the form, properties and problems below the editors. */
 public class ModelFilePerspective extends ModelPerspective {
 
 	public static final String ID = "com.humanfactor.emf.vernacular.examples.modelfile.perspective";
@@ -24,6 +24,12 @@ public class ModelFilePerspective extends ModelPerspective {
 	@Override
 	protected String getNavigatorId() {
 		return ModelFileNavigator.ID;
+	}
+
+	@Override
+	public void createInitialLayout(IPageLayout layout) {
+		super.createInitialLayout(layout);
+		layout.addView(ModelFileClasses.ID, IPageLayout.BOTTOM, 0.5f, getNavigatorId());
 	}
 
 	@Override

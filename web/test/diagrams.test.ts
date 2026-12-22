@@ -231,7 +231,7 @@ test("the file declares diagrams with styles and tools", async () => {
   const { ePackage, nsURI, root, library, emma } = await shelf("Writers and books: nodes writers");
   try {
     await load(ePackage, file(nsURI, `
-  <classes name="Library">
+  <diagrams name="Library">
     <diagrams name="Writers and books" layout="radial">
       <nodes path="writers" tool="false"/>
       <nodes path="books" shape="rounded" width="120" background="#fff0c0">
@@ -240,7 +240,7 @@ test("the file declares diagrams with styles and tools", async () => {
       </nodes>
       <edges source="Book" reference="author" lineStyle="dotted" arrow="none"/>
     </diagrams>
-  </classes>`));
+  </diagrams>`));
     const diagram = Diagrams.fromAnnotations().diagram(library, "Writers and books")!;
     assert.equal(diagram.layout, "radial", "the file wins over the annotation");
     const content = diagram.content(root);
@@ -265,13 +265,13 @@ test("mistakes in the file are reported", async () => {
   const { ePackage, nsURI } = await shelf();
   try {
     await load(ePackage, file(nsURI, `
-  <classes name="Library">
+  <diagrams name="Library">
     <diagrams><nodes path="books"/></diagrams>
     <diagrams name="Bad path"><nodes path="bokes"/></diagrams>
     <diagrams name="Bad edge"><nodes path="books"/><edges source="Bok" reference="author"/></diagrams>
     <diagrams name="Bad style"><nodes path="books"><styles condition="lots"/></nodes></diagrams>
     <diagrams name="Bad path"><nodes path="books"/></diagrams>
-  </classes>`));
+  </diagrams>`));
     assert.fail("the file was accepted");
   } catch (e) {
     assert.ok(e instanceof VernacularFileError, String(e));

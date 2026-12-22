@@ -13,23 +13,41 @@ wizard pages, diagrams, and per feature its grouping, partitioning, tree order a
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.example.org/library" modelVersion="2.0.0">
-  <classes name="Book" label="{title}[ by {author}]">
-    <columns xsi:type="vernacular:LabelColumn"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
-  </classes>
-  <classes name="Library">
+  <language name="Book" label="{title}[ by {author}]"/>
+  <navigation name="Library">
     <features name="books">
       <grouping label="Holdings"/>
       <partitioning xsi:type="vernacular:FixedSizePartitions" size="50"/>
     </features>
-  </classes>
+  </navigation>
+  <tables name="Book">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+  </tables>
 </vernacular:VernacularModel>
 ```
+
+The file is divided into **contexts**, each a list of its own with its own entry for a class. An
+entry says only what its context decides, and entries share nothing but the class's name:
+
+| Element | What it decides | For a class | For a feature, in `features` |
+|---|---|---|---|
+| `language` | What things are called | `label`, `tooltip`, `displayName`, `pluralName`, `description` | `displayName`, `description` |
+| `enums` | What an enumeration's values are called | `literals` | |
+| `icons` | What objects look like | `image`, `decorators` | |
+| `navigation` | How users find objects | `tabs`, `filters`, `hidden`, `groupReferences` | `grouping`, `partitioning`, `order` |
+| `forms` | How objects are filled in | `wizard`, `form` | `editor`, `readOnlyWhen` |
+| `tables` | How lists are shown | `columns`, `treeColumns` | |
+| `diagrams` | How objects are drawn | `diagrams` | |
+| `actions` | What users can do | `actions` | |
+| `preferences` | What users can set | | |
+
+A context can have a file of its own, since an application can load several.
 
 A file names classes and features within its package. Its `packageURI` is the package's nsURI
 without the version segment that model versions add, and `modelVersion` records the version it
 was last checked against, so a new model version breaks nothing unless names change. A feature's
-settings go in the entry for the class that declares it.
+settings go in an entry for the class that declares it.
 
 An application loads its files once, at startup, from its own bundle:
 
@@ -43,7 +61,7 @@ closest existing name as a suggestion. Nothing is used until all are fixed. A fi
 model loads with a warning (`FileSettings.getWarnings()`); one written for a newer model doesn't
 load. Several files combine in the order given: a later file's setting replaces an earlier
 file's setting for the same thing and leaves its other settings alone. Two entries for the same
-class, or the same feature, in one file are a mistake. The combined settings are registered on
+class in one context, or for the same feature in one entry, are a mistake. The combined settings are registered on
 the package, where every reader made with `fromAnnotations()` finds them (`Presentation`,
 `TableColumns`, `NavigatorTabs`, `Initialization`, `ValueEditors`); readers made with
 `empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.

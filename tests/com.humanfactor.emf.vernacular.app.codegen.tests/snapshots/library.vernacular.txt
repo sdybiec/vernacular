@@ -9,25 +9,30 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://test.humanfactor.com/vernacular/snapshot.library">
-  <classes name="Book" label="{title}">
-    <columns xsi:type="vernacular:LabelColumn"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
+  <language name="Book" label="{title}"/>
+  <language name="Writer" label="{name}"/>
+  <language name="Library" label="{name}"/>
+  <forms name="Book">
     <wizard title="Book">
       <features>title</features>
     </wizard>
     <wizard title="Attribution">
       <features>author</features>
     </wizard>
-  </classes>
-  <classes name="Writer" label="{name}">
+  </forms>
+  <tables name="Book">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
+  </tables>
+  <tables name="Writer">
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="name"/>
-  </classes>
-  <classes name="Library" label="{name}">
+  </tables>
+  <tables name="Library">
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="name"/>
-  </classes>
+  </tables>
   <!-- An example preference, used by nothing yet, to show the form: it appears under
        Window > Preferences, and a condition or label template reads it as $example.
        Rename it and use it, or delete it. -->

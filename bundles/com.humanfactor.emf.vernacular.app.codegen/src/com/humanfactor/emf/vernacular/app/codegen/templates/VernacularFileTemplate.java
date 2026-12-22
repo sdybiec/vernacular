@@ -20,20 +20,22 @@ public class VernacularFileTemplate
   protected final String TEXT_3 = "\"";
   protected final String TEXT_4 = " modelVersion=\"";
   protected final String TEXT_5 = ">";
-  protected final String TEXT_6 = NL + "  <classes name=\"";
-  protected final String TEXT_7 = " label=\"";
-  protected final String TEXT_8 = "/>";
-  protected final String TEXT_9 = NL + "    <columns xsi:type=\"vernacular:LabelColumn\"/>";
-  protected final String TEXT_10 = NL + "    <columns xsi:type=\"vernacular:FeatureColumn\" feature=\"";
-  protected final String TEXT_11 = "\"/>";
-  protected final String TEXT_12 = NL + "    <wizard title=\"";
-  protected final String TEXT_13 = "\">";
-  protected final String TEXT_14 = NL + "      <features>";
-  protected final String TEXT_15 = "</features>";
-  protected final String TEXT_16 = NL + "    </wizard>";
-  protected final String TEXT_17 = NL + "  </classes>";
-  protected final String TEXT_18 = NL + "  <!-- An example preference, used by nothing yet, to show the form: it appears under" + NL + "       Window > Preferences, and a condition or label template reads it as $example." + NL + "       Rename it and use it, or delete it. -->" + NL + "  <preferences name=\"example\" type=\"boolean\" defaultValue=\"false\" label=\"Example setting\"/>" + NL + "</vernacular:VernacularModel>";
-  protected final String TEXT_19 = NL;
+  protected final String TEXT_6 = NL + "  <language name=\"";
+  protected final String TEXT_7 = "\" label=\"";
+  protected final String TEXT_8 = "\"/>";
+  protected final String TEXT_9 = NL + "  <forms name=\"";
+  protected final String TEXT_10 = "\">";
+  protected final String TEXT_11 = NL + "    <wizard title=\"";
+  protected final String TEXT_12 = NL + "      <features>";
+  protected final String TEXT_13 = "</features>";
+  protected final String TEXT_14 = NL + "    </wizard>";
+  protected final String TEXT_15 = NL + "  </forms>";
+  protected final String TEXT_16 = NL + "  <tables name=\"";
+  protected final String TEXT_17 = "\">" + NL + "    <columns xsi:type=\"vernacular:LabelColumn\"/>";
+  protected final String TEXT_18 = NL + "    <columns xsi:type=\"vernacular:FeatureColumn\" feature=\"";
+  protected final String TEXT_19 = NL + "  </tables>";
+  protected final String TEXT_20 = NL + "  <!-- An example preference, used by nothing yet, to show the form: it appears under" + NL + "       Window > Preferences, and a condition or label template reads it as $example." + NL + "       Rename it and use it, or delete it. -->" + NL + "  <preferences name=\"example\" type=\"boolean\" defaultValue=\"false\" label=\"Example setting\"/>" + NL + "</vernacular:VernacularModel>";
+  protected final String TEXT_21 = NL;
 
   public String generate(Object argument)
   {
@@ -53,42 +55,48 @@ public class VernacularFileTemplate
     }
     stringBuffer.append(TEXT_5);
     for (StarterFile.ClassEntry entry : entries) {
+    if (entry.label() != null) {
     stringBuffer.append(TEXT_6);
     stringBuffer.append(ApplicationNames.xml(entry.name()));
-    stringBuffer.append(TEXT_3);
-    if (entry.label() != null) {
     stringBuffer.append(TEXT_7);
     stringBuffer.append(ApplicationNames.xml(entry.label()));
-    stringBuffer.append(TEXT_3);
-    }
-    if (entry.columns().isEmpty() && entry.pages().isEmpty()) {
     stringBuffer.append(TEXT_8);
-    } else {
-    stringBuffer.append(TEXT_5);
-    if (!entry.columns().isEmpty()) {
+    }
+    }
+    for (StarterFile.ClassEntry entry : entries) {
+    if (!entry.pages().isEmpty()) {
     stringBuffer.append(TEXT_9);
-    for (String column : entry.columns()) {
+    stringBuffer.append(ApplicationNames.xml(entry.name()));
     stringBuffer.append(TEXT_10);
-    stringBuffer.append(ApplicationNames.xml(column));
-    stringBuffer.append(TEXT_11);
-    }
-    }
     for (StarterFile.Page page : entry.pages()) {
-    stringBuffer.append(TEXT_12);
+    stringBuffer.append(TEXT_11);
     stringBuffer.append(ApplicationNames.xml(page.title()));
-    stringBuffer.append(TEXT_13);
+    stringBuffer.append(TEXT_10);
     for (String feature : page.features()) {
-    stringBuffer.append(TEXT_14);
+    stringBuffer.append(TEXT_12);
     stringBuffer.append(ApplicationNames.xml(feature));
+    stringBuffer.append(TEXT_13);
+    }
+    stringBuffer.append(TEXT_14);
+    }
     stringBuffer.append(TEXT_15);
     }
+    }
+    for (StarterFile.ClassEntry entry : entries) {
+    if (!entry.columns().isEmpty()) {
     stringBuffer.append(TEXT_16);
-    }
+    stringBuffer.append(ApplicationNames.xml(entry.name()));
     stringBuffer.append(TEXT_17);
-    }
-    }
+    for (String column : entry.columns()) {
     stringBuffer.append(TEXT_18);
+    stringBuffer.append(ApplicationNames.xml(column));
+    stringBuffer.append(TEXT_8);
+    }
     stringBuffer.append(TEXT_19);
+    }
+    }
+    stringBuffer.append(TEXT_20);
+    stringBuffer.append(TEXT_21);
     return stringBuffer.toString();
   }
 }
