@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension id="application" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileApplication"/>
+      </application>
+   </extension>
+   <extension point="org.eclipse.ui.perspectives">
+      <perspective id="com.humanfactor.emf.vernacular.examples.modelfile.perspective" name="Model File" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFilePerspective"/>
+   </extension>
+   <extension point="org.eclipse.ui.views">
+      <view id="com.humanfactor.emf.vernacular.examples.modelfile.navigator" name="Model File" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator"/>
+      <view id="com.humanfactor.emf.vernacular.examples.modelfile.form" name="Form" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileForm"/>
+   </extension>
+</plugin>

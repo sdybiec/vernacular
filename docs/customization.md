@@ -1948,8 +1948,9 @@ one document per window, where an IDE has many open files.
 - **Prototype first.** The first pull request opens Librarian's model file in a standalone
   Vernacular application, with only labels, forms and a navigator declared, and records what is
   awkward. The rest of this design is checked against it before the work goes on.
-- **Names stay in the file.** Files go on referring to the model by name, so the file format, the
-  run-time loaders and Update to Current Model Version don't change.
+- **Names stay in the file.** Files go on referring to the model by name, never by reference, so
+  Update to Current Model Version works as it does. The file's shape may change (see [Bounded
+  contexts](#bounded-contexts)).
 - **References derived from the names.** The metamodel gains references that are derived and never
   saved, such as a class entry's `target`, an `EClass`, and a column's `target`, an
   `EStructuralFeature`. Reading one looks the name up in the application's model; setting one writes
@@ -1957,9 +1958,7 @@ one document per window, where an IDE has many open files.
   name as a suggestion. The metamodel embedded in the browser leaves these references out.
 - **Pickers.** A derived reference offers the classes, features or enums that fit where it is. Text
   that isn't a single name gets a value editor with content assist: paths, conditions, label
-  templates and object action values. For this, a `Behavior` can supply the choices for an
-  attribute, where today it only narrows choices that EMF Edit offers. That is useful to every
-  application, so it is built in both the desktop and the browser.
+  templates and object action values.
 - **The application as the domain.** The navigator's root is an `Application`: every package, class,
   feature and enum of the model, customized or not, with its preferences and diagrams. These
   design-time objects have a metamodel of their own and hold no state: they are computed from the
@@ -1994,6 +1993,77 @@ one document per window, where an IDE has many open files.
   holds the IDE editor, the perspective and the preview.
 - **Later.** The workbench in the browser, for designers without an IDE, could share the design-time
   model and its model file, but it needs a way to reach the application's project.
+
+#### What the prototype showed
+
+The prototype (`com.humanfactor.emf.vernacular.examples.modelfile`) opens a model file in a
+standalone Vernacular application, built with only what an application developer has: a model file of
+its own, value editors in code, and three small subclasses. Its test edits Librarian's file.
+
+**What works as it is:** the tree with its groups, styled labels, order, tables, forms with
+sections, undo, saving, required-value problems, and names offered for text. `ValueEditor.suggest`
+already offers the application's classes and features for an attribute, so choices from a
+`Behavior` aren't needed for that.
+
+**Gaps in Vernacular:**
+
+| Gap | What happens | Where to fix it |
+|---|---|---|
+| Settings don't change in open views | A label changed and registered again shows only in views made afterwards: `Presentation` keeps what it compiled | `Presentation` and the views, on both platforms |
+| One mistake refuses the whole file | Nothing registers until every mistake is fixed, so a half-typed condition would stop a live preview | The file checker: apply what is right, report the rest |
+| File problems don't say which object | `FileProblem` has a file and a message, so two wrong settings gave an empty Model Problems view | The file checker, and rules given to a document's validation |
+| Editors set in code reach one view each | The form, properties, tables and wizards are each given `ValueEditors`, mostly by subclassing | One registry on the document |
+| No suggestions for a list of names | A tab's references and a page's features are typed as text | The values editor |
+| A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
+| Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
+| Tabs reach only the root's lists | A tab can't collect every class's wizards or diagrams | The model's shape, below |
+| Saving rewrites the file | Comments are lost, elements move and default values are left out | The workbench's save |
+
+#### Bounded contexts
+
+`ClassSettings` holds everything about a class, so the tree has every concern under every class, and
+no navigator tab can show one concern. The metamodel divides cleanly, though: each setting belongs to
+one context, and contexts share only the names of the model's classes and features, and the language
+of conditions and paths.
+
+| Context, and its tab | What it decides | From today's metamodel |
+|---|---|---|
+| **Domain** (read-only) | What there is to present: packages, classes, features, enums | The application's Ecore model |
+| **Language** | What things are called | `label`, `tooltip`, `displayName`, `pluralName`, `description`, literals |
+| **Icons** | What things look like | `image`, `decorators`; stage 32's designs and palette |
+| **Navigation** | How users find things | `navigator`, `grouping`, `partitioning`, `order`, `filters`, `hidden`, `groupReferences`, `treeColumns` |
+| **Forms** | How things are filled in | `wizard`, `form`, `editor`, `readOnlyWhen` |
+| **Tables** | How lists are compared | `columns` |
+| **Diagrams** | How things are drawn | `diagrams` |
+| **Actions** | What users can do | `actions` |
+| **Preferences** | What users can set | `preferences` |
+
+Validation rules, which are annotations today, could become a context later.
+
+- **Aggregates.** Each context has its own root and its own entry for a class, such as a `ClassForm`
+  with its pages, which refers to the class by name. A change to one context never touches another.
+- **Shared kernel.** The Domain context, conditions, paths and templates are shared by all, and
+  belong to none.
+- **Across contexts.** From a class in the Domain tab, a developer goes to its entry in any
+  context, and sees which contexts customize it.
+
+**Open: the file's shape.** Either the file format follows the contexts, with one containment per
+context at its root, or the format stays and the workbench shows contexts as views computed over it.
+The first is proposed. Vernacular's tabs, forms, New menus and undo then work on the file's own
+objects, and a team can keep contexts in files of their own. It changes the format, the loaders in
+Java and TypeScript, the move tool, the generators and their starters, and a Cambium migrator upgrades files. The second keeps the format, but a
+computed model that writes to another is something Vernacular's documents can't do today.
+
+#### Live testing
+
+Changing a setting should show at once in the application being designed.
+
+1. **In the workbench.** The preview follows each valid change. Registering Librarian's file again
+   took about 3 ms, so it can happen on every change. This needs the first two gaps above fixed.
+2. **In the running application.** An application started for development watches its model files and
+   reloads them, keeping its open document, selection and unsaved changes.
+3. **With real data.** The preview opens a document that the developer chooses, read-only, and shows
+   objects made up from the model until then.
 
 ### Stage 32: icons
 
