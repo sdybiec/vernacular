@@ -17,9 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -56,6 +58,7 @@ import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.table.Column;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
@@ -207,6 +210,28 @@ class LibrarianAgreementTest {
 								field.getFeature().getName(), choices));
 					}
 				}
+			} finally {
+				form.dispose();
+			}
+		}
+
+		// Each class's form, as both cores lay it out: its pages and the features or paths each shows.
+		lines.add("# Forms");
+		Set<String> shownClasses = new HashSet<>();
+		for (EObject object : objects) {
+			if (!shownClasses.add(object.eClass().getName())) {
+				continue;
+			}
+			ObjectForm form = ObjectForm.of(object, document.getEditingDomain(), initialization, adapterFactory);
+			try {
+				List<String> row = new ArrayList<>(List.of(object.eClass().getName()));
+				for (FormPage page : form.getPages()) {
+					row.add(page.title() + ": " + page.fields().stream()
+							.map(field -> field.getFeature() != null ? field.getFeature().getName()
+									: field.getPath().toString())
+							.collect(Collectors.joining(", ")));
+				}
+				lines.add(String.join(" | ", row));
 			} finally {
 				form.dispose();
 			}

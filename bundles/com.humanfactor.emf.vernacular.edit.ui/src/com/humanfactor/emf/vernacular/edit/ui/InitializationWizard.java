@@ -13,6 +13,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.jface.wizard.IWizardPage;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
@@ -235,6 +237,21 @@ public class InitializationWizard extends Wizard {
 			@Override
 			public List<Object> getChoices() {
 				return field.getChoices();
+			}
+
+			@Override
+			public EObject getOwner() {
+				return field.isMany() ? field.getObject() : null;
+			}
+
+			@Override
+			public EStructuralFeature getFeature() {
+				return field.getFeature();
+			}
+
+			@Override
+			public String getLabel() {
+				return field.getLabel();
 			}
 		};
 	}

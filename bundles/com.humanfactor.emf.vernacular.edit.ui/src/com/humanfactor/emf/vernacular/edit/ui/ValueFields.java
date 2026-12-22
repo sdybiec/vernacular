@@ -19,10 +19,16 @@ import java.util.function.Function;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.jface.fieldassist.ControlDecoration;
 import org.eclipse.jface.fieldassist.FieldDecorationRegistry;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
+import org.eclipse.jface.viewers.LabelProvider;
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.RGB;
@@ -41,6 +47,7 @@ import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.Facets;
@@ -69,6 +76,25 @@ public final class ValueFields {
 
 		/** For drop-downs: the values to pick from. */
 		List<Object> getChoices();
+
+		/**
+		 * For a many-valued feature's field: the object whose values it shows,
+		 * so its Edit button can open the values dialog; {@code null} by
+		 * default, and then the field only shows the values.
+		 */
+		default EObject getOwner() {
+			return null;
+		}
+
+		/** For a many-valued feature's field: the feature; {@code null} by default. */
+		default EStructuralFeature getFeature() {
+			return null;
+		}
+
+		/** For a many-valued feature's field: its label, the values dialog's title; {@code null} by default. */
+		default String getLabel() {
+			return null;
+		}
 	}
 
 	/** A field on a form. */
@@ -191,11 +217,7 @@ public final class ValueFields {
 		case FILE, FOLDER -> path(parent, binding, changed, commit);
 		case CHECKLIST -> checklist(parent, binding, choiceText, changed);
 		case PASSWORD -> text(parent, binding, SWT.BORDER | SWT.PASSWORD, changed, commit);
-		case VALUES -> {
-			Text text = new Text(parent, SWT.BORDER | SWT.READ_ONLY);
-			text.setText(binding.getText());
-			yield new ValueField(text, text).onRefresh(() -> show(text, binding.getText()));
-		}
+		case VALUES -> values(parent, binding, choiceText, changed);
 		case TEXT, CUSTOM -> text(parent, binding, SWT.BORDER, changed, commit);
 		};
 	}
@@ -659,6 +681,49 @@ public final class ValueFields {
 				binding.setText(text);
 			}
 		};
+	}
+
+	/**
+	 * A many-valued feature's values as read-only text, with Edit... beside
+	 * them, which opens the {@link FeatureValuesDialog values dialog} and sets
+	 * the values it gives as one change. Without an owner and feature from the
+	 * binding, only the text.
+	 */
+	private static ValueField values(Composite parent, Binding binding, Function<Object, String> choiceText,
+			Runnable changed) {
+		EStructuralFeature feature = binding.getFeature();
+		EObject owner = binding.getOwner();
+		if (feature == null || owner == null || !feature.isMany()) {
+			Text text = new Text(parent, SWT.BORDER | SWT.READ_ONLY);
+			text.setText(nonNull(binding.getText()));
+			return new ValueField(text, text).onRefresh(() -> show(text, binding.getText()));
+		}
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(composite);
+		Text text = new Text(composite, SWT.BORDER | SWT.READ_ONLY);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(text);
+		text.setText(nonNull(binding.getText()));
+		Button edit = new Button(composite, SWT.PUSH);
+		edit.setText("Edit...");
+		String label = binding.getLabel() != null ? binding.getLabel() : feature.getName();
+		edit.setToolTipText("Edit " + label);
+		edit.addListener(SWT.Selection, e -> {
+			boolean choose = feature.getEType() instanceof EEnum
+					|| feature instanceof EReference reference && !reference.isContainment();
+			Collection<?> current = binding.getValue() instanceof Collection<?> values ? values : List.of();
+			FeatureValuesDialog dialog = new FeatureValuesDialog(parent.getShell(), new LabelProvider() {
+				@Override
+				public String getText(Object element) {
+					return nonNull(choiceText.apply(element));
+				}
+			}, owner, feature, label, current, choose ? binding.getChoices() : null);
+			if (dialog.open() == Window.OK) {
+				binding.setValue(dialog.getValues());
+				show(text, binding.getText());
+				changed.run();
+			}
+		});
+		return new ValueField(text, composite).onRefresh(() -> show(text, binding.getText()));
 	}
 
 	private static void show(Text text, String value) {

@@ -43,6 +43,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.diagram.LineStyle;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
@@ -694,10 +695,12 @@ final class FileChecker {
 					+ suggestion(name, eClass.getEAllStructuralFeatures()));
 			return false;
 		}
-		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
-				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
-			error(eClass.getName() + "'s " + kind + ": " + quote(name)
-					+ " cannot be filled in: only changeable, single-valued attributes and references can");
+		if ("form".equals(kind) ? !Initialization.shownOnForms(feature) : !Initialization.fillsInPage(feature)) {
+			error("form".equals(kind)
+					? eClass.getName() + "'s form: " + quote(name)
+							+ " cannot be shown on a form: only changeable attributes and non-containment references can"
+					: eClass.getName() + "'s " + kind + ": " + quote(name)
+							+ " cannot be filled in: only changeable, single-valued attributes and references can");
 			return false;
 		}
 		return true;

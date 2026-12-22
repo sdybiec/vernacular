@@ -307,12 +307,12 @@ public class Initialization {
 				return own;
 			}
 		}
-		List<Page> pages = categoryPages ? byCategory(object, adapterFactory) : List.of();
+		List<Page> pages = categoryPages ? byCategory(object, adapterFactory, true) : List.of();
 		if (!pages.isEmpty()) {
 			return pages;
 		}
 		List<EStructuralFeature> features = object.eClass().getEAllStructuralFeatures().stream()
-				.filter(Initialization::fillsIn).toList();
+				.filter(Initialization::inForms).toList();
 		return features.isEmpty() ? List.of() : List.of(new Page(DisplayNames.name(object.eClass()), features));
 	}
 
@@ -330,6 +330,15 @@ public class Initialization {
 	 * containers, and single-valued.
 	 */
 	public static List<Page> byCategory(EObject object, AdapterFactory adapterFactory) {
+		return byCategory(object, adapterFactory, false);
+	}
+
+	/**
+	 * One page per category, as {@link #byCategory(EObject, AdapterFactory)}
+	 * gives them for a new object, or with {@code forForm}, of the features an
+	 * existing object's form shows ({@link #inForms}): many-valued ones too.
+	 */
+	public static List<Page> byCategory(EObject object, AdapterFactory adapterFactory, boolean forForm) {
 		IItemPropertySource source = adapterFactory == null ? null
 				: adapterFactory.adapt(object, IItemPropertySource.class) instanceof IItemPropertySource found
 						? found
@@ -337,7 +346,7 @@ public class Initialization {
 		Map<String, List<EStructuralFeature>> byCategory = new LinkedHashMap<>();
 		List<EStructuralFeature> uncategorized = new ArrayList<>();
 		for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
-			if (!fillsIn(feature)) {
+			if (!(forForm ? inForms(feature) : fillsIn(feature))) {
 				continue;
 			}
 			String category = category(object, feature, source);
@@ -359,8 +368,27 @@ public class Initialization {
 	}
 
 	private static boolean fillsIn(EStructuralFeature feature) {
+		return inForms(feature) && !feature.isMany();
+	}
+
+	/**
+	 * Whether an existing object's form shows a feature by default: it can be
+	 * changed and is stored with the object, and is no containment or
+	 * container. Many-valued features are edited in a values dialog.
+	 */
+	public static boolean inForms(EStructuralFeature feature) {
 		return feature.isChangeable() && !feature.isDerived() && !feature.isTransient() && !feature.isVolatile()
-				&& !feature.isMany()
+				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
+	}
+
+	/** Whether a wizard page may name a feature: as a form page may, and single-valued. */
+	public static boolean fillsInPage(EStructuralFeature feature) {
+		return shownOnForms(feature) && !feature.isMany();
+	}
+
+	/** Whether a form page may name a feature: changeable, not computed, and no containment or container. */
+	public static boolean shownOnForms(EStructuralFeature feature) {
+		return feature.isChangeable() && !feature.isDerived()
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 
@@ -528,10 +556,10 @@ public class Initialization {
 		if (feature == null) {
 			throw problem(kind, spec, eClass, "no feature named '" + name + "'");
 		}
-		if (feature.isMany() || !feature.isChangeable() || feature.isDerived()
-				|| feature instanceof EReference reference && (reference.isContainment() || reference.isContainer())) {
-			throw problem(kind, spec, eClass, "'" + name
-					+ "' cannot be filled in: only changeable, single-valued attributes and references can");
+		if ("Form".equals(kind) ? !shownOnForms(feature) : !fillsInPage(feature)) {
+			throw problem(kind, spec, eClass, "Form".equals(kind)
+					? "'" + name + "' cannot be shown on a form: only changeable attributes and non-containment references can"
+					: "'" + name + "' cannot be filled in: only changeable, single-valued attributes and references can");
 		}
 		return feature;
 	}

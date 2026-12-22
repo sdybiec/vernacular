@@ -28,7 +28,7 @@ import {
 import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior } from "./behavior.ts";
 import { Condition } from "./condition.ts";
-import { FileSettings, type PageSettings } from "./file.ts";
+import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
 import { isEObject, ModelPath } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 
@@ -123,9 +123,17 @@ function isSection(value: unknown): value is Section {
   return typeof value === "object" && value !== null && "columns" in value && "fields" in value;
 }
 
-/** Whether a feature can be filled in on a wizard or form page. */
+/** Whether a feature can be filled in on a new object's wizard page: changeable, stored and single-valued. */
 export function fillsIn(feature: EStructuralFeature): boolean {
-  return feature.changeable && !feature.derived && !feature.transient && !feature.volatile && !feature.many
+  return inForms(feature) && !feature.many;
+}
+
+/**
+ * Whether a feature can be shown on an existing object's form: changeable and stored, and not a containment or
+ * container; many-valued features are edited in a values dialog.
+ */
+export function inForms(feature: EStructuralFeature): boolean {
+  return feature.changeable && !feature.derived && !feature.transient && !feature.volatile
     && !(feature instanceof EReference && (feature.containment || feature.container));
 }
 
@@ -211,20 +219,23 @@ export class Layouts {
         return pages;
       }
     }
-    const pages = this.#categoryPages ? this.byCategory(eClass) : [];
+    const pages = this.#categoryPages ? this.byCategory(eClass, true) : [];
     if (pages.length > 0) {
       return pages;
     }
-    const features = eClass.eAllStructuralFeatures.filter(fillsIn);
+    const features = eClass.eAllStructuralFeatures.filter(inForms);
     return features.length === 0 ? [] : [Page.of(this.#presentation.nameOf(eClass), features)];
   }
 
-  /** A page of the features with no category, then a page per category, or none if no feature has one. */
-  byCategory(eClass: EClass): Page[] {
+  /**
+   * A page of the features with no category, then a page per category, or none if no feature has one. The features
+   * are those a new object's wizard fills in, or for a form (`forForm`) those {@link inForms} shows.
+   */
+  byCategory(eClass: EClass, forForm = false): Page[] {
     const byCategory = new Map<string, EStructuralFeature[]>();
     const uncategorized: EStructuralFeature[] = [];
     for (const feature of eClass.eAllStructuralFeatures) {
-      if (!fillsIn(feature)) {
+      if (!(forForm ? inForms(feature) : fillsIn(feature))) {
         continue;
       }
       const name = category(feature);
@@ -338,10 +349,10 @@ function feature(spec: string, eClass: EClass, name: string, kind: string): EStr
   if (found === null) {
     throw problem(kind, spec, eClass, `no feature named '${name}'`);
   }
-  if (found.many || !found.changeable || found.derived
-    || (found instanceof EReference && (found.containment || found.container))) {
-    throw problem(kind, spec, eClass,
-      `'${name}' cannot be filled in: only changeable, single-valued attributes and references can`);
+  if (kind === "Form" ? !shownOnForms(found) : !fillsInPage(found)) {
+    throw problem(kind, spec, eClass, kind === "Form"
+      ? `'${name}' cannot be shown on a form: only changeable attributes and non-containment references can`
+      : `'${name}' cannot be filled in: only changeable, single-valued attributes and references can`);
   }
   return found;
 }
@@ -545,6 +556,29 @@ export class Field {
     return this.layout.widget;
   }
 
+  /** Whether the field shows a many-valued feature, edited as a list in a values dialog. */
+  get many(): boolean {
+    return this.feature?.many ?? false;
+  }
+
+  /** A many-valued field's values, in order; a single-valued field's value, if set, as the only one. */
+  get values(): unknown[] {
+    const value = this.value;
+    if (this.many) {
+      return [...(value as Iterable<unknown>)];
+    }
+    return value === null || value === undefined ? [] : [value];
+  }
+
+  /**
+   * Whether a many-valued field's values are picked from {@link choices} (enumeration values or objects), rather
+   * than typed one by one.
+   */
+  get choosesValues(): boolean {
+    const feature = this.feature;
+    return feature !== null && (feature.eType instanceof EEnum || (feature instanceof EReference && !feature.containment));
+  }
+
   get value(): unknown {
     if (this.feature === null) {
       const reached = this.path!.reach(this.form.object);
@@ -553,9 +587,19 @@ export class Field {
     return this.form.object.eGet(this.feature);
   }
 
-  /** The value as shown: objects by label, enumeration values by name, passwords masked. */
+  /**
+   * The value as shown: objects by label, enumeration values by name, passwords masked; a many-valued field's
+   * values each so, separated by commas.
+   */
   get text(): string {
-    const value = this.value;
+    if (this.many) {
+      return this.values.map((value) => this.textOf(value)).join(", ");
+    }
+    return this.textOf(this.value);
+  }
+
+  /** How one value of the field's feature is shown, as {@link text} shows it. */
+  textOf(value: unknown): string {
     if (value === null || value === undefined) {
       return "";
     }
@@ -584,6 +628,34 @@ export class Field {
     } catch (e) {
       this.#error = e instanceof Error ? e.message : String(e);
     }
+  }
+
+  /**
+   * Sets a many-valued field's values, in order, as one undoable change; nothing changes if they are the values it
+   * has. A refusal is kept as the field's error, as {@link setValue} keeps it.
+   */
+  setValues(values: readonly unknown[]): void {
+    if (!this.many) {
+      throw new Error(`${this.label} has one value: set it with setValue`);
+    }
+    const current = this.values;
+    if (current.length === values.length && current.every((value, i) => value === values[i])) {
+      this.#error = null;
+      return;
+    }
+    this.setValue([...values]);
+  }
+
+  /**
+   * Reads text typed for one value of a many-valued attribute, as {@link setText} reads it for a single value.
+   * @throws Error naming the field if the text is not a value of its type
+   */
+  parseValue(text: string): unknown {
+    const feature = this.feature;
+    if (!(feature instanceof EAttribute)) {
+      throw new Error(`${this.label} is not typed as text`);
+    }
+    return parseText(feature.eAttributeType, text, this.label, this.form.presentation);
   }
 
   /** Sets an attribute from text; empty text unsets it. Returns the error, or null. */
@@ -615,22 +687,25 @@ export class Field {
     this.#error = null;
   }
 
-  /** Whether a required field has no value, or blank text. */
+  /** Whether a required field has no value, or blank text; for a many-valued field, fewer than its lower bound. */
   get missing(): boolean {
     if (!this.required) {
       return false;
+    }
+    if (this.many) {
+      return this.values.length < this.feature!.lowerBound;
     }
     const value = this.value;
     return value === null || value === undefined || (typeof value === "string" && value.trim() === "");
   }
 
   /**
-   * The values an enumeration or reference field can take, with null first when it isn't required, narrowed by the
-   * object's behavior.
+   * The values an enumeration or reference field can take, with null first when it isn't required (never for a
+   * many-valued field, whose values are chosen one by one), narrowed by the object's behavior.
    */
   get choices(): unknown[] {
     const feature = this.feature;
-    const choices: unknown[] = this.required ? [] : [null];
+    const choices: unknown[] = this.required || this.many ? [] : [null];
     const type = feature?.eType ?? null;
     if (type instanceof EEnum) {
       choices.push(...type.eLiterals);

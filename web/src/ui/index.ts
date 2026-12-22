@@ -36,6 +36,7 @@ export * from "./new-object.ts";
 export * from "./preferences.ts";
 export * from "./problems.ts";
 export * from "./table.ts";
+export * from "./values.ts";
 
 /** The elements, by tag name. */
 export const ELEMENTS = {

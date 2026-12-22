@@ -32,7 +32,11 @@ Table cells are edited in place: Enter, F2 or a double click edits a cell with t
 editor, Enter or Tab commits it as one undoable change, and Escape cancels. A cell that can't be
 edited says why in its tooltip and the status line.
 
-Not in the browser yet: tree-tables, multi-valued editors, drag and drop, transactions, and the
+A form shows many-valued features as their values with an **Edit** button, which opens the values
+dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,
+Up and Down. OK sets them as one undoable change.
+
+Not in the browser yet: tree-tables, drag and drop, transactions, and the
 CDO and EMFStore engines, which Bindery's web package doesn't have.
 
 The rest of this page is the web package's own guide, from `web/README.md`.

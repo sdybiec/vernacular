@@ -22,6 +22,7 @@ import type { NewObjectForm } from "../initialization.ts";
 import type { Field, FormPage } from "../layouts.ts";
 import { el, VernacularElement } from "./base.ts";
 import { FIELD_STYLE, fieldRow, pagePanel } from "./fields.ts";
+import { VALUES_STYLE } from "./values.ts";
 
 /** A page written by the application, in place of a page of fields or of the whole wizard. */
 export interface ReplacementPage {
@@ -128,7 +129,8 @@ h3 { font-size: 1em; font-weight: 600; margin: 4px 0 0; color: var(--vn-label, #
 .status { min-height: 1.4em; padding: 0 14px; font-size: 0.9em; }
 footer { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 14px 12px; }
 footer button { font: inherit; padding: 3px 12px; }
-${FIELD_STYLE}`;
+${FIELD_STYLE}
+${VALUES_STYLE}`;
   }
 
   /** The form being filled in, or null when the wizard isn't open. */

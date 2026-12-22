@@ -10,6 +10,8 @@
 package com.humanfactor.emf.vernacular.edit.init;
 
 import java.util.List;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -211,6 +213,10 @@ public final class ObjectForm {
 		}
 		boolean unset = value == null;
 		if (unset ? !object.eIsSet(feature) : object.eIsSet(feature) && Objects.equals(object.eGet(feature), value)) {
+			return;
+		}
+		if (feature.isMany() && value instanceof Collection<?> values
+				&& object.eGet(feature) instanceof List<?> current && current.equals(new ArrayList<>(values))) {
 			return;
 		}
 		Command command = SetCommand.create(domain, object, feature, unset ? SetCommand.UNSET_VALUE : value);

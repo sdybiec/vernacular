@@ -1197,13 +1197,10 @@ class FileChecker {
       this.#error(`${eClass.name}'s ${kind}: no feature named ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
       return false;
     }
-    if (
-      feature.many || !feature.changeable || feature.derived ||
-      (feature instanceof EReference && (feature.containment || feature.container))
-    ) {
-      this.#error(
-        `${eClass.name}'s ${kind}: ${quote(name)} cannot be filled in: only changeable, single-valued attributes and references can`,
-      );
+    if (kind === "form" ? !shownOnForms(feature) : !fillsInPage(feature)) {
+      this.#error(kind === "form"
+        ? `${eClass.name}'s form: ${quote(name)} cannot be shown on a form: only changeable attributes and non-containment references can`
+        : `${eClass.name}'s ${kind}: ${quote(name)} cannot be filled in: only changeable, single-valued attributes and references can`);
       return false;
     }
     return true;
@@ -1332,3 +1329,13 @@ export function filePatterns(name: string): string[] | null {
   return patterns;
 }
 
+/** Whether a page may name a feature for a new object's wizard. */
+export function fillsInPage(feature: EStructuralFeature): boolean {
+  return shownOnForms(feature) && !feature.many;
+}
+
+/** Whether a form page may name a feature: changeable, not computed, and not a containment or container. */
+export function shownOnForms(feature: EStructuralFeature): boolean {
+  return feature.changeable && !feature.derived
+    && !(feature instanceof EReference && (feature.containment || feature.container));
+}

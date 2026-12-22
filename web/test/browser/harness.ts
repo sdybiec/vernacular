@@ -20,6 +20,8 @@ import { AppElement } from "../../src/ui/index.ts";
 import { StandInServer } from "./stand-in-server.ts";
 import { librarianBehavior } from "../../examples/librarian/behavior.ts";
 import { Behavior } from "../../src/behavior.ts";
+import type { FormElement } from "../../src/ui/index.ts";
+import { club } from "../club.ts";
 
 export interface Sources {
   readonly ecore: string;
@@ -156,4 +158,23 @@ function lock(className: string, feature: string): void {
   Behavior.of(type)!.editable(type.getEStructuralFeature(feature)!, () => false);
 }
 
-Object.assign(window, { harness: { start, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits } });
+/**
+ * Puts a form on a club's team in place of Librarian, for many-valued fields: members picked from Ann, Bob and Cy (one
+ * to three, starting with Ann), days picked from MONDAY and FRIDAY, and scores typed as numbers.
+ */
+async function showTeam(): Promise<void> {
+  const made = await club();
+  document.body.replaceChildren();
+  const form = document.createElement("vn-form") as FormElement;
+  form.model = made.document;
+  form.object = made.team;
+  document.body.append(form);
+  const text = (feature: string) => {
+    const value = made.team.eGet(feature) as Iterable<unknown>;
+    return [...value].map((each) => each !== null && typeof each === "object" && "eClass" in each
+      ? String((each as EObject).eGet("name")) : String(each));
+  };
+  Object.assign(window, { club: { document: made.document, values: text } });
+}
+
+Object.assign(window, { harness: { start, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });

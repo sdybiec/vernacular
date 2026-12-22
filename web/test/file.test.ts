@@ -136,12 +136,20 @@ test("a file for another package, or no model file at all, is refused", async ()
   assert.match(message, /^cannot be read/);
 });
 
-test("form fields must be features that can be filled in", async () => {
+test("form fields must be features a form can show", async () => {
   const [message] = await problems(file(`
   <classes name="Library">
     <form><features>books</features></form>
   </classes>`));
-  assert.equal(message, "Library's form: 'books' cannot be filled in: only changeable, single-valued attributes and references can");
+  assert.equal(message, "Library's form: 'books' cannot be shown on a form: only changeable attributes and non-containment references can");
+});
+
+test("a wizard may not name a many-valued feature", async () => {
+  const [message] = await problems(file(`
+  <classes name="Library">
+    <wizard><features>books</features></wizard>
+  </classes>`));
+  assert.equal(message, "Library's wizard: 'books' cannot be filled in: only changeable, single-valued attributes and references can");
 });
 
 test("tree columns may name features of any class below", async () => {

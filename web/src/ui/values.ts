@@ -1,0 +1,268 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * The values dialog: edits a many-valued field's values as the desktop's FeatureValuesDialog does. On the left are
+ * the values to choose from, filtered by what is typed above them, or a field to type a new value in; on the right,
+ * the field's values in order.
+ *
+ * - A unique feature's chosen values are not offered again.
+ * - A typed value is checked as it is typed, and the dialog says what is wrong with it.
+ * - Add stops at the feature's upper bound, and OK waits until there are as many values as its lower bound.
+ * - Double-clicking a choice adds it, and double-clicking a value removes it. Removing a typed value puts it back in
+ *   the field, to correct it.
+ *
+ * OK sets the values as one undoable change.
+ */
+
+import type { Field } from "../layouts.ts";
+import { el } from "./base.ts";
+
+export const VALUES_STYLE = `
+dialog.values { min-width: 34em; }
+dialog.values .columns { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: start; }
+dialog.values .column { display: grid; gap: 4px; }
+dialog.values select[multiple] { min-height: 10em; width: 100%; font: inherit; }
+dialog.values input { font: inherit; padding: 3px 6px; }
+dialog.values .moves { display: grid; gap: 4px; align-self: center; }
+dialog.values .problem { color: var(--vn-error, #c4161c); min-height: 1.2em; font-size: 0.9em; }
+dialog.values .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+`;
+
+let nextId = 1;
+
+/**
+ * Opens the values dialog for a many-valued field in `host`, a shadow root or element. Resolves true if OK set new
+ * values, false if the dialog was cancelled or left them as they were.
+ */
+export function editValues(host: ParentNode, field: Field): Promise<boolean> {
+  const feature = field.feature;
+  if (feature === null || !field.many) {
+    throw new Error(`${field.label} is not many-valued`);
+  }
+  const id = `vn-values-${nextId++}`;
+  const presentation = field.form.presentation;
+  const lower = feature.lowerBound;
+  const upper = feature.upperBound;
+  const unique = feature.unique;
+  const values = field.values;
+  const original = [...values];
+  const offered = field.choosesValues ? field.choices.filter((choice) => choice !== null) : null;
+
+  return new Promise((resolve) => {
+    const heading = el("h2", { id: `${id}-title` },
+      `${field.label} of ${presentation.labelText(field.form.object)}`);
+
+    // The left: choices with a filter, or a typed value.
+    const filter = el("input", { id: `${id}-filter`, type: "search", placeholder: "Type to filter",
+      "aria-label": "Filter choices" });
+    const choiceList = el("select", { id: `${id}-choices`, multiple: "", "aria-label": "Choices" });
+    const typed = el("input", { id: `${id}-value`, type: "text", "aria-describedby": `${id}-problem` });
+    const problem = el("div", { id: `${id}-problem`, class: "problem", role: "status" });
+    const left = offered !== null
+      ? el("div", { class: "column" }, el("label", { for: `${id}-choices` }, "Choices:"), filter, choiceList)
+      : el("div", { class: "column" }, el("label", { for: `${id}-value` }, "Value:"), typed, problem);
+
+    // The right: the values, in order.
+    const valueList = el("select", { id: `${id}-list`, multiple: "", "aria-label": field.label });
+    const right = el("div", { class: "column" }, el("label", { for: `${id}-list` }, `${field.label}:`), valueList);
+
+    const add = el("button", { type: "button" }, "Add \u203a");
+    const remove = el("button", { type: "button" }, "\u2039 Remove");
+    const up = el("button", { type: "button" }, "Up");
+    const down = el("button", { type: "button" }, "Down");
+    const moves = el("div", { class: "moves" }, add, remove, up, down);
+
+    const ok = el("button", { type: "button" }, "OK");
+    const cancel = el("button", { type: "button" }, "Cancel");
+    const bounds = el("p", { id: `${id}-bounds`, class: "bounds" });
+    const dialog = el("dialog", { class: "values", role: "dialog", "aria-labelledby": `${id}-title`,
+      "aria-describedby": `${id}-bounds` },
+      heading, el("div", { class: "columns" }, left, moves, right), bounds, el("div", { class: "buttons" }, ok, cancel));
+
+    const full = () => upper > 0 && values.length >= upper;
+    const shown = () => (offered ?? []).filter((choice) =>
+      !(unique && values.includes(choice))
+      && field.textOf(choice).toLowerCase().includes(filter.value.trim().toLowerCase()));
+    let showing: unknown[] = [];
+    let parsed: { value: unknown } | null = null;
+
+    const selected = (list: HTMLSelectElement) =>
+      [...list.options].filter((option) => option.selected).map((option) => Number(option.value));
+
+    const refreshChoices = () => {
+      showing = shown();
+      const keep = new Set(selected(choiceList).map((i) => showing[i]));
+      choiceList.replaceChildren(...showing.map((choice, i) => {
+        const option = el("option", { value: String(i) }, field.textOf(choice));
+        option.selected = keep.has(choice);
+        return option;
+      }));
+    };
+    const refreshValues = (select: readonly number[] = selected(valueList)) => {
+      valueList.replaceChildren(...values.map((value, i) => {
+        const option = el("option", { value: String(i) }, field.textOf(value));
+        option.selected = select.includes(i);
+        return option;
+      }));
+    };
+    const check = () => {
+      parsed = null;
+      problem.textContent = "";
+      typed.removeAttribute("aria-invalid");
+      const text = typed.value;
+      if (text === "") {
+        return;
+      }
+      try {
+        const value = field.parseValue(text);
+        if (unique && values.includes(value)) {
+          problem.textContent = `${field.label} already has ${field.textOf(value)}.`;
+        } else {
+          parsed = { value };
+        }
+      } catch (e) {
+        problem.textContent = e instanceof Error ? e.message : String(e);
+      }
+      if (problem.textContent !== "") {
+        typed.setAttribute("aria-invalid", "true");
+      }
+    };
+    const update = () => {
+      const chosen = selected(valueList);
+      add.disabled = full() || (offered !== null ? selected(choiceList).length === 0 : parsed === null);
+      remove.disabled = chosen.length === 0;
+      up.disabled = chosen.length === 0 || chosen.includes(0);
+      down.disabled = chosen.length === 0 || chosen.includes(values.length - 1);
+      ok.disabled = values.length < lower;
+      const limits: string[] = [];
+      if (lower > 0) {
+        limits.push(`at least ${lower}`);
+      }
+      if (upper > 0) {
+        limits.push(`at most ${upper}`);
+      }
+      bounds.textContent = limits.length === 0 ? "" : `${field.label} takes ${limits.join(" and ")} values.`;
+    };
+
+    const doAdd = () => {
+      if (full()) {
+        return;
+      }
+      if (offered !== null) {
+        const picks = selected(choiceList).map((i) => showing[i]);
+        const room = upper > 0 ? upper - values.length : picks.length;
+        const start = values.length;
+        values.push(...picks.slice(0, room));
+        refreshChoices();
+        refreshValues(values.map((_, i) => i).filter((i) => i >= start));
+      } else if (parsed !== null) {
+        values.push(parsed.value);
+        typed.value = "";
+        check();
+        refreshValues([values.length - 1]);
+        typed.focus();
+      }
+      update();
+    };
+    const doRemove = () => {
+      const chosen = selected(valueList);
+      if (chosen.length === 0) {
+        return;
+      }
+      const removed = chosen.map((i) => values[i]);
+      for (const i of [...chosen].sort((a, b) => b - a)) {
+        values.splice(i, 1);
+      }
+      if (offered === null && removed.length === 1) {
+        typed.value = field.textOf(removed[0]);
+        check();
+      } else {
+        refreshChoices();
+      }
+      refreshValues([Math.min(chosen[0], values.length - 1)].filter((i) => i >= 0));
+      update();
+    };
+    const move = (by: -1 | 1) => {
+      const chosen = selected(valueList).sort((a, b) => by < 0 ? a - b : b - a);
+      if (chosen.length === 0 || chosen.includes(by < 0 ? 0 : values.length - 1)) {
+        return;
+      }
+      for (const i of chosen) {
+        [values[i], values[i + by]] = [values[i + by], values[i]];
+      }
+      refreshValues(chosen.map((i) => i + by));
+      update();
+    };
+
+    const finish = (changed: boolean) => {
+      dialog.close();
+      dialog.remove();
+      resolve(changed);
+    };
+
+    filter.addEventListener("input", () => {
+      refreshChoices();
+      update();
+    });
+    choiceList.addEventListener("change", update);
+    choiceList.addEventListener("dblclick", doAdd);
+    choiceList.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        doAdd();
+      }
+    });
+    typed.addEventListener("input", () => {
+      check();
+      update();
+    });
+    typed.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        doAdd();
+      }
+    });
+    valueList.addEventListener("change", update);
+    valueList.addEventListener("dblclick", doRemove);
+    valueList.addEventListener("keydown", (event) => {
+      if (event.key === "Delete") {
+        event.preventDefault();
+        doRemove();
+      }
+    });
+    add.addEventListener("click", doAdd);
+    remove.addEventListener("click", doRemove);
+    up.addEventListener("click", () => move(-1));
+    down.addEventListener("click", () => move(1));
+    ok.addEventListener("click", () => {
+      if (values.length < lower) {
+        return;
+      }
+      const same = values.length === original.length && values.every((value, i) => value === original[i]);
+      if (!same) {
+        field.setValues(values);
+      }
+      finish(!same);
+    });
+    cancel.addEventListener("click", () => finish(false));
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      finish(false);
+    });
+
+    refreshChoices();
+    refreshValues([]);
+    update();
+    host.append(dialog);
+    dialog.showModal();
+    (offered !== null ? filter : typed).focus();
+  });
+}
