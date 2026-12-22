@@ -15,7 +15,9 @@ import { loadEcore } from "../../src/metamodels.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { preference, Preferences } from "../../src/preferences.ts";
 import { Validator } from "../../src/validation.ts";
+import { setOfflineIcons } from "../../src/offline.ts";
 import { AppElement } from "../../src/ui/index.ts";
+import { StandInServer } from "./stand-in-server.ts";
 import { librarianBehavior } from "../../examples/librarian/behavior.ts";
 
 export interface Sources {
@@ -24,7 +26,11 @@ export interface Sources {
   readonly properties: string;
 }
 
-async function start(sources: Sources): Promise<void> {
+let server: StandInServer | null = null;
+const OFFLINE_URI = "server:/City.library";
+
+/** Starts Librarian on a file, or, with `offline`, on the stand-in server, with Bindery's icons served at /icons/. */
+async function start(sources: Sources, options: { offline?: boolean } = {}): Promise<void> {
   // Diagrams are laid out in elkjs's worker, as an application serving it would.
   setDefaultLayoutEngine(elkEngine({ workerUrl: "/elk-worker.js" }));
   const [ePackage] = await loadEcore([{ uri: "mem:/model/versions/2.0.0/library.ecore", contents: sources.ecore }]);
@@ -54,7 +60,13 @@ async function start(sources: Sources): Promise<void> {
   add(root, "books", make("Book", { title: "Evolution" }));
 
   const engines = new EDocumentEngines();
-  engines.register(new XmiDocumentEngine({ memory: new MemoryURIHandler("mem") }));
+  const files = new XmiDocumentEngine({ memory: new MemoryURIHandler("mem") });
+  engines.register(files);
+  if (options.offline) {
+    server = new StandInServer(files);
+    engines.register(server);
+    setOfflineIcons("/icons/");
+  }
   const app = document.createElement("vn-app") as AppElement;
   app.style.height = "100vh";
   app.engines = engines;
@@ -62,7 +74,8 @@ async function start(sources: Sources): Promise<void> {
   app.newRoot = () => make("Library", { name: "New Library" });
   document.body.style.margin = "0";
   document.body.append(app);
-  await app.create("mem:/City.library", root);
+  app.offline = options.offline === true;
+  await app.create(options.offline ? OFFLINE_URI : "mem:/City.library", root);
   Object.assign(window, { app, ePackage });
 }
 
@@ -120,4 +133,19 @@ function preferenceState(name: string): { value: unknown; stored: unknown } {
   return { value: Preferences.default.get(name), stored: text === null ? null : JSON.parse(text) };
 }
 
-Object.assign(window, { harness: { start, bookValue, addTransfers, declarePreferences, preferenceState } });
+/** The stand-in server announces a newer version, in which another user retitled a book if `title` is given. */
+function serverChanges(title?: string, theirs?: string): void {
+  const state = server!.states.get(OFFLINE_URI)!;
+  state.incoming = title === undefined ? null : { title, theirs: theirs! };
+  state.outOfDate = true;
+  for (const listener of state.listeners) {
+    listener.serverChanged?.((window as unknown as { app: AppElement }).app.model!.document);
+  }
+}
+
+/** What the stand-in server received: the commits' messages. */
+function serverCommits(): readonly string[] {
+  return server!.states.get(OFFLINE_URI)!.commits;
+}
+
+Object.assign(window, { harness: { start, bookValue, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits } });

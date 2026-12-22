@@ -18,6 +18,7 @@ import type { EObject } from "@emf-sapwood/core";
 import type { DocumentChange, VernacularDocument } from "../document.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { Severity } from "../validation.ts";
+import { decorationsOf } from "../offline.ts";
 
 /** Sent when an element's selection changes; it bubbles out of shadow roots. */
 export const SELECT_EVENT = "vn-select";
@@ -196,7 +197,7 @@ export function objectLabel(model: VernacularDocument, object: EObject): HTMLEle
   const presentation = model.presentation;
   const label = el("span", { class: "label" });
   const image = presentation.imageOf(object);
-  const decorations = presentation.decorationsOf(object);
+  const decorations = decorationsOf(model, object);
   if (image !== null || decorations.size > 0) {
     const icon = el("span", { class: "icon", "aria-hidden": "true" });
     if (image !== null) {

@@ -12,10 +12,12 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { create, type EObject, type EPackage } from "@emf-sapwood/core";
+import { RemoveCommand } from "@emf-sapwood/edit";
 import { EDocumentException } from "@humanfactor/bindery-web";
 import { Behavior } from "../src/behavior.ts";
 import { type DocumentChange, VernacularDocument } from "../src/document.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
+import { ConflictChoices, conflictText, decorationsOf, setOfflineIcons, stateDecorations } from "../src/offline.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
 import { announce, Browser, MemoryRealtimeServer, newServer, settle } from "./vellum-support.ts";
 
@@ -169,3 +171,87 @@ test("a file has no offline actions", async () => {
   assert.throws(() => file.commit("x"), /Commit needs a document kept on a server; Local isn't/);
   await assert.rejects(VernacularDocument.checkout(bobEngines, "mem:/Local.library"), /can't be checked out/);
 });
+
+test("a conflict lists the values both users changed, and the dialog's choices keep mine unless asked", async () => {
+  const { ana, bob } = await setUp();
+  retitle(ana, "Ana's Emma");
+  await ana.commit("Ana's title");
+  retitle(bob, "Bob's Emma");
+  await bob.save();
+  await assert.rejects(bob.update());
+  const [conflict] = await bob.conflicts();
+  assert.equal(conflict.features.length, 1);
+  assert.equal(conflict.features[0].feature.name, "title");
+  assert.equal(conflict.features[0].mine, "Bob's Emma");
+  assert.equal(conflict.features[0].theirs, "Ana's Emma");
+
+  const choices = new ConflictChoices(bob, await bob.conflicts());
+  assert.equal(choices.rows.length, 1);
+  const [row] = choices.rows;
+  assert.equal(row.label, bob.presentation.labelText(books(bob)[0]));
+  assert.deepEqual(row.features.map(({ name, mine, theirs }) => [name, mine, theirs]),
+    [[bob.presentation.nameOf(conflict.features[0].feature), "Bob's Emma", "Ana's Emma"]]);
+  assert.equal(choices.choice(row.element), "KEEP_MINE");
+  choices.chooseAll("KEEP_THEIRS");
+  assert.equal(choices.choice(row.element), "KEEP_THEIRS");
+  choices.choose(row.element, "KEEP_MINE");
+  await bob.resolve(choices.choices());
+  assert.equal(title(bob), "Bob's Emma");
+  assert.equal(bob.conflictCount, 0);
+});
+
+test("an object another user deleted can only keep theirs in the dialog's choices", async () => {
+  const { ana, bob } = await setUp();
+  ana.document.commandStack.execute(new RemoveCommand(ana.document.editingDomain, ana.root,
+    ana.root.eClass().getEStructuralFeature("books")!, [books(ana)[0]]));
+  await ana.commit("Ana deletes Emma");
+  retitle(bob, "Bob's Emma");
+  await bob.save();
+  await assert.rejects(bob.update());
+  const choices = new ConflictChoices(bob, await bob.conflicts());
+  const [row] = choices.rows;
+  assert.equal(row.deleted, true);
+  assert.deepEqual(row.features, []);
+  assert.equal(choices.choice(row.element), "KEEP_THEIRS");
+  assert.throws(() => choices.choose(row.element, "KEEP_MINE"), /only theirs can be kept/);
+  choices.chooseAll("KEEP_MINE");
+  assert.equal(choices.choice(row.element), "KEEP_THEIRS");
+});
+
+test("values in a conflict read as the desktop shows them", async () => {
+  const { bob } = await setUp();
+  const book = books(bob)[0];
+  const titleFeature = book.eClass().getEStructuralFeature("title")!;
+  const author = book.eClass().getEStructuralFeature("author")!;
+  assert.equal(conflictText(bob, titleFeature, null), "(none)");
+  assert.equal(conflictText(bob, titleFeature, ""), "(none)");
+  assert.equal(conflictText(bob, titleFeature, []), "(none)");
+  assert.equal(conflictText(bob, titleFeature, "Emma"), "Emma");
+  assert.equal(conflictText(bob, author, undefined), "(new object)");
+  assert.equal(conflictText(bob, author, book), bob.presentation.labelText(book));
+  assert.equal(conflictText(bob, author, [book, undefined]), `${bob.presentation.labelText(book)}, (new object)`);
+});
+
+test("new, changed, conflicting and out-of-date objects carry Bindery's overlays once the app says where its icons are",
+  async () => {
+    const { backend, realtime, ana, bob } = await setUp();
+    retitle(ana, "Ana's Emma");
+    assert.deepEqual([...stateDecorations(ana, books(ana)[0])], [], "no icons, no overlays");
+    setOfflineIcons("/icons");
+    try {
+      assert.deepEqual([...stateDecorations(ana, books(ana)[0])],
+        [["topLeft", { image: "/icons/ovr_changed.svg", corner: "topLeft", priority: 150 }]]);
+      await ana.commit("Ana's title");
+      assert.deepEqual([...stateDecorations(ana, books(ana)[0])], []);
+      announce(realtime, backend, "city");
+      await settle();
+      assert.deepEqual([...decorationsOf(bob, bob.root)].map(([corner, { image }]) => [corner, image]),
+        [["topRight", "/icons/ovr_out_of_date.svg"]]);
+      retitle(bob, "Bob's Emma");
+      await bob.save();
+      await assert.rejects(bob.update());
+      assert.equal(stateDecorations(bob, books(bob)[0]).get("topRight")?.image, "/icons/ovr_conflict.svg");
+    } finally {
+      setOfflineIcons(null);
+    }
+  });

@@ -1719,7 +1719,16 @@ Update, Sync and Resolve bring changes in as one batch: listeners hear `incoming
 validated once. Listeners also hear `server` when the document goes out of date or catches up, and `states` when
 element states change. Tests run two users' browsers in Node on Vellum's real engine and `@emf-vellum/testkit`'s
 in-memory server: Commit, out of date, Update as one batch with no reactions, a conflict resolved object by object
-and for all, Sync and Checkout.
+and for all, Sync and Checkout. Each conflict lists its values, mine and theirs, from Bindery's engine.
+
+`vn-app` offers Checkout… (when the app sets `offline`), Share, Commit…, Update, Sync… and Resolve Conflicts… in the
+File menu for a document kept on a server, with Bindery's icons once the app calls `setOfflineIcons`. Commit and Sync
+ask for a message. A newer version on the server shows as "(out of date)" in the title and a note in the status
+line. An Update or Sync that conflicts opens `vn-conflicts`: each object with its values, mine and theirs, a Keep
+choice per object (theirs only, for an object another user deleted), Keep All Mine, Keep All Theirs, Resolve and
+Cancel, which leaves the conflicts for Resolve Conflicts…. With the icons set, labels in the navigator, tables, form
+and diagrams carry Bindery's overlays: new and changed at the top left, conflict at the top right, and out of date on
+the root. The browser tests run vn-app on a stand-in for the engine in the page; the real engine is tested in Node.
 
 ### Stage 28: generated browser applications
 

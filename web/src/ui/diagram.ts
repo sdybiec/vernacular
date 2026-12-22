@@ -50,6 +50,7 @@ import {
 } from "../diagram-editing.ts";
 import type { DiagramContent, DiagramDefinition, DiagramEdge, DiagramNode, NodeShape, Style } from "../diagrams.ts";
 import type { DocumentChange, NewChild, VernacularDocument } from "../document.ts";
+import { decorationsOf } from "../offline.ts";
 import { attempt, el, moveIndex, VernacularElement } from "./base.ts";
 import { deleteSelection } from "./delete.ts";
 import { NewObjectElement } from "./new-object.ts";
@@ -453,7 +454,7 @@ svg:focus { outline: none; }
   }
 
   protected changed(change: DocumentChange): void {
-    if (change === "model" || change === "preferences" || change === "problems") {
+    if (change === "model" || change === "preferences" || change === "problems" || change === "states" || change === "server") {
       super.changed(change);
     }
   }
@@ -531,7 +532,7 @@ svg:focus { outline: none; }
     const style = node.style();
     const presentation = model.presentation;
     const padding = style.shape === "ellipse" ? { x: 20, y: 12 } : { x: 10, y: 6 };
-    const hasIcon = presentation.imageOf(node.object) !== null || presentation.decorationsOf(node.object).size > 0;
+    const hasIcon = presentation.imageOf(node.object) !== null || decorationsOf(model, node.object).size > 0;
     let labelWidth = hasIcon ? ICON + SPACING : 0;
     for (const segment of presentation.labelSegments(node.object)) {
       labelWidth += textWidth(segment.text, segment.bold === true);
@@ -688,7 +689,7 @@ svg:focus { outline: none; }
     const { x: padX, y: padY } = measured.padding;
     let x = padX;
     const image = presentation.imageOf(object);
-    const decorations = presentation.decorationsOf(object);
+    const decorations = decorationsOf(model, object);
     if (image !== null || decorations.size > 0) {
       const y = padY + (ROW - ICON) / 2;
       if (image !== null) {
