@@ -77,6 +77,25 @@ xvfb-run -a mvn verify -Dvernacular.generatedApplication=$PWD/releng/application
 xvfb-run -a releng/application-check/check.sh
 ```
 
+CI checks Librarian's browser application too (`releng/browser-check`). After ModelForge generates it,
+`vernacular-generate` must write the same files from the same GenModel. The application then installs Vernacular's
+and Bindery's browser packages from the tarballs staged for npm, type-checks and builds. In Chromium it must make
+and save its document, keep a change, and open the document again on the next visit. To run it locally, after the
+repository is built, with Bindery's browser packages staged in the Bindery checkout beside this one
+([npm](npm.md)) and `npm ci` run in `web/`:
+
+```bash
+examples/modelforge-librarian/generate.sh
+```
+
+```bash
+node web/scripts/stage-npm.mjs
+```
+
+```bash
+releng/browser-check/check.sh
+```
+
 | Bundle | Contents |
 |---|---|
 | `bundles/com.humanfactor.emf.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |

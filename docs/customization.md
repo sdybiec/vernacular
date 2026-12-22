@@ -1803,6 +1803,10 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
   ([Generating](developers/application/generating.md#generating-a-browser-application)).
 - **Tests**: CI generates Librarian's browser app from its GenModel, builds it, and runs a short
   browser test that opens it, as stage 16's job does for the desktop.
+  Built: `releng/browser-check`, after ModelForge in CI. It checks that `vernacular-generate`
+  writes the same files as ModelForge, installs the application with the browser packages from
+  their npm tarballs, type-checks and builds it, and in Chromium makes, saves, changes and reopens
+  its document ([Building](contributing/building.md)).
 
 ## Decisions
 

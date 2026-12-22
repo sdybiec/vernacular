@@ -136,6 +136,13 @@ jobs:
         run: |
           examples/modelforge-librarian/generate.sh
           examples/modelforge-librarian/compare.sh
+      - name: Check Librarian's generated browser application
+        # vernacular-generate must write the same files as ModelForge did above. The application then installs the
+        # browser packages from the tarballs staged for npm in "Check the npm package", type-checks, builds, and
+        # in Chromium makes, saves and opens its document again (releng/browser-check, docs/customization.md,
+        # Stage 28).
+        working-directory: vernacular
+        run: releng/browser-check/check.sh ../bindery
       - name: Cache the Eclipse platform
         uses: actions/cache@v4
         with:
