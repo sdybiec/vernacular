@@ -500,18 +500,36 @@ versions, Compare and commit comments. The design is in
 | ✅ | `vn-history`, past versions in read-only tabs, Compare and commit comments |
 | | Librarian, and the real-server browser tests |
 
-## Stage 31: The workbench: icons
+## Stage 31: The workbench foundation
 
-Goal: the first Vernacular Workbench tools, for icons: designs generated for every class and group
-and then customized, an icon designer and an icon library in the Eclipse IDE, the application's
-palette, and SVG icons written into the application. The design is in
-[customization.md](customization.md#stage-31-icons).
+Goal: the Vernacular Workbench as a Vernacular application whose domain is the model file, in the
+Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-workbench-foundation).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap |
+| | Prototype: Librarian's model file open in a standalone Vernacular application, and what it shows about this design |
+| | Choices for text attributes from a `Behavior`, on the desktop and in the browser |
+| | References derived from the model file's names, and pickers for them |
+| | The application as the domain: every class, feature and enum, customized or not |
+| | Vernacular's views without the application shell: several documents in a window |
+| | The IDE editor for `.vernacular` files, and the Vernacular perspective |
+| | Editors with content assist for paths, conditions and templates |
+| | The preview |
+| | Librarian's model file edited in the workbench in CI, and the documentation |
+
+## Stage 32: The workbench: icons
+
+Goal: the first visual tools in the Vernacular Workbench, for icons: designs generated for every
+class and group and then customized, an icon designer and an icon library in the Eclipse IDE, the
+application's palette, and SVG icons written into the application. The design is in
+[customization.md](customization.md#stage-32-icons).
 
 | | |
 |---|---|
 | ✅ | Design note and roadmap |
 | | Icon designs and the palette in the model file, and the generator, headless: defaults from the GenModel and model file, SVG output, the Maven goal and the check that committed icons are current |
-| | The icon designer, an editor for a model file's icon designs in the IDE |
+| | The icon designer, the workbench's editor for a model file's icon designs |
 | | The palette editor and its checks |
 | | The icon library view, and assigning library icons |
 | | Librarian with a designed icon set, and the documentation |
@@ -541,3 +559,8 @@ palette, and SVG icons written into the application. The design is in
 - **Browser application templates are plain files, not JET.** Stage 28's generator is rendered by
   both Java and TypeScript, so its templates are plain files with placeholders, which both can
   read; the desktop generators stay in JET.
+
+- **The workbench is a Vernacular application.** Its domain is the model file, so the tools for
+  application developers are built with what they build applications with, and what the
+  workbench lacks is fixed in Vernacular for everyone. The model file still stores names, not
+  references; the workbench derives references from them.

@@ -1926,16 +1926,76 @@ The rules for every workbench tool:
 - **Eclipse plug-ins.** The tools are plug-ins for the Eclipse IDE, installed with the Oomph setup
   beside the GenModel and the model file they work on, in `com.humanfactor.emf.vernacular.workbench.feature`,
   which no runtime feature includes.
-- **Built with Vernacular where it fits.** The model file is an EMF model, so an editor for it is
-  a Vernacular application: navigator, forms, tables and drag and drop over the model file, with a
-  preview of the application as it changes.
+- **Built with Vernacular.** The model file is an EMF model, so the workbench is a Vernacular
+  application whose domain is the model file: navigator, forms, tables, object actions, and drag and
+  drop, with a preview of the application as it changes. A visual tool, such as the icon designer, is
+  a value editor or a view inside it, not a tool of its own.
 
-Icons come first because EMF's generated icons are the same for every class, so they can't tell
-entities apart. The other points of variability follow in later stages: the model file as a
-whole, wizard pages and layouts, grouping and partitions, labels, tooltips and decorators,
-validation rules and navigator tabs.
+The foundation comes first (stage 31): the model file as naked objects, and an IDE editor for it.
+Icons come next (stage 32), because EMF's generated icons are the same for every class, so they
+can't tell entities apart. Visual editors for the other points of variability follow in later stages:
+wizard pages and layouts, grouping and partitions, labels, tooltips and decorators, validation rules
+and navigator tabs. Until then, the foundation edits them in its forms.
 
-### Stage 31: icons
+### Stage 31: the workbench foundation
+
+The model file's metamodel has edit providers and is all containment, so Vernacular can show it
+today. Three things keep it from being good to use: it refers to classes and features by name, as
+text, so a form offers text boxes where a developer wants to choose; it has entries only for what is
+customized, so a class nobody has customized isn't there to find; and Vernacular's desktop shell has
+one document per window, where an IDE has many open files.
+
+- **Prototype first.** The first pull request opens Librarian's model file in a standalone
+  Vernacular application, with only labels, forms and a navigator declared, and records what is
+  awkward. The rest of this design is checked against it before the work goes on.
+- **Names stay in the file.** Files go on referring to the model by name, so the file format, the
+  run-time loaders and Update to Current Model Version don't change.
+- **References derived from the names.** The metamodel gains references that are derived and never
+  saved, such as a class entry's `target`, an `EClass`, and a column's `target`, an
+  `EStructuralFeature`. Reading one looks the name up in the application's model; setting one writes
+  the name, as one undoable command. A name that isn't found is a problem, with the closest existing
+  name as a suggestion. The metamodel embedded in the browser leaves these references out.
+- **Pickers.** A derived reference offers the classes, features or enums that fit where it is. Text
+  that isn't a single name gets a value editor with content assist: paths, conditions, label
+  templates and object action values. For this, a `Behavior` can supply the choices for an
+  attribute, where today it only narrows choices that EMF Edit offers. That is useful to every
+  application, so it is built in both the desktop and the browser.
+- **The application as the domain.** The navigator's root is an `Application`: every package, class,
+  feature and enum of the model, customized or not, with its preferences and diagrams. These
+  design-time objects have a metamodel of their own and hold no state: they are computed from the
+  Ecore model and the model file. Customizing something creates its entry in the file, and Reset to
+  Default removes it; both undo. An application with several model files shows which file each
+  setting comes from, and which one is being edited.
+- **Commands are operations.** New Group, Preview, Reset to Default and Update to Current Model
+  Version are operations of the objects they act on, shown as object actions.
+- **The IDE editor.** An editor for `.vernacular` files, each open file with its own document, undo
+  history and dirty state. It reads the workspace's `.ecore` and GenModel and follows their changes,
+  saves through the workspace so that the existing problem markers update, and asks before replacing
+  unsaved changes when the file changes on disk. This means separating Vernacular's views from the
+  application shell, which owns the File menu and the window's document today; applications gain the
+  same freedom.
+- **The perspective.** The Vernacular perspective arranges the editor with the navigator, form,
+  problems and preview. It is a convenience: the editor works in any perspective.
+- **The preview.** Shows the application's navigator, a form and a table, over a sample document or
+  objects made up from the model. It loads its own copy of the application's packages, so the
+  settings being designed never mix with the workbench's own, and it runs no application code:
+  values that come from a `Behavior` are shown as placeholders.
+- **The text editor stays.** Open With > Text Editor always works, and a file with mistakes opens in
+  the workbench with its problems listed. A fault in Vernacular must not stop anyone from repairing
+  a file.
+- **Hand-written files.** Saving through EMF drops XML comments and lays the file out again. The
+  editor keeps the encoding and line endings, writes nothing when nothing changed, and warns before
+  the first save of a file that has comments.
+- **Its own model file.** The workbench's presentation is a Vernacular model file too, checked by
+  the same tools. CI opens Librarian's model file in the workbench, edits it, saves it, and compares
+  the result with what is expected.
+- **Bundles.** `com.humanfactor.emf.vernacular.workbench` holds the design-time model, its behavior
+  and its own model file, with no user interface. `com.humanfactor.emf.vernacular.workbench.ui`
+  holds the IDE editor, the perspective and the preview.
+- **Later.** The workbench in the browser, for designers without an IDE, could share the design-time
+  model and its model file, but it needs a way to reach the application's project.
+
+### Stage 32: icons
 
 The icon tools come from three of the author's own projects, brought into Vernacular under EPL-2.0:
 EMF-IconGen (an icon design model, its SVG generator and an SWT icon designer), Icon-Organizer (a
@@ -1973,7 +2033,7 @@ color distance).
   and edits them by hue, saturation and lightness. It warns when two colors are too close to tell
   apart (by ΔE, including for the common kinds of color blindness), when a color has too little
   contrast on a light or a dark background, and when two icons would look the same in grays.
-- **Icon designer.** An editor for the icon designs in a model file, from EMF-IconGen's designer:
+- **Icon designer.** The value editor for an `icon` design in the workbench, from EMF-IconGen's designer:
   the designs as a tree by package, a preview of the selected design at 16, 32 and 48 pixels on light and dark
   backgrounds, the whole set as a grid, and a preview of the navigator as it will look. Its
   properties edit the shape, figure, colors and decorators, each change one undoable command.
