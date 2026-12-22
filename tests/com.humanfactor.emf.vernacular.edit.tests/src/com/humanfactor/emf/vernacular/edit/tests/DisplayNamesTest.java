@@ -21,6 +21,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
@@ -41,10 +42,12 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFileException;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
-import com.humanfactor.emf.vernacular.model.EnumSettings;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
-import com.humanfactor.emf.vernacular.model.LiteralSettings;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.EnumLanguage;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureLanguage;
+import com.humanfactor.emf.vernacular.model.LiteralLanguage;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -127,29 +130,42 @@ class DisplayNamesTest {
 		return model;
 	}
 
-	private static ClassSettings entry(VernacularModel model, String name) {
-		ClassSettings entry = FILES.createClassSettings();
-		entry.setName(name);
-		model.getClasses().add(entry);
-		return entry;
+	private static ClassLanguage language(VernacularModel model, String className) {
+		return entry(model.getLanguage(), className, FILES::createClassLanguage);
 	}
 
-	private static FeatureSettings feature(ClassSettings entry, String name) {
-		FeatureSettings feature = FILES.createFeatureSettings();
-		feature.setName(name);
-		entry.getFeatures().add(feature);
-		return feature;
+	private static FeatureLanguage featureLanguage(VernacularModel model, String className, String name) {
+		return feature(language(model, className).getFeatures(), name, FILES::createFeatureLanguage);
 	}
 
-	private static LiteralSettings literal(VernacularModel model, String enumName, String name) {
-		EnumSettings entry = model.getEnums().stream().filter(e -> enumName.equals(e.getName())).findFirst()
+	/** A context's entry for a class, added if the context has none. */
+	private static <E extends ClassEntry> E entry(List<E> entries, String className, Supplier<E> create) {
+		return entries.stream().filter(e -> className.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(className);
+			entries.add(entry);
+			return entry;
+		});
+	}
+
+	private static <E extends FeatureEntry> E feature(List<E> entries, String name, Supplier<E> create) {
+		return entries.stream().filter(e -> name.equals(e.getName())).findFirst().orElseGet(() -> {
+			E entry = create.get();
+			entry.setName(name);
+			entries.add(entry);
+			return entry;
+		});
+	}
+
+	private static LiteralLanguage literal(VernacularModel model, String enumName, String name) {
+		EnumLanguage entry = model.getEnums().stream().filter(e -> enumName.equals(e.getName())).findFirst()
 				.orElseGet(() -> {
-					EnumSettings created = FILES.createEnumSettings();
+					EnumLanguage created = FILES.createEnumLanguage();
 					created.setName(enumName);
 					model.getEnums().add(created);
 					return created;
 				});
-		LiteralSettings literal = FILES.createLiteralSettings();
+		LiteralLanguage literal = FILES.createLiteralLanguage();
 		literal.setName(name);
 		entry.getLiterals().add(literal);
 		return literal;
@@ -181,14 +197,12 @@ class DisplayNamesTest {
 	@Test
 	void aFileNamesClassesFeaturesAndEnumerationValues() throws IOException {
 		VernacularModel model = file();
-		ClassSettings productEntry = entry(model, "Product");
-		productEntry.setDisplayName("Article");
-		productEntry.setPluralName("Articles");
-		productEntry.setDescription("Something the shop sells.");
-		FeatureSettings priceEntry = feature(productEntry, "unitPrice");
-		priceEntry.setDisplayName("Price");
-		priceEntry.setDescription("In cents.");
-		LiteralSettings inStockEntry = literal(model, "StockStatus", "inStock");
+		language(model, "Product").setDisplayName("Article");
+		language(model, "Product").setPluralName("Articles");
+		language(model, "Product").setDescription("Something the shop sells.");
+		featureLanguage(model, "Product", "unitPrice").setDisplayName("Price");
+		featureLanguage(model, "Product", "unitPrice").setDescription("In cents.");
+		LiteralLanguage inStockEntry = literal(model, "StockStatus", "inStock");
 		inStockEntry.setDisplayName("In stock");
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 
@@ -208,7 +222,7 @@ class DisplayNamesTest {
 	@Test
 	void codeWinsOverFiles() throws IOException {
 		VernacularModel model = file();
-		entry(model, "Product").setDisplayName("Article");
+		language(model, "Product").setDisplayName("Article");
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 		Presentation.empty().name(product, "Item").plural(product, "Items").description(unitPrice, "Per unit.");
 
@@ -224,7 +238,7 @@ class DisplayNamesTest {
 	@Test
 	void groupNodesUseDisplayNames() throws IOException {
 		VernacularModel model = file();
-		entry(model, "Product").setPluralName("Articles");
+		language(model, "Product").setPluralName("Articles");
 		VernacularFiles.load(shop, save(model, "shop.vernacular"));
 		Presentation presentation = Presentation.empty().group(products, null);
 
@@ -234,10 +248,9 @@ class DisplayNamesTest {
 	@Test
 	void percentKeysAreTranslatedFromPropertiesBesideTheFileByLocale() throws IOException {
 		VernacularModel model = file();
-		ClassSettings productEntry = entry(model, "Product");
-		productEntry.setDisplayName("%product");
-		productEntry.setPluralName("%products");
-		feature(productEntry, "unitPrice").setDisplayName("%price");
+		language(model, "Product").setDisplayName("%product");
+		language(model, "Product").setPluralName("%products");
+		featureLanguage(model, "Product", "unitPrice").setDisplayName("%price");
 		literal(model, "StockStatus", "inStock").setDisplayName("%inStock");
 		URI uri = save(model, "shop.vernacular");
 		properties("shop.properties", "product = Product\nproducts = Products\nprice = Price\ninStock = In stock\n");
@@ -259,7 +272,7 @@ class DisplayNamesTest {
 	@Test
 	void missingTranslationsAndUnknownEnumerationsAreReported() throws IOException {
 		VernacularModel model = file();
-		entry(model, "Product").setDisplayName("%product");
+		language(model, "Product").setDisplayName("%product");
 		literal(model, "StockStatus", "inStok");
 		literal(model, "StockState", "inStock");
 		URI withoutProperties = save(model, "shop.vernacular");
@@ -283,8 +296,8 @@ class DisplayNamesTest {
 	@Test
 	void aGeneratedModelsNamesComeFromItsItemProviders() {
 		// The file model itself is generated: its plugin.properties says "Plural Name".
-		assertEquals("Class Settings", DisplayNames.name(VernacularPackage.Literals.CLASS_SETTINGS));
-		assertEquals("Plural Name", DisplayNames.name(VernacularPackage.Literals.CLASS_SETTINGS__PLURAL_NAME));
+		assertEquals("Class Language", DisplayNames.name(VernacularPackage.Literals.CLASS_LANGUAGE));
+		assertEquals("Plural Name", DisplayNames.name(VernacularPackage.Literals.CLASS_LANGUAGE__PLURAL_NAME));
 		assertEquals("Plural name", Presentation.humanize("pluralName"));
 	}
 }

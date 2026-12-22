@@ -23,7 +23,7 @@ import com.humanfactor.emf.vernacular.app.NavigatorTabs;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -62,15 +62,15 @@ class NavigatorTabsTest {
 		VernacularFactory files = VernacularFactory.eINSTANCE;
 		VernacularModel file = files.createVernacularModel();
 		file.setPackageURI(m.library.getEPackage().getNsURI());
-		ClassSettings entry = files.createClassSettings();
+		ClassNavigation entry = files.createClassNavigation();
 		entry.setName("Library");
 		NavigatorTab all = files.createNavigatorTab();
 		all.setTitle("All");
 		all.getReferences().addAll(List.of("books", "writers"));
 		NavigatorTab writers = files.createNavigatorTab();
 		writers.getReferences().add("writers");
-		entry.getNavigator().addAll(List.of(all, writers));
-		file.getClasses().add(entry);
+		entry.getTabs().addAll(List.of(all, writers));
+		file.getNavigation().add(entry);
 		VernacularFiles.register(m.library.getEPackage(), file);
 		try {
 			assertEquals(NavigatorTabs.parse("All: books, writers | writers", m.library),

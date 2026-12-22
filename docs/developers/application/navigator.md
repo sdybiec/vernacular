@@ -57,13 +57,13 @@ Order, filters and hidden classes only change what the tree shows: counts such a
 tables, and deletion still see every object. In the Vernacular model file:
 
 ```xml
-<classes name="Library">
+<navigation name="Library">
   <features name="books" order="title"/>
-</classes>
-<classes name="Book">
+</navigation>
+<navigation name="Book">
   <filters name="Hide Books Without an Author" condition="no author"/>
-</classes>
-<classes name="Note" hidden="true"/>
+</navigation>
+<navigation name="Note" hidden="true"/>
 ```
 
 As annotations: `order = "title"` on the reference, and on the class `hidden = "true"` and

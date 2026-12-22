@@ -79,8 +79,52 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createVernacularModelAdapter();
 			}
 			@Override
-			public Adapter caseClassSettings(ClassSettings object) {
-				return createClassSettingsAdapter();
+			public Adapter caseClassEntry(ClassEntry object) {
+				return createClassEntryAdapter();
+			}
+			@Override
+			public Adapter caseFeatureEntry(FeatureEntry object) {
+				return createFeatureEntryAdapter();
+			}
+			@Override
+			public Adapter caseClassLanguage(ClassLanguage object) {
+				return createClassLanguageAdapter();
+			}
+			@Override
+			public Adapter caseFeatureLanguage(FeatureLanguage object) {
+				return createFeatureLanguageAdapter();
+			}
+			@Override
+			public Adapter caseClassIcons(ClassIcons object) {
+				return createClassIconsAdapter();
+			}
+			@Override
+			public Adapter caseClassNavigation(ClassNavigation object) {
+				return createClassNavigationAdapter();
+			}
+			@Override
+			public Adapter caseFeatureNavigation(FeatureNavigation object) {
+				return createFeatureNavigationAdapter();
+			}
+			@Override
+			public Adapter caseClassForms(ClassForms object) {
+				return createClassFormsAdapter();
+			}
+			@Override
+			public Adapter caseFeatureForms(FeatureForms object) {
+				return createFeatureFormsAdapter();
+			}
+			@Override
+			public Adapter caseClassTables(ClassTables object) {
+				return createClassTablesAdapter();
+			}
+			@Override
+			public Adapter caseClassDiagrams(ClassDiagrams object) {
+				return createClassDiagramsAdapter();
+			}
+			@Override
+			public Adapter caseClassActions(ClassActions object) {
+				return createClassActionsAdapter();
 			}
 			@Override
 			public Adapter caseDecoratorSettings(DecoratorSettings object) {
@@ -123,10 +167,6 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createFieldAdapter();
 			}
 			@Override
-			public Adapter caseFeatureSettings(FeatureSettings object) {
-				return createFeatureSettingsAdapter();
-			}
-			@Override
 			public Adapter caseGrouping(Grouping object) {
 				return createGroupingAdapter();
 			}
@@ -147,12 +187,12 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createClassifiedPartitionsAdapter();
 			}
 			@Override
-			public Adapter caseEnumSettings(EnumSettings object) {
-				return createEnumSettingsAdapter();
+			public Adapter caseEnumLanguage(EnumLanguage object) {
+				return createEnumLanguageAdapter();
 			}
 			@Override
-			public Adapter caseLiteralSettings(LiteralSettings object) {
-				return createLiteralSettingsAdapter();
+			public Adapter caseLiteralLanguage(LiteralLanguage object) {
+				return createLiteralLanguageAdapter();
 			}
 			@Override
 			public Adapter casePreferenceSettings(PreferenceSettings object) {
@@ -209,16 +249,170 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassSettings <em>Class Settings</em>}'.
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassEntry <em>Class Entry</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see com.humanfactor.emf.vernacular.model.ClassSettings
+	 * @see com.humanfactor.emf.vernacular.model.ClassEntry
 	 * @generated
 	 */
-	public Adapter createClassSettingsAdapter() {
+	public Adapter createClassEntryAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureEntry <em>Feature Entry</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureEntry
+	 * @generated
+	 */
+	public Adapter createFeatureEntryAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassLanguage <em>Class Language</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassLanguage
+	 * @generated
+	 */
+	public Adapter createClassLanguageAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureLanguage <em>Feature Language</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureLanguage
+	 * @generated
+	 */
+	public Adapter createFeatureLanguageAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassIcons <em>Class Icons</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassIcons
+	 * @generated
+	 */
+	public Adapter createClassIconsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassNavigation <em>Class Navigation</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation
+	 * @generated
+	 */
+	public Adapter createClassNavigationAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation <em>Feature Navigation</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureNavigation
+	 * @generated
+	 */
+	public Adapter createFeatureNavigationAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassForms <em>Class Forms</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassForms
+	 * @generated
+	 */
+	public Adapter createClassFormsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureForms <em>Feature Forms</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureForms
+	 * @generated
+	 */
+	public Adapter createFeatureFormsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassTables <em>Class Tables</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassTables
+	 * @generated
+	 */
+	public Adapter createClassTablesAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassDiagrams <em>Class Diagrams</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassDiagrams
+	 * @generated
+	 */
+	public Adapter createClassDiagramsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassActions <em>Class Actions</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassActions
+	 * @generated
+	 */
+	public Adapter createClassActionsAdapter() {
 		return null;
 	}
 
@@ -363,20 +557,6 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureSettings <em>Feature Settings</em>}'.
-	 * <!-- begin-user-doc -->
-	 * This default implementation returns null so that we can easily ignore cases;
-	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
-	 * <!-- end-user-doc -->
-	 * @return the new adapter.
-	 * @see com.humanfactor.emf.vernacular.model.FeatureSettings
-	 * @generated
-	 */
-	public Adapter createFeatureSettingsAdapter() {
-		return null;
-	}
-
-	/**
 	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.Grouping <em>Grouping</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
@@ -447,30 +627,30 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.EnumSettings <em>Enum Settings</em>}'.
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.EnumLanguage <em>Enum Language</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see com.humanfactor.emf.vernacular.model.EnumSettings
+	 * @see com.humanfactor.emf.vernacular.model.EnumLanguage
 	 * @generated
 	 */
-	public Adapter createEnumSettingsAdapter() {
+	public Adapter createEnumLanguageAdapter() {
 		return null;
 	}
 
 	/**
-	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.LiteralSettings <em>Literal Settings</em>}'.
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage <em>Literal Language</em>}'.
 	 * <!-- begin-user-doc -->
 	 * This default implementation returns null so that we can easily ignore cases;
 	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
 	 * <!-- end-user-doc -->
 	 * @return the new adapter.
-	 * @see com.humanfactor.emf.vernacular.model.LiteralSettings
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage
 	 * @generated
 	 */
-	public Adapter createLiteralSettingsAdapter() {
+	public Adapter createLiteralLanguageAdapter() {
 		return null;
 	}
 

@@ -609,21 +609,23 @@ class FileChecker {
       return;
     }
     this.#checkVersion(str(model, "modelVersion"));
-    const classNames = new Set<string>();
-    for (const entry of list(model, "classes")) {
-      const name = str(entry, "name");
-      const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
-      if (!(classifier instanceof EClass)) {
-        this.#error(`there is no class ${quote(name)} in ${this.#ePackage.name}${suggestion(name, this.#classes())}`);
-        continue;
+    this.#classEntries(model, "language", (entry, eClass) => this.#addLanguage(entry, eClass));
+    this.#classEntries(model, "icons", (entry, eClass) => this.#addIcons(entry, eClass));
+    this.#classEntries(model, "navigation", (entry, eClass) => this.#addNavigation(entry, eClass));
+    this.#classEntries(model, "forms", (entry, eClass) => this.#addForms(entry, eClass));
+    this.#classEntries(model, "tables", (entry, eClass) => this.#addTables(entry, eClass));
+    this.#classEntries(model, "diagrams", (entry, eClass) => {
+      const diagrams = list(entry, "diagrams");
+      if (diagrams.length > 0) {
+        this.#checkDiagrams(diagrams, eClass);
       }
-      if (classNames.has(name!)) {
-        this.#error(`class ${name} has two entries`);
-        continue;
+    });
+    this.#classEntries(model, "actions", (entry, eClass) => {
+      const actions = list(entry, "actions");
+      if (actions.length > 0) {
+        this.#checkActions(actions, eClass);
       }
-      classNames.add(name!);
-      this.#addClass(entry, classifier);
-    }
+    });
     const enumNames = new Set<string>();
     for (const entry of list(model, "enums")) {
       const name = str(entry, "name");
@@ -785,7 +787,49 @@ class FileChecker {
     }
   }
 
-  #addClass(entry: EObject, eClass: EClass): void {
+  /** Checks each entry of a context against the class it names; a class has at most one entry in a context. */
+  #classEntries(model: EObject, context: string, add: (entry: EObject, eClass: EClass) => void): void {
+    const names = new Set<string>();
+    for (const entry of list(model, context)) {
+      const name = str(entry, "name");
+      const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
+      if (!(classifier instanceof EClass)) {
+        this.#error(`there is no class ${quote(name)} in ${this.#ePackage.name}${suggestion(name, this.#classes())}`);
+      } else if (names.has(name!)) {
+        this.#error(`class ${name} has two ${context} entries`);
+      } else {
+        names.add(name!);
+        add(entry, classifier);
+      }
+    }
+  }
+
+  /** Checks each feature entry of a class's entry in a context against the feature it names. */
+  #featureEntries(
+    classEntry: EObject,
+    context: string,
+    eClass: EClass,
+    add: (entry: EObject, feature: EStructuralFeature) => void,
+  ): void {
+    const names = new Set<string>();
+    for (const entry of list(classEntry, "features")) {
+      const name = str(entry, "name");
+      const feature = name === null ? null : eClass.getEStructuralFeature(name);
+      if (feature === null) {
+        this.#error(`${eClass.name} has no feature ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
+      } else if (feature.eContainingClass !== eClass) {
+        const owner = feature.eContainingClass?.name;
+        this.#error(`${eClass.name}.${name} is declared by ${owner}: set it in ${owner}'s entry`);
+      } else if (names.has(name!)) {
+        this.#error(`${eClass.name}.${name} has two ${context} entries`);
+      } else {
+        names.add(name!);
+        add(entry, feature);
+      }
+    }
+  }
+
+  #addLanguage(entry: EObject, eClass: EClass): void {
     const className = eClass.name!;
     this.#names(eClass, className, str(entry, "displayName"), str(entry, "description"));
     const plural = this.#text(`${className}'s plural name`, str(entry, "pluralName"));
@@ -806,9 +850,15 @@ class FileChecker {
         }
       }
     }
+    this.#featureEntries(entry, "language", eClass, (featureEntry, feature) =>
+      this.#names(feature, `${className}.${feature.name}`, str(featureEntry, "displayName"), str(featureEntry, "description"))
+    );
+  }
+
+  #addIcons(entry: EObject, eClass: EClass): void {
     const image = blankToNull(str(entry, "image"));
     if (image !== null) {
-      const url = this.#image(`${className}'s image`, image);
+      const url = this.#image(`${eClass.name}'s image`, image);
       if (url !== null) {
         this.#setting((result) => result.images.set(eClass, url));
       }
@@ -817,32 +867,13 @@ class FileChecker {
     if (decorators.length > 0) {
       this.#checkDecorators(decorators, eClass);
     }
+  }
+
+  #addNavigation(entry: EObject, eClass: EClass): void {
+    const className = eClass.name!;
     const hidden = entry.eGet("hidden");
     if (typeof hidden === "boolean") {
       this.#setting((result) => result.hidden.set(eClass, hidden));
-    }
-    const actions = list(entry, "actions");
-    if (actions.length > 0) {
-      const checked: SetValuesAction[] = [];
-      let ok = true;
-      for (const action of actions) {
-        const where = `${className}'s action ${quote(str(action, "label"))}`;
-        const actionLabel = this.#text(`${where}'s label`, str(action, "label"));
-        if (actionLabel === null) {
-          this.#error(`${className}'s action has no label`);
-          ok = false;
-          continue;
-        }
-        try {
-          checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
-        } catch (e) {
-          this.#error(`${where}: ${(e as Error).message}`);
-          ok = false;
-        }
-      }
-      if (ok) {
-        this.#setting((result) => result.actions.set(eClass, checked));
-      }
     }
     const filters = list(entry, "filters");
     if (filters.length > 0) {
@@ -871,10 +902,27 @@ class FileChecker {
     if (typeof groupReferences === "boolean") {
       this.#setting((result) => result.groupReferences.set(eClass, groupReferences));
     }
-    const navigator = list(entry, "navigator");
-    if (navigator.length > 0) {
-      this.#checkNavigator(navigator, eClass);
+    const tabs = list(entry, "tabs");
+    if (tabs.length > 0) {
+      this.#checkNavigator(tabs, eClass);
     }
+    this.#featureEntries(entry, "navigation", eClass, (featureEntry, feature) => this.#addArrangement(featureEntry, feature));
+  }
+
+  #addForms(entry: EObject, eClass: EClass): void {
+    for (const [key, kind, map] of [
+      ["wizard", "wizard", "wizards"],
+      ["form", "form", "forms"],
+    ] as const) {
+      const pages = list(entry, key);
+      if (pages.length > 0) {
+        this.#checkPages(pages, eClass, kind, (result, checked) => result[map].set(eClass, checked));
+      }
+    }
+    this.#featureEntries(entry, "forms", eClass, (featureEntry, feature) => this.#addEditing(featureEntry, feature));
+  }
+
+  #addTables(entry: EObject, eClass: EClass): void {
     const columns = list(entry, "columns");
     if (columns.length > 0) {
       this.#checkColumns(columns, eClass, [eClass], "columns", (result, checked) => result.columns.set(eClass, checked));
@@ -885,34 +933,29 @@ class FileChecker {
         result.treeColumns.set(eClass, checked)
       );
     }
-    for (const [key, kind, map] of [
-      ["wizard", "wizard", "wizards"],
-      ["form", "form", "forms"],
-    ] as const) {
-      const pages = list(entry, key);
-      if (pages.length > 0) {
-        this.#checkPages(pages, eClass, kind, (result, checked) => result[map].set(eClass, checked));
+  }
+
+  #checkActions(actions: EObject[], eClass: EClass): void {
+    const className = eClass.name!;
+    const checked: SetValuesAction[] = [];
+    let ok = true;
+    for (const action of actions) {
+      const where = `${className}'s action ${quote(str(action, "label"))}`;
+      const actionLabel = this.#text(`${where}'s label`, str(action, "label"));
+      if (actionLabel === null) {
+        this.#error(`${className}'s action has no label`);
+        ok = false;
+        continue;
+      }
+      try {
+        checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
+      } catch (e) {
+        this.#error(`${where}: ${(e as Error).message}`);
+        ok = false;
       }
     }
-    const diagrams = list(entry, "diagrams");
-    if (diagrams.length > 0) {
-      this.#checkDiagrams(diagrams, eClass);
-    }
-    const featureNames = new Set<string>();
-    for (const featureEntry of list(entry, "features")) {
-      const name = str(featureEntry, "name");
-      const feature = name === null ? null : eClass.getEStructuralFeature(name);
-      if (feature === null) {
-        this.#error(`${className} has no feature ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
-      } else if (feature.eContainingClass !== eClass) {
-        const owner = feature.eContainingClass?.name;
-        this.#error(`${className}.${name} is declared by ${owner}: set it in ${owner}'s entry`);
-      } else if (featureNames.has(name!)) {
-        this.#error(`${className}.${name} has two entries`);
-      } else {
-        featureNames.add(name!);
-        this.#addFeature(featureEntry, feature);
-      }
+    if (ok) {
+      this.#setting((result) => result.actions.set(eClass, checked));
     }
   }
 
@@ -1233,9 +1276,9 @@ class FileChecker {
     }
   }
 
-  #addFeature(entry: EObject, feature: EStructuralFeature): void {
+  /** How a reference's values are arranged in the navigator. */
+  #addArrangement(entry: EObject, feature: EStructuralFeature): void {
     const name = `${feature.eContainingClass!.name}.${feature.name}`;
-    this.#names(feature, name, str(entry, "displayName"), str(entry, "description"));
     const groupable = feature instanceof EReference && feature.containment && feature.many;
     const grouping = entry.eGet("grouping") as EObject | null;
     const partitioning = entry.eGet("partitioning") as EObject | null;
@@ -1269,19 +1312,6 @@ class FileChecker {
         }
       }
     }
-    const editor = blankToNull(str(entry, "editor"));
-    if (editor !== null && this.#editorName(`${name}'s editor`, editor)) {
-      this.#setting((result) => result.editors.set(feature, editor.trim()));
-    }
-    const readOnlyWhen = blankToNull(str(entry, "readOnlyWhen"));
-    if (readOnlyWhen !== null) {
-      try {
-        Condition.parse(feature.eContainingClass!, readOnlyWhen);
-        this.#setting((result) => result.readOnlyWhen.set(feature, readOnlyWhen.trim()));
-      } catch (e) {
-        this.#error(`${name}'s readOnlyWhen: ${(e as Error).message}`);
-      }
-    }
     const order = blankToNull(str(entry, "order"));
     if (order !== null) {
       const where = `${name}'s order`;
@@ -1294,6 +1324,24 @@ class FileChecker {
         } catch (e) {
           this.#error(`${where}: ${(e as Error).message}`);
         }
+      }
+    }
+  }
+
+  /** How a feature is edited. */
+  #addEditing(entry: EObject, feature: EStructuralFeature): void {
+    const name = `${feature.eContainingClass!.name}.${feature.name}`;
+    const editor = blankToNull(str(entry, "editor"));
+    if (editor !== null && this.#editorName(`${name}'s editor`, editor)) {
+      this.#setting((result) => result.editors.set(feature, editor.trim()));
+    }
+    const readOnlyWhen = blankToNull(str(entry, "readOnlyWhen"));
+    if (readOnlyWhen !== null) {
+      try {
+        Condition.parse(feature.eContainingClass!, readOnlyWhen);
+        this.#setting((result) => result.readOnlyWhen.set(feature, readOnlyWhen.trim()));
+      } catch (e) {
+        this.#error(`${name}'s readOnlyWhen: ${(e as Error).message}`);
       }
     }
   }

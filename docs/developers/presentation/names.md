@@ -16,9 +16,9 @@ as help in the property sheet and as a tooltip in wizards. It names enumeration 
 entry of their own:
 
 ```xml
-<classes name="Book" displayName="Title" pluralName="Titles">
+<language name="Book" displayName="Title" pluralName="Titles">
   <features name="isbn" displayName="%isbn" description="%isbn.description"/>
-</classes>
+</language>
 <enums name="Category">
   <literals name="Science" displayName="Science and nature"/>
 </enums>

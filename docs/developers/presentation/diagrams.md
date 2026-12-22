@@ -39,7 +39,7 @@ DiagramContent content = diagrams.getDiagram(LIBRARY, "Writers and books").conte
 In the Vernacular model file:
 
 ```xml
-<classes name="Library">
+<diagrams name="Library">
   <diagrams name="Writers and books" layout="spring">
     <nodes path="writers" tool="false"/>
     <nodes path="books" shape="rounded" background="#fff0c0">
@@ -48,7 +48,7 @@ In the Vernacular model file:
     </nodes>
     <edges source="Book" reference="author" lineStyle="dashed"/>
   </diagrams>
-</classes>
+</diagrams>
 ```
 
 A `diagram` annotation on the root's class declares one diagram per line, without styles or

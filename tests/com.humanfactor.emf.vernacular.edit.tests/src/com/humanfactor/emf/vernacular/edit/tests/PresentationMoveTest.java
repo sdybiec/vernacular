@@ -168,10 +168,10 @@ class PresentationMoveTest {
 	void keepsTheFilesOwnSettingsAndListsWhatItDropped() {
 		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
 		file.setPackageURI("http://example.org/shop");
-		var entry = VernacularFactory.eINSTANCE.createClassSettings();
+		var entry = VernacularFactory.eINSTANCE.createClassLanguage();
 		entry.setName("Product");
 		entry.setLabel("{code}");
-		file.getClasses().add(entry);
+		file.getLanguage().add(entry);
 		annotate(featured, ModelAnnotations.SOURCE, ModelAnnotations.ON_DELETE, "restrict");
 		annotate(products, Presentation.SOURCE, "partition", "sometimes");
 
@@ -238,7 +238,7 @@ class PresentationMoveTest {
 		assertEquals(List.of(), moved.problems());
 		VernacularModel file = (VernacularModel) VernacularFiles.newResourceSet().getResource(vernacular, true)
 				.getContents().get(0);
-		var entry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst().orElseThrow();
+		var entry = file.getIcons().stream().filter(c -> c.getName().equals("Product")).findFirst().orElseThrow();
 		assertEquals("../model/icons/product.png", entry.getImage());
 		assertEquals(1, entry.getDecorators().size());
 		var decorator = entry.getDecorators().get(0);
@@ -257,11 +257,11 @@ class PresentationMoveTest {
 		PresentationMove.Result result = PresentationMove.move(shop, file);
 		assertTrue(result.moved().containsAll(List.of("Store.products: order", "Store: hidden", "Product: filters")),
 				result.toString());
-		var storeEntry = file.getClasses().stream().filter(c -> c.getName().equals("Store")).findFirst().orElseThrow();
+		var storeEntry = file.getNavigation().stream().filter(c -> c.getName().equals("Store")).findFirst().orElseThrow();
 		assertEquals(Boolean.TRUE, storeEntry.getHidden());
 		assertEquals("name descending", storeEntry.getFeatures().stream().filter(f -> f.getName().equals("products"))
 				.findFirst().orElseThrow().getOrder());
-		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+		var productEntry = file.getNavigation().stream().filter(c -> c.getName().equals("Product")).findFirst()
 				.orElseThrow();
 		assertEquals(List.of("Hide Unnamed: no name: true", "Coded: code: false"), productEntry.getFilters().stream()
 				.map(f -> f.getName() + ": " + f.getCondition() + ": " + f.isOn()).toList());
@@ -275,7 +275,7 @@ class PresentationMoveTest {
 		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
 		PresentationMove.Result result = PresentationMove.move(shop, file);
 		assertTrue(result.moved().contains("Product.name: readOnlyWhen"), result.toString());
-		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+		var productEntry = file.getForms().stream().filter(c -> c.getName().equals("Product")).findFirst()
 				.orElseThrow();
 		assertEquals("code", productEntry.getFeatures().stream().filter(f -> f.getName().equals("name"))
 				.findFirst().orElseThrow().getReadOnlyWhen());
@@ -290,7 +290,7 @@ class PresentationMoveTest {
 		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
 		PresentationMove.Result result = PresentationMove.move(shop, file);
 		assertTrue(result.moved().contains("Product: actions"), result.toString());
-		var productEntry = file.getClasses().stream().filter(c -> c.getName().equals("Product")).findFirst()
+		var productEntry = file.getActions().stream().filter(c -> c.getName().equals("Product")).findFirst()
 				.orElseThrow();
 		assertEquals(List.of("Clear Code: code = null: code", "Name It: name = Thing: null"), productEntry.getActions()
 				.stream().map(a -> a.getLabel() + ": " + a.getValues() + ": " + a.getCondition()).toList());

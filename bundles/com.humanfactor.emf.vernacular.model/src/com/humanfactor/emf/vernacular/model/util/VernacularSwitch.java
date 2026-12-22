@@ -79,9 +79,85 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case VernacularPackage.CLASS_SETTINGS: {
-				ClassSettings classSettings = (ClassSettings)theEObject;
-				T result = caseClassSettings(classSettings);
+			case VernacularPackage.CLASS_ENTRY: {
+				ClassEntry classEntry = (ClassEntry)theEObject;
+				T result = caseClassEntry(classEntry);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FEATURE_ENTRY: {
+				FeatureEntry featureEntry = (FeatureEntry)theEObject;
+				T result = caseFeatureEntry(featureEntry);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_LANGUAGE: {
+				ClassLanguage classLanguage = (ClassLanguage)theEObject;
+				T result = caseClassLanguage(classLanguage);
+				if (result == null) result = caseClassEntry(classLanguage);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FEATURE_LANGUAGE: {
+				FeatureLanguage featureLanguage = (FeatureLanguage)theEObject;
+				T result = caseFeatureLanguage(featureLanguage);
+				if (result == null) result = caseFeatureEntry(featureLanguage);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_ICONS: {
+				ClassIcons classIcons = (ClassIcons)theEObject;
+				T result = caseClassIcons(classIcons);
+				if (result == null) result = caseClassEntry(classIcons);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_NAVIGATION: {
+				ClassNavigation classNavigation = (ClassNavigation)theEObject;
+				T result = caseClassNavigation(classNavigation);
+				if (result == null) result = caseClassEntry(classNavigation);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FEATURE_NAVIGATION: {
+				FeatureNavigation featureNavigation = (FeatureNavigation)theEObject;
+				T result = caseFeatureNavigation(featureNavigation);
+				if (result == null) result = caseFeatureEntry(featureNavigation);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_FORMS: {
+				ClassForms classForms = (ClassForms)theEObject;
+				T result = caseClassForms(classForms);
+				if (result == null) result = caseClassEntry(classForms);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FEATURE_FORMS: {
+				FeatureForms featureForms = (FeatureForms)theEObject;
+				T result = caseFeatureForms(featureForms);
+				if (result == null) result = caseFeatureEntry(featureForms);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_TABLES: {
+				ClassTables classTables = (ClassTables)theEObject;
+				T result = caseClassTables(classTables);
+				if (result == null) result = caseClassEntry(classTables);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_DIAGRAMS: {
+				ClassDiagrams classDiagrams = (ClassDiagrams)theEObject;
+				T result = caseClassDiagrams(classDiagrams);
+				if (result == null) result = caseClassEntry(classDiagrams);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.CLASS_ACTIONS: {
+				ClassActions classActions = (ClassActions)theEObject;
+				T result = caseClassActions(classActions);
+				if (result == null) result = caseClassEntry(classActions);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -147,12 +223,6 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case VernacularPackage.FEATURE_SETTINGS: {
-				FeatureSettings featureSettings = (FeatureSettings)theEObject;
-				T result = caseFeatureSettings(featureSettings);
-				if (result == null) result = defaultCase(theEObject);
-				return result;
-			}
 			case VernacularPackage.GROUPING: {
 				Grouping grouping = (Grouping)theEObject;
 				T result = caseGrouping(grouping);
@@ -186,15 +256,15 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case VernacularPackage.ENUM_SETTINGS: {
-				EnumSettings enumSettings = (EnumSettings)theEObject;
-				T result = caseEnumSettings(enumSettings);
+			case VernacularPackage.ENUM_LANGUAGE: {
+				EnumLanguage enumLanguage = (EnumLanguage)theEObject;
+				T result = caseEnumLanguage(enumLanguage);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
-			case VernacularPackage.LITERAL_SETTINGS: {
-				LiteralSettings literalSettings = (LiteralSettings)theEObject;
-				T result = caseLiteralSettings(literalSettings);
+			case VernacularPackage.LITERAL_LANGUAGE: {
+				LiteralLanguage literalLanguage = (LiteralLanguage)theEObject;
+				T result = caseLiteralLanguage(literalLanguage);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -248,17 +318,182 @@ public class VernacularSwitch<T> extends Switch<T> {
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Class Settings</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Class Entry</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Class Settings</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Class Entry</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseClassSettings(ClassSettings object) {
+	public T caseClassEntry(ClassEntry object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Entry</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Entry</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeatureEntry(FeatureEntry object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Language</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Language</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassLanguage(ClassLanguage object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Language</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Language</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeatureLanguage(FeatureLanguage object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Icons</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Icons</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassIcons(ClassIcons object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Navigation</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Navigation</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassNavigation(ClassNavigation object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Navigation</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Navigation</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeatureNavigation(FeatureNavigation object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Forms</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Forms</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassForms(ClassForms object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Forms</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Forms</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeatureForms(FeatureForms object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Tables</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Tables</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassTables(ClassTables object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Diagrams</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Diagrams</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassDiagrams(ClassDiagrams object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Actions</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Actions</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassActions(ClassActions object) {
 		return null;
 	}
 
@@ -413,21 +648,6 @@ public class VernacularSwitch<T> extends Switch<T> {
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Feature Settings</em>'.
-	 * <!-- begin-user-doc -->
-	 * This implementation returns null;
-	 * returning a non-null result will terminate the switch.
-	 * <!-- end-user-doc -->
-	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Feature Settings</em>'.
-	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
-	 * @generated
-	 */
-	public T caseFeatureSettings(FeatureSettings object) {
-		return null;
-	}
-
-	/**
 	 * Returns the result of interpreting the object as an instance of '<em>Grouping</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
@@ -503,32 +723,32 @@ public class VernacularSwitch<T> extends Switch<T> {
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Enum Settings</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Enum Language</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Enum Settings</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Enum Language</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseEnumSettings(EnumSettings object) {
+	public T caseEnumLanguage(EnumLanguage object) {
 		return null;
 	}
 
 	/**
-	 * Returns the result of interpreting the object as an instance of '<em>Literal Settings</em>'.
+	 * Returns the result of interpreting the object as an instance of '<em>Literal Language</em>'.
 	 * <!-- begin-user-doc -->
 	 * This implementation returns null;
 	 * returning a non-null result will terminate the switch.
 	 * <!-- end-user-doc -->
 	 * @param object the target of the switch.
-	 * @return the result of interpreting the object as an instance of '<em>Literal Settings</em>'.
+	 * @return the result of interpreting the object as an instance of '<em>Literal Language</em>'.
 	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
 	 * @generated
 	 */
-	public T caseLiteralSettings(LiteralSettings object) {
+	public T caseLiteralLanguage(LiteralLanguage object) {
 		return null;
 	}
 

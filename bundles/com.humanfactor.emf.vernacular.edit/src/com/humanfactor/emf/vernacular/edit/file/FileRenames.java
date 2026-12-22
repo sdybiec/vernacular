@@ -24,15 +24,24 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.model.ClassActions;
+import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassForms;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
-import com.humanfactor.emf.vernacular.model.ClassSettings;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
-import com.humanfactor.emf.vernacular.model.FeatureSettings;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
@@ -122,36 +131,84 @@ public final class FileRenames {
 	 */
 	public static Result apply(VernacularModel file, EPackage source, Mapping mapping) {
 		FileRenames renames = new FileRenames(source, mapping);
-		for (ClassSettings entry : file.getClasses()) {
-			renames.classSettings(entry);
-		}
+		file.getLanguage().forEach(renames::language);
+		file.getIcons().forEach(renames::icons);
+		file.getNavigation().forEach(renames::navigation);
+		file.getForms().forEach(renames::forms);
+		file.getTables().forEach(renames::tables);
+		file.getDiagrams().forEach(renames::diagrams);
+		file.getActions().forEach(renames::actions);
 		return new Result(List.copyOf(renames.renamed), List.copyOf(renames.unmapped));
 	}
 
-	private void classSettings(ClassSettings entry) {
+	private void language(ClassLanguage entry) {
 		String where = entry.getName();
-		EClass eClass = source.getEClassifier(entry.getName()) instanceof EClass found ? found : null;
 		text(where + ".label", entry::getLabel, entry::setLabel, Kind.TEMPLATE);
 		text(where + ".tooltip", entry::getTooltip, entry::setTooltip, Kind.TEMPLATE);
+		names(entry, entry.getFeatures());
+	}
+
+	private void icons(ClassIcons entry) {
 		for (DecoratorSettings decorator : entry.getDecorators()) {
-			text(where + ".decorators", decorator::getCondition, decorator::setCondition, Kind.CONDITION);
+			text(entry.getName() + ".decorators", decorator::getCondition, decorator::setCondition, Kind.CONDITION);
 		}
+		names(entry, List.of());
+	}
+
+	private void navigation(ClassNavigation entry) {
+		String where = entry.getName();
 		for (FilterSettings filter : entry.getFilters()) {
 			text(where + ".filters", filter::getCondition, filter::setCondition, Kind.CONDITION);
 		}
-		for (ActionSettings action : entry.getActions()) {
-			text(where + ".actions", action::getValues, action::setValues, Kind.CONDITION);
-			text(where + ".actions", action::getCondition, action::setCondition, Kind.CONDITION);
+		for (NavigatorTab tab : entry.getTabs()) {
+			texts(where + ".tabs", tab.getReferences());
 		}
-		for (NavigatorTab tab : entry.getNavigator()) {
-			texts(where + ".navigator", tab.getReferences());
+		for (FeatureNavigation feature : entry.getFeatures()) {
+			String inFeature = where + "." + feature.getName();
+			order(inFeature + ".order", feature);
+			if (feature.getPartitioning() instanceof ClassifiedPartitions classified) {
+				text(inFeature + ".partitioning", classified::getClassifier, classified::setClassifier, Kind.PATH);
+			}
 		}
-		columns(where + ".columns", entry.getColumns());
-		columns(where + ".treeColumns", entry.getTreeColumns());
+		names(entry, entry.getFeatures());
+	}
+
+	private void order(String where, FeatureNavigation entry) {
+		String order = entry.getOrder();
+		if (order == null || order.isBlank()) {
+			return;
+		}
+		String[] words = order.strip().split("\\s+", 2);
+		if (!"label".equals(words[0])) {
+			String path = rewrite(where, words[0], Kind.PATH);
+			String changed = words.length > 1 ? path + " " + words[1] : path;
+			if (!changed.equals(order.strip())) {
+				renamed.add(where + ": " + order + " -> " + changed);
+				entry.setOrder(changed);
+			}
+		}
+	}
+
+	private void forms(ClassForms entry) {
+		String where = entry.getName();
 		pages(where + ".wizard", entry.getWizard());
 		pages(where + ".form", entry.getForm());
+		for (FeatureForms feature : entry.getFeatures()) {
+			text(where + "." + feature.getName() + ".readOnlyWhen", feature::getReadOnlyWhen,
+					feature::setReadOnlyWhen, Kind.CONDITION);
+		}
+		names(entry, entry.getFeatures());
+	}
+
+	private void tables(ClassTables entry) {
+		columns(entry.getName() + ".columns", entry.getColumns());
+		columns(entry.getName() + ".treeColumns", entry.getTreeColumns());
+		names(entry, List.of());
+	}
+
+	private void diagrams(ClassDiagrams entry) {
 		for (DiagramSettings diagram : entry.getDiagrams()) {
-			String inDiagram = where + ".diagrams." + diagram.getName();
+			String inDiagram = entry.getName() + ".diagrams." + diagram.getName();
 			for (NodeSettings node : diagram.getNodes()) {
 				node(inDiagram, node);
 			}
@@ -161,41 +218,37 @@ public final class FileRenames {
 				styles(inDiagram, edge.getStyles());
 			}
 		}
-		for (FeatureSettings feature : entry.getFeatures()) {
-			featureSettings(where, eClass, feature);
-		}
-		className(where, entry::getName, entry::setName);
+		names(entry, List.of());
 	}
 
-	private void featureSettings(String className, EClass eClass, FeatureSettings entry) {
-		String where = className + "." + entry.getName();
-		text(where + ".readOnlyWhen", entry::getReadOnlyWhen, entry::setReadOnlyWhen, Kind.CONDITION);
-		String order = entry.getOrder();
-		if (order != null && !order.isBlank()) {
-			String[] words = order.strip().split("\\s+", 2);
-			if (!"label".equals(words[0])) {
-				String path = rewrite(where + ".order", words[0], Kind.PATH);
-				String changed = words.length > 1 ? path + " " + words[1] : path;
-				if (!changed.equals(order.strip())) {
-					renamed.add(where + ".order: " + order + " -> " + changed);
-					entry.setOrder(changed);
-				}
+	private void actions(ClassActions entry) {
+		for (ActionSettings action : entry.getActions()) {
+			text(entry.getName() + ".actions", action::getValues, action::setValues, Kind.CONDITION);
+			text(entry.getName() + ".actions", action::getCondition, action::setCondition, Kind.CONDITION);
+		}
+		names(entry, List.of());
+	}
+
+	/** Renames the features an entry names, then its class: last, since both are found by their old names. */
+	private void names(ClassEntry entry, List<? extends FeatureEntry> featureEntries) {
+		String className = entry.getName();
+		EClass eClass = source.getEClassifier(className) instanceof EClass found ? found : null;
+		for (FeatureEntry featureEntry : featureEntries) {
+			String name = featureEntry.getName();
+			EStructuralFeature feature = eClass == null ? null : eClass.getEStructuralFeature(name);
+			if (feature == null) {
+				continue; // not a feature of this version: checking the file reports it
+			}
+			String where = className + "." + name;
+			String target = mapping.featureName(feature);
+			if (target == null) {
+				unmapped.add(where + ": " + name + " maps to no feature");
+			} else if (!target.equals(name)) {
+				renamed.add(where + ": " + name + " -> " + target);
+				featureEntry.setName(target);
 			}
 		}
-		if (entry.getPartitioning() instanceof ClassifiedPartitions classified) {
-			text(where + ".partitioning", classified::getClassifier, classified::setClassifier, Kind.PATH);
-		}
-		EStructuralFeature feature = eClass == null ? null : eClass.getEStructuralFeature(entry.getName());
-		if (feature == null) {
-			return; // not a feature of this version: checking the file reports it
-		}
-		String target = mapping.featureName(feature);
-		if (target == null) {
-			unmapped.add(where + ": " + entry.getName() + " maps to no feature");
-		} else if (!target.equals(entry.getName())) {
-			renamed.add(where + ": " + entry.getName() + " -> " + target);
-			entry.setName(target);
-		}
+		className(className, entry::getName, entry::setName);
 	}
 
 	private void columns(String where, List<Column> columns) {

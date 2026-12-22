@@ -81,7 +81,7 @@ test("generates from .ecore files alone, with EMF's defaults", async (t) => {
   assert.equal(manifest.dependencies["@humanfactor/vernacular-web"], "file:/work/vernacular/web");
   assert.match(readFileSync(join(out, "build.mjs"), "utf8"), /^  "\.\.\/model\/library\.ecore",$/m);
   const starter = readFileSync(join(out, "model/library.vernacular"), "utf8");
-  assert.match(starter, /<classes name="Book" label="\{title\}">/);
+  assert.match(starter, /<language name="Book" label="\{title\}"\/>/);
   assert.match(starter, /modelVersion="2\.0\.0"/);
   assert.doesNotMatch(starter, /feature="books"/, "containments aren't columns");
 });

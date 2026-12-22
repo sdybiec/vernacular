@@ -38,13 +38,94 @@ public interface VernacularFactory extends EFactory {
 	VernacularModel createVernacularModel();
 
 	/**
-	 * Returns a new object of class '<em>Class Settings</em>'.
+	 * Returns a new object of class '<em>Class Language</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Class Settings</em>'.
+	 * @return a new object of class '<em>Class Language</em>'.
 	 * @generated
 	 */
-	ClassSettings createClassSettings();
+	ClassLanguage createClassLanguage();
+
+	/**
+	 * Returns a new object of class '<em>Feature Language</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Language</em>'.
+	 * @generated
+	 */
+	FeatureLanguage createFeatureLanguage();
+
+	/**
+	 * Returns a new object of class '<em>Class Icons</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Icons</em>'.
+	 * @generated
+	 */
+	ClassIcons createClassIcons();
+
+	/**
+	 * Returns a new object of class '<em>Class Navigation</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Navigation</em>'.
+	 * @generated
+	 */
+	ClassNavigation createClassNavigation();
+
+	/**
+	 * Returns a new object of class '<em>Feature Navigation</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Navigation</em>'.
+	 * @generated
+	 */
+	FeatureNavigation createFeatureNavigation();
+
+	/**
+	 * Returns a new object of class '<em>Class Forms</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Forms</em>'.
+	 * @generated
+	 */
+	ClassForms createClassForms();
+
+	/**
+	 * Returns a new object of class '<em>Feature Forms</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Forms</em>'.
+	 * @generated
+	 */
+	FeatureForms createFeatureForms();
+
+	/**
+	 * Returns a new object of class '<em>Class Tables</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Tables</em>'.
+	 * @generated
+	 */
+	ClassTables createClassTables();
+
+	/**
+	 * Returns a new object of class '<em>Class Diagrams</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Diagrams</em>'.
+	 * @generated
+	 */
+	ClassDiagrams createClassDiagrams();
+
+	/**
+	 * Returns a new object of class '<em>Class Actions</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Actions</em>'.
+	 * @generated
+	 */
+	ClassActions createClassActions();
 
 	/**
 	 * Returns a new object of class '<em>Decorator Settings</em>'.
@@ -128,15 +209,6 @@ public interface VernacularFactory extends EFactory {
 	Field createField();
 
 	/**
-	 * Returns a new object of class '<em>Feature Settings</em>'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Feature Settings</em>'.
-	 * @generated
-	 */
-	FeatureSettings createFeatureSettings();
-
-	/**
 	 * Returns a new object of class '<em>Grouping</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -173,22 +245,22 @@ public interface VernacularFactory extends EFactory {
 	ClassifiedPartitions createClassifiedPartitions();
 
 	/**
-	 * Returns a new object of class '<em>Enum Settings</em>'.
+	 * Returns a new object of class '<em>Enum Language</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Enum Settings</em>'.
+	 * @return a new object of class '<em>Enum Language</em>'.
 	 * @generated
 	 */
-	EnumSettings createEnumSettings();
+	EnumLanguage createEnumLanguage();
 
 	/**
-	 * Returns a new object of class '<em>Literal Settings</em>'.
+	 * Returns a new object of class '<em>Literal Language</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return a new object of class '<em>Literal Settings</em>'.
+	 * @return a new object of class '<em>Literal Language</em>'.
 	 * @generated
 	 */
-	LiteralSettings createLiteralSettings();
+	LiteralLanguage createLiteralLanguage();
 
 	/**
 	 * Returns a new object of class '<em>Preference Settings</em>'.

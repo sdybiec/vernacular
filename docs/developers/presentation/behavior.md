@@ -175,7 +175,7 @@ book's authors from its own library.
 
 A feature can also be **read-only while a condition holds**, without code, with the conditions
 decorators use: `presentation.readOnlyWhen(BOOK_TITLE, "checkedOut")`; in the Vernacular model
-file `<features name="title" readOnlyWhen="checkedOut"/>`; or as the annotation
+file `<features name="title" readOnlyWhen="checkedOut"/>` in the class's `forms` entry; or as the annotation
 `readOnlyWhen = "checkedOut"` on the feature.
 
 ### Storing custom data types

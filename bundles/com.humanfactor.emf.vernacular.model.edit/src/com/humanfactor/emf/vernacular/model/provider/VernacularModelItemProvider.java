@@ -132,8 +132,14 @@ public class VernacularModelItemProvider
 	public Collection<? extends EStructuralFeature> getChildrenFeatures(Object object) {
 		if (childrenFeatures == null) {
 			super.getChildrenFeatures(object);
-			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__CLASSES);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__LANGUAGE);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ENUMS);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ICONS);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__NAVIGATION);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__FORMS);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__TABLES);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__DIAGRAMS);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ACTIONS);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PREFERENCES);
 		}
 		return childrenFeatures;
@@ -194,8 +200,14 @@ public class VernacularModelItemProvider
 			case VernacularPackage.VERNACULAR_MODEL__MODEL_VERSION:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
-			case VernacularPackage.VERNACULAR_MODEL__CLASSES:
+			case VernacularPackage.VERNACULAR_MODEL__LANGUAGE:
 			case VernacularPackage.VERNACULAR_MODEL__ENUMS:
+			case VernacularPackage.VERNACULAR_MODEL__ICONS:
+			case VernacularPackage.VERNACULAR_MODEL__NAVIGATION:
+			case VernacularPackage.VERNACULAR_MODEL__FORMS:
+			case VernacularPackage.VERNACULAR_MODEL__TABLES:
+			case VernacularPackage.VERNACULAR_MODEL__DIAGRAMS:
+			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
@@ -216,13 +228,43 @@ public class VernacularModelItemProvider
 
 		newChildDescriptors.add
 			(createChildParameter
-				(VernacularPackage.Literals.VERNACULAR_MODEL__CLASSES,
-				 VernacularFactory.eINSTANCE.createClassSettings()));
+				(VernacularPackage.Literals.VERNACULAR_MODEL__LANGUAGE,
+				 VernacularFactory.eINSTANCE.createClassLanguage()));
 
 		newChildDescriptors.add
 			(createChildParameter
 				(VernacularPackage.Literals.VERNACULAR_MODEL__ENUMS,
-				 VernacularFactory.eINSTANCE.createEnumSettings()));
+				 VernacularFactory.eINSTANCE.createEnumLanguage()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__ICONS,
+				 VernacularFactory.eINSTANCE.createClassIcons()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__NAVIGATION,
+				 VernacularFactory.eINSTANCE.createClassNavigation()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__FORMS,
+				 VernacularFactory.eINSTANCE.createClassForms()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__TABLES,
+				 VernacularFactory.eINSTANCE.createClassTables()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__DIAGRAMS,
+				 VernacularFactory.eINSTANCE.createClassDiagrams()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__ACTIONS,
+				 VernacularFactory.eINSTANCE.createClassActions()));
 
 		newChildDescriptors.add
 			(createChildParameter

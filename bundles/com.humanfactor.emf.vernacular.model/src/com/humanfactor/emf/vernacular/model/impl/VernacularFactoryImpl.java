@@ -65,7 +65,16 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public EObject create(EClass eClass) {
 		switch (eClass.getClassifierID()) {
 			case VernacularPackage.VERNACULAR_MODEL: return createVernacularModel();
-			case VernacularPackage.CLASS_SETTINGS: return createClassSettings();
+			case VernacularPackage.CLASS_LANGUAGE: return createClassLanguage();
+			case VernacularPackage.FEATURE_LANGUAGE: return createFeatureLanguage();
+			case VernacularPackage.CLASS_ICONS: return createClassIcons();
+			case VernacularPackage.CLASS_NAVIGATION: return createClassNavigation();
+			case VernacularPackage.FEATURE_NAVIGATION: return createFeatureNavigation();
+			case VernacularPackage.CLASS_FORMS: return createClassForms();
+			case VernacularPackage.FEATURE_FORMS: return createFeatureForms();
+			case VernacularPackage.CLASS_TABLES: return createClassTables();
+			case VernacularPackage.CLASS_DIAGRAMS: return createClassDiagrams();
+			case VernacularPackage.CLASS_ACTIONS: return createClassActions();
 			case VernacularPackage.DECORATOR_SETTINGS: return createDecoratorSettings();
 			case VernacularPackage.ACTION_SETTINGS: return createActionSettings();
 			case VernacularPackage.FILTER_SETTINGS: return createFilterSettings();
@@ -75,13 +84,12 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.WIZARD_PAGE: return createWizardPage();
 			case VernacularPackage.SECTION: return createSection();
 			case VernacularPackage.FIELD: return createField();
-			case VernacularPackage.FEATURE_SETTINGS: return createFeatureSettings();
 			case VernacularPackage.GROUPING: return createGrouping();
 			case VernacularPackage.NO_PARTITIONS: return createNoPartitions();
 			case VernacularPackage.FIXED_SIZE_PARTITIONS: return createFixedSizePartitions();
 			case VernacularPackage.CLASSIFIED_PARTITIONS: return createClassifiedPartitions();
-			case VernacularPackage.ENUM_SETTINGS: return createEnumSettings();
-			case VernacularPackage.LITERAL_SETTINGS: return createLiteralSettings();
+			case VernacularPackage.ENUM_LANGUAGE: return createEnumLanguage();
+			case VernacularPackage.LITERAL_LANGUAGE: return createLiteralLanguage();
 			case VernacularPackage.PREFERENCE_SETTINGS: return createPreferenceSettings();
 			case VernacularPackage.DIAGRAM_SETTINGS: return createDiagramSettings();
 			case VernacularPackage.NODE_SETTINGS: return createNodeSettings();
@@ -159,9 +167,108 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	@Override
-	public ClassSettings createClassSettings() {
-		ClassSettingsImpl classSettings = new ClassSettingsImpl();
-		return classSettings;
+	public ClassLanguage createClassLanguage() {
+		ClassLanguageImpl classLanguage = new ClassLanguageImpl();
+		return classLanguage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FeatureLanguage createFeatureLanguage() {
+		FeatureLanguageImpl featureLanguage = new FeatureLanguageImpl();
+		return featureLanguage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassIcons createClassIcons() {
+		ClassIconsImpl classIcons = new ClassIconsImpl();
+		return classIcons;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassNavigation createClassNavigation() {
+		ClassNavigationImpl classNavigation = new ClassNavigationImpl();
+		return classNavigation;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FeatureNavigation createFeatureNavigation() {
+		FeatureNavigationImpl featureNavigation = new FeatureNavigationImpl();
+		return featureNavigation;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassForms createClassForms() {
+		ClassFormsImpl classForms = new ClassFormsImpl();
+		return classForms;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FeatureForms createFeatureForms() {
+		FeatureFormsImpl featureForms = new FeatureFormsImpl();
+		return featureForms;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassTables createClassTables() {
+		ClassTablesImpl classTables = new ClassTablesImpl();
+		return classTables;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassDiagrams createClassDiagrams() {
+		ClassDiagramsImpl classDiagrams = new ClassDiagramsImpl();
+		return classDiagrams;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassActions createClassActions() {
+		ClassActionsImpl classActions = new ClassActionsImpl();
+		return classActions;
 	}
 
 	/**
@@ -269,17 +376,6 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	@Override
-	public FeatureSettings createFeatureSettings() {
-		FeatureSettingsImpl featureSettings = new FeatureSettingsImpl();
-		return featureSettings;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
 	public Grouping createGrouping() {
 		GroupingImpl grouping = new GroupingImpl();
 		return grouping;
@@ -324,9 +420,9 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	@Override
-	public EnumSettings createEnumSettings() {
-		EnumSettingsImpl enumSettings = new EnumSettingsImpl();
-		return enumSettings;
+	public EnumLanguage createEnumLanguage() {
+		EnumLanguageImpl enumLanguage = new EnumLanguageImpl();
+		return enumLanguage;
 	}
 
 	/**
@@ -335,9 +431,9 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	@Override
-	public LiteralSettings createLiteralSettings() {
-		LiteralSettingsImpl literalSettings = new LiteralSettingsImpl();
-		return literalSettings;
+	public LiteralLanguage createLiteralLanguage() {
+		LiteralLanguageImpl literalLanguage = new LiteralLanguageImpl();
+		return literalLanguage;
 	}
 
 	/**

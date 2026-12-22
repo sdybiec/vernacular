@@ -19,7 +19,7 @@ import org.eclipse.emf.ecore.EObject;
  * <!-- end-user-doc -->
  *
  * <!-- begin-model-doc -->
- * The root of a Vernacular model file.
+ * The root of a Vernacular model file: a list for each context, whose entries name the class they are about.
  * <!-- end-model-doc -->
  *
  * <p>
@@ -28,8 +28,14 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPackageURI <em>Package URI</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getModelVersion <em>Model Version</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getClasses <em>Classes</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getLanguage <em>Language</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getEnums <em>Enums</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getIcons <em>Icons</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getNavigation <em>Navigation</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getForms <em>Forms</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getTables <em>Tables</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getDiagrams <em>Diagrams</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getActions <em>Actions</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}</li>
  * </ul>
  *
@@ -89,28 +95,124 @@ public interface VernacularModel extends EObject {
 	void setModelVersion(String value);
 
 	/**
-	 * Returns the value of the '<em><b>Classes</b></em>' containment reference list.
-	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassSettings}.
+	 * Returns the value of the '<em><b>Language</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassLanguage}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the value of the '<em>Classes</em>' containment reference list.
-	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Classes()
+	 * <!-- begin-model-doc -->
+	 * What classes and their features are called.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Language</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Language()
 	 * @model containment="true"
 	 * @generated
 	 */
-	EList<ClassSettings> getClasses();
+	EList<ClassLanguage> getLanguage();
 
 	/**
 	 * Returns the value of the '<em><b>Enums</b></em>' containment reference list.
-	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.EnumSettings}.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.EnumLanguage}.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What enumerations' values are called.
+	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Enums</em>' containment reference list.
 	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Enums()
 	 * @model containment="true"
 	 * @generated
 	 */
-	EList<EnumSettings> getEnums();
+	EList<EnumLanguage> getEnums();
+
+	/**
+	 * Returns the value of the '<em><b>Icons</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassIcons}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What objects look like.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Icons</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Icons()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassIcons> getIcons();
+
+	/**
+	 * Returns the value of the '<em><b>Navigation</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassNavigation}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * How users find objects in the navigator.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Navigation</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Navigation()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassNavigation> getNavigation();
+
+	/**
+	 * Returns the value of the '<em><b>Forms</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassForms}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * How objects are filled in.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Forms</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Forms()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassForms> getForms();
+
+	/**
+	 * Returns the value of the '<em><b>Tables</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassTables}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * How objects are listed and compared.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tables</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Tables()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassTables> getTables();
+
+	/**
+	 * Returns the value of the '<em><b>Diagrams</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassDiagrams}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * How objects are drawn.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Diagrams</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Diagrams()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassDiagrams> getDiagrams();
+
+	/**
+	 * Returns the value of the '<em><b>Actions</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassActions}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What users can do to objects.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Actions</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Actions()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassActions> getActions();
 
 	/**
 	 * Returns the value of the '<em><b>Preferences</b></em>' containment reference list.
