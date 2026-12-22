@@ -18,14 +18,14 @@ below is current.*
 | Validation and problems | Yes, as EMF diagnostics, with quick fixes | Yes: structural checks and declared or coded rules, with a problems list |
 | Navigator and object actions | Yes, with groups, filters and editing policies | Yes, with context menus, operations and safe deletion |
 | Behavior and new-object wizards | Yes, with setting delegates, initializers and layouts | Yes; install Behavior before reading or creating objects |
-| Forms and properties | A form, a property sheet and the full set of value editors | A form, with editors for single values |
-| Tables | Editable cells, path and computed columns, tree tables and an optional grid | Shown, not edited |
-| Several values and drag and drop | Yes, with a values dialog and editing policies | Not yet |
+| Forms and properties | A form, a property sheet and the full set of value editors | A form, with editors for single values and a values dialog for several |
+| Tables | Editable cells, path and computed columns, tree tables and an optional grid | Editable cells, path and computed columns; no tree tables |
+| Several values and drag and drop | Yes, with a values dialog and editing policies | Yes, with a values dialog, drag and drop in the navigator, Cut, Copy and Paste, and editing policies |
 | Find, import and export, preferences | Yes; Find on a shared CDO model runs on the server | Yes, with files the user picks and preferences in local storage |
 | Diagrams | Shown and edited, with the optional GEF Classic feature | Shown and edited: palette, lines, renaming, delete, context menus, positions and Arrange All |
 | Documents on the user's machine | Bindery's file engines | Bindery's web package, in the browser's private file system or files the user picks |
 | Shared models | Optional CDO feature: locks, conflicts, history and branches | No |
-| Working offline | Optional Vellum, CDO offline and EMFStore features | Not yet; [stage 27](../roadmap.md) brings Vellum |
+| Working offline | Optional Vellum, CDO offline and EMFStore features | On a Vellum server |
 | Transactions | Optional EMF Transaction feature | No |
 
 A check runs Librarian's model and model file through both the Java and the TypeScript cores and

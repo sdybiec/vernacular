@@ -21,7 +21,8 @@ import { loadVernacularFiles } from "../../src/file.ts";
 import { nodeLabel, type TreeNode } from "../../src/navigator.ts";
 import { isEObject } from "../../src/path.ts";
 import { Validator, type Problem } from "../../src/validation.ts";
-import { librarianBehavior } from "../../examples/librarian/behavior.ts";
+import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
+import type { DropOperation } from "../../src/policies.ts";
 import { booksCsv } from "../../examples/librarian/books-csv.ts";
 import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
 
@@ -69,6 +70,7 @@ export async function typeScriptReport(): Promise<string> {
   const model = await VernacularDocument.open(engines, "mem:/City.library", {
     validator: Validator.fromAnnotations([ePackage]),
     behavior: Behavior.of(libraryClass(ePackage)) ?? librarianBehavior(ePackage),
+    interaction: librarianInteraction(ePackage),
   });
   await model.validate();
   try {
@@ -182,6 +184,37 @@ export async function typeScriptReport(): Promise<string> {
       const plan = DeletionPlan.create(selection, rules, resourceSet);
       lines.push(`- ${plan.isAllowed ? "allowed" : "refused"} | `
         + plan.describe((object) => presentation.labelText(object), (reference) => presentation.nameOf(reference)).join(" "));
+    }
+
+    // What a drop or a paste does, through each core's own commands: whether it is allowed, how, and the objects it
+    // leaves changed or added, each done and undone in turn.
+    lines.push("# Drops and pastes");
+    const [austen, darwin] = writerList;
+    const [emma, persuasion] = bookList;
+    const label = (object: EObject) => presentation.labelText(object);
+    const changed = (objects: readonly EObject[]) => objects.map((object) => object.eClass().name === "Book"
+      ? `${label(object)} (isbn ${String(object.eGet("isbn") ?? "") || "-"})` : label(object)).join(", ");
+    const drops: [EObject, EObject, DropOperation][] = [[emma, darwin, "move"], [emma, model.root, "move"],
+      [emma, model.root, "copy"], [austen, darwin, "move"]];
+    for (const [dragged, target, operation] of drops) {
+      const plan = model.planDrop(target, [dragged], { operation });
+      const description = `- drop ${label(dragged)} on ${label(target)}, ${operation}`;
+      if (plan.operation === null) {
+        lines.push(`${description} | refused`);
+        continue;
+      }
+      lines.push(`${description} | ${plan.operation} | ${changed(model.drop(plan))}`);
+      model.undo();
+    }
+    model.copy([persuasion]);
+    for (const target of [model.root, emma]) {
+      const description = `- paste ${label(persuasion)} into ${label(target)}`;
+      if (model.planPaste(target).reason !== null) {
+        lines.push(`${description} | refused`);
+        continue;
+      }
+      lines.push(`${description} | pasted | ${changed(model.paste(target))}`);
+      model.undo();
     }
 
     lines.push("# Export: Books as CSV");

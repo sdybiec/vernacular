@@ -17,11 +17,12 @@ import { placeAt } from "../src/drag-and-drop.ts";
 import { CopyPolicy, Drop, PastePolicy } from "../src/policies.ts";
 import { shelves } from "./shelves.ts";
 
-test("a drop's place is on the object, or before or after it near the top or bottom of its row", () => {
+test("a drop's place is on the object, or before or after it in the top or bottom fifth of its row, as EMF's", () => {
   assert.equal(placeAt(0), "before");
-  assert.equal(placeAt(0.24), "before");
-  assert.equal(placeAt(0.5), "on");
-  assert.equal(placeAt(0.76), "after");
+  assert.equal(placeAt(0.2), "before");
+  assert.equal(placeAt(0.21), "on");
+  assert.equal(placeAt(0.79), "on");
+  assert.equal(placeAt(0.8), "after");
 });
 
 test("a drop on an object moves the objects into the reference that can hold them, as one undoable change", async () => {
@@ -59,8 +60,9 @@ test("a drop near the top or bottom of a row puts the objects before or after it
 
 test("a drop is refused, saying why, where the objects can't go", async () => {
   const s = await shelves();
+  // Only moves, so a move that can't be done isn't turned into a copy.
   const reason = (target: Parameters<typeof s.document.planDrop>[0], objects: Parameters<typeof s.document.planDrop>[1],
-    options = {}) => s.document.planDrop(target, objects, options).reason;
+    options = {}) => s.document.planDrop(target, objects, { operations: ["move"], ...options }).reason;
   const label = (object: Parameters<typeof s.document.presentation.labelText>[0]) => s.document.presentation.labelText(object);
   assert.equal(reason(s.a, [s.dune]), "they are already there");
   assert.equal(reason(s.herbert, [s.dune]), `${label(s.herbert)} has no place for ${label(s.dune)}`);
@@ -70,10 +72,28 @@ test("a drop is refused, saying why, where the objects can't go", async () => {
   const extra = copyAll([s.emma])[0];
   (s.b.eGet("books") as { add(o: unknown): void }).add(extra);
   assert.equal(reason(s.a, [extra]), `${label(s.a)} has no place for ${label(extra)}`, "a shelf holds three books");
-  assert.equal(reason(s.b, [s.dune], { operation: "copy", operations: ["move"] }), "they can't be copied");
-  assert.equal(reason(s.dune, [s.dune], { operation: "link" }), null, "a book can refer to itself as its sequel");
-  assert.equal(reason(s.b, [s.dune], { operation: "link", location: 0.1 }), "links are made on an object, not between objects");
-  assert.equal(reason(s.herbert, [s.a], { operation: "link" }), `${label(s.herbert)} can't refer to ${label(s.a)}`);
+  assert.equal(reason(s.b, [s.dune], { operation: "copy" }), "they can't be copied");
+  assert.equal(reason(s.dune, [s.dune], { operation: "link", operations: ["link"] }), null, "a book can refer to itself as its sequel");
+  assert.equal(reason(s.herbert, [s.a], { operation: "link", operations: ["link"] }), `${label(s.herbert)} can't refer to ${label(s.a)}`);
+});
+
+test("as EMF's command, a drop that can't go on an object goes beside it, and a move that can't be done copies", async () => {
+  const s = await shelves();
+  const onTheirShelf = s.document.planDrop(s.a, [s.dune]);
+  assert.equal(onTheirShelf.operation, "copy", "the drag allows copying, so a move to where they are copies them");
+  s.document.drop(onTheirShelf);
+  assert.deepEqual(s.titles(s.a), ["Dune", "Dune Messiah", "Dune"]);
+  s.document.undo();
+  const besideMessiah = s.document.planDrop(s.messiah, [s.emma]);
+  assert.equal(besideMessiah.operation, "move", "a book can't hold a book, so it goes beside it");
+  assert.equal(besideMessiah.place, "before", "in the upper half of the row, before it");
+  s.document.drop(besideMessiah);
+  assert.deepEqual(s.titles(s.a), ["Dune", "Emma", "Dune Messiah"]);
+  s.document.undo();
+  assert.equal(s.document.planDrop(s.messiah, [s.emma], { location: 0.6 }).place, "after");
+  const linkNearTop = s.document.planDrop(s.b, [s.dune], { operation: "link", location: 0.1 });
+  assert.equal(linkNearTop.operation, "link", "a link can't go beside, so it is made on the object");
+  assert.equal(linkNearTop.place, "on");
 });
 
 test("a copying drop adds copies: references to other copies go to them, and to outside objects without opposites stay", async () => {

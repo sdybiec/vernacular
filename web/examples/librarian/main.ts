@@ -25,7 +25,7 @@ import {
   Validator,
 } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
-import { librarianBehavior } from "./behavior.ts";
+import { librarianBehavior, librarianInteraction } from "./behavior.ts";
 import { booksCsv } from "./books-csv.ts";
 
 /** The library the app opens first, in the browser's private file system. */
@@ -143,6 +143,7 @@ export async function start(): Promise<AppElement> {
   app.customizations = {
     validator: Validator.fromAnnotations([ePackage]),
     behavior,
+    interaction: librarianInteraction(ePackage),
     importers: [csv.importer],
     exporters: [csv.exporter],
   };

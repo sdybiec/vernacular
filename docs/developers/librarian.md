@@ -23,10 +23,12 @@ reflective item providers, and four small classes. Its file and annotations set 
   Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
   `LibraryApplication`). The window title says "out of date" while the server has a newer version.
 
-Its code (`Library.createBehavior()` and `Library.getDocument()`) adds:
+Its code (`Library.createBehavior()`, `Library.createInteraction()` and `Library.getDocument()`) adds:
 - a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";
 - new books starting out "Untitled", titles losing surrounding spaces, and a book's author
   chosen from its own library's writers;
+- drop and copy policies: books dropped on a writer in the navigator become theirs, and a copied or
+  pasted book has no ISBN, since an ISBN names one book;
 - a warning before saving books without an author;
 - File > Import and Export of books as CSV (`BooksCsv`), where an import is one undoable
   command that adds any writers it doesn't know.

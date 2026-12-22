@@ -18,7 +18,7 @@ import { Validator } from "../../src/validation.ts";
 import { setOfflineIcons } from "../../src/offline.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { StandInServer } from "./stand-in-server.ts";
-import { librarianBehavior } from "../../examples/librarian/behavior.ts";
+import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import { Behavior } from "../../src/behavior.ts";
 import type { FormElement } from "../../src/ui/index.ts";
 import { club } from "../club.ts";
@@ -73,7 +73,7 @@ async function start(sources: Sources, options: { offline?: boolean } = {}): Pro
   const app = document.createElement("vn-app") as AppElement;
   app.style.height = "100vh";
   app.engines = engines;
-  app.customizations = { validator: Validator.fromAnnotations([ePackage]), behavior };
+  app.customizations = { validator: Validator.fromAnnotations([ePackage]), behavior, interaction: librarianInteraction(ePackage) };
   app.newRoot = () => make("Library", { name: "New Library" });
   document.body.style.margin = "0";
   document.body.append(app);

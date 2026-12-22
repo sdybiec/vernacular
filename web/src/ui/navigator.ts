@@ -416,8 +416,12 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
           this.#reveal(dropped[0]);
           this.#selectedKey = nodeKey({ kind: "object", object: dropped[0] });
           this.select(dropped.slice(0, 1));
+        } else {
+          this.#focused = row.key;
         }
         this.status("");
+        // Keys go to the tree once it has rendered again, so Undo is a key away.
+        queueMicrotask(() => this.#focusRow(this.#focused));
       }, (message) => this.status(message));
     });
   }

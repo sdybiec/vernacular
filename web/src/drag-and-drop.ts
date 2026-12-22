@@ -10,8 +10,9 @@
  * Dropping objects on an object, or a group or partition node, as the desktop's navigator does through EMF's drag and
  * drop command: the drop policy for the target's class decides first, and otherwise a drop on an object moves or
  * copies the objects into the containment reference that can hold them, a drop near the top or bottom of an object's
- * row puts them before or after it in its ordered reference, and a link adds them to a reference that can refer to
- * them.
+ * row puts them before or after it in its container's list, and a link adds them to a reference that can refer to
+ * them. As EMF's command does, a drop that can't go on the object goes before or after it instead, one near the top or
+ * bottom that can't go beside it goes on it, and a move that can't be done is a copy where the drag allows copying.
  */
 
 import type { EObject, EReference } from "@emf-sapwood/core";
@@ -27,9 +28,9 @@ import { Drop, type DropOperation, type DropRequest } from "./policies.ts";
 /** Where in a target's row a drop lands: on the object, or before or after it in its container's ordered reference. */
 export type DropPlace = "on" | "before" | "after";
 
-/** A drop's place for a location in a row, from 0 (top) to 1 (bottom): its top and bottom quarters are between rows. */
+/** A drop's place for a location in a row, from 0 (top) to 1 (bottom): its top and bottom fifths are between rows. */
 export function placeAt(location: number): DropPlace {
-  return location < 0.25 ? "before" : location > 0.75 ? "after" : "on";
+  return location <= 0.2 ? "before" : location >= 0.8 ? "after" : "on";
 }
 
 /** How a drop is asked for. */
@@ -98,7 +99,22 @@ export function planDrop(context: EditingContext, target: EObject | TreeNode, ob
       return fromPolicy(drop, place, objects, context);
     }
   }
-  return ownDrop(context, owner, reference, objects, place, operation);
+  if (reference !== null) {
+    return dropOn(context, owner, reference, objects, operation, operations);
+  }
+  // As EMF's command: near the top or bottom, beside the target, else on it; in the middle, on it, else beside it.
+  const beside: DropPlace = place === "on" ? (location <= 0.5 ? "before" : "after") : place;
+  const attempts = place === "on"
+    ? [() => dropOn(context, owner, null, objects, operation, operations),
+      () => dropBeside(context, owner, objects, beside, operation, operations)]
+    : [() => dropBeside(context, owner, objects, beside, operation, operations),
+      () => dropOn(context, owner, null, objects, operation, operations)];
+  const first = attempts[0]();
+  return first.operation !== null ? first : (() => {
+    const second = attempts[1]();
+    // The drop on the object says best why it can't be done.
+    return second.operation !== null ? second : place === "on" ? first : second;
+  })();
 }
 
 function fromPolicy(drop: Drop, place: DropPlace, objects: readonly EObject[], context: EditingContext): DropPlan {
@@ -107,6 +123,28 @@ function fromPolicy(drop: Drop, place: DropPlace, objects: readonly EObject[], c
   }
   const label = drop.command!.label || selectionLabel(VERBS[drop.operation], objects, context.names);
   return { operation: drop.operation, place, reason: null, label, command: drop.command };
+}
+
+/** A drop on the target: into its reference that can hold or refer to the objects; a move that can't is a copy. */
+function dropOn(context: EditingContext, target: EObject, given: EReference | null, objects: readonly EObject[],
+  operation: DropOperation, operations: readonly DropOperation[]): DropPlan {
+  const plan = ownDrop(context, target, given, objects, "on", operation);
+  if (plan.operation === null && operation === "move" && operations.includes("copy")) {
+    const copy = ownDrop(context, target, given, objects, "on", "copy");
+    return copy.operation !== null ? copy : plan;
+  }
+  return plan;
+}
+
+/** A drop before or after the target, in its container's list; a move that can't is a copy. */
+function dropBeside(context: EditingContext, target: EObject, objects: readonly EObject[], place: DropPlace,
+  operation: DropOperation, operations: readonly DropOperation[]): DropPlan {
+  const plan = ownDrop(context, target, null, objects, place, operation);
+  if (plan.operation === null && operation === "move" && operations.includes("copy")) {
+    const copy = ownDrop(context, target, null, objects, place, "copy");
+    return copy.operation !== null ? copy : plan;
+  }
+  return plan;
 }
 
 function ownDrop(context: EditingContext, target: EObject, given: EReference | null, objects: readonly EObject[],
@@ -135,26 +173,30 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
     });
     return { operation, place, reason: null, label, command };
   }
-  // Before or after the target: into its container's ordered reference, beside it.
-  let owner = target;
-  let reference: EReference | null = null;
-  let index = -1;
-  const container = target.eContainer();
-  const feature = target.eContainmentFeature();
   const fit = (into: EObject, candidate: EReference | null) => operation === "move"
     ? holdingReference(into, objects, candidate)
     : copyReference(into, objects, candidate);
-  if (place !== "on" && given === null && container !== null && feature !== null && feature.many && feature.ordered
-    && fit(container, feature) !== null) {
-    owner = container;
-    reference = feature;
-    index = [...container.eGet(feature) as Iterable<unknown>].indexOf(target) + (place === "after" ? 1 : 0);
-  }
-  if (reference === null) {
+  let owner = target;
+  let reference: EReference | null;
+  let index = -1;
+  if (place === "on") {
     reference = fit(target, given);
     if (reference === null) {
       return refuse(noPlace(target, objects, names));
     }
+  } else {
+    // Beside the target: into its container's list, next to it.
+    const container = target.eContainer();
+    const feature = target.eContainmentFeature();
+    if (container === null || feature === null || !feature.many) {
+      return refuse(`nothing can go beside ${names.labelText(target) || names.nameOf(target.eClass())}`);
+    }
+    reference = fit(container, feature);
+    if (reference === null) {
+      return refuse(noPlace(container, objects, names));
+    }
+    owner = container;
+    index = [...container.eGet(feature) as Iterable<unknown>].indexOf(target) + (place === "after" ? 1 : 0);
   }
   const into = reference;
   if (operation === "move") {
@@ -175,14 +217,14 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
       putInto(owner, into, objects, index);
       return [...objects];
     });
-    return { operation, place: index < 0 ? "on" : place, reason: null, label, command };
+    return { operation, place, reason: null, label, command };
   }
   const command = new ChangeCommand(context.domain, label, () => true, () => {
     const copies = copyAll(objects, context.interaction);
     putInto(owner, into, copies, index);
     return copies;
   });
-  return { operation, place: index < 0 ? "on" : place, reason: null, label, command };
+  return { operation, place, reason: null, label, command };
 }
 
 /** The containment reference copies of `objects` could go into: as {@link holdingReference}, counting them as new. */
