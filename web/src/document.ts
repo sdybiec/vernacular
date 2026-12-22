@@ -22,11 +22,11 @@ import type {
 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior } from "./behavior.ts";
-import { TableColumns } from "./columns.ts";
+import { cellTarget, TableColumns, type Column } from "./columns.ts";
 import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
 import { Diagrams } from "./diagrams.ts";
-import { Layouts, ObjectForm } from "./layouts.ts";
+import { FieldLayout, Layouts, ObjectForm, Page, Section, type Field } from "./layouts.ts";
 import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
 import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand } from "./deletion.ts";
@@ -520,6 +520,28 @@ export class VernacularDocument {
       set: (owner, feature, value) => this.set(owner, feature, value),
       changeable: () => !this.isReadOnly,
     });
+  }
+
+  /**
+   * The field a table cell edits: its column's feature on the object the row reaches, laid out as that object's form
+   * lays the feature out (widget and when it can be edited), or plainly if its form doesn't show it. Null for the
+   * label column, computed columns, and paths that reach no single object.
+   */
+  cell(column: Column, row: EObject): Field | null {
+    if (column.computed !== null) {
+      return null;
+    }
+    const target = cellTarget(column, row);
+    if (target === null) {
+      return null;
+    }
+    const shown = this.form(target.object).field(target.feature);
+    const layout = shown?.layout ?? FieldLayout.of(target.feature);
+    return new ObjectForm(target.object, [Page.of("", [Section.of([{ ...layout, condition: null }])])], {
+      presentation: this.presentation,
+      set: (owner, feature, value) => this.set(owner, feature, value),
+      changeable: () => !this.isReadOnly,
+    }).fields[0];
   }
 
   get canUndo(): boolean {

@@ -37,6 +37,66 @@ test("the navigator shows Librarian's tabs and partitions, and opens from the ke
     ["Book", "ISBN", "Pages", "Category", "Author"]);
 });
 
+test("a table cell edits in place: Enter commits as one undoable change, Escape cancels, and errors stay", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  // After a change the table shows the books of the selected book's list, so it is found by its element.
+  const grid = page.locator("vn-table").getByRole("grid");
+  const row = grid.getByRole("row").filter({ hasText: "Emma" });
+  const cell = (column: number) => row.getByRole("gridcell").nth(column);
+  // Enter edits the Pages cell with a text field; Enter commits it, and the focus stays on the cell.
+  await cell(2).click();
+  await page.keyboard.press("Enter");
+  const pages = grid.getByRole("textbox", { name: "Pages" });
+  assert.equal(await pages.inputValue(), "474");
+  await pages.fill("500");
+  await pages.press("Enter");
+  assert.equal(await grid.getByRole("textbox").count(), 0);
+  assert.equal(await bookValue(page, "Emma", "pages"), "500");
+  assert.equal(await cell(2).textContent(), "500");
+  assert.equal(await cell(2).evaluate((td) => td === (td.getRootNode() as ShadowRoot).activeElement), true);
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Emma", "pages"), "474");
+  // Text that isn't a number keeps the cell editing, with the error in the status line, until Escape cancels it.
+  await page.keyboard.press("F2");
+  await pages.fill("lots");
+  await pages.press("Enter");
+  assert.equal(await pages.getAttribute("aria-invalid"), "true");
+  await page.getByRole("status").filter({ hasText: /^Pages: / }).waitFor();
+  await pages.press("Escape");
+  assert.equal(await grid.getByRole("textbox").count(), 0);
+  assert.equal(await bookValue(page, "Emma", "pages"), "474");
+  // Tab commits and moves to the next cell.
+  await cell(1).dblclick();
+  const isbn = grid.getByRole("textbox", { name: "ISBN" });
+  await isbn.fill("9780141439588");
+  await isbn.press("Tab");
+  assert.equal(await bookValue(page, "Emma", "isbn"), "9780141439588");
+  assert.equal(await cell(2).evaluate((td) => td === (td.getRootNode() as ShadowRoot).activeElement), true);
+  // A choice is a list; choosing commits it.
+  await cell(3).dblclick();
+  await grid.getByRole("combobox", { name: "Category" }).selectOption({ label: "Science and nature" });
+  assert.equal(await bookValue(page, "Emma", "category"), "Science and nature");
+  assert.equal(await grid.getByRole("combobox").count(), 0);
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Emma", "category"), "Fiction");
+});
+
+test("cells that can't be edited say why", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => (window as unknown as { harness: { lock(c: string, f: string): void } }).harness.lock("Book", "isbn"));
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  const grid = page.getByRole("grid", { name: "E", exact: true });
+  const isbn = grid.getByRole("row").filter({ hasText: "Emma" }).getByRole("gridcell").nth(1);
+  assert.equal(await isbn.getAttribute("aria-readonly"), "true");
+  assert.equal(await isbn.getAttribute("title"), "ISBN can't be edited: the application doesn't allow it now");
+  await isbn.dblclick();
+  assert.equal(await grid.getByRole("textbox").count(), 0);
+  await page.getByRole("status").filter({ hasText: "ISBN can't be edited: the application doesn't allow it now" }).waitFor();
+});
+
 test("choosing a book in the table shows it in the form, and editing it is undoable", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();

@@ -256,7 +256,7 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Delete, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems and Find as tabs, kept in step by the selection |
 | `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments, and Delete (also on the Delete key) |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
-| `<vn-table>` | The table columns of its `rows`' class |
+| `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`) |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
@@ -354,7 +354,7 @@ Preferences.default.useLocalStorage({ key: "librarian" });
 Preferences.default.set("pageSize", 50);       // kept as {"pageSize":"50"} under "librarian"
 ```
 
-Not in the browser yet: table editing, multi-valued editors, and drag and drop.
+Not in the browser yet: tree-tables, multi-valued editors, and drag and drop.
 
 ## Librarian in the browser
 

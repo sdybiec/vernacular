@@ -25,7 +25,7 @@ import { offlineIcon, type OfflineIcon } from "../offline.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { DiagramDefinition } from "../diagrams.ts";
-import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { el, moveIndex, SELECT_EVENT, STATUS_EVENT, type SelectDetail } from "./base.ts";
 import { ConflictsElement } from "./conflicts.ts";
 import { deleteSelection } from "./delete.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
@@ -204,6 +204,7 @@ export class AppElement extends HTMLElement {
     this.#buildMenus();
     this.#showMain(null);
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
+    this.root.addEventListener(STATUS_EVENT, (event) => this.say((event as CustomEvent<string>).detail));
     this.root.addEventListener(OPEN_DIAGRAM_EVENT, (event) => {
       const { object, diagram } = (event as CustomEvent<OpenDiagramDetail>).detail;
       this.openDiagram(object, diagram);
