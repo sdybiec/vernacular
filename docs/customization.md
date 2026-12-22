@@ -1914,7 +1914,8 @@ of variability, starting with icons.
 The rules for every workbench tool:
 
 - **Design time only.** Applications ship what the workbench writes (SVG files and entries in the
-  model file), never the workbench itself, its libraries or its design files.
+  model file), never the workbench itself or its libraries. Design entries in the model file, such
+  as icon designs, are read by the workbench and ignored at run time.
 - **Files are the source.** Each tool edits files in the application's project, readable and
   reviewable in a pull request, and nothing lives only in the workbench.
 - **Headless first.** Every generator runs from Maven and ModelForge as well as from the IDE, and CI
@@ -1939,13 +1940,15 @@ EMF-IconGen (an icon design model, its SVG generator and an SWT icon designer), 
 specification for a browsable, tagged library of SVG icons) and Palette-Generator (palettes and
 color distance).
 
-- **Icon designs.** An application's icon designs are kept in an `.icongen` file beside its model
-  file: one icon set per package, and one design per target. A design is a shape (circle, square,
-  pentagon, hexagon or octagon, with its fill, gradient, stroke and corner radius), a figure (one
-  or two letters, or a figure from a figure set) with its own color, margins, and decorators. It
-  is IconGen's model, with one change: a design's target is a class, or anything else in the model
-  file that shows an icon (a group node, a partition, an object action, a diagram tool or a
-  decorator), named as the model file names it.
+- **Icon designs.** An application's icon designs are kept in its Vernacular model file, beside the
+  `image` each one produces. Every entry that shows an icon (a class, a group node, a partition, an
+  object action, a diagram tool and a decorator) can hold an `icon` design, and the file holds the
+  application's palette. A design is a shape (circle, square, pentagon, hexagon or octagon, with
+  its fill, gradient, stroke and corner radius), a figure (one or two letters, or a figure from a
+  figure set) with its own color, margins, and decorators. The model file's metamodel gains
+  IconGen's design classes for this (icon, shape, figure, decorator, palette and color); IconGen's
+  own containers (its icon generator and icon sets) aren't needed, since the model file is the
+  container.
 - **Generated defaults.** From the GenModel and the model file, the generator makes a design for
   every concrete class and every group and partition that has none. The figure is the name's first
   letter, or its first two when another target in the set already has that letter, so Book and
@@ -1955,7 +1958,7 @@ color distance).
   Regenerating adds designs for new targets, reports designs whose target is gone without deleting
   them, and changes only generated designs, as EMF's `@generated NOT` does for code.
 - **Output.** For each design the generator writes `icons/<name>.svg` in color and
-  `icons/<name>-disabled.svg` in grays, and sets the target's `image` in the model file. It never
+  `icons/<name>-disabled.svg` in grays, and sets the `image` of the design's entry in the model file. It never
   replaces an `image` that a person set to something else. Letters and figures are SVG paths, so
   the icons need no fonts. The browser shows SVG as it is. On the desktop, the first pull request
   checks whether the target platform's SWT draws SVG at 16 and 32 pixels; if it can't, the
@@ -1963,13 +1966,13 @@ color distance).
 - **Disabled icons.** Where the application shows something disabled (a disabled object action, or
   a read-only object), it uses the `-disabled` image when there is one, and otherwise grays the
   icon as it does today.
-- **Palette.** The `.icongen` file holds the application's palette, which generated designs take
+- **Palette.** The model file holds the application's palette, which generated designs take
   their colors from. The palette editor, from Palette-Generator, generates palettes, locks colors,
   and edits them by hue, saturation and lightness. It warns when two colors are too close to tell
   apart (by ΔE, including for the common kinds of color blindness), when a color has too little
   contrast on a light or a dark background, and when two icons would look the same in grays.
-- **Icon designer.** An editor for `.icongen` files, from EMF-IconGen's designer: the designs as a
-  tree by package, a preview of the selected design at 16, 32 and 48 pixels on light and dark
+- **Icon designer.** An editor for the icon designs in a model file, from EMF-IconGen's designer:
+  the designs as a tree by package, a preview of the selected design at 16, 32 and 48 pixels on light and dark
   backgrounds, the whole set as a grid, and a preview of the navigator as it will look. Its
   properties edit the shape, figure, colors and decorators, each change one undoable command.
 - **Icon library.** A view of folders of SVG icons, from Icon-Organizer's specification: thumbnails,
@@ -1982,10 +1985,11 @@ color distance).
   whose icons look the same, a palette color that fails the checks above, and committed icons that
   don't match their designs.
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
-  model file and the `.icongen` file, and a test fails when the committed icons are out of date,
+  model file, and a test fails when the committed icons are out of date,
   with a property to rewrite them, as the JET templates' test has.
-- **Bundles.** `com.humanfactor.emf.vernacular.icons` holds the icon design model, the generator
-  and the palette checks, with no user interface. `com.humanfactor.emf.vernacular.icons.ui` holds
+- **Bundles.** The icon design classes are in the model file's metamodel, in
+  `com.humanfactor.emf.vernacular.model`. `com.humanfactor.emf.vernacular.icons` holds the
+  generator and the palette checks, with no user interface. `com.humanfactor.emf.vernacular.icons.ui` holds
   the icon designer, the palette editor and the icon library. Both are in the workbench feature.
 - **Figures and licenses.** The letters are drawn from Jost and Inter (SIL Open Font License), as
   paths. The figure sets include Font Awesome's free icons (CC BY 4.0), and the palettes include
@@ -2061,15 +2065,17 @@ color distance).
   are drawn as Vernacular's own SVG with elkjs layouts; the agreement check grows with each
   stage.
 
+- **The workbench is Eclipse IDE plug-ins,** installed with the Oomph setup beside the projects
+  they edit, rather than a standalone application or a browser tool.
+
+- **Icon designs live in the Vernacular model file,** next to the `image` each one produces, rather
+  than in a separate `.icongen` file. The model file's metamodel gains IconGen's design classes, and
+  the application's palette is in the file too.
+
+- **EMF-IconGen, Icon-Organizer and Palette-Generator are EPL-2.0.** Their author released their
+  code and models under EPL-2.0 for use in Vernacular. EMF-IconGen's list of a paint maker's named
+  colors (`sherwin-williams-colors.txt`) is left out.
+
 ## Open questions
 
-- **Where the workbench runs.** This design puts it in the Eclipse IDE, as plug-ins. A standalone
-  Eclipse application would suit designers who don't use the IDE, and the browser would need no
-  install but couldn't reuse the icon designer's SWT code. The plug-ins could later be packaged as
-  a standalone application too.
-- **Where icon designs live.** This design keeps them in a separate `.icongen` file, so the icon
-  tools stay usable without Vernacular. They could instead be part of the model file, all in one
-  file but with the two models tied together.
-- **Relicensing.** EMF-IconGen, Icon-Organizer and Palette-Generator are private and have no
-  license. Their code comes into Vernacular only once their author releases it under EPL-2.0.
-  EMF-IconGen's list of a paint maker's named colors stays out unless its terms allow it.
+None at present.

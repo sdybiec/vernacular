@@ -510,8 +510,8 @@ palette, and SVG icons written into the application. The design is in
 | | |
 |---|---|
 | ✅ | Design note and roadmap |
-| | The icon design model and generator, headless: defaults from the GenModel and model file, SVG output, the Maven goal and the check that committed icons are current |
-| | The icon designer, an editor for `.icongen` files in the IDE |
+| | Icon designs and the palette in the model file, and the generator, headless: defaults from the GenModel and model file, SVG output, the Maven goal and the check that committed icons are current |
+| | The icon designer, an editor for a model file's icon designs in the IDE |
 | | The palette editor and its checks |
 | | The icon library view, and assigning library icons |
 | | Librarian with a designed icon set, and the documentation |
