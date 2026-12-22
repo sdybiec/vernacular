@@ -4,5 +4,7 @@
    <extension point="org.eclipse.emf.codegen.ecore.generatorAdapters">
       <adapterFactory
             class="com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory"/>
+      <adapterFactory
+            class="com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationGeneratorAdapterFactory"/>
    </extension>
 </plugin>

@@ -19,10 +19,12 @@ import org.eclipse.core.runtime.IConfigurationElement;
 import org.eclipse.core.runtime.Platform;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.app.codegen.ui.GenerateApplicationHandler;
+import com.humanfactor.emf.vernacular.app.codegen.ui.GenerateBrowserApplicationHandler;
 
 /**
- * The Generate Application command is contributed with its handler, and the
- * generator is registered with EMF's code generation.
+ * The Generate Application and Generate Browser Application commands are
+ * contributed with their handlers, and the generators are registered with
+ * EMF's code generation.
  */
 class GenerateApplicationCommandTest {
 
@@ -38,11 +40,27 @@ class GenerateApplicationCommandTest {
 	}
 
 	@Test
+	void contributesTheBrowserCommandWithItsHandler() throws Exception {
+		IConfigurationElement command = Arrays
+				.stream(Platform.getExtensionRegistry().getConfigurationElementsFor("org.eclipse.ui.commands"))
+				.filter(element -> "com.humanfactor.emf.vernacular.app.codegen.ui.generateBrowser"
+						.equals(element.getAttribute("id")))
+				.findFirst().orElse(null);
+		assertNotNull(command, "command contributed");
+		assertEquals("Generate Browser Application", command.getAttribute("name"));
+		assertInstanceOf(GenerateBrowserApplicationHandler.class, command.createExecutableExtension("defaultHandler"));
+	}
+
+	@Test
 	void registersTheGeneratorAdapterFactory() {
 		IConfigurationElement[] adapters = Platform.getExtensionRegistry()
 				.getConfigurationElementsFor("org.eclipse.emf.codegen.ecore.generatorAdapters");
 		assertEquals(1, Arrays.stream(adapters)
 				.filter(element -> "com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory"
+						.equals(element.getAttribute("class")))
+				.count());
+		assertEquals(1, Arrays.stream(adapters)
+				.filter(element -> "com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationGeneratorAdapterFactory"
 						.equals(element.getAttribute("class")))
 				.count());
 	}

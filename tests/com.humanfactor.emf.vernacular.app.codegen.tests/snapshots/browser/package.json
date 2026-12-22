@@ -1,0 +1,29 @@
+{
+  "name": "librarian.web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Library, a Vernacular application for the browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@emf-sapwood/core": "^0.5.1",
+    "@emf-sapwood/edit": "^0.5.1",
+    "@emf-sapwood/storage": "^0.5.1",
+    "@emf-sapwood/validation": "^0.5.1",
+    "@emf-sapwood/xmi": "^0.5.1",
+    "@emf-vellum/client": "^1.2.0",
+    "@emf-vellum/engine": "^1.2.0",
+    "@emf-vellum/sapwood": "^1.2.0",
+    "@humanfactor/bindery-web": "^0.1.0",
+    "@humanfactor/bindery-web-vellum": "^0.1.0",
+    "@humanfactor/vernacular-web": "^0.1.0",
+    "elkjs": "^0.12.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.0"
+  }
+}

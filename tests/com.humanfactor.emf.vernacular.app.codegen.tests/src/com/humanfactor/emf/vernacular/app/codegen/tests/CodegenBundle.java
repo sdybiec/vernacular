@@ -27,6 +27,11 @@ final class CodegenBundle {
 		return find("tests/com.humanfactor.emf.vernacular.app.codegen.tests", "snapshots");
 	}
 
+	/** Vernacular's browser package, whose versions a generated browser application asks for. */
+	static Path webDirectory() {
+		return find("web", "src");
+	}
+
 	/** Librarian's example bundle, whose current model the application check generates from. */
 	static Path librarianDirectory() {
 		return find("examples/com.humanfactor.emf.vernacular.examples.library", "model");

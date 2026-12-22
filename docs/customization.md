@@ -1760,10 +1760,12 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
   Librarian does, so the application works on dynamic EMF and `behavior.ts` uses `eGet` and `eSet`.
   No TypeScript classes are generated for the model, so changing it needs no regeneration.
 - **Templates shared by two renderers**: the browser application's files are plain template files
-  in one folder of the codegen bundle, with `${name}` placeholders and conditional sections (such
-  as Vellum's), not JET, since TypeScript renders them too. A small Java renderer runs them in the
-  codegen bundle; a small TypeScript one runs them in `web/`. A test has both write Librarian's
-  application and fails if a single byte differs.
+  in one folder of the codegen bundle, with `{{name}}` placeholders and whole-line sections
+  (`{{#vellum}}` … `{{/vellum}}`, `{{^name}}` for the opposite, and lists written once per item),
+  not JET, since TypeScript renders them too; `${name}` would clash with the template literals of
+  the TypeScript they write. A small Java renderer runs them in the codegen bundle; a small
+  TypeScript one runs them in `web/`. A test has both write Librarian's application and fails if a
+  single byte differs.
 - **Where it runs**: as another generator in Vernacular's codegen bundle, so it runs from Eclipse
   (Generate Browser Application beside Generate Application) and through ModelForge in plain Maven
   (stage 18); and as an npm script, `vernacular-generate`, for teams without Java, which reads the
@@ -1783,6 +1785,15 @@ from the same GenModel and Vernacular model file, so a team gets both from one m
   ([npm](contributing/npm.md)).
 - **Vellum**: an option adds stage 27's offline support to what it writes: the optional server
   setting, the worker and the engine bundles in the build, as Librarian has them.
+- **Model files**: the browser application reads its own `model/` folder's Vernacular model files
+  if it has them, or else the desktop application's, or else starters written into its own, so a
+  browser application never switches files under its user.
+
+  Built: `BrowserApplicationGenerator` with its templates and their `files.txt` and
+  `versions.properties` in `app.codegen`'s `browser` folder, Generate Browser Application in
+  Eclipse, the `webProjectDirectory`, `webVellum` and `webCheckouts` settings, and ModelForge's
+  `BrowserApplicationProject` in `examples/modelforge-librarian`
+  ([Generating](developers/application/generating.md#generating-a-browser-application)).
 - **Tests**: CI generates Librarian's browser app from its GenModel, builds it, and runs a short
   browser test that opens it, as stage 16's job does for the desktop.
 

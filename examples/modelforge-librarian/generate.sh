@@ -7,8 +7,8 @@
 #
 # SPDX-License-Identifier: EPL-2.0
 #
-# Generates Librarian's validation and application plug-ins with ModelForge, outside Eclipse, from
-# Vernacular's generator jars in a built p2 repository, into target/generated.
+# Generates Librarian's validation and application plug-ins and its browser application with ModelForge,
+# outside Eclipse, from Vernacular's generator jars in a built p2 repository, into target/generated.
 #
 # Usage: examples/modelforge-librarian/generate.sh [repository]
 #   repository  a built p2 repository; by default releng/com.humanfactor.emf.vernacular.repository/target/repository
@@ -43,11 +43,25 @@ for file in \
 	librarian.app/META-INF/MANIFEST.MF \
 	librarian.app/build.properties \
 	"librarian.app/src/$package/app/LibraryApplication.java" \
-	"librarian.app/src/$package/app/LibraryNavigator.java"; do
+	"librarian.app/src/$package/app/LibraryNavigator.java" \
+	librarian.web/package.json \
+	librarian.web/build.mjs \
+	librarian.web/index.html \
+	librarian.web/src/main.ts \
+	librarian.web/src/behavior.ts; do
 	if [ ! -f "$generated/$file" ]; then
 		echo "Not generated: $file" >&2
 		missing=1
 	fi
 done
 [ "$missing" -eq 0 ]
-echo "Generated Librarian's validation and application plug-ins with ModelForge into $generated."
+# The browser application reads the desktop application's model file, and the model's Ecore file where it is.
+web="$generated/librarian.web"
+grep -q '^const MODEL_FILES = "../librarian.app/model";$' "$web/build.mjs" || {
+	echo "The browser application doesn't read the application's model file:" >&2
+	grep '^const MODEL_FILES' "$web/build.mjs" >&2
+	exit 1
+}
+ecore=$(sed -n '/^const ECORE = \[$/{n;s/^  "\(.*\)",$/\1/p;}' "$web/build.mjs")
+[ -f "$web/$ecore" ] || { echo "The browser application names an Ecore file that isn't there: $ecore" >&2; exit 1; }
+echo "Generated Librarian's validation and application plug-ins and browser application with ModelForge into $generated."
