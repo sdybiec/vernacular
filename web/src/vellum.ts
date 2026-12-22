@@ -36,3 +36,4 @@ export {
   type VellumWorkspace,
   type VersionAnnouncement,
 } from "@humanfactor/bindery-web-vellum";
+export { VellumServers, type VellumServersOptions, type VellumSignIn } from "./vellum-servers.ts";

@@ -11,7 +11,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./ui": "./src/ui/index.ts",
-    "./vellum": "./src/vellum.ts"
+    "./vellum": "./src/vellum.ts",
+    "./vellum-worker": "./src/vellum-worker.ts"
   },
   "files": [
     "src"
@@ -19,6 +20,7 @@
   "scripts": {
     "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
     "test:browser": "node --import ./test/dedupe.ts --test test/browser/*.test.ts",
+    "test:server": "node --import ./test/dedupe.ts --test --test-timeout=900000 test/server/*.test.ts",
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs",
     "librarian": "node examples/librarian/build.mjs",
