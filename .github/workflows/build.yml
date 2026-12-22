@@ -73,6 +73,17 @@ jobs:
         # (docs/customization.md, Stage 27).
         working-directory: vernacular/web
         run: npm run test:server
+      - name: Check the npm package
+        # @humanfactor/vernacular-web as npm would publish it (docs/customization.md, Stage 28), compiled against
+        # Bindery's browser packages as Bindery builds them for npm: installed from the three tarballs into an empty
+        # project, imported in Node and type-checked in an app. npm.yml publishes it. After the tests above, which
+        # read Bindery's packages from their sources with this package's dependencies.
+        run: |
+          npm ci --prefix bindery/releng/npm --no-audit --no-fund
+          npm ci --prefix bindery/web --no-audit --no-fund
+          npm ci --prefix bindery/web-vellum --no-audit --no-fund
+          node bindery/releng/npm/stage.mjs
+          node vernacular/web/scripts/stage-npm.mjs --smoke
       - name: Check the Maven Central bundles' requirements
         # Every bundle releng/central/bundles.txt lists must require only artifacts its published POM can name
         # (docs/customization.md, Maven Central and the browser). central.yml also checks they are on Central.
