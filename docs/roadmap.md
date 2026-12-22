@@ -473,7 +473,7 @@ model file. The design is in
 | ✅ | The npm script, `vernacular-generate`, and a test that both renderers write the same files |
 | ✅ | CI generates Librarian's browser application, builds it and opens it in a browser; documentation |
 
-## Stage 29: Editing in the browser
+## Stage 29: Editing in the browser (done)
 
 Goal: the desktop's remaining editing in the browser: table cells, multi-valued features, and drag
 and drop with cut, copy and paste. The design is in
