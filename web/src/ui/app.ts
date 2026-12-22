@@ -17,14 +17,16 @@
  */
 
 import { EReference, type EObject } from "@emf-sapwood/core";
-import type { EDocumentEngines } from "@humanfactor/bindery-web";
+import { EDocumentException, type EDocumentEngines } from "@humanfactor/bindery-web";
 
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
 import { LocalPreferenceStore, Preferences } from "../preferences.ts";
+import { offlineIcon, type OfflineIcon } from "../offline.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { DiagramDefinition } from "../diagrams.ts";
 import { el, moveIndex, SELECT_EVENT, type SelectDetail } from "./base.ts";
+import { ConflictsElement } from "./conflicts.ts";
 import { deleteSelection } from "./delete.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
@@ -36,7 +38,8 @@ import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
-  | "preferences" | "open-diagram" | "arrange-all" | "close-diagram";
+  | "preferences" | "open-diagram" | "arrange-all" | "close-diagram"
+  | "checkout" | "share" | "commit" | "update" | "sync" | "resolve";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -67,6 +70,8 @@ interface MenuItem {
   readonly shortcut: string | null;
   /** Whether the item is listed; always, if not given. */
   readonly shown?: () => boolean;
+  /** Bindery's icon for the item, drawn if the app says where Bindery's icons are ({@link setOfflineIcons}). */
+  readonly icon?: OfflineIcon;
 }
 
 const STYLE = `
@@ -86,6 +91,10 @@ const STYLE = `
 [role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
 [role="menuitem"][hidden] { display: none; }
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
+[role="menuitem"] .lead { display: inline-flex; align-items: center; gap: 6px; }
+[role="menuitem"] .lead img { width: 16px; height: 16px; }
+dialog label { display: grid; gap: 4px; }
+dialog input[type="text"] { font: inherit; min-width: 320px; }
 .shortcut { color: var(--vn-muted, #6e6e73); }
 vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
 .main { grid-area: main; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -123,6 +132,14 @@ export class AppElement extends HTMLElement {
   customizations: Customizations = {};
   /** Makes a new document's root, for New. */
   newRoot: (() => EObject) | null = null;
+  /**
+   * Whether File offers Checkout…, for an app that registers an engine keeping documents on a server, such as
+   * `@humanfactor/vernacular-web/vellum`'s. Share, Commit, Update, Sync and Resolve Conflicts… show for a document kept
+   * on a server whether or not this is set.
+   */
+  offline = false;
+  /** The dialog that settles an Update's conflicts. */
+  readonly conflictsView = new ConflictsElement();
   readonly navigator = new NavigatorElement();
   /** The wizards and pages the application replaces, for New in the navigator and the diagrams. */
   get wizards(): WizardReplacements {
@@ -178,7 +195,7 @@ export class AppElement extends HTMLElement {
     viewsTab.addEventListener("click", () => this.#showMain(null));
     viewsTab.addEventListener("keydown", (event) => this.#mainTabKey(event, 0));
     this.#mainTablist.append(viewsTab);
-    this.root.append(style, this.#menubar, this.navigator, this.#main, this.#buildTabs(), this.#status);
+    this.root.append(style, this.#menubar, this.navigator, this.#main, this.#buildTabs(), this.#status, this.conflictsView);
     this.#buildMenus();
     this.#showMain(null);
     this.root.addEventListener(SELECT_EVENT, (event) => this.#selected(event as CustomEvent<SelectDetail>));
@@ -494,6 +511,48 @@ export class AppElement extends HTMLElement {
           this.say(`Saved ${model.displayName}`);
         }
         return;
+      case "checkout": {
+        const uri = await this.#askText("Checkout", "The model's address on the server", "vellum://server/project/model");
+        if (uri !== null && uri.trim() !== "") {
+          const checkedOut = await VernacularDocument.checkout(this.#engines(), uri.trim(), this.customizations);
+          await this.#replace(checkedOut);
+          this.say(`Checked out ${checkedOut.displayName}`);
+        }
+        return;
+      }
+      case "share":
+        if (model !== null) {
+          await model.share();
+          this.say(`Shared ${model.displayName}`);
+          this.#refresh();
+        }
+        return;
+      case "commit": {
+        const message = model === null ? null : await this.#askText("Commit", "Message", "");
+        if (model !== null && message !== null) {
+          await model.commit(message);
+          this.say(`Committed ${model.displayName}`);
+          this.#refresh();
+        }
+        return;
+      }
+      case "update":
+        if (model !== null) {
+          await this.#bringIn(model, () => model.update(), `Updated ${model.displayName}`);
+        }
+        return;
+      case "sync": {
+        const message = model === null ? null : await this.#askText("Sync", "Message", "");
+        if (model !== null && message !== null) {
+          await this.#bringIn(model, () => model.sync(message), `Synced ${model.displayName}`);
+        }
+        return;
+      }
+      case "resolve":
+        if (model !== null) {
+          await this.#resolve(model);
+        }
+        return;
       case "close":
         if (model !== null) {
           this.model = null;
@@ -523,6 +582,60 @@ export class AppElement extends HTMLElement {
         return;
       }
     }
+  }
+
+  /** Runs Update or Sync; if changes conflict, says so and opens the conflict dialog. */
+  async #bringIn(model: VernacularDocument, run: () => Promise<void>, done: string): Promise<void> {
+    try {
+      await run();
+    } catch (e) {
+      if (e instanceof EDocumentException && e.code === "EDOC-702") {
+        this.say(`Changes another user committed conflict with yours in ${model.displayName}`);
+        await this.#resolve(model);
+        return;
+      }
+      throw e;
+    }
+    this.say(done);
+    this.#refresh();
+  }
+
+  /** Opens the conflict dialog and resolves as the user chooses, or leaves the conflicts for later. */
+  async #resolve(model: VernacularDocument): Promise<void> {
+    if (await this.conflictsView.open(model)) {
+      this.say(`Resolved the conflicts in ${model.displayName}; commit to send your changes`);
+    } else if (model.conflictCount > 0) {
+      this.say(`The conflicts in ${model.displayName} are left for later: Resolve Conflicts… settles them`);
+    }
+    this.#refresh();
+  }
+
+  /** Asks for a line of text; null if the user cancels. */
+  #askText(title: string, label: string, placeholder: string): Promise<string | null> {
+    return new Promise((resolve) => {
+      const input = el("input", { type: "text", placeholder });
+      const ok = el("button", { type: "submit" }, title);
+      const cancel = el("button", { type: "button" }, "Cancel");
+      const form = el("form", { method: "dialog" }, el("label", {}, label, input), el("div", { class: "buttons" }, ok, cancel));
+      const dialog = el("dialog", { "aria-labelledby": "vn-ask-title" }, el("h2", { id: "vn-ask-title" }, title), form);
+      const finish = (value: string | null) => {
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        finish(input.value);
+      });
+      cancel.addEventListener("click", () => finish(null));
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        finish(null);
+      });
+      this.root.append(dialog);
+      dialog.showModal();
+      input.focus();
+    });
   }
 
   /** Asks which importer to use, if there are several, then for a file, and imports it as one undoable command. */
@@ -666,6 +779,9 @@ export class AppElement extends HTMLElement {
         }
       }
     }
+    if (change === "server" && this.#model?.isOutOfDate) {
+      this.say(`A newer version of ${this.#model.displayName} is on the server: Update or Sync brings it in`);
+    }
     if (change === "model" || change === "preferences") {
       // Rows may have gone or come; show the selection's reference again.
       this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
@@ -714,7 +830,8 @@ export class AppElement extends HTMLElement {
 
   #refresh(): void {
     const model = this.#model;
-    this.#title.textContent = model === null ? "" : `${model.isSaveNeeded ? "*" : ""}${model.displayName}`;
+    this.#title.textContent = model === null ? ""
+      : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.isOutOfDate ? " (out of date)" : ""}`;
     for (const [item, entry] of this.#items) {
       item.hidden = !(entry.shown?.() ?? true);
       item.setAttribute("aria-disabled", String(!entry.enabled()));
@@ -726,6 +843,9 @@ export class AppElement extends HTMLElement {
 
   #buildMenus(): void {
     const has = () => this.#model !== null;
+    const offline = () => this.#model?.isOffline ?? false;
+    const shared = () => this.#model?.isShared ?? false;
+    const offlineShown = () => this.offline || offline();
     const menus: [string, MenuItem[]][] = [
       ["File", [
         { command: "new", label: () => "New…", enabled: () => this.newRoot !== null, shortcut: null },
@@ -736,6 +856,17 @@ export class AppElement extends HTMLElement {
           shown: () => (this.#model?.importers.length ?? 0) > 0 },
         { command: "export", label: () => "Export…", enabled: has, shortcut: null,
           shown: () => (this.#model?.exporters.length ?? 0) > 0 },
+        { command: "checkout", label: () => "Checkout…", enabled: () => true, shortcut: null, shown: () => this.offline,
+          icon: "checkout" },
+        { command: "share", label: () => "Share", enabled: () => offline() && !this.#model!.isShared, shortcut: null,
+          shown: offlineShown, icon: "share" },
+        { command: "commit", label: () => "Commit…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
+          shown: offlineShown, icon: "commit" },
+        { command: "update", label: () => "Update", enabled: shared, shortcut: null, shown: offlineShown, icon: "update" },
+        { command: "sync", label: () => "Sync…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
+          shown: offlineShown, icon: "sync" },
+        { command: "resolve", label: () => "Resolve Conflicts…", enabled: () => (this.#model?.conflictCount ?? 0) > 0,
+          shortcut: null, shown: offlineShown },
         { command: "close", label: () => "Close", enabled: has, shortcut: null },
       ]],
       ["Edit", [
@@ -765,8 +896,10 @@ export class AppElement extends HTMLElement {
       }, title);
       const menu = el("div", { role: "menu", id, "aria-label": title, hidden: true });
       const items = entries.map((entry) => {
+        const icon = entry.icon === undefined ? null : offlineIcon(entry.icon);
         const item = el("div", { role: "menuitem", tabindex: -1 },
-          el("span", { class: "text" }, entry.label()),
+          el("span", { class: "lead" }, ...(icon === null ? [] : [el("img", { src: icon, alt: "" })]),
+            el("span", { class: "text" }, entry.label())),
           el("span", { class: "shortcut", "aria-hidden": "true" }, entry.shortcut ?? ""));
         if (entry.shortcut !== null) {
           item.setAttribute("aria-keyshortcuts", entry.shortcut.replace("Ctrl", "Control"));

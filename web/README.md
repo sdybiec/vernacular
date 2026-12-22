@@ -193,15 +193,33 @@ which):
   until a conflict over it is resolved, and `CLEAN` otherwise; listeners hear `states` when states change other than
   by an edit.
 - **Conflicts.** An Update or Sync that conflicts fails with EDOC-702 and leaves the model as it was.
-  `conflicts()` lists each conflicting object, whether another user deleted it, and the objects decided with it;
-  `resolve("KEEP_MINE")`, `resolve("KEEP_THEIRS")` or `resolve(map)`, one choice per object, settles them.
+  `conflicts()` lists each conflicting object, whether another user deleted it, the objects decided with it, and
+  its `features`: each changed feature's value, mine and theirs (`undefined` for an object the local copy doesn't
+  have). `resolve("KEEP_MINE")`, `resolve("KEEP_THEIRS")` or `resolve(map)`, one choice per object, settles them.
+  `ConflictChoices` keeps a dialog's choices as the desktop's does: mine unless another user deleted the object,
+  then only theirs; `conflictText` shows a value as the desktop's dialog does.
+
+In `<vn-app>`, set `offline` to offer File > Checkout…; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
+any document kept on a server. Commit and Sync ask for a message, an Update that conflicts opens `<vn-conflicts>`,
+and a newer version on the server shows as "(out of date)" in the title. Bindery's icons and overlays show once the
+app says where it serves them:
+
+```ts
+import { setOfflineIcons } from "@humanfactor/vernacular-web";
+
+setOfflineIcons("/icons/"); // a copy of @humanfactor/bindery-web/icons/
+app.offline = true;
+```
+
+Labels then carry Bindery's overlays: new and changed objects at the top left, conflicts at the top right, and out of
+date on the root (`stateDecorations`, `decorationsOf`).
 
 The tests (`test/vellum.test.ts`) run two users' browsers in Node on Vellum's real engine and the in-memory server
 from `@emf-vellum/testkit`.
 
 ## The user interface
 
-Importing `@humanfactor/vernacular-web/ui` defines eight custom elements. `<vn-app>` is a whole application; the
+Importing `@humanfactor/vernacular-web/ui` defines nine custom elements. `<vn-app>` is a whole application; the
 others can be placed on any page, each given a `VernacularDocument` as its `model`.
 
 | Element | What it shows |
@@ -214,6 +232,7 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
 | `<vn-preferences>` | The declared preferences on pages: one titled `pageTitle` ("General") for those without a category, then one per category, with Restore Defaults. A value is kept as soon as it is changed and valid; one of the wrong kind stays in its field, marked invalid, with the reason read out. It needs no document |
+| `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it; `<vn-app>` has one as `conflictsView` |
 
 An application can replace a class's whole wizard, or one page by its title, as on the desktop:
 `app.wizards.wizard(eClass, factory)` or `app.wizards.page(eClass, title, factory)` (`navigator.wizard.replacements`

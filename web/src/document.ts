@@ -84,13 +84,24 @@ export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed"
 export type Resolution = "KEEP_MINE" | "KEEP_THEIRS";
 
 /**
- * An object the last Update or Sync conflicted over: whether another user deleted it, so only theirs can be kept, and
- * the objects decided together with it.
+ * A feature both users changed: the value this user's copy has (`mine`) and the one the server's versions give it
+ * (`theirs`). A many-valued feature's values are arrays; an object this copy doesn't have is `undefined`.
+ */
+export interface ConflictFeature {
+  readonly feature: EStructuralFeature;
+  readonly mine: unknown;
+  readonly theirs: unknown;
+}
+
+/**
+ * An object the last Update or Sync conflicted over: whether another user deleted it, so only theirs can be kept, the
+ * objects decided together with it, and the features both users changed, with mine and theirs.
  */
 export interface Conflict {
   readonly element: EObject;
   readonly deleted: boolean;
   readonly linked: readonly EObject[];
+  readonly features: readonly ConflictFeature[];
 }
 
 /**
