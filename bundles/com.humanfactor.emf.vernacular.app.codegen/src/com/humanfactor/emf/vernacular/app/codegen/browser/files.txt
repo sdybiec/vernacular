@@ -1,0 +1,11 @@
+# The browser application's files: template, the path it is written to in the application's folder, and "once" for a
+# file written only if it isn't there yet, since it is the application's own afterwards. The others are written again
+# on every generation. Read by both renderers: Java's in this bundle and TypeScript's in web/.
+package.json.template package.json
+tsconfig.json.template tsconfig.json
+build.mjs.template build.mjs
+index.html.template index.html
+main.ts.template src/main.ts
+behavior.ts.template src/behavior.ts once
+README.md.template README.md once
+gitignore.template .gitignore once

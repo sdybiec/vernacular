@@ -10,7 +10,9 @@
 package com.humanfactor.emf.vernacular.app.codegen.tests;
 
 import java.util.List;
+import java.util.Map;
 
+import org.eclipse.emf.codegen.ecore.genmodel.GenAnnotation;
 import org.eclipse.emf.codegen.ecore.genmodel.GenJDKLevel;
 import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
 import org.eclipse.emf.codegen.ecore.genmodel.GenModelFactory;
@@ -21,6 +23,7 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import com.humanfactor.emf.vernacular.app.codegen.ApplicationNames;
 
 /**
  * A GenModel for Librarian's own current model, the {@code .ecore} in
@@ -61,6 +64,18 @@ final class LibrarianGenModel {
 		Resource genModelResource = resourceSet
 				.createResource(URI.createPlatformResourceURI("/" + project + "/model/library.genmodel", true));
 		genModelResource.getContents().add(genModel);
+	}
+
+	/** Sets the GenModel's application settings, as {@link LibraryGenModel#configure} does. */
+	LibrarianGenModel configure(Map<String, String> settings) {
+		GenAnnotation annotation = genModel.getGenAnnotation(ApplicationNames.SOURCE);
+		if (annotation == null) {
+			annotation = GenModelFactory.eINSTANCE.createGenAnnotation();
+			annotation.setSource(ApplicationNames.SOURCE);
+			genModel.getGenAnnotations().add(annotation);
+		}
+		annotation.getDetails().putAll(settings);
+		return this;
 	}
 
 	String basePackage() {

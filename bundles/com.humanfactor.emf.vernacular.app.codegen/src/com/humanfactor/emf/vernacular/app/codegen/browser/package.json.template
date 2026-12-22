@@ -1,0 +1,33 @@
+{
+  "name": "{{npmName}}",
+  "version": "0.1.0",
+  "private": true,
+  "description": "{{nameJs}}, a Vernacular application for the browser.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@emf-sapwood/core": "^{{sapwoodVersion}}",
+    "@emf-sapwood/edit": "^{{sapwoodVersion}}",
+    "@emf-sapwood/storage": "^{{sapwoodVersion}}",
+    "@emf-sapwood/validation": "^{{sapwoodVersion}}",
+    "@emf-sapwood/xmi": "^{{sapwoodVersion}}",
+{{#vellum}}
+    "@emf-vellum/client": "^{{vellumVersion}}",
+    "@emf-vellum/engine": "^{{vellumVersion}}",
+    "@emf-vellum/sapwood": "^{{vellumVersion}}",
+{{/vellum}}
+    "@humanfactor/bindery-web": "{{binderyWeb}}",
+{{#vellum}}
+    "@humanfactor/bindery-web-vellum": "{{binderyWebVellum}}",
+{{/vellum}}
+    "@humanfactor/vernacular-web": "{{vernacularWeb}}",
+    "elkjs": "^{{elkjsVersion}}"
+  },
+  "devDependencies": {
+    "esbuild": "^{{esbuildVersion}}",
+    "typescript": "^{{typescriptVersion}}"
+  }
+}

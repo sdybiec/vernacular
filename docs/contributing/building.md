@@ -92,8 +92,8 @@ xvfb-run -a releng/application-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |
 | `bundles/com.humanfactor.emf.vernacular.emfstore` | Optional: the offline actions' binding for Bindery's EMFStore engine |
 | `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
-| `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generator (JET templates in `templates/`) |
-| `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application command |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generators (JET templates in `templates/`; the browser application's plain templates in `src/.../browser/`) |
+| `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |

@@ -9,13 +9,14 @@
   SPDX-License-Identifier: EPL-2.0
 -->
 <!--
-  Generates Librarian's validation and application plug-ins with ModelForge, in plain Maven: no
-  Eclipse, no OSGi, no workspace. It is not part of the main build: generate.sh copies Vernacular's
-  generator jars out of a built p2 repository into target/generators, then runs this pom.
+  Generates Librarian's validation and application plug-ins, and its browser application, with
+  ModelForge, in plain Maven: no Eclipse, no OSGi, no workspace. It is not part of the main build:
+  generate.sh copies Vernacular's generator jars out of a built p2 repository into
+  target/generators, then runs this pom.
 
   Each generator writes a project of its own, under the workspace directory it would use in Eclipse
-  (/librarian.validation and /librarian.app, from the GenModel's model plug-in ID). customProjectTypes
-  sends each one to target/generated.
+  (/librarian.validation, /librarian.app and /librarian.web, from the GenModel's model plug-in ID).
+  customProjectTypes sends each one to target/generated.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -50,6 +51,7 @@
               <generatorAdapterFactories>
                 <factory>com.humanfactor.emf.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
                 <factory>com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
+                <factory>com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationGeneratorAdapterFactory</factory>
               </generatorAdapterFactories>
               <generatorClasspath>
                 <element>${generators}/com.humanfactor.emf.vernacular.validation.codegen.jar</element>
@@ -67,6 +69,12 @@
                   <name>com.humanfactor.emf.vernacular.app.codegen.ApplicationProject</name>
                   <workspaceDirectory>/librarian.app</workspaceDirectory>
                   <outputDirectory>${project.build.directory}/generated/librarian.app</outputDirectory>
+                </customProjectType>
+                <!-- After the application, so the browser application reads its Vernacular model file. -->
+                <customProjectType>
+                  <name>com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationProject</name>
+                  <workspaceDirectory>/librarian.web</workspaceDirectory>
+                  <outputDirectory>${project.build.directory}/generated/librarian.web</outputDirectory>
                 </customProjectType>
               </customProjectTypes>
               <checkStaleness>false</checkStaleness>

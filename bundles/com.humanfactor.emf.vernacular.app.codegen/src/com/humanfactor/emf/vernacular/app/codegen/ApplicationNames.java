@@ -49,7 +49,17 @@ import com.humanfactor.emf.vernacular.validation.codegen.ValidationNames;
  * the validation plug-in's validators; or {@code none}.</dd>
  * <dt>{@code projectDirectory}, {@code pluginId}, {@code packageName}</dt>
  * <dd>where the application goes.</dd>
+ * <dt>{@code webProjectDirectory}</dt>
+ * <dd>where the browser application goes; by default {@code <model project>.web}.</dd>
+ * <dt>{@code webVellum}</dt>
+ * <dd>{@code true} to give the browser application working offline on a Vellum
+ * server; {@code false} (the default) for files only.</dd>
+ * <dt>{@code webCheckouts}</dt>
+ * <dd>a folder holding checkouts of Vernacular and Bindery side by side, as
+ * {@code vernacular/} and {@code bindery/}, for a browser application that
+ * takes their browser packages from there rather than from npm.</dd>
  * </dl>
+ * {@link BrowserNames} reads the browser application's settings.
  */
 public final class ApplicationNames {
 
@@ -78,7 +88,7 @@ public final class ApplicationNames {
 	}
 
 	private static final Set<String> KEYS = Set.of("rootClass", "name", "extension", "itemProviders", "validation",
-			"projectDirectory", "pluginId", "packageName");
+			"projectDirectory", "pluginId", "packageName", "webProjectDirectory", "webVellum", "webCheckouts");
 
 	private ApplicationNames() {
 	}
@@ -316,6 +326,7 @@ public final class ApplicationNames {
 			}
 			check(problems, genModel, "itemProviders", "generated", "reflective");
 			check(problems, genModel, "validation", "annotations", "generated", "none");
+			check(problems, genModel, "webVellum", "true", "false");
 		}
 		if (rootClass(genModel) == null) {
 			String configured = setting(genModel, "rootClass");
@@ -345,7 +356,7 @@ public final class ApplicationNames {
 		return false;
 	}
 
-	private static String setting(GenModel genModel, String key) {
+	static String setting(GenModel genModel, String key) {
 		GenAnnotation annotation = genModel.getGenAnnotation(SOURCE);
 		if (annotation == null) {
 			return null;
