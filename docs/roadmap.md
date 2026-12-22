@@ -447,7 +447,7 @@ Goal: stage 20's diagrams in the browser, from the same declarations. The design
 | ✅ | Editing: palette, create (through the wizard), connect, reconnect, delete, direct edit and context menus, each one undoable command |
 | ✅ | Librarian's diagram in the browser |
 
-## Stage 27: Working offline in the browser
+## Stage 27: Working offline in the browser (done)
 
 Goal: stage 21's offline work in the browser, on Bindery's browser Vellum engine. The design is in
 [customization.md](customization.md#stage-27-working-offline-in-the-browser).
