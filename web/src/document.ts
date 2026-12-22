@@ -254,6 +254,17 @@ export class VernacularDocument {
       new VernacularDocument(await engine.checkout(uri, options), customizations, problems));
   }
 
+  /**
+   * Save On...: a copy of `from` stored at `uri`, through the engine for `uri`, such as a Vellum server's, which shares
+   * it as a new project. `from` stays open as it was.
+   */
+  static async saveOn(engines: EDocumentEngines, from: VernacularDocument, uri: string, customizations: Customizations = {},
+    options?: EDocumentOptions): Promise<VernacularDocument> {
+    const problems = installBehavior(customizations);
+    return VernacularDocument.#ready(
+      new VernacularDocument(await engines.saveOn(from.document, uri, options), customizations, problems));
+  }
+
   static async #ready(document: VernacularDocument): Promise<VernacularDocument> {
     await document.validate();
     return document;

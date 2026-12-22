@@ -9,15 +9,50 @@
 // Librarian in the browser: the desktop example's library.ecore, library.vernacular and translations, read from
 // model/ beside the page, with libraries kept in the browser's private file system or in files the user picks. Books
 // import from and export to CSV, as on the desktop, Edit > Find searches, and preferences are kept between visits.
+// Naming a Vellum server (?vellum=https://host:port, kept as the "Vellum server" preference) adds working offline on
+// it: Checkout…, Save On Server…, Commit…, Update and Sync… in the File menu.
 import { create, type EClass, type EObject, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
-import { elkEngine, loadEcore, loadVernacularFiles, setDefaultLayoutEngine, translationsBeside, Validator } from "../../src/index.ts";
+import {
+  elkEngine,
+  loadEcore,
+  loadVernacularFiles,
+  preference,
+  Preferences,
+  setDefaultLayoutEngine,
+  setOfflineIcons,
+  translationsBeside,
+  Validator,
+} from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { librarianBehavior } from "./behavior.ts";
 import { booksCsv } from "./books-csv.ts";
 
 /** The library the app opens first, in the browser's private file system. */
 export const LIBRARY = "opfs:/City.library";
+
+/** The preference that names Librarian's Vellum server, if it has one. */
+export const VELLUM_SERVER = "vellumServer";
+
+/**
+ * Librarian's Vellum server: the page's `?vellum=` address, which it then keeps as a preference, or the preference
+ * kept before. Null for none. An address without a scheme is reached over HTTPS.
+ */
+export function vellumServer(): { server: string; baseUrl: string } | null {
+  const preferences = Preferences.default;
+  preferences.useLocalStorage({ key: "librarian" });
+  preferences.declare(preference(VELLUM_SERVER, "string", "", "Vellum server (from the next visit)", "Server"));
+  const asked = new URLSearchParams(location.search).get("vellum");
+  if (asked !== null) {
+    preferences.set(VELLUM_SERVER, asked.trim());
+  }
+  const address = preferences.getString(VELLUM_SERVER)?.trim() ?? "";
+  if (address === "") {
+    return null;
+  }
+  const url = new URL(/^[a-z]+:\/\//i.test(address) ? address : `https://${address}`);
+  return { server: url.host, baseUrl: `${url.protocol}//${url.host}` };
+}
 
 async function text(url: URL): Promise<string> {
   const response = await fetch(url);
@@ -85,6 +120,21 @@ export async function start(): Promise<AppElement> {
   const engines = new EDocumentEngines();
   engines.register(new XmiDocumentEngine());
   const app = document.createElement("vn-app") as AppElement;
+  const vellum = vellumServer();
+  if (vellum !== null) {
+    // Loaded only for a server, so the page needs no more than files otherwise.
+    const { VellumServers } = await import("../../src/vellum.ts");
+    const servers = new VellumServers({
+      signIn: (server) => app.signIn(server),
+      engineScripts: ["engine/bootstrap.js", "engine/jre.js", "engine/app.js"],
+      worker: "vellum-worker.js",
+      baseUrl: () => vellum.baseUrl,
+    });
+    engines.register(servers.engine());
+    setOfflineIcons(new URL("icons/", location.href).href);
+    app.offline = true;
+    app.serverAddress = `vellum://${vellum.server}/`;
+  }
   app.style.height = "100%";
   // Preferences, such as marking books without an author, kept in local storage under Librarian's own key.
   app.setAttribute("preferences-key", "librarian");

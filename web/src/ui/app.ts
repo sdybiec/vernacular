@@ -39,7 +39,7 @@ import { TableElement } from "./table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "preferences" | "open-diagram" | "arrange-all" | "close-diagram"
-  | "checkout" | "share" | "commit" | "update" | "sync" | "resolve";
+  | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -94,7 +94,7 @@ const STYLE = `
 [role="menuitem"] .lead { display: inline-flex; align-items: center; gap: 6px; }
 [role="menuitem"] .lead img { width: 16px; height: 16px; }
 dialog label { display: grid; gap: 4px; }
-dialog input[type="text"] { font: inherit; min-width: 320px; }
+dialog input[type="text"], dialog input[type="password"] { font: inherit; min-width: 320px; }
 .shortcut { color: var(--vn-muted, #6e6e73); }
 vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
 .main { grid-area: main; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -138,6 +138,11 @@ export class AppElement extends HTMLElement {
    * on a server whether or not this is set.
    */
   offline = false;
+  /**
+   * The start of the address Checkout… and Save On Server… offer, such as `vellum://models.example.com/`, for an app
+   * that knows its server.
+   */
+  serverAddress = "";
   /** The dialog that settles an Update's conflicts. */
   readonly conflictsView = new ConflictsElement();
   readonly navigator = new NavigatorElement();
@@ -512,11 +517,23 @@ export class AppElement extends HTMLElement {
         }
         return;
       case "checkout": {
-        const uri = await this.#askText("Checkout", "The model's address on the server", "vellum://server/project/model");
+        const uri = await this.#askText("Checkout", "The model's address on the server", "vellum://server/project/model",
+          this.serverAddress);
         if (uri !== null && uri.trim() !== "") {
           const checkedOut = await VernacularDocument.checkout(this.#engines(), uri.trim(), this.customizations);
           await this.#replace(checkedOut);
           this.say(`Checked out ${checkedOut.displayName}`);
+        }
+        return;
+      }
+      case "save-on": {
+        const uri = model === null ? null
+          : await this.#askText("Save On Server", "The new model's address on the server", "vellum://server/project/model",
+            this.serverAddress);
+        if (model !== null && uri !== null && uri.trim() !== "") {
+          const saved = await VernacularDocument.saveOn(this.#engines(), model, uri.trim(), this.customizations);
+          await this.#replace(saved);
+          this.say(`Saved ${model.displayName} on the server as ${saved.displayName}`);
         }
         return;
       }
@@ -610,10 +627,45 @@ export class AppElement extends HTMLElement {
     this.#refresh();
   }
 
+  /**
+   * Asks the user to sign in to a server, for an engine that needs it, such as `VellumServers`' `signIn`; null if they
+   * cancel.
+   */
+  signIn(server: string): Promise<{ user: string; password: string } | null> {
+    return new Promise((resolve) => {
+      const user = el("input", { type: "text", autocomplete: "username" });
+      const password = el("input", { type: "password", autocomplete: "current-password" });
+      const ok = el("button", { type: "submit" }, "Sign In");
+      const cancel = el("button", { type: "button" }, "Cancel");
+      const form = el("form", { method: "dialog" }, el("label", {}, "User", user), el("label", {}, "Password", password),
+        el("div", { class: "buttons" }, ok, cancel));
+      const dialog = el("dialog", { "aria-labelledby": "vn-sign-in-title" },
+        el("h2", { id: "vn-sign-in-title" }, `Sign in to ${server}`), form);
+      const finish = (value: { user: string; password: string } | null) => {
+        dialog.close();
+        dialog.remove();
+        resolve(value);
+      };
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        finish({ user: user.value, password: password.value });
+      });
+      cancel.addEventListener("click", () => finish(null));
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        finish(null);
+      });
+      this.root.append(dialog);
+      dialog.showModal();
+      user.focus();
+    });
+  }
+
   /** Asks for a line of text; null if the user cancels. */
-  #askText(title: string, label: string, placeholder: string): Promise<string | null> {
+  #askText(title: string, label: string, placeholder: string, initial = ""): Promise<string | null> {
     return new Promise((resolve) => {
       const input = el("input", { type: "text", placeholder });
+      input.value = initial;
       const ok = el("button", { type: "submit" }, title);
       const cancel = el("button", { type: "button" }, "Cancel");
       const form = el("form", { method: "dialog" }, el("label", {}, label, input), el("div", { class: "buttons" }, ok, cancel));
@@ -858,6 +910,8 @@ export class AppElement extends HTMLElement {
           shown: () => (this.#model?.exporters.length ?? 0) > 0 },
         { command: "checkout", label: () => "Checkout…", enabled: () => true, shortcut: null, shown: () => this.offline,
           icon: "checkout" },
+        { command: "save-on", label: () => "Save On Server…", enabled: () => has() && !offline(), shortcut: null,
+          shown: () => this.offline && !offline(), icon: "share" },
         { command: "share", label: () => "Share", enabled: () => offline() && !this.#model!.isShared, shortcut: null,
           shown: offlineShown, icon: "share" },
         { command: "commit", label: () => "Commit…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,

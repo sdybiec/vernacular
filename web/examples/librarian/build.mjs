@@ -22,7 +22,8 @@ const out = process.argv[2] ?? `${here}dist`;
 const dedupe = {
   name: "dedupe-sapwood",
   setup(on) {
-    on.onResolve({ filter: /^@emf-sapwood\// }, (args) =>
+    // One copy of each for the whole page, from web/: Sapwood tells model objects by class.
+    on.onResolve({ filter: /^@(emf-sapwood\/|emf-vellum\/|humanfactor\/bindery-web)/ }, (args) =>
       args.pluginData === dedupe ? undefined : on.resolve(args.path, { resolveDir: web, kind: args.kind, pluginData: dedupe }));
   },
 };
@@ -45,4 +46,21 @@ await build({
 cpSync(`${here}index.html`, `${out}/index.html`);
 cpSync(fileURLToPath(import.meta.resolve("elkjs/lib/elk-worker.min.js")), `${out}/elk-worker.js`);
 cpSync(model, `${out}/model`, { recursive: true });
+// For working on a Vellum server: the worker that runs Vellum's merge engine, the engine's three bundles, and
+// Bindery's icons for the File menu and the overlays.
+await build({
+  entryPoints: [`${web}src/vellum-worker.ts`],
+  outfile: `${out}/vellum-worker.js`,
+  bundle: true,
+  format: "iife",
+  target: "chrome120",
+  plugins: [dedupe],
+  logLevel: "warning",
+});
+const engine = `${web}node_modules/@emf-vellum/engine/bundles/`;
+mkdirSync(`${out}/engine`);
+cpSync(`${engine}engine-bootstrap.bundle.js`, `${out}/engine/bootstrap.js`);
+cpSync(`${engine}engine-jre-emulation.bundle.js`, `${out}/engine/jre.js`);
+cpSync(`${engine}engine-app.bundle.js`, `${out}/engine/app.js`);
+cpSync(`${web}node_modules/@humanfactor/bindery-web/icons`, `${out}/icons`, { recursive: true });
 console.log(`Librarian is in ${out}`);

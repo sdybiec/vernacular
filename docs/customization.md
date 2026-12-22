@@ -1738,6 +1738,13 @@ test page's origin, and runs Librarian in Chromium for two users, each in a brow
 a library and lets Bob commit to it, Bob checks it out, Ana's commit makes Bob's copy out of date until he updates,
 and two conflicts are resolved, one keeping mine and one keeping theirs.
 
+Librarian names its server with `?vellum=`, kept as its "Vellum server" preference, and then loads its Vellum code, a
+chunk of its own, and offers Checkout… and Save On Server… (`VernacularDocument.saveOn`, sharing a copy of the
+library in the browser as a new project) beside the offline actions, signing in through `vn-app`'s sign-in dialog.
+The real-server tests also run the built Librarian: Ana saves her library on the server, Bob's Librarian keeps the
+server from one visit to the next and checks it out, and Librarian without a server offers no offline actions. The
+operators' guide (Vellum servers, Browser applications) covers serving an application beside a Vellum server.
+
 ### Stage 28: generated browser applications
 
 Stage 16's generator writes a desktop application from a GenModel; stage 28 writes a browser one

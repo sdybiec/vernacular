@@ -200,7 +200,9 @@ which):
   `ConflictChoices` keeps a dialog's choices as the desktop's does: mine unless another user deleted the object,
   then only theirs; `conflictText` shows a value as the desktop's dialog does.
 
-In `<vn-app>`, set `offline` to offer File > Checkout…; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
+In `<vn-app>`, set `offline` to offer File > Checkout… and Save On Server… (a copy of a file's document, shared as a
+new project, through `VernacularDocument.saveOn`), and `serverAddress` to start their addresses with the app's
+server; `signIn(server)` asks for a user and password, for `VellumServers`' `signIn`; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
 any document kept on a server. Commit and Sync ask for a message, an Update that conflicts opens `<vn-conflicts>`,
 and a newer version on the server shows as "(out of date)" in the title. Bindery's icons and overlays show once the
 app says where it serves them:
@@ -370,6 +372,14 @@ the key `librarian` between visits.
 Diagram > Open Diagram… shows the model file's "Writers and books" diagram, laid out in elkjs's worker: the build
 copies the worker beside the page as `elk-worker.js`, and `main.ts` points the default layout engine at it with
 `setDefaultLayoutEngine(elkEngine({ workerUrl }))`. Serve it with the page.
+
+Given a Vellum server, Librarian works offline on it. Open it once with `?vellum=https://host:port` and it keeps
+the address as its "Vellum server" preference; File then offers Checkout…, Save On Server… (a copy of the library in
+the browser, shared as a new project), Commit…, Update, Sync… and Resolve Conflicts…, and asks the user to sign in
+the first time it needs the server. Its Vellum code is a chunk of its own, loaded only with a server. The build puts
+the worker (`vellum-worker.js`), Vellum's engine (`engine/`) and Bindery's icons (`icons/`) beside the page. Without
+a server, nothing changes, so the documentation site's demo needs none. `test/server/` runs the built Librarian
+against a real server.
 
 ## One model, two platforms
 

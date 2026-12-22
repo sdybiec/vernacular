@@ -15,5 +15,6 @@ time. Serve the folder from any web server. Librarian's is built with `npm run l
 - **Diagrams** load their layout code (elkjs) only when a diagram first opens, as a script of its own, or,
   where the application says where elkjs's worker script is served, in a web worker. Serve the whole
   folder, `chunks/` included, and, for Librarian, `elk-worker.js` beside the page.
-- **Servers.** In the browser, documents are files. Shared and offline models on CDO, EMFStore and Vellum
-  servers are desktop-only for now.
+- **Servers.** A browser application can work offline on a Vellum server, as
+  [Vellum servers](vellum.md#browser-applications) describes. Shared and offline models on CDO and EMFStore
+  servers are desktop-only.
