@@ -74,7 +74,7 @@ with a separate runtime on each.*
 | 04 Everyday navigation and editing | [A tour of Librarian](tour.md) |
 | 05 Model validation and problem resolution | [Validation](../developers/validation.md) |
 | 06 Configure the domain and its presentation | [Where each customization goes](../developers/customizations.md) |
-| 07 The .vernacular file | [Model files](../developers/presentation/model-files.md), [Labels](../developers/presentation/labels.md) |
+| 07 The .vernacular file | [Model files](../developers/presentation/model-files.md), [Designing in Eclipse](../developers/presentation/workbench.md), [Labels](../developers/presentation/labels.md) |
 | 08 Implement model behavior | [Behavior](../developers/presentation/behavior.md) |
 | 09 Shape safe, meaningful interactions | [Changing and deleting](../developers/presentation/editing.md), [New objects](../developers/presentation/new-objects.md), [Context menus](../developers/presentation/actions.md) |
 | 10 Documents, versions and transactions | [Documents](../developers/application/documents.md), [Model versions](../developers/application/model-versions.md), [Transactions](../developers/application/transactions.md) |

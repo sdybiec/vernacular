@@ -21,6 +21,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 
 import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.command.UnexecutableCommand;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
@@ -143,7 +144,8 @@ public final class ApplicationDesign {
 					.placed("customize", "Customize", order++)
 					.visibleWhen(objects -> objects.stream()
 							.allMatch(object -> missingContexts((DomainElement) object).contains(context)))
-					.command((domain, object) -> customize(domain, (DomainElement) object, context)));
+					.command((domain, object) -> customize(domain, (DomainElement) object, context))
+					.selectingAffected());
 		}
 		DisplayNames.setName(D.getDomainElement__ResetToDefault(), "Reset to Default");
 		interaction.action(ObjectAction.forOperation(D.getDomainElement__ResetToDefault())
@@ -344,7 +346,13 @@ public final class ApplicationDesign {
 		}
 		EObject ownerEntry = SettingsIndex.newEntry(context.getEReferenceType(), owner);
 		SettingsIndex.list(ownerEntry, features).add(entry);
-		return AddCommand.create(domain, file, context, ownerEntry);
+		return new CommandWrapper(AddCommand.create(domain, file, context, ownerEntry)) {
+			/** The feature's entry, not that of its class, which only holds it. */
+			@Override
+			public Collection<?> getAffectedObjects() {
+				return List.of(entry);
+			}
+		};
 	}
 
 	/** Removes an element's entries, and those of its class that then say nothing. */

@@ -80,6 +80,7 @@ nav:
       - Presentation:
           - developers/presentation/index.md
           - Model files: developers/presentation/model-files.md
+          - Designing in Eclipse: developers/presentation/workbench.md
           - Names: developers/presentation/names.md
           - Labels and tooltips: developers/presentation/labels.md
           - Icons and decorators: developers/presentation/icons.md

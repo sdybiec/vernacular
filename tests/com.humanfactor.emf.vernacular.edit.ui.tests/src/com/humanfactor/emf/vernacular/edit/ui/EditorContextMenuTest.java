@@ -22,6 +22,7 @@ import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
@@ -276,6 +277,46 @@ class EditorContextMenuTest {
 		menu.getPasteAction().run();
 		assertEquals(2, m.books(library).size());
 		assertTrue(menu.getUndoAction().isEnabled());
+	}
+
+	@Test
+	void selectsWhatNewChildNewSiblingAndAnActionMade() {
+		TreeViewer viewer = new TreeViewer(shell);
+		viewer.setContentProvider(new AdapterFactoryContentProvider(factory));
+		viewer.setLabelProvider(new AdapterFactoryLabelProvider(factory));
+		viewer.setInput(domain.getResourceSet());
+		MenuManager manager = menu.hook(viewer);
+		viewer.setSelection(new StructuredSelection(library), true);
+		viewer.expandAll();
+
+		viewer.setSelection(new StructuredSelection(dune), true);
+		menu.menuAboutToShow(manager);
+		submenu(manager, "N&ew Sibling").get(0).run();
+		assertSelected(viewer, m.books(library).get(1));
+
+		manager.removeAll();
+		viewer.setSelection(new StructuredSelection(books), true);
+		menu.menuAboutToShow(manager);
+		submenu(manager, "&New Child").get(0).run();
+		assertSelected(viewer, m.books(library).get(2));
+
+		ObjectAction addEmma = ObjectAction.on(m.book, "emma", "Add Emma")
+				.command((d, book) -> AddCommand.create(d, library, null, m.newNovel("Emma")));
+		for (boolean selects : new boolean[] { false, true }) {
+			menu.setInteraction(Interaction.empty().action(selects ? addEmma.selectingAffected() : addEmma));
+			viewer.setSelection(new StructuredSelection(dune), true);
+			manager.removeAll();
+			menu.menuAboutToShow(manager);
+			action(manager, "Add Emma").run();
+			assertSelected(viewer, selects ? m.books(library).get(4) : dune);
+		}
+	}
+
+	private static void assertSelected(TreeViewer viewer, Object expected) {
+		while (viewer.getControl().getDisplay().readAndDispatch()) {
+			// Selecting waits for the viewer to show the new object.
+		}
+		assertEquals(List.of(expected), viewer.getStructuredSelection().toList());
 	}
 
 	@Test

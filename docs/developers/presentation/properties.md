@@ -143,7 +143,7 @@ ValueEditors editors = ValueEditors.fromAnnotations()
 A text editor (`text` or `multiLine`) can also complete what is typed, on Ctrl+Space and after
 `.`, `{`, `$`, `<`, `^` or `=`. `withAssist` takes a `TextAssist`, which is given the object, the text
 and the caret, and returns the whole text for each completion. `ExpressionAssist` has those of
-Vernacular's own [paths, conditions and templates](model-files.md#editing-files-in-the-ide):
+Vernacular's own [paths, conditions and templates](workbench.md#the-editor):
 
 ```java
 editors.feature(ReportPackage.Literals.REPORT__SORT_BY, ValueEditor.text().withAssist(

@@ -34,7 +34,8 @@ Problems, Properties and Form views, and File > New, Open, Save and Close.
 Now work on the model, not on screens:
 
 - Write labels, names, columns, wizard pages and actions in `model/<package>.vernacular`
-  ([Vernacular model files](presentation/model-files.md)).
+  ([Vernacular model files](presentation/model-files.md)). A double click opens it in the
+  [workbench](presentation/workbench.md), with a preview of the application.
 - Add [validation rules](validation.md) to the model.
 - Add derived values, operations and reactions in the generated `<Model>Customization` class's
   `createBehavior()` ([Behavior](presentation/behavior.md)).

@@ -102,6 +102,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	private java.util.function.Supplier<?> emptySelectionTarget = () -> null;
 	private java.util.function.UnaryOperator<Object> newChildTarget = selected -> selected;
 	private IStructuredSelection selection = StructuredSelection.EMPTY;
+	private StructuredViewer viewer;
 
 	public EditorContextMenu(EditingDomain domain, Initialization initialization) {
 		this.domain = domain;
@@ -179,9 +180,11 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	/**
 	 * Gives a viewer this context menu: listens to its selection and sets its
 	 * control's menu. Returns the menu manager, for the editor to register with
-	 * its site.
+	 * its site. What New Child and New Sibling create is then selected in the
+	 * viewer, if it shows there.
 	 */
 	public MenuManager hook(StructuredViewer viewer) {
+		this.viewer = viewer;
 		viewer.addSelectionChangedListener(this);
 		MenuManager manager = new MenuManager("#PopUp");
 		manager.setRemoveAllWhenShown(true);
@@ -239,7 +242,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 			List<Object> childDescriptors = new ArrayList<>();
 			for (Object descriptor : domain.getNewChildDescriptors(parent, null)) {
 				if (!(descriptor instanceof CommandParameter parameter) || childFilter.test(parameter)) {
-					children.add(withImage(createChildAction(descriptor, parentSelection), descriptor));
+					children.add(withSelector(withImage(createChildAction(descriptor, parentSelection), descriptor)));
 					childDescriptors.add(descriptor);
 				}
 			}
@@ -252,7 +255,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 				List<IAction> siblings = new ArrayList<>();
 				List<Object> siblingDescriptors = new ArrayList<>(domain.getNewChildDescriptors(null, selected));
 				for (Object descriptor : siblingDescriptors) {
-					siblings.add(withImage(createSiblingAction(descriptor), descriptor));
+					siblings.add(withSelector(withImage(createSiblingAction(descriptor), descriptor)));
 				}
 				renameNewObjects(siblings, siblingDescriptors);
 				addSubmenu(menu, "N&ew Sibling", siblings);
@@ -324,6 +327,35 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		return action;
 	}
 
+	private IAction withSelector(IAction action) {
+		if (action instanceof InitializingCreateChildAction child) {
+			child.setSelector(this::selectInViewer);
+		} else if (action instanceof InitializingCreateSiblingAction sibling) {
+			sibling.setSelector(this::selectInViewer);
+		} else if (action instanceof ObjectActionItem item) {
+			item.setSelector(this::selectInViewer);
+		}
+		return action;
+	}
+
+	/** Selects objects once the viewer has caught up with the command that made them; keeps the selection if none shows. */
+	private void selectInViewer(Collection<?> objects) {
+		if (viewer == null || objects.isEmpty()) {
+			return;
+		}
+		StructuredViewer shown = viewer;
+		shown.getControl().getDisplay().asyncExec(() -> {
+			if (shown.getControl().isDisposed()) {
+				return;
+			}
+			ISelection before = shown.getSelection();
+			shown.setSelection(new StructuredSelection(List.copyOf(objects)), true);
+			if (shown.getSelection().isEmpty() && !before.isEmpty()) {
+				shown.setSelection(before);
+			}
+		});
+	}
+
 	private static void addSubmenu(IMenuManager menu, String text, List<IAction> actions) {
 		if (!actions.isEmpty()) {
 			MenuManager submenu = new MenuManager(text);
@@ -357,7 +389,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		Map<String, MenuManager> submenus = new HashMap<>();
 		for (ObjectAction action : interaction.getActions(objects)) {
 			String group = action.getGroup() == null ? GROUP_ADDITIONS : action.getGroup();
-			IAction item = new ObjectActionItem(action, objects, domain);
+			IAction item = withSelector(new ObjectActionItem(action, objects, domain));
 			if (action.getSubmenu() == null) {
 				add(menu, group, item);
 			} else {

@@ -46,6 +46,7 @@ import com.humanfactor.emf.vernacular.app.ui.ModelTableEditor;
 import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
@@ -238,6 +239,28 @@ class WorkspaceTest extends EditorTestCase {
 		label(editor, "{name}!");
 		page().saveEditor(editor, false);
 		assertTrue(text(file).contains("{name}!"));
+	}
+
+	@Test
+	void keepsTheLayoutOfWhatDidNotChange() throws Exception {
+		String kept = "\n  <tables name='Shop'>\n    <columns xsi:type=\"vernacular:FeatureColumn\"\n"
+				+ "             feature = \"name\"/>\n  </tables>\n  <diagrams\n      name=\"Shop\">\n"
+				+ "    <diagrams name=\"All\"\n        layout=\"tree\">\n";
+		IFile file = shop("\n  <language name=\"Shop\"\n      label=\"{name}\"/>" + kept
+				+ "      <edges source=\"Shop\" reference=\"parts\" arrow=\"closed\"/>\n    </diagrams>\n  </diagrams>\n");
+		ModelFileEditor editor = open(file);
+		assertNull(editor.getFailure());
+		label(editor, "{name}!");
+		VernacularModel model = (VernacularModel) editor.getDocument().getRoot();
+		EdgeSettings edge = model.getDiagrams().get(0).getDiagrams().get(0).getEdges().get(0);
+		EditingDomain domain = editor.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, edge, P.getEdgeSettings_Arrow(),
+				P.getEdgeSettings_Arrow().getDefaultValue()));
+		page().saveEditor(editor, false);
+		String saved = text(file);
+		assertTrue(saved.contains(kept), saved);
+		assertTrue(saved.contains("<language name=\"Shop\" label=\"{name}!\"/>"), saved);
+		assertTrue(saved.contains("<edges source=\"Shop\" reference=\"parts\"/>"), "changed to the default: " + saved);
 	}
 
 	@Test

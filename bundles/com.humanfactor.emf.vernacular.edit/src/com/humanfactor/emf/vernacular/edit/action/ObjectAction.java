@@ -82,6 +82,7 @@ public final class ObjectAction {
 	private final String submenu;
 	private final int order;
 	private String undoLabel;
+	private boolean selectsAffected;
 	private EOperation operation;
 	/** What the action does without a command, if it doesn't change the model. */
 	private BiConsumer<? super EditingDomain, ? super List<EObject>> perform;
@@ -149,6 +150,7 @@ public final class ObjectAction {
 		copy.undoLabel = undoLabel;
 		copy.operation = operation;
 		copy.perform = perform;
+		copy.selectsAffected = selectsAffected;
 		return copy;
 	}
 
@@ -166,6 +168,21 @@ public final class ObjectAction {
 		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
 		copy.undoLabel = template;
 		return copy;
+	}
+
+	/**
+	 * This action, after which the view it was chosen in selects what its
+	 * command affected, such as an object it created, as New Child does.
+	 */
+	public ObjectAction selectingAffected() {
+		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
+		copy.selectsAffected = true;
+		return copy;
+	}
+
+	/** Whether what the action's command affected is selected afterwards. */
+	public boolean selectsAffected() {
+		return selectsAffected;
 	}
 
 	public String getUndoLabel() {
