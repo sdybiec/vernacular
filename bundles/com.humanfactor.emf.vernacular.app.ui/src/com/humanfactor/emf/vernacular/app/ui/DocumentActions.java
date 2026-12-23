@@ -13,12 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.GroupMarker;
@@ -26,19 +23,12 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.Separator;
-import org.eclipse.jface.viewers.ISelectionProvider;
-import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.window.IShellProvider;
-import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.IWorkbenchWindow;
-import org.eclipse.ui.PartInitException;
-import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.CompoundContributionItem;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.app.ModelJobs;
 import com.humanfactor.emf.vernacular.app.ui.Interaction.Answer;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
@@ -115,16 +105,16 @@ public class DocumentActions {
 		command(importAction, "org.eclipse.ui.file.import");
 		command(exportAction, "org.eclipse.ui.file.export");
 		document.addListener(listener);
-		// Bindery's questions partway through an action, such as whether to upgrade an old model, are asked here.
-		document.setWarningHandler(warning -> interaction.answerWarning(shell.getShell(), warning));
-		// So are save participants' warnings, whichever part saves.
-		document.setSaveConfirmer(warnings -> interaction.confirmSave(shell.getShell(), warnings));
+		// Bindery's questions partway through an action, and save participants' warnings, whichever part saves.
+		DocumentHost.setInteraction(document, interaction);
+		DocumentHost.askOver(document, shell);
 		update();
 	}
 
 	/** Answers the actions' questions another way, such as in tests. */
 	public DocumentActions setInteraction(Interaction interaction) {
 		this.interaction = interaction;
+		DocumentHost.setInteraction(document, interaction);
 		return this;
 	}
 
@@ -273,28 +263,7 @@ public class DocumentActions {
 	}
 
 	private void find() {
-		if (!document.isOpen()) {
-			return;
-		}
-		EObject selected = selectedObject();
-		String label = null;
-		if (selected != null) {
-			AdapterFactoryLabelProvider labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
-			label = labels.getText(selected);
-			labels.dispose();
-		}
-		FindDialog.Request request = interaction.askFind(shell.getShell(), label);
-		if (request == null) {
-			return;
-		}
-		EObject scope = request.inSelection() && selected != null ? selected : document.getRoot();
-		// With a thread-safe model access, as transactions give, the search runs as a background job.
-		ModelJobs.read(document, "Find", () -> document.getFinder().find(scope, request.query(),
-				document.getLabelAdapterFactory()), shell.getShell().getDisplay()::asyncExec, result -> {
-					if (!shell.getShell().isDisposed()) {
-						show(result);
-					}
-				});
+		DocumentFind.ask(document, shell, interaction, DocumentFind::activePage);
 	}
 
 	/**
@@ -302,42 +271,7 @@ public class DocumentActions {
 	 * the matches in the Find view, opening it if the workbench is running.
 	 */
 	public FindResult find(FindQuery query, EObject scope) {
-		FindResult result = document.getModelAccess()
-				.read(() -> document.getFinder().find(scope, query, document.getLabelAdapterFactory()));
-		show(result);
-		return result;
-	}
-
-	/** Shows {@code result} in the Find view, opening it if the workbench is running. */
-	private void show(FindResult result) {
-		IWorkbenchWindow window = PlatformUI.isWorkbenchRunning()
-				? PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-				: null;
-		if (window != null && window.getActivePage() != null) {
-			try {
-				FindView view = (FindView) window.getActivePage().showView(FindView.ID);
-				view.show(document, result);
-			} catch (PartInitException e) {
-				interaction.showError(shell.getShell(), "Find",
-						new BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
-			}
-		}
-	}
-
-	/** The object selected in the active part, if it is in the document. */
-	private EObject selectedObject() {
-		IWorkbenchWindow window = PlatformUI.isWorkbenchRunning()
-				? PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-				: null;
-		IWorkbenchPart part = window == null || window.getActivePage() == null ? null
-				: window.getActivePage().getActivePart();
-		ISelectionProvider provider = part == null ? null : part.getSite().getSelectionProvider();
-		if (provider != null && provider.getSelection() instanceof IStructuredSelection selection
-				&& selection.getFirstElement() instanceof EObject object && document.getRoot() != null
-				&& EcoreUtil.isAncestor(document.getRoot(), object)) {
-			return object;
-		}
-		return null;
+		return DocumentFind.find(document, query, scope, shell, interaction, DocumentFind::activePage);
 	}
 
 	/** Adds the actions and the recent models to a File menu. */

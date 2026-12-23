@@ -16,15 +16,11 @@ import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.IStructuredSelection;
-import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
-import org.eclipse.ui.IViewReference;
-import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
@@ -35,7 +31,9 @@ import com.humanfactor.emf.vernacular.edit.find.FindResult;
 /**
  * Lists what Edit &gt; Find found, and stays open like the Problems view.
  * Opening a match selects and reveals its object in the navigator showing
- * its document, switching to the tab that shows it.
+ * its document, switching to the tab that shows it. Where several documents
+ * are open, a navigator that follows the active editor shows the match's
+ * document first.
  */
 public class FindView extends ViewPart {
 
@@ -96,6 +94,7 @@ public class FindView extends ViewPart {
 			}
 		});
 		getSite().setSelectionProvider(viewer);
+		PartActions.addFind(getViewSite().getActionBars(), getSite(), () -> ShownDocument.of(getSite().getPage()));
 		FilesFollower.follow(viewer.getControl(), viewer::refresh);
 		setContentDescription("Use Edit > Find to search the model.");
 	}
@@ -147,14 +146,7 @@ public class FindView extends ViewPart {
 		if (document == null || match.object().eResource() == null) {
 			return;
 		}
-		for (IViewReference reference : getSite().getPage().getViewReferences()) {
-			IWorkbenchPart part = reference.getPart(false);
-			if (part instanceof ISetSelectionTarget target && part.getAdapter(ModelDocument.class) == document) {
-				getSite().getPage().activate(part);
-				target.selectReveal(new StructuredSelection(List.of(match.object())));
-				return;
-			}
-		}
+		ShownDocument.reveal(getSite().getPage(), document, match.object(), null);
 	}
 
 	private void clear() {

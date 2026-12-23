@@ -9,9 +9,13 @@
  */
 package com.humanfactor.emf.vernacular.app.ui;
 
+import org.eclipse.jface.viewers.ISelection;
+import org.eclipse.ui.IWorkbenchPart;
 import java.util.Comparator;
 import java.util.List;
 
+import org.eclipse.emf.common.command.CommandStack;
+import org.eclipse.emf.common.command.CommandStackListener;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
@@ -33,24 +37,31 @@ import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 /**
  * The Properties view's page for a {@link ModelDocument}: edits through the
  * open model's editing domain, follows the document as models open, and shows
- * the document's problems beside the properties they concern.
+ * the document's problems beside the properties they concern. When the part it
+ * is for shows another document, as views that follow the active editor do,
+ * so does the page.
  */
 public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 
-	private final ModelDocument document;
+	private ModelDocument document;
 	private ValidationTracker tracker;
 	private boolean refreshPending;
+	private CommandStack stack;
+	/** Shows changes made elsewhere, and undone ones. */
+	private final CommandStackListener commandStackListener = event -> scheduleRefresh();
 
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
 		public void opened(ModelDocument opened) {
 			editingDomain = opened.getEditingDomain();
+			listenTo(editingDomain.getCommandStack());
 			scheduleRefresh();
 		}
 
 		@Override
 		public void closed(ModelDocument closed) {
 			editingDomain = closed.getEditingDomain();
+			listenTo(editingDomain.getCommandStack());
 			scheduleRefresh();
 		}
 	};
@@ -80,8 +91,13 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 	@Override
 	public void createControl(Composite parent) {
 		super.createControl(parent);
-		document.addListener(documentListener);
 		FilesFollower.follow(getControl(), this::refresh);
+		hook();
+	}
+
+	private void hook() {
+		document.addListener(documentListener);
+		listenTo(document.getEditingDomain().getCommandStack());
 		EditorValidation validation = document.getValidation();
 		if (validation != null) {
 			tracker = validation.getTracker();
@@ -89,13 +105,42 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 		}
 	}
 
-	@Override
-	public void dispose() {
+	/** Hears about changes on one command stack: the open model's, which changes as models open. */
+	private void listenTo(CommandStack newStack) {
+		if (stack != null) {
+			stack.removeCommandStackListener(commandStackListener);
+		}
+		stack = newStack;
+		if (stack != null) {
+			stack.addCommandStackListener(commandStackListener);
+		}
+	}
+
+	private void unhook() {
 		document.removeListener(documentListener);
+		listenTo(null);
 		if (tracker != null) {
 			tracker.removeListener(validationListener);
 			tracker = null;
 		}
+	}
+
+	/** Shows the properties of what a part selects, in the document the part shows now. */
+	@Override
+	public void selectionChanged(IWorkbenchPart part, ISelection selection) {
+		ModelDocument shown = part == null ? null : part.getAdapter(ModelDocument.class);
+		if (shown != null && shown != document) {
+			unhook();
+			document = shown;
+			setEditingDomain(document.getEditingDomain(), document.getValueEditors());
+			hook();
+		}
+		super.selectionChanged(part, selection);
+	}
+
+	@Override
+	public void dispose() {
+		unhook();
 		super.dispose();
 	}
 

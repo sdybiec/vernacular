@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.validation.ui;
 
+import org.eclipse.ui.IWorkbenchPartConstants;
+import org.eclipse.ui.IPropertyListener;
 import java.net.URL;
 import java.util.EnumMap;
 import java.util.IdentityHashMap;
@@ -84,6 +86,13 @@ public class ProblemsView extends ViewPart {
 	private final ISelectionListener selectionListener = (part, selection) -> {
 		if (part == followed && selectionOnly != null && selectionOnly.isChecked()) {
 			scopeTo(selection);
+		}
+	};
+
+	/** The part followed shows another model now, as a navigator over several open ones does. */
+	private final IPropertyListener inputListener = (source, property) -> {
+		if (property == IWorkbenchPartConstants.PROP_INPUT && source == followed) {
+			show(followed.getAdapter(ValidationTracker.class) == null ? null : followed);
 		}
 	};
 
@@ -254,6 +263,7 @@ public class ProblemsView extends ViewPart {
 	public void dispose() {
 		getSite().getPage().removePartListener(partListener);
 		getSite().getPage().removePostSelectionListener(selectionListener);
+		follow(null);
 		lists.values().forEach(ProblemList::dispose);
 		lists.clear();
 		super.dispose();
@@ -274,7 +284,7 @@ public class ProblemsView extends ViewPart {
 		ValidationTracker tracker = part == null ? null : part.getAdapter(ValidationTracker.class);
 		if (tracker == null) {
 			if (part == null) {
-				followed = null;
+				follow(null);
 				table.setScope(null);
 				table.setInput(null);
 			}
@@ -284,7 +294,7 @@ public class ProblemsView extends ViewPart {
 		if (followed != part) {
 			table.setScope(null);
 		}
-		followed = part;
+		follow(part);
 		ProblemList list = lists.get(part);
 		if (list == null || list.getTracker() != tracker) {
 			if (list != null) {
@@ -304,6 +314,18 @@ public class ProblemsView extends ViewPart {
 		});
 		table.setInput(list);
 		setContentDescription(part.getTitle());
+	}
+
+	private void follow(IWorkbenchPart part) {
+		if (followed != part) {
+			if (followed != null) {
+				followed.removePropertyListener(inputListener);
+			}
+			followed = part;
+			if (followed != null) {
+				followed.addPropertyListener(inputListener);
+			}
+		}
 	}
 
 	private void open(Problem problem) {

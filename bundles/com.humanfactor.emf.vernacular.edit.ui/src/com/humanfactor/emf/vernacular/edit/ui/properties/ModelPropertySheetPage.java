@@ -47,7 +47,7 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
  */
 public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 
-	private final ModelPropertySourceProvider sourceProvider;
+	private ModelPropertySourceProvider sourceProvider;
 	private PropertyProblems problems = PropertyProblems.NONE;
 	private boolean modelOrder = true;
 	private LocalResourceManager resources;
@@ -68,6 +68,24 @@ public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 				return byModel != 0 ? byModel : super.compare(a, b);
 			}
 		});
+	}
+
+	/** Shows objects of another editing domain from now on, with other editors. */
+	protected void setEditingDomain(AdapterFactoryEditingDomain domain, ValueEditors editors) {
+		ModelPropertySourceProvider old = sourceProvider;
+		editingDomain = domain;
+		sourceProvider = new ModelPropertySourceProvider(domain.getAdapterFactory(), editors);
+		setPropertySourceProvider(sourceProvider);
+		if (getControl() != null && !getControl().isDisposed()) {
+			setRootEntry(createRootEntry());
+		}
+		old.dispose();
+	}
+
+	private ModelEntry createRootEntry() {
+		ModelEntry root = new ModelEntry();
+		root.setPropertySourceProvider(sourceProvider);
+		return root;
 	}
 
 	public ModelPropertySourceProvider getPropertySourceProvider() {
@@ -104,9 +122,7 @@ public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 		super.createControl(parent);
 		resources = new LocalResourceManager(JFaceResources.getResources(), getControl());
 		// EMF's page sets its own root entry here; ours adds order and problems to it.
-		ModelEntry root = new ModelEntry();
-		root.setPropertySourceProvider(sourceProvider);
-		setRootEntry(root);
+		setRootEntry(createRootEntry());
 	}
 
 	private void refreshIfShown() {
