@@ -156,7 +156,8 @@ public final class ApplicationDesign {
 	/**
 	 * Shows a file's settings by the parts of the model it describes. The
 	 * application goes in the file's resource set, so commands and Undo cover
-	 * both, but in no file.
+	 * both, but in no file. An application that already shows the file there is
+	 * replaced, such as when the model it describes has changed.
 	 *
 	 * @param file      the open file's root
 	 * @param described the package it describes
@@ -165,11 +166,20 @@ public final class ApplicationDesign {
 	 *                  package without one is shown, and can't be customized
 	 */
 	public static Application open(VernacularModel file, EPackage described, VernacularModel... others) {
+		close(file);
 		Application application = create(file, described, others);
 		Resource resource = new ResourceImpl(RESOURCE);
 		resource.getContents().add(application);
 		file.eResource().getResourceSet().getResources().add(resource);
 		return application;
+	}
+
+	/** Stops showing a file by the parts of the model it describes. */
+	public static void close(VernacularModel file) {
+		Application shown = of(file);
+		if (shown != null) {
+			file.eResource().getResourceSet().getResources().remove(shown.eResource());
+		}
 	}
 
 	/**
@@ -240,6 +250,25 @@ public final class ApplicationDesign {
 	public static DomainPackage packageOf(Application application, EObject part) {
 		EObject root = EcoreUtil.getRootContainer(part);
 		return packagesOf(application).stream().filter(each -> each.getFile() == root).findFirst().orElse(null);
+	}
+
+	/**
+	 * The package that a setting's file describes, or {@code null} while no
+	 * application shows the file. It needs only the setting, so any number of
+	 * files can be open: give it to the file's references and its check. A new
+	 * setting that isn't in a file yet counts as in the one it will be created
+	 * in.
+	 */
+	public static EPackage describedBy(EObject setting) {
+		EObject at = setting;
+		for (EObject up = at; up != null; up = Behavior.parentOf(up)) {
+			at = up;
+		}
+		if (at instanceof DomainPackage domain) {
+			return domain.getDescribed();
+		}
+		Application application = at instanceof VernacularModel file ? of(file) : null;
+		return application == null ? null : packageOf(application, at).getDescribed();
 	}
 
 	/** Whether an object is an entry of a file, for a class, a feature or an enumeration. */

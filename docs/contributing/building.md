@@ -114,6 +114,9 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.cdo.ui` | Optional: shared models' state overlays, Commit, Rollback, Open Shared..., the conflict dialog, the History view and branches |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generators (JET templates in `templates/`; the browser application's plain templates in `src/.../browser/`) |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
+| `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
+| `bundles/com.humanfactor.emf.vernacular.workbench` | The Vernacular Workbench without a user interface: an application as a domain, its behavior, and the model files that present it and `.vernacular` files |
+| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator and the perspective |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
@@ -122,7 +125,7 @@ releng/browser-check/check.sh
 | `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
 | `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
 | `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
-| `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, for the Eclipse IDE |
+| `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, the checks on model files and their editor, for the Eclipse IDE |
 | `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
 | `releng/com.humanfactor.emf.vernacular.ide` | For the Eclipse IDE: its target platform, the Oomph setup and `eclipse.py` (Working in Eclipse) |
 | `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
@@ -137,4 +140,7 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore 1.9.0 server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
 | `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
+| `tests/com.humanfactor.emf.vernacular.file.ui.tests` | Problem markers in a workspace, and Move Presentation |
+| `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, and large models |
+| `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

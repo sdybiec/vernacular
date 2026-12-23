@@ -28,14 +28,14 @@ import com.humanfactor.emf.vernacular.edit.Partition;
  * references. A tab that shows a single grouped reference shows the group's
  * contents directly, without the group node above them.
  */
-class TabContentProvider extends AdapterFactoryContentProvider {
+public class TabContentProvider extends AdapterFactoryContentProvider {
 
 	private final Tab tab;
 	private final BinaryOperator<Object> treeParent;
 	private Object root;
 
 	/** @param treeParent the parent of an element, given the element and its usual parent */
-	TabContentProvider(AdapterFactory adapterFactory, Tab tab, BinaryOperator<Object> treeParent) {
+	public TabContentProvider(AdapterFactory adapterFactory, Tab tab, BinaryOperator<Object> treeParent) {
 		super(adapterFactory);
 		this.tab = tab;
 		this.treeParent = treeParent;

@@ -35,7 +35,7 @@ public class DesignItemProviderAdapterFactory extends ReflectiveItemProviderAdap
 	private static final DesignPackage D = DesignPackage.eINSTANCE;
 
 	private static final List<EStructuralFeature> CHILDREN = List.of(D.getDomainPackage_Types(),
-			D.getApplication_Packages(), D.getDomainPackage_Preferences(), D.getDomainPackage_Unresolved(),
+			D.getApplication_Packages(), D.getDomainPackage_Unresolved(), D.getDomainPackage_Preferences(),
 			D.getDomainElement_Entries(), D.getDomainClass_Features());
 
 	public DesignItemProviderAdapterFactory() {

@@ -58,7 +58,8 @@ public final class DocumentHost {
 		});
 	}
 
-	static void setInteraction(ModelDocument document, Interaction interaction) {
+	/** Has someone else answer a document's questions from now on. */
+	public static void setInteraction(ModelDocument document, Interaction interaction) {
 		interactions.put(document, Objects.requireNonNull(interaction, "interaction"));
 	}
 

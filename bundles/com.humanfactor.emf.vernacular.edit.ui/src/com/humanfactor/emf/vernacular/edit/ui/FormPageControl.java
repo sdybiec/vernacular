@@ -75,7 +75,10 @@ public final class FormPageControl {
 				} else {
 					valueField = fieldFactory.apply(body, field);
 				}
-				GridDataFactory.fillDefaults().grab(true, false).applyTo(valueField.getLayoutControl());
+				Control laidOut = valueField.getLayoutControl();
+				// A field may know its size, such as the lines a multi-line text shows.
+				int height = laidOut.getLayoutData() instanceof GridData own ? own.heightHint : SWT.DEFAULT;
+				GridDataFactory.fillDefaults().grab(true, false).hint(SWT.DEFAULT, height).applyTo(laidOut);
 				String description = field.getDescription();
 				if (description != null) {
 					label.setToolTipText(description);

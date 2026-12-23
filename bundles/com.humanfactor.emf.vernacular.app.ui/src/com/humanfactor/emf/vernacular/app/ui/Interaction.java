@@ -80,6 +80,19 @@ public interface Interaction {
 	}
 
 	/**
+	 * Asks whether to replace a model's unsaved changes with what its file now
+	 * holds, after something else changed the file; by default with a question
+	 * box.
+	 *
+	 * @param name the model's name
+	 */
+	default boolean confirmReload(Shell shell, String name) {
+		return new MessageDialog(shell, "File Changed", null, name + " has changed on disk, and has unsaved changes here."
+				+ "\n\nReplace the unsaved changes with what is on disk?", MessageDialog.QUESTION, 1, "Replace",
+				"Keep My Changes").open() == 0;
+	}
+
+	/**
 	 * Asks what to find, by default with a {@link FindDialog}; {@code null} if
 	 * the user cancels.
 	 *
