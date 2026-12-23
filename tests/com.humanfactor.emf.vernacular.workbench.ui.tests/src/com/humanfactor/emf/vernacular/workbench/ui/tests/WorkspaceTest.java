@@ -25,6 +25,7 @@ import java.util.List;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IResource;
+import org.eclipse.core.runtime.jobs.Job;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -42,6 +43,7 @@ import org.junit.jupiter.api.Test;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.ModelTableEditor;
+import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -316,6 +318,8 @@ class WorkspaceTest extends EditorTestCase {
 	void aProblemMarkerOpensItsSetting() throws Exception {
 		IFile file = shop("<language name=\"Shop\"/><tables name=\"Shop\"><columns xsi:type=\"vernacular:LabelColumn\"/>"
 				+ "<columns xsi:type=\"vernacular:FeatureColumn\" feature=\"nam\"/></tables>");
+		// The check in the background replaces the markers, so it has to be over first.
+		Job.getJobManager().join(FileCheckJob.FAMILY, null);
 		FileChecks.check(file);
 		IMarker marker = Arrays.stream(file.findMarkers(FileChecks.MARKER, false, IResource.DEPTH_ZERO))
 				.findFirst().orElseThrow();

@@ -141,7 +141,8 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 			}
 		};
 		getViewSite().getActionBars().getToolBarManager().add(pin);
-		FilesFollower.follow(viewer.getControl(), this::refresh);
+		FilesFollower.follow(viewer.getControl(), () -> input == null ? null : input.eClass().getEPackage(),
+				this::refresh);
 
 		getSite().getPage().addPostSelectionListener(selectionListener);
 		followCurrentSelection();

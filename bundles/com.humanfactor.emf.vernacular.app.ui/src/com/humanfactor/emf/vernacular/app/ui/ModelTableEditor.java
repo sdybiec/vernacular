@@ -82,7 +82,7 @@ public class ModelTableEditor extends DocumentEditor {
 			table.restoreState(saved);
 		}
 		table.getViewer().getControl().addDisposeListener(e -> table.saveState(getSettings(settings, true)));
-		FilesFollower.follow(table.getViewer().getControl(),
+		FilesFollower.follow(table.getViewer().getControl(), () -> owner.eClass().getEPackage(),
 				() -> table.setColumns(getTableColumns().getColumns(reference.getEReferenceType())));
 		return table.getViewer();
 	}

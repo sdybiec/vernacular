@@ -65,6 +65,11 @@ public final class ModelPackages {
 		return List.copyOf(scope.packages);
 	}
 
+	/** Whether two packages are the same or one is of the other's {@linkplain #of model}. */
+	public static boolean areRelated(EPackage one, EPackage other) {
+		return one == other || of(one).contains(other) || of(other).contains(one);
+	}
+
 	/**
 	 * Records that a package uses the others of its {@linkplain #of model}, so
 	 * that they find it. It can be called again, such as when more of a model has

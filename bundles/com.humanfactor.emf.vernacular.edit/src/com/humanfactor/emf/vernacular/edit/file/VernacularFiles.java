@@ -59,9 +59,28 @@ public final class VernacularFiles {
 	 */
 	public static FileSettings load(EPackage ePackage, URI... files) {
 		Objects.requireNonNull(ePackage);
+		FileSettings settings = check(ePackage, read(List.of(files)));
+		settings.register(List.of(files));
+		return settings;
+	}
+
+	/**
+	 * Reads the files a package's settings were {@linkplain #load loaded} from
+	 * again, and registers what is right in them, as {@link #registerValid} does.
+	 *
+	 * @throws VernacularFileException if a file cannot be read; what was
+	 *                                 registered stays then
+	 */
+	static FileSettings reload(EPackage ePackage, List<URI> files) {
+		FileSettings settings = checker(ePackage, read(files)).validResult();
+		settings.register(files);
+		return settings;
+	}
+
+	private static List<VernacularModel> read(List<URI> files) {
+		List<FileProblem> problems = new ArrayList<>();
 		ResourceSet resourceSet = newResourceSet();
 		List<VernacularModel> models = new ArrayList<>();
-		List<FileProblem> problems = new ArrayList<>();
 		for (URI file : files) {
 			try {
 				Resource resource = resourceSet.getResource(file, true);
@@ -79,7 +98,7 @@ public final class VernacularFiles {
 		if (!problems.isEmpty()) {
 			throw new VernacularFileException(problems);
 		}
-		return register(ePackage, models);
+		return models;
 	}
 
 	/**

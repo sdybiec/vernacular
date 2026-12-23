@@ -2080,9 +2080,12 @@ class, and the Vernacular Navigator by context. The tree by class is the [applic
 Changing a setting should show at once in the application being designed.
 
 1. **In the workbench.** The preview follows each valid change. Registering Librarian's file again
-   took about 3 ms, so it can happen on every change.
+   took about 3 ms, so it can happen on every change. `ApplicationPreview`, in the workbench's headless
+   bundle, copies the application's packages and registers copies of the edited files on them; the
+   Vernacular Preview view shows it. Placeholders are setting delegates on the copied features.
 2. **In the running application.** An application started for development watches its model files and
-   reloads them, keeping its open document, selection and unsaved changes.
+   reloads them, keeping its open document, selection and unsaved changes. `FileReloader` does this,
+   and `ModelWorkbenchAdvisor` starts it when Eclipse runs in development mode, as the IDE starts it.
 3. **With real data.** The preview opens a document that the developer chooses, read-only, and shows
    objects made up from the model until then.
 
@@ -2094,6 +2097,9 @@ Changing a setting should show at once in the application being designed.
   navigator, tables, tree tables, forms, properties, selection views, Find and diagrams then show
   the change, keeping the selection, the expanded nodes, the page or tab showing, column widths
   and sorting, and where a diagram's nodes are.
+- **Only its own model's files matter to a view.** In the IDE, the workbench's files and those of the
+  application being previewed are registered side by side, so a change to one leaves views of the
+  other alone, such as the form being typed in.
 - **What is right applies.** `VernacularFiles.registerValid` (`registerValidVernacularFiles` in the
   browser) leaves out only the smallest thing a mistake is in: one column, field, decorator,
   filter, action, diagram or tab reference, or a page's condition. `FileSettings.getProblems()`

@@ -320,7 +320,7 @@ public abstract class ModelNavigator extends ViewPart
 		tabChanged();
 		showBranch();
 		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getShownDocument);
-		FilesFollower.follow(folder, this::filesChanged);
+		FilesFollower.follow(folder, () -> shown() == null ? null : getNavigatedClass().getEPackage(), this::filesChanged);
 	}
 
 	private List<Tab> tabsNow() {

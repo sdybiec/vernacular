@@ -17,6 +17,12 @@
             category="com.humanfactor.emf.vernacular"
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator"/>
+      <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.preview"
+            name="Vernacular Preview"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.PreviewView"/>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective

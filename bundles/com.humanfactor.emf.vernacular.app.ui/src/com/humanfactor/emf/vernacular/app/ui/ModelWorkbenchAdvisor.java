@@ -11,6 +11,8 @@ package com.humanfactor.emf.vernacular.app.ui;
 
 import java.util.List;
 
+import org.eclipse.core.runtime.ILog;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.swt.graphics.Point;
@@ -25,6 +27,7 @@ import org.eclipse.ui.application.WorkbenchWindowAdvisor;
 import org.osgi.framework.FrameworkUtil;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.edit.file.FileReloader;
 
 /**
  * Runs a single-document model application: one window on one
@@ -38,6 +41,10 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
  */
 public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 
+	/** The system property that says whether to load model files again as they are saved: see {@link #reloadsFiles()}. */
+	public static final String RELOAD_PROPERTY = "com.humanfactor.emf.vernacular.reload";
+
+	private FileReloader reloader;
 	private final ModelDocument document;
 	private final String applicationName;
 	private final String perspectiveId;
@@ -174,6 +181,20 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		PreferencePages.useWorkbenchStore(preferenceQualifier(applicationName));
 		// Other users' commits to a shared model reach the views on the display thread.
 		DocumentHost.deliverOn(document, configurer.getWorkbench().getDisplay());
+		if (reloadsFiles()) {
+			reloader = FileReloader.start(configurer.getWorkbench().getDisplay()::asyncExec,
+					problem -> ILog.of(ModelWorkbenchAdvisor.class).warn("Model file: " + problem));
+		}
+	}
+
+	/**
+	 * Whether the application loads its Vernacular model files again as they are
+	 * saved: by default when it is started from the IDE. The system property
+	 * {@value #RELOAD_PROPERTY}, {@code true} or {@code false}, says otherwise.
+	 */
+	protected boolean reloadsFiles() {
+		String set = System.getProperty(RELOAD_PROPERTY);
+		return set == null ? Platform.inDevelopmentMode() : Boolean.parseBoolean(set);
 	}
 
 	/** The preference node an application's values are kept under. */
@@ -207,6 +228,9 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	@Override
 	public void postShutdown() {
 		documentActions.dispose();
+		if (reloader != null) {
+			reloader.close();
+		}
 		if (running == this) {
 			running = null;
 		}

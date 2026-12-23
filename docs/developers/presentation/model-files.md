@@ -152,6 +152,8 @@ context below it, and the form of whatever is selected beside it.
 - **Vernacular Navigator** (*Window > Show View > Other > Vernacular*) shows the same file by context: all
   labels together, all forms together. What is selected there shows in the editor's form too.
 - Double-clicking a problem on a model file selects the setting it is about.
+- **Vernacular Preview**, a view in the same place, shows the application as its users will see it: see
+  [below](#previewing-the-application).
 - *Window > Perspective > Open Perspective > Other > Vernacular* arranges these together. The editor works
   in any perspective.
 
@@ -165,6 +167,44 @@ changes, the editor asks first.
 **Open With > Text Editor** always works, and is the way to repair a file that isn't valid XML. Saving
 from the editor keeps the file's encoding and line endings, but lays it out again and removes XML
 comments, so it warns before saving a file that has them. A file without changes isn't written.
+
+### Previewing the application
+
+The **Vernacular Preview** shows the navigator of the application whose model file you edited last,
+with the form of what is selected there and the table of the list it is in. Each change to the file
+shows at once, saved or not, and so does Undo. What is selected and expanded stays.
+
+- It starts with **objects made up from the model**: a few in every list, of every class it can hold.
+  Their values vary, and some references are left empty, so conditions hold for some objects and not
+  for others. You can change them to see what follows; nothing is saved. The list at the top left
+  chooses which class is the root, and **Made-up Objects** makes them afresh.
+- **Open Document...** shows one of the application's own documents instead, read-only. It has to be XMI
+  of the current model version, since upgrading one takes the application's code.
+- **None of the application's code runs.** A value that a `Behavior` computes is a placeholder, and the view
+  names those features. A data type that only the application can convert shows the text stored.
+- A setting with a mistake is left out until it is right, and the view counts them. While the file
+  can't be read, the preview stays as it was.
+
+The preview doesn't show diagrams, wizards, object actions or problems.
+
+### In the running application
+
+An application that you start from the IDE also watches its model files, and the `.properties` files
+beside them. When you save one, its open views show the change within a second or so. The open
+document, its unsaved changes and the selection stay. Mistakes are left out and written to the error
+log.
+
+An installed application doesn't watch them. To choose for yourself, start it with
+`-Dcom.humanfactor.emf.vernacular.reload=true` or `false` among the VM arguments, or override
+`ModelWorkbenchAdvisor.reloadsFiles()`. An application without that advisor can use `FileReloader`:
+
+```java
+FileReloader reloader = FileReloader.start(display::asyncExec, System.err::println);
+```
+
+It watches the files that `VernacularFiles.load` read, so a file that wasn't there when the application
+started needs a restart. So does a changed image under the same name, a preference page for a new
+preference, and a wizard that is already open.
 
 ## Updating a file to a new model version
 
