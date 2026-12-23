@@ -10,6 +10,10 @@
             id="com.humanfactor.emf.vernacular.app.ui.tests.other"
             name="Other"
             class="com.humanfactor.emf.vernacular.app.ui.tests.TestNavigator"/>
+      <view
+            id="com.humanfactor.emf.vernacular.app.ui.tests.following"
+            name="Following Navigator"
+            class="com.humanfactor.emf.vernacular.app.ui.tests.FollowingNavigator"/>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective

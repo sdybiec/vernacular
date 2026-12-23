@@ -9,6 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.app.ui;
 
+import org.eclipse.ui.actions.ActionFactory;
+import org.eclipse.ui.IActionBars;
+import org.eclipse.ui.IWorkbenchPartConstants;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -76,7 +79,10 @@ import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
  * Each tab has the {@link EditorContextMenu}, with New Child on an empty tab
  * adding to the tab's list, and drag and drop. The navigator shows the
  * document's dirty state and saves it. Subclass it to give it the
- * application's document, and register the subclass as a view:
+ * application's document, and register the subclass as a view. Where several
+ * documents can be open, don't give it one: it then shows that of the editor
+ * used last ({@link ShownDocument}), and keeps each document's tab, selection
+ * and expanded elements while the user works in another.
  *
  * <pre>
  * public class LibraryNavigator extends ModelNavigator {
@@ -103,6 +109,19 @@ public abstract class ModelNavigator extends ViewPart
 			openTabInTables();
 		}
 	};
+	/** Shown while there is no document, in a navigator that follows the editors. */
+	public static final String NO_DOCUMENT = "Open a model to see it here.";
+
+	/** The document this navigator listens to, or {@code null}. */
+	private ModelDocument document;
+	/** Which document to show, where the subclass doesn't say. */
+	private ShownDocument followed;
+	/** How the trees of open documents not showing now were left. */
+	private final Map<ModelDocument, TreeState> left = new HashMap<>();
+
+	private record TreeState(Tab tab, ISelection selection, List<Object> expanded) {
+	}
+
 	private final List<TreeViewer> viewers = new ArrayList<>();
 	private final List<EditorContextMenu> menus = new ArrayList<>();
 	private final SelectionProvider selectionProvider = new SelectionProvider();
@@ -138,13 +157,19 @@ public abstract class ModelNavigator extends ViewPart
 	private final List<IAction> filterActions = new ArrayList<>();
 	private com.humanfactor.emf.vernacular.edit.Interaction objectInteraction;
 
-	/** The application's document. */
-	protected abstract ModelDocument getDocument();
+	/**
+	 * The application's document, or {@code null}, the default, to show the
+	 * document of the editor used last. It doesn't change from one to the other.
+	 */
+	protected ModelDocument getDocument() {
+		return null;
+	}
 
 	/**
 	 * The document this navigator shows: its window's, if the window was
 	 * {@linkplain ModelWorkbenchAdvisor#openWindow opened on a document} such
-	 * as a past commit's model, else {@link #getDocument()}.
+	 * as a past commit's model, else {@link #getDocument()}, else that of the
+	 * editor used last; {@code null} if there is none.
 	 */
 	public ModelDocument getShownDocument() {
 		return shown();
@@ -153,7 +178,11 @@ public abstract class ModelNavigator extends ViewPart
 	private ModelDocument shown() {
 		ModelDocument own = getSite() == null ? null
 				: ModelWorkbenchAdvisor.getWindowDocument(getSite().getWorkbenchWindow());
-		return own != null ? own : getDocument();
+		if (own != null) {
+			return own;
+		}
+		ModelDocument given = getDocument();
+		return given != null || followed == null ? given : followed.get();
 	}
 
 	private com.humanfactor.emf.vernacular.edit.Interaction interaction() {
@@ -251,7 +280,7 @@ public abstract class ModelNavigator extends ViewPart
 
 	private void openTabInTables() {
 		Tab tab = getShowingTab();
-		if (tab == null || !shown().isOpen()) {
+		if (tab == null || shown() == null || !shown().isOpen()) {
 			return;
 		}
 		for (EReference reference : tab.references()) {
@@ -266,7 +295,7 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public EditingDomain getEditingDomain() {
-		return shown().getEditingDomain();
+		return shown() == null ? null : shown().getEditingDomain();
 	}
 
 	private AdapterFactory adapterFactory() {
@@ -275,17 +304,53 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public void createPartControl(Composite parent) {
-		ModelDocument document = shown();
+		if (getDocument() == null) {
+			followed = new ShownDocument(getSite().getPage(), this::documentChanged);
+		}
+		document = shown();
 		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
-		createTabs(getNavigatorTabs().getTabs(getNavigatedClass()));
+		createTabs(tabsNow());
 		folder.addListener(SWT.Selection, e -> tabChanged());
 		getSite().setSelectionProvider(selectionProvider);
 		createFilterMenu();
-		document.addListener(documentListener);
-		setInput(getNavigatedRoot());
+		if (document != null) {
+			document.addListener(documentListener);
+			setInput(getNavigatedRoot());
+		}
 		tabChanged();
 		showBranch();
+		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getShownDocument);
 		FilesFollower.follow(folder, this::filesChanged);
+	}
+
+	private List<Tab> tabsNow() {
+		return shown() == null ? List.of() : getNavigatorTabs().getTabs(getNavigatedClass());
+	}
+
+	/** Shows the document of the editor used last, as it was left, in place of another. */
+	private void documentChanged() {
+		if (folder == null || folder.isDisposed() || shown() == document) {
+			return;
+		}
+		if (document != null) {
+			document.removeListener(documentListener);
+			if (document.isOpen()) {
+				left.put(document, treeState());
+			}
+		}
+		left.keySet().removeIf(other -> !other.isOpen());
+		document = shown();
+		objectInteraction = null;
+		replaceFilterMenu();
+		if (document != null) {
+			document.addListener(documentListener);
+			domainChanged();
+		}
+		replaceTabs(tabsNow(), left.remove(document));
+		showBranch();
+		firePropertyChange(PROP_DIRTY);
+		// The Problems view lists the problems of the model shown now.
+		firePropertyChange(IWorkbenchPartConstants.PROP_INPUT);
 	}
 
 	private void createTabs(List<Tab> newTabs) {
@@ -316,20 +381,33 @@ public abstract class ModelNavigator extends ViewPart
 	 * expanded. The trees themselves refresh through the presentation.
 	 */
 	private void filesChanged() {
+		if (shown() == null) {
+			return;
+		}
+		replaceFilterMenu();
+		List<Tab> now = tabsNow();
+		if (!now.equals(tabs)) {
+			replaceTabs(now, treeState());
+		}
+	}
+
+	private void replaceFilterMenu() {
 		IMenuManager menu = getViewSite().getActionBars().getMenuManager();
 		filterActions.forEach(action -> menu.remove(action.getId()));
 		filterActions.clear();
 		createFilterMenu();
-		List<Tab> now = getNavigatorTabs().getTabs(getNavigatedClass());
-		if (now.equals(tabs)) {
-			return;
-		}
-		Tab showing = getShowingTab();
-		ISelection selection = selectionProvider.getSelection();
+	}
+
+	private TreeState treeState() {
 		List<Object> expanded = new ArrayList<>();
 		for (TreeViewer viewer : viewers) {
 			expanded.addAll(List.of(viewer.getExpandedElements()));
 		}
+		return new TreeState(getShowingTab(), selectionProvider.getSelection(), expanded);
+	}
+
+	/** Makes the tabs afresh for the document shown now, and shows them as they were left, if they were. */
+	private void replaceTabs(List<Tab> now, TreeState state) {
 		folder.setRedraw(false);
 		try {
 			for (CTabItem item : folder.getItems()) {
@@ -339,9 +417,14 @@ public abstract class ModelNavigator extends ViewPart
 			viewers.clear();
 			menus.clear();
 			createTabs(now);
-			setInput(getNavigatedRoot());
-			for (TreeViewer viewer : viewers) {
-				viewer.setExpandedElements(expanded.toArray());
+			if (document != null) {
+				setInput(getNavigatedRoot());
+			}
+			Tab showing = state == null ? null : state.tab();
+			if (state != null) {
+				for (TreeViewer viewer : viewers) {
+					viewer.setExpandedElements(state.expanded().toArray());
+				}
 			}
 			if (showing != null) {
 				tabs.stream().filter(tab -> tab.equals(showing)).findFirst()
@@ -349,8 +432,8 @@ public abstract class ModelNavigator extends ViewPart
 						.ifPresent(this::showTab);
 			}
 			tabChanged();
-			if (getViewer() != null) {
-				getViewer().setSelection(selection);
+			if (state != null && getViewer() != null) {
+				getViewer().setSelection(state.selection());
 			}
 		} finally {
 			folder.setRedraw(true);
@@ -359,6 +442,10 @@ public abstract class ModelNavigator extends ViewPart
 
 	/** Shows the shared model's branch above the tree, if its repository has branches. */
 	private void showBranch() {
+		if (shown() == null) {
+			setContentDescription(NO_DOCUMENT);
+			return;
+		}
 		String branch = shown().getBranch();
 		setContentDescription(branch == null ? "" : "Branch " + branch);
 	}
@@ -469,6 +556,9 @@ public abstract class ModelNavigator extends ViewPart
 
 	/** The presentation adapter factory under any decorating factories, such as validation's. */
 	private PresentationAdapterFactory presentationFactory() {
+		if (shown() == null) {
+			return null;
+		}
 		AdapterFactory factory = adapterFactory();
 		while (!(factory instanceof PresentationAdapterFactory)
 				&& factory instanceof org.eclipse.emf.edit.provider.DecoratorAdapterFactory decorator) {
@@ -522,6 +612,13 @@ public abstract class ModelNavigator extends ViewPart
 		int index = viewers.indexOf(viewer);
 		if (index >= 0) {
 			menus.get(index).setGlobalActionHandlers(getViewSite().getActionBars());
+		} else {
+			IActionBars bars = getViewSite().getActionBars();
+			for (ActionFactory action : List.of(ActionFactory.UNDO, ActionFactory.REDO, ActionFactory.CUT,
+					ActionFactory.COPY, ActionFactory.PASTE, ActionFactory.DELETE)) {
+				bars.setGlobalActionHandler(action.getId(), null);
+			}
+			bars.updateActionBars();
 		}
 	}
 
@@ -539,10 +636,13 @@ public abstract class ModelNavigator extends ViewPart
 	 */
 	@Override
 	public <T> T getAdapter(Class<T> type) {
-		if (type == ModelDocument.class && shown() != null) {
+		if (shown() == null) {
+			return super.getAdapter(type);
+		}
+		if (type == ModelDocument.class) {
 			return type.cast(shown());
 		}
-		if (type == IPropertySheetPage.class && shown() != null) {
+		if (type == IPropertySheetPage.class) {
 			return type.cast(createPropertySheetPage());
 		}
 		if (type == com.humanfactor.emf.vernacular.edit.Interaction.class) {
@@ -636,7 +736,12 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public void dispose() {
-		shown().removeListener(documentListener);
+		if (followed != null) {
+			followed.dispose();
+		}
+		if (document != null) {
+			document.removeListener(documentListener);
+		}
 		super.dispose();
 	}
 
@@ -644,11 +749,14 @@ public abstract class ModelNavigator extends ViewPart
 
 	@Override
 	public boolean isDirty() {
-		return shown().isDirty();
+		return shown() != null && shown().isDirty();
 	}
 
 	@Override
 	public void doSave(IProgressMonitor monitor) {
+		if (shown() == null) {
+			return;
+		}
 		Diagnostic diagnostic = shown().save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
@@ -677,15 +785,21 @@ public abstract class ModelNavigator extends ViewPart
 		return false;
 	}
 
-	/** The document, shared with every editor showing part of it. */
+	/**
+	 * The document, shared with every editor showing part of it. None where the
+	 * navigator follows the editors: they keep their documents open, so the
+	 * workbench asks about unsaved changes when they close, whatever this shows.
+	 */
 	@Override
 	public Saveable[] getSaveables() {
-		return shown().isOpen() ? new Saveable[] { new DocumentSaveable(shown()) } : new Saveable[0];
+		return getDocument() == null && followed != null ? new Saveable[0] : getActiveSaveables();
 	}
 
+	/** The document shown, which Save saves while the navigator is active. */
 	@Override
 	public Saveable[] getActiveSaveables() {
-		return getSaveables();
+		return shown() != null && shown().isOpen() ? new Saveable[] { new DocumentSaveable(shown()) }
+				: new Saveable[0];
 	}
 
 	/** Forwards the selection of the tab that is showing. */

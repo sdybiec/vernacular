@@ -68,10 +68,14 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 	private CommandStack stack;
 	private ValidationTracker tracker;
 	private boolean refreshPending;
+	private PartActions actions;
 
 	private final ISelectionListener selectionListener = this::selectionChanged;
 
-	private final CommandStackListener commandStackListener = event -> scheduleRefresh();
+	private final CommandStackListener commandStackListener = event -> {
+		actions.update();
+		scheduleRefresh();
+	};
 
 	private final ValidationListener validationListener = new ValidationListener() {
 		@Override
@@ -83,11 +87,13 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
 		public void opened(ModelDocument opened) {
+			listenTo(opened.getEditingDomain().getCommandStack());
 			show(opened, null);
 		}
 
 		@Override
 		public void closed(ModelDocument closed) {
+			listenTo(closed.getEditingDomain().getCommandStack());
 			show(closed, null);
 		}
 
@@ -115,6 +121,9 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 		nothing = new Label(area, SWT.WRAP);
 		nothing.setText(ModelSelectionView.NOTHING_SELECTED);
 		setContentDescription(ModelSelectionView.NOTHING_SELECTED);
+
+		actions = new PartActions(getViewSite().getActionBars(), area);
+		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getDocument);
 
 		pin = new Action("Pin to This Object", IAction.AS_CHECK_BOX) {
 			@Override
@@ -256,6 +265,7 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 		if (stack != null) {
 			stack.addCommandStackListener(commandStackListener);
 		}
+		actions.setDocument(newStack == null ? null : document);
 	}
 
 	private void updateDescription() {
@@ -343,6 +353,9 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 	@Override
 	public void dispose() {
 		getSite().getPage().removePostSelectionListener(selectionListener);
+		if (actions != null) {
+			actions.dispose();
+		}
 		unhook();
 		document = null;
 		super.dispose();

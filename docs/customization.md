@@ -1970,9 +1970,13 @@ one document per window, where an IDE has many open files.
 - **The IDE editor.** An editor for `.vernacular` files, each open file with its own document, undo
   history and dirty state. It reads the workspace's `.ecore` and GenModel and follows their changes,
   saves through the workspace so that the existing problem markers update, and asks before replacing
-  unsaved changes when the file changes on disk. This means separating Vernacular's views from the
-  application shell, which owns the File menu and the window's document today; applications gain the
-  same freedom.
+  unsaved changes when the file changes on disk.
+- **Views without the application shell.** `ModelWorkbenchAdvisor` owns an application's File menu
+  and its one document. Vernacular's views don't need it: a navigator given no document shows that
+  of the editor used last, and the other views, Save, Undo and Find follow the same document. The
+  editors hold the documents open, not the navigator, so the workbench asks about unsaved changes
+  when a model's last editor closes. Applications gain the same freedom. Opening a past commit in a
+  window of its own still takes the shell.
 - **The perspective.** The Vernacular perspective arranges the editor with the navigator, form,
   problems and preview. It is a convenience: the editor works in any perspective.
 - **The preview.** Shows the application's navigator, a form and a table, over a sample document or

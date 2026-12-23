@@ -154,6 +154,7 @@ public abstract class DocumentEditor extends EditorPart
 		getSite().registerContextMenu(manager, viewer);
 		getSite().setSelectionProvider(viewer);
 		menu.setGlobalActionHandlers(getEditorSite().getActionBars());
+		PartActions.addFind(getEditorSite().getActionBars(), getSite(), this::getDocument);
 		document.addListener(documentListener);
 		domain.getCommandStack().addCommandStackListener(commandStackListener);
 	}

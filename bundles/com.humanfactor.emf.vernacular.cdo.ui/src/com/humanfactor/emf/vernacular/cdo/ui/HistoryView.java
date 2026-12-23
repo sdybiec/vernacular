@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.cdo.ui;
 
+import com.humanfactor.emf.vernacular.app.ui.DocumentHost;
+import com.humanfactor.emf.vernacular.app.ui.ShownDocument;
 import java.util.List;
 
 import org.eclipse.emf.common.util.Diagnostic;
@@ -144,7 +146,7 @@ public class HistoryView extends ViewPart {
 		getSite().setSelectionProvider(viewer);
 
 		getSite().getPage().addPostSelectionListener(selectionListener);
-		show(ModelWorkbenchAdvisor.documentOf(getSite().getWorkbenchWindow()), null);
+		show(ShownDocument.of(getSite().getPage()), null);
 		IWorkbenchPart active = getSite().getPage().getActivePart();
 		if (active != null && active != this && active.getSite().getSelectionProvider() != null) {
 			selectionChanged(active, active.getSite().getSelectionProvider().getSelection());
@@ -351,9 +353,7 @@ public class HistoryView extends ViewPart {
 
 	private void showError(String title, Diagnostic diagnostic) {
 		Shell shell = getSite().getShell();
-		ModelWorkbenchAdvisor advisor = ModelWorkbenchAdvisor.getRunning();
-		Interaction interaction = advisor != null ? advisor.getDocumentActions().getInteraction()
-				: Interaction.dialogs();
+		Interaction interaction = DocumentHost.getInteraction(present());
 		interaction.showError(shell, title, diagnostic);
 	}
 

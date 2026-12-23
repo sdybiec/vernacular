@@ -9,7 +9,6 @@
  */
 package com.humanfactor.emf.vernacular.app.ui;
 
-import java.util.List;
 
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
@@ -25,14 +24,12 @@ import org.eclipse.jface.viewers.IBaseLabelProvider;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.ITreeContentProvider;
-import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
@@ -55,7 +52,9 @@ import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
  * depends on other objects stays current, and clears when its object is
  * deleted or the model closes;</li>
  * <li>can be pinned to keep showing one object;</li>
- * <li>opens an element by selecting it in the part the selection came from;</li>
+ * <li>opens an element by selecting it in the part the selection came from, or
+ * in the navigator if that part has closed or shows another document;</li>
+ * <li>undoes and redoes in its document;</li>
  * <li>is a selection provider, so the Properties view follows it too.</li>
  * </ul>
  */
@@ -72,10 +71,14 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 	private ModelLabelProvider labels;
 	private CommandStack stack;
 	private boolean refreshPending;
+	private PartActions actions;
 
 	private final ISelectionListener selectionListener = this::selectionChanged;
 
-	private final CommandStackListener commandStackListener = event -> scheduleRefresh();
+	private final CommandStackListener commandStackListener = event -> {
+		actions.update();
+		scheduleRefresh();
+	};
 
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
@@ -125,6 +128,8 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 		viewer.setUseHashlookup(true);
 		viewer.addOpenListener(event -> open(event.getSelection()));
 		getSite().setSelectionProvider(viewer);
+		actions = new PartActions(getViewSite().getActionBars(), viewer.getControl());
+		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getDocument);
 		setContentDescription(NOTHING_SELECTED);
 
 		pin = new Action("Pin to This Object", IAction.AS_CHECK_BOX) {
@@ -219,6 +224,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 		if (stack != null) {
 			stack.addCommandStackListener(commandStackListener);
 		}
+		actions.setDocument(newStack == null ? null : document);
 	}
 
 	private void updateDescription() {
@@ -253,16 +259,9 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 	}
 
 	private void open(ISelection selection) {
-		if (source == null || source.getSite().getPage() == null
-				|| !(selection instanceof IStructuredSelection structured)
-				|| !(structured.getFirstElement() instanceof EObject object)) {
-			return;
-		}
-		ISetSelectionTarget target = source instanceof ISetSelectionTarget direct ? direct
-				: source.getAdapter(ISetSelectionTarget.class);
-		if (target != null) {
-			source.getSite().getPage().activate(source);
-			target.selectReveal(new StructuredSelection(List.of(object)));
+		if (document != null && selection instanceof IStructuredSelection structured
+				&& structured.getFirstElement() instanceof EObject object) {
+			ShownDocument.reveal(getSite().getPage(), document, object, source);
 		}
 	}
 
@@ -320,6 +319,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 	public void dispose() {
 		getSite().getPage().removePostSelectionListener(selectionListener);
 		if (viewer != null) {
+			actions.dispose();
 			unhook();
 		}
 		document = null;

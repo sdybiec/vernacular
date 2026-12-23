@@ -25,6 +25,36 @@ public class LibraryNavigator extends ModelNavigator {
 navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
 ```
 
+## Several documents in one window
+
+Vernacular's views also work without `ModelWorkbenchAdvisor`, such as in the Eclipse IDE, where
+many models can be open at once, each in an editor with its own document. Give the navigator no
+document, and it shows that of the editor used last:
+
+```java
+public class LibraryNavigator extends ModelNavigator {
+    // no getDocument(): follows the editors
+}
+```
+
+It keeps each document's tab, selection and expanded elements while the user works in another, and
+is empty while no model is open. Save, Undo and Find in it act on the document it shows. The
+Contents, References, Form, Properties and Model Problems views follow in the same way, and opening
+a match in the Find view, or an element in another view, first shows its document.
+
+An editor takes part if it adapts to `ModelDocument`, as every `DocumentEditor` does.
+`ShownDocument` gives views of your own the same answer, and tells them when it changes. Whatever
+opens a document also connects and closes it:
+
+```java
+DocumentHost.connect(document, getSite(), Interaction.dialogs());   // on the display thread
+```
+
+`connect` says who answers the document's questions, such as whether to upgrade an old model, and
+reports other users' changes on the display thread. Close the document only when the last editor
+showing it has closed: table editors opened from the navigator show it too, and the workbench asks
+about unsaved changes when the last of them closes.
+
 ## Order, filters and hidden classes
 
 A many-valued reference's objects can be **ordered** in the tree by the label, by a feature or
