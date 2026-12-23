@@ -147,6 +147,11 @@ public final class SetValues {
 		return id.isEmpty() ? "action" : id;
 	}
 
+	/** Whether an action can set a feature: a single-valued, changeable attribute. */
+	public static boolean isSettable(EStructuralFeature feature) {
+		return feature instanceof EAttribute && !feature.isMany() && feature.isChangeable();
+	}
+
 	private static Map<EAttribute, Object> assignments(EClass eClass, String values) {
 		Map<EAttribute, Object> assignments = new LinkedHashMap<>();
 		for (String assignment : values.split(",")) {
@@ -161,7 +166,7 @@ public final class SetValues {
 			String name = assignment.substring(0, equals).strip();
 			String literal = assignment.substring(equals + 1).strip();
 			EStructuralFeature feature = eClass.getEStructuralFeature(name);
-			if (!(feature instanceof EAttribute attribute) || attribute.isMany() || !attribute.isChangeable()) {
+			if (!(feature instanceof EAttribute attribute) || !isSettable(feature)) {
 				throw new IllegalArgumentException(eClass.getName() + " has no single, changeable attribute '" + name
 						+ "' to set");
 			}

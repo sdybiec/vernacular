@@ -517,7 +517,7 @@ Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-w
 | ✅ | Models of several packages, each with its own model file, and feature maps, on both platforms |
 | ✅ | Vernacular's views without the application shell: several documents in a window |
 | ✅ | The IDE editor for `.vernacular` files, and the Vernacular perspective |
-| | Editors with content assist for paths, conditions and templates |
+| ✅ | Editors with content assist for paths, conditions and templates |
 | | The preview, which follows each change, and running applications that reload their model files |
 | | Librarian's model file edited in the workbench in CI, and the documentation |
 

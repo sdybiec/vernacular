@@ -21,6 +21,7 @@ import org.eclipse.jface.viewers.ColorCellEditor;
 import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.events.KeyEvent;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
@@ -30,6 +31,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Layout;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
@@ -77,7 +79,9 @@ public final class ValueCellEditors {
 				: new ColorCellEditor(parent);
 		case SUGGEST -> new SuggestionCellEditor(parent, edited.getSuggestions());
 		// A slider is typed in its display format in a cell.
-		case TEXT, MULTI_LINE, SLIDER -> edited.isStoredText() || feature.isMany() ? null
+		case TEXT, MULTI_LINE, SLIDER -> edited.hasAssist() && !feature.isMany()
+				? new AssistedCellEditor(parent, edited, descriptor.getDisplayName(object))
+				: edited.isStoredText() || feature.isMany() ? null
 				: text(parent, edited, descriptor.getDisplayName(object));
 		case DATE -> edited.isStoredText() || feature.isMany() ? null
 				: new DateCellEditor(parent, edited, descriptor.getDisplayName(object));
@@ -243,6 +247,55 @@ public final class ValueCellEditors {
 		protected void doSetValue(Object value) {
 			int number = value instanceof Number whole ? (int) whole.longValue() : spinner.getMinimum();
 			spinner.setSelection(Math.min(spinner.getMaximum(), Math.max(spinner.getMinimum(), number)));
+		}
+	}
+
+	/** Text that shows what can go where the caret is, as a form's field does. */
+	static final class AssistedCellEditor extends FormattedTextCellEditor {
+
+		private final EditedValue assisted;
+		private AssistedText assist;
+
+		AssistedCellEditor(Composite parent, EditedValue edited, String label) {
+			super(parent, edited, label, SWT.SINGLE, true);
+			this.assisted = edited;
+			create(parent);
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			Control control = super.createControl(parent);
+			assist = AssistedText.on(text, assisted, () -> {
+				if (isActivated()) {
+					super.focusLost();
+				}
+			});
+			return control;
+		}
+
+		AssistedText getAssist() {
+			return assist;
+		}
+
+		/** The list takes the focus when it is clicked. */
+		@Override
+		protected void focusLost() {
+			if (!assist.isOpen()) {
+				super.focusLost();
+			}
+		}
+
+		/** Escape closes only the list. */
+		@Override
+		protected void keyReleaseOccured(KeyEvent event) {
+			if (!assist.isOpen()) {
+				super.keyReleaseOccured(event);
+			}
+		}
+
+		@Override
+		protected boolean dependsOnExternalFocusListener() {
+			return false;
 		}
 	}
 

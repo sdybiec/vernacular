@@ -242,7 +242,14 @@ public final class ValueFields {
 	 */
 	private static ValueField textual(ValueField field, Control control, TextAccess shown, TextAccess bound,
 			Runnable changed, Commit commit) {
+		return textual(field, control, shown, bound, changed, commit, null);
+	}
+
+	/** @param assisted the value whose completions a text field shows, or {@code null} */
+	private static ValueField textual(ValueField field, Control control, TextAccess shown, TextAccess bound,
+			Runnable changed, Commit commit, EditedValue assisted) {
 		String[] last = { shown.get() };
+		boolean assists = assisted != null && assisted.hasAssist() && control instanceof Text;
 		if (commit == Commit.EACH_CHANGE) {
 			control.addListener(SWT.Modify, e -> {
 				bound.set(shown.get());
@@ -257,8 +264,18 @@ public final class ValueFields {
 					changed.run();
 				}
 			};
-			control.addListener(SWT.DefaultSelection, e -> hand.run());
-			control.addListener(SWT.FocusOut, e -> hand.run());
+			AssistedText assist = assists ? AssistedText.on((Text) control, assisted, hand).withHint() : null;
+			Runnable unlessListed = assist == null ? hand : () -> {
+				if (!assist.isOpen()) {
+					hand.run();
+				}
+			};
+			control.addListener(SWT.DefaultSelection, e -> unlessListed.run());
+			control.addListener(SWT.FocusOut, e -> unlessListed.run());
+		}
+		if (assists && commit == Commit.EACH_CHANGE) {
+			AssistedText.on((Text) control, assisted, () -> {
+			}).withHint();
 		}
 		return field.onRefresh(() -> {
 			boolean typing = commit == Commit.ON_LEAVE && control.isFocusControl() && !shown.get().equals(last[0]);
@@ -278,7 +295,8 @@ public final class ValueFields {
 		if ((style & SWT.MULTI) != 0) {
 			GridDataFactory.fillDefaults().hint(SWT.DEFAULT, text.getLineHeight() * 4).applyTo(text);
 		}
-		return textual(new ValueField(text, text), text, access(text), access(binding), changed, commit);
+		return textual(new ValueField(text, text), text, access(text), access(binding), changed, commit,
+				binding.getEditing());
 	}
 
 	private static ValueField suggest(Composite parent, Binding binding, Collection<String> suggestions,

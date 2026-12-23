@@ -2142,7 +2142,7 @@ registry of editors in code yet, only the names in the model file, so there is n
   `Behavior`'s derived value can have a function that sets it, and forms then edit it.
 
 The workbench picks classes, features, enums, literals, tab references and page features this way. A
-column or field can also be a path, so it stays text with suggestions until the editors with content assist.
+column or field can also be a path, so it stays text, with [content assist](#content-assist).
 
 #### The application as the domain
 
@@ -2184,6 +2184,27 @@ customize them, and their `entries` in the file.
 The workbench opens the files that lie beside the open one and describe the model's other packages, in
 the same document, so one Undo and one Save cover them all. It doesn't yet find them anywhere else in a
 project, or create one for a package that has none.
+
+#### Content assist
+
+Text that isn't a single name is completed as it is typed: paths, conditions, label templates, a
+feature's order and the values an action sets.
+
+- **Completions are headless.** `TextAssist` gives the completions of a text at a caret, for the object
+  being edited; `ValueEditor.withAssist` adds one to a text editor. Forms, wizards and the cells of
+  tables and the property sheet then show them, so any application can complete its own texts.
+- **They follow the parsers.** `ExpressionAssist` splits the text before the caret as `Condition`,
+  `LabelTemplate` and the others do, and offers what they accept there. Its test takes valid texts
+  and checks that each word in them is offered while it is typed. Where the text before the caret
+  is wrong, nothing is offered, and the checker says why.
+- **Each setting knows its class.** `ModelFileValueEditors`, in the workbench's headless bundle, has
+  the class each setting is about: the entry's own, the rows' for a tree column, the values' for an
+  order, and for a style in a diagram, its node's or its line's source.
+- **The list doesn't hand anything over.** Accepting a completion is still typing. Escape closes the
+  list and nothing else, and leaving the field by way of the list is one change.
+
+Colors, and names of value editors and of code, stay plain text. The browser has no editor for
+model files, so it has no content assist.
 
 #### The IDE editor
 

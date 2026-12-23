@@ -76,6 +76,7 @@ import com.humanfactor.emf.vernacular.model.provider.VernacularItemProviderAdapt
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.ModelFileValueEditors;
 import com.humanfactor.emf.vernacular.workbench.DesignItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 

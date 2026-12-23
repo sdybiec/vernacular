@@ -228,6 +228,15 @@ public final class LabelTemplate implements ComputedText {
 		}
 	}
 
+	/** The styles whose tags can stand inside those of the given ones, such as {@code bold}. */
+	public static List<String> stylesInside(List<String> open) {
+		List<StyleName> outer = open.stream().map(StyleName::of).filter(java.util.Objects::nonNull).toList();
+		return java.util.Arrays.stream(StyleName.values())
+				.filter(style -> outer.stream().allMatch(
+						each -> each != style && each.color == null && style.color == null))
+				.map(StyleName::tag).toList();
+	}
+
 	/** The names of the preferences the template shows, as {@code {$name}}. */
 	public Set<String> getPreferences() {
 		Set<String> found = new java.util.LinkedHashSet<>();

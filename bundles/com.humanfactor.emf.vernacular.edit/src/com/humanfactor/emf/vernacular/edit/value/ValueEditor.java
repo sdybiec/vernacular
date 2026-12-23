@@ -16,6 +16,8 @@ import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EObject;
 
+import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
+
 /**
  * How one kind of value is edited, independent of any user interface: the
  * widget that edits it and, for text, the format it is shown and typed in.
@@ -84,19 +86,21 @@ public final class ValueEditor {
 	private final Function<EObject, ? extends Collection<String>> suggestions;
 	private final Object custom;
 	private final List<String> patterns;
+	private final TextAssist assist;
 
 	private ValueEditor(Widget widget, DisplayFormat format, Function<EObject, ? extends Collection<String>> suggestions,
 			Object custom) {
-		this(widget, format, suggestions, custom, List.of());
+		this(widget, format, suggestions, custom, List.of(), null);
 	}
 
 	private ValueEditor(Widget widget, DisplayFormat format, Function<EObject, ? extends Collection<String>> suggestions,
-			Object custom, List<String> patterns) {
+			Object custom, List<String> patterns, TextAssist assist) {
 		this.widget = Objects.requireNonNull(widget);
 		this.format = format;
 		this.suggestions = suggestions;
 		this.custom = custom;
 		this.patterns = List.copyOf(patterns);
+		this.assist = assist;
 	}
 
 	/** One line of text in the value's display format. */
@@ -149,7 +153,6 @@ public final class ValueEditor {
 		return new ValueEditor(Widget.SLIDER, null, null, null);
 	}
 
-	/** A dialog for the values of a many-valued feature. */
 	/**
 	 * A file chooser.
 	 *
@@ -157,7 +160,7 @@ public final class ValueEditor {
 	 *                 none offers every file
 	 */
 	public static ValueEditor file(String... patterns) {
-		return new ValueEditor(Widget.FILE, null, null, null, List.of(patterns));
+		return new ValueEditor(Widget.FILE, null, null, null, List.of(patterns), null);
 	}
 
 	public static ValueEditor folder() {
@@ -172,6 +175,7 @@ public final class ValueEditor {
 		return new ValueEditor(Widget.PASSWORD, null, null, null);
 	}
 
+	/** A dialog for the values of a many-valued feature. */
 	public static ValueEditor values() {
 		return new ValueEditor(Widget.VALUES, null, null, null);
 	}
@@ -187,7 +191,15 @@ public final class ValueEditor {
 
 	/** The same editor, showing and reading text in the given format in place of the data type's. */
 	public ValueEditor withFormat(DisplayFormat format) {
-		return new ValueEditor(widget, Objects.requireNonNull(format), suggestions, custom, patterns);
+		return new ValueEditor(widget, Objects.requireNonNull(format), suggestions, custom, patterns, assist);
+	}
+
+	/**
+	 * The same editor, completing text as it is typed. It is for
+	 * {@link Widget#TEXT} and {@link Widget#MULTI_LINE}; others don't use it.
+	 */
+	public ValueEditor withAssist(TextAssist assist) {
+		return new ValueEditor(widget, format, suggestions, custom, patterns, Objects.requireNonNull(assist));
 	}
 
 	public Widget getWidget() {
@@ -205,6 +217,11 @@ public final class ValueEditor {
 	 */
 	public Function<EObject, ? extends Collection<String>> getSuggestions() {
 		return suggestions;
+	}
+
+	/** What completes text as it is typed, or {@code null}. */
+	public TextAssist getAssist() {
+		return assist;
 	}
 
 	/** For {@link Widget#CUSTOM}: what the user interface supplies. */
