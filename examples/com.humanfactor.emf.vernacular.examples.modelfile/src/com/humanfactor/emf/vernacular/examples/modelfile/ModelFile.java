@@ -23,6 +23,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.VernacularFileCheck;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -50,8 +51,8 @@ public final class ModelFile {
 	/** The classes and features a file may name; set by whoever opens one, since a file doesn't say where its model is. */
 	private static EPackage target;
 
-	/** The editors that offer the target model's names. */
-	public static final ValueEditors EDITORS = createEditors();
+	/** The form view, which needs no class of its own. */
+	static final String FORM_ID = "com.humanfactor.emf.vernacular.examples.modelfile.form";
 
 	private static ModelDocument document;
 
@@ -68,6 +69,7 @@ public final class ModelFile {
 		return target;
 	}
 
+	/** The editors that offer the target model's names. */
 	private static ValueEditors createEditors() {
 		VernacularPackage p = VernacularPackage.eINSTANCE;
 		ValueEditor features = suggest(settings -> featuresOf(settings));
@@ -131,7 +133,9 @@ public final class ModelFile {
 					new VernacularItemProviderAdapterFactory(), Presentation.fromAnnotations());
 			document = new ModelDocument(VernacularPackage.eINSTANCE.getVernacularModel(), adapterFactory,
 					DeletionRules.fromAnnotations());
-			document.enableValidation(new VernacularValidator(ModelRules.registry(VernacularPackage.eINSTANCE)));
+			document.enableValidation(new VernacularValidator(ModelRules.registry(VernacularPackage.eINSTANCE)
+					.registerModelCheck(new VernacularFileCheck(ModelFile::getTarget))));
+			document.setValueEditors(createEditors());
 			document.setInteraction(Interaction.fromAnnotations());
 			document.setBehavior(Behavior.create());
 		}

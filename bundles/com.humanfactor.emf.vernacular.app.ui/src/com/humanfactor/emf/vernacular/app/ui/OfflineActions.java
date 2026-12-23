@@ -99,7 +99,8 @@ public final class OfflineActions {
 	private final IAction checkoutAction = action("Chec&k Out...", this::openFromServer, "checkout");
 
 	private ConflictResolver resolver = ConflictResolver.dialog();
-	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
+	/** Given in place of the document's, or {@code null}. */
+	private ValueEditors valueEditors;
 	private boolean resolving;
 	private boolean resolvePending;
 	/** How many times the conflict dialog was asked, so an Update or Sync asks only once. */
@@ -269,7 +270,7 @@ public final class OfflineActions {
 		return this;
 	}
 
-	/** Turns values into text in the conflict dialog as these value editors do; by default from annotations. */
+	/** Turns values into text in the conflict dialog as these value editors do; by default the document's. */
 	public OfflineActions setValueEditors(ValueEditors editors) {
 		this.valueEditors = Objects.requireNonNull(editors, "editors");
 		return this;
@@ -422,7 +423,8 @@ public final class OfflineActions {
 		resolving = true;
 		asks++;
 		try {
-			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors)
+			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label,
+					valueEditors != null ? valueEditors : document.getValueEditors())
 					.setRollBackOffered(false);
 			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
 					open.getDisplayName());

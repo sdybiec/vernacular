@@ -858,8 +858,8 @@ goes, already wired and mostly empty, as Librarian shows them filled in.
   - *Built:* `<Model>Customization` has `createBehavior()`, `createInteraction()`,
     `createInitialization()` and `configure(document)`, where save participants, importers and
     exporters go. The model class's `getDocument()` calls the first two and the last; the
-    navigator takes the initialization. Value editors are wired with the Form view, in the next
-    pull request. Table editors still read initialization from annotations.
+    navigator takes the initialization. `createValueEditors()` came in stage 31, with the
+    document's own set of value editors. Table editors still read initialization from annotations.
 - **Views and preferences.** The generated perspective shows the Form view and offers the Find
   view, and `plugin.xml` declares a preference page; the starter file declares one example
   preference, used by nothing, to show the form.
@@ -1998,7 +1998,7 @@ one document per window, where an IDE has many open files.
 
 The prototype (`com.humanfactor.emf.vernacular.examples.modelfile`) opens a model file in a
 standalone Vernacular application, built with only what an application developer has: a model file of
-its own, value editors in code, and three small subclasses. Its test edits Librarian's file.
+its own, value editors in code, and two small subclasses. Its test edits Librarian's file.
 
 **What works as it is:** the tree with its groups, styled labels, order, tables, forms with
 sections, undo, saving, required-value problems, and names offered for text. `ValueEditor.suggest`
@@ -2011,8 +2011,8 @@ already offers the application's classes and features for an attribute, so choic
 |---|---|---|
 | Settings don't change in open views | A label changed and registered again shows only in views made afterwards: `Presentation` keeps what it compiled | Done, on both platforms: live settings, below |
 | One mistake refuses the whole file | Nothing registers until every mistake is fixed, so a half-typed condition would stop a live preview | Done, on both platforms: live settings, below |
-| File problems don't say which object | `FileProblem` has a file and a message, so two wrong settings gave an empty Model Problems view | The file checker, and rules given to a document's validation |
-| Editors set in code reach one view each | The form, properties, tables and wizards are each given `ValueEditors`, mostly by subclassing | One registry on the document |
+| File problems don't say which object | `FileProblem` has a file and a message, so two wrong settings gave an empty Model Problems view | Done, on both platforms: problems on settings, below |
+| Editors set in code reach one view each | The form, properties, tables and wizards are each given `ValueEditors`, mostly by subclassing | Done: one set of value editors, below |
 | No suggestions for a list of names | A tab's references and a page's features are typed as text | The values editor |
 | A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
 | Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
@@ -2090,6 +2090,29 @@ Changing a setting should show at once in the application being designed.
   filter, action, diagram or tab reference, or a page's condition. `FileSettings.getProblems()`
   lists what was left out. Loading an application's own files still refuses any mistake.
 - **An open wizard doesn't follow.** It keeps the pages it was opened with.
+
+#### Problems on settings
+
+- **A problem names its setting.** `FileProblem` has the object in the file it is about, such as a
+  column, and the feature that is wrong. `VernacularFiles.problems` (`vernacularFileProblems` in the
+  browser) lists them without registering anything.
+- **A document can check its whole model.** The file checker reads a file from its root, which no rule
+  about one object can do. A `ModelCheck` in the document's `ValidatorRegistry` checks a whole model
+  and returns problems on any of its objects. They join the rules' own, so the tree's overlays, the
+  form and Model Problems show them.
+- **Once for each command.** A document's validation now waits for a command to end, so a command
+  that changes many objects checks each of them, and the whole model, once.
+- **The two together.** `VernacularFileCheck` (`vernacularFileCheck` in the browser) is the file checker as
+  a `ModelCheck`. With it, the prototype shows a misspelled feature on its column as it is typed.
+
+#### One set of value editors
+
+`ModelDocument.setValueEditors` gives a document its editors, and its editing domain carries them, as it
+does the interaction. Forms, tables, the property sheet, wizards, operation dialogs, conflicts and
+history find them there (`ValueEditors.of(domain)`), so nothing needs a subclass for them; the
+prototype's form view is now Vernacular's own. A view given editors of its own keeps them. A generated
+application sets them in `<Model>Customization.createValueEditors()`. The browser has no
+registry of editors in code yet, only the names in the model file, so there is nothing to share there.
 
 ### Stage 32: icons
 

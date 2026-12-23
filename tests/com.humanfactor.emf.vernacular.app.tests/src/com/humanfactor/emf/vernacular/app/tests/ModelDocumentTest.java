@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.app.tests;
 
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
@@ -258,5 +259,18 @@ class ModelDocumentTest {
 		assertFalse(document.getEditingDomain().getCommandStack().canUndo());
 		assertEquals(List.of("closing", "closed", "clean"), events);
 		assertEquals(Diagnostic.ERROR, document.save().getSeverity());
+	}
+
+	@Test
+	void everyModelsDomainHasTheDocumentsValueEditors() {
+		ValueEditors editors = ValueEditors.fromAnnotations();
+		assertSame(document.getValueEditors(), ValueEditors.of(document.getEditingDomain()), "its own by default");
+		document.setValueEditors(editors);
+		assertSame(editors, ValueEditors.of(document.getEditingDomain()));
+		ok(document.createNew(file("city.library"), m.newLibrary("City")));
+		assertSame(editors, ValueEditors.of(document.getEditingDomain()), "a model opened later too");
+		ModelDocument copy = document.newDocument();
+		assertSame(editors, copy.getValueEditors());
+		assertSame(editors, ValueEditors.of(copy.getEditingDomain()));
 	}
 }

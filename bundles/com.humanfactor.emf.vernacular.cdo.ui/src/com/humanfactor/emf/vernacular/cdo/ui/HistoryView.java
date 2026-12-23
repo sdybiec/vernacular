@@ -66,7 +66,8 @@ public class HistoryView extends ViewPart {
 	private TableViewer viewer;
 	private ModelDocument document;
 	private EObject element;
-	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
+	/** Given in place of the document's, or {@code null}. */
+	private ValueEditors valueEditors;
 
 	private final IAction openAction = new Action("&Open") {
 		@Override
@@ -305,7 +306,7 @@ public class HistoryView extends ViewPart {
 		}
 	}
 
-	/** Turns values into text in Compare as these value editors do; by default from annotations. */
+	/** Turns values into text in Compare as these value editors do; by default the document's. */
 	public void setValueEditors(ValueEditors editors) {
 		this.valueEditors = java.util.Objects.requireNonNull(editors, "editors");
 	}
@@ -339,7 +340,8 @@ public class HistoryView extends ViewPart {
 		}
 		HistoryComparison[] comparison = new HistoryComparison[1];
 		BusyIndicator.showWhile(viewer.getControl().getDisplay(), () -> comparison[0] = HistoryComparison
-				.compare(document, commit, this::label, valueEditors, failed -> showError("Compare Failed", failed)));
+				.compare(document, commit, this::label,
+					valueEditors != null ? valueEditors : document.getValueEditors(), failed -> showError("Compare Failed", failed)));
 		if (comparison[0] != null) {
 			new ComparisonDialog(getSite().getShell(), comparison[0],
 					(document.getPresent() != null ? document.getPresent() : document).getDisplayName() + " as of "

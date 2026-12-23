@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EClass;
 public final class ValidatorRegistry {
 
 	private final Map<EClass, List<ClassValidator<?>>> byClass = new LinkedHashMap<>();
+	private final List<ModelCheck> modelChecks = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private final Map<EClass, List<ClassValidator<?>>> resolved = new ConcurrentHashMap<>();
 
 	/**
@@ -43,6 +44,21 @@ public final class ValidatorRegistry {
 		byClass.computeIfAbsent(validator.getEClass(), k -> new ArrayList<>()).add(validator);
 		resolved.clear();
 		return this;
+	}
+
+	/**
+	 * Adds a check of whole models, which runs after the validators.
+	 *
+	 * @return this registry
+	 */
+	public ValidatorRegistry registerModelCheck(ModelCheck check) {
+		modelChecks.add(Objects.requireNonNull(check, "check"));
+		return this;
+	}
+
+	/** Returns the checks of whole models, in the order they were added. */
+	public List<ModelCheck> getModelChecks() {
+		return List.copyOf(modelChecks);
 	}
 
 	/**

@@ -70,7 +70,7 @@ public class ModelTable {
 	private final List<TableColumn> tableColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
 	private final ListRows rows;
-	private ValueEditors editors = ValueEditors.fromAnnotations();
+	private ValueEditors editors;
 
 	/**
 	 * Creates the table, with no rows until {@link #setInput} is called.
@@ -79,6 +79,7 @@ public class ModelTable {
 	 *                       usually the editing domain's
 	 */
 	public ModelTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
+		this.editors = ValueEditors.of(domain);
 		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
 		this.rows = new ListRows(this.columns, new ListRows.Changes() {
@@ -109,8 +110,8 @@ public class ModelTable {
 	}
 
 	/**
-	 * Sets how cells are edited; by default as {@link ValueEditors#fromAnnotations()}
-	 * chooses, the same as the property sheet.
+	 * Sets how cells are edited; by default as the
+	 * {@linkplain ValueEditors#of domain's} editors choose, the same as the property sheet.
 	 */
 	public void setValueEditors(ValueEditors editors) {
 		this.editors = Objects.requireNonNull(editors);

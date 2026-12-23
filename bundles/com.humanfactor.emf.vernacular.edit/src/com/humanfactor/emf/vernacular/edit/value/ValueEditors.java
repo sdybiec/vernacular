@@ -19,6 +19,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.TreeSet;
 
+import org.eclipse.emf.edit.domain.EditingDomain;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
@@ -87,6 +89,18 @@ public final class ValueEditors {
 	/** Editors set in code only. */
 	public static ValueEditors empty() {
 		return new ValueEditors(false);
+	}
+
+	/**
+	 * The editors of a domain's document, which every view, table, wizard and
+	 * dialog of the domain uses unless it is given others: those set with
+	 * {@link VernacularCommands#setValueEditors}, or new ones
+	 * {@linkplain #fromAnnotations() from annotations} for a domain that isn't
+	 * Vernacular's.
+	 */
+	public static ValueEditors of(EditingDomain domain) {
+		VernacularCommands commands = VernacularCommands.of(domain);
+		return commands == null ? fromAnnotations() : commands.getValueEditors();
 	}
 
 	/** Edits one feature with the given editor. */

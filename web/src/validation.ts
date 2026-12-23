@@ -54,6 +54,12 @@ export interface Problem {
   readonly rule: string | null;
 }
 
+/**
+ * Checks a whole model at once, for what a rule about one object can't see, such as an existing checker that reads a
+ * model from its root. Each problem is shown on the object it names. Prefer rules where they are enough.
+ */
+export type ModelCheck = (root: EObject) => readonly Problem[];
+
 /** What a rule reports through. */
 export interface Reporter {
   readonly object: EObject;
@@ -217,6 +223,7 @@ export const Rules = {
 /** Rules for classes; an object is checked by its class's rules and its supertypes'. */
 export class RuleRegistry {
   readonly #rules = new Map<EClass, Rule[]>();
+  readonly #modelChecks: ModelCheck[] = [];
 
   add(eClass: EClass, ...rules: Rule[]): this {
     const own = this.#rules.get(eClass) ?? [];
@@ -233,6 +240,17 @@ export class RuleRegistry {
     }
     own!.splice(index, 1);
     return true;
+  }
+
+  /** Adds a check of whole models, which runs after the rules. */
+  addModelCheck(check: ModelCheck): this {
+    this.#modelChecks.push(check);
+    return this;
+  }
+
+  /** The checks of whole models, in the order they were added. */
+  get modelChecks(): readonly ModelCheck[] {
+    return this.#modelChecks;
   }
 
   /** A class's rules: its supertypes' first, then its own. */
@@ -408,6 +426,9 @@ export class Validator {
     }
     for (const object of [root, ...root.eAllContents()]) {
       problems.push(...this.check(object));
+    }
+    for (const check of this.rules.modelChecks) {
+      problems.push(...check(root));
     }
     return problems;
   }

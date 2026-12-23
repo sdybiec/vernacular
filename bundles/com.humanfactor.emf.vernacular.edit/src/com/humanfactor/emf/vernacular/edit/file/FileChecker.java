@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -77,6 +78,7 @@ import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.model.Section;
 import com.humanfactor.emf.vernacular.model.StyleSettings;
 import com.humanfactor.emf.vernacular.model.WizardPage;
@@ -99,6 +101,8 @@ final class FileChecker {
 	private URI file;
 	private Translations translations;
 	private URIConverter converter;
+	private EObject at;
+	private EStructuralFeature atFeature;
 
 	FileChecker(EPackage ePackage) {
 		this.ePackage = ePackage;
@@ -126,10 +130,10 @@ final class FileChecker {
 				: URIConverter.INSTANCE;
 		translations = Translations.beside(file, converter, Locale.getDefault());
 		if (!packageBase.equals(model.getPackageURI())) {
-			error("describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
+			error(model, Literals.VERNACULAR_MODEL__PACKAGE_URI, "describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
 			return;
 		}
-		checkVersion(model.getModelVersion());
+		checkVersion(model);
 		classes("language", model.getLanguage(), this::addLanguage);
 		classes("icons", model.getIcons(), this::addIcons);
 		classes("navigation", model.getNavigation(), this::addNavigation);
@@ -150,10 +154,10 @@ final class FileChecker {
 			String name = entry.getName();
 			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
 			if (!(classifier instanceof EEnum eEnum)) {
-				error("there is no enumeration " + quote(name) + " in " + ePackage.getName()
+				error(entry, Literals.ENUM_LANGUAGE__NAME, "there is no enumeration " + quote(name) + " in " + ePackage.getName()
 						+ suggestion(name, enums(ePackage)));
 			} else if (!enumNames.add(name)) {
-				error("enumeration " + name + " has two entries");
+				error(entry, Literals.ENUM_LANGUAGE__NAME, "enumeration " + name + " has two entries");
 			} else {
 				addEnum(entry, eEnum);
 			}
@@ -171,10 +175,10 @@ final class FileChecker {
 			String name = entry.getName();
 			EClassifier classifier = name == null ? null : ePackage.getEClassifier(name);
 			if (!(classifier instanceof EClass eClass)) {
-				error("there is no class " + quote(name) + " in " + ePackage.getName()
+				error(entry, Literals.CLASS_ENTRY__NAME, "there is no class " + quote(name) + " in " + ePackage.getName()
 						+ suggestion(name, classes(ePackage)));
 			} else if (!names.add(name)) {
-				error("class " + name + " has two " + context + " entries");
+				error(entry, Literals.CLASS_ENTRY__NAME, "class " + name + " has two " + context + " entries");
 			} else {
 				add.accept(entry, eClass);
 			}
@@ -189,13 +193,13 @@ final class FileChecker {
 			String name = entry.getName();
 			EStructuralFeature feature = name == null ? null : eClass.getEStructuralFeature(name);
 			if (feature == null) {
-				error(eClass.getName() + " has no feature " + quote(name)
+				error(entry, Literals.FEATURE_ENTRY__NAME, eClass.getName() + " has no feature " + quote(name)
 						+ suggestion(name, eClass.getEAllStructuralFeatures()));
 			} else if (feature.getEContainingClass() != eClass) {
-				error(eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
+				error(entry, Literals.FEATURE_ENTRY__NAME, eClass.getName() + "." + name + " is declared by " + feature.getEContainingClass().getName()
 						+ ": set it in " + feature.getEContainingClass().getName() + "'s entry");
 			} else if (!names.add(name)) {
-				error(eClass.getName() + "." + name + " has two " + context + " entries");
+				error(entry, Literals.FEATURE_ENTRY__NAME, eClass.getName() + "." + name + " has two " + context + " entries");
 			} else {
 				add.accept(entry, feature);
 			}
@@ -205,11 +209,11 @@ final class FileChecker {
 	private void addPreference(PreferenceSettings entry, Set<String> names) {
 		String name = entry.getName();
 		if (!Preference.isName(name)) {
-			error("preference " + quote(name) + ": a preference's name must be a Java identifier");
+			error(entry, Literals.PREFERENCE_SETTINGS__NAME, "preference " + quote(name) + ": a preference's name must be a Java identifier");
 			return;
 		}
 		if (!names.add(name)) {
-			error("preference " + name + " has two entries");
+			error(entry, Literals.PREFERENCE_SETTINGS__NAME, "preference " + name + " has two entries");
 			return;
 		}
 		PreferenceType type = switch (entry.getType()) {
@@ -220,11 +224,11 @@ final class FileChecker {
 		};
 		try {
 			Preference preference = new Preference(name, type, blankToNull(entry.getDefaultValue()),
-					text("preference " + name + " label", entry.getLabel()), blankToNull(entry.getCategory()),
+					text(entry, Literals.PREFERENCE_SETTINGS__LABEL, "preference " + name + " label", entry.getLabel()), blankToNull(entry.getCategory()),
 					entry.getChoices());
 			setting(() -> result.preferences.add(preference));
 		} catch (IllegalArgumentException e) {
-			error(e.getMessage());
+			error(entry, null, e.getMessage());
 		}
 	}
 
@@ -234,23 +238,25 @@ final class FileChecker {
 			String name = literalEntry.getName();
 			EEnumLiteral literal = name == null ? null : eEnum.getEEnumLiteral(name);
 			if (literal == null) {
-				error(eEnum.getName() + " has no value " + quote(name) + suggestion(name, eEnum.getELiterals()));
+				error(literalEntry, Literals.LITERAL_LANGUAGE__NAME, eEnum.getName() + " has no value " + quote(name) + suggestion(name, eEnum.getELiterals()));
 			} else if (!literalNames.add(name)) {
-				error(eEnum.getName() + "." + name + " has two entries");
+				error(literalEntry, Literals.LITERAL_LANGUAGE__NAME, eEnum.getName() + "." + name + " has two entries");
 			} else {
 				String what = eEnum.getName() + "." + name;
-				names(literal, what, literalEntry.getDisplayName(), literalEntry.getDescription());
+				names(literal, what, literalEntry, Literals.LITERAL_LANGUAGE__DISPLAY_NAME, literalEntry.getDisplayName(),
+						Literals.LITERAL_LANGUAGE__DESCRIPTION, literalEntry.getDescription());
 			}
 		}
 	}
 
 	/** Records a display name and description, translating {@code %key} texts. */
-	private void names(ENamedElement element, String what, String displayName, String description) {
-		String name = text(what + "'s name", displayName);
+	private void names(ENamedElement element, String what, EObject entry, EStructuralFeature nameFeature,
+			String displayName, EStructuralFeature descriptionFeature, String description) {
+		String name = text(entry, nameFeature, what + "'s name", displayName);
 		if (name != null) {
 			setting(() -> result.names.put(element, name));
 		}
-		String help = text(what + "'s description", description);
+		String help = text(entry, descriptionFeature, what + "'s description", description);
 		if (help != null) {
 			setting(() -> result.descriptions.put(element, help));
 		}
@@ -260,7 +266,7 @@ final class FileChecker {
 	 * A name or description as shown: the text itself, or for {@code %key}
 	 * the key's translation. A missing translation is reported.
 	 */
-	private String text(String what, String value) {
+	private String text(EObject about, EStructuralFeature feature, String what, String value) {
 		String text = blankToNull(value);
 		if (text == null) {
 			return null;
@@ -271,16 +277,16 @@ final class FileChecker {
 		}
 		String key = text.substring(1).strip();
 		if (key.isEmpty()) {
-			error(what + ": '%' names no key");
+			error(about, feature, what + ": '%' names no key");
 			return null;
 		}
 		if (!translations.found()) {
-			error(what + " uses " + text + ", but there is no " + translations.fileName() + " beside the file");
+			error(about, feature, what + " uses " + text + ", but there is no " + translations.fileName() + " beside the file");
 			return null;
 		}
 		String translated = translations.get(key);
 		if (translated == null) {
-			error(what + ": " + translations.fileName() + " has no key " + quote(key));
+			error(about, feature, what + ": " + translations.fileName() + " has no key " + quote(key));
 		}
 		return translated;
 	}
@@ -295,16 +301,17 @@ final class FileChecker {
 		return enums;
 	}
 
-	private void checkVersion(String fileVersion) {
+	private void checkVersion(VernacularModel model) {
+		String fileVersion = model.getModelVersion();
 		if (packageVersion == null || fileVersion == null || fileVersion.isBlank()) {
 			return;
 		}
 		int order = compareVersions(fileVersion.strip(), packageVersion);
 		if (order < 0) {
-			warning("was checked against model version " + fileVersion.strip() + ", but the model is at "
+			warning(model, Literals.VERNACULAR_MODEL__MODEL_VERSION, "was checked against model version " + fileVersion.strip() + ", but the model is at "
 					+ packageVersion + "; update it with ModelEvolution.updateFile, which renames what the model renamed");
 		} else if (order > 0) {
-			error("is for model version " + fileVersion.strip() + ", newer than the model's " + packageVersion);
+			error(model, Literals.VERNACULAR_MODEL__MODEL_VERSION, "is for model version " + fileVersion.strip() + ", newer than the model's " + packageVersion);
 		}
 	}
 
@@ -316,13 +323,13 @@ final class FileChecker {
 			try {
 				condition = Condition.parse(eClass, entry.getCondition() == null ? "" : entry.getCondition());
 			} catch (IllegalArgumentException e) {
-				error(where + ": " + e.getMessage());
+				error(entry, Literals.DECORATOR_SETTINGS__CONDITION, where + ": " + e.getMessage());
 			}
 			Object image = null;
 			if (blankToNull(entry.getImage()) == null) {
-				error(where + " has no image");
+				error(entry, Literals.DECORATOR_SETTINGS__IMAGE, where + " has no image");
 			} else {
-				image = image(where + "'s image", entry.getImage());
+				image = image(entry, Literals.DECORATOR_SETTINGS__IMAGE, where + "'s image", entry.getImage());
 			}
 			if (condition == null || image == null) {
 				continue;
@@ -337,27 +344,28 @@ final class FileChecker {
 	 * Resolves an image path against the file, reporting it if nothing is
 	 * there; returns the URI, or {@code null} after reporting.
 	 */
-	private Object image(String where, String path) {
+	private Object image(EObject about, EStructuralFeature feature, String where, String path) {
 		URI uri;
 		try {
 			uri = URI.createURI(path.strip());
 		} catch (IllegalArgumentException e) {
-			error(where + ": " + quote(path) + " is not a path or URI");
+			error(about, feature, where + ": " + quote(path) + " is not a path or URI");
 			return null;
 		}
 		if (uri.isRelative() && file != null && !file.isRelative()) {
 			uri = uri.resolve(file);
 		}
 		if (!uri.isRelative() && !converter.exists(uri, null)) {
-			error(where + ": there is no image at " + uri);
+			error(about, feature, where + ": there is no image at " + uri);
 			return null;
 		}
 		return uri;
 	}
 
 	private void addLanguage(ClassLanguage entry, EClass eClass) {
-		names(eClass, eClass.getName(), entry.getDisplayName(), entry.getDescription());
-		String plural = text(eClass.getName() + "'s plural name", entry.getPluralName());
+		names(eClass, eClass.getName(), entry, Literals.CLASS_LANGUAGE__DISPLAY_NAME, entry.getDisplayName(),
+				Literals.CLASS_LANGUAGE__DESCRIPTION, entry.getDescription());
+		String plural = text(entry, Literals.CLASS_LANGUAGE__PLURAL_NAME, eClass.getName() + "'s plural name", entry.getPluralName());
 		if (plural != null) {
 			setting(() -> result.plurals.put(eClass, plural));
 		}
@@ -367,7 +375,7 @@ final class FileChecker {
 				LabelTemplate.compile(label, eClass);
 				setting(() -> result.labels.put(eClass, label));
 			} catch (IllegalArgumentException e) {
-				error(eClass.getName() + "'s label: " + e.getMessage());
+				error(entry, Literals.CLASS_LANGUAGE__LABEL, eClass.getName() + "'s label: " + e.getMessage());
 			}
 		}
 		String tooltip = blankToNull(entry.getTooltip());
@@ -376,17 +384,18 @@ final class FileChecker {
 				LabelTemplate.compile(tooltip, eClass);
 				setting(() -> result.tooltips.put(eClass, tooltip));
 			} catch (IllegalArgumentException e) {
-				error(eClass.getName() + "'s tooltip: " + e.getMessage());
+				error(entry, Literals.CLASS_LANGUAGE__TOOLTIP, eClass.getName() + "'s tooltip: " + e.getMessage());
 			}
 		}
 		features("language", entry.getFeatures(), eClass, (feature, eFeature) -> names(eFeature,
-				eClass.getName() + "." + eFeature.getName(), feature.getDisplayName(), feature.getDescription()));
+				eClass.getName() + "." + eFeature.getName(), feature, Literals.FEATURE_LANGUAGE__DISPLAY_NAME,
+				feature.getDisplayName(), Literals.FEATURE_LANGUAGE__DESCRIPTION, feature.getDescription()));
 	}
 
 	private void addIcons(ClassIcons entry, EClass eClass) {
 		String image = blankToNull(entry.getImage());
 		if (image != null) {
-			Object uri = image(eClass.getName() + "'s image", image);
+			Object uri = image(entry, Literals.CLASS_ICONS__IMAGE, eClass.getName() + "'s image", image);
 			if (uri != null) {
 				setting(() -> result.images.put(eClass, uri));
 			}
@@ -405,16 +414,16 @@ final class FileChecker {
 			List<TreeFilter> filters = new ArrayList<>();
 			for (FilterSettings filter : entry.getFilters()) {
 				String where = eClass.getName() + "'s filter " + quote(filter.getName());
-				String name = text(where + "'s name", filter.getName());
+				String name = text(filter, Literals.FILTER_SETTINGS__NAME, where + "'s name", filter.getName());
 				if (name == null) {
-					error(eClass.getName() + "'s filter has no name");
+					error(filter, Literals.FILTER_SETTINGS__NAME, eClass.getName() + "'s filter has no name");
 					continue;
 				}
 				try {
 					filters.add(TreeFilter.when(name, eClass, filter.getCondition() == null ? "" : filter.getCondition(),
 							filter.isOn()));
 				} catch (IllegalArgumentException e) {
-					error(where + ": " + e.getMessage());
+					error(filter, Literals.FILTER_SETTINGS__CONDITION, where + ": " + e.getMessage());
 				}
 			}
 			settings(filters, checked -> result.filters.put(eClass, checked));
@@ -454,16 +463,16 @@ final class FileChecker {
 		List<ObjectAction> actions = new ArrayList<>();
 		for (ActionSettings action : entries) {
 			String where = eClass.getName() + "'s action " + quote(action.getLabel());
-			String actionLabel = text(where + "'s label", action.getLabel());
+			String actionLabel = text(action, Literals.ACTION_SETTINGS__LABEL, where + "'s label", action.getLabel());
 			if (actionLabel == null) {
-				error(eClass.getName() + "'s action has no label");
+				error(action, Literals.ACTION_SETTINGS__LABEL, eClass.getName() + "'s action has no label");
 				continue;
 			}
 			try {
 				actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
 						action.getCondition()));
 			} catch (IllegalArgumentException e) {
-				error(where + ": " + e.getMessage());
+				error(action, null, where + ": " + e.getMessage());
 			}
 		}
 		settings(actions, checked -> result.actions.put(eClass, checked));
@@ -474,49 +483,65 @@ final class FileChecker {
 		Set<String> names = new HashSet<>();
 		for (DiagramSettings entry : entries) {
 			String where = eClass.getName() + "'s diagram " + quote(entry.getName());
-			String name = text(where + "'s name", entry.getName());
+			String name = text(entry, Literals.DIAGRAM_SETTINGS__NAME, where + "'s name", entry.getName());
 			if (name == null) {
 				if (blankToNull(entry.getName()) == null) {
-					error(eClass.getName() + "'s diagram has no name");
+					error(entry, Literals.DIAGRAM_SETTINGS__NAME, eClass.getName() + "'s diagram has no name");
 				}
 				continue;
 			}
 			if (!names.add(name)) {
-				error(where + " is declared twice");
+				error(entry, Literals.DIAGRAM_SETTINGS__NAME, where + " is declared twice");
 				continue;
 			}
+			at(entry, null);
 			try {
 				DiagramDefinition.Builder builder = DiagramDefinition.on(eClass, name)
 						.layout(Diagrams.layout(entry.getLayout().getName()));
 				for (NodeSettings node : entry.getNodes()) {
+					at(node, Literals.NODE_SETTINGS__PATH);
 					builder.node(node.getPath(), configure -> node(configure, node));
 				}
 				for (EdgeSettings edge : entry.getEdges()) {
-					builder.edge(diagramClass(edge.getSource()), edge.getReference(),
+					at(edge, Literals.EDGE_SETTINGS__SOURCE);
+					EClass source = diagramClass(edge.getSource());
+					at(edge, Literals.EDGE_SETTINGS__REFERENCE);
+					builder.edge(source, edge.getReference(),
 							configure -> edge(configure, edge));
 				}
+				at(entry, null);
 				diagrams.add(builder.build());
 			} catch (IllegalArgumentException e) {
-				error(where + ": " + e.getMessage());
+				error(at, atFeature, where + ": " + e.getMessage());
 			}
 		}
 		settings(diagrams, checked -> result.diagrams.put(eClass, checked));
 	}
 
+	/** Notes the setting being read into a diagram, which a mistake thrown there is about. */
+	private void at(EObject object, EStructuralFeature feature) {
+		at = object;
+		atFeature = feature;
+	}
+
 	private void node(DiagramDefinition.NodeBuilder node, NodeSettings settings) {
 		if (blankToNull(settings.getType()) != null) {
+			at(settings, Literals.NODE_SETTINGS__TYPE);
 			node.type(diagramClass(settings.getType()));
 		}
 		if (settings.getTool() != null) {
 			node.tool(settings.getTool());
 		}
+		at(settings, null);
 		node.style(Style.of().shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)))
 				.size(settings.getWidth(), settings.getHeight()).foreground(settings.getForeground())
 				.background(settings.getBackground()));
 		for (StyleSettings style : settings.getStyles()) {
-			node.when(condition(style), style(style));
+			Style look = style(style);
+			node.when(condition(style), look);
 		}
 		for (NodeSettings nested : settings.getNodes()) {
+			at(nested, Literals.NODE_SETTINGS__PATH);
 			node.node(nested.getPath(), configure -> node(configure, nested));
 		}
 	}
@@ -525,23 +550,27 @@ final class FileChecker {
 		if (settings.getTool() != null) {
 			edge.tool(settings.getTool());
 		}
+		at(settings, null);
 		edge.style(Style.of().lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)))
 				.lineWidth(settings.getLineWidth())
 				.arrow(Arrow.valueOf(settings.getArrow().getName().toUpperCase(Locale.ROOT)))
 				.foreground(settings.getForeground()));
 		for (StyleSettings style : settings.getStyles()) {
-			edge.when(condition(style), style(style));
+			Style look = style(style);
+			edge.when(condition(style), look);
 		}
 	}
 
-	private static String condition(StyleSettings style) {
+	private String condition(StyleSettings style) {
+		at(style, Literals.STYLE_SETTINGS__CONDITION);
 		if (blankToNull(style.getCondition()) == null) {
 			throw new IllegalArgumentException("a style has no condition");
 		}
 		return style.getCondition();
 	}
 
-	private static Style style(StyleSettings settings) {
+	private Style style(StyleSettings settings) {
+		at(settings, null);
 		Style style = Style.of().foreground(settings.getForeground()).background(settings.getBackground())
 				.lineWidth(settings.getLineWidth());
 		if (settings.isSetShape()) {
@@ -569,14 +598,15 @@ final class FileChecker {
 		List<NavigatorTab> checked = new ArrayList<>(EcoreUtil.copyAll(tabs));
 		for (int i = 0; i < checked.size(); i++) {
 			NavigatorTab tab = checked.get(i);
+			NavigatorTab original = tabs.get(i);
 			if (tab.getReferences().isEmpty()) {
-				error(eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
+				error(original, Literals.NAVIGATOR_TAB__REFERENCES, eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
 			}
 			tab.getReferences().removeIf(name -> {
 				if (eClass.getEStructuralFeature(name) instanceof EReference reference && reference.isContainment()) {
 					return false;
 				}
-				error(eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
+				error(original, Literals.NAVIGATOR_TAB__REFERENCES, eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
 						+ suggestion(name, eClass.getEAllContainments()));
 				return true;
 			});
@@ -594,7 +624,7 @@ final class FileChecker {
 				if (name != null && (name.indexOf('.') >= 0 || name.startsWith("^"))) {
 					String problem = pathProblem(rowClasses, name);
 					if (problem != null) {
-						error(eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
+						error(column, Literals.FEATURE_COLUMN__FEATURE, eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
 					} else {
 						checked.add(column);
 					}
@@ -603,7 +633,7 @@ final class FileChecker {
 				if (name == null || rowClasses.stream().noneMatch(c -> c.getEStructuralFeature(name) != null)) {
 					List<EStructuralFeature> candidates = new ArrayList<>();
 					rowClasses.forEach(c -> candidates.addAll(c.getEAllStructuralFeatures()));
-					error(eClass.getName() + "'s " + what + ": " + (rowClasses.size() == 1 && rowClasses.get(0) == eClass
+					error(column, Literals.FEATURE_COLUMN__FEATURE, eClass.getName() + "'s " + what + ": " + (rowClasses.size() == 1 && rowClasses.get(0) == eClass
 							? eClass.getName() + " has no feature " : "nothing below " + eClass.getName() + " has a feature ")
 							+ quote(name) + suggestion(name, candidates));
 					continue;
@@ -646,28 +676,37 @@ final class FileChecker {
 		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
 		for (int i = 0; i < copy.size(); i++) {
 			WizardPage page = copy.get(i);
+			WizardPage original = pages.get(i);
 			String where = eClass.getName() + "'s " + kind + " page " + (i + 1);
 			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
-				error(where + " has no features or sections");
+				error(original, Literals.WIZARD_PAGE__FEATURES, where + " has no features or sections");
 			}
-			page.getFeatures().removeIf(name -> !wizardFeature(eClass, name, kind));
-			if (!wizardCondition(where, eClass, page.getCondition())) {
+			page.getFeatures().removeIf(name -> !wizardFeature(original, Literals.WIZARD_PAGE__FEATURES, eClass, name, kind));
+			if (!wizardCondition(original, Literals.WIZARD_PAGE__CONDITION, where, eClass, page.getCondition())) {
 				page.setCondition(null);
 			}
 			for (int j = 0; j < page.getSections().size(); j++) {
 				Section section = page.getSections().get(j);
+				Section originalSection = original.getSections().get(j);
 				String inSection = where + "'s section " + (j + 1);
 				if (section.getFields().isEmpty()) {
-					error(inSection + " has no fields");
+					error(originalSection, Literals.SECTION__FIELDS, inSection + " has no fields");
 				}
 				if (section.getColumns() < 1) {
-					error(inSection + " needs at least one column");
+					error(originalSection, Literals.SECTION__COLUMNS, inSection + " needs at least one column");
 					section.setColumns(1);
 				}
-				if (!wizardCondition(inSection, eClass, section.getCondition())) {
+				if (!wizardCondition(originalSection, Literals.SECTION__CONDITION, inSection, eClass, section.getCondition())) {
 					section.setCondition(null);
 				}
-				section.getFields().removeIf(field -> !checkField(field, inSection, eClass, kind));
+				List<Field> unusable = new ArrayList<>();
+				for (int k = 0; k < section.getFields().size(); k++) {
+					Field field = section.getFields().get(k);
+					if (!checkField(field, originalSection.getFields().get(k), inSection, eClass, kind)) {
+						unusable.add(field);
+					}
+				}
+				section.getFields().removeAll(unusable);
 			}
 			page.getSections().removeIf(section -> section.getFields().isEmpty());
 		}
@@ -678,12 +717,15 @@ final class FileChecker {
 	/**
 	 * Checks a section's field, clearing what is wrong about it.
 	 *
+	 * @param field    a copy to clear
+	 * @param original the field in the file, which problems are about
+	 *
 	 * @return {@code false} if there is nothing for it to show
 	 */
-	private boolean checkField(Field field, String inSection, EClass eClass, String kind) {
+	private boolean checkField(Field field, Field original, String inSection, EClass eClass, String kind) {
 		String name = blankToNull(field.getFeature());
 		if (name == null) {
-			error(inSection + " has a field with no feature");
+			error(original, Literals.FIELD__FEATURE, inSection + " has a field with no feature");
 			return false;
 		}
 		name = name.strip();
@@ -692,37 +734,37 @@ final class FileChecker {
 			try {
 				ModelPath.parse(eClass, name);
 			} catch (IllegalArgumentException e) {
-				error(eClass.getName() + "'s " + kind + ": " + e.getMessage());
+				error(original, Literals.FIELD__FEATURE, eClass.getName() + "'s " + kind + ": " + e.getMessage());
 				ok = false;
 			}
 		} else {
-			ok = wizardFeature(eClass, name, kind);
+			ok = wizardFeature(original, Literals.FIELD__FEATURE, eClass, name, kind);
 		}
 		String inField = inSection + "'s field " + quote(name);
-		if (!wizardCondition(inField, eClass, field.getCondition())) {
+		if (!wizardCondition(original, Literals.FIELD__CONDITION, inField, eClass, field.getCondition())) {
 			field.setCondition(null);
 		}
-		if (!wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen())) {
+		if (!wizardCondition(original, Literals.FIELD__ENABLED_WHEN, inField + "'s enabledWhen", eClass, field.getEnabledWhen())) {
 			field.setEnabledWhen(null);
 		}
-		field.setLabel(text(inField + "'s label", field.getLabel()));
-		field.setHelp(text(inField + "'s help", field.getHelp()));
-		if (!editorName(inField + "'s widget", field.getWidget())) {
+		field.setLabel(text(original, Literals.FIELD__LABEL, inField + "'s label", field.getLabel()));
+		field.setHelp(text(original, Literals.FIELD__HELP, inField + "'s help", field.getHelp()));
+		if (!editorName(original, Literals.FIELD__WIDGET, inField + "'s widget", field.getWidget())) {
 			field.setWidget(null);
 		}
 		return ok;
 	}
 
 	/** Checks a feature named on a wizard or form page; reports and returns {@code false} if it can't be filled in. */
-	private boolean wizardFeature(EClass eClass, String name, String kind) {
+	private boolean wizardFeature(EObject about, EStructuralFeature setting, EClass eClass, String name, String kind) {
 		EStructuralFeature feature = eClass.getEStructuralFeature(name);
 		if (feature == null) {
-			error(eClass.getName() + "'s " + kind + ": no feature named " + quote(name)
+			error(about, setting, eClass.getName() + "'s " + kind + ": no feature named " + quote(name)
 					+ suggestion(name, eClass.getEAllStructuralFeatures()));
 			return false;
 		}
 		if ("form".equals(kind) ? !Initialization.shownOnForms(feature) : !Initialization.fillsInPage(feature)) {
-			error("form".equals(kind)
+			error(about, setting, "form".equals(kind)
 					? eClass.getName() + "'s form: " + quote(name)
 							+ " cannot be shown on a form: only changeable attributes and non-containment references can"
 					: eClass.getName() + "'s " + kind + ": " + quote(name)
@@ -733,7 +775,7 @@ final class FileChecker {
 	}
 
 	/** Checks a page's, section's or field's condition, if it has one. */
-	private boolean wizardCondition(String where, EClass eClass, String condition) {
+	private boolean wizardCondition(EObject about, EStructuralFeature feature, String where, EClass eClass, String condition) {
 		if (blankToNull(condition) == null) {
 			return true;
 		}
@@ -741,7 +783,7 @@ final class FileChecker {
 			Condition.parse(eClass, condition);
 			return true;
 		} catch (IllegalArgumentException e) {
-			error(where + "'s condition " + quote(condition) + ": " + e.getMessage());
+			error(about, feature, where + "'s condition " + quote(condition) + ": " + e.getMessage());
 			return false;
 		}
 	}
@@ -751,7 +793,9 @@ final class FileChecker {
 		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
 		if (entry.getGrouping() != null || entry.getPartitioning() != null) {
 			if (!groupable) {
-				error(name + ": only many-valued containment references can be grouped or partitioned");
+				error(entry, entry.getGrouping() != null ? Literals.FEATURE_NAVIGATION__GROUPING
+						: Literals.FEATURE_NAVIGATION__PARTITIONING,
+						name + ": only many-valued containment references can be grouped or partitioned");
 			} else {
 				var grouping = entry.getGrouping();
 				if (grouping != null) {
@@ -759,10 +803,10 @@ final class FileChecker {
 				}
 				var partitioning = entry.getPartitioning();
 				if (partitioning instanceof FixedSizePartitions fixed && fixed.getSize() < 1) {
-					error(name + ": partitions must hold at least 1 value, not " + fixed.getSize());
+					error(fixed, Literals.FIXED_SIZE_PARTITIONS__SIZE, name + ": partitions must hold at least 1 value, not " + fixed.getSize());
 				} else if (partitioning instanceof ClassifiedPartitions classified
 						&& blankToNull(classified.getClassifier()) == null) {
-					error(name + ": partitioning by classifier names no classifier");
+					error(classified, Literals.CLASSIFIED_PARTITIONS__CLASSIFIER, name + ": partitioning by classifier names no classifier");
 				} else if (partitioning != null) {
 					setting(() -> result.partitionings.put(feature, partitioning));
 				}
@@ -772,13 +816,13 @@ final class FileChecker {
 		if (order != null) {
 			String where = feature.getEContainingClass().getName() + "." + feature.getName() + "'s order";
 			if (!(feature instanceof EReference reference) || !reference.isMany()) {
-				error(where + ": only a many-valued reference's values can be ordered");
+				error(entry, Literals.FEATURE_NAVIGATION__ORDER, where + ": only a many-valued reference's values can be ordered");
 			} else {
 				try {
 					TreeOrder.parse(reference.getEReferenceType(), order);
 					setting(() -> result.orders.put(reference, order.strip()));
 				} catch (IllegalArgumentException e) {
-					error(where + ": " + e.getMessage());
+					error(entry, Literals.FEATURE_NAVIGATION__ORDER, where + ": " + e.getMessage());
 				}
 			}
 		}
@@ -786,7 +830,7 @@ final class FileChecker {
 
 	private void addForms(FeatureForms entry, EStructuralFeature feature) {
 		String editor = blankToNull(entry.getEditor());
-		if (editor != null && editorName(feature.getEContainingClass().getName() + "." + feature.getName()
+		if (editor != null && editorName(entry, Literals.FEATURE_FORMS__EDITOR, feature.getEContainingClass().getName() + "." + feature.getName()
 				+ "'s editor", editor)) {
 			setting(() -> result.editors.put(feature, editor.strip()));
 		}
@@ -796,26 +840,29 @@ final class FileChecker {
 				Condition.parse(feature.getEContainingClass(), readOnlyWhen);
 				setting(() -> result.readOnlyWhen.put(feature, readOnlyWhen.strip()));
 			} catch (IllegalArgumentException e) {
-				error(feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
+				error(entry, Literals.FEATURE_FORMS__READ_ONLY_WHEN, feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
 						+ e.getMessage());
 			}
 		}
 	}
 
+	/** Everything wrong, the errors first. */
+	List<FileProblem> problems() {
+		List<FileProblem> all = new ArrayList<>(problems);
+		all.addAll(warnings);
+		return all;
+	}
+
 	FileSettings result() {
 		if (!problems.isEmpty()) {
-			List<FileProblem> all = new ArrayList<>(problems);
-			all.addAll(warnings);
-			throw new VernacularFileException(all);
+			throw new VernacularFileException(problems());
 		}
 		return validResult();
 	}
 
 	/** What is right, with everything found wrong listed. */
 	FileSettings validResult() {
-		List<FileProblem> all = new ArrayList<>(problems);
-		all.addAll(warnings);
-		result = new FileSettings(ePackage, all);
+		result = new FileSettings(ePackage, problems());
 		settings.forEach(Runnable::run);
 		return result;
 	}
@@ -832,12 +879,13 @@ final class FileChecker {
 		settings.add(put);
 	}
 
-	private void error(String message) {
-		problems.add(new FileProblem(file, FileProblem.Severity.ERROR, message));
+	/** Reports a mistake in a setting, about one of its features unless that is {@code null}. */
+	private void error(EObject about, EStructuralFeature feature, String message) {
+		problems.add(new FileProblem(file, FileProblem.Severity.ERROR, message, about, feature));
 	}
 
-	private void warning(String message) {
-		warnings.add(new FileProblem(file, FileProblem.Severity.WARNING, message));
+	private void warning(EObject about, EStructuralFeature feature, String message) {
+		warnings.add(new FileProblem(file, FileProblem.Severity.WARNING, message, about, feature));
 	}
 
 	/**
@@ -845,7 +893,7 @@ final class FileChecker {
 	 * file name patterns. Other names are registered by applications, so are
 	 * only looked up when used.
 	 */
-	private boolean editorName(String where, String name) {
+	private boolean editorName(EObject about, EStructuralFeature feature, String where, String name) {
 		if (blankToNull(name) == null) {
 			return true;
 		}
@@ -853,7 +901,7 @@ final class FileChecker {
 			ValueEditors.filePatterns(name);
 			return true;
 		} catch (IllegalArgumentException e) {
-			error(where + ": " + e.getMessage());
+			error(about, feature, where + ": " + e.getMessage());
 			return false;
 		}
 	}

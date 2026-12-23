@@ -44,6 +44,7 @@ import com.humanfactor.emf.vernacular.edit.policy.EditGuard;
 import com.humanfactor.emf.vernacular.edit.policy.PastePolicy;
 import com.humanfactor.emf.vernacular.edit.policy.PolicyDropCommand;
 import com.humanfactor.emf.vernacular.edit.policy.PolicyPasteCommand;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /**
  * The commands Vernacular makes for an editing domain, whatever its kind:
@@ -74,6 +75,7 @@ public final class VernacularCommands {
 
 	private final DeletionRules deletionRules;
 	private Interaction interaction = Interaction.fromAnnotations();
+	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
 	private final List<EditGuard> guards = new CopyOnWriteArrayList<>();
 
 	public VernacularCommands(DeletionRules deletionRules) {
@@ -96,6 +98,19 @@ public final class VernacularCommands {
 
 	public Interaction getInteraction() {
 		return interaction;
+	}
+
+	/**
+	 * Sets how values are edited and shown as text in the domain's forms,
+	 * tables, property sheet, wizards and dialogs; by default
+	 * {@link ValueEditors#fromAnnotations()}. {@link ValueEditors#of} finds them.
+	 */
+	public void setValueEditors(ValueEditors valueEditors) {
+		this.valueEditors = Objects.requireNonNull(valueEditors);
+	}
+
+	public ValueEditors getValueEditors() {
+		return valueEditors;
 	}
 
 	/** Adds a guard: objects it refuses can't be changed through this domain's commands. */

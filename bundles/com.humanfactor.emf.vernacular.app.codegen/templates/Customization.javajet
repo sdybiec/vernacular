@@ -10,6 +10,7 @@ package <%=ApplicationNames.packageName(genModel)%>;
 <%genModel.addImport("com.humanfactor.emf.vernacular.edit.Interaction");%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.edit.behavior.Behavior");%>
 <%genModel.addImport("com.humanfactor.emf.vernacular.edit.init.Initialization");%>
+<%genModel.addImport("com.humanfactor.emf.vernacular.edit.value.ValueEditors");%>
 
 /**
  * <!-- begin-user-doc -->
@@ -66,6 +67,18 @@ public final class <%=className%>
 	public static Initialization createInitialization()
 	{
 		return Initialization.fromAnnotations();
+	}
+
+	/**
+	 * How values are edited and shown as text everywhere in the application, added to the editors the
+	 * model file and annotations name: {@code feature}, {@code named}, {@code type} and {@code format}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public static ValueEditors createValueEditors()
+	{
+		return ValueEditors.fromAnnotations();
 	}
 
 	/**

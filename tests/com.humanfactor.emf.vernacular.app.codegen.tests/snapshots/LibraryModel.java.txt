@@ -87,6 +87,7 @@ public final class LibraryModel {
 			document.enableValidation(new VernacularValidator(createValidators()));
 			document.setBehavior(LibraryCustomization.createBehavior());
 			document.setInteraction(LibraryCustomization.createInteraction());
+			document.setValueEditors(LibraryCustomization.createValueEditors());
 			LibraryCustomization.configure(document);
 		}
 		return document;

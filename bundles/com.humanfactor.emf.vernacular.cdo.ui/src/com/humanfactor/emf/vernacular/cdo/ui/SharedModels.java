@@ -119,7 +119,8 @@ public final class SharedModels {
 			.performing((domain, objects) -> unlock(objects));
 
 	private ConflictResolver resolver = ConflictResolver.dialog();
-	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
+	/** Given in place of the document's, or {@code null}. */
+	private ValueEditors valueEditors;
 	private boolean resolving;
 	private boolean resolvePending;
 
@@ -313,7 +314,7 @@ public final class SharedModels {
 		return this;
 	}
 
-	/** Turns values into text in the conflict dialog as these value editors do; by default from annotations. */
+	/** Turns values into text in the conflict dialog as these value editors do; by default the document's. */
 	public SharedModels setValueEditors(ValueEditors editors) {
 		this.valueEditors = Objects.requireNonNull(editors, "editors");
 		return this;
@@ -480,7 +481,8 @@ public final class SharedModels {
 		}
 		resolving = true;
 		try {
-			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors);
+			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label,
+					valueEditors != null ? valueEditors : document.getValueEditors());
 			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
 					shared.getDisplayName());
 			if (outcome == ConflictChoices.Outcome.RESOLVE) {

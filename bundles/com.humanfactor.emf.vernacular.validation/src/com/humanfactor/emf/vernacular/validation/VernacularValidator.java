@@ -9,7 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.validation;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -33,7 +35,7 @@ import org.eclipse.emf.ecore.util.EObjectValidator;
  * Use {@link #validate(EObject)} to check one object (as the
  * {@link com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker} does after each
  * change), or {@link #validateTree(EObject)} to check an object and everything
- * it contains. To make the rules run in EMF's own tooling, such as the
+ * it contains, with the registry's {@link ModelCheck}s. To make the rules run in EMF's own tooling, such as the
  * generated editor's Validate action, {@link #register(EValidator.Registry, EPackage...)
  * register} this validator for the model's packages.
  */
@@ -149,7 +151,28 @@ public class VernacularValidator implements EValidator {
 				return labels.featureLabel(null, eStructuralFeature);
 			}
 		};
-		return diagnostician.validate(root);
+		Diagnostic result = diagnostician.validate(root);
+		List<RuleDiagnostic> problems = checkModel(root);
+		if (problems.isEmpty()) {
+			return result;
+		}
+		BasicDiagnostic all = new BasicDiagnostic(result.getSource(), result.getCode(), result.getMessage(),
+				result.getData().toArray());
+		result.getChildren().forEach(all::add);
+		problems.forEach(all::add);
+		return all;
+	}
+
+	/**
+	 * Runs the registry's {@linkplain ValidatorRegistry#registerModelCheck checks
+	 * of whole models} on a root object, without the rules about single objects.
+	 */
+	public List<RuleDiagnostic> checkModel(EObject root) {
+		List<RuleDiagnostic> problems = new ArrayList<>();
+		for (ModelCheck check : registry.getModelChecks()) {
+			problems.addAll(check.check(root));
+		}
+		return problems;
 	}
 
 	@Override

@@ -29,6 +29,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments.Argument;
@@ -61,6 +62,7 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 	 */
 	public static List<Object> ask(Shell parent, ObjectAction action, EObject target, EditingDomain domain) {
 		OperationArguments arguments = new OperationArguments(target, action.getOperation(), labels(domain));
+		arguments.setValueEditors(ValueEditors.of(domain));
 		OperationArgumentsDialog dialog = new OperationArgumentsDialog(parent, arguments, action.getLabel());
 		return dialog.open() == Window.OK ? arguments.getValues() : null;
 	}

@@ -15,6 +15,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
@@ -36,6 +37,8 @@ import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
@@ -116,6 +119,8 @@ public class ModelDocument {
 	private final EDocumentCommandStack.ExecutionListener batching = new EDocumentCommandStack.ExecutionListener() {
 		/** The batches each running command began, so each ends the one it began. */
 		private final java.util.Deque<ChangeBatches> begun = new java.util.ArrayDeque<>();
+		/** Likewise, the validation each began, which then checks what a command changed once. */
+		private final java.util.Deque<Optional<ValidationTracker>> validating = new java.util.ArrayDeque<>();
 
 		@Override
 		public void started(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
@@ -124,13 +129,21 @@ public class ModelDocument {
 				current.begin();
 			}
 			begun.push(current == null ? NO_BATCHES : current);
+			Optional<ValidationTracker> tracker = Optional.ofNullable(validation).map(EditorValidation::getTracker);
+			tracker.ifPresent(ValidationTracker::beginChanges);
+			validating.push(tracker);
 		}
 
 		@Override
 		public void ended(EDocumentCommandStack stack, EDocumentCommandStack.Execution execution, Command command) {
 			ChangeBatches started = begun.isEmpty() ? NO_BATCHES : begun.pop();
-			if (started != NO_BATCHES) {
-				started.end();
+			Optional<ValidationTracker> tracker = validating.isEmpty() ? Optional.empty() : validating.pop();
+			try {
+				tracker.ifPresent(ValidationTracker::endChanges);
+			} finally {
+				if (started != NO_BATCHES) {
+					started.end();
+				}
 			}
 		}
 	};
@@ -264,6 +277,7 @@ public class ModelDocument {
 	private Behavior behavior;
 	private DerivedFeatureNotifier derivedFeatureNotifier;
 	private com.humanfactor.emf.vernacular.edit.Interaction interaction = com.humanfactor.emf.vernacular.edit.Interaction.fromAnnotations();
+	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
 	private com.humanfactor.emf.vernacular.edit.diagram.Diagrams diagrams = com.humanfactor.emf.vernacular.edit.diagram.Diagrams.fromAnnotations();
 	private final List<SaveParticipant> saveParticipants = new CopyOnWriteArrayList<>();
 	private boolean refuseSaveWithErrors;
@@ -627,6 +641,22 @@ public class ModelDocument {
 
 	public com.humanfactor.emf.vernacular.edit.Interaction getInteraction() {
 		return interaction;
+	}
+
+	/**
+	 * Sets how values are edited, and shown as text, everywhere the document is:
+	 * its forms, tables, property sheet, wizards, operation dialogs, conflicts
+	 * and history; by default {@link ValueEditors#fromAnnotations()}. Set it
+	 * before any part shows the document, or add editors to the one it has. A
+	 * view can still be given editors of its own.
+	 */
+	public void setValueEditors(ValueEditors valueEditors) {
+		this.valueEditors = Objects.requireNonNull(valueEditors);
+		VernacularCommands.of(domain).setValueEditors(valueEditors);
+	}
+
+	public ValueEditors getValueEditors() {
+		return valueEditors;
 	}
 
 	/**
@@ -1184,7 +1214,7 @@ public class ModelDocument {
 	/**
 	 * A new document set up as this one, with no model open: the same root
 	 * class, item providers, deletion rules, domains, engines, options,
-	 * derived features, behavior, interaction and shared event executor. Its
+	 * derived features, behavior, interaction, value editors and shared event executor. Its
 	 * validation and label layers are its own: enable or add them again if it
 	 * should have them.
 	 */
@@ -1196,10 +1226,12 @@ public class ModelDocument {
 		copy.derivedFeatures = derivedFeatures;
 		copy.behavior = behavior;
 		copy.interaction = interaction;
+		copy.valueEditors = valueEditors;
 		copy.sharedEvents = sharedEvents;
 		VernacularCommands commands = VernacularCommands.of(copy.domain);
 		if (commands != null) {
 			commands.setInteraction(interaction);
+			commands.setValueEditors(valueEditors);
 		}
 		return copy;
 	}
@@ -1305,6 +1337,9 @@ public class ModelDocument {
 		VernacularCommands commands = VernacularCommands.of(created);
 		if (interaction != null && commands != null) {
 			commands.setInteraction(interaction);
+		}
+		if (valueEditors != null && commands != null) {
+			commands.setValueEditors(valueEditors);
 		}
 		return created;
 	}

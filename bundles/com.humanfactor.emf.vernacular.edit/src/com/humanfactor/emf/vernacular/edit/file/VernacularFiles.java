@@ -155,6 +155,16 @@ public final class VernacularFiles {
 		return checker(ePackage, models).result();
 	}
 
+	/**
+	 * Checks models of Vernacular model files against a package, without
+	 * registering them, and lists what is wrong, the errors first. Each problem
+	 * names the object and feature it is about, so an application that edits a
+	 * file can show it there.
+	 */
+	public static List<FileProblem> problems(EPackage ePackage, List<VernacularModel> models) {
+		return List.copyOf(checker(ePackage, models).problems());
+	}
+
 	private static FileChecker checker(EPackage ePackage, List<VernacularModel> models) {
 		FileChecker checker = new FileChecker(ePackage);
 		for (VernacularModel model : models) {

@@ -23,6 +23,7 @@ import java.util.function.Function;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.Notifier;
+import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -31,6 +32,8 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EContentAdapter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.InternalEList;
+
+import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 
 /**
  * Keeps the validation state of a model current as it changes.
@@ -55,8 +58,31 @@ import org.eclipse.emf.ecore.util.InternalEList;
 public final class ValidationTracker {
 
 	private static final class Node {
+		/** What the validator found, and what checks of the whole model did. */
+		Diagnostic own = Diagnostic.OK_INSTANCE;
+		List<RuleDiagnostic> fromModel = List.of();
+		/** Both. */
 		Diagnostic diagnostic = Diagnostic.OK_INSTANCE;
 		int severity = Diagnostic.OK;
+
+		Diagnostic combined() {
+			if (fromModel.isEmpty()) {
+				return own;
+			}
+			boolean ok = own.getSeverity() == Diagnostic.OK;
+			RuleDiagnostic first = fromModel.get(0);
+			BasicDiagnostic all = new BasicDiagnostic(first.getSource(), 0, ok ? first.getMessage() : own.getMessage(),
+					new Object[] { first.getObject() });
+			if (!ok) {
+				if (own.getChildren().isEmpty()) {
+					all.add(own);
+				} else {
+					own.getChildren().forEach(all::add);
+				}
+			}
+			fromModel.forEach(all::add);
+			return all;
+		}
 	}
 
 	private final Function<EObject, Diagnostic> validator;
@@ -66,6 +92,9 @@ public final class ValidationTracker {
 	private final ContentListener contentListener = new ContentListener();
 	private final Set<EObject> pending = Collections.newSetFromMap(new java.util.LinkedHashMap<>());
 	private Function<Notification, Collection<EObject>> dependents = ValidationTracker::containerOfNotifier;
+	private Function<EObject, List<RuleDiagnostic>> modelCheck;
+	/** By root, the objects its last whole-model check reported problems on. */
+	private final Map<EObject, List<EObject>> reported = new IdentityHashMap<>();
 	private int deferDepth;
 
 	/**
@@ -164,20 +193,47 @@ public final class ValidationTracker {
 	}
 
 	/**
+	 * Sets a check of whole models, normally
+	 * {@code vernacularValidator::checkModel}. After each change it runs once on
+	 * the changed model's root, and its problems are added to those of the
+	 * objects they are about. Set it before tracking anything.
+	 */
+	public void setModelCheck(Function<EObject, List<RuleDiagnostic>> modelCheck) {
+		this.modelCheck = modelCheck;
+	}
+
+	/**
 	 * Runs a compound change, such as an EMF command, and validates each
 	 * affected object once at the end. Calls may nest.
 	 */
 	public void runDeferred(Runnable change) {
-		deferDepth++;
+		beginChanges();
 		try {
 			change.run();
 		} finally {
-			deferDepth--;
-			if (deferDepth == 0 && !pending.isEmpty()) {
-				List<EObject> batch = new ArrayList<>(pending);
-				pending.clear();
-				validate(batch);
-			}
+			endChanges();
+		}
+	}
+
+	/**
+	 * Begins a compound change whose end is elsewhere, such as in a command
+	 * stack's listener; {@link #runDeferred(Runnable)} is simpler where it fits.
+	 * Each call needs one to {@link #endChanges()}.
+	 */
+	public void beginChanges() {
+		deferDepth++;
+	}
+
+	/** Ends a compound change; at the end of the outermost, validates what it affected. */
+	public void endChanges() {
+		if (deferDepth == 0) {
+			throw new IllegalStateException("No change was begun");
+		}
+		deferDepth--;
+		if (deferDepth == 0 && !pending.isEmpty()) {
+			List<EObject> batch = new ArrayList<>(pending);
+			pending.clear();
+			validate(batch);
 		}
 	}
 
@@ -327,6 +383,10 @@ public final class ValidationTracker {
 	private void addSubtrees(Collection<EObject> tops) {
 		List<EObject> added = new ArrayList<>();
 		for (EObject top : tops) {
+			if (modelCheck != null && nodes.containsKey(top)) {
+				// Moved here, so its model is another one now.
+				added.add(top);
+			}
 			for (Iterator<EObject> it = EcoreUtil.getAllContents(List.of(top), false); it.hasNext();) {
 				EObject object = it.next();
 				if (!nodes.containsKey(object)) {
@@ -339,6 +399,7 @@ public final class ValidationTracker {
 	}
 
 	private void removeSubtree(EObject top) {
+		reported.remove(top);
 		List<EObject> removed = new ArrayList<>();
 		for (Iterator<EObject> it = EcoreUtil.getAllContents(List.of(top), false); it.hasNext();) {
 			EObject object = it.next();
@@ -374,17 +435,29 @@ public final class ValidationTracker {
 	}
 
 	private void validate(List<EObject> objects) {
-		List<EObject> validated = new ArrayList<>(objects.size());
-		Set<EObject> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+		Set<EObject> affected = Collections.newSetFromMap(new IdentityHashMap<>());
+		List<EObject> ordered = new ArrayList<>(objects.size());
 		for (EObject object : objects) {
 			Node node = nodes.get(object);
-			if (node == null || !seen.add(object)) {
+			if (node == null || !affected.add(object)) {
 				continue;
 			}
+			ordered.add(object);
 			Diagnostic result = validator.apply(object);
-			Diagnostic newDiagnostic = result == null || result.getSeverity() == Diagnostic.OK
-					? Diagnostic.OK_INSTANCE
-					: result;
+			node.own = result == null || result.getSeverity() == Diagnostic.OK ? Diagnostic.OK_INSTANCE : result;
+		}
+		for (EObject object : checkModels(List.copyOf(ordered))) {
+			if (affected.add(object)) {
+				ordered.add(object);
+			}
+		}
+		List<EObject> validated = new ArrayList<>(ordered.size());
+		for (EObject object : ordered) {
+			Node node = nodes.get(object);
+			if (node == null) {
+				continue;
+			}
+			Diagnostic newDiagnostic = node.combined();
 			Diagnostic oldDiagnostic = node.diagnostic;
 			node.diagnostic = newDiagnostic;
 			if (!Diagnostics.same(oldDiagnostic, newDiagnostic)) {
@@ -393,6 +466,67 @@ public final class ValidationTracker {
 			validated.add(object);
 		}
 		updateSeverities(validated);
+	}
+
+	/**
+	 * Runs the checks of whole models on the models of the changed objects, and
+	 * returns the objects whose problems from them are, or were, not none.
+	 */
+	private List<EObject> checkModels(List<EObject> changed) {
+		if (modelCheck == null) {
+			return List.of();
+		}
+		Map<EObject, List<RuleDiagnostic>> found = new IdentityHashMap<>();
+		for (EObject object : changed) {
+			EObject root = trackedRoot(object);
+			if (!found.containsKey(root)) {
+				found.put(root, modelCheck.apply(root));
+			}
+		}
+		List<EObject> affected = new ArrayList<>();
+		Set<EObject> checked = Collections.newSetFromMap(new IdentityHashMap<>());
+		checked.addAll(found.keySet());
+		for (EObject root : reported.keySet()) {
+			// A root that something now contains is checked with its new root.
+			if (trackedRoot(root) != root) {
+				checked.add(root);
+			}
+		}
+		for (EObject root : checked) {
+			for (EObject object : reported.containsKey(root) ? reported.remove(root) : List.<EObject>of()) {
+				Node node = nodes.get(object);
+				if (node != null) {
+					node.fromModel = List.of();
+					affected.add(object);
+				}
+			}
+		}
+		found.forEach((root, problems) -> {
+			Set<EObject> objects = Collections.newSetFromMap(new IdentityHashMap<>());
+			for (RuleDiagnostic problem : problems) {
+				// A problem about something that isn't tracked is still the model's.
+				EObject object = nodes.containsKey(problem.getObject()) ? problem.getObject() : root;
+				Node node = nodes.get(object);
+				List<RuleDiagnostic> all = new ArrayList<>(node.fromModel);
+				all.add(problem);
+				node.fromModel = all;
+				objects.add(object);
+			}
+			affected.addAll(objects);
+			if (!objects.isEmpty()) {
+				reported.put(root, List.copyOf(objects));
+			}
+		});
+		return affected;
+	}
+
+	/** The highest tracked container of a tracked object, or the object itself. */
+	private EObject trackedRoot(EObject object) {
+		EObject root = object;
+		while (root.eContainer() != null && nodes.containsKey(root.eContainer())) {
+			root = root.eContainer();
+		}
+		return root;
 	}
 
 	/**

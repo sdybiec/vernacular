@@ -9,6 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.examples.modelfile.tests;
 
+import static org.junit.jupiter.api.Assertions.assertSame;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,7 +53,7 @@ import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFile;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses.Subject;
-import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileForm;
+import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.ClassTables;
@@ -67,7 +70,7 @@ class ModelFileEditorTest {
 	private final ModelDocument document = ModelFile.getDocument();
 	private ModelFileNavigator navigator;
 	private ModelFileClasses classes;
-	private ModelFileForm form;
+	private FormView form;
 	private Path file;
 
 	@TempDir
@@ -87,7 +90,7 @@ class ModelFileEditorTest {
 		assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity());
 		navigator = (ModelFileNavigator) page().showView(ModelFileNavigator.ID);
 		classes = (ModelFileClasses) page().showView(ModelFileClasses.ID);
-		form = (ModelFileForm) page().showView(ModelFileForm.ID, null, IWorkbenchPage.VIEW_VISIBLE);
+		form = (FormView) page().showView("com.humanfactor.emf.vernacular.examples.modelfile.form", null, IWorkbenchPage.VIEW_VISIBLE);
 		settle();
 	}
 
@@ -239,5 +242,33 @@ class ModelFileEditorTest {
 				}
 			}
 		}
+	}
+
+	@Test
+	void showsAMistakeOnItsSetting() {
+		var tracker = document.getValidation().getTracker();
+		assertEquals(List.of(), tracker.getObjectsWithProblems(), "Librarian's file is right");
+		FeatureColumn column = (FeatureColumn) tables("Book").getColumns().get(1);
+		select(column);
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, column, P.getFeatureColumn_Feature(), "isbm"));
+		settle();
+		assertEquals(List.of(column), tracker.getObjectsWithProblems());
+		assertEquals(Diagnostic.ERROR, tracker.getSeverity(ModelFile.getModel()), "and up the tree");
+		String shown = form.getForm().getProblem(form.getForm().getField(P.getFeatureColumn_Feature()));
+		assertEquals("Book's columns: Book has no feature 'isbm'; did you mean 'isbn'?", shown);
+
+		domain.getCommandStack().undo();
+		settle();
+		assertEquals(List.of(), tracker.getObjectsWithProblems());
+	}
+
+	@Test
+	void theSameEditorsAreEverywhere() {
+		assertSame(document.getValueEditors(), form.getForm() == null ? document.getValueEditors()
+				: form.getForm().getValueEditors());
+		assertSame(document.getValueEditors(), ValueEditors.of(document.getEditingDomain()));
+		assertSame(document.getValueEditors(), new DocumentPropertySheetPage(document).getPropertySourceProvider()
+				.getEditors());
 	}
 }

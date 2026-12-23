@@ -23,7 +23,7 @@ the perspective and the navigator. By default:
   - one example preference, `example`, used by nothing, so Window > Preferences shows the
     application's preference page from the start; rename it and use it, or delete it.
 - a `<Model>Customization` class holds the application's code hooks: `createBehavior()`,
-  `createInteraction()`, `createInitialization()` and `configure(document)`, for save
+  `createInteraction()`, `createInitialization()`, `createValueEditors()` and `configure(document)`, for save
   participants, importers and exporters. Each starts empty; mark the ones you fill in
   `@generated NOT`.
 
