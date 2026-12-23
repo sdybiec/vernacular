@@ -10,6 +10,8 @@
 package com.humanfactor.emf.vernacular.edit.ui;
 
 import java.util.Collection;
+import java.util.List;
+import java.util.function.Consumer;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EObject;
@@ -28,6 +30,7 @@ import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 public class InitializingCreateSiblingAction extends CreateSiblingAction {
 
 	private Initialization initialization;
+	private Consumer<Collection<?>> selector;
 	// Set by createActionCommand, which the superclass constructor calls: no initializer.
 	private Object sibling;
 
@@ -56,6 +59,11 @@ public class InitializingCreateSiblingAction extends CreateSiblingAction {
 				: null;
 	}
 
+	/** Sets what selects the new object once it is made. */
+	void setSelector(Consumer<Collection<?>> selector) {
+		this.selector = selector;
+	}
+
 	@Override
 	public void run() {
 		Command toRun = NewObjects.initialize(getChild(), sibling, command, initialization, editingDomain,
@@ -63,6 +71,9 @@ public class InitializingCreateSiblingAction extends CreateSiblingAction {
 		if (toRun != null) {
 			command = toRun;
 			super.run();
+			if (selector != null && getChild() != null) {
+				selector.accept(List.of(getChild()));
+			}
 		}
 	}
 

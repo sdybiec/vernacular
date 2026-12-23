@@ -9,8 +9,11 @@
  */
 package com.humanfactor.emf.vernacular.edit.ui;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.function.Consumer;
 
+import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -33,6 +36,7 @@ public class ObjectActionItem extends Action {
 	private final ObjectAction action;
 	private final List<EObject> selection;
 	private final EditingDomain domain;
+	private Consumer<Collection<?>> selector;
 
 	public ObjectActionItem(ObjectAction action, List<EObject> selection, EditingDomain domain) {
 		super(action.getLabel());
@@ -77,6 +81,11 @@ public class ObjectActionItem extends Action {
 		return action;
 	}
 
+	/** Sets what selects the objects that the command affected, for an action that asks for it. */
+	void setSelector(Consumer<Collection<?>> selector) {
+		this.selector = selector;
+	}
+
 	@Override
 	public void run() {
 		if (!isEnabled()) {
@@ -87,10 +96,17 @@ public class ObjectActionItem extends Action {
 		} else if (action.needsArguments()) {
 			List<Object> arguments = askForArguments(selection.get(0));
 			if (arguments != null) {
-				ModelAccess.of(domain).execute(action.createCommand(domain, selection, arguments));
+				execute(action.createCommand(domain, selection, arguments));
 			}
 		} else {
-			ModelAccess.of(domain).execute(action.createCommand(domain, selection));
+			execute(action.createCommand(domain, selection));
+		}
+	}
+
+	private void execute(Command command) {
+		ModelAccess.of(domain).execute(command);
+		if (selector != null && action.selectsAffected()) {
+			selector.accept(command.getAffectedObjects());
 		}
 	}
 

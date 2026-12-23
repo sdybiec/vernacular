@@ -36,6 +36,8 @@ Its code (`Library.createBehavior()`, `Library.createInteraction()` and `Library
 The model has two versions under `model/versions`. In 2.0.0 a writer's `fullName` became `name`
 and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgraded.
 
+[Designing in Eclipse](presentation/workbench.md#a-first-change) changes its model file step by step.
+
 To run it from Eclipse, import the projects and launch an Eclipse Application with the
 application `com.humanfactor.emf.vernacular.examples.library.application`.
 

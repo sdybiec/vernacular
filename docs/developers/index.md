@@ -21,6 +21,7 @@ Start with [Get started](get-started.md), which takes a model to a running appli
 
 - [Validation](validation.md): rules, quick fixes and rules in the model.
 - **Presentation**: [overview](presentation/index.md), [model files](presentation/model-files.md),
+  [designing in Eclipse](presentation/workbench.md),
   [names](presentation/names.md), [labels and tooltips](presentation/labels.md),
   [icons and decorators](presentation/icons.md), [grouping](presentation/grouping.md),
   [behavior](presentation/behavior.md), [changing and deleting](presentation/editing.md),

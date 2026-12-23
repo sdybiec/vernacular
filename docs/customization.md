@@ -1963,10 +1963,10 @@ one document per window, where an IDE has many open files.
   feature and enum of the model, customized or not, with its preferences and diagrams. These
   design-time objects have a metamodel of their own and hold no state: they are computed from the
   Ecore model and the model file. Customizing something creates its entry in the file, and Reset to
-  Default removes it; both undo. An application with several model files shows which file each
-  setting comes from, and which one is being edited.
-- **Commands are operations.** New Group, Preview, Reset to Default and Update to Current Model
-  Version are operations of the objects they act on, shown as object actions.
+  Default removes it; both undo. A model of several packages has a file for each, and each package
+  shows the name of its file.
+- **Commands are object actions.** Customize and Reset to Default are actions of the objects they act on,
+  so they are in every menu that shows one.
 - **The IDE editor.** An editor for `.vernacular` files, each open file with its own document, undo
   history and dirty state. It reads the workspace's `.ecore` files and follows their changes,
   saves through the workspace so that the existing problem markers update, and asks before replacing
@@ -1988,11 +1988,12 @@ one document per window, where an IDE has many open files.
   the workbench with its problems listed. A fault in Vernacular must not stop anyone from repairing
   a file.
 - **Hand-written files.** Saving through EMF drops XML comments and lays the file out again. The
-  editor keeps the encoding and line endings, writes nothing when nothing changed, and warns before
-  saving a file that has comments.
+  editor keeps the encoding, the line endings and the layout of what didn't change, writes nothing
+  when nothing changed, and warns before saving a file that has comments.
 - **Its own model file.** The workbench's presentation is a Vernacular model file too, checked by
-  the same tools. CI opens Librarian's model file in the workbench, edits it, saves it, and compares
-  the result with what is expected.
+  the same tools. In CI, `EditedFilesTest` opens Librarian's model file in the workbench, edits it with
+  context menus and typing, saves it, and checks that only what it changed is different. It does
+  the same to the workbench's own model files.
 - **Bundles.** `com.humanfactor.emf.vernacular.workbench` holds the design-time model, its behavior
   and its own model file, with no user interface. `com.humanfactor.emf.vernacular.workbench.ui`
   holds the IDE editor, the perspective and the preview.
@@ -2027,7 +2028,8 @@ already offers the application's classes and features for an attribute, so choic
 | A tree can't be organized by names | The view by class was a view in code, since its classes aren't objects of the file | Done: the application as the domain, below |
 | What a model says can't change could be deleted | Delete, Cut and Move took objects out of a list that isn't changeable | Done, on both platforms |
 | Code can't name an operation | `DisplayNames.setName` refused operations, so an object action kept the name made from the operation's, such as "Reset to default" | Done; the browser has no names set in code |
-| Saving rewrites the file | Comments are lost, elements move and default values are left out | Done: the IDE editor, below |
+| Saving rewrites the file | Comments are lost, elements move and default values are left out | Done but for comments: the IDE editor, below |
+| A new object isn't selected | New Child left the selection where it was, so the form didn't show what was made | Done: menus select what they make, as the browser did |
 
 #### Bounded contexts
 
@@ -2229,7 +2231,8 @@ model files, so it has no content assist.
   Deleting it closes the editor, unless there are unsaved changes to keep.
 - **Saving.** Only a file that was changed is written, so saving one of a model's files leaves the comments
   in the others. The encoding stays, and so do the line endings, which EMF takes from the workspace's
-  settings unless told otherwise. Saving still lays the file out again.
+  settings unless told otherwise. A tag that says the same as before is written as it was, with its line
+  breaks, the order of its attributes and the defaults it states (`TagLayout`). Comments are still lost.
 - **Files that can't be read.** The editor says why, offers the text editor, and shows the file as soon as
   it can be read. A file whose model isn't in the workspace is shown by context, without names to pick.
 - **No GenModel.** Nothing in a model file refers to one, so the editor reads only `.ecore` files.
