@@ -6,5 +6,7 @@
             class="com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory"/>
       <adapterFactory
             class="com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationGeneratorAdapterFactory"/>
+      <adapterFactory
+            class="com.humanfactor.emf.vernacular.app.codegen.IconsGeneratorAdapterFactory"/>
    </extension>
 </plugin>

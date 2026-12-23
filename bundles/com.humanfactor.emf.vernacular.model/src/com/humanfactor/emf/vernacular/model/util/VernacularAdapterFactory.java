@@ -215,6 +215,30 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createStyleSettingsAdapter();
 			}
 			@Override
+			public Adapter casePalette(Palette object) {
+				return createPaletteAdapter();
+			}
+			@Override
+			public Adapter casePaletteColor(PaletteColor object) {
+				return createPaletteColorAdapter();
+			}
+			@Override
+			public Adapter caseIconDesign(IconDesign object) {
+				return createIconDesignAdapter();
+			}
+			@Override
+			public Adapter caseShapeDesign(ShapeDesign object) {
+				return createShapeDesignAdapter();
+			}
+			@Override
+			public Adapter caseFigureDesign(FigureDesign object) {
+				return createFigureDesignAdapter();
+			}
+			@Override
+			public Adapter caseBadgeDesign(BadgeDesign object) {
+				return createBadgeDesignAdapter();
+			}
+			@Override
 			public Adapter defaultCase(EObject object) {
 				return createEObjectAdapter();
 			}
@@ -721,6 +745,90 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createStyleSettingsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.Palette <em>Palette</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.Palette
+	 * @generated
+	 */
+	public Adapter createPaletteAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.PaletteColor <em>Palette Color</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.PaletteColor
+	 * @generated
+	 */
+	public Adapter createPaletteColorAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.IconDesign <em>Icon Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign
+	 * @generated
+	 */
+	public Adapter createIconDesignAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ShapeDesign <em>Shape Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign
+	 * @generated
+	 */
+	public Adapter createShapeDesignAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FigureDesign <em>Figure Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign
+	 * @generated
+	 */
+	public Adapter createFigureDesignAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.BadgeDesign <em>Badge Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.BadgeDesign
+	 * @generated
+	 */
+	public Adapter createBadgeDesignAdapter() {
 		return null;
 	}
 

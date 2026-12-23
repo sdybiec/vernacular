@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.workbench.ui;
+package com.humanfactor.emf.vernacular.edit.file;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

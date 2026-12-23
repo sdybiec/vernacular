@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.model.impl;
 
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
 import java.util.Collection;
@@ -38,6 +39,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getDecorators <em>Decorators</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getIcon <em>Icon</em>}</li>
  * </ul>
  *
  * @generated
@@ -72,6 +74,16 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 	 * @ordered
 	 */
 	protected EList<DecoratorSettings> decorators;
+
+	/**
+	 * The cached value of the '{@link #getIcon() <em>Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getIcon()
+	 * @generated
+	 * @ordered
+	 */
+	protected IconDesign icon;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -134,10 +146,57 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 	 * @generated
 	 */
 	@Override
+	public IconDesign getIcon() {
+		return icon;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetIcon(IconDesign newIcon, NotificationChain msgs) {
+		IconDesign oldIcon = icon;
+		icon = newIcon;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_ICONS__ICON, oldIcon, newIcon);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setIcon(IconDesign newIcon) {
+		if (newIcon != icon) {
+			NotificationChain msgs = null;
+			if (icon != null)
+				msgs = ((InternalEObject)icon).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.CLASS_ICONS__ICON, null, msgs);
+			if (newIcon != null)
+				msgs = ((InternalEObject)newIcon).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.CLASS_ICONS__ICON, null, msgs);
+			msgs = basicSetIcon(newIcon, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_ICONS__ICON, newIcon, newIcon));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.CLASS_ICONS__ICON:
+				return basicSetIcon(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -154,6 +213,8 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 				return getImage();
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 				return getDecorators();
+			case VernacularPackage.CLASS_ICONS__ICON:
+				return getIcon();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -174,6 +235,9 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 				getDecorators().clear();
 				getDecorators().addAll((Collection<? extends DecoratorSettings>)newValue);
 				return;
+			case VernacularPackage.CLASS_ICONS__ICON:
+				setIcon((IconDesign)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -192,6 +256,9 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 				getDecorators().clear();
 				return;
+			case VernacularPackage.CLASS_ICONS__ICON:
+				setIcon((IconDesign)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -208,6 +275,8 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 				return IMAGE_EDEFAULT == null ? image != null : !IMAGE_EDEFAULT.equals(image);
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 				return decorators != null && !decorators.isEmpty();
+			case VernacularPackage.CLASS_ICONS__ICON:
+				return icon != null;
 		}
 		return super.eIsSet(featureID);
 	}

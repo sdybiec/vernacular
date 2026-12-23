@@ -308,6 +308,60 @@ public interface VernacularFactory extends EFactory {
 	StyleSettings createStyleSettings();
 
 	/**
+	 * Returns a new object of class '<em>Palette</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Palette</em>'.
+	 * @generated
+	 */
+	Palette createPalette();
+
+	/**
+	 * Returns a new object of class '<em>Palette Color</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Palette Color</em>'.
+	 * @generated
+	 */
+	PaletteColor createPaletteColor();
+
+	/**
+	 * Returns a new object of class '<em>Icon Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Icon Design</em>'.
+	 * @generated
+	 */
+	IconDesign createIconDesign();
+
+	/**
+	 * Returns a new object of class '<em>Shape Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Shape Design</em>'.
+	 * @generated
+	 */
+	ShapeDesign createShapeDesign();
+
+	/**
+	 * Returns a new object of class '<em>Figure Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Figure Design</em>'.
+	 * @generated
+	 */
+	FigureDesign createFigureDesign();
+
+	/**
+	 * Returns a new object of class '<em>Badge Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Badge Design</em>'.
+	 * @generated
+	 */
+	BadgeDesign createBadgeDesign();
+
+	/**
 	 * Returns the package supported by this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

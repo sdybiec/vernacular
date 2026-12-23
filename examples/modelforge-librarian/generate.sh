@@ -21,7 +21,8 @@ repository=${1:-$root/releng/com.humanfactor.emf.vernacular.repository/target/re
 
 rm -rf "$example/target"
 mkdir -p "$example/target/generators"
-for bundle in com.humanfactor.emf.vernacular.validation com.humanfactor.emf.vernacular.validation.codegen com.humanfactor.emf.vernacular.app.codegen; do
+for bundle in com.humanfactor.emf.vernacular.validation com.humanfactor.emf.vernacular.validation.codegen com.humanfactor.emf.vernacular.app.codegen \
+	com.humanfactor.emf.vernacular.icons com.humanfactor.emf.vernacular.edit com.humanfactor.emf.vernacular.model; do
 	jars=("$repository/plugins/${bundle}_"*.jar)
 	if [ ${#jars[@]} -ne 1 ] || [ ! -f "${jars[0]}" ]; then
 		echo "Expected one $bundle jar in $repository/plugins; build the repository first." >&2
@@ -42,6 +43,8 @@ for file in \
 	librarian.app/plugin.xml \
 	librarian.app/META-INF/MANIFEST.MF \
 	librarian.app/build.properties \
+	librarian.app/model/icons/Book.svg \
+	librarian.app/model/icons/Book-disabled.svg \
 	"librarian.app/src/$package/app/LibraryApplication.java" \
 	"librarian.app/src/$package/app/LibraryNavigator.java" \
 	librarian.web/package.json \

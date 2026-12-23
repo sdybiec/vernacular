@@ -2267,24 +2267,29 @@ color distance).
   object action, a diagram tool and a decorator) can hold an `icon` design, and the file holds the
   application's palette. A design is a shape (circle, square, pentagon, hexagon or octagon, with
   its fill, gradient, stroke and corner radius), a figure (one or two letters, or a figure from a
-  figure set) with its own color, margins, and decorators. The model file's metamodel gains
-  IconGen's design classes for this (icon, shape, figure, decorator, palette and color); IconGen's
+  figure set) with its own color, margins, and badges: small figures in the corners, called so
+  because a decorator, unlike a badge, depends on a condition. Classes and decorators come first,
+  since they have an `image` today. Groups, partitions, object actions and diagram tools get one,
+  on both platforms, with their designs in a pull request of their own. The model file's metamodel gains
+  IconGen's design classes for this (icon, shape, figure, badge, palette and color); IconGen's
   own containers (its icon generator and icon sets) aren't needed, since the model file is the
   container.
 - **Generated defaults.** From the GenModel and the model file, the generator makes a design for
   every concrete class and every group and partition that has none. The figure is the name's first
   letter, or its first two when another target in the set already has that letter, so Book and
-  BookOnTape differ. Colors come from the palette, and related classes get related hues along the
-  inheritance tree.
+  BookOnTape differ. Colors come from the palette, and related classes share a color, in different
+  shades: a family is a class's furthest ancestor that not most classes have. A class keeps its
+  letters when others are added, since people know their icons.
 - **Kept edits.** Each design is generated until a designer changes it, and then customized.
   Regenerating adds designs for new targets, reports designs whose target is gone without deleting
   them, and changes only generated designs, as EMF's `@generated NOT` does for code.
 - **Output.** For each design the generator writes `icons/<name>.svg` in color and
   `icons/<name>-disabled.svg` in grays, and sets the `image` of the design's entry in the model file. It never
   replaces an `image` that a person set to something else. Letters and figures are SVG paths, so
-  the icons need no fonts. The browser shows SVG as it is. On the desktop, the first pull request
-  checks whether the target platform's SWT draws SVG at 16 and 32 pixels; if it can't, the
-  generator also writes PNGs at both sizes, and the desktop uses them.
+  the icons need no fonts. The browser shows SVG as it is. So does the desktop: SWT draws SVG at the size a
+  display needs, 16 or 32 pixels, with its fragment `org.eclipse.swt.svg`, which
+  `com.humanfactor.emf.vernacular.edit.ui` requires, so no PNGs are needed. Each file says that it
+  was generated, and the generator never writes over one that doesn't.
 - **Disabled icons.** Where the application shows something disabled (a disabled object action, or
   a read-only object), it uses the `-disabled` image when there is one, and otherwise grays the
   icon as it does today.
@@ -2307,14 +2312,16 @@ color distance).
   whose icons look the same, a palette color that fails the checks above, and committed icons that
   don't match their designs.
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
-  model file, and a test fails when the committed icons are out of date,
-  with a property to rewrite them, as the JET templates' test has.
+  model file: `IconsGenerator` in the application generator's bundle. An application's test fails
+  when its committed icons are out of date (`IconSet.check()`), with a property to rewrite them, as
+  the JET templates' test has.
 - **Bundles.** The icon design classes are in the model file's metamodel, in
   `com.humanfactor.emf.vernacular.model`. `com.humanfactor.emf.vernacular.icons` holds the
   generator and the palette checks, with no user interface. `com.humanfactor.emf.vernacular.icons.ui` holds
   the icon designer, the palette editor and the icon library. Both are in the workbench feature.
 - **Figures and licenses.** The letters are drawn from Jost and Inter (SIL Open Font License), as
-  paths. The figure sets include Font Awesome's free icons (CC BY 4.0), and the palettes include
+  paths. The figure sets include Font Awesome 4.6's icons without its brands (SIL Open Font License; the CC BY 4.0 that later
+  versions have isn't theirs), and the palettes include
   ColorBrewer's (Apache 2.0); NOTICE.md credits them.
 - **Librarian.** Librarian gets a designed icon set, generated and then customized, and its
   documentation shows the workflow.

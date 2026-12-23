@@ -11,13 +11,16 @@ package com.humanfactor.emf.vernacular.model.impl;
 
 import org.eclipse.emf.common.notify.Notification;
 
+import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
 import com.humanfactor.emf.vernacular.model.Corner;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
 /**
@@ -32,6 +35,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl#getCorner <em>Corner</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl#getPriority <em>Priority</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl#getIcon <em>Icon</em>}</li>
  * </ul>
  *
  * @generated
@@ -116,6 +120,16 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 	 * @ordered
 	 */
 	protected int priority = PRIORITY_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getIcon() <em>Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getIcon()
+	 * @generated
+	 * @ordered
+	 */
+	protected IconDesign icon;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -234,6 +248,65 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 	 * @generated
 	 */
 	@Override
+	public IconDesign getIcon() {
+		return icon;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetIcon(IconDesign newIcon, NotificationChain msgs) {
+		IconDesign oldIcon = icon;
+		icon = newIcon;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.DECORATOR_SETTINGS__ICON, oldIcon, newIcon);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setIcon(IconDesign newIcon) {
+		if (newIcon != icon) {
+			NotificationChain msgs = null;
+			if (icon != null)
+				msgs = ((InternalEObject)icon).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.DECORATOR_SETTINGS__ICON, null, msgs);
+			if (newIcon != null)
+				msgs = ((InternalEObject)newIcon).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.DECORATOR_SETTINGS__ICON, null, msgs);
+			msgs = basicSetIcon(newIcon, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.DECORATOR_SETTINGS__ICON, newIcon, newIcon));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
+		switch (featureID) {
+			case VernacularPackage.DECORATOR_SETTINGS__ICON:
+				return basicSetIcon(null, msgs);
+		}
+		return super.eInverseRemove(otherEnd, featureID, msgs);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
 			case VernacularPackage.DECORATOR_SETTINGS__CONDITION:
@@ -244,6 +317,8 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 				return getCorner();
 			case VernacularPackage.DECORATOR_SETTINGS__PRIORITY:
 				return getPriority();
+			case VernacularPackage.DECORATOR_SETTINGS__ICON:
+				return getIcon();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -267,6 +342,9 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 				return;
 			case VernacularPackage.DECORATOR_SETTINGS__PRIORITY:
 				setPriority((Integer)newValue);
+				return;
+			case VernacularPackage.DECORATOR_SETTINGS__ICON:
+				setIcon((IconDesign)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -292,6 +370,9 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 			case VernacularPackage.DECORATOR_SETTINGS__PRIORITY:
 				setPriority(PRIORITY_EDEFAULT);
 				return;
+			case VernacularPackage.DECORATOR_SETTINGS__ICON:
+				setIcon((IconDesign)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -312,6 +393,8 @@ public class DecoratorSettingsImpl extends MinimalEObjectImpl.Container implemen
 				return corner != CORNER_EDEFAULT;
 			case VernacularPackage.DECORATOR_SETTINGS__PRIORITY:
 				return priority != PRIORITY_EDEFAULT;
+			case VernacularPackage.DECORATOR_SETTINGS__ICON:
+				return icon != null;
 		}
 		return super.eIsSet(featureID);
 	}

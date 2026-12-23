@@ -56,6 +56,20 @@ ships these. EMFStore 1.9.0's client isn't shipped: it installs from EMFStore's 
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.emfstore`, `com.humanfactor.emf.bindery.engine.emfstore.migration` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
+`com.humanfactor.emf.vernacular.icons`, in the tools feature, holds shapes from these projects, as SVG paths in
+`figures/*.figures` that `releng/figures/figures.py` makes, and one palette. The icons generated from them, which
+become part of an application, hold the shapes they use:
+
+| Files | Project | Provider | License |
+|---|---|---|---|
+| `jost.figures`: letters and digits | Jost* 3.7 | The Jost Project Authors | SIL OFL 1.1 |
+| `inter.figures`: letters and digits | Inter | The Inter Project Authors | SIL OFL 1.1 |
+| `fontawesome.figures`: pictures, without the brand icons | Font Awesome 4.6 | Dave Gandy | SIL OFL 1.1 |
+| The default palette, Dark2 | ColorBrewer 2.0 | Cynthia Brewer, Mark Harrower and The Pennsylvania State University | Apache-2.0 |
+
+The license is in the bundle, in `about_files/OFL.txt`. This product includes color specifications and designs
+developed by Cynthia Brewer (http://colorbrewer.org/).
+
 ### Included in the npm package
 
 `@humanfactor/vernacular-web` holds a copy of one file of EMF, unmodified except that its references to Ecore's

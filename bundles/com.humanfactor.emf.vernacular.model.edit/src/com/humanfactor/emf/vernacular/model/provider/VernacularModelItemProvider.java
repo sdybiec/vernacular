@@ -141,6 +141,7 @@ public class VernacularModelItemProvider
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__DIAGRAMS);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ACTIONS);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PREFERENCES);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PALETTE);
 		}
 		return childrenFeatures;
 	}
@@ -209,6 +210,7 @@ public class VernacularModelItemProvider
 			case VernacularPackage.VERNACULAR_MODEL__DIAGRAMS:
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
 		}
@@ -270,6 +272,11 @@ public class VernacularModelItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.VERNACULAR_MODEL__PREFERENCES,
 				 VernacularFactory.eINSTANCE.createPreferenceSettings()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__PALETTE,
+				 VernacularFactory.eINSTANCE.createPalette()));
 	}
 
 	/**

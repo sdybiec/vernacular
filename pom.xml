@@ -80,6 +80,7 @@
     <module>bundles/com.humanfactor.emf.vernacular.vellum</module>
     <module>bundles/com.humanfactor.emf.vernacular.emfstore</module>
     <module>bundles/com.humanfactor.emf.vernacular.diagram.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.icons</module>
     <module>bundles/com.humanfactor.emf.vernacular.app.codegen</module>
     <module>bundles/com.humanfactor.emf.vernacular.app.codegen.ui</module>
     <module>bundles/com.humanfactor.emf.vernacular.file.ui</module>
@@ -108,6 +109,7 @@
     <module>tests/com.humanfactor.emf.vernacular.cdo.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.vellum.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.emfstore.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.icons.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.app.codegen.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.file.ui.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.workbench.tests</module>

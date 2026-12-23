@@ -35,6 +35,6 @@
    <extension point="org.eclipse.emf.ecore.extension_parser">
       <parser
             type="vernacular"
-            class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileResource$Factory"/>
+            class="com.humanfactor.emf.vernacular.edit.file.ModelFileResource$Factory"/>
    </extension>
 </plugin>

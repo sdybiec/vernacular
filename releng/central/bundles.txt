@@ -9,5 +9,6 @@ com.humanfactor.emf.vernacular.edit
 com.humanfactor.emf.vernacular.validation
 com.humanfactor.emf.vernacular.validation.edit
 com.humanfactor.emf.vernacular.validation.codegen
+com.humanfactor.emf.vernacular.icons
 com.humanfactor.emf.vernacular.app.codegen
 com.humanfactor.emf.vernacular.file.ui

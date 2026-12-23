@@ -298,6 +298,42 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.PALETTE: {
+				Palette palette = (Palette)theEObject;
+				T result = casePalette(palette);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.PALETTE_COLOR: {
+				PaletteColor paletteColor = (PaletteColor)theEObject;
+				T result = casePaletteColor(paletteColor);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.ICON_DESIGN: {
+				IconDesign iconDesign = (IconDesign)theEObject;
+				T result = caseIconDesign(iconDesign);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.SHAPE_DESIGN: {
+				ShapeDesign shapeDesign = (ShapeDesign)theEObject;
+				T result = caseShapeDesign(shapeDesign);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FIGURE_DESIGN: {
+				FigureDesign figureDesign = (FigureDesign)theEObject;
+				T result = caseFigureDesign(figureDesign);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.BADGE_DESIGN: {
+				BadgeDesign badgeDesign = (BadgeDesign)theEObject;
+				T result = caseBadgeDesign(badgeDesign);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			default: return defaultCase(theEObject);
 		}
 	}
@@ -824,6 +860,96 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseStyleSettings(StyleSettings object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Palette</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Palette</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T casePalette(Palette object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Palette Color</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Palette Color</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T casePaletteColor(PaletteColor object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Icon Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Icon Design</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseIconDesign(IconDesign object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Shape Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Shape Design</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseShapeDesign(ShapeDesign object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Figure Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Figure Design</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFigureDesign(FigureDesign object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Badge Design</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Badge Design</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseBadgeDesign(BadgeDesign object) {
 		return null;
 	}
 

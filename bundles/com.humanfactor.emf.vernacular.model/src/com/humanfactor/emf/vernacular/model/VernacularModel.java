@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getActions <em>Actions</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPalette <em>Palette</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel()
@@ -228,5 +229,30 @@ public interface VernacularModel extends EObject {
 	 * @generated
 	 */
 	EList<PreferenceSettings> getPreferences();
+
+	/**
+	 * Returns the value of the '<em><b>Palette</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The application's colors, for its icons.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Palette</em>' containment reference.
+	 * @see #setPalette(Palette)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Palette()
+	 * @model containment="true"
+	 * @generated
+	 */
+	Palette getPalette();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPalette <em>Palette</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Palette</em>' containment reference.
+	 * @see #getPalette()
+	 * @generated
+	 */
+	void setPalette(Palette value);
 
 } // VernacularModel

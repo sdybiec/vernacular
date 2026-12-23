@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
 
 import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ArrowStyle;
+import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.ClassActions;
 import com.humanfactor.emf.vernacular.model.ClassDiagrams;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -41,9 +42,13 @@ import com.humanfactor.emf.vernacular.model.FeatureForms;
 import com.humanfactor.emf.vernacular.model.FeatureLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.Field;
+import com.humanfactor.emf.vernacular.model.FigureDesign;
+import com.humanfactor.emf.vernacular.model.FigureFont;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
 import com.humanfactor.emf.vernacular.model.Grouping;
+import com.humanfactor.emf.vernacular.model.IconDesign;
+import com.humanfactor.emf.vernacular.model.IconShape;
 import com.humanfactor.emf.vernacular.model.LabelColumn;
 import com.humanfactor.emf.vernacular.model.LineStyle;
 import com.humanfactor.emf.vernacular.model.LiteralLanguage;
@@ -51,10 +56,13 @@ import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.NoPartitions;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
 import com.humanfactor.emf.vernacular.model.NodeShape;
+import com.humanfactor.emf.vernacular.model.Palette;
+import com.humanfactor.emf.vernacular.model.PaletteColor;
 import com.humanfactor.emf.vernacular.model.Partitioning;
 import com.humanfactor.emf.vernacular.model.PreferenceKind;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
 import com.humanfactor.emf.vernacular.model.Section;
+import com.humanfactor.emf.vernacular.model.ShapeDesign;
 import com.humanfactor.emf.vernacular.model.StyleSettings;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -318,6 +326,48 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass paletteEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass paletteColorEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass iconDesignEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass shapeDesignEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass figureDesignEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass badgeDesignEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EEnum cornerEEnum = null;
 
 	/**
@@ -354,6 +404,20 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EEnum arrowStyleEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum iconShapeEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum figureFontEEnum = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -533,6 +597,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EReference getVernacularModel_Preferences() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Palette() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(11);
 	}
 
 	/**
@@ -723,6 +797,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EReference getClassIcons_Decorators() {
 		return (EReference)classIconsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassIcons_Icon() {
+		return (EReference)classIconsEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -1013,6 +1097,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getDecoratorSettings_Priority() {
 		return (EAttribute)decoratorSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDecoratorSettings_Icon() {
+		return (EReference)decoratorSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -1991,6 +2085,316 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EClass getPalette() {
+		return paletteEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getPalette_Colors() {
+		return (EReference)paletteEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getPaletteColor() {
+		return paletteColorEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPaletteColor_Name() {
+		return (EAttribute)paletteColorEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getPaletteColor_Value() {
+		return (EAttribute)paletteColorEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getIconDesign() {
+		return iconDesignEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getIconDesign_Generated() {
+		return (EAttribute)iconDesignEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getIconDesign_Margin() {
+		return (EAttribute)iconDesignEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getIconDesign_Shape() {
+		return (EReference)iconDesignEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getIconDesign_Figure() {
+		return (EReference)iconDesignEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getIconDesign_Badges() {
+		return (EReference)iconDesignEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getShapeDesign() {
+		return shapeDesignEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_Kind() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_Fill() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_Tint() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_Gradient() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_Stroke() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_StrokeWidth() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getShapeDesign_CornerRadius() {
+		return (EAttribute)shapeDesignEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFigureDesign() {
+		return figureDesignEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_Text() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_Font() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_Figure() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_Color() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_Scale() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_OffsetX() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFigureDesign_OffsetY() {
+		return (EAttribute)figureDesignEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getBadgeDesign() {
+		return badgeDesignEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getBadgeDesign_Corner() {
+		return (EAttribute)badgeDesignEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getBadgeDesign_Figure() {
+		return (EAttribute)badgeDesignEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getBadgeDesign_Color() {
+		return (EAttribute)badgeDesignEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getCorner() {
 		return cornerEEnum;
 	}
@@ -2051,6 +2455,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EEnum getIconShape() {
+		return iconShapeEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getFigureFont() {
+		return figureFontEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public VernacularFactory getVernacularFactory() {
 		return (VernacularFactory)getEFactoryInstance();
 	}
@@ -2086,6 +2510,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__DIAGRAMS);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ACTIONS);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PREFERENCES);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PALETTE);
 
 		classEntryEClass = createEClass(CLASS_ENTRY);
 		createEAttribute(classEntryEClass, CLASS_ENTRY__NAME);
@@ -2110,6 +2535,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		classIconsEClass = createEClass(CLASS_ICONS);
 		createEAttribute(classIconsEClass, CLASS_ICONS__IMAGE);
 		createEReference(classIconsEClass, CLASS_ICONS__DECORATORS);
+		createEReference(classIconsEClass, CLASS_ICONS__ICON);
 
 		classNavigationEClass = createEClass(CLASS_NAVIGATION);
 		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__HIDDEN);
@@ -2147,6 +2573,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__IMAGE);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CORNER);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__PRIORITY);
+		createEReference(decoratorSettingsEClass, DECORATOR_SETTINGS__ICON);
 
 		actionSettingsEClass = createEClass(ACTION_SETTINGS);
 		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__ID);
@@ -2266,6 +2693,43 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_STYLE);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_WIDTH);
 
+		paletteEClass = createEClass(PALETTE);
+		createEReference(paletteEClass, PALETTE__COLORS);
+
+		paletteColorEClass = createEClass(PALETTE_COLOR);
+		createEAttribute(paletteColorEClass, PALETTE_COLOR__NAME);
+		createEAttribute(paletteColorEClass, PALETTE_COLOR__VALUE);
+
+		iconDesignEClass = createEClass(ICON_DESIGN);
+		createEAttribute(iconDesignEClass, ICON_DESIGN__GENERATED);
+		createEAttribute(iconDesignEClass, ICON_DESIGN__MARGIN);
+		createEReference(iconDesignEClass, ICON_DESIGN__SHAPE);
+		createEReference(iconDesignEClass, ICON_DESIGN__FIGURE);
+		createEReference(iconDesignEClass, ICON_DESIGN__BADGES);
+
+		shapeDesignEClass = createEClass(SHAPE_DESIGN);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__KIND);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__FILL);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__TINT);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__GRADIENT);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__STROKE);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__STROKE_WIDTH);
+		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__CORNER_RADIUS);
+
+		figureDesignEClass = createEClass(FIGURE_DESIGN);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__TEXT);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__FONT);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__FIGURE);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__COLOR);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__SCALE);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__OFFSET_X);
+		createEAttribute(figureDesignEClass, FIGURE_DESIGN__OFFSET_Y);
+
+		badgeDesignEClass = createEClass(BADGE_DESIGN);
+		createEAttribute(badgeDesignEClass, BADGE_DESIGN__CORNER);
+		createEAttribute(badgeDesignEClass, BADGE_DESIGN__FIGURE);
+		createEAttribute(badgeDesignEClass, BADGE_DESIGN__COLOR);
+
 		// Create enums
 		cornerEEnum = createEEnum(CORNER);
 		preferenceKindEEnum = createEEnum(PREFERENCE_KIND);
@@ -2273,6 +2737,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		nodeShapeEEnum = createEEnum(NODE_SHAPE);
 		lineStyleEEnum = createEEnum(LINE_STYLE);
 		arrowStyleEEnum = createEEnum(ARROW_STYLE);
+		iconShapeEEnum = createEEnum(ICON_SHAPE);
+		figureFontEEnum = createEEnum(FIGURE_FONT);
 	}
 
 	/**
@@ -2332,6 +2798,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getVernacularModel_Diagrams(), this.getClassDiagrams(), null, "diagrams", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Actions(), this.getClassActions(), null, "actions", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Preferences(), this.getPreferenceSettings(), null, "preferences", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Palette(), this.getPalette(), null, "palette", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classEntryEClass, ClassEntry.class, "ClassEntry", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassEntry_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassEntry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2356,6 +2823,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(classIconsEClass, ClassIcons.class, "ClassIcons", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassIcons_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassIcons_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassIcons_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classNavigationEClass, ClassNavigation.class, "ClassNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassNavigation_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2393,6 +2861,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getDecoratorSettings_Image(), ecorePackage.getEString(), "image", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Corner(), this.getCorner(), "corner", "topRight", 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getDecoratorSettings_Priority(), ecorePackage.getEInt(), "priority", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDecoratorSettings_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(actionSettingsEClass, ActionSettings.class, "ActionSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getActionSettings_Id(), ecorePackage.getEString(), "id", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2512,6 +2981,43 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getStyleSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
+		initEClass(paletteEClass, Palette.class, "Palette", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getPalette_Colors(), this.getPaletteColor(), null, "colors", null, 0, -1, Palette.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(paletteColorEClass, PaletteColor.class, "PaletteColor", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getPaletteColor_Name(), ecorePackage.getEString(), "name", null, 1, 1, PaletteColor.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getPaletteColor_Value(), ecorePackage.getEString(), "value", null, 1, 1, PaletteColor.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(iconDesignEClass, IconDesign.class, "IconDesign", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getIconDesign_Generated(), ecorePackage.getEBoolean(), "generated", "false", 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getIconDesign_Margin(), ecorePackage.getEDouble(), "margin", "6.25", 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getIconDesign_Shape(), this.getShapeDesign(), null, "shape", null, 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getIconDesign_Figure(), this.getFigureDesign(), null, "figure", null, 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getIconDesign_Badges(), this.getBadgeDesign(), null, "badges", null, 0, -1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(shapeDesignEClass, ShapeDesign.class, "ShapeDesign", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getShapeDesign_Kind(), this.getIconShape(), "kind", null, 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_Fill(), ecorePackage.getEString(), "fill", null, 1, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_Tint(), ecorePackage.getEDouble(), "tint", "0", 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_Gradient(), ecorePackage.getEDouble(), "gradient", "0.2", 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_Stroke(), ecorePackage.getEString(), "stroke", null, 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_StrokeWidth(), ecorePackage.getEDouble(), "strokeWidth", "5", 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getShapeDesign_CornerRadius(), ecorePackage.getEDouble(), "cornerRadius", "5", 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(figureDesignEClass, FigureDesign.class, "FigureDesign", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFigureDesign_Text(), ecorePackage.getEString(), "text", null, 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_Font(), this.getFigureFont(), "font", null, 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_Figure(), ecorePackage.getEString(), "figure", null, 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_Color(), ecorePackage.getEString(), "color", null, 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_Scale(), ecorePackage.getEDouble(), "scale", "1", 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_OffsetX(), ecorePackage.getEDouble(), "offsetX", "0", 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFigureDesign_OffsetY(), ecorePackage.getEDouble(), "offsetY", "0", 0, 1, FigureDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(badgeDesignEClass, BadgeDesign.class, "BadgeDesign", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getBadgeDesign_Corner(), this.getCorner(), "corner", "topRight", 0, 1, BadgeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getBadgeDesign_Figure(), ecorePackage.getEString(), "figure", null, 1, 1, BadgeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getBadgeDesign_Color(), ecorePackage.getEString(), "color", null, 1, 1, BadgeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
 		// Initialize enums and add enum literals
 		initEEnum(cornerEEnum, Corner.class, "Corner");
 		addEEnumLiteral(cornerEEnum, Corner.TOP_LEFT);
@@ -2547,6 +3053,17 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.CLOSED);
 		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.DIAMOND);
 		addEEnumLiteral(arrowStyleEEnum, ArrowStyle.NONE);
+
+		initEEnum(iconShapeEEnum, IconShape.class, "IconShape");
+		addEEnumLiteral(iconShapeEEnum, IconShape.CIRCLE);
+		addEEnumLiteral(iconShapeEEnum, IconShape.SQUARE);
+		addEEnumLiteral(iconShapeEEnum, IconShape.PENTAGON);
+		addEEnumLiteral(iconShapeEEnum, IconShape.HEXAGON);
+		addEEnumLiteral(iconShapeEEnum, IconShape.OCTAGON);
+
+		initEEnum(figureFontEEnum, FigureFont.class, "FigureFont");
+		addEEnumLiteral(figureFontEEnum, FigureFont.JOST);
+		addEEnumLiteral(figureFontEEnum, FigureFont.INTER);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -2663,6 +3180,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The application\'s preferences, which its preference page shows and conditions and label templates read as $name."
 		   });
 		addAnnotation
+		  (getVernacularModel_Palette(),
+		   source,
+		   new String[] {
+			   "documentation", "The application\'s colors, for its icons."
+		   });
+		addAnnotation
 		  (classEntryEClass,
 		   source,
 		   new String[] {
@@ -2763,6 +3286,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Images drawn in a corner of the icon of the class and its subclasses while a condition holds; the subclasses add their own."
+		   });
+		addAnnotation
+		  (getClassIcons_Icon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
 		  (classNavigationEClass,
@@ -2889,6 +3418,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The image, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getDecoratorSettings_Icon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
 		  (actionSettingsEClass,
@@ -3363,6 +3898,204 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The arrowhead of an edge."
+		   });
+		addAnnotation
+		  (paletteEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The application\'s colors, which its icon designs name."
+		   });
+		addAnnotation
+		  (getPalette_Colors(),
+		   source,
+		   new String[] {
+			   "documentation", "The colors, in the order that generated designs take them."
+		   });
+		addAnnotation
+		  (paletteColorEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A named color."
+		   });
+		addAnnotation
+		  (getPaletteColor_Name(),
+		   source,
+		   new String[] {
+			   "documentation", "What designs call the color."
+		   });
+		addAnnotation
+		  (getPaletteColor_Value(),
+		   source,
+		   new String[] {
+			   "documentation", "The color, as #rrggbb."
+		   });
+		addAnnotation
+		  (iconDesignEClass,
+		   source,
+		   new String[] {
+			   "documentation", "How an icon is drawn: a figure on a shape, with badges in its corners. The image is made from it, as SVG."
+		   });
+		addAnnotation
+		  (getIconDesign_Generated(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the design was generated and nobody has changed it since. Generating again changes only these."
+		   });
+		addAnnotation
+		  (getIconDesign_Margin(),
+		   source,
+		   new String[] {
+			   "documentation", "The space around the shape, as a percentage of the icon."
+		   });
+		addAnnotation
+		  (getIconDesign_Shape(),
+		   source,
+		   new String[] {
+			   "documentation", "The shape behind the figure; none for a figure alone."
+		   });
+		addAnnotation
+		  (getIconDesign_Figure(),
+		   source,
+		   new String[] {
+			   "documentation", "The letters or picture on the shape."
+		   });
+		addAnnotation
+		  (getIconDesign_Badges(),
+		   source,
+		   new String[] {
+			   "documentation", "Small figures in the corners, which are always there; a decorator depends on a condition."
+		   });
+		addAnnotation
+		  (shapeDesignEClass,
+		   source,
+		   new String[] {
+			   "documentation", "The shape of an icon."
+		   });
+		addAnnotation
+		  (getShapeDesign_Kind(),
+		   source,
+		   new String[] {
+			   "documentation", "Which shape."
+		   });
+		addAnnotation
+		  (getShapeDesign_Fill(),
+		   source,
+		   new String[] {
+			   "documentation", "Its color: a color of the palette by name, or #rrggbb."
+		   });
+		addAnnotation
+		  (getShapeDesign_Tint(),
+		   source,
+		   new String[] {
+			   "documentation", "How much lighter (up to 1) or darker (down to -1) than the fill the shape is, so related icons can share a color."
+		   });
+		addAnnotation
+		  (getShapeDesign_Gradient(),
+		   source,
+		   new String[] {
+			   "documentation", "How much lighter the top and darker the bottom is than the middle, from 0 for a plain color to 1."
+		   });
+		addAnnotation
+		  (getShapeDesign_Stroke(),
+		   source,
+		   new String[] {
+			   "documentation", "The color of its outline: a color of the palette by name, or #rrggbb. A darker fill when unset."
+		   });
+		addAnnotation
+		  (getShapeDesign_StrokeWidth(),
+		   source,
+		   new String[] {
+			   "documentation", "The width of its outline, as a percentage of the icon."
+		   });
+		addAnnotation
+		  (getShapeDesign_CornerRadius(),
+		   source,
+		   new String[] {
+			   "documentation", "How round the corners of a square are, as a percentage of the icon."
+		   });
+		addAnnotation
+		  (figureDesignEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What an icon shows: letters, or a figure from a set."
+		   });
+		addAnnotation
+		  (getFigureDesign_Text(),
+		   source,
+		   new String[] {
+			   "documentation", "One or two letters or digits."
+		   });
+		addAnnotation
+		  (getFigureDesign_Font(),
+		   source,
+		   new String[] {
+			   "documentation", "What the letters look like."
+		   });
+		addAnnotation
+		  (getFigureDesign_Figure(),
+		   source,
+		   new String[] {
+			   "documentation", "A figure instead of letters, as SET/NAME, such as fontawesome/book."
+		   });
+		addAnnotation
+		  (getFigureDesign_Color(),
+		   source,
+		   new String[] {
+			   "documentation", "Its color: a color of the palette by name, or #rrggbb. When unset, white, or black on a light shape."
+		   });
+		addAnnotation
+		  (getFigureDesign_Scale(),
+		   source,
+		   new String[] {
+			   "documentation", "How large it is, compared with the size that fits its shape."
+		   });
+		addAnnotation
+		  (getFigureDesign_OffsetX(),
+		   source,
+		   new String[] {
+			   "documentation", "How far right of the middle it is, as a percentage of the icon."
+		   });
+		addAnnotation
+		  (getFigureDesign_OffsetY(),
+		   source,
+		   new String[] {
+			   "documentation", "How far below the middle it is, as a percentage of the icon."
+		   });
+		addAnnotation
+		  (badgeDesignEClass,
+		   source,
+		   new String[] {
+			   "documentation", "A small figure in a corner of an icon."
+		   });
+		addAnnotation
+		  (getBadgeDesign_Corner(),
+		   source,
+		   new String[] {
+			   "documentation", "Which corner."
+		   });
+		addAnnotation
+		  (getBadgeDesign_Figure(),
+		   source,
+		   new String[] {
+			   "documentation", "The figure, as SET/NAME, such as fontawesome/star."
+		   });
+		addAnnotation
+		  (getBadgeDesign_Color(),
+		   source,
+		   new String[] {
+			   "documentation", "Its color: a color of the palette by name, or #rrggbb."
+		   });
+		addAnnotation
+		  (iconShapeEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The shapes behind the figures of icons."
+		   });
+		addAnnotation
+		  (figureFontEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "The typefaces of the letters on icons."
 		   });
 	}
 
