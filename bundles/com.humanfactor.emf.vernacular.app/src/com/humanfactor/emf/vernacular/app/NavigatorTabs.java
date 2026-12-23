@@ -43,15 +43,29 @@ public class NavigatorTabs {
 	/** Annotation key for a root class's navigator tabs. */
 	public static final String NAVIGATOR = "navigator";
 
-	/** One tab: its title and the root's references it shows. */
-	public record Tab(String title, List<EReference> references) {
+	/** Annotation key for whether a root class's tabs show the root itself: {@code true} or {@code false}. */
+	public static final String SHOW_ROOT = "showRoot";
+
+	/**
+	 * One tab: its title and the root's references it shows.
+	 *
+	 * @param showsRoot whether the root itself is at the top of the tree, with
+	 *                  the references' values below it
+	 */
+	public record Tab(String title, List<EReference> references, boolean showsRoot) {
 		public Tab {
 			references = List.copyOf(references);
+		}
+
+		/** A tab that shows only what is in the root. */
+		public Tab(String title, List<EReference> references) {
+			this(title, references, false);
 		}
 	}
 
 	private final boolean useAnnotations;
 	private final Map<EClass, String> specs = new HashMap<>();
+	private final Map<EClass, Boolean> showRoots = new HashMap<>();
 
 	/** Tabs read from the model's Vernacular model files, then its annotations. */
 	public static NavigatorTabs fromAnnotations() {
@@ -79,12 +93,44 @@ public class NavigatorTabs {
 	}
 
 	/**
+	 * Sets whether each of a root class's tabs shows the root itself at the
+	 * top, with the tab's lists below it, so the root can be selected and its
+	 * context menu used from every tab. By default they show only what is in it.
+	 */
+	public NavigatorTabs showRoot(EClass rootClass, boolean show) {
+		showRoots.put(Objects.requireNonNull(rootClass), show);
+		return this;
+	}
+
+	/** Whether each of a root class's tabs shows the root itself at the top. */
+	public boolean isShowingRoot(EClass rootClass) {
+		Boolean show = showRoots.get(rootClass);
+		if (show == null && useAnnotations) {
+			FileSettings settings = FileSettings.of(rootClass);
+			show = settings == null ? null : settings.getShowRoot(rootClass);
+			if (show == null) {
+				EAnnotation annotation = rootClass.getEAnnotation(Presentation.SOURCE);
+				String value = annotation == null ? null : annotation.getDetails().get(SHOW_ROOT);
+				show = value == null ? null : Boolean.valueOf(value.strip());
+			}
+		}
+		return show != null && show;
+	}
+
+	/**
 	 * Returns the tabs for a root class.
 	 *
 	 * @throws IllegalArgumentException if its {@code navigator} annotation is
 	 *                                  malformed
 	 */
 	public List<Tab> getTabs(EClass rootClass) {
+		List<Tab> tabs = declaredTabs(rootClass);
+		return isShowingRoot(rootClass)
+				? tabs.stream().map(tab -> new Tab(tab.title(), tab.references(), true)).toList()
+				: tabs;
+	}
+
+	private List<Tab> declaredTabs(EClass rootClass) {
 		String spec = specs.get(rootClass);
 		FileSettings settings = spec == null && useAnnotations ? FileSettings.of(rootClass) : null;
 		if (settings != null && !settings.getNavigator(rootClass).isEmpty()) {

@@ -35,7 +35,7 @@ entry says only what its context decides, and entries share nothing but the clas
 | `language` | What things are called | `label`, `tooltip`, `displayName`, `pluralName`, `description` | `displayName`, `description` |
 | `enums` | What an enumeration's values are called | `literals` | |
 | `icons` | What objects look like | `image`, `decorators` | |
-| `navigation` | How users find objects | `tabs`, `filters`, `hidden`, `groupReferences` | `grouping`, `partitioning`, `order` |
+| `navigation` | How users find objects | `tabs`, `showRoot`, `filters`, `hidden`, `groupReferences` | `grouping`, `partitioning`, `order` |
 | `forms` | How objects are filled in | `wizard`, `form` | `editor`, `readOnlyWhen` |
 | `tables` | How lists are shown | `columns`, `treeColumns` | |
 | `diagrams` | How objects are drawn | `diagrams` | |
@@ -241,7 +241,7 @@ the file, for review: nothing is renamed when a file loads.
 (from `com.humanfactor.emf.vernacular.file.ui`, in the tools feature), moves a model's presentation annotations
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
-  `navigator`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
+  `navigator`, `showRoot`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
   `readOnlyWhen` and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.humanfactor.com/vernacular/model`;

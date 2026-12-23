@@ -791,6 +791,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getClassNavigation_ShowRoot() {
+		return (EAttribute)classNavigationEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getFeatureNavigation() {
 		return featureNavigationEClass;
 	}
@@ -2117,6 +2127,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__GROUP_REFERENCES);
 		createEReference(classNavigationEClass, CLASS_NAVIGATION__TABS);
 		createEReference(classNavigationEClass, CLASS_NAVIGATION__FEATURES);
+		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__SHOW_ROOT);
 
 		featureNavigationEClass = createEClass(FEATURE_NAVIGATION);
 		createEReference(featureNavigationEClass, FEATURE_NAVIGATION__GROUPING);
@@ -2363,6 +2374,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getClassNavigation_GroupReferences(), ecorePackage.getEBooleanObject(), "groupReferences", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassNavigation_Tabs(), this.getNavigatorTab(), null, "tabs", null, 0, -1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassNavigation_Features(), this.getFeatureNavigation(), null, "features", null, 0, -1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getClassNavigation_ShowRoot(), ecorePackage.getEBooleanObject(), "showRoot", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(featureNavigationEClass, FeatureNavigation.class, "FeatureNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getFeatureNavigation_Grouping(), this.getGrouping(), null, "grouping", null, 0, 1, FeatureNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2793,6 +2805,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "How the values of the class\'s references are arranged."
+		   });
+		addAnnotation
+		  (getClassNavigation_ShowRoot(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether each navigator tab shows the root object itself at the top, with the tab\'s lists below it, so its own menu is at hand. Without it, a tab shows only what is in the root."
 		   });
 		addAnnotation
 		  (featureNavigationEClass,

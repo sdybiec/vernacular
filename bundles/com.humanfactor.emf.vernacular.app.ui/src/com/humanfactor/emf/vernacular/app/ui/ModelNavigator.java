@@ -361,6 +361,9 @@ public abstract class ModelNavigator extends ViewPart
 			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab, this::getTreeParent));
 			ModelLabelProvider.install(viewer, shown().getLabelAdapterFactory());
+			if (tab.showsRoot()) {
+				viewer.setAutoExpandLevel(2);
+			}
 			configureViewer(viewer, tab);
 			viewer.addDoubleClickListener(event -> open(event.getSelection(), viewer));
 			viewer.addSelectionChangedListener(selectionProvider);
@@ -422,8 +425,13 @@ public abstract class ModelNavigator extends ViewPart
 			}
 			Tab showing = state == null ? null : state.tab();
 			if (state != null) {
+				List<Object> expanded = new ArrayList<>(state.expanded());
+				if (document != null && showing != null && !showing.showsRoot()) {
+					// If the tabs show the root now, it opens on what they showed before.
+					expanded.add(getNavigatedRoot());
+				}
 				for (TreeViewer viewer : viewers) {
-					viewer.setExpandedElements(state.expanded().toArray());
+					viewer.setExpandedElements(expanded.toArray());
 				}
 			}
 			if (showing != null) {
@@ -453,7 +461,10 @@ public abstract class ModelNavigator extends ViewPart
 	private void hookMenu(TreeViewer viewer, Tab tab) {
 		EditorContextMenu menu = new EditorContextMenu(getEditingDomain(), getInitialization());
 		menu.setInteraction(interaction());
-		menu.setEmptySelectionTarget(() -> emptySelectionTarget(tab, viewer));
+		menu.setEmptySelectionTarget(() -> newChildTarget(tab, viewer));
+		// The root offers New Child for the tab's list too, whose group node a tab of one list doesn't show.
+		menu.setNewChildTarget(selected -> tab.showsRoot() && selected == TabContentProvider.rootOf(viewer.getInput())
+				? newChildTarget(tab, viewer) : selected);
 		// The root's references that other tabs show are not offered here.
 		menu.setChildFilter(descriptor -> {
 			EStructuralFeature feature = descriptor.getEStructuralFeature();
@@ -467,10 +478,9 @@ public abstract class ModelNavigator extends ViewPart
 		menus.add(menu);
 	}
 
-	/** New Child with nothing selected adds to the tab's list: its group node, or the root. */
-	private Object emptySelectionTarget(Tab tab, TreeViewer viewer) {
-		Object input = viewer.getInput();
-		if (!(input instanceof EObject root)) {
+	/** New Child with nothing or the root selected adds to the tab's list: its group node, or the root. */
+	private Object newChildTarget(Tab tab, TreeViewer viewer) {
+		if (!(TabContentProvider.rootOf(viewer.getInput()) instanceof EObject root)) {
 			return null;
 		}
 		if (tab.references().size() == 1 && adapterFactory() instanceof PresentationAdapterFactory presentation
@@ -599,9 +609,10 @@ public abstract class ModelNavigator extends ViewPart
 	}
 
 	private void setInput(EObject root) {
-		for (TreeViewer viewer : viewers) {
+		for (int i = 0; i < viewers.size(); i++) {
+			TreeViewer viewer = viewers.get(i);
 			if (!viewer.getControl().isDisposed()) {
-				viewer.setInput(root);
+				viewer.setInput(TabContentProvider.input(tabs.get(i), root));
 			}
 		}
 	}

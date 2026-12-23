@@ -57,6 +57,7 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 
 			addHiddenPropertyDescriptor(object);
 			addGroupReferencesPropertyDescriptor(object);
+			addShowRootPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -97,6 +98,28 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 				 getString("_UI_ClassNavigation_groupReferences_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_ClassNavigation_groupReferences_feature", "_UI_ClassNavigation_type"),
 				 VernacularPackage.Literals.CLASS_NAVIGATION__GROUP_REFERENCES,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Show Root feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addShowRootPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassNavigation_showRoot_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassNavigation_showRoot_feature", "_UI_ClassNavigation_type"),
+				 VernacularPackage.Literals.CLASS_NAVIGATION__SHOW_ROOT,
 				 true,
 				 false,
 				 false,
@@ -177,6 +200,7 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 		switch (notification.getFeatureID(ClassNavigation.class)) {
 			case VernacularPackage.CLASS_NAVIGATION__HIDDEN:
 			case VernacularPackage.CLASS_NAVIGATION__GROUP_REFERENCES:
+			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.CLASS_NAVIGATION__FILTERS:

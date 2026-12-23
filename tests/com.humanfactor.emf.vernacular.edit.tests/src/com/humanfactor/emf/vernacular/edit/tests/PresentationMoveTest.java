@@ -79,6 +79,7 @@ class PresentationMoveTest {
 		annotate(product, Presentation.SOURCE, "columns", "label, code");
 		annotate(store, Presentation.SOURCE, "groupReferences", "true");
 		annotate(store, Presentation.SOURCE, "navigator", "Stock: products | staff");
+		annotate(store, Presentation.SOURCE, "showRoot", "true");
 		annotate(store, Presentation.SOURCE, "treeColumns", "code, label");
 		annotate(products, Presentation.SOURCE, "group", "Stock");
 		annotate(products, Presentation.SOURCE, "partition", "size:25");
@@ -145,12 +146,15 @@ class PresentationMoveTest {
 
 		assertEquals(List.of("Product: label", "Product: tooltip", "Product: columns", "Product: wizard", "Product: form",
 				"Product.code: editor",
-				"Store: groupReferences", "Store: navigator", "Store: treeColumns", "Store.products: group",
+				"Store: groupReferences", "Store: navigator", "Store: showRoot", "Store: treeColumns",
+				"Store.products: group",
 				"Store.products: partition"), result.moved());
 		assertEquals(List.of("Store.featured: onDelete"), result.domain());
 		assertEquals(List.of(), result.dropped());
 		assertEquals("http://example.org/shop", file.getPackageURI());
 		assertEquals("1.2.0", file.getModelVersion());
+		assertEquals(Boolean.TRUE, file.getNavigation().stream().filter(each -> "Store".equals(each.getName()))
+				.findFirst().orElseThrow().getShowRoot());
 		for (EModelElement element : List.of(product, store, products, featured, product.getEStructuralFeature("code"))) {
 			assertNull(element.getEAnnotation(Presentation.SOURCE), "emptied annotations are removed");
 		}
@@ -205,7 +209,7 @@ class PresentationMoveTest {
 		URI vernacular = URI.createFileURI(folder.resolve("shop.vernacular").toString());
 
 		PresentationMove.Checked first = PresentationMove.moveFiles(ecore, vernacular);
-		assertEquals(11, first.result().moved().size());
+		assertEquals(12, first.result().moved().size());
 		assertEquals(List.of(), first.problems());
 		String text = Files.readString(folder.resolve("shop.vernacular"));
 		assertTrue(text.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"), text);

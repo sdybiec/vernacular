@@ -76,3 +76,30 @@ test("an open diagram follows, and keeps its nodes in place", async () => {
   assert.equal(await diagram.getByRole("option", { name: /^Author: / }).count(), 0);
   assert.equal(await austen.getAttribute("transform"), place);
 });
+
+test("the root shows above each tab's lists when the model file says so", async () => {
+  const page = await librarianPage();
+  const rows = page.locator("vn-navigator").getByRole("treeitem");
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  const before = await rows.allTextContents();
+  assert.deepEqual(await change(page, ['<navigation name="Library"', '<navigation name="Library" showRoot="true"']), []);
+  await page.waitForFunction((count) =>
+    document.querySelector("vn-app")?.shadowRoot?.querySelector("vn-navigator")?.shadowRoot
+      ?.querySelectorAll('[role="treeitem"]').length === count + 1, before.length);
+  const root = rows.first();
+  assert.equal(await root.getAttribute("aria-level"), "1");
+  assert.equal(await root.getAttribute("aria-expanded"), "true", "open at first");
+  assert.deepEqual((await rows.allTextContents()).slice(1), before);
+  assert.equal(await rows.nth(1).getAttribute("aria-level"), "2");
+  await root.click({ button: "right" });
+  const items = await page.getByRole("menuitem").allTextContents();
+  assert.ok(items.some((each) => /^New .*Book/.test(each)), items.join());
+  assert.ok(!items.some((each) => /^New .*Writer/.test(each)), "only what the tab shows");
+  await page.keyboard.press("Escape");
+  await root.focus();
+  await page.keyboard.press("ArrowLeft");
+  assert.equal(await rows.count(), 1, "the user can close it");
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  assert.equal(await rows.count(), 1, "and it stays closed");
+});

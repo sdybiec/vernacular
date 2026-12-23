@@ -59,6 +59,8 @@ export class NavigatorElement extends VernacularElement {
   /** The wizard New opens; set its `replacements` to replace wizards or pages per class. */
   readonly wizard = new NewObjectElement();
   readonly #expanded = new Set<string>();
+  /** The roots shown above their tabs' lists so far: each starts expanded, and stays as the user leaves it. */
+  readonly #shownRoots = new WeakSet<EObject>();
   #focused: string | null = null;
   #selectedKey: string | null = null;
   #tab = 0;
@@ -148,7 +150,18 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       }
     };
     for (const root of navigator.roots(this.#roots())) {
-      if (tab !== null && root.kind === "object") {
+      if (tab?.showsRoot === true && root.kind === "object") {
+        const key = nodeKey(root);
+        if (!this.#shownRoots.has(root.object)) {
+          this.#shownRoots.add(root.object);
+          this.#expanded.add(key);
+        }
+        const children = navigator.tabChildren(root.object, tab);
+        rows.push({ node: root, key, level: 1, expandable: children.length > 0 });
+        if (this.#expanded.has(key)) {
+          children.forEach((child) => visit(child, 2));
+        }
+      } else if (tab !== null && root.kind === "object") {
         // Under tabs, the root's children for the chosen tab show at the top.
         for (const child of navigator.tabChildren(root.object, tab)) {
           visit(child, 1);
@@ -280,6 +293,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       }
       const owner = parent.kind === "object" ? parent.object : parent.owner;
       if (owner === model.root) {
+        this.#expanded.add(nodeKey({ kind: "object", object: owner }));
         const reference = current.eContainmentFeature();
         const tab = this.#tabs().findIndex((each) => each.references.some((r) => r === reference));
         if (tab >= 0) {
@@ -566,7 +580,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     const parent = node.kind === "object" ? (objects.length === 1 ? objects[0] : null) : node.owner;
     const actions = objects.length === 0 ? [] : model.actionsFor(objects);
     const children = parent === null ? [] : model.newChildren(parent)
-      .filter((child) => node.kind === "object" || child.reference === node.reference);
+      .filter((child) => node.kind === "object" ? this.#offers(node.object, child) : child.reference === node.reference);
     const diagrams = node.kind === "object" && objects.length === 1 ? model.diagrams.diagramsOf(objects[0].eClass()) : [];
     this.root.querySelector('[role="menu"]')?.remove();
     const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
@@ -693,6 +707,12 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       this.#message = e instanceof Error ? e.message : String(e);
       this.render();
     });
+  }
+
+  /** Whether an object offers a new child here: a root above its tab's lists offers only what the tab shows. */
+  #offers(parent: EObject, child: NewChild): boolean {
+    const tab = this.#shownTab;
+    return parent !== this.model?.root || tab?.showsRoot !== true || tab.references.includes(child.reference);
   }
 
   /** Makes a new object through the wizard, or at once when it needs none, then selects it. */

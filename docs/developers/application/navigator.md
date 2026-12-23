@@ -10,6 +10,22 @@ navigator = "People: writers | Holdings: books, shelves"
 Without the annotation, there is one tab per containment reference. A tab with one reference
 shows its objects at the top level; a tab with several shows their groups.
 
+By default a tab shows only what is in the root object, not the root itself. Turn on `showRoot` where
+the root has something of its own to offer, such as properties or a context menu with actions for the
+whole model:
+
+```xml
+<navigation name="Library" showRoot="true">
+  <tabs title="People"><references>writers</references></tabs>
+</navigation>
+```
+
+Every tab then has the root at the top, expanded, with the tab's lists below it. A tab of one list
+still shows its objects without their group, and New Child on the root adds to that list. As an
+annotation on the root class it's `showRoot = "true"`; in code,
+`NavigatorTabs.fromAnnotations().showRoot(LIBRARY, true)`. The browser's navigator reads it from the
+model file too.
+
 Each tab has its own context menu. With nothing selected, New Child adds to the tab's list, and
 New Child offers only the tab's references. The view is the workbench's saveable part for the
 document; closing it leaves the model open. Double-clicking an object opens it with the opener

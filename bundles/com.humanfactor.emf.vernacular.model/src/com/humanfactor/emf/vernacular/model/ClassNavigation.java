@@ -29,6 +29,7 @@ import org.eclipse.emf.common.util.EList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getTabs <em>Tabs</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getFeatures <em>Features</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getShowRoot <em>Show Root</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassNavigation()
@@ -127,5 +128,30 @@ public interface ClassNavigation extends ClassEntry {
 	 * @generated
 	 */
 	EList<FeatureNavigation> getFeatures();
+
+	/**
+	 * Returns the value of the '<em><b>Show Root</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Whether each navigator tab shows the root object itself at the top, with the tab's lists below it, so its own menu is at hand. Without it, a tab shows only what is in the root.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Show Root</em>' attribute.
+	 * @see #setShowRoot(Boolean)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassNavigation_ShowRoot()
+	 * @model
+	 * @generated
+	 */
+	Boolean getShowRoot();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getShowRoot <em>Show Root</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Show Root</em>' attribute.
+	 * @see #getShowRoot()
+	 * @generated
+	 */
+	void setShowRoot(Boolean value);
 
 } // ClassNavigation

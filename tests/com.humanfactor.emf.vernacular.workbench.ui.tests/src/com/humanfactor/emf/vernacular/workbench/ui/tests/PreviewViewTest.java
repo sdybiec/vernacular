@@ -154,6 +154,25 @@ class PreviewViewTest extends EditorTestCase {
 	}
 
 	@Test
+	void showsTheRootAboveTheListsWhenTheSettingIsTurnedOn() throws Exception {
+		ModelFileEditor editor = open(librarian());
+		EObject shown = view.getForm().getForm().getObject();
+		List<String> before = texts(view.getViewer());
+		var library = model(editor).getNavigation().stream().filter(each -> "Library".equals(each.getName())).findFirst()
+				.orElseThrow();
+		set(editor, library, P.getClassNavigation_ShowRoot(), true);
+		assertEquals(1, view.getViewer().getTree().getItemCount());
+		TreeItem root = view.getViewer().getTree().getItem(0);
+		assertSame(view.getPreview().getRoot(), root.getData());
+		assertTrue(root.getExpanded());
+		assertEquals(before.size(), root.getItemCount());
+		assertEquals(shown, view.getViewer().getStructuredSelection().getFirstElement(), "still selected");
+		editor.getEditingDomain().getCommandStack().undo();
+		settle();
+		assertEquals(before, texts(view.getViewer()));
+	}
+
+	@Test
 	void theTableFollowsItsColumns() throws Exception {
 		ModelFileEditor editor = open(librarian());
 		view.showMadeUpObjects();

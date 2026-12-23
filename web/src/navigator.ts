@@ -48,6 +48,8 @@ export interface PartitionNode {
 export interface NavigatorTab {
   readonly title: string;
   readonly references: readonly EReference[];
+  /** Whether the object itself is at the top, with the references' values below it. */
+  readonly showsRoot?: boolean;
 }
 
 /** An object's contents arranged for a tree, with the filters a user has switched. */
@@ -79,12 +81,15 @@ export class Navigator {
   /** The tabs of the navigator under an object of a class, or one tab of all its contents if none are declared. */
   tabs(eClass: EClass): NavigatorTab[] {
     const settings = FileSettings.of(eClass);
-    for (const type of [eClass, ...[...eClass.eAllSuperTypes].reverse()]) {
+    const types = [eClass, ...[...eClass.eAllSuperTypes].reverse()];
+    const showsRoot = types.map((type) => settings?.showsRoot(type) ?? null).find((each) => each !== null) ?? false;
+    for (const type of types) {
       const declared = settings?.navigator(type) ?? [];
       if (declared.length > 0) {
         return declared.map((tab) => ({
           title: tab.title ?? tab.references.map((each) => this.presentation.groupLabel(each)).join(", "),
           references: tab.references,
+          ...(showsRoot ? { showsRoot } : {}),
         }));
       }
     }
