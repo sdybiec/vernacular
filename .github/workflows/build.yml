@@ -31,6 +31,7 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,8 +66,25 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          cache-dependency-path: '**/pom.xml'
+      # An exact hit holds everything this job resolved when it last passed, so every Maven step then runs offline
+      # (MAVEN_ARGS). Online, Maven rechecks version ranges daily, and Maven Central's 429s on those checks cost 3
+      # minutes each: 8 tries, each waiting 5 seconds longer than the last. Without an exact hit the wait grows by 1
+      # second instead. Each job has its own cache, since they need different plugins. The key has everything that
+      # decides what is downloaded: the Bindery commit, the POMs, the target definitions and Maven's own settings.
+      - name: Cache what Maven and Tycho download
+        id: maven-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-build-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/.mvn/*') }}
+          restore-keys: maven-${{ runner.os }}-build-
+      - name: Run Maven offline after an exact cache hit
+        run: |
+          if [ "${{ steps.maven-cache.outputs.cache-hit }}" = true ]; then
+            echo "MAVEN_ARGS=-o" >> "$GITHUB_ENV"
+          else
+            echo "MAVEN_ARGS=-Daether.connector.http.retryHandler.interval=1000" >> "$GITHUB_ENV"
+          fi
       - name: Test the browser against a Vellum server
         # Vellum's server from Maven Central (web/test/server/pom.xml), started with ServerLauncher, and two users'
         # Librarian in Chromium sharing a library through it: Checkout, Commit, Update and conflicts
