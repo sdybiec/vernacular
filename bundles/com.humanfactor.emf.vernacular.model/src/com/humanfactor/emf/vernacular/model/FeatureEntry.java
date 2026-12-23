@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.model;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * <!-- begin-user-doc -->
@@ -25,6 +26,7 @@ import org.eclipse.emf.ecore.EObject;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureEntry#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureEntry#getTarget <em>Target</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getFeatureEntry()
@@ -53,5 +55,31 @@ public interface FeatureEntry extends EObject {
 	 * @generated
 	 */
 	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The feature the entry names, found by the name and set by writing it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Target</em>' reference.
+	 * @see #setTarget(EStructuralFeature)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getFeatureEntry_Target()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EStructuralFeature getTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.FeatureEntry#getTarget <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Target</em>' reference.
+	 * @see #getTarget()
+	 * @generated
+	 */
+	void setTarget(EStructuralFeature value);
 
 } // FeatureEntry

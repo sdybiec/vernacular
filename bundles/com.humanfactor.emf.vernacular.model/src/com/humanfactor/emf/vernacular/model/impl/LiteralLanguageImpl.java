@@ -16,6 +16,8 @@ import org.eclipse.emf.common.notify.Notification;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -28,6 +30,7 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl#getTarget <em>Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.LiteralLanguageImpl#getDescription <em>Description</em>}</li>
  * </ul>
@@ -54,6 +57,16 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTarget() <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.LITERAL_LANGUAGE__TARGET).getSettingDelegate();
 
 	/**
 	 * The default value of the '{@link #getDisplayName() <em>Display Name</em>}' attribute.
@@ -143,6 +156,26 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public EEnumLiteral getTarget() {
+		return (EEnumLiteral)TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTarget(EEnumLiteral newTarget) {
+		TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getDisplayName() {
 		return displayName;
 	}
@@ -193,6 +226,8 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.LITERAL_LANGUAGE__NAME:
 				return getName();
+			case VernacularPackage.LITERAL_LANGUAGE__TARGET:
+				return getTarget();
 			case VernacularPackage.LITERAL_LANGUAGE__DISPLAY_NAME:
 				return getDisplayName();
 			case VernacularPackage.LITERAL_LANGUAGE__DESCRIPTION:
@@ -211,6 +246,9 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.LITERAL_LANGUAGE__NAME:
 				setName((String)newValue);
+				return;
+			case VernacularPackage.LITERAL_LANGUAGE__TARGET:
+				setTarget((EEnumLiteral)newValue);
 				return;
 			case VernacularPackage.LITERAL_LANGUAGE__DISPLAY_NAME:
 				setDisplayName((String)newValue);
@@ -233,6 +271,9 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.LITERAL_LANGUAGE__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case VernacularPackage.LITERAL_LANGUAGE__TARGET:
+				setTarget((EEnumLiteral)null);
+				return;
 			case VernacularPackage.LITERAL_LANGUAGE__DISPLAY_NAME:
 				setDisplayName(DISPLAY_NAME_EDEFAULT);
 				return;
@@ -253,6 +294,8 @@ public class LiteralLanguageImpl extends MinimalEObjectImpl.Container implements
 		switch (featureID) {
 			case VernacularPackage.LITERAL_LANGUAGE__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.LITERAL_LANGUAGE__TARGET:
+				return TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.LITERAL_LANGUAGE__DISPLAY_NAME:
 				return DISPLAY_NAME_EDEFAULT == null ? displayName != null : !DISPLAY_NAME_EDEFAULT.equals(displayName);
 			case VernacularPackage.LITERAL_LANGUAGE__DESCRIPTION:

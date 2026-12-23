@@ -11,7 +11,9 @@ package com.humanfactor.emf.vernacular.model;
 
 import org.eclipse.emf.common.util.EList;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 
 /**
  * <!-- begin-user-doc -->
@@ -27,7 +29,9 @@ import org.eclipse.emf.ecore.EObject;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getSource <em>Source</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getSourceTarget <em>Source Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getReference <em>Reference</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getReferenceTarget <em>Reference Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getTool <em>Tool</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getLineStyle <em>Line Style</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getLineWidth <em>Line Width</em>}</li>
@@ -67,6 +71,32 @@ public interface EdgeSettings extends EObject {
 	void setSource(String value);
 
 	/**
+	 * Returns the value of the '<em><b>Source Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The class the edge's source names, found by the name and set by writing it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Source Target</em>' reference.
+	 * @see #setSourceTarget(EClass)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_SourceTarget()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EClass getSourceTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getSourceTarget <em>Source Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Source Target</em>' reference.
+	 * @see #getSourceTarget()
+	 * @generated
+	 */
+	void setSourceTarget(EClass value);
+
+	/**
 	 * Returns the value of the '<em><b>Reference</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -90,6 +120,32 @@ public interface EdgeSettings extends EObject {
 	 * @generated
 	 */
 	void setReference(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Reference Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The reference the edge names, found by the name and set by writing it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Reference Target</em>' reference.
+	 * @see #setReferenceTarget(EReference)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_ReferenceTarget()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EReference getReferenceTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getReferenceTarget <em>Reference Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Reference Target</em>' reference.
+	 * @see #getReferenceTarget()
+	 * @generated
+	 */
+	void setReferenceTarget(EReference value);
 
 	/**
 	 * Returns the value of the '<em><b>Tool</b></em>' attribute.

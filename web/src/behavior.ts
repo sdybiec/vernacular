@@ -52,9 +52,13 @@ export type Choices = (object: EObject, offered: readonly unknown[]) => readonly
 /** An operation's implementation: what it does to an object with its arguments, in parameter order, and returns. */
 export type Invocation = (object: EObject, args: unknown[]) => unknown;
 
+/** Sets a derived feature's value on an object by changing what it is computed from; null for none. */
+export type Assign = (object: EObject, value: unknown) => void;
+
 interface Derived {
   readonly compute: (object: EObject) => unknown;
   readonly paths: readonly ModelPath[];
+  readonly assign: Assign | null;
 }
 
 /** The behavior installed for each package. */
@@ -103,9 +107,16 @@ export class Behavior {
    * Computes a derived feature with a function, and declares the paths it is computed from, in the `dependsOn`
    * syntax (see {@link ModelPath}). Without paths, a `dependsOn` annotation on the feature says what it reads, if
    * it has one. A many-valued feature's function returns an array or another iterable.
-   * @throws Error if the feature is not derived or a path can't be read
+   *
+   * With `assign`, the feature can also be set: the function changes the features it is computed from, so forms offer
+   * it as a field, a document sets it as one undoable command, and a form shows it as required if one of those is.
+   * A many-valued feature is set as a whole, to an array.
+   * @throws Error if the feature is not derived, a path can't be read, or it is to be set and isn't changeable
    */
-  derived(feature: EStructuralFeature, compute: (object: EObject) => unknown, dependsOn?: string | null): this {
+  derived(
+    feature: EStructuralFeature, compute: (object: EObject) => unknown, dependsOn?: string | null,
+    assign: Assign | null = null,
+  ): this {
     if (!feature.derived) {
       throw new Error(`${name(feature)} is not derived`);
     }
@@ -113,10 +124,13 @@ export class Behavior {
     if (owner === null) {
       throw new Error(`${name(feature)} belongs to no class`);
     }
+    if (assign !== null && !feature.changeable) {
+      throw new Error(`${name(feature)} is not changeable, so it can't be set`);
+    }
     const paths = dependsOn === undefined || dependsOn === null || dependsOn.trim() === ""
       ? []
       : ModelPath.parseList(owner, dependsOn);
-    this.#derived.set(feature, { compute, paths });
+    this.#derived.set(feature, { compute, paths, assign });
     return this;
   }
 
@@ -252,6 +266,23 @@ export class Behavior {
   /** The paths a derived feature's function declared, or none. */
   getDependencies(feature: EStructuralFeature): ModelPath[] {
     return [...(this.#derived.get(feature)?.paths ?? [])];
+  }
+
+  /** Whether a derived feature has a function to set it. */
+  isAssignable(feature: EStructuralFeature): boolean {
+    return (this.#derived.get(feature)?.assign ?? null) !== null;
+  }
+
+  /**
+   * Sets a derived feature of an object with its function.
+   * @throws Error if no function sets it
+   */
+  assign(object: EObject, feature: EStructuralFeature, value: unknown): void {
+    const assign = this.#derived.get(feature)?.assign ?? null;
+    if (assign === null) {
+      throw new Error(`No function sets ${name(feature)}`);
+    }
+    assign(object, feature.many ? [...((value ?? []) as Iterable<unknown>)] : value ?? null);
   }
 
   /** The reactions to changes of a feature, in the order they were added; empty if none. */
@@ -452,6 +483,38 @@ export class Behavior {
     for (const subpackage of ePackage.eSubpackages) {
       this.#install(subpackage, problems);
     }
+  }
+}
+
+/** Whether an object's derived feature can be set, by the behavior installed for it. @internal */
+export function isAssignable(object: EObject, feature: EStructuralFeature): boolean {
+  return feature.derived && (Behavior.of(object)?.isAssignable(feature) ?? false);
+}
+
+/**
+ * The object's own features that setting a feature changes: for a derived one that can be set, those among the paths
+ * it is computed from; else the feature itself.
+ * @internal
+ */
+export function storedIn(object: EObject, feature: EStructuralFeature): EStructuralFeature[] {
+  if (!isAssignable(object, feature)) {
+    return [feature];
+  }
+  const stored = derivedDependencies(feature).flatMap((path) => {
+    const step = path.steps[0];
+    return path.steps.length === 1 && step.kind === "feature" ? [step.feature] : [];
+  });
+  return stored.length === 0 ? [feature] : stored;
+}
+
+/** Sets a feature, or unsets it for null, by its function if it is a derived one that can be set. @internal */
+export function setValue(object: EObject, feature: EStructuralFeature, value: unknown): void {
+  if (isAssignable(object, feature)) {
+    Behavior.of(object)!.assign(object, feature, value);
+  } else if (value === null || value === undefined) {
+    object.eUnset(feature);
+  } else {
+    object.eSet(feature, value);
   }
 }
 

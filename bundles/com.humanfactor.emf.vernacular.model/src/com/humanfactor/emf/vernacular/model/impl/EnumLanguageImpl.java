@@ -21,6 +21,8 @@ import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
@@ -38,6 +40,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl#getTarget <em>Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EnumLanguageImpl#getLiterals <em>Literals</em>}</li>
  * </ul>
  *
@@ -63,6 +66,16 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTarget() <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.ENUM_LANGUAGE__TARGET).getSettingDelegate();
 
 	/**
 	 * The cached value of the '{@link #getLiterals() <em>Literals</em>}' containment reference list.
@@ -122,6 +135,26 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 	 * @generated
 	 */
 	@Override
+	public EEnum getTarget() {
+		return (EEnum)TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTarget(EEnum newTarget) {
+		TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<LiteralLanguage> getLiterals() {
 		if (literals == null) {
 			literals = new EObjectContainmentEList<LiteralLanguage>(LiteralLanguage.class, this, VernacularPackage.ENUM_LANGUAGE__LITERALS);
@@ -153,6 +186,8 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 		switch (featureID) {
 			case VernacularPackage.ENUM_LANGUAGE__NAME:
 				return getName();
+			case VernacularPackage.ENUM_LANGUAGE__TARGET:
+				return getTarget();
 			case VernacularPackage.ENUM_LANGUAGE__LITERALS:
 				return getLiterals();
 		}
@@ -170,6 +205,9 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 		switch (featureID) {
 			case VernacularPackage.ENUM_LANGUAGE__NAME:
 				setName((String)newValue);
+				return;
+			case VernacularPackage.ENUM_LANGUAGE__TARGET:
+				setTarget((EEnum)newValue);
 				return;
 			case VernacularPackage.ENUM_LANGUAGE__LITERALS:
 				getLiterals().clear();
@@ -190,6 +228,9 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 			case VernacularPackage.ENUM_LANGUAGE__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case VernacularPackage.ENUM_LANGUAGE__TARGET:
+				setTarget((EEnum)null);
+				return;
 			case VernacularPackage.ENUM_LANGUAGE__LITERALS:
 				getLiterals().clear();
 				return;
@@ -207,6 +248,8 @@ public class EnumLanguageImpl extends MinimalEObjectImpl.Container implements En
 		switch (featureID) {
 			case VernacularPackage.ENUM_LANGUAGE__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.ENUM_LANGUAGE__TARGET:
+				return TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.ENUM_LANGUAGE__LITERALS:
 				return literals != null && !literals.isEmpty();
 		}

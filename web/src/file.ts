@@ -1499,8 +1499,11 @@ export function fillsInPage(feature: EStructuralFeature): boolean {
   return shownOnForms(feature) && !feature.many;
 }
 
-/** Whether a form page may name a feature: changeable, not computed, and not a containment or container. */
+/**
+ * Whether a form page may name a feature: changeable, and not a containment or container. A derived one is shown, and
+ * edited if the behavior has a function to set it.
+ */
 export function shownOnForms(feature: EStructuralFeature): boolean {
-  return feature.changeable && !feature.derived
+  return feature.changeable
     && !(feature instanceof EReference && (feature.containment || feature.container));
 }

@@ -61,10 +61,11 @@ const behavior = Behavior.create()
 const document = await VernacularDocument.open(engines, uri, { file, behavior });
 ```
 
-- `derived(feature, compute, dependsOn?)` computes a derived feature on read. The paths say what the function
+- `derived(feature, compute, dependsOn?, assign?)` computes a derived feature on read. The paths say what the function
   reads, in the `dependsOn` syntax; without them, the feature's `dependsOn` annotation does. Whatever watches the
   derived value through the dependency engine (labels, decorators, columns, conditions) is told when they change.
-  A many-valued result is a read-only list.
+  A many-valued result is a read-only list. With `assign`, the feature can also be set: the function changes what it
+  is computed from, so a form edits it, as one undoable command.
 - `operation(operation, invocation)` implements an operation: `eInvoke` runs the function with the object and its
   arguments. Each operation is also an object action in the navigator's context menu, named after the operation.
   One with parameters takes one object and asks for their values in a dialog first, as the desktop's does

@@ -17,6 +17,8 @@ import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -35,6 +37,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NavigatorTabImpl#getTitle <em>Title</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NavigatorTabImpl#getReferences <em>References</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NavigatorTabImpl#getTargets <em>Targets</em>}</li>
  * </ul>
  *
  * @generated
@@ -69,6 +72,16 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 	 * @ordered
 	 */
 	protected EList<String> references;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTargets() <em>Targets</em>}' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTargets()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGETS__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.NAVIGATOR_TAB__TARGETS).getSettingDelegate();
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -130,6 +143,17 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@SuppressWarnings("unchecked")
+	@Override
+	public EList<EReference> getTargets() {
+		return (EList<EReference>)TARGETS__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
@@ -137,6 +161,8 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 				return getTitle();
 			case VernacularPackage.NAVIGATOR_TAB__REFERENCES:
 				return getReferences();
+			case VernacularPackage.NAVIGATOR_TAB__TARGETS:
+				return getTargets();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -157,6 +183,10 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 				getReferences().clear();
 				getReferences().addAll((Collection<? extends String>)newValue);
 				return;
+			case VernacularPackage.NAVIGATOR_TAB__TARGETS:
+				getTargets().clear();
+				getTargets().addAll((Collection<? extends EReference>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -175,6 +205,9 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 			case VernacularPackage.NAVIGATOR_TAB__REFERENCES:
 				getReferences().clear();
 				return;
+			case VernacularPackage.NAVIGATOR_TAB__TARGETS:
+				getTargets().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -191,6 +224,8 @@ public class NavigatorTabImpl extends MinimalEObjectImpl.Container implements Na
 				return TITLE_EDEFAULT == null ? title != null : !TITLE_EDEFAULT.equals(title);
 			case VernacularPackage.NAVIGATOR_TAB__REFERENCES:
 				return references != null && !references.isEmpty();
+			case VernacularPackage.NAVIGATOR_TAB__TARGETS:
+				return TARGETS__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 		}
 		return super.eIsSet(featureID);
 	}

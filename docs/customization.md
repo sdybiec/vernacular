@@ -2013,7 +2013,9 @@ already offers the application's classes and features for an attribute, so choic
 | One mistake refuses the whole file | Nothing registers until every mistake is fixed, so a half-typed condition would stop a live preview | Done, on both platforms: live settings, below |
 | File problems don't say which object | `FileProblem` has a file and a message, so two wrong settings gave an empty Model Problems view | Done, on both platforms: problems on settings, below |
 | Editors set in code reach one view each | The form, properties, tables and wizards are each given `ValueEditors`, mostly by subclassing | Done: one set of value editors, below |
-| No suggestions for a list of names | A tab's references and a page's features are typed as text | The values editor |
+| No suggestions for a list of names | A tab's references and a page's features are typed as text | Done: references from names, below |
+| Computed values can't be edited | A `Behavior` could compute a class from its name, but not set it | Done, on both platforms: references from names, below |
+| `^` misses some containers | A path from an abstract class that is only contained as its subclasses was refused | Done, on both platforms |
 | A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
 | Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
 | Tabs reach only the root's lists | A tab couldn't collect every class's wizards or diagrams | Done: the model's shape, below |
@@ -2113,6 +2115,27 @@ history find them there (`ValueEditors.of(domain)`), so nothing needs a subclass
 prototype's form view is now Vernacular's own. A view given editors of its own keeps them. A generated
 application sets them in `<Model>Customization.createValueEditors()`. The browser has no
 registry of editors in code yet, only the names in the model file, so there is nothing to share there.
+
+#### References from names
+
+- **Beside each name, a reference.** A class, feature, enum or literal entry has a `target`; a column and
+  a field have one for a single feature and none for a path; a navigator tab and a page have `targets`;
+  a diagram's nodes and lines have `typeTarget`, `sourceTarget` and `referenceTarget`. They are derived
+  and never saved, and the browser's copy of the metamodel leaves them out.
+- **Computed by a behavior.** `FileReferences.addTo(behavior, described)` registers them, given a function
+  that finds the application's model for a setting, since a file doesn't say where its model is. Without
+  it they can't be read, and reading and checking files never needs them.
+- **Choices fit the place.** Each offers what the file checker accepts there: classes without an entry in
+  the same list, containment references for a tab, features a wizard can fill in for its pages, and the
+  classes a node's path can reach. A new entry in a wizard is offered what fits where it will be.
+- **Nothing is lost.** Picking writes the name, as one undoable command, and undo restores a misspelled
+  one. Setting a list keeps the names in it that aren't found, after those picked. The picker shows
+  the checker's problem with the name, and its suggestion.
+- **Settable derived values.** Underneath is something any application can use, on both platforms: a
+  `Behavior`'s derived value can have a function that sets it, and forms then edit it.
+
+The prototype picks classes, features, enums, literals, tab references and page features this way. A
+column or field can also be a path, so it stays text with suggestions until the editors with content assist.
 
 ### Stage 32: icons
 

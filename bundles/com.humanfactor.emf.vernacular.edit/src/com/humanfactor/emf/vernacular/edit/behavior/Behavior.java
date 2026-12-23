@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.edit.behavior;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -61,6 +63,9 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPath;
  * here; on any other, the generated code runs, and {@code install} reports
  * the registration as having no effect.</li>
  * </ul>
+ * A derived value can also be <b>set</b>, by a function that changes what it
+ * is computed from: see {@link #derived(EStructuralFeature, Function, String, BiConsumer)}.
+ * <p>
  * An <b>operation</b> is implemented by a function of the object and its
  * arguments, installed as EMF's invocation delegate, so {@code eInvoke} runs
  * it; a generated model's Ecore declares it in its {@code invocationDelegates}
@@ -111,6 +116,9 @@ public final class Behavior {
 
 	/** The behavior installed for each package. */
 	private static final Map<EPackage, Behavior> INSTALLED = new WeakHashMap<>();
+
+	/** Where new objects that aren't in the model yet will be created. */
+	private static final Map<EObject, WeakReference<EObject>> PARENTS = new WeakHashMap<>();
 
 	/** A new object's initial value for a feature. */
 	@FunctionalInterface
@@ -193,6 +201,39 @@ public final class Behavior {
 	}
 
 	/**
+	 * Computes a derived feature with a function, and sets it with another,
+	 * which changes what it is computed from. For example, a reference found by
+	 * a stored name is set by storing the name:
+	 *
+	 * <pre>
+	 * behavior.derived(COLUMN__TARGET, column -&gt; find(column.getName()), "name",
+	 *         (column, target) -&gt; column.setName(target == null ? null : target.getName()));
+	 * </pre>
+	 *
+	 * Forms, tables and the property sheet then edit it as they do a stored
+	 * value, and EMF's {@code SetCommand} on it is an {@link AssignCommand},
+	 * which undoes what the function changed. A field for it is required, and
+	 * shows the problems found, as the features of the same object that it is
+	 * computed from are.
+	 *
+	 * @param assign given the object and the new value: {@code null} for none,
+	 *               and a list for a many-valued feature
+	 * @throws IllegalArgumentException if the feature is not derived or not
+	 *                                  changeable, or a path is malformed
+	 */
+	public Behavior derived(EStructuralFeature feature, Function<? super EObject, ?> compute, String dependsOn,
+			BiConsumer<? super EObject, Object> assign) {
+		Objects.requireNonNull(assign, "assign");
+		derived(feature, compute, dependsOn);
+		if (!feature.isChangeable()) {
+			derived.remove(feature);
+			throw new IllegalArgumentException(name(feature) + " is not changeable, so it can't be set");
+		}
+		derived.computeIfPresent(feature, (f, d) -> new Derived(d.compute(), d.paths(), assign));
+		return this;
+	}
+
+	/**
 	 * Computes a derived feature with a function, and declares the paths it is
 	 * computed from, in the {@code dependsOn} syntax (see {@link ModelPath}).
 	 * A multi-valued feature's function returns a collection.
@@ -208,7 +249,7 @@ public final class Behavior {
 		}
 		List<ModelPath> paths = dependsOn == null || dependsOn.isBlank() ? List.of()
 				: ModelPath.parseList(feature.getEContainingClass(), dependsOn);
-		derived.put(feature, new Derived(compute, paths));
+		derived.put(feature, new Derived(compute, paths, null));
 		return this;
 	}
 
@@ -258,6 +299,11 @@ public final class Behavior {
 	 * @param parent the object it is created in, or {@code null} if not known
 	 */
 	public List<EStructuralFeature> initialize(EObject object, EObject parent) {
+		if (parent != null && object.eContainer() == null) {
+			synchronized (PARENTS) {
+				PARENTS.put(object, new WeakReference<>(parent));
+			}
+		}
 		List<EStructuralFeature> set = new ArrayList<>();
 		for (EStructuralFeature feature : object.eClass().getEAllStructuralFeatures()) {
 			Initial initial = initials.get(feature);
@@ -475,6 +521,72 @@ public final class Behavior {
 		return registered.compute().apply(object);
 	}
 
+	/** Whether a derived feature has a function that sets it. */
+	public boolean isAssignable(EStructuralFeature feature) {
+		Derived registered = derived.get(feature);
+		return registered != null && registered.assign() != null;
+	}
+
+	/**
+	 * Sets a derived feature's value with its registered function, as
+	 * {@code eSet} would once installed.
+	 *
+	 * @throws IllegalArgumentException if no function sets it
+	 */
+	public void assign(EObject object, EStructuralFeature feature, Object value) {
+		if (!isAssignable(feature)) {
+			throw new IllegalArgumentException("No function sets " + name(feature));
+		}
+		derived.get(feature).assign().accept(object, value);
+	}
+
+	/**
+	 * Whether a value of a feature could be set: false only for a derived one
+	 * that the behavior installed for the object computes and can't set.
+	 */
+	public static boolean canAssign(EObject object, EStructuralFeature feature) {
+		if (!feature.isDerived()) {
+			return true;
+		}
+		Behavior behavior = of(object);
+		return behavior == null || !behavior.derived.containsKey(feature) || behavior.isAssignable(feature);
+	}
+
+	/**
+	 * The features that hold an object's value for a feature: the feature
+	 * itself, or for a derived one that can be set, the object's own features
+	 * among the paths it is computed from.
+	 */
+	public static List<EStructuralFeature> storedIn(EObject object, EStructuralFeature feature) {
+		Behavior behavior = feature.isDerived() ? of(object) : null;
+		if (behavior == null || !behavior.isAssignable(feature)) {
+			return List.of(feature);
+		}
+		List<EStructuralFeature> stored = new ArrayList<>();
+		for (ModelPath path : behavior.getDependencies(feature)) {
+			if (path.steps().size() == 1 && path.last() instanceof ModelPath.FeatureStep step && !step.repeated()) {
+				stored.add(step.feature());
+			}
+		}
+		return stored;
+	}
+
+	/**
+	 * The object that contains another or, for a new one still being filled in,
+	 * that it will be created in: what {@link #initialize} was last given.
+	 * {@code null} if there is none. {@link Choices} and derived values of a new
+	 * object use it to find where the object will be.
+	 */
+	public static EObject parentOf(EObject object) {
+		if (object.eContainer() != null) {
+			return object.eContainer();
+		}
+		synchronized (PARENTS) {
+			WeakReference<EObject> parent = PARENTS.get(object);
+			return parent == null ? null : parent.get();
+		}
+	}
+
 	/**
 	 * Puts this behavior in place for the features and operations of a
 	 * package and its subpackages, and returns what couldn't take effect: one
@@ -591,6 +703,8 @@ public final class Behavior {
 		return (owner == null ? "?" : owner.getName()) + "." + operation.getName() + "()";
 	}
 
-	private record Derived(Function<? super EObject, ?> compute, List<ModelPath> paths) {
+	/** @param assign sets the value, or {@code null} if it can only be read */
+	private record Derived(Function<? super EObject, ?> compute, List<ModelPath> paths,
+			BiConsumer<? super EObject, Object> assign) {
 	}
 }

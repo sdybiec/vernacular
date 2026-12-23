@@ -45,6 +45,8 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
+
 /**
  * Edits the values of a multi-valued feature: a list to arrange on the right,
  * and on the left either the values to choose from or a field to type a new
@@ -363,7 +365,9 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		upButton.setEnabled(selected > 0 && !valuesViewer.getStructuredSelection().toList().contains(values.get(0)));
 		downButton.setEnabled(selected > 0
 				&& !valuesViewer.getStructuredSelection().toList().contains(values.get(values.size() - 1)));
-		int lower = feature.getLowerBound();
+		int lower = object == null ? feature.getLowerBound()
+				: Behavior.storedIn(object, feature).stream().mapToInt(EStructuralFeature::getLowerBound).max()
+						.orElse(feature.getLowerBound());
 		Button ok = getButton(IDialogConstants.OK_ID);
 		if (ok != null) {
 			ok.setEnabled(values.size() >= lower);

@@ -13,6 +13,7 @@ import org.eclipse.emf.common.notify.Notification;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -28,6 +29,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FieldImpl#getFeature <em>Feature</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FieldImpl#getTarget <em>Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FieldImpl#getWidget <em>Widget</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FieldImpl#getLabel <em>Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FieldImpl#getHelp <em>Help</em>}</li>
@@ -57,6 +59,16 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 	 * @ordered
 	 */
 	protected String feature = FEATURE_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTarget() <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.FIELD__TARGET).getSettingDelegate();
 
 	/**
 	 * The default value of the '{@link #getWidget() <em>Widget</em>}' attribute.
@@ -206,6 +218,26 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 	 * @generated
 	 */
 	@Override
+	public EStructuralFeature getTarget() {
+		return (EStructuralFeature)TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTarget(EStructuralFeature newTarget) {
+		TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getWidget() {
 		return widget;
 	}
@@ -325,6 +357,8 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 		switch (featureID) {
 			case VernacularPackage.FIELD__FEATURE:
 				return getFeature();
+			case VernacularPackage.FIELD__TARGET:
+				return getTarget();
 			case VernacularPackage.FIELD__WIDGET:
 				return getWidget();
 			case VernacularPackage.FIELD__LABEL:
@@ -349,6 +383,9 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 		switch (featureID) {
 			case VernacularPackage.FIELD__FEATURE:
 				setFeature((String)newValue);
+				return;
+			case VernacularPackage.FIELD__TARGET:
+				setTarget((EStructuralFeature)newValue);
 				return;
 			case VernacularPackage.FIELD__WIDGET:
 				setWidget((String)newValue);
@@ -380,6 +417,9 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 			case VernacularPackage.FIELD__FEATURE:
 				setFeature(FEATURE_EDEFAULT);
 				return;
+			case VernacularPackage.FIELD__TARGET:
+				setTarget((EStructuralFeature)null);
+				return;
 			case VernacularPackage.FIELD__WIDGET:
 				setWidget(WIDGET_EDEFAULT);
 				return;
@@ -409,6 +449,8 @@ public class FieldImpl extends MinimalEObjectImpl.Container implements Field {
 		switch (featureID) {
 			case VernacularPackage.FIELD__FEATURE:
 				return FEATURE_EDEFAULT == null ? feature != null : !FEATURE_EDEFAULT.equals(feature);
+			case VernacularPackage.FIELD__TARGET:
+				return TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.FIELD__WIDGET:
 				return WIDGET_EDEFAULT == null ? widget != null : !WIDGET_EDEFAULT.equals(widget);
 			case VernacularPackage.FIELD__LABEL:

@@ -69,6 +69,7 @@ public class NavigatorTabItemProvider
 
 			addTitlePropertyDescriptor(object);
 			addReferencesPropertyDescriptor(object);
+			addTargetsPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -113,6 +114,28 @@ public class NavigatorTabItemProvider
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Targets feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addTargetsPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_NavigatorTab_targets_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_NavigatorTab_targets_feature", "_UI_NavigatorTab_type"),
+				 VernacularPackage.Literals.NAVIGATOR_TAB__TARGETS,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

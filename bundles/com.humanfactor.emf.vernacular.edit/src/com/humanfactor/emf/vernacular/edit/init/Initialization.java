@@ -388,9 +388,13 @@ public class Initialization {
 		return shownOnForms(feature) && !feature.isMany();
 	}
 
-	/** Whether a form page may name a feature: changeable, not computed, and no containment or container. */
+	/**
+	 * Whether a form page may name a feature: changeable, and no containment or
+	 * container. A derived feature can be named too: its field can be edited if
+	 * the object's behavior can set it, and is otherwise only shown.
+	 */
 	public static boolean shownOnForms(EStructuralFeature feature) {
-		return feature.isChangeable() && !feature.isDerived()
+		return feature.isChangeable()
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 

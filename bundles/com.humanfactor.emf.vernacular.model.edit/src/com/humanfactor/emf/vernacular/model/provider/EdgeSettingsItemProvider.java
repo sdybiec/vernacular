@@ -71,7 +71,9 @@ public class EdgeSettingsItemProvider
 			super.getPropertyDescriptors(object);
 
 			addSourcePropertyDescriptor(object);
+			addSourceTargetPropertyDescriptor(object);
 			addReferencePropertyDescriptor(object);
+			addReferenceTargetPropertyDescriptor(object);
 			addToolPropertyDescriptor(object);
 			addLineStylePropertyDescriptor(object);
 			addLineWidthPropertyDescriptor(object);
@@ -104,6 +106,28 @@ public class EdgeSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Source Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addSourceTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_EdgeSettings_sourceTarget_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_EdgeSettings_sourceTarget_feature", "_UI_EdgeSettings_type"),
+				 VernacularPackage.Literals.EDGE_SETTINGS__SOURCE_TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This adds a property descriptor for the Reference feature.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -121,6 +145,28 @@ public class EdgeSettingsItemProvider
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Reference Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addReferenceTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_EdgeSettings_referenceTarget_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_EdgeSettings_referenceTarget_feature", "_UI_EdgeSettings_type"),
+				 VernacularPackage.Literals.EDGE_SETTINGS__REFERENCE_TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

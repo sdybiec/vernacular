@@ -59,9 +59,11 @@
     </genClasses>
     <genClasses image="false" ecoreClass="vernacular.ecore#//ClassEntry">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassEntry/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassEntry/target"/>
     </genClasses>
     <genClasses image="false" ecoreClass="vernacular.ecore#//FeatureEntry">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureEntry/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureEntry/target"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ClassLanguage">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassLanguage/label"/>
@@ -130,15 +132,18 @@
     <genClasses ecoreClass="vernacular.ecore#//NavigatorTab">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NavigatorTab/title"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NavigatorTab/references"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//NavigatorTab/targets"/>
     </genClasses>
     <genClasses image="false" ecoreClass="vernacular.ecore#//Column"/>
     <genClasses ecoreClass="vernacular.ecore#//LabelColumn"/>
     <genClasses ecoreClass="vernacular.ecore#//FeatureColumn">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureColumn/feature"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureColumn/target"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//WizardPage">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//WizardPage/title"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//WizardPage/features"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//WizardPage/targets"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//WizardPage/sections"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//WizardPage/condition"/>
     </genClasses>
@@ -150,6 +155,7 @@
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//Field">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Field/feature"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//Field/target"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Field/widget"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Field/label"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Field/help"/>
@@ -170,10 +176,12 @@
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//EnumLanguage">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EnumLanguage/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//EnumLanguage/target"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EnumLanguage/literals"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//LiteralLanguage">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralLanguage/name"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//LiteralLanguage/target"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralLanguage/displayName"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LiteralLanguage/description"/>
     </genClasses>
@@ -194,6 +202,7 @@
     <genClasses ecoreClass="vernacular.ecore#//NodeSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/path"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/type"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/typeTarget"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/tool"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/shape"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/width"/>
@@ -205,7 +214,9 @@
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//EdgeSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/source"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/sourceTarget"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/reference"/>
+      <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/referenceTarget"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/tool"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/lineStyle"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/lineWidth"/>

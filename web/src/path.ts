@@ -247,6 +247,11 @@ function containerStep(name: string, repeated: boolean, from: Set<EClass>): Cont
       return { kind: "container", type: container, repeated };
     }
   }
+  for (const container of containersWith(from, true)) {
+    if (container.name === className) {
+      return { kind: "container", type: container, repeated }; // it holds only some subclasses
+    }
+  }
   throw new Error(`no ${className} can contain ${names(from)}; what can is ${names(containers)}`);
 }
 
@@ -267,9 +272,16 @@ function names(classes: Set<EClass>): string {
 
 /**
  * The classes that can contain an object of any of the given classes: each class with a containment reference, its own
- * or inherited, whose type is the object's class, a superclass of it, or `EObject`.
+ * or inherited, whose type is the object's class, a superclass of it, or `EObject`. If there are none, those that can
+ * contain an object of a subclass, as for an abstract class that is only contained as one of its subclasses.
  */
 export function containersOf(classes: Set<EClass>): Set<EClass> {
+  const containers = containersWith(classes, false);
+  return containers.size === 0 ? containersWith(classes, true) : containers;
+}
+
+/** The classes that can contain any of the given classes, or if asked, also those that can contain only some subclasses. */
+function containersWith(classes: Set<EClass>, subclasses: boolean): Set<EClass> {
   const eObject = EcorePackage.getEClassifier("EObject");
   const containers = new Set<EClass>();
   for (const candidate of classesInScope(classes)) {
@@ -279,7 +291,7 @@ export function containersOf(classes: Set<EClass>): Set<EClass> {
         continue;
       }
       for (const contained of classes) {
-        if (type === eObject || type.isSuperTypeOf(contained)) {
+        if (type === eObject || type.isSuperTypeOf(contained) || (subclasses && contained.isSuperTypeOf(type))) {
           containers.add(candidate);
         }
       }

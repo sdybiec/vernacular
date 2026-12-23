@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.app.ui;
 
 import java.util.Comparator;
+import java.util.List;
 
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -17,6 +18,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -111,7 +113,10 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 		if (diagnostic == null || diagnostic.getSeverity() < Diagnostic.WARNING) {
 			return null;
 		}
-		return ProblemList.problems(object, diagnostic).stream().filter(problem -> problem.feature() == feature)
+		// A derived value that can be set has the problems of what holds it, such as a name that isn't found.
+		List<EStructuralFeature> held = Behavior.storedIn(object, feature);
+		return ProblemList.problems(object, diagnostic).stream()
+				.filter(problem -> problem.feature() == feature || held.contains(problem.feature()))
 				.max(Comparator.comparingInt(Problem::severity))
 				.map(problem -> (Diagnostic) new BasicDiagnostic(problem.severity(),
 						ModelDocument.DIAGNOSTIC_SOURCE, 0, problem.message(), new Object[] { object, feature }))

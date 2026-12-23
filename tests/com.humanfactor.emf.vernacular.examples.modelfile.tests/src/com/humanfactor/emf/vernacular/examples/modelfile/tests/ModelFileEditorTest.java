@@ -10,6 +10,9 @@
 package com.humanfactor.emf.vernacular.examples.modelfile.tests;
 
 import static org.junit.jupiter.api.Assertions.assertSame;
+import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -22,6 +25,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -56,6 +62,7 @@ import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses.Subjec
 import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
+import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
@@ -158,7 +165,7 @@ class ModelFileEditorTest {
 	@Test
 	void offersTheModelsNames() {
 		select(tables("Book"));
-		assertEquals(List.of("Library", "Writer", "Book"), offered(P.getClassEntry_Name()));
+		assertEquals(List.of("Library", "Writer", "Book"), offered(P.getClassEntry_Target()));
 		select(tables("Book").getColumns().get(1));
 		assertEquals(List.of("title", "isbn", "pages", "category", "author"), offered(P.getFeatureColumn_Feature()));
 	}
@@ -270,5 +277,53 @@ class ModelFileEditorTest {
 		assertSame(document.getValueEditors(), ValueEditors.of(document.getEditingDomain()));
 		assertSame(document.getValueEditors(), new DocumentPropertySheetPage(document).getPropertySourceProvider()
 				.getEditors());
+	}
+
+	@Test
+	void picksAClassAndShowsTheProblemOfANameThatIsntFound() {
+		ClassTables book = tables("Book");
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, book, P.getClassEntry_Name(), "Bok"));
+		select(book);
+		Field field = form.getForm().getField(P.getClassEntry_Target());
+		assertEquals("There is no class 'Bok' in library; did you mean 'Book'?", form.getForm().getProblem(field));
+
+		Combo target = combo(P.getClassEntry_Target());
+		target.select(List.of(target.getItems()).indexOf("Writer"));
+		target.notifyListeners(SWT.Selection, new Event());
+		settle();
+		assertEquals("Writer", book.getName(), "the file holds the name");
+		assertEquals(null, form.getForm().getProblem(field));
+		domain.getCommandStack().undo();
+		assertEquals("Bok", book.getName());
+	}
+
+	@Test
+	void showsATabsReferencesAsAList() {
+		ClassNavigation library = ModelFile.getModel().getNavigation().stream()
+				.filter(c -> "Library".equals(c.getName())).findFirst().orElseThrow();
+		select(library.getTabs().get(0));
+		Field field = form.getForm().getField(P.getNavigatorTab_Targets());
+		assertTrue(field.isEditable());
+		assertEquals(String.join(", ", library.getTabs().get(0).getReferences()), field.getText());
+		assertTrue(field.getChoices().containsAll(field.getValues()));
+	}
+
+	@Test
+	void formsWithPickersHideNoSetting() {
+		for (EClass eClass : List.of(P.getNavigatorTab(), P.getWizardPage(), P.getNodeSettings(), P.getEdgeSettings())) {
+			EObject settings = EcoreUtil.create(eClass);
+			ObjectForm fields = ObjectForm.of(settings, document.getEditingDomain(), Initialization.fromAnnotations(),
+					document.getLabelAdapterFactory());
+			for (EStructuralFeature feature : eClass.getEAllStructuralFeatures()) {
+				boolean picked = eClass.getEAllReferences().stream().anyMatch(reference -> reference.isDerived()
+						&& fields.getField(reference) != null
+						&& Behavior.storedIn(settings, reference).contains(feature));
+				boolean child = feature instanceof EReference reference && reference.isContainment();
+				assertTrue(child || picked || feature.isDerived() || fields.getField(feature) != null,
+						eClass.getName() + "." + feature.getName());
+			}
+			fields.dispose();
+		}
 	}
 }

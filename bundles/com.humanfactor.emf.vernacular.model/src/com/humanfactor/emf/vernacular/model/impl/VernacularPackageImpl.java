@@ -561,6 +561,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getClassEntry_Target() {
+		return (EReference)classEntryEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getFeatureEntry() {
 		return featureEntryEClass;
 	}
@@ -573,6 +583,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getFeatureEntry_Name() {
 		return (EAttribute)featureEntryEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureEntry_Target() {
+		return (EReference)featureEntryEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -1121,6 +1141,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getNavigatorTab_Targets() {
+		return (EReference)navigatorTabEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getColumn() {
 		return columnEClass;
 	}
@@ -1161,6 +1191,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getFeatureColumn_Target() {
+		return (EReference)featureColumnEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getWizardPage() {
 		return wizardPageEClass;
 	}
@@ -1191,7 +1231,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getWizardPage_Sections() {
+	public EReference getWizardPage_Targets() {
 		return (EReference)wizardPageEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -1201,8 +1241,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getWizardPage_Sections() {
+		return (EReference)wizardPageEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EAttribute getWizardPage_Condition() {
-		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(3);
+		return (EAttribute)wizardPageEClass.getEStructuralFeatures().get(4);
 	}
 
 	/**
@@ -1281,8 +1331,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getField_Widget() {
-		return (EAttribute)fieldEClass.getEStructuralFeatures().get(1);
+	public EReference getField_Target() {
+		return (EReference)fieldEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -1291,7 +1341,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getField_Label() {
+	public EAttribute getField_Widget() {
 		return (EAttribute)fieldEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -1301,7 +1351,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getField_Help() {
+	public EAttribute getField_Label() {
 		return (EAttribute)fieldEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -1311,7 +1361,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getField_Condition() {
+	public EAttribute getField_Help() {
 		return (EAttribute)fieldEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -1321,8 +1371,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getField_EnabledWhen() {
+	public EAttribute getField_Condition() {
 		return (EAttribute)fieldEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getField_EnabledWhen() {
+		return (EAttribute)fieldEClass.getEStructuralFeatures().get(6);
 	}
 
 	/**
@@ -1441,8 +1501,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getEnumLanguage_Literals() {
+	public EReference getEnumLanguage_Target() {
 		return (EReference)enumLanguageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEnumLanguage_Literals() {
+		return (EReference)enumLanguageEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -1471,8 +1541,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getLiteralLanguage_Target() {
+		return (EReference)literalLanguageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EAttribute getLiteralLanguage_DisplayName() {
-		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(1);
+		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -1482,7 +1562,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EAttribute getLiteralLanguage_Description() {
-		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(2);
+		return (EAttribute)literalLanguageEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -1641,8 +1721,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Tool() {
-		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(2);
+	public EReference getNodeSettings_TypeTarget() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(2);
 	}
 
 	/**
@@ -1651,7 +1731,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Shape() {
+	public EAttribute getNodeSettings_Tool() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -1661,7 +1741,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Width() {
+	public EAttribute getNodeSettings_Shape() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -1671,7 +1751,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Height() {
+	public EAttribute getNodeSettings_Width() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -1681,7 +1761,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Foreground() {
+	public EAttribute getNodeSettings_Height() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -1691,7 +1771,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Background() {
+	public EAttribute getNodeSettings_Foreground() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(7);
 	}
 
@@ -1701,8 +1781,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getNodeSettings_Background() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getNodeSettings_Styles() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(8);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(9);
 	}
 
 	/**
@@ -1712,7 +1802,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EReference getNodeSettings_Nodes() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(9);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -1741,8 +1831,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_Reference() {
-		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(1);
+	public EReference getEdgeSettings_SourceTarget() {
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -1751,7 +1841,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_Tool() {
+	public EAttribute getEdgeSettings_Reference() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(2);
 	}
 
@@ -1761,8 +1851,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_LineStyle() {
-		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(3);
+	public EReference getEdgeSettings_ReferenceTarget() {
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
 	/**
@@ -1771,7 +1861,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_LineWidth() {
+	public EAttribute getEdgeSettings_Tool() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -1781,7 +1871,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_Arrow() {
+	public EAttribute getEdgeSettings_LineStyle() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(5);
 	}
 
@@ -1791,7 +1881,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_Foreground() {
+	public EAttribute getEdgeSettings_LineWidth() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(6);
 	}
 
@@ -1801,8 +1891,28 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getEdgeSettings_Arrow() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_Foreground() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getEdgeSettings_Styles() {
-		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(7);
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(9);
 	}
 
 	/**
@@ -1979,9 +2089,11 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		classEntryEClass = createEClass(CLASS_ENTRY);
 		createEAttribute(classEntryEClass, CLASS_ENTRY__NAME);
+		createEReference(classEntryEClass, CLASS_ENTRY__TARGET);
 
 		featureEntryEClass = createEClass(FEATURE_ENTRY);
 		createEAttribute(featureEntryEClass, FEATURE_ENTRY__NAME);
+		createEReference(featureEntryEClass, FEATURE_ENTRY__TARGET);
 
 		classLanguageEClass = createEClass(CLASS_LANGUAGE);
 		createEAttribute(classLanguageEClass, CLASS_LANGUAGE__LABEL);
@@ -2050,6 +2162,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		navigatorTabEClass = createEClass(NAVIGATOR_TAB);
 		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__TITLE);
 		createEAttribute(navigatorTabEClass, NAVIGATOR_TAB__REFERENCES);
+		createEReference(navigatorTabEClass, NAVIGATOR_TAB__TARGETS);
 
 		columnEClass = createEClass(COLUMN);
 
@@ -2057,10 +2170,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		featureColumnEClass = createEClass(FEATURE_COLUMN);
 		createEAttribute(featureColumnEClass, FEATURE_COLUMN__FEATURE);
+		createEReference(featureColumnEClass, FEATURE_COLUMN__TARGET);
 
 		wizardPageEClass = createEClass(WIZARD_PAGE);
 		createEAttribute(wizardPageEClass, WIZARD_PAGE__TITLE);
 		createEAttribute(wizardPageEClass, WIZARD_PAGE__FEATURES);
+		createEReference(wizardPageEClass, WIZARD_PAGE__TARGETS);
 		createEReference(wizardPageEClass, WIZARD_PAGE__SECTIONS);
 		createEAttribute(wizardPageEClass, WIZARD_PAGE__CONDITION);
 
@@ -2072,6 +2187,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		fieldEClass = createEClass(FIELD);
 		createEAttribute(fieldEClass, FIELD__FEATURE);
+		createEReference(fieldEClass, FIELD__TARGET);
 		createEAttribute(fieldEClass, FIELD__WIDGET);
 		createEAttribute(fieldEClass, FIELD__LABEL);
 		createEAttribute(fieldEClass, FIELD__HELP);
@@ -2094,10 +2210,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		enumLanguageEClass = createEClass(ENUM_LANGUAGE);
 		createEAttribute(enumLanguageEClass, ENUM_LANGUAGE__NAME);
+		createEReference(enumLanguageEClass, ENUM_LANGUAGE__TARGET);
 		createEReference(enumLanguageEClass, ENUM_LANGUAGE__LITERALS);
 
 		literalLanguageEClass = createEClass(LITERAL_LANGUAGE);
 		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__NAME);
+		createEReference(literalLanguageEClass, LITERAL_LANGUAGE__TARGET);
 		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__DISPLAY_NAME);
 		createEAttribute(literalLanguageEClass, LITERAL_LANGUAGE__DESCRIPTION);
 
@@ -2118,6 +2236,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		nodeSettingsEClass = createEClass(NODE_SETTINGS);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__PATH);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TYPE);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__TYPE_TARGET);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__SHAPE);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__WIDTH);
@@ -2129,7 +2248,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		edgeSettingsEClass = createEClass(EDGE_SETTINGS);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__SOURCE);
+		createEReference(edgeSettingsEClass, EDGE_SETTINGS__SOURCE_TARGET);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__REFERENCE);
+		createEReference(edgeSettingsEClass, EDGE_SETTINGS__REFERENCE_TARGET);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_STYLE);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_WIDTH);
@@ -2214,9 +2335,11 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(classEntryEClass, ClassEntry.class, "ClassEntry", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassEntry_Name(), ecorePackage.getEString(), "name", null, 1, 1, ClassEntry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassEntry_Target(), ecorePackage.getEClass(), null, "target", null, 0, 1, ClassEntry.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(featureEntryEClass, FeatureEntry.class, "FeatureEntry", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFeatureEntry_Name(), ecorePackage.getEString(), "name", null, 1, 1, FeatureEntry.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureEntry_Target(), ecorePackage.getEStructuralFeature(), null, "target", null, 0, 1, FeatureEntry.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(classLanguageEClass, ClassLanguage.class, "ClassLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassLanguage_Label(), ecorePackage.getEString(), "label", null, 0, 1, ClassLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2285,6 +2408,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(navigatorTabEClass, NavigatorTab.class, "NavigatorTab", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getNavigatorTab_Title(), ecorePackage.getEString(), "title", null, 0, 1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNavigatorTab_References(), ecorePackage.getEString(), "references", null, 1, -1, NavigatorTab.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNavigatorTab_Targets(), ecorePackage.getEReference(), null, "targets", null, 0, -1, NavigatorTab.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(columnEClass, Column.class, "Column", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
@@ -2292,10 +2416,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(featureColumnEClass, FeatureColumn.class, "FeatureColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFeatureColumn_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, FeatureColumn.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureColumn_Target(), ecorePackage.getEStructuralFeature(), null, "target", null, 0, 1, FeatureColumn.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(wizardPageEClass, WizardPage.class, "WizardPage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getWizardPage_Title(), ecorePackage.getEString(), "title", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getWizardPage_Features(), ecorePackage.getEString(), "features", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getWizardPage_Targets(), ecorePackage.getEStructuralFeature(), null, "targets", null, 0, -1, WizardPage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEReference(getWizardPage_Sections(), this.getSection(), null, "sections", null, 0, -1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getWizardPage_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, WizardPage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -2307,6 +2433,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(fieldEClass, Field.class, "Field", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getField_Feature(), ecorePackage.getEString(), "feature", null, 1, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getField_Target(), ecorePackage.getEStructuralFeature(), null, "target", null, 0, 1, Field.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEAttribute(getField_Widget(), ecorePackage.getEString(), "widget", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getField_Label(), ecorePackage.getEString(), "label", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getField_Help(), ecorePackage.getEString(), "help", null, 0, 1, Field.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2329,10 +2456,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(enumLanguageEClass, EnumLanguage.class, "EnumLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getEnumLanguage_Name(), ecorePackage.getEString(), "name", null, 1, 1, EnumLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEnumLanguage_Target(), ecorePackage.getEEnum(), null, "target", null, 0, 1, EnumLanguage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEReference(getEnumLanguage_Literals(), this.getLiteralLanguage(), null, "literals", null, 0, -1, EnumLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(literalLanguageEClass, LiteralLanguage.class, "LiteralLanguage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getLiteralLanguage_Name(), ecorePackage.getEString(), "name", null, 1, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getLiteralLanguage_Target(), ecorePackage.getEEnumLiteral(), null, "target", null, 0, 1, LiteralLanguage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEAttribute(getLiteralLanguage_DisplayName(), ecorePackage.getEString(), "displayName", null, 0, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getLiteralLanguage_Description(), ecorePackage.getEString(), "description", null, 0, 1, LiteralLanguage.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -2353,6 +2482,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEClass(nodeSettingsEClass, NodeSettings.class, "NodeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getNodeSettings_Path(), ecorePackage.getEString(), "path", null, 1, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Type(), ecorePackage.getEString(), "type", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_TypeTarget(), ecorePackage.getEClass(), null, "typeTarget", null, 0, 1, NodeSettings.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Width(), ecorePackage.getEIntegerObject(), "width", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2364,7 +2494,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(edgeSettingsEClass, EdgeSettings.class, "EdgeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getEdgeSettings_Source(), ecorePackage.getEString(), "source", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEdgeSettings_SourceTarget(), ecorePackage.getEClass(), null, "sourceTarget", null, 0, 1, EdgeSettings.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Reference(), ecorePackage.getEString(), "reference", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEdgeSettings_ReferenceTarget(), ecorePackage.getEReference(), null, "referenceTarget", null, 0, 1, EdgeSettings.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Tool(), ecorePackage.getEBooleanObject(), "tool", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2420,8 +2552,28 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createResource(eNS_URI);
 
 		// Create annotations
+		// http://www.eclipse.org/emf/2002/Ecore
+		createEcoreAnnotations();
 		// http://www.eclipse.org/emf/2002/GenModel
 		createGenModelAnnotations();
+		// http://www.humanfactor.com/vernacular/behavior
+		createBehaviorAnnotations();
+	}
+
+	/**
+	 * Initializes the annotations for <b>http://www.eclipse.org/emf/2002/Ecore</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createEcoreAnnotations() {
+		String source = "http://www.eclipse.org/emf/2002/Ecore";
+		addAnnotation
+		  (this,
+		   source,
+		   new String[] {
+			   "settingDelegates", "http://www.humanfactor.com/vernacular/behavior"
+		   });
 	}
 
 	/**
@@ -2517,10 +2669,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "What one context says about one class. Each context has its own entry for a class, and they share nothing but the class\'s name."
 		   });
 		addAnnotation
+		  (getClassEntry_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The class the entry names, or none if the model has no such class. Found by the name, and set by writing it: the file stores only names."
+		   });
+		addAnnotation
 		  (featureEntryEClass,
 		   source,
 		   new String[] {
 			   "documentation", "What one context says about one feature of an entry\'s class."
+		   });
+		addAnnotation
+		  (getFeatureEntry_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The feature the entry names, found by the name and set by writing it."
 		   });
 		addAnnotation
 		  (classLanguageEClass,
@@ -2781,6 +2945,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Whether the filter is on when the application starts."
 		   });
 		addAnnotation
+		  (getNavigatorTab_Targets(),
+		   source,
+		   new String[] {
+			   "documentation", "The references the tab names, found by their names and set by writing them. Names that aren\'t found are left out, and kept when this is set."
+		   });
+		addAnnotation
+		  (getFeatureColumn_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The feature the column names, or none for a path. Found by the name and set by writing it."
+		   });
+		addAnnotation
 		  (wizardPageEClass,
 		   source,
 		   new String[] {
@@ -2791,6 +2967,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Features filled in on the page, one per row, before its sections."
+		   });
+		addAnnotation
+		  (getWizardPage_Targets(),
+		   source,
+		   new String[] {
+			   "documentation", "The features the page names, found by their names and set by writing them. Names that aren\'t found are left out, and kept when this is set."
 		   });
 		addAnnotation
 		  (getWizardPage_Condition(),
@@ -2827,6 +3009,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The feature to fill in, or a path such as author.name, whose value is shown but not edited."
+		   });
+		addAnnotation
+		  (getField_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The feature the field names, or none for a path. Found by the name and set by writing it."
 		   });
 		addAnnotation
 		  (getField_Widget(),
@@ -2877,10 +3065,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The settings for one enumeration of the described package."
 		   });
 		addAnnotation
+		  (getEnumLanguage_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The enumeration the entry names, found by the name and set by writing it."
+		   });
+		addAnnotation
 		  (literalLanguageEClass,
 		   source,
 		   new String[] {
 			   "documentation", "The settings for one value of an enumeration, named by the literal\'s name."
+		   });
+		addAnnotation
+		  (getLiteralLanguage_Target(),
+		   source,
+		   new String[] {
+			   "documentation", "The value the entry names, found by the name and set by writing it."
 		   });
 		addAnnotation
 		  (getLiteralLanguage_DisplayName(),
@@ -2979,6 +3179,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Only objects of this class, or a subclass, are shown, such as Novel; all that the path reaches if not given."
 		   });
 		addAnnotation
+		  (getNodeSettings_TypeTarget(),
+		   source,
+		   new String[] {
+			   "documentation", "The class the node\'s type names, found by the name and set by writing it."
+		   });
+		addAnnotation
 		  (getNodeSettings_Tool(),
 		   source,
 		   new String[] {
@@ -3039,10 +3245,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The class whose objects the lines start from, such as Book."
 		   });
 		addAnnotation
+		  (getEdgeSettings_SourceTarget(),
+		   source,
+		   new String[] {
+			   "documentation", "The class the edge\'s source names, found by the name and set by writing it."
+		   });
+		addAnnotation
 		  (getEdgeSettings_Reference(),
 		   source,
 		   new String[] {
 			   "documentation", "The reference of that class the lines show, such as author."
+		   });
+		addAnnotation
+		  (getEdgeSettings_ReferenceTarget(),
+		   source,
+		   new String[] {
+			   "documentation", "The reference the edge names, found by the name and set by writing it."
 		   });
 		addAnnotation
 		  (getEdgeSettings_Tool(),
@@ -3145,6 +3363,71 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The arrowhead of an edge."
+		   });
+	}
+
+	/**
+	 * Initializes the annotations for <b>http://www.humanfactor.com/vernacular/behavior</b>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void createBehaviorAnnotations() {
+		String source = "http://www.humanfactor.com/vernacular/behavior";
+		addAnnotation
+		  (getClassEntry_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getFeatureEntry_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getNavigatorTab_Targets(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getFeatureColumn_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getWizardPage_Targets(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getField_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getEnumLanguage_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getLiteralLanguage_Target(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getNodeSettings_TypeTarget(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getEdgeSettings_SourceTarget(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getEdgeSettings_ReferenceTarget(),
+		   source,
+		   new String[] {
 		   });
 	}
 

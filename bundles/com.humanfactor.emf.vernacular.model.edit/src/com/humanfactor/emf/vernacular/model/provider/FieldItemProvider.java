@@ -68,6 +68,7 @@ public class FieldItemProvider
 			super.getPropertyDescriptors(object);
 
 			addFeaturePropertyDescriptor(object);
+			addTargetPropertyDescriptor(object);
 			addWidgetPropertyDescriptor(object);
 			addLabelPropertyDescriptor(object);
 			addHelpPropertyDescriptor(object);
@@ -95,6 +96,28 @@ public class FieldItemProvider
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_Field_target_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_Field_target_feature", "_UI_Field_type"),
+				 VernacularPackage.Literals.FIELD__TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

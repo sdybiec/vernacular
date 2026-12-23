@@ -25,6 +25,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
@@ -214,14 +216,15 @@ public final class ObjectForm {
 			throw new IllegalArgumentException("The form is closed.");
 		}
 		boolean unset = value == null;
-		if (unset ? !object.eIsSet(feature) : object.eIsSet(feature) && Objects.equals(object.eGet(feature), value)) {
+		if (unset ? Behavior.storedIn(object, feature).stream().noneMatch(object::eIsSet)
+				: object.eIsSet(feature) && Objects.equals(object.eGet(feature), value)) {
 			return;
 		}
 		if (feature.isMany() && value instanceof Collection<?> values
 				&& object.eGet(feature) instanceof List<?> current && current.equals(new ArrayList<>(values))) {
 			return;
 		}
-		Command command = SetCommand.create(domain, object, feature, unset ? SetCommand.UNSET_VALUE : value);
+		Command command = AssignCommand.create(domain, object, feature, unset ? SetCommand.UNSET_VALUE : value);
 		if (!command.canExecute()) {
 			command.dispose();
 			throw new IllegalArgumentException(DisplayNames.name(feature) + " can't be changed.");

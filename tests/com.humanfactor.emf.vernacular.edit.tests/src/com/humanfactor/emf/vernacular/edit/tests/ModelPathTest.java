@@ -110,6 +110,20 @@ class ModelPathTest {
 		assertEquals("[first, ^(Box).code]", ModelPath.parseList(person, "first, ^(Box).code").toString());
 	}
 
+	@Test
+	void readsContainersOfAClassContainedAsItsSubclasses() {
+		assertEquals("^.name", ModelPath.parse(named, "^.name").toString(), "a Named that is contained is a Dept");
+		assertEquals("^(Org).name", ModelPath.parse(named, "^(Org).name").toString());
+		EClass manager = eClass("Manager");
+		manager.getESuperTypes().add(person);
+		EClass board = eClass("Board");
+		containment(board, "managers", manager);
+		attribute(board, "title");
+		assertEquals("^(Board).title", ModelPath.parse(person, "^(Board).title").toString(),
+				"a person in a board is a manager");
+		assertThrows(IllegalArgumentException.class, () -> ModelPath.parse(person, "^(Shelf).name"));
+	}
+
 	@ParameterizedTest
 	@CsvSource(delimiter = '|', value = { //
 			"Org|^.name|Org is never contained, so '^' reaches nothing", //

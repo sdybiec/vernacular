@@ -53,6 +53,7 @@ public class FeatureColumnItemProvider extends ColumnItemProvider {
 			super.getPropertyDescriptors(object);
 
 			addFeaturePropertyDescriptor(object);
+			addTargetPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -75,6 +76,28 @@ public class FeatureColumnItemProvider extends ColumnItemProvider {
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_FeatureColumn_target_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_FeatureColumn_target_feature", "_UI_FeatureColumn_type"),
+				 VernacularPackage.Literals.FEATURE_COLUMN__TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

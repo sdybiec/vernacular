@@ -35,6 +35,8 @@ import org.eclipse.emf.edit.command.ReplaceCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
+import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.delete.SafeDeleteCommand;
@@ -58,6 +60,8 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
  * ({@link #setInteraction}) before the item providers'.</li>
  * <li>EMF's Set, Add, Remove, Move and Delete commands are named for Undo and
  * Redo from display names and labels.</li>
+ * <li>Setting a derived value that a {@link Behavior} can set makes an
+ * {@link AssignCommand}.</li>
  * <li>Commands that would change an object an {@link EditGuard} refuses,
  * such as one another user has locked, can't be executed.</li>
  * </ul>
@@ -234,6 +238,11 @@ public final class VernacularCommands {
 		if (commandClass == DeleteCommand.class) {
 			return new SafeDeleteCommand(domain, commandParameter.getCollection(), deletionRules);
 		}
+		if (commandClass == SetCommand.class && commandParameter.getOwner() instanceof EObject owner
+				&& commandParameter.getFeature() instanceof EStructuralFeature feature && feature.isDerived()
+				&& Behavior.of(owner) != null && Behavior.of(owner).isAssignable(feature)) {
+			return assign(domain, owner, feature, commandParameter);
+		}
 		if (commandClass == DragAndDropCommand.class) {
 			Command drop = policyDrop(domain, commandParameter);
 			if (drop != null) {
@@ -251,6 +260,20 @@ public final class VernacularCommands {
 					values, commandParameter.getIndex());
 		}
 		return standard.createCommand(commandClass, commandParameter);
+	}
+
+	/** Sets a derived value that has a function to set it. */
+	private static Command assign(AdapterFactoryEditingDomain domain, EObject owner, EStructuralFeature feature,
+			CommandParameter parameter) {
+		Object value = parameter.getValue() == SetCommand.UNSET_VALUE ? null : parameter.getValue();
+		boolean fits = feature.isMany()
+				? value == null || value instanceof Collection<?> values && values.stream().allMatch(feature.getEType()::isInstance)
+				: value == null || feature.getEType().isInstance(value);
+		if (!fits || parameter.getIndex() != CommandParameter.NO_INDEX
+				|| owner.eResource() != null && domain.isReadOnly(owner.eResource())) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		return new AssignCommand(owner, feature, feature.isMany() && value == null ? List.of() : value);
 	}
 
 	/**

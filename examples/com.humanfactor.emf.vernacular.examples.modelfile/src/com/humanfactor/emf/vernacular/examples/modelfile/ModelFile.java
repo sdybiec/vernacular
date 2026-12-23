@@ -15,12 +15,13 @@ import java.util.function.Function;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.VernacularFileCheck;
@@ -29,11 +30,11 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.file.FileReferences;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
-import com.humanfactor.emf.vernacular.model.EnumLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -69,15 +70,11 @@ public final class ModelFile {
 		return target;
 	}
 
-	/** The editors that offer the target model's names. */
+	/** The editors that offer names for text that can also be a path; other names have references to pick. */
 	private static ValueEditors createEditors() {
 		VernacularPackage p = VernacularPackage.eINSTANCE;
 		ValueEditor features = suggest(settings -> featuresOf(settings));
 		return ValueEditors.fromAnnotations()
-				.feature(p.getClassEntry_Name(), suggest(settings -> classifiers(EClass.class)))
-				.feature(p.getEnumLanguage_Name(), suggest(settings -> classifiers(EEnum.class)))
-				.feature(p.getLiteralLanguage_Name(), suggest(ModelFile::literalsOf))
-				.feature(p.getFeatureEntry_Name(), features)
 				.feature(p.getFeatureColumn_Feature(), features)
 				.feature(p.getField_Feature(), features)
 				.feature(p.getFeatureNavigation_Order(), suggest(ModelFile::orderedBy));
@@ -87,10 +84,6 @@ public final class ModelFile {
 		return ValueEditor.suggest(settings -> target == null ? List.of() : names.apply(settings));
 	}
 
-	private static List<String> classifiers(Class<? extends EClassifier> kind) {
-		return target.getEClassifiers().stream().filter(kind::isInstance).map(ENamedElement::getName).toList();
-	}
-
 	private static List<String> featuresOf(EObject settings) {
 		EClass eClass = classOf(settings);
 		return eClass == null ? List.of() : eClass.getEAllStructuralFeatures().stream().map(ENamedElement::getName).toList();
@@ -98,7 +91,7 @@ public final class ModelFile {
 
 	/** The class a setting is about: that of the class entry it is in. */
 	private static EClass classOf(EObject settings) {
-		for (EObject o = settings; o != null; o = o.eContainer()) {
+		for (EObject o = settings; o != null; o = Behavior.parentOf(o)) {
 			if (o instanceof ClassEntry entry) {
 				return entry.getName() != null && target.getEClassifier(entry.getName()) instanceof EClass c
 						? c : null;
@@ -118,10 +111,9 @@ public final class ModelFile {
 		return names;
 	}
 
-	private static List<String> literalsOf(EObject settings) {
-		return settings.eContainer() instanceof EnumLanguage owner && owner.getName() != null
-				&& target.getEClassifier(owner.getName()) instanceof EEnum eEnum
-						? eEnum.getELiterals().stream().map(ENamedElement::getName).toList() : List.of();
+	/** Shows classes, features and values of the target model by name where they are picked. */
+	private static Presentation presentation() {
+		return Presentation.fromAnnotations().label(EcorePackage.Literals.ENAMED_ELEMENT, "{name}");
 	}
 
 	/** The application's document. */
@@ -130,14 +122,16 @@ public final class ModelFile {
 			VernacularFiles.load(VernacularPackage.eINSTANCE, URI.createPlatformPluginURI(
 					"/com.humanfactor.emf.vernacular.examples.modelfile/model/modelfile.vernacular", true));
 			PresentationAdapterFactory adapterFactory = new PresentationAdapterFactory(
-					new VernacularItemProviderAdapterFactory(), Presentation.fromAnnotations());
+					new ComposedAdapterFactory(List.of(new VernacularItemProviderAdapterFactory(),
+							new ReflectiveItemProviderAdapterFactory())),
+					presentation());
 			document = new ModelDocument(VernacularPackage.eINSTANCE.getVernacularModel(), adapterFactory,
 					DeletionRules.fromAnnotations());
 			document.enableValidation(new VernacularValidator(ModelRules.registry(VernacularPackage.eINSTANCE)
 					.registerModelCheck(new VernacularFileCheck(ModelFile::getTarget))));
 			document.setValueEditors(createEditors());
 			document.setInteraction(Interaction.fromAnnotations());
-			document.setBehavior(Behavior.create());
+			document.setBehavior(FileReferences.addTo(Behavior.create(), settings -> target));
 		}
 		return document;
 	}

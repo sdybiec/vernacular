@@ -10,7 +10,9 @@
 package com.humanfactor.emf.vernacular.edit.behavior;
 
 import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.WeakHashMap;
@@ -150,6 +152,37 @@ public final class BehaviorDelegates
 		}
 	}
 
+	/**
+	 * The values of a many-valued feature that a behavior can set. EMF's
+	 * generated {@code eSet} empties the list and fills it, so those changes set
+	 * the feature; the values are set as a whole in any other way.
+	 */
+	private static final class AssignedList extends EcoreEList.UnmodifiableEList<Object> {
+
+		private static final long serialVersionUID = 1L;
+
+		AssignedList(InternalEObject owner, EStructuralFeature feature, Object[] values) {
+			super(owner, feature, values.length, values);
+		}
+
+		@Override
+		public void clear() {
+			assign(List.of());
+		}
+
+		@Override
+		public boolean addAll(Collection<?> added) {
+			List<Object> all = new ArrayList<>(this);
+			all.addAll(added);
+			assign(all);
+			return !added.isEmpty();
+		}
+
+		private void assign(List<Object> values) {
+			installed(eStructuralFeature).assign(owner, eStructuralFeature, values);
+		}
+	}
+
 	/** Computes a feature with the behavior installed for it. */
 	private static final class Delegate extends BasicSettingDelegate.Stateless {
 
@@ -169,7 +202,27 @@ public final class BehaviorDelegates
 				return value;
 			}
 			Object[] values = value == null ? new Object[0] : ((Collection<?>) value).toArray();
-			return new EcoreEList.UnmodifiableEList<>(owner, eStructuralFeature, values.length, values);
+			return behavior.isAssignable(eStructuralFeature) ? new AssignedList(owner, eStructuralFeature, values)
+					: new EcoreEList.UnmodifiableEList<>(owner, eStructuralFeature, values.length, values);
+		}
+
+		@Override
+		protected void set(InternalEObject owner, Object newValue) {
+			assign(owner, newValue);
+		}
+
+		@Override
+		protected void unset(InternalEObject owner) {
+			assign(owner, eStructuralFeature.isMany() ? List.of() : null);
+		}
+
+		private void assign(InternalEObject owner, Object value) {
+			Behavior behavior = installed(eStructuralFeature);
+			if (behavior == null || !behavior.isAssignable(eStructuralFeature)) {
+				throw new UnsupportedOperationException(
+						Behavior.name(eStructuralFeature) + " is computed, and no function sets it");
+			}
+			behavior.assign(owner, eStructuralFeature, value);
 		}
 
 		@Override

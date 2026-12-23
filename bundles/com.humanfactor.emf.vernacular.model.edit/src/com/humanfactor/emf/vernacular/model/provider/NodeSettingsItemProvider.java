@@ -72,6 +72,7 @@ public class NodeSettingsItemProvider
 
 			addPathPropertyDescriptor(object);
 			addTypePropertyDescriptor(object);
+			addTypeTargetPropertyDescriptor(object);
 			addToolPropertyDescriptor(object);
 			addShapePropertyDescriptor(object);
 			addWidthPropertyDescriptor(object);
@@ -122,6 +123,28 @@ public class NodeSettingsItemProvider
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Type Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addTypeTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_NodeSettings_typeTarget_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_NodeSettings_typeTarget_feature", "_UI_NodeSettings_type"),
+				 VernacularPackage.Literals.NODE_SETTINGS__TYPE_TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

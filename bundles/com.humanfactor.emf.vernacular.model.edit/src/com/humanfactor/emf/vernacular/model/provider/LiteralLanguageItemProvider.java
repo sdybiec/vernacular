@@ -68,6 +68,7 @@ public class LiteralLanguageItemProvider
 			super.getPropertyDescriptors(object);
 
 			addNamePropertyDescriptor(object);
+			addTargetPropertyDescriptor(object);
 			addDisplayNamePropertyDescriptor(object);
 			addDescriptionPropertyDescriptor(object);
 		}
@@ -92,6 +93,28 @@ public class LiteralLanguageItemProvider
 				 false,
 				 false,
 				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Target feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addTargetPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_LiteralLanguage_target_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_LiteralLanguage_target_feature", "_UI_LiteralLanguage_type"),
+				 VernacularPackage.Literals.LITERAL_LANGUAGE__TARGET,
+				 true,
+				 false,
+				 true,
+				 null,
 				 null,
 				 null));
 	}

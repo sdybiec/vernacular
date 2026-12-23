@@ -22,7 +22,7 @@ import type {
 } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
-import { Behavior } from "./behavior.ts";
+import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { cellTarget, TableColumns, type Column } from "./columns.ts";
 import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { compareWithPast, type ChangedObject } from "./history.ts";
@@ -31,7 +31,7 @@ import { Diagrams } from "./diagrams.ts";
 import { FieldLayout, Layouts, ObjectForm, Page, Section, type Field } from "./layouts.ts";
 import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
-import { Clipboard, copyAll, type EditingContext, type PastePlan } from "./clipboard.ts";
+import { ChangeCommand, Clipboard, copyAll, type EditingContext, type PastePlan } from "./clipboard.ts";
 import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand, selectionLabel } from "./deletion.ts";
 import { planDrop, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
 import { isEObject } from "./path.ts";
@@ -453,14 +453,19 @@ export class VernacularDocument {
   /** Sets a feature's value, or unsets it for null, as an undoable command. */
   set(object: EObject, feature: EStructuralFeature, value: unknown): void {
     const unset = value === null || value === undefined;
-    if (unset ? !object.eIsSet(feature) : object.eIsSet(feature) && object.eGet(feature) === value) {
+    if (unset ? !storedIn(object, feature).some((each) => object.eIsSet(each)) : object.eIsSet(feature) && object.eGet(feature) === value) {
       return;
     }
     const refusal = this.refusal(object);
     if (refusal !== null) {
       throw new Error(`${this.presentation.labelText(object)} is ${refusal}.`);
     }
-    const command = new SetCommand(this.document.editingDomain, object, feature, unset ? UNSET_VALUE : value);
+    const command = isAssignable(object, feature)
+      ? new ChangeCommand(this.document.editingDomain, "Set", () => true, () => {
+        setValue(object, feature, value);
+        return [object];
+      })
+      : new SetCommand(this.document.editingDomain, object, feature, unset ? UNSET_VALUE : value);
     if (!command.canExecute()) {
       command.dispose();
       throw new Error(`${this.presentation.nameOf(feature)} can't be changed.`);

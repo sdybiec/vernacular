@@ -66,22 +66,22 @@
   <navigation name="ClassTables" groupReferences="true"/>
   <forms name="ClassEntry">
     <wizard title="Class">
-      <features>name</features>
+      <features>target</features>
     </wizard>
   </forms>
   <forms name="FeatureEntry">
     <wizard title="Feature">
-      <features>name</features>
+      <features>target</features>
     </wizard>
   </forms>
   <forms name="ClassLanguage">
     <wizard title="Class">
-      <features>name</features>
+      <features>target</features>
       <features>label</features>
     </wizard>
     <form title="Class">
       <sections title="Shown as">
-        <fields feature="name" label="Class"/>
+        <fields feature="target" label="Class"/>
         <fields feature="label"/>
         <fields feature="tooltip"/>
       </sections>
@@ -89,6 +89,74 @@
         <fields feature="displayName"/>
         <fields feature="pluralName"/>
         <fields feature="description" widget="multiLine"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="EnumLanguage">
+    <wizard title="Enumeration">
+      <features>target</features>
+    </wizard>
+  </forms>
+  <forms name="LiteralLanguage">
+    <wizard title="Value">
+      <features>target</features>
+      <features>displayName</features>
+      <features>description</features>
+    </wizard>
+  </forms>
+  <forms name="NavigatorTab">
+    <form title="Tab">
+      <sections>
+        <fields feature="title"/>
+        <fields feature="targets" label="References"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="WizardPage">
+    <form title="Page">
+      <sections>
+        <fields feature="title"/>
+        <fields feature="targets" label="Features"/>
+        <fields feature="condition" label="Shown when"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="NodeSettings">
+    <wizard title="Node">
+      <sections>
+        <fields feature="path"/>
+        <fields feature="typeTarget" label="Only of class"/>
+      </sections>
+    </wizard>
+    <form title="Node">
+      <sections>
+        <fields feature="path"/>
+        <fields feature="typeTarget" label="Only of class"/>
+        <fields feature="tool"/>
+        <fields feature="shape"/>
+        <fields feature="width"/>
+        <fields feature="height"/>
+        <fields feature="foreground"/>
+        <fields feature="background"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="EdgeSettings">
+    <wizard title="Line">
+      <sections>
+        <fields feature="sourceTarget" label="From"/>
+        <fields feature="referenceTarget" label="Reference"/>
+      </sections>
+    </wizard>
+    <form title="Line">
+      <sections>
+        <fields feature="sourceTarget" label="From"/>
+        <fields feature="referenceTarget" label="Reference"/>
+        <fields feature="tool"/>
+        <fields feature="lineStyle"/>
+        <fields feature="lineWidth"/>
+        <fields feature="arrow"/>
+        <fields feature="foreground"/>
       </sections>
     </form>
   </forms>
