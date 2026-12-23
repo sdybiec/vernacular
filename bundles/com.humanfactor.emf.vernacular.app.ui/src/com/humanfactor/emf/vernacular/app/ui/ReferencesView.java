@@ -29,6 +29,7 @@ import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.swt.graphics.Image;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 
 /**
@@ -135,7 +136,7 @@ public class ReferencesView extends ModelSelectionView {
 		Map<EReference, List<EObject>> byReference = new LinkedHashMap<>();
 		for (EStructuralFeature.Setting usage : usages) {
 			if (usage.getEStructuralFeature() instanceof EReference reference && !reference.isContainment()
-					&& !reference.isContainer() && !reference.isDerived()) {
+					&& !reference.isContainer() && !FeatureMaps.isComputed(reference)) {
 				List<EObject> referrers = byReference.computeIfAbsent(reference, key -> new ArrayList<>());
 				if (!referrers.contains(usage.getEObject())) {
 					referrers.add(usage.getEObject());

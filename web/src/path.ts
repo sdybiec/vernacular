@@ -7,8 +7,9 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // Paths through a model, as the desktop's ModelPath: `author.name`, `^.name`, `^(Library).name`, `parent*`, `^*`.
-import { EClass, EcorePackage, EPackage, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { EClass, EcorePackage, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import { hasFeature, items } from "./annotations.ts";
+import { classesIn, packagesAround } from "./packages.ts";
 
 /** A step that follows a feature: for the last step, the feature watched. */
 export interface FeatureStep {
@@ -302,44 +303,5 @@ function containersWith(classes: Set<EClass>, subclasses: boolean): Set<EClass> 
 
 /** Every class of the packages in scope of the given classes. */
 function classesInScope(classes: Set<EClass>): Set<EClass> {
-  const packages = new Set<EPackage>();
-  const pending: EPackage[] = [];
-  const add = (ePackage: EPackage | null) => {
-    if (ePackage === null || ePackage === EcorePackage) {
-      return;
-    }
-    let root = ePackage;
-    for (let up = superPackage(root); up !== null; up = superPackage(up)) {
-      root = up;
-    }
-    const tree = [root];
-    while (tree.length > 0) {
-      const next = tree.shift()!;
-      if (!packages.has(next)) {
-        packages.add(next);
-        pending.push(next);
-        tree.push(...(items(next.eSubpackages) as EPackage[]));
-      }
-    }
-  };
-  classes.forEach((eClass) => add(eClass.ePackage));
-  const all = new Set<EClass>();
-  while (pending.length > 0) {
-    const ePackage = pending.shift()!;
-    for (const classifier of items(ePackage.eClassifiers)) {
-      if (classifier instanceof EClass) {
-        all.add(classifier);
-        classifier.eAllSuperTypes.forEach((superType) => add(superType.ePackage));
-        for (const reference of classifier.eAllReferences) {
-          add(reference.eReferenceType?.ePackage ?? null);
-        }
-      }
-    }
-  }
-  return all;
-}
-
-function superPackage(ePackage: EPackage): EPackage | null {
-  const container = ePackage.eContainer();
-  return container instanceof EPackage ? container : null;
+  return new Set([...packagesAround(classes)].flatMap(classesIn));
 }

@@ -63,6 +63,7 @@ public class DesignFactoryImpl extends EFactoryImpl implements DesignFactory {
 	@Override
 	public EObject create(EClass eClass) {
 		switch (eClass.getClassifierID()) {
+			case DesignPackage.DOMAIN_PACKAGE: return createDomainPackage();
 			case DesignPackage.APPLICATION: return createApplication();
 			case DesignPackage.DOMAIN_CLASS: return createDomainClass();
 			case DesignPackage.DOMAIN_FEATURE: return createDomainFeature();
@@ -70,6 +71,17 @@ public class DesignFactoryImpl extends EFactoryImpl implements DesignFactory {
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public DomainPackage createDomainPackage() {
+		DomainPackageImpl domainPackage = new DomainPackageImpl();
+		return domainPackage;
 	}
 
 	/**

@@ -14,6 +14,8 @@ import { presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings } from "./file.ts";
 import { ModelPath, isEObject } from "./path.ts";
+import { isComputed } from "./feature-maps.ts";
+import { findClass } from "./packages.ts";
 
 /** The shape of a node's box. */
 export type NodeShape = "rectangle" | "rounded" | "ellipse";
@@ -192,7 +194,7 @@ export class NodeDefinition {
       return null;
     }
     const reference = step.feature;
-    if (!(reference instanceof EReference) || !reference.containment || !reference.changeable || reference.derived
+    if (!(reference instanceof EReference) || !reference.containment || !reference.changeable || isComputed(reference)
       || this.objectClass.abstract || this.objectClass.interface) {
       return null;
     }
@@ -241,7 +243,7 @@ export class EdgeDefinition {
   /** Whether the palette has a tool to connect nodes with this reference. */
   canConnect(): boolean {
     const reference = this.reference;
-    return this.tool !== false && reference.changeable && !reference.derived && !reference.containment
+    return this.tool !== false && reference.changeable && !isComputed(reference) && !reference.containment
       && !reference.container;
   }
 
@@ -711,14 +713,14 @@ export class Diagrams {
   }
 }
 
-/** A class a diagram names, in a package. */
+/** A class a diagram names, in its root class's package or another of its model. */
 export function diagramClass(rootClass: EClass, name: string): EClass {
   const ePackage = rootClass.ePackage;
-  const classifier = ePackage?.getEClassifier(name) ?? null;
-  if (!(classifier instanceof EClass)) {
+  const eClass = ePackage === null ? null : findClass(ePackage, name);
+  if (eClass === null) {
     throw new Error(`${ePackage?.name} has no class '${name}'`);
   }
-  return classifier;
+  return eClass;
 }
 
 function parseLine(rootClass: EClass, line: string): DiagramDefinition {

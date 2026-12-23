@@ -16,6 +16,7 @@ import { EAttribute, type EFactory, EReference, type EObject, type EStructuralFe
 import type { EDocumentCommit } from "@humanfactor/bindery-web";
 import type { VernacularDocument } from "./document.ts";
 import { conflictText } from "./offline.ts";
+import { isFeatureMap } from "./feature-maps.ts";
 
 /** One feature that changed, with its value then and now as text. */
 export interface ChangedFeature {
@@ -105,7 +106,7 @@ export function commitTime(commit: EDocumentCommit): string {
 
 /** Whether a feature is compared: stored, not derived, and not a containment or its container. */
 function isCompared(feature: EStructuralFeature): boolean {
-  return !feature.derived && !feature.transient && !feature.volatile
+  return !isFeatureMap(feature) && !feature.derived && !feature.transient && !feature.volatile
     && !(feature instanceof EReference && (feature.containment || feature.container));
 }
 

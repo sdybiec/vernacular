@@ -73,9 +73,16 @@ public class DesignSwitch<T> extends Switch<T> {
 	@Override
 	protected T doSwitch(int classifierID, EObject theEObject) {
 		switch (classifierID) {
+			case DesignPackage.DOMAIN_PACKAGE: {
+				DomainPackage domainPackage = (DomainPackage)theEObject;
+				T result = caseDomainPackage(domainPackage);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case DesignPackage.APPLICATION: {
 				Application application = (Application)theEObject;
 				T result = caseApplication(application);
+				if (result == null) result = caseDomainPackage(application);
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
@@ -117,6 +124,21 @@ public class DesignSwitch<T> extends Switch<T> {
 			}
 			default: return defaultCase(theEObject);
 		}
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Domain Package</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Domain Package</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseDomainPackage(DomainPackage object) {
+		return null;
 	}
 
 	/**

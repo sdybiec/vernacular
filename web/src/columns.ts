@@ -22,6 +22,7 @@ import { items, presentationAnnotation } from "./annotations.ts";
 import { FileSettings, type ColumnSettings } from "./file.ts";
 import { isEObject, ModelPath } from "./path.ts";
 import { Presentation } from "./presentation.ts";
+import { descendants } from "./packages.ts";
 
 /** The ID of the label column. */
 export const LABEL = "label";
@@ -285,31 +286,6 @@ function pathAmong(classes: readonly EClass[], name: string): Column {
     }
   }
   throw new Error(`In column '${name}', ${first === null ? "there is no class to start from" : first.message}`);
-}
-
-/** The classes whose objects can be below an object of a class: its containments' types and their subclasses. */
-export function descendants(rootType: EClass): EClass[] {
-  const found = new Set<EClass>();
-  const queue = [rootType];
-  while (queue.length > 0) {
-    const eClass = queue.shift()!;
-    for (const containment of eClass.eAllContainments) {
-      const type = containment.eReferenceType;
-      if (type === null) {
-        continue;
-      }
-      const subTypes = (items(type.ePackage?.eClassifiers) as unknown[]).filter(
-        (each): each is EClass => each instanceof EClass && type.isSuperTypeOf(each),
-      );
-      for (const candidate of subTypes.includes(type) ? subTypes : [type, ...subTypes]) {
-        if (!found.has(candidate)) {
-          found.add(candidate);
-          queue.push(candidate);
-        }
-      }
-    }
-  }
-  return [...found];
 }
 
 /** A column's header: a computed column's, a path's names, else the feature's name; `rowType` null in tree tables. */

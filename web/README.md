@@ -106,8 +106,9 @@ the model file, the `wizard` annotation or `Layouts.wizard`), or its features ha
 The document installs its behavior before it reads any object, since only objects made after that compute.
 `VernacularDocument.create` refuses a root made earlier, and an application that makes objects itself calls
 `behavior.install()` first. A class with generated code keeps computing as its code says; installing reports that
-the function has no effect, and the document logs it, as the desktop does. A subclass in another package
-computes once that package's behavior is installed too. Operations follow the same rules.
+the function has no effect, and the document logs it, as the desktop does. A behavior
+takes effect in every package of the model that it registers something for; a subclass in another package computes once
+a behavior is installed for that package too. Operations follow the same rules.
 
 ## Drag and drop, Cut, Copy and Paste
 

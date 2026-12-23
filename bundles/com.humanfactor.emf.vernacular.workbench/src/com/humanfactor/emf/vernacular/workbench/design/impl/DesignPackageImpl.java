@@ -18,6 +18,7 @@ import com.humanfactor.emf.vernacular.workbench.design.DomainClass;
 import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
 import com.humanfactor.emf.vernacular.workbench.design.DomainEnum;
 import com.humanfactor.emf.vernacular.workbench.design.DomainFeature;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 import com.humanfactor.emf.vernacular.workbench.design.DomainType;
 
 import org.eclipse.emf.ecore.EAttribute;
@@ -35,6 +36,13 @@ import org.eclipse.emf.ecore.impl.EPackageImpl;
  * @generated
  */
 public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass domainPackageEClass = null;
+
 	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -146,6 +154,106 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 	 * @generated
 	 */
 	@Override
+	public EClass getDomainPackage() {
+		return domainPackageEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDomainPackage_Name() {
+		return (EAttribute)domainPackageEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDomainPackage_Described() {
+		return (EReference)domainPackageEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDomainPackage_File() {
+		return (EReference)domainPackageEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDomainPackage_FileName() {
+		return (EAttribute)domainPackageEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDomainPackage_Types() {
+		return (EReference)domainPackageEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDomainPackage_Preferences() {
+		return (EReference)domainPackageEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getDomainPackage_Unresolved() {
+		return (EReference)domainPackageEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDomainPackage_Index() {
+		return (EAttribute)domainPackageEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getDomainPackage_Inheritable() {
+		return (EAttribute)domainPackageEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getApplication() {
 		return applicationEClass;
 	}
@@ -156,78 +264,8 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 	 * @generated
 	 */
 	@Override
-	public EAttribute getApplication_Name() {
-		return (EAttribute)applicationEClass.getEStructuralFeatures().get(0);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getApplication_Described() {
-		return (EReference)applicationEClass.getEStructuralFeatures().get(1);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getApplication_File() {
-		return (EReference)applicationEClass.getEStructuralFeatures().get(2);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getApplication_Types() {
-		return (EReference)applicationEClass.getEStructuralFeatures().get(3);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getApplication_Preferences() {
-		return (EReference)applicationEClass.getEStructuralFeatures().get(4);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EReference getApplication_Unresolved() {
-		return (EReference)applicationEClass.getEStructuralFeatures().get(5);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getApplication_Index() {
-		return (EAttribute)applicationEClass.getEStructuralFeatures().get(6);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getApplication_Inheritable() {
-		return (EAttribute)applicationEClass.getEStructuralFeatures().get(7);
+	public EReference getApplication_Packages() {
+		return (EReference)applicationEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -419,15 +457,19 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 		isCreated = true;
 
 		// Create classes and their features
+		domainPackageEClass = createEClass(DOMAIN_PACKAGE);
+		createEAttribute(domainPackageEClass, DOMAIN_PACKAGE__NAME);
+		createEReference(domainPackageEClass, DOMAIN_PACKAGE__DESCRIBED);
+		createEReference(domainPackageEClass, DOMAIN_PACKAGE__FILE);
+		createEAttribute(domainPackageEClass, DOMAIN_PACKAGE__FILE_NAME);
+		createEReference(domainPackageEClass, DOMAIN_PACKAGE__TYPES);
+		createEReference(domainPackageEClass, DOMAIN_PACKAGE__PREFERENCES);
+		createEReference(domainPackageEClass, DOMAIN_PACKAGE__UNRESOLVED);
+		createEAttribute(domainPackageEClass, DOMAIN_PACKAGE__INDEX);
+		createEAttribute(domainPackageEClass, DOMAIN_PACKAGE__INHERITABLE);
+
 		applicationEClass = createEClass(APPLICATION);
-		createEAttribute(applicationEClass, APPLICATION__NAME);
-		createEReference(applicationEClass, APPLICATION__DESCRIBED);
-		createEReference(applicationEClass, APPLICATION__FILE);
-		createEReference(applicationEClass, APPLICATION__TYPES);
-		createEReference(applicationEClass, APPLICATION__PREFERENCES);
-		createEReference(applicationEClass, APPLICATION__UNRESOLVED);
-		createEAttribute(applicationEClass, APPLICATION__INDEX);
-		createEAttribute(applicationEClass, APPLICATION__INHERITABLE);
+		createEReference(applicationEClass, APPLICATION__PACKAGES);
 
 		domainElementEClass = createEClass(DOMAIN_ELEMENT);
 		createEReference(domainElementEClass, DOMAIN_ELEMENT__ELEMENT);
@@ -482,21 +524,26 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 		// Set bounds for type parameters
 
 		// Add supertypes to classes
+		applicationEClass.getESuperTypes().add(this.getDomainPackage());
 		domainTypeEClass.getESuperTypes().add(this.getDomainElement());
 		domainClassEClass.getESuperTypes().add(this.getDomainType());
 		domainFeatureEClass.getESuperTypes().add(this.getDomainElement());
 		domainEnumEClass.getESuperTypes().add(this.getDomainType());
 
 		// Initialize classes, features, and operations; add parameters
+		initEClass(domainPackageEClass, DomainPackage.class, "DomainPackage", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getDomainPackage_Name(), ecorePackage.getEString(), "name", null, 0, 1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEReference(getDomainPackage_Described(), ecorePackage.getEPackage(), null, "described", null, 0, 1, DomainPackage.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDomainPackage_File(), theVernacularPackage.getVernacularModel(), null, "file", null, 0, 1, DomainPackage.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDomainPackage_FileName(), ecorePackage.getEString(), "fileName", null, 0, 1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEReference(getDomainPackage_Types(), this.getDomainType(), null, "types", null, 0, -1, DomainPackage.class, !IS_TRANSIENT, !IS_VOLATILE, !IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getDomainPackage_Preferences(), theVernacularPackage.getPreferenceSettings(), null, "preferences", null, 0, -1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEReference(getDomainPackage_Unresolved(), ecorePackage.getEObject(), null, "unresolved", null, 0, -1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDomainPackage_Index(), ecorePackage.getEJavaObject(), "index", null, 0, 1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEAttribute(getDomainPackage_Inheritable(), ecorePackage.getEJavaObject(), "inheritable", null, 0, 1, DomainPackage.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+
 		initEClass(applicationEClass, Application.class, "Application", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getApplication_Name(), ecorePackage.getEString(), "name", null, 0, 1, Application.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
-		initEReference(getApplication_Described(), ecorePackage.getEPackage(), null, "described", null, 0, 1, Application.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplication_File(), theVernacularPackage.getVernacularModel(), null, "file", null, 0, 1, Application.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplication_Types(), this.getDomainType(), null, "types", null, 0, -1, Application.class, !IS_TRANSIENT, !IS_VOLATILE, !IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEReference(getApplication_Preferences(), theVernacularPackage.getPreferenceSettings(), null, "preferences", null, 0, -1, Application.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
-		initEReference(getApplication_Unresolved(), ecorePackage.getEObject(), null, "unresolved", null, 0, -1, Application.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
-		initEAttribute(getApplication_Index(), ecorePackage.getEJavaObject(), "index", null, 0, 1, Application.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
-		initEAttribute(getApplication_Inheritable(), ecorePackage.getEJavaObject(), "inheritable", null, 0, 1, Application.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEReference(getApplication_Packages(), this.getDomainPackage(), null, "packages", null, 0, -1, Application.class, !IS_TRANSIENT, !IS_VOLATILE, !IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(domainElementEClass, DomainElement.class, "DomainElement", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getDomainElement_Element(), ecorePackage.getENamedElement(), null, "element", null, 0, 1, DomainElement.class, IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -564,58 +611,76 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 			   "documentation", "The Vernacular Workbench\'s view of an application being designed: every part of its model, with what the Vernacular model file says about it."
 		   });
 		addAnnotation
-		  (applicationEClass,
+		  (domainPackageEClass,
 		   source,
 		   new String[] {
-			   "documentation", "An application being designed: the model it presents and what its Vernacular model file says about each part of it. These design-time objects are computed from the two and never saved."
+			   "documentation", "A package of an application\'s model, and the Vernacular model file that describes it. These design-time objects are computed from the two and never saved."
 		   });
 		addAnnotation
-		  (getApplication_Name(),
+		  (getDomainPackage_Name(),
 		   source,
 		   new String[] {
-			   "documentation", "The name of the application\'s model."
+			   "documentation", "Its name in the model."
 		   });
 		addAnnotation
-		  (getApplication_Described(),
+		  (getDomainPackage_Described(),
 		   source,
 		   new String[] {
-			   "documentation", "The package the file describes."
+			   "documentation", "The package."
 		   });
 		addAnnotation
-		  (getApplication_File(),
+		  (getDomainPackage_File(),
 		   source,
 		   new String[] {
-			   "documentation", "The Vernacular model file being edited."
+			   "documentation", "The Vernacular model file that describes the package, or none: then nothing in it is customized."
 		   });
 		addAnnotation
-		  (getApplication_Types(),
+		  (getDomainPackage_FileName(),
 		   source,
 		   new String[] {
-			   "documentation", "The classes and enumerations of the model, in its order, customized or not."
+			   "documentation", "The name of its Vernacular model file."
 		   });
 		addAnnotation
-		  (getApplication_Preferences(),
+		  (getDomainPackage_Types(),
 		   source,
 		   new String[] {
-			   "documentation", "The application\'s preferences."
+			   "documentation", "The classes and enumerations of the package, in its order, customized or not."
 		   });
 		addAnnotation
-		  (getApplication_Unresolved(),
+		  (getDomainPackage_Preferences(),
 		   source,
 		   new String[] {
-			   "documentation", "The entries for classes and enumerations that the model doesn\'t have, such as after one is renamed."
+			   "documentation", "The preferences its file declares."
 		   });
 		addAnnotation
-		  (getApplication_Index(),
+		  (getDomainPackage_Unresolved(),
+		   source,
+		   new String[] {
+			   "documentation", "The entries for classes and enumerations that the package doesn\'t have, such as after one is renamed."
+		   });
+		addAnnotation
+		  (getDomainPackage_Index(),
 		   source,
 		   new String[] {
 			   "documentation", "The entries by the class, feature or enumeration they name, which the design-time objects look theirs up in. For the behavior only."
 		   });
 		addAnnotation
-		  (getApplication_Inheritable(),
+		  (getDomainPackage_Inheritable(),
 		   source,
 		   new String[] {
 			   "documentation", "The settings that subclasses take over, by class. For the behavior only."
+		   });
+		addAnnotation
+		  (applicationEClass,
+		   source,
+		   new String[] {
+			   "documentation", "An application being designed: the package its Vernacular model file describes, and the other packages of its model, each with a file of its own."
+		   });
+		addAnnotation
+		  (getApplication_Packages(),
+		   source,
+		   new String[] {
+			   "documentation", "The model\'s other packages: those nested in the same Ecore file, and those its classes refer to or extend in others."
 		   });
 		addAnnotation
 		  (domainElementEClass,
@@ -724,27 +789,32 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 	protected void createBehaviorAnnotations() {
 		String source = "http://www.humanfactor.com/vernacular/behavior";
 		addAnnotation
-		  (getApplication_Name(),
+		  (getDomainPackage_Name(),
 		   source,
 		   new String[] {
 		   });
 		addAnnotation
-		  (getApplication_Preferences(),
+		  (getDomainPackage_FileName(),
 		   source,
 		   new String[] {
 		   });
 		addAnnotation
-		  (getApplication_Unresolved(),
+		  (getDomainPackage_Preferences(),
 		   source,
 		   new String[] {
 		   });
 		addAnnotation
-		  (getApplication_Index(),
+		  (getDomainPackage_Unresolved(),
 		   source,
 		   new String[] {
 		   });
 		addAnnotation
-		  (getApplication_Inheritable(),
+		  (getDomainPackage_Index(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getDomainPackage_Inheritable(),
 		   source,
 		   new String[] {
 		   });

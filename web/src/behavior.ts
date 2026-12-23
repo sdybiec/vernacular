@@ -30,6 +30,7 @@ import { ObjectAction } from "./actions.ts";
 import { domainAnnotation } from "./annotations.ts";
 import { canAskFor, operationName } from "./operations.ts";
 import { ModelPath } from "./path.ts";
+import { classesIn, connectPackages, modelPackages, superPackage } from "./packages.ts";
 
 /** How a data type's values are stored as text: parsed from and formatted to the text saved in a model file. */
 export interface Conversion {
@@ -368,23 +369,43 @@ export class Behavior {
   }
 
   /**
-   * Installs this behavior for a package and its subpackages, or, without one, for every package its registrations
-   * belong to. Returns what has no effect, such as a derived value of a class with generated code.
+   * Installs this behavior for a package, its subpackages and the other packages of its model that it registers
+   * something for, or, without one, for every package its registrations belong to. Returns what has no effect, such as
+   * a derived value of a class with generated code.
    */
   install(ePackage?: EPackage): string[] {
     const problems: string[] = [];
-    const packages = ePackage === undefined ? this.#packages() : [ePackage];
+    const packages = ePackage === undefined ? this.#packages() : [ePackage, ...this.#othersOf(ePackage)];
     for (const each of packages) {
+      connectPackages(each);
       installed.set(each, this);
       this.#install(each, problems);
     }
     return problems;
   }
 
-  /** Removes the behavior installed for a package: its classes create plain objects again, and its conversions go. */
+  /** The packages of a package's model that this registers something for, outside the package itself. */
+  #othersOf(ePackage: EPackage): EPackage[] {
+    const model = modelPackages(ePackage);
+    return [...this.#packages()].filter((each) => model.includes(each) && !isWithin(each, ePackage));
+  }
+
+  /**
+   * Removes the behavior installed for a package, and for the other packages of its model that it was installed for:
+   * their classes create plain objects again, and their conversions go.
+   */
   static uninstall(ePackage: EPackage): void {
+    const behavior = installed.get(ePackage);
+    for (const each of modelPackages(ePackage)) {
+      if (each === ePackage || isWithin(each, ePackage) || (behavior !== undefined && installed.get(each) === behavior)) {
+        Behavior.#uninstall(each);
+      }
+    }
+  }
+
+  static #uninstall(ePackage: EPackage): void {
     installed.delete(ePackage);
-    for (const eClass of classesOf(ePackage)) {
+    for (const eClass of classesIn(ePackage)) {
       if (isConcrete(eClass) && create(eClass) instanceof BehaviorEObject) {
         setInstanceConstructor(eClass, null);
       }
@@ -443,7 +464,7 @@ export class Behavior {
   }
 
   #install(ePackage: EPackage, problems: string[]): void {
-    for (const eClass of classesOf(ePackage)) {
+    for (const eClass of classesIn(ePackage)) {
       const computed = eClass.eAllStructuralFeatures.filter((feature) => this.#derived.has(feature));
       const implemented = eClass.eAllOperations.filter((operation) => this.#operations.has(operation));
       if (computed.length + implemented.length === 0 || !isConcrete(eClass)) {
@@ -611,6 +632,15 @@ function unchangeable(): never {
   throw new Error("A derived value can't be changed");
 }
 
+function isWithin(ePackage: EPackage, outer: EPackage): boolean {
+  for (let p: EPackage | null = ePackage; p !== null; p = superPackage(p)) {
+    if (p === outer) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function installedFor(ePackage: EPackage | null): Behavior | null {
   for (let p = ePackage; p !== null; p = superPackage(p)) {
     const found = installed.get(p);
@@ -619,15 +649,6 @@ function installedFor(ePackage: EPackage | null): Behavior | null {
     }
   }
   return null;
-}
-
-function superPackage(ePackage: EPackage): EPackage | null {
-  const container = ePackage.eContainer();
-  return container instanceof EPackage ? container : null;
-}
-
-function classesOf(ePackage: EPackage): EClass[] {
-  return ePackage.eClassifiers.toArray().filter((each): each is EClass => each instanceof EClass);
 }
 
 function dataTypesOf(ePackage: EPackage): EDataType[] {

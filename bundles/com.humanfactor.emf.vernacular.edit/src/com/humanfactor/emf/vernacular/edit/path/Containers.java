@@ -9,8 +9,6 @@
  */
 package com.humanfactor.emf.vernacular.edit.path;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -22,8 +20,9 @@ import org.eclipse.emf.ecore.EcorePackage;
 
 /**
  * Works out which classes can contain an object, from the containment
- * references of the model: those of the object's package, its super and
- * subpackages, and every package their classes refer to or extend.
+ * references of the {@linkplain ModelPackages packages of the model}: those of
+ * the object's package, its super and subpackages, every package their classes
+ * refer to or extend, and those known to use them.
  */
 final class Containers {
 
@@ -67,48 +66,14 @@ final class Containers {
 
 	/** Returns every class of the packages in scope of the given classes. */
 	private static Set<EClass> classesInScope(Set<EClass> classes) {
-		Set<EPackage> packages = new LinkedHashSet<>();
-		Deque<EPackage> pending = new ArrayDeque<>();
-		for (EClass eClass : classes) {
-			add(eClass.getEPackage(), packages, pending);
-		}
 		Set<EClass> all = new LinkedHashSet<>();
-		while (!pending.isEmpty()) {
-			EPackage ePackage = pending.removeFirst();
+		for (EPackage ePackage : ModelPackages.around(classes)) {
 			for (EClassifier classifier : ePackage.getEClassifiers()) {
 				if (classifier instanceof EClass eClass) {
 					all.add(eClass);
-					for (EClass superType : eClass.getEAllSuperTypes()) {
-						add(superType.getEPackage(), packages, pending);
-					}
-					for (EReference reference : eClass.getEAllReferences()) {
-						if (reference.getEReferenceType() != null) {
-							add(reference.getEReferenceType().getEPackage(), packages, pending);
-						}
-					}
 				}
 			}
 		}
 		return all;
-	}
-
-	/** Adds a package's whole tree, from its root package down. */
-	private static void add(EPackage ePackage, Set<EPackage> packages, Deque<EPackage> pending) {
-		if (ePackage == null || ePackage == EcorePackage.eINSTANCE) {
-			return;
-		}
-		EPackage root = ePackage;
-		while (root.getESuperPackage() != null) {
-			root = root.getESuperPackage();
-		}
-		Deque<EPackage> tree = new ArrayDeque<>();
-		tree.add(root);
-		while (!tree.isEmpty()) {
-			EPackage next = tree.removeFirst();
-			if (packages.add(next)) {
-				pending.add(next);
-				tree.addAll(next.getESubpackages());
-			}
-		}
 	}
 }

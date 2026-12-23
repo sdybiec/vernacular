@@ -28,6 +28,7 @@ import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.label.ComputedText;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
 
@@ -545,8 +546,9 @@ public class Presentation {
 	}
 
 	/**
-	 * Returns the filters declared on the classes of a package, and in code on
-	 * any class, one per name, in the order they were declared: what the
+	 * Returns the filters declared on the classes of a package and the other
+	 * packages of its model, and in code on any class, one per name, in the
+	 * order they were declared: what the
 	 * navigator offers the user to switch.
 	 */
 	public List<TreeFilter> getFilters(org.eclipse.emf.ecore.EPackage ePackage) {
@@ -556,11 +558,9 @@ public class Presentation {
 				byName.putIfAbsent(filter.name(), filter);
 			}
 		}
-		for (org.eclipse.emf.ecore.EClassifier classifier : ePackage.getEClassifiers()) {
-			if (classifier instanceof EClass eClass) {
-				for (TreeFilter filter : ownFilters(eClass)) {
-					byName.putIfAbsent(filter.name(), filter);
-				}
+		for (EClass eClass : ModelPackages.classes(ePackage)) {
+			for (TreeFilter filter : ownFilters(eClass)) {
+				byName.putIfAbsent(filter.name(), filter);
 			}
 		}
 		return List.copyOf(byName.values());

@@ -26,10 +26,12 @@ import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.app.ui.ModelNavigator;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
 import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * The model file by the parts of the model it describes: every class, feature
@@ -58,14 +60,18 @@ public class ModelFileClasses extends ModelNavigator {
 		return D.getApplication();
 	}
 
-	/** One tree of everything: the classes and enumerations, then what the file has beside them. */
+	/**
+	 * One tree of everything: the classes and enumerations, the model's other
+	 * packages with theirs, then what the file has beside them.
+	 */
 	@Override
 	protected NavigatorTabs getNavigatorTabs() {
 		return new NavigatorTabs(false) {
 			@Override
 			public List<Tab> getTabs(EClass rootClass) {
-				return List.of(new Tab("Classes", List.of(D.getApplication_Types(), D.getApplication_Unresolved())),
-						new Tab("Preferences", List.of(D.getApplication_Preferences())));
+				return List.of(new Tab("Classes", List.of(D.getDomainPackage_Types(),
+						D.getApplication_Packages(), D.getDomainPackage_Unresolved())),
+						new Tab("Preferences", List.of(D.getDomainPackage_Preferences())));
 			}
 		};
 	}
@@ -78,7 +84,12 @@ public class ModelFileClasses extends ModelNavigator {
 			return standard;
 		}
 		DomainElement subject = ApplicationDesign.subjectOf(application, entry);
-		return subject != null ? subject : standard == application.getFile() ? application : standard;
+		if (subject != null) {
+			return subject;
+		}
+		DomainPackage domain = standard instanceof VernacularModel file ? ApplicationDesign.packageOf(application, file)
+				: null;
+		return domain != null ? domain : standard;
 	}
 
 	@Override

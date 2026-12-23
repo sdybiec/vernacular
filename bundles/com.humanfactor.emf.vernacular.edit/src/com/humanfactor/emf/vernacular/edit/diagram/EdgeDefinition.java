@@ -15,6 +15,7 @@ import java.util.Objects;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 
 /**
  * A reference a diagram shows as lines, from each node of a class to the nodes
@@ -52,7 +53,7 @@ public record EdgeDefinition(EClass source, EReference reference, Boolean tool, 
 	 * reference, which would move objects, and the tool isn't turned off.
 	 */
 	public boolean canConnect() {
-		return !Boolean.FALSE.equals(tool) && reference.isChangeable() && !reference.isDerived()
+		return !Boolean.FALSE.equals(tool) && reference.isChangeable() && !FeatureMaps.isComputed(reference)
 				&& !reference.isContainment() && !reference.isContainer();
 	}
 

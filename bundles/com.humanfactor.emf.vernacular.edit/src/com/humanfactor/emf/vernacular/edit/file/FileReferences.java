@@ -17,6 +17,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EClass;
@@ -30,6 +31,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
@@ -106,9 +108,9 @@ public final class FileReferences {
 				"feature, ^(Section).^(WizardPage).^(ClassForms).name", this::pageFeatures,
 				(field, name) -> named(features(classOf(field)), name));
 		single(behavior, P.getNodeSettings_TypeTarget(), P.getNodeSettings_Type(), "type", this::nodeTypes,
-				(node, name) -> eClass(node, name));
-		single(behavior, P.getEdgeSettings_SourceTarget(), P.getEdgeSettings_Source(), "source", this::classes,
-				(edge, name) -> eClass(edge, name));
+				this::diagramClass, this::diagramName);
+		single(behavior, P.getEdgeSettings_SourceTarget(), P.getEdgeSettings_Source(), "source",
+				this::modelClasses, this::diagramClass, this::diagramName);
 		single(behavior, P.getEdgeSettings_ReferenceTarget(), P.getEdgeSettings_Reference(), "reference, source",
 				edge -> edgeReferences((EdgeSettings) edge),
 				(edge, name) -> named(edgeReferences((EdgeSettings) edge), name));
@@ -125,10 +127,18 @@ public final class FileReferences {
 
 	private static void single(Behavior behavior, EReference target, EStructuralFeature name, String dependsOn,
 			Function<EObject, ? extends Collection<? extends ENamedElement>> choices, Lookup lookup) {
+		single(behavior, target, name, dependsOn, choices, lookup, (setting, element) -> element.getName());
+	}
+
+	/** @param nameOf the name to write for an element, when its own name isn't enough to find it */
+	private static void single(Behavior behavior, EReference target, EStructuralFeature name, String dependsOn,
+			Function<EObject, ? extends Collection<? extends ENamedElement>> choices, Lookup lookup,
+			BiFunction<EObject, ENamedElement, String> nameOf) {
 		behavior.derived(target, setting -> {
 			String text = (String) setting.eGet(name);
 			return text == null ? null : lookup.find(setting, text.strip());
-		}, dependsOn, (setting, element) -> setting.eSet(name, element == null ? null : ((ENamedElement) element).getName()));
+		}, dependsOn, (setting, element) -> setting.eSet(name,
+				element == null ? null : nameOf.apply(setting, (ENamedElement) element)));
 		behavior.choices(target, (setting, offered) -> {
 			List<Object> fitting = new ArrayList<>();
 			if (!name.isRequired()) {
@@ -173,6 +183,27 @@ public final class FileReferences {
 		EPackage ePackage = described.apply(setting);
 		return ePackage != null && name != null && ePackage.getEClassifier(name.strip()) instanceof EClass eClass
 				? eClass : null;
+	}
+
+	/** The class a diagram names, which can be in any package of the model; {@code null} if it isn't one class. */
+	private EClass diagramClass(EObject setting, String name) {
+		EPackage ePackage = described.apply(setting);
+		try {
+			return ePackage == null || name == null ? null : ModelPackages.find(ePackage, name.strip());
+		} catch (IllegalArgumentException e) {
+			return null; // the file check reports it
+		}
+	}
+
+	private String diagramName(EObject setting, ENamedElement eClass) {
+		EPackage ePackage = described.apply(setting);
+		return ePackage == null ? eClass.getName() : ModelPackages.nameOf(ePackage, (EClass) eClass);
+	}
+
+	/** The classes of every package of the model, for a diagram to name. */
+	private List<EClass> modelClasses(EObject setting) {
+		EPackage ePackage = described.apply(setting);
+		return ePackage == null ? List.of() : ModelPackages.classes(ePackage);
 	}
 
 	private List<EClass> classes(EObject setting) {
@@ -259,7 +290,7 @@ public final class FileReferences {
 			return features(eClass);
 		}
 		Map<String, EStructuralFeature> byName = new LinkedHashMap<>();
-		FileChecker.descendants(eClass).forEach(
+		ModelPackages.descendants(eClass).forEach(
 				row -> row.getEAllStructuralFeatures().forEach(feature -> byName.putIfAbsent(feature.getName(), feature)));
 		return byName.values();
 	}
@@ -267,14 +298,14 @@ public final class FileReferences {
 	/** The classes a node can be limited to: what its path reaches, and its subclasses. */
 	private List<EClass> nodeTypes(EObject node) {
 		EClass reached = reached(node);
-		return classes(node).stream().filter(eClass -> reached == null || reached.isSuperTypeOf(eClass)).toList();
+		return modelClasses(node).stream().filter(eClass -> reached == null || reached.isSuperTypeOf(eClass)).toList();
 	}
 
 	/** The class a node's path reaches from the diagram's object, or the node it is in; {@code null} if it can't be read. */
 	private EClass reached(EObject node) {
 		EObject outer = Behavior.parentOf(node);
 		EClass from = outer instanceof NodeSettings parent
-				? parent.getType() != null && !parent.getType().isBlank() ? eClass(parent, parent.getType()) : reached(parent)
+				? parent.getType() != null && !parent.getType().isBlank() ? diagramClass(parent, parent.getType()) : reached(parent)
 				: outer instanceof DiagramSettings ? classOf(outer) : null;
 		String path = ((NodeSettings) node).getPath();
 		if (from == null || path == null || path.isBlank()) {
@@ -288,7 +319,7 @@ public final class FileReferences {
 	}
 
 	private Collection<EReference> edgeReferences(EdgeSettings edge) {
-		EClass source = eClass(edge, edge.getSource());
+		EClass source = diagramClass(edge, edge.getSource());
 		return source == null ? List.of() : source.getEAllReferences();
 	}
 }

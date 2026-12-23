@@ -53,7 +53,7 @@ Behavior behavior = Behavior.create()
 document.setBehavior(behavior);
 ```
 
-`setBehavior` installs the functions as EMF setting delegates for the root's package, so `eGet`
+`setBehavior` installs the functions as EMF setting delegates in every package of the model, so `eGet`
 computes the value, and each model the document opens notifies changes to it as if `dependsOn`
 were declared. A multi-valued feature's function returns a collection, which `eGet` gives as an
 unmodifiable `EList`. The feature must be derived; registering a function for a feature that

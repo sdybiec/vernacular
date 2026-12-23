@@ -69,14 +69,14 @@ public interface DesignPackage extends EPackage {
 	DesignPackage eINSTANCE = com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl.init();
 
 	/**
-	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl <em>Application</em>}' class.
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.DomainPackageImpl <em>Domain Package</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl
-	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getApplication()
+	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DomainPackageImpl
+	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainPackage()
 	 * @generated
 	 */
-	int APPLICATION = 0;
+	int DOMAIN_PACKAGE = 0;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -85,7 +85,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__NAME = 0;
+	int DOMAIN_PACKAGE__NAME = 0;
 
 	/**
 	 * The feature id for the '<em><b>Described</b></em>' reference.
@@ -94,7 +94,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__DESCRIBED = 1;
+	int DOMAIN_PACKAGE__DESCRIBED = 1;
 
 	/**
 	 * The feature id for the '<em><b>File</b></em>' reference.
@@ -103,7 +103,16 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__FILE = 2;
+	int DOMAIN_PACKAGE__FILE = 2;
+
+	/**
+	 * The feature id for the '<em><b>File Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DOMAIN_PACKAGE__FILE_NAME = 3;
 
 	/**
 	 * The feature id for the '<em><b>Types</b></em>' containment reference list.
@@ -112,7 +121,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__TYPES = 3;
+	int DOMAIN_PACKAGE__TYPES = 4;
 
 	/**
 	 * The feature id for the '<em><b>Preferences</b></em>' reference list.
@@ -121,7 +130,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__PREFERENCES = 4;
+	int DOMAIN_PACKAGE__PREFERENCES = 5;
 
 	/**
 	 * The feature id for the '<em><b>Unresolved</b></em>' reference list.
@@ -130,7 +139,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__UNRESOLVED = 5;
+	int DOMAIN_PACKAGE__UNRESOLVED = 6;
 
 	/**
 	 * The feature id for the '<em><b>Index</b></em>' attribute.
@@ -139,7 +148,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__INDEX = 6;
+	int DOMAIN_PACKAGE__INDEX = 7;
 
 	/**
 	 * The feature id for the '<em><b>Inheritable</b></em>' attribute.
@@ -148,7 +157,125 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION__INHERITABLE = 7;
+	int DOMAIN_PACKAGE__INHERITABLE = 8;
+
+	/**
+	 * The number of structural features of the '<em>Domain Package</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DOMAIN_PACKAGE_FEATURE_COUNT = 9;
+
+	/**
+	 * The number of operations of the '<em>Domain Package</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DOMAIN_PACKAGE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl <em>Application</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl
+	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getApplication()
+	 * @generated
+	 */
+	int APPLICATION = 1;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__NAME = DOMAIN_PACKAGE__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Described</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__DESCRIBED = DOMAIN_PACKAGE__DESCRIBED;
+
+	/**
+	 * The feature id for the '<em><b>File</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__FILE = DOMAIN_PACKAGE__FILE;
+
+	/**
+	 * The feature id for the '<em><b>File Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__FILE_NAME = DOMAIN_PACKAGE__FILE_NAME;
+
+	/**
+	 * The feature id for the '<em><b>Types</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__TYPES = DOMAIN_PACKAGE__TYPES;
+
+	/**
+	 * The feature id for the '<em><b>Preferences</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__PREFERENCES = DOMAIN_PACKAGE__PREFERENCES;
+
+	/**
+	 * The feature id for the '<em><b>Unresolved</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__UNRESOLVED = DOMAIN_PACKAGE__UNRESOLVED;
+
+	/**
+	 * The feature id for the '<em><b>Index</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__INDEX = DOMAIN_PACKAGE__INDEX;
+
+	/**
+	 * The feature id for the '<em><b>Inheritable</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__INHERITABLE = DOMAIN_PACKAGE__INHERITABLE;
+
+	/**
+	 * The feature id for the '<em><b>Packages</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int APPLICATION__PACKAGES = DOMAIN_PACKAGE_FEATURE_COUNT + 0;
 
 	/**
 	 * The number of structural features of the '<em>Application</em>' class.
@@ -157,7 +284,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION_FEATURE_COUNT = 8;
+	int APPLICATION_FEATURE_COUNT = DOMAIN_PACKAGE_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of operations of the '<em>Application</em>' class.
@@ -166,7 +293,7 @@ public interface DesignPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int APPLICATION_OPERATION_COUNT = 0;
+	int APPLICATION_OPERATION_COUNT = DOMAIN_PACKAGE_OPERATION_COUNT + 0;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.DomainElementImpl <em>Domain Element</em>}' class.
@@ -176,7 +303,7 @@ public interface DesignPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainElement()
 	 * @generated
 	 */
-	int DOMAIN_ELEMENT = 1;
+	int DOMAIN_ELEMENT = 2;
 
 	/**
 	 * The feature id for the '<em><b>Element</b></em>' reference.
@@ -258,7 +385,7 @@ public interface DesignPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainType()
 	 * @generated
 	 */
-	int DOMAIN_TYPE = 2;
+	int DOMAIN_TYPE = 3;
 
 	/**
 	 * The feature id for the '<em><b>Element</b></em>' reference.
@@ -340,7 +467,7 @@ public interface DesignPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainClass()
 	 * @generated
 	 */
-	int DOMAIN_CLASS = 3;
+	int DOMAIN_CLASS = 4;
 
 	/**
 	 * The feature id for the '<em><b>Element</b></em>' reference.
@@ -449,7 +576,7 @@ public interface DesignPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainFeature()
 	 * @generated
 	 */
-	int DOMAIN_FEATURE = 4;
+	int DOMAIN_FEATURE = 5;
 
 	/**
 	 * The feature id for the '<em><b>Element</b></em>' reference.
@@ -540,7 +667,7 @@ public interface DesignPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainEnum()
 	 * @generated
 	 */
-	int DOMAIN_ENUM = 5;
+	int DOMAIN_ENUM = 6;
 
 	/**
 	 * The feature id for the '<em><b>Element</b></em>' reference.
@@ -625,6 +752,115 @@ public interface DesignPackage extends EPackage {
 
 
 	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage <em>Domain Package</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Domain Package</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage
+	 * @generated
+	 */
+	EClass getDomainPackage();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getName()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EAttribute getDomainPackage_Name();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getDescribed <em>Described</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Described</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getDescribed()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EReference getDomainPackage_Described();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getFile <em>File</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>File</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getFile()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EReference getDomainPackage_File();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getFileName <em>File Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>File Name</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getFileName()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EAttribute getDomainPackage_FileName();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getTypes <em>Types</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Types</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getTypes()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EReference getDomainPackage_Types();
+
+	/**
+	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getPreferences <em>Preferences</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Preferences</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getPreferences()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EReference getDomainPackage_Preferences();
+
+	/**
+	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getUnresolved <em>Unresolved</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Unresolved</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getUnresolved()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EReference getDomainPackage_Unresolved();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getIndex <em>Index</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Index</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getIndex()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EAttribute getDomainPackage_Index();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getInheritable <em>Inheritable</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Inheritable</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage#getInheritable()
+	 * @see #getDomainPackage()
+	 * @generated
+	 */
+	EAttribute getDomainPackage_Inheritable();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.workbench.design.Application <em>Application</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -635,92 +871,15 @@ public interface DesignPackage extends EPackage {
 	EClass getApplication();
 
 	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getName <em>Name</em>}'.
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getPackages <em>Packages</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Name</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getName()
+	 * @return the meta object for the containment reference list '<em>Packages</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getPackages()
 	 * @see #getApplication()
 	 * @generated
 	 */
-	EAttribute getApplication_Name();
-
-	/**
-	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getDescribed <em>Described</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference '<em>Described</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getDescribed()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EReference getApplication_Described();
-
-	/**
-	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getFile <em>File</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference '<em>File</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getFile()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EReference getApplication_File();
-
-	/**
-	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getTypes <em>Types</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the containment reference list '<em>Types</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getTypes()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EReference getApplication_Types();
-
-	/**
-	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getPreferences <em>Preferences</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference list '<em>Preferences</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getPreferences()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EReference getApplication_Preferences();
-
-	/**
-	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getUnresolved <em>Unresolved</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the reference list '<em>Unresolved</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getUnresolved()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EReference getApplication_Unresolved();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getIndex <em>Index</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Index</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getIndex()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EAttribute getApplication_Index();
-
-	/**
-	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.design.Application#getInheritable <em>Inheritable</em>}'.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @return the meta object for the attribute '<em>Inheritable</em>'.
-	 * @see com.humanfactor.emf.vernacular.workbench.design.Application#getInheritable()
-	 * @see #getApplication()
-	 * @generated
-	 */
-	EAttribute getApplication_Inheritable();
+	EReference getApplication_Packages();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.workbench.design.DomainElement <em>Domain Element</em>}'.
@@ -916,6 +1075,88 @@ public interface DesignPackage extends EPackage {
 	 */
 	interface Literals {
 		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.DomainPackageImpl <em>Domain Package</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DomainPackageImpl
+		 * @see com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl#getDomainPackage()
+		 * @generated
+		 */
+		EClass DOMAIN_PACKAGE = eINSTANCE.getDomainPackage();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DOMAIN_PACKAGE__NAME = eINSTANCE.getDomainPackage_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Described</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DOMAIN_PACKAGE__DESCRIBED = eINSTANCE.getDomainPackage_Described();
+
+		/**
+		 * The meta object literal for the '<em><b>File</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DOMAIN_PACKAGE__FILE = eINSTANCE.getDomainPackage_File();
+
+		/**
+		 * The meta object literal for the '<em><b>File Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DOMAIN_PACKAGE__FILE_NAME = eINSTANCE.getDomainPackage_FileName();
+
+		/**
+		 * The meta object literal for the '<em><b>Types</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DOMAIN_PACKAGE__TYPES = eINSTANCE.getDomainPackage_Types();
+
+		/**
+		 * The meta object literal for the '<em><b>Preferences</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DOMAIN_PACKAGE__PREFERENCES = eINSTANCE.getDomainPackage_Preferences();
+
+		/**
+		 * The meta object literal for the '<em><b>Unresolved</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DOMAIN_PACKAGE__UNRESOLVED = eINSTANCE.getDomainPackage_Unresolved();
+
+		/**
+		 * The meta object literal for the '<em><b>Index</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DOMAIN_PACKAGE__INDEX = eINSTANCE.getDomainPackage_Index();
+
+		/**
+		 * The meta object literal for the '<em><b>Inheritable</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute DOMAIN_PACKAGE__INHERITABLE = eINSTANCE.getDomainPackage_Inheritable();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl <em>Application</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -926,68 +1167,12 @@ public interface DesignPackage extends EPackage {
 		EClass APPLICATION = eINSTANCE.getApplication();
 
 		/**
-		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * The meta object literal for the '<em><b>Packages</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
-		EAttribute APPLICATION__NAME = eINSTANCE.getApplication_Name();
-
-		/**
-		 * The meta object literal for the '<em><b>Described</b></em>' reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference APPLICATION__DESCRIBED = eINSTANCE.getApplication_Described();
-
-		/**
-		 * The meta object literal for the '<em><b>File</b></em>' reference feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference APPLICATION__FILE = eINSTANCE.getApplication_File();
-
-		/**
-		 * The meta object literal for the '<em><b>Types</b></em>' containment reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference APPLICATION__TYPES = eINSTANCE.getApplication_Types();
-
-		/**
-		 * The meta object literal for the '<em><b>Preferences</b></em>' reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference APPLICATION__PREFERENCES = eINSTANCE.getApplication_Preferences();
-
-		/**
-		 * The meta object literal for the '<em><b>Unresolved</b></em>' reference list feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EReference APPLICATION__UNRESOLVED = eINSTANCE.getApplication_Unresolved();
-
-		/**
-		 * The meta object literal for the '<em><b>Index</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute APPLICATION__INDEX = eINSTANCE.getApplication_Index();
-
-		/**
-		 * The meta object literal for the '<em><b>Inheritable</b></em>' attribute feature.
-		 * <!-- begin-user-doc -->
-		 * <!-- end-user-doc -->
-		 * @generated
-		 */
-		EAttribute APPLICATION__INHERITABLE = eINSTANCE.getApplication_Inheritable();
+		EReference APPLICATION__PACKAGES = eINSTANCE.getApplication_Packages();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.design.impl.DomainElementImpl <em>Domain Element</em>}' class.

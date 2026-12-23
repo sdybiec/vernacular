@@ -217,7 +217,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * references replaced by their nodes.
 	 */
 	List<Object> arrangeChildren(EObject owner, Collection<?> children) {
-		children = filterAndOrder(owner, children);
+		children = filterAndOrder(owner, FeatureMaps.unwrap(children));
 		List<EReference> references = presentation.getGroupedReferences(owner.eClass());
 		if (references.isEmpty()) {
 			return new ArrayList<>(children);

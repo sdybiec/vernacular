@@ -31,6 +31,7 @@ import { Condition } from "./condition.ts";
 import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
 import { isEObject, ModelPath } from "./path.ts";
 import { Presentation } from "./presentation.ts";
+import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
 
 export const WIZARD = "wizard";
 export const FORM = "form";
@@ -133,7 +134,8 @@ export function fillsIn(feature: EStructuralFeature): boolean {
  * container; many-valued features are edited in a values dialog.
  */
 export function inForms(feature: EStructuralFeature): boolean {
-  return feature.changeable && !feature.derived && !feature.transient && !feature.volatile
+  const stored = (!feature.derived && !feature.transient && !feature.volatile) || isInFeatureMap(feature);
+  return feature.changeable && stored && !isFeatureMap(feature)
     && !(feature instanceof EReference && (feature.containment || feature.container));
 }
 
@@ -543,7 +545,7 @@ export class Field {
     if (feature === null) {
       return "it shows a path";
     }
-    if (feature.derived && !isAssignable(object, feature)) {
+    if (isComputed(feature) && !isAssignable(object, feature)) {
       return "it is computed";
     }
     if (!feature.changeable) {

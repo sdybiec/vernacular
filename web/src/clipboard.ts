@@ -12,13 +12,16 @@
  * containment reference that can hold them, kept by the paste policy of the class pasted into.
  */
 
-import { create, EReference, type EClass, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import {
+  create, createFeatureMapEntry, EReference, type EClass, type EObject, type EStructuralFeature, type FeatureMap,
+} from "@emf-sapwood/core";
 import { RecordingCommand, type Command, type EditingDomain } from "@emf-sapwood/edit";
 import type { Interaction } from "./actions.ts";
 import { selectionLabel, some, type DeletionNames } from "./deletion.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import type { PasteRequest } from "./policies.ts";
+import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
 
 /** What copying, pasting and dropping need of a document. */
 export interface EditingContext {
@@ -79,14 +82,18 @@ export function outermost(objects: Iterable<EObject>): EObject[] {
 }
 
 function copied(feature: EStructuralFeature): boolean {
-  return feature.changeable && !feature.derived;
+  return feature.changeable && !isComputed(feature);
 }
 
 function copyTree(original: EObject, copies: Map<EObject, EObject>): EObject {
   const copy = create(original.eClass());
   copies.set(original, copy);
   for (const feature of original.eClass().eAllStructuralFeatures) {
-    if (!copied(feature) || !original.eIsSet(feature)) {
+    if (!copied(feature) || isInFeatureMap(feature) || !original.eIsSet(feature)) {
+      continue;
+    }
+    if (isFeatureMap(feature)) {
+      copyMap(original, copy, feature, copies);
       continue;
     }
     if (feature instanceof EReference) {
@@ -110,6 +117,18 @@ function copyTree(original: EObject, copies: Map<EObject, EObject>): EObject {
     }
   }
   return copy;
+}
+
+/** Copies what a feature map holds, in its order; the references in it are copied with the others. */
+function copyMap(original: EObject, copy: EObject, feature: EStructuralFeature, copies: Map<EObject, EObject>): void {
+  const map = copy.eGet(feature) as FeatureMap;
+  for (const { eStructuralFeature: of, value } of original.eGet(feature) as FeatureMap) {
+    if (!(of instanceof EReference)) {
+      map.add(createFeatureMapEntry(of, value));
+    } else if (of.containment) {
+      map.add(createFeatureMapEntry(of, copyTree(value as EObject, copies)));
+    }
+  }
 }
 
 function copyReferences(original: EObject, copy: EObject, copies: ReadonlyMap<EObject, EObject>): void {

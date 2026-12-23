@@ -29,6 +29,15 @@ public interface DesignFactory extends EFactory {
 	DesignFactory eINSTANCE = com.humanfactor.emf.vernacular.workbench.design.impl.DesignFactoryImpl.init();
 
 	/**
+	 * Returns a new object of class '<em>Domain Package</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Domain Package</em>'.
+	 * @generated
+	 */
+	DomainPackage createDomainPackage();
+
+	/**
 	 * Returns a new object of class '<em>Application</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

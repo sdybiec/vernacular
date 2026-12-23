@@ -418,7 +418,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 	}
 
-	/** Offers the presentation's filters for the root's package in the view menu, to switch on and off. */
+	/** Offers the presentation's filters for the packages of the root's model in the view menu, to switch on and off. */
 	private void createFilterMenu() {
 		PresentationAdapterFactory presentation = presentationFactory();
 		if (presentation == null) {

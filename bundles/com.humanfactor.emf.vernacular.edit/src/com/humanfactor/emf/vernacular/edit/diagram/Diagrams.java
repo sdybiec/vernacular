@@ -20,10 +20,10 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EPackage;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 
 /**
  * The diagrams objects can be opened as. Each is declared on the class of its
@@ -194,8 +194,8 @@ public final class Diagrams {
 
 	/** A class named in a package, or in a package its classes refer to. */
 	static EClass eClass(EPackage ePackage, String name) {
-		EClassifier classifier = ePackage.getEClassifier(name);
-		if (classifier instanceof EClass eClass) {
+		EClass eClass = ModelPackages.find(ePackage, name);
+		if (eClass != null) {
 			return eClass;
 		}
 		throw new IllegalArgumentException(ePackage.getName() + " has no class '" + name + "'");

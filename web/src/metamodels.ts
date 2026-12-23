@@ -11,6 +11,7 @@ import { EPackage, globalRegistry, PackageRegistry, ResourceSet, type EObject } 
 import { loadXmi } from "@emf-sapwood/xmi";
 import { items } from "./annotations.ts";
 import { isEObject } from "./path.ts";
+import { connectPackages } from "./packages.ts";
 
 /** The text or bytes of an `.ecore` file, and the URI it is read from. */
 export interface EcoreSource {
@@ -52,7 +53,10 @@ export async function loadEcore(sources: readonly EcoreSource[], registry: Packa
     }
     return root;
   });
-  packages.forEach((ePackage) => registry.register(ePackage));
+  packages.forEach((ePackage) => {
+    registry.register(ePackage);
+    connectPackages(ePackage);
+  });
   return packages;
 }
 

@@ -9,9 +9,13 @@
  */
 package com.humanfactor.emf.vernacular.workbench;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
@@ -40,6 +44,7 @@ import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignFactory;
@@ -48,18 +53,20 @@ import com.humanfactor.emf.vernacular.workbench.design.DomainClass;
 import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
 import com.humanfactor.emf.vernacular.workbench.design.DomainEnum;
 import com.humanfactor.emf.vernacular.workbench.design.DomainFeature;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * An application being designed, by the parts of its model: every class,
  * feature and enumeration, with what the application's Vernacular model file
  * says about each. The file itself is arranged by context; this is the other
- * way round, as the application's domain expert knows it.
+ * way round, as the application's domain expert knows it. A model of several
+ * packages has a file for each, and the application shows them all.
  *
  * <pre>
  * ApplicationDesign.addActions(document.getInteraction());
  * document.setBehavior(ApplicationDesign.addTo(behavior));
  * // each time a file is opened
- * Application application = ApplicationDesign.open(file, describedPackage);
+ * Application application = ApplicationDesign.open(file, describedPackage, otherFiles);
  * </pre>
  *
  * The {@link Application} and what it holds have no state of their own. What
@@ -94,23 +101,25 @@ public final class ApplicationDesign {
 
 	private static void register(Behavior behavior) {
 		behavior
-				.derived(D.getApplication_Name(), a -> nameOf(((Application) a).getDescribed()), "described")
-				.derived(D.getApplication_Index(), a -> SettingsIndex.of(((Application) a).getFile()),
+				.derived(D.getDomainPackage_Name(), p -> nameOf(((DomainPackage) p).getDescribed()), "described")
+				.derived(D.getDomainPackage_FileName(), p -> fileName(((DomainPackage) p).getFile()), "file")
+				.derived(D.getDomainPackage_Index(), p -> SettingsIndex.of(((DomainPackage) p).getFile()),
 						SettingsIndex.dependencies("file"))
-				.derived(D.getApplication_Inheritable(), a -> InheritedSettings.of(((Application) a).getFile()),
+				.derived(D.getDomainPackage_Inheritable(), p -> InheritedSettings.of(((DomainPackage) p).getFile()),
 						InheritedSettings.dependencies("file"))
-				.derived(D.getApplication_Preferences(), a -> {
-					VernacularModel file = ((Application) a).getFile();
+				.derived(D.getDomainPackage_Preferences(), p -> {
+					VernacularModel file = ((DomainPackage) p).getFile();
 					return file == null ? List.of() : List.copyOf(file.getPreferences());
 				}, "file.preferences")
-				.derived(D.getApplication_Unresolved(), a -> unresolved((Application) a), "index")
+				.derived(D.getDomainPackage_Unresolved(), p -> unresolved((DomainPackage) p), "index")
 				.derived(D.getDomainElement_Name(), e -> nameOf(((DomainElement) e).getElement()), "element")
 				.derived(D.getDomainElement_Entries(), e -> entries((DomainElement) e),
-						"^(Application).index, ^(DomainClass).^(Application).index")
+						"^(DomainPackage).index, ^(DomainClass).^(DomainPackage).index")
 				.derived(D.getDomainElement_Customized(), e -> !((DomainElement) e).getEntries().isEmpty(), "entries")
 				.derived(D.getDomainElement_Contexts(), e -> contextNames((DomainElement) e), "entries")
 				.derived(D.getDomainClass_SuperTypes(), c -> names(eClass(c).getESuperTypes()), "element")
-				.derived(D.getDomainClass_Inherited(), c -> inherited((DomainClass) c), "^(Application).inheritable")
+				.derived(D.getDomainClass_Inherited(), c -> inherited((DomainClass) c),
+						"^(Application).inheritable, ^(Application).packages.inheritable")
 				.derived(D.getDomainFeature_Type(), f -> type((ETypedElement) ((DomainFeature) f).getElement()), "element")
 				.derived(D.getDomainEnum_Values(), e -> names(((EEnum) ((DomainEnum) e).getElement()).getELiterals()),
 						"element")
@@ -151,20 +160,45 @@ public final class ApplicationDesign {
 	 *
 	 * @param file      the open file's root
 	 * @param described the package it describes
+	 * @param others    the files of the model's other packages, matched by their
+	 *                  {@code packageURI}: open them in the same resource set. A
+	 *                  package without one is shown, and can't be customized
 	 */
-	public static Application open(VernacularModel file, EPackage described) {
-		Application application = create(file, described);
+	public static Application open(VernacularModel file, EPackage described, VernacularModel... others) {
+		Application application = create(file, described, others);
 		Resource resource = new ResourceImpl(RESOURCE);
 		resource.getContents().add(application);
 		file.eResource().getResourceSet().getResources().add(resource);
 		return application;
 	}
 
-	/** An application with every class, feature and enumeration of a package, in the package's order. */
-	public static Application create(VernacularModel file, EPackage described) {
+	/**
+	 * An application with every class, feature and enumeration of a package and
+	 * of the other packages of its {@linkplain ModelPackages#of model}, in their
+	 * order.
+	 */
+	public static Application create(VernacularModel file, EPackage described, VernacularModel... others) {
 		Application application = DesignFactory.eINSTANCE.createApplication();
-		application.setFile(Objects.requireNonNull(file, "file"));
-		application.setDescribed(Objects.requireNonNull(described, "described"));
+		fill(application, Objects.requireNonNull(described, "described"), Objects.requireNonNull(file, "file"));
+		for (EPackage ePackage : ModelPackages.of(described)) {
+			if (ePackage != described) {
+				DomainPackage other = DesignFactory.eINSTANCE.createDomainPackage();
+				fill(other, ePackage, Arrays.stream(others).filter(each -> describes(each, ePackage)).findFirst()
+						.orElse(null));
+				application.getPackages().add(other);
+			}
+		}
+		return application;
+	}
+
+	/** Whether a file describes a package, in any version. */
+	public static boolean describes(VernacularModel file, EPackage ePackage) {
+		return file.getPackageURI() != null && file.getPackageURI().equals(VernacularFiles.packageURI(ePackage));
+	}
+
+	private static void fill(DomainPackage domain, EPackage described, VernacularModel file) {
+		domain.setFile(file);
+		domain.setDescribed(described);
 		for (EClassifier classifier : described.getEClassifiers()) {
 			if (classifier instanceof EClass eClass) {
 				DomainClass type = DesignFactory.eINSTANCE.createDomainClass();
@@ -174,14 +208,13 @@ public final class ApplicationDesign {
 					feature.setElement(declared);
 					type.getFeatures().add(feature);
 				}
-				application.getTypes().add(type);
+				domain.getTypes().add(type);
 			} else if (classifier instanceof EEnum) {
 				DomainEnum type = DesignFactory.eINSTANCE.createDomainEnum();
 				type.setElement(classifier);
-				application.getTypes().add(type);
+				domain.getTypes().add(type);
 			}
 		}
-		return application;
 	}
 
 	/** The application that shows a file in its resource set, or {@code null}. */
@@ -192,7 +225,21 @@ public final class ApplicationDesign {
 		return file.eResource().getResourceSet().getResources().stream()
 				.filter(resource -> RESOURCE.equals(resource.getURI())).flatMap(resource -> resource.getContents().stream())
 				.filter(Application.class::isInstance).map(Application.class::cast)
-				.filter(application -> application.getFile() == file).findFirst().orElse(null);
+				.filter(application -> packageOf(application, file) != null).findFirst().orElse(null);
+	}
+
+	/** An application's packages, the one it was opened for first. */
+	public static List<DomainPackage> packagesOf(Application application) {
+		List<DomainPackage> packages = new ArrayList<>();
+		packages.add(application);
+		packages.addAll(application.getPackages());
+		return packages;
+	}
+
+	/** The package whose file an entry or any other part of a file is in, or {@code null}. */
+	public static DomainPackage packageOf(Application application, EObject part) {
+		EObject root = EcoreUtil.getRootContainer(part);
+		return packagesOf(application).stream().filter(each -> each.getFile() == root).findFirst().orElse(null);
 	}
 
 	/** Whether an object is an entry of a file, for a class, a feature or an enumeration. */
@@ -203,10 +250,11 @@ public final class ApplicationDesign {
 	/** The part of the model that an entry of the file is about, or {@code null} if the model doesn't have it. */
 	public static DomainElement subjectOf(Application application, EObject entry) {
 		String key = SettingsIndex.keyOf(entry);
-		if (key == null) {
+		DomainPackage domain = key == null ? null : packageOf(application, entry);
+		if (domain == null) {
 			return null;
 		}
-		for (DomainElement type : application.getTypes()) {
+		for (DomainElement type : domain.getTypes()) {
 			if (key.equals(SettingsIndex.keyOf(type))) {
 				return type;
 			}
@@ -230,8 +278,15 @@ public final class ApplicationDesign {
 		return at == null ? null : (EReference) at.eContainmentFeature();
 	}
 
-	/** The contexts that could customize a part of the model and don't yet, as the file's references. */
+	/**
+	 * The contexts that could customize a part of the model and don't yet, as the
+	 * file's references: none if its package has no file.
+	 */
 	public static List<EReference> missingContexts(DomainElement element) {
+		DomainPackage domain = packageOf(element);
+		if (domain == null || domain.getFile() == null) {
+			return List.of();
+		}
 		Set<EReference> present = new LinkedHashSet<>();
 		element.getEntries().forEach(entry -> present.add(contextOf(entry)));
 		return SettingsIndex.contextsFor(element).stream().filter(context -> !present.contains(context)).toList();
@@ -246,7 +301,7 @@ public final class ApplicationDesign {
 		if (!missingContexts(element).contains(context)) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		VernacularModel file = applicationOf(element).getFile();
+		VernacularModel file = packageOf(element).getFile();
 		if (!(element instanceof DomainFeature)) {
 			return AddCommand.create(domain, file, context, SettingsIndex.newEntry(context.getEReferenceType(), element));
 		}
@@ -275,19 +330,24 @@ public final class ApplicationDesign {
 	}
 
 	private static List<EObject> entries(DomainElement element) {
-		Application application = applicationOf(element);
-		return application == null ? List.of() : ((SettingsIndex) application.getIndex()).get(element);
+		DomainPackage domain = packageOf(element);
+		return domain == null ? List.of() : ((SettingsIndex) domain.getIndex()).get(element);
 	}
 
-	private static List<EObject> unresolved(Application application) {
+	private static List<EObject> unresolved(DomainPackage domain) {
 		Set<String> known = new LinkedHashSet<>();
-		application.getTypes().forEach(type -> known.add(SettingsIndex.keyOf(type)));
-		return ((SettingsIndex) application.getIndex()).typesNotIn(known);
+		domain.getTypes().forEach(type -> known.add(SettingsIndex.keyOf(type)));
+		return ((SettingsIndex) domain.getIndex()).typesNotIn(known);
 	}
 
 	private static List<String> inherited(DomainClass type) {
-		return type.eContainer() instanceof Application application
-				? ((InheritedSettings) application.getInheritable()).describe(eClass(type)) : List.of();
+		if (!(EcoreUtil.getRootContainer(type) instanceof Application application)) {
+			return List.of();
+		}
+		Map<EPackage, InheritedSettings> settings = new HashMap<>();
+		packagesOf(application).forEach(
+				each -> settings.put(each.getDescribed(), (InheritedSettings) each.getInheritable()));
+		return InheritedSettings.describe(eClass(type), settings);
 	}
 
 	private static String contextNames(DomainElement element) {
@@ -296,13 +356,18 @@ public final class ApplicationDesign {
 		return names.isEmpty() ? null : String.join(", ", names);
 	}
 
-	private static Application applicationOf(EObject element) {
+	private static DomainPackage packageOf(DomainElement element) {
 		for (EObject at = element; at != null; at = at.eContainer()) {
-			if (at instanceof Application application) {
-				return application;
+			if (at instanceof DomainPackage domain) {
+				return domain;
 			}
 		}
 		return null;
+	}
+
+	private static String fileName(VernacularModel file) {
+		return file == null || file.eResource() == null || file.eResource().getURI() == null ? null
+				: URI.decode(file.eResource().getURI().lastSegment());
 	}
 
 	private static EClass eClass(EObject type) {
