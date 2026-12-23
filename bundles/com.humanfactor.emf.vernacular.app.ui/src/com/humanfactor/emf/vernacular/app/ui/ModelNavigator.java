@@ -110,7 +110,7 @@ public abstract class ModelNavigator extends ViewPart
 		@Override
 		public void opened(ModelDocument document) {
 			domainChanged();
-			setInput(document.getRoot());
+			setInput(getNavigatedRoot());
 			showBranch();
 		}
 
@@ -161,6 +161,37 @@ public abstract class ModelNavigator extends ViewPart
 			objectInteraction = getInteraction();
 		}
 		return objectInteraction;
+	}
+
+	/**
+	 * The object whose children the tabs show, or {@code null} while there is
+	 * none; by default the open model's root. A navigator can show another
+	 * object of the document instead, such as one computed from the model that
+	 * arranges it another way: also give its {@link #getNavigatedClass() class}.
+	 */
+	protected EObject getNavigatedRoot() {
+		return shown().getRoot();
+	}
+
+	/** The class of the object the tabs are for; by default the document's root class. */
+	protected EClass getNavigatedClass() {
+		return shown().getRootClass();
+	}
+
+	/**
+	 * The element above another in the trees; by default the one that contains
+	 * it, or its group. A tree that shows an object under one that only refers
+	 * to it says so here, so the object can be selected and revealed.
+	 *
+	 * @param element  an element of a tree
+	 * @param standard its parent by default
+	 */
+	protected Object getTreeParent(Object element, Object standard) {
+		return standard;
+	}
+
+	/** Sets up a tab's tree once it has its content and labels, such as with a label provider or viewer filters of its own. */
+	protected void configureViewer(TreeViewer viewer, Tab tab) {
 	}
 
 	/** The tabs; by default from the root class's annotations. */
@@ -225,7 +256,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 		for (EReference reference : tab.references()) {
 			try {
-				ModelTableEditor.open(getSite().getPage(), shown(), shown().getRoot(), reference);
+				ModelTableEditor.open(getSite().getPage(), shown(), getNavigatedRoot(), reference);
 			} catch (PartInitException e) {
 				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
 						e.getStatus());
@@ -246,12 +277,12 @@ public abstract class ModelNavigator extends ViewPart
 	public void createPartControl(Composite parent) {
 		ModelDocument document = shown();
 		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
-		createTabs(getNavigatorTabs().getTabs(document.getRootClass()));
+		createTabs(getNavigatorTabs().getTabs(getNavigatedClass()));
 		folder.addListener(SWT.Selection, e -> tabChanged());
 		getSite().setSelectionProvider(selectionProvider);
 		createFilterMenu();
 		document.addListener(documentListener);
-		setInput(document.getRoot());
+		setInput(getNavigatedRoot());
 		tabChanged();
 		showBranch();
 		FilesFollower.follow(folder, this::filesChanged);
@@ -263,8 +294,9 @@ public abstract class ModelNavigator extends ViewPart
 			CTabItem item = new CTabItem(folder, SWT.NONE);
 			item.setText(tab.title());
 			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
-			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab));
+			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab, this::getTreeParent));
 			ModelLabelProvider.install(viewer, shown().getLabelAdapterFactory());
+			configureViewer(viewer, tab);
 			viewer.addDoubleClickListener(event -> open(event.getSelection(), viewer));
 			viewer.addSelectionChangedListener(selectionProvider);
 			item.setControl(viewer.getControl());
@@ -288,7 +320,7 @@ public abstract class ModelNavigator extends ViewPart
 		filterActions.forEach(action -> menu.remove(action.getId()));
 		filterActions.clear();
 		createFilterMenu();
-		List<Tab> now = getNavigatorTabs().getTabs(shown().getRootClass());
+		List<Tab> now = getNavigatorTabs().getTabs(getNavigatedClass());
 		if (now.equals(tabs)) {
 			return;
 		}
@@ -307,7 +339,7 @@ public abstract class ModelNavigator extends ViewPart
 			viewers.clear();
 			menus.clear();
 			createTabs(now);
-			setInput(shown().getRoot());
+			setInput(getNavigatedRoot());
 			for (TreeViewer viewer : viewers) {
 				viewer.setExpandedElements(expanded.toArray());
 			}
@@ -339,7 +371,7 @@ public abstract class ModelNavigator extends ViewPart
 		menu.setChildFilter(descriptor -> {
 			EStructuralFeature feature = descriptor.getEStructuralFeature();
 			return !(feature instanceof EReference reference)
-					|| !shown().getRootClass().getEAllContainments().contains(reference)
+					|| !getNavigatedClass().getEAllContainments().contains(reference)
 					|| tab.references().contains(reference);
 		});
 		configureMenu(menu, tab);
@@ -394,7 +426,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 		IMenuManager menu = getViewSite().getActionBars().getMenuManager();
 		for (TreeFilter filter : presentation.getPresentation()
-				.getFilters(shown().getRootClass().getEPackage())) {
+				.getFilters(getNavigatedClass().getEPackage())) {
 			IAction action = new Action(filter.name(), IAction.AS_CHECK_BOX) {
 				@Override
 				public void run() {
@@ -545,15 +577,18 @@ public abstract class ModelNavigator extends ViewPart
 		if (!(element instanceof EObject object)) {
 			return null;
 		}
-		EObject root = shown().getRoot();
-		while (object != null && object.eContainer() != root) {
-			object = object.eContainer();
+		EObject root = getNavigatedRoot();
+		Object at = object;
+		while (at != null) {
+			Object parent = getTreeParent(at, at instanceof EObject o ? o.eContainer() : null);
+			if (parent == root) {
+				Object child = at;
+				return tabs.stream().filter(tab -> tab.references().stream()
+						.anyMatch(reference -> TabContentProvider.holds(root, reference, child))).findFirst().orElse(null);
+			}
+			at = parent;
 		}
-		if (object == null) {
-			return null;
-		}
-		EReference containment = object.eContainmentFeature();
-		return tabs.stream().filter(tab -> tab.references().contains(containment)).findFirst().orElse(null);
+		return null;
 	}
 
 	/** The tab that is showing, or {@code null}. */

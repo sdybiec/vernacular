@@ -83,6 +83,7 @@
     <module>bundles/com.humanfactor.emf.vernacular.app.codegen</module>
     <module>bundles/com.humanfactor.emf.vernacular.app.codegen.ui</module>
     <module>bundles/com.humanfactor.emf.vernacular.file.ui</module>
+    <module>bundles/com.humanfactor.emf.vernacular.workbench</module>
     <module>features/com.humanfactor.emf.vernacular.bindery.feature</module>
     <module>features/com.humanfactor.emf.vernacular.feature</module>
     <module>features/com.humanfactor.emf.vernacular.tools.feature</module>
@@ -109,6 +110,7 @@
     <module>tests/com.humanfactor.emf.vernacular.emfstore.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.app.codegen.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.file.ui.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.workbench.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.library.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.modelfile.tests</module>
   </modules>

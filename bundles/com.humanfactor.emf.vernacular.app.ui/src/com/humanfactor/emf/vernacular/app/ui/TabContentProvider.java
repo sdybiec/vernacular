@@ -10,7 +10,9 @@
 package com.humanfactor.emf.vernacular.app.ui;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.function.BinaryOperator;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
@@ -29,11 +31,14 @@ import com.humanfactor.emf.vernacular.edit.Partition;
 class TabContentProvider extends AdapterFactoryContentProvider {
 
 	private final Tab tab;
+	private final BinaryOperator<Object> treeParent;
 	private Object root;
 
-	TabContentProvider(AdapterFactory adapterFactory, Tab tab) {
+	/** @param treeParent the parent of an element, given the element and its usual parent */
+	TabContentProvider(AdapterFactory adapterFactory, Tab tab, BinaryOperator<Object> treeParent) {
 		super(adapterFactory);
 		this.tab = tab;
+		this.treeParent = treeParent;
 	}
 
 	public Tab getTab() {
@@ -67,9 +72,9 @@ class TabContentProvider extends AdapterFactoryContentProvider {
 	public Object getParent(Object element) {
 		Object parent = super.getParent(element);
 		if (parent instanceof FeatureGroup group && group.getOwner() == root && tab.references().size() == 1) {
-			return root;
+			parent = root;
 		}
-		return parent;
+		return treeParent.apply(element, parent);
 	}
 
 	/** Whether a child of the root belongs in this tab. */
@@ -80,9 +85,21 @@ class TabContentProvider extends AdapterFactoryContentProvider {
 			reference = group.getReference();
 		} else if (value instanceof Partition partition) {
 			reference = partition.getGroup().getReference();
-		} else if (value instanceof EObject object && object.eContainer() == input) {
-			reference = object.eContainmentFeature();
+		} else {
+			return tab.references().stream().anyMatch(shown -> holds((EObject) input, shown, value));
 		}
 		return reference != null && tab.references().contains(reference);
+	}
+
+	/** Whether an object's reference has a value: contains it, or for a reference that contains nothing, refers to it. */
+	static boolean holds(EObject owner, EReference reference, Object value) {
+		if (!(value instanceof EObject object) || !reference.getEContainingClass().isSuperTypeOf(owner.eClass())) {
+			return false;
+		}
+		if (reference.isContainment()) {
+			return object.eContainer() == owner && object.eContainmentFeature() == reference;
+		}
+		Object values = owner.eGet(reference);
+		return values == object || values instanceof Collection<?> collection && collection.contains(object);
 	}
 }

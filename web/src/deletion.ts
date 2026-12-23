@@ -120,6 +120,9 @@ export interface Refusal {
 /** Why an object can't be changed now, or null if it can. */
 export type DeletionGuard = (object: EObject) => string | null;
 
+/** Why an object can't be taken out of a list the model says can't change; completes "{label} is …". */
+export const FIXED = "a fixed part of the model";
+
 /**
  * What deleting some objects would do, worked out without changing anything: which objects go (the selection, their
  * contents, and objects that cascade), which references to them are cleared, and which references forbid the
@@ -128,6 +131,14 @@ export type DeletionGuard = (object: EObject) => string | null;
  * References are looked for in the resource set and in the trees of any selected objects outside it.
  */
 export class DeletionPlan {
+  /**
+   * Whether the model fixes an object in its container: the containment reference that holds it is not changeable, so
+   * the object can't be deleted, cut or moved.
+   */
+  static isFixed(object: EObject): boolean {
+    return object.eContainer() !== null && object.eContainmentFeature()?.changeable === false;
+  }
+
   /** The model objects the user chose to delete. */
   readonly selected: readonly EObject[];
   readonly #deleted = new Set<EObject>();
@@ -143,8 +154,8 @@ export class DeletionPlan {
 
   /**
    * Plans the deletion of a selection, refused if it would change an object `guard` says can't be changed now: a
-   * deleted object, the container it is removed from, or an object whose reference is cleared. Group and partition
-   * nodes in the selection stand for their values.
+   * deleted object, the container it is removed from, or an object whose reference is cleared. An object fixed in its
+   * container is always refused. Group and partition nodes in the selection stand for their values.
    * @throws Error if a deletion rule is malformed
    */
   static create(
@@ -322,6 +333,10 @@ export class DeletionPlan {
       refuse(object, object);
     }
     for (const root of this.#roots) {
+      if (DeletionPlan.isFixed(root) && !refused.has(root)) {
+        refused.add(root);
+        this.#refusals.push({ target: root, object: root, reason: FIXED });
+      }
       refuse(root, root.eContainer());
     }
     for (const usage of this.#cleared) {

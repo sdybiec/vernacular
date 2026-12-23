@@ -9,288 +9,114 @@
  */
 package com.humanfactor.emf.vernacular.examples.modelfile;
 
-import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Set;
 
-import org.eclipse.emf.common.notify.AdapterFactory;
-import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EClassifier;
-import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EPackage;
-import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.edit.command.AddCommand;
-import org.eclipse.emf.edit.domain.EditingDomain;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
-import org.eclipse.jface.action.Action;
-import org.eclipse.jface.action.IMenuManager;
-import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
-import org.eclipse.jface.viewers.ISelection;
-import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.TreeViewer;
-import org.eclipse.swt.SWT;
-import org.eclipse.swt.widgets.Composite;
-import org.eclipse.ui.part.ISetSelectionTarget;
-import org.eclipse.ui.part.ViewPart;
+import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.jface.viewers.ViewerFilter;
 
-import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.NavigatorTabs;
+import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.app.ui.ModelNavigator;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
-import com.humanfactor.emf.vernacular.edit.init.Initialization;
-import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
-import com.humanfactor.emf.vernacular.model.ClassEntry;
-import com.humanfactor.emf.vernacular.model.EnumLanguage;
-import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.design.Application;
+import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
+import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
 
 /**
- * The model file by the classes of the model it presents: every class and
- * enumeration, customized or not, with its entry in each context below it.
- * The navigator shows the same entries the other way round, by context.
+ * The model file by the parts of the model it describes: every class, feature
+ * and enumeration, customized or not, with its entry in each context below it.
+ * {@link ModelFileNavigator} shows the same entries the other way round, by
+ * context.
  */
-public class ModelFileClasses extends ViewPart implements ISetSelectionTarget {
+public class ModelFileClasses extends ModelNavigator {
 
 	public static final String ID = "com.humanfactor.emf.vernacular.examples.modelfile.classes";
 
-	/**
-	 * A class or enumeration the file is about: one of the model's, or a name
-	 * the file uses that the model doesn't have.
-	 */
-	public record Subject(String name, EClassifier classifier) {
-	}
-
-	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
-
-	private final ModelDocument document = ModelFile.getDocument();
-	private final DocumentListener documentListener = new DocumentListener() {
-		@Override
-		public void opened(ModelDocument opened) {
-			menu.setEditingDomain(opened.getEditingDomain());
-			viewer.setInput(opened.getRoot());
-		}
-
-		@Override
-		public void closed(ModelDocument closed) {
-			viewer.setInput(null);
-		}
-	};
-	private TreeViewer viewer;
-	private EditorContextMenu menu;
+	private static final DesignPackage D = DesignPackage.eINSTANCE;
 
 	@Override
-	public void createPartControl(Composite parent) {
-		viewer = new TreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
-		viewer.setContentProvider(new Content(document.getEditingDomain().getAdapterFactory()));
-		viewer.setLabelProvider(new DelegatingStyledCellLabelProvider(new Labels(document.getLabelAdapterFactory(), viewer)));
-		menu = new EditorContextMenu(document.getEditingDomain(), Initialization.fromAnnotations());
-		menu.setInteraction(document.getInteraction());
-		MenuManager manager = menu.hook(viewer);
-		manager.addMenuListener(this::addContexts);
-		getSite().registerContextMenu(manager, viewer);
-		getSite().setSelectionProvider(viewer);
-		document.addListener(documentListener);
-		viewer.setInput(document.getRoot());
+	protected ModelDocument getDocument() {
+		return ModelFile.getDocument();
 	}
 
-	/** Offers to customize the selected class in each context it has no entry in. */
-	private void addContexts(IMenuManager manager) {
-		if (!(viewer.getStructuredSelection().getFirstElement() instanceof Subject subject)
-				|| viewer.getStructuredSelection().size() != 1 || subject.classifier() == null) {
-			return;
-		}
-		MenuManager customize = new MenuManager("Customize");
-		for (EReference context : missing(subject)) {
-			customize.add(new Action(DisplayNames.name(context)) {
-				@Override
-				public void run() {
-					customize(subject, context);
-				}
-			});
-		}
-		manager.add(customize);
+	@Override
+	protected EObject getNavigatedRoot() {
+		return ModelFile.getApplication();
 	}
 
-	/** The contexts a class or enumeration has no entry in. */
-	public static List<EReference> missing(Subject subject) {
-		Set<EStructuralFeature> present = new LinkedHashSet<>();
-		entries(ModelFile.getModel(), subject.name()).forEach(entry -> present.add(entry.eContainmentFeature()));
-		return contexts().stream().filter(context -> !present.contains(context)
-				&& P.getEnumLanguage().isSuperTypeOf(context.getEReferenceType()) == subject.classifier() instanceof EEnum)
-				.toList();
+	@Override
+	protected EClass getNavigatedClass() {
+		return D.getApplication();
 	}
 
-	/** Adds a class's entry to a context, as one undoable command, and selects it. */
-	public void customize(Subject subject, EReference context) {
-		EObject entry = EcoreUtil.create(context.getEReferenceType());
-		entry.eSet(entry.eClass().getEStructuralFeature("name"), subject.name());
-		EditingDomain domain = document.getEditingDomain();
-		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), context, entry));
-		selectReveal(new StructuredSelection(entry));
-	}
-
-	/** The root's lists of entries for classes and enumerations, one per context. */
-	private static List<EReference> contexts() {
-		return P.getVernacularModel().getEAllContainments().stream()
-				.filter(reference -> P.getClassEntry().isSuperTypeOf(reference.getEReferenceType())
-						|| reference.getEReferenceType() == P.getEnumLanguage())
-				.toList();
-	}
-
-	private static String nameOf(Object entry) {
-		return entry instanceof ClassEntry classEntry ? classEntry.getName()
-				: entry instanceof EnumLanguage enumEntry ? enumEntry.getName() : null;
-	}
-
-	private static boolean isEntry(Object object) {
-		return object instanceof ClassEntry || object instanceof EnumLanguage;
-	}
-
-	/** What the file says about a class or enumeration, in the order of the contexts. */
-	private static List<EObject> entries(EObject root, String name) {
-		List<EObject> entries = new ArrayList<>();
-		if (root != null) {
-			for (EReference context : contexts()) {
-				for (Object entry : (List<?>) root.eGet(context)) {
-					if (name.equals(text(nameOf(entry)))) {
-						entries.add((EObject) entry);
-					}
-				}
+	/** One tree of everything: the classes and enumerations, then what the file has beside them. */
+	@Override
+	protected NavigatorTabs getNavigatorTabs() {
+		return new NavigatorTabs(false) {
+			@Override
+			public List<Tab> getTabs(EClass rootClass) {
+				return List.of(new Tab("Classes", List.of(D.getApplication_Types(), D.getApplication_Unresolved())),
+						new Tab("Preferences", List.of(D.getApplication_Preferences())));
 			}
-		}
-		return entries;
+		};
 	}
 
-	private static String text(String name) {
-		return name == null ? "" : name;
+	/** An entry is below what it is about. */
+	@Override
+	protected Object getTreeParent(Object element, Object standard) {
+		Application application = ModelFile.getApplication();
+		if (application == null || !(element instanceof EObject entry) || element instanceof DomainElement) {
+			return standard;
+		}
+		DomainElement subject = ApplicationDesign.subjectOf(application, entry);
+		return subject != null ? subject : standard == application.getFile() ? application : standard;
 	}
 
-	private static Subject subject(String name) {
-		EPackage target = ModelFile.getTarget();
-		return new Subject(name, target == null ? null : target.getEClassifier(name));
-	}
-
-	/** The model's classes and enumerations, then the names in the file that aren't in the model. */
-	private static List<Subject> subjects(EObject root) {
-		Set<Subject> subjects = new LinkedHashSet<>();
-		if (ModelFile.getTarget() != null) {
-			ModelFile.getTarget().getEClassifiers().stream()
-					.filter(classifier -> classifier instanceof EClass || classifier instanceof EEnum)
-					.forEach(classifier -> subjects.add(new Subject(classifier.getName(), classifier)));
-		}
-		for (EReference context : contexts()) {
-			((List<?>) root.eGet(context)).forEach(entry -> subjects.add(subject(text(nameOf(entry)))));
-		}
-		return List.copyOf(subjects);
-	}
-
-	private static class Content extends AdapterFactoryContentProvider {
-
-		private EObject root;
-
-		Content(AdapterFactory adapterFactory) {
-			super(adapterFactory);
-		}
-
-		@Override
-		public void inputChanged(org.eclipse.jface.viewers.Viewer changed, Object oldInput, Object newInput) {
-			super.inputChanged(changed, oldInput, newInput);
-			root = (EObject) newInput;
-			if (root != null) {
-				// Nothing asks for the root's own children here, so ask, to hear about entries added to it.
-				super.getChildren(root);
+	@Override
+	protected void configureViewer(TreeViewer viewer, Tab tab) {
+		viewer.setLabelProvider(new DelegatingStyledCellLabelProvider(
+				new Labels(getShownDocument().getLabelAdapterFactory(), viewer)));
+		viewer.addFilter(new ViewerFilter() {
+			/** A feature's entry is below the feature, so not again below its class's entry. */
+			@Override
+			public boolean select(Viewer filtered, Object parent, Object element) {
+				return !(element instanceof FeatureEntry entry) || parent instanceof DomainElement
+						|| ModelFile.getApplication() == null
+						|| ApplicationDesign.subjectOf(ModelFile.getApplication(), entry) == null;
 			}
-		}
-
-		@Override
-		public Object[] getElements(Object input) {
-			return input instanceof EObject object ? subjects(object).toArray() : new Object[0];
-		}
-
-		@Override
-		public Object[] getChildren(Object element) {
-			return element instanceof Subject subject ? entries(root, subject.name()).toArray() : super.getChildren(element);
-		}
-
-		@Override
-		public boolean hasChildren(Object element) {
-			return element instanceof Subject ? getChildren(element).length > 0 : super.hasChildren(element);
-		}
-
-		@Override
-		public Object getParent(Object element) {
-			return element instanceof Subject ? null : isEntry(element) ? subject(text(nameOf(element))) : super.getParent(element);
-		}
-
-		@Override
-		public void notifyChanged(Notification notification) {
-			super.notifyChanged(notification);
-			if (isEntry(notification.getNotifier()) && viewer != null && !viewer.getControl().isDisposed()
-					&& notification.getFeature() instanceof EStructuralFeature feature && feature.getName().equals("name")) {
-				viewer.refresh(); // the entry now belongs to another class
-			}
-		}
+		});
 	}
 
-	/** An entry's label is its context, since the class is above it; a class lists the contexts that customize it. */
+	/** An entry's label is its context, since what it is about is above it. */
 	private static class Labels extends AdapterFactoryLabelProvider.StyledLabelProvider {
 
-		Labels(AdapterFactory adapterFactory, TreeViewer viewer) {
+		Labels(org.eclipse.emf.common.notify.AdapterFactory adapterFactory, TreeViewer viewer) {
 			super(adapterFactory, viewer);
 		}
 
 		@Override
 		public StyledString getStyledText(Object element) {
-			if (element instanceof Subject subject) {
-				StyledString text = new StyledString(subject.name());
-				if (subject.classifier() == null) {
-					text.append(" not in the model", StyledString.QUALIFIER_STYLER);
-				} else if (entries(ModelFile.getModel(), subject.name()).isEmpty()) {
-					text.append(" not customized", StyledString.QUALIFIER_STYLER);
+			Application application = ModelFile.getApplication();
+			if (application != null && element instanceof EObject entry && ApplicationDesign.isEntry(entry)) {
+				String context = DisplayNames.name(ApplicationDesign.contextOf(entry));
+				if (ApplicationDesign.subjectOf(application, entry) != null) {
+					return new StyledString(context);
 				}
+				StyledString text = super.getStyledText(element);
+				text.append(entry instanceof FeatureEntry ? "  not in the model" : "  " + context + ", not in the model",
+						StyledString.QUALIFIER_STYLER);
 				return text;
-			}
-			if (isEntry(element) && ((EObject) element).eContainmentFeature() != null) {
-				return new StyledString(DisplayNames.name(((EObject) element).eContainmentFeature()));
 			}
 			return super.getStyledText(element);
 		}
-
-		@Override
-		public org.eclipse.swt.graphics.Image getImage(Object element) {
-			return element instanceof Subject ? null : super.getImage(element);
-		}
-	}
-
-	/** The tree. */
-	public TreeViewer getViewer() {
-		return viewer;
-	}
-
-	@Override
-	public void selectReveal(ISelection selection) {
-		viewer.setSelection(selection, true);
-	}
-
-	@Override
-	public <T> T getAdapter(Class<T> type) {
-		return type == ModelDocument.class ? type.cast(document) : super.getAdapter(type);
-	}
-
-	@Override
-	public void setFocus() {
-		viewer.getControl().setFocus();
-	}
-
-	@Override
-	public void dispose() {
-		document.removeListener(documentListener);
-		super.dispose();
 	}
 }

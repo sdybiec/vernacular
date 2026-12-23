@@ -1959,7 +1959,7 @@ one document per window, where an IDE has many open files.
 - **Pickers.** A derived reference offers the classes, features or enums that fit where it is. Text
   that isn't a single name gets a value editor with content assist: paths, conditions, label
   templates and object action values.
-- **The application as the domain.** The navigator's root is an `Application`: every package, class,
+- **The application as the domain.** The navigator's root is an `Application`: every class,
   feature and enum of the model, customized or not, with its preferences and diagrams. These
   design-time objects have a metamodel of their own and hold no state: they are computed from the
   Ecore model and the model file. Customizing something creates its entry in the file, and Reset to
@@ -2019,7 +2019,9 @@ already offers the application's classes and features for an attribute, so choic
 | A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
 | Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
 | Tabs reach only the root's lists | A tab couldn't collect every class's wizards or diagrams | Done: the model's shape, below |
-| A tree can't be organized by names | The view by class is a view in code, since its classes aren't objects of the file | The application as the domain |
+| A tree can't be organized by names | The view by class was a view in code, since its classes aren't objects of the file | Done: the application as the domain, below |
+| What a model says can't change could be deleted | Delete, Cut and Move took objects out of a list that isn't changeable | Done, on both platforms |
+| Code can't name an operation | `DisplayNames.setName` refused operations, so an object action kept the name made from the operation's, such as "Reset to default" | Done; the browser has no names set in code |
 | Saving rewrites the file | Comments are lost, elements move and default values are left out | The workbench's save |
 
 #### Bounded contexts
@@ -2065,8 +2067,8 @@ the same objects:
   entry in each context below it. Customize adds an entry in a context that has none, as one undoable
   command. A name in the file that the model doesn't have is listed last, marked as not in the model.
 
-Selecting an entry in either edits it in the same form. The prototype has both; its Classes view is
-the start of the application as the domain, which adds features and what each setting inherits.
+Selecting an entry in either edits it in the same form. The prototype has both. Its Classes view shows
+the [application as the domain](#the-application-as-the-domain), with features and what each class inherits.
 
 #### Live testing
 
@@ -2136,6 +2138,43 @@ registry of editors in code yet, only the names in the model file, so there is n
 
 The prototype picks classes, features, enums, literals, tab references and page features this way. A
 column or field can also be a path, so it stays text with suggestions until the editors with content assist.
+
+#### The application as the domain
+
+`com.humanfactor.emf.vernacular.workbench` has a metamodel for the application being designed, whose objects
+are the view by class:
+
+| Class | What it is | What it shows |
+|---|---|---|
+| `Application` | The package that the file describes | `types`, `preferences`, and `unresolved`, the entries for classes and enums that the model doesn't have |
+| `DomainClass` | A class, in the model's own order | `features`, `superTypes`, and `inherited`, such as "Label from Publication: {title}" |
+| `DomainFeature` | A feature that the class declares | `type` |
+| `DomainEnum` | An enum | `values` |
+
+The last three are `DomainElement`s, with their `name`, whether they are `customized`, the `contexts` that
+customize them, and their `entries` in the file.
+
+- **No state of their own.** `ApplicationDesign.open(file, package)` puts the application beside the file in the
+  document's resource set, in a resource that is no file, so commands and undo cover both and saving
+  writes only the model file. All they say is derived by a `Behavior`, and follows the file
+  whichever view or editor changes it.
+- **Customize and Reset to Default** are object actions. Customize offers the contexts that an object has no
+  entry in; for a feature, it adds its class's entry too if there is none. Reset to Default removes
+  the object's entries, a class's features included, and an entry of the class that is left saying
+  nothing. Each is one undoable command.
+- **The model's parts are fixed.** They can't be deleted, cut, moved or added to, because the metamodel says
+  their lists aren't changeable. Vernacular now follows that in any application, on both platforms.
+- **Large models.** With 200 classes and 4,000 features, all customized, opening takes about 0.3 s and a rename
+  about 0.04 s. The file is indexed once for each change, rather than searched for each object.
+- **A navigator over another object.** `ModelNavigator` can show an object computed from the model instead of
+  its root (`getNavigatedRoot`), put an object below one that only refers to it (`getTreeParent`), and set
+  up its trees (`configureViewer`). The prototype's Classes view is now such a navigator, with the
+  same menus, drag and drop, filters and selection as any other.
+
+A file describes one package, so the tree starts at that package's classes. Finding an application's
+other packages and model files, and showing which file each setting comes from, needs the project they
+are in, so it comes with the IDE editor. So does moving the prototype's presentation of the model file
+into the workbench bundle.
 
 ### Stage 32: icons
 

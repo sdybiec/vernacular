@@ -64,6 +64,8 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
  * {@link AssignCommand}.</li>
  * <li>Commands that would change an object an {@link EditGuard} refuses,
  * such as one another user has locked, can't be executed.</li>
+ * <li>Nor can those that would change a containment reference the model says is
+ * not changeable: its objects can't be deleted, cut or moved.</li>
  * </ul>
  * A domain overrides {@code createCommand} to call
  * {@link #createCommand(AdapterFactoryEditingDomain, Class, CommandParameter, Standard)}
@@ -152,8 +154,32 @@ public final class VernacularCommands {
 		return commands == null ? null : commands.refusal(eObject);
 	}
 
-	/** Whether a command would change an object a guard refuses. */
+	/**
+	 * Whether a command would add to, take from or reorder a containment
+	 * reference that the model says can't change.
+	 */
+	private static boolean changesFixed(Class<? extends Command> commandClass, CommandParameter parameter) {
+		boolean owned = commandClass == SetCommand.class || commandClass == AddCommand.class
+				|| commandClass == RemoveCommand.class || commandClass == MoveCommand.class
+				|| commandClass == ReplaceCommand.class;
+		if (owned && ownerOf(parameter.getOwner()) != null) {
+			Object feature = referenceOf(parameter.getOwner()) != null ? referenceOf(parameter.getOwner())
+					: parameter.getFeature();
+			return feature instanceof EReference reference && reference.isContainment() && !reference.isChangeable();
+		}
+		boolean takesOut = commandClass == RemoveCommand.class;
+		if (commandClass == DragAndDropCommand.class && parameter.getFeature() instanceof DragAndDropCommand.Detail detail) {
+			takesOut = detail.operation == org.eclipse.emf.edit.command.DragAndDropFeedback.DROP_MOVE;
+		}
+		return takesOut && parameter.getCollection() != null && DeletionPlan.expand(parameter.getCollection()).stream()
+				.anyMatch(DeletionPlan::isFixed);
+	}
+
+	/** Whether a command would change an object a guard refuses, or what the model fixes. */
 	private boolean refused(Class<? extends Command> commandClass, CommandParameter parameter) {
+		if (changesFixed(commandClass, parameter)) {
+			return true;
+		}
 		if (guards.isEmpty()) {
 			return false;
 		}

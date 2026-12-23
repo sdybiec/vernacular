@@ -10,8 +10,9 @@
 -->
 <!--
   Regenerates the model and edit code of com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit from
-  vernacular.genmodel with ModelForge, which runs EMF's generator in plain Maven. It is not part of
-  the main build: check.sh copies both bundles into target/, runs this pom over the copies, and
+  vernacular.genmodel, and the model code of com.humanfactor.emf.vernacular.workbench from
+  workbench.genmodel, with ModelForge, which runs EMF's generator in plain Maven. It is not part of
+  the main build: check.sh copies the bundles into target/, runs this pom over the copies, and
   compares the result with the bundles.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -50,6 +51,20 @@
                    bundle's src/ contents and its plug-in files together; check.sh sorts them out. -->
               <outputDirectory>${project.build.directory}/com.humanfactor.emf.vernacular.model</outputDirectory>
               <editOutputDirectory>${project.build.directory}/com.humanfactor.emf.vernacular.model.edit</editOutputDirectory>
+              <checkStaleness>false</checkStaleness>
+              <addCompileSourceRoot>false</addCompileSourceRoot>
+            </configuration>
+          </execution>
+          <execution>
+            <id>workbench-model</id>
+            <phase>generate-sources</phase>
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/../../bundles/com.humanfactor.emf.vernacular.workbench/model/workbench.genmodel</genmodel>
+              <projectTypes>
+                <projectType>MODEL</projectType>
+              </projectTypes>
+              <outputDirectory>${project.build.directory}/com.humanfactor.emf.vernacular.workbench</outputDirectory>
               <checkStaleness>false</checkStaleness>
               <addCompileSourceRoot>false</addCompileSourceRoot>
             </configuration>
