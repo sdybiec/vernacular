@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySheetPage;
@@ -77,6 +78,7 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 	public void createControl(Composite parent) {
 		super.createControl(parent);
 		document.addListener(documentListener);
+		FilesFollower.follow(getControl(), this::refresh);
 		EditorValidation validation = document.getValidation();
 		if (validation != null) {
 			tracker = validation.getTracker();

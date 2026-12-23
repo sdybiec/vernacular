@@ -11,12 +11,17 @@ import { EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import {
   FileSettings,
   loadVernacularFiles,
+  onVernacularFilesChange,
   parseProperties,
+  readVernacularFile,
+  registerValidVernacularFiles,
+  registerVernacularFiles,
   translationsBeside,
   VernacularFileError,
   type VernacularFileSource,
 } from "../src/file.ts";
 import { Preferences } from "../src/preferences.ts";
+import { Presentation } from "../src/presentation.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
 
 function librarian(contents = librarianText("model/library.vernacular")): VernacularFileSource {
@@ -188,4 +193,48 @@ test("translations are found most specific locale first", async () => {
     "https://example.com/app/library.properties",
   ]);
   assert.deepEqual(found, ["https://example.com/app/library_de.properties", "https://example.com/app/library.properties"]);
+});
+
+test("what is right in a file applies beside its mistakes, and open readers follow", async () => {
+  const ePackage = await libraryPackage();
+  const book = eClass(ePackage, "Book");
+  const heard: unknown[] = [];
+  const stop = onVernacularFilesChange((each) => heard.push(each));
+  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE }];
+  try {
+    const presentation = Presentation.fromAnnotations();
+    registerVernacularFiles(ePackage, await read(`<language name="Book" label="{title}" tooltip="{isbn}"/>`));
+    assert.equal(String(presentation.labelOf(book)), "{title}");
+    const wrong = await read(`
+  <language name="Book" label="{titel}" tooltip="{pages}"/>
+  <navigation name="Library">
+    <tabs title="All"><references>books</references><references>bookz</references></tabs>
+  </navigation>
+  <forms name="Book">
+    <wizard title="Book" condition="pages >">
+      <features>title</features>
+      <features>titel</features>
+    </wizard>
+    <wizard title="Nothing"><features>titel</features></wizard>
+  </forms>
+  <tables name="Book">
+    <columns xsi:type="vernacular:LabelColumn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pagez"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+  </tables>`);
+    assert.throws(() => registerVernacularFiles(ePackage, wrong), VernacularFileError);
+    const settings = registerValidVernacularFiles(ePackage, wrong);
+    assert.equal(settings.problems.length, 6, settings.problems.map((each) => each.message).join("\n"));
+    assert.deepEqual(settings.warnings, []);
+    assert.equal(presentation.labelOf(book), null, "the wrong label is left out, and the old one forgotten");
+    assert.equal(settings.tooltip(book), "{pages}");
+    assert.deepEqual(settings.navigator(eClass(ePackage, "Library")).map((tab) => tab.references.map((each) => each.name)), [["books"]]);
+    assert.deepEqual(settings.columnsOf(book), [{ kind: "label" }, { kind: "feature", feature: "isbn" }]);
+    assert.deepEqual(settings.wizard(book), [{ title: "Book", features: ["title"], sections: [], condition: null }]);
+  } finally {
+    FileSettings.unregister(ePackage);
+    FileSettings.unregister(ePackage);
+    stop();
+  }
+  assert.deepEqual(heard, [ePackage, ePackage, ePackage], "once for each change");
 });

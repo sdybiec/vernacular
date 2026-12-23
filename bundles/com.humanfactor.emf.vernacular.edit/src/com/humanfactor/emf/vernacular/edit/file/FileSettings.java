@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.edit.file;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
@@ -47,7 +49,10 @@ import com.humanfactor.emf.vernacular.model.WizardPage;
 public final class FileSettings {
 
 	private final EPackage ePackage;
-	private final List<FileProblem> warnings;
+	private static final List<Consumer<EPackage>> LISTENERS = new CopyOnWriteArrayList<>();
+	private static volatile int revision;
+
+	private final List<FileProblem> problems;
 	final Map<EClass, String> labels = new HashMap<>();
 	final Map<EClass, String> tooltips = new HashMap<>();
 	final Map<EClass, Object> images = new HashMap<>();
@@ -72,9 +77,9 @@ public final class FileSettings {
 	final Map<ENamedElement, String> descriptions = new HashMap<>();
 	final Map<EClass, List<DiagramDefinition>> diagrams = new HashMap<>();
 
-	FileSettings(EPackage ePackage, List<FileProblem> warnings) {
+	FileSettings(EPackage ePackage, List<FileProblem> problems) {
 		this.ePackage = ePackage;
-		this.warnings = List.copyOf(warnings);
+		this.problems = List.copyOf(problems);
 	}
 
 	/**
@@ -117,7 +122,16 @@ public final class FileSettings {
 
 	/** The warnings found when the files were loaded, such as a file older than the model. */
 	public List<FileProblem> getWarnings() {
-		return warnings;
+		return problems.stream().filter(problem -> !problem.isError()).toList();
+	}
+
+	/**
+	 * Everything found wrong: the mistakes left out by
+	 * {@link VernacularFiles#registerValid}, then the warnings. Settings
+	 * registered any other way have no mistakes.
+	 */
+	public List<FileProblem> getProblems() {
+		return problems;
 	}
 
 	/** A class's own label template. */
@@ -245,18 +259,48 @@ public final class FileSettings {
 	}
 
 	void register() {
-		unregister(ePackage);
+		remove(ePackage);
 		ePackage.eAdapters().add(new Registration(this));
 		preferences.forEach(Preferences.getDefault()::declare);
+		changed(ePackage);
 	}
 
 	static void unregister(EPackage ePackage) {
+		if (remove(ePackage)) {
+			changed(ePackage);
+		}
+	}
+
+	/** Counts the changes to registered settings, for readers that keep what they made of them. */
+	static int revision() {
+		return revision;
+	}
+
+	static void addListener(Consumer<EPackage> listener) {
+		LISTENERS.add(listener);
+	}
+
+	static void removeListener(Consumer<EPackage> listener) {
+		LISTENERS.remove(listener);
+	}
+
+	private static void changed(EPackage ePackage) {
+		synchronized (LISTENERS) {
+			revision++;
+		}
+		LISTENERS.forEach(listener -> listener.accept(ePackage));
+	}
+
+	private static boolean remove(EPackage ePackage) {
+		boolean removed = false;
 		for (org.eclipse.emf.common.notify.Adapter adapter : List.copyOf(ePackage.eAdapters())) {
 			if (adapter instanceof Registration registration) {
 				registration.settings.preferences.forEach(p -> Preferences.getDefault().undeclare(p.name()));
 				ePackage.eAdapters().remove(adapter);
+				removed = true;
 			}
 		}
+		return removed;
 	}
 
 	private static final class Registration extends AdapterImpl {

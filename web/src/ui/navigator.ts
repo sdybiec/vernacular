@@ -18,7 +18,7 @@ import type { EObject } from "@emf-sapwood/core";
 
 import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
 import type { ObjectAction } from "../actions.ts";
-import type { NewChild } from "../document.ts";
+import type { DocumentChange, NewChild } from "../document.ts";
 import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
 import { cutSelection, deleteSelection } from "./delete.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
@@ -62,6 +62,7 @@ export class NavigatorElement extends VernacularElement {
   #focused: string | null = null;
   #selectedKey: string | null = null;
   #tab = 0;
+  #shownTab: NavigatorTab | null = null;
   #rows: Row[] = [];
   #message = "";
 
@@ -168,6 +169,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     this.#rows = this.#computeRows();
     const nodes: Node[] = [];
     const tabs = this.#tabs();
+    this.#shownTab = tabs[this.#tab] ?? null;
     if (tabs.length > 1) {
       const list = el("div", { role: "tablist", "aria-label": "Navigator" });
       tabs.forEach((tab, i) => {
@@ -234,6 +236,18 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     if (hadFocus) {
       this.#focusRow(this.#focused);
     }
+  }
+
+  /** The model's files may give other tabs: keeps showing the one shown, by its title or what it shows. */
+  protected changed(change: DocumentChange): void {
+    if (change === "settings" && this.#shownTab !== null) {
+      const shown = this.#shownTab;
+      const tabs = this.#tabs();
+      const titled = tabs.findIndex((tab) => tab.title === shown.title);
+      const same = titled >= 0 ? titled : tabs.findIndex((tab) => tab.references.some((each) => shown.references.includes(each)));
+      this.#tab = Math.max(0, same);
+    }
+    super.changed(change);
   }
 
   protected selectionChanged(): void {

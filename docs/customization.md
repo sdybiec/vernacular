@@ -2009,8 +2009,8 @@ already offers the application's classes and features for an attribute, so choic
 
 | Gap | What happens | Where to fix it |
 |---|---|---|
-| Settings don't change in open views | A label changed and registered again shows only in views made afterwards: `Presentation` keeps what it compiled | `Presentation` and the views, on both platforms |
-| One mistake refuses the whole file | Nothing registers until every mistake is fixed, so a half-typed condition would stop a live preview | The file checker: apply what is right, report the rest |
+| Settings don't change in open views | A label changed and registered again shows only in views made afterwards: `Presentation` keeps what it compiled | Done, on both platforms: live settings, below |
+| One mistake refuses the whole file | Nothing registers until every mistake is fixed, so a half-typed condition would stop a live preview | Done, on both platforms: live settings, below |
 | File problems don't say which object | `FileProblem` has a file and a message, so two wrong settings gave an empty Model Problems view | The file checker, and rules given to a document's validation |
 | Editors set in code reach one view each | The form, properties, tables and wizards are each given `ValueEditors`, mostly by subclassing | One registry on the document |
 | No suggestions for a list of names | A tab's references and a page's features are typed as text | The values editor |
@@ -2071,11 +2071,25 @@ the start of the application as the domain, which adds features and what each se
 Changing a setting should show at once in the application being designed.
 
 1. **In the workbench.** The preview follows each valid change. Registering Librarian's file again
-   took about 3 ms, so it can happen on every change. This needs the first two gaps above fixed.
+   took about 3 ms, so it can happen on every change.
 2. **In the running application.** An application started for development watches its model files and
    reloads them, keeping its open document, selection and unsaved changes.
 3. **With real data.** The preview opens a document that the developer chooses, read-only, and shows
    objects made up from the model until then.
+
+**Live settings**, which the preview builds on, are in both platforms' runtimes:
+
+- **Open views follow.** Registering a package's files again, or removing them, tells listeners
+  (`VernacularFiles.addListener`, and `onVernacularFilesChange` in the browser). `Presentation` and
+  `Initialization` forget what they compiled from the files, and settings given in code stay. The
+  navigator, tables, tree tables, forms, properties, selection views, Find and diagrams then show
+  the change, keeping the selection, the expanded nodes, the page or tab showing, column widths
+  and sorting, and where a diagram's nodes are.
+- **What is right applies.** `VernacularFiles.registerValid` (`registerValidVernacularFiles` in the
+  browser) leaves out only the smallest thing a mistake is in: one column, field, decorator,
+  filter, action, diagram or tab reference, or a page's condition. `FileSettings.getProblems()`
+  lists what was left out. Loading an application's own files still refuses any mistake.
+- **An open wizard doesn't follow.** It keeps the pages it was opened with.
 
 ### Stage 32: icons
 

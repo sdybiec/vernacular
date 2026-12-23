@@ -24,9 +24,11 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.FillLayout;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.part.ViewPart;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
@@ -123,6 +125,7 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 			}
 		};
 		getViewSite().getActionBars().getToolBarManager().add(pin);
+		FilesFollower.follow(area, this::filesChanged);
 
 		getSite().getPage().addPostSelectionListener(selectionListener);
 		followCurrentSelection();
@@ -182,6 +185,26 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 			area.layout(true, true);
 		}
 		updateDescription();
+	}
+
+	/** Makes the form afresh, showing the same page of the same object. */
+	private void filesChanged() {
+		EObject shown = input;
+		if (shown == null) {
+			return;
+		}
+		String page = control == null || control.getTabFolder().getSelectionIndex() < 0 ? null
+				: control.getTabFolder().getItem(control.getTabFolder().getSelectionIndex()).getText();
+		clearForm();
+		input = null;
+		show(document, shown);
+		if (control != null) {
+			for (TabItem item : control.getTabFolder().getItems()) {
+				if (item.getText().equals(page)) {
+					control.getTabFolder().setSelection(item);
+				}
+			}
+		}
 	}
 
 	private void clearForm() {

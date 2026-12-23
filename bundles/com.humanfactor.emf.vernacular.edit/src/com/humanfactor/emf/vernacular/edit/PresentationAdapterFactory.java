@@ -35,6 +35,7 @@ import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ItemPropertyDescriptorDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
 import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
@@ -134,6 +135,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		super(decoratedAdapterFactory);
 		this.presentation = presentation;
 		Preferences.getDefault().addListener(preferenceListener);
+		VernacularFiles.addListener(filesListener);
 	}
 
 	/**
@@ -141,6 +143,21 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * filters may read it, so every object shown is refreshed.
 	 */
 	private final java.util.function.Consumer<String> preferenceListener = name -> refreshAll();
+
+	/**
+	 * When the model's files are loaded again, everything shown may look
+	 * different and follow other values: what was watched is forgotten, to be
+	 * watched afresh as it is shown, and viewers refresh completely.
+	 */
+	private final java.util.function.Consumer<org.eclipse.emf.ecore.EPackage> filesListener = ePackage -> {
+		for (Map<EObject, Dependencies.Watch> watches : List.of(labelWatches, imageWatches, treeWatches)) {
+			watches.values().forEach(Dependencies.Watch::stop);
+			watches.clear();
+		}
+		labelDependents.clear();
+		showsLabelsOf.clear();
+		fireNotifyChanged(new ViewerNotification(new NotificationImpl(Notification.SET, null, null), null, true, true));
+	};
 
 	private void refreshAll() {
 		Set<EObject> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
@@ -575,6 +592,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	@Override
 	public void dispose() {
 		Preferences.getDefault().removeListener(preferenceListener);
+		VernacularFiles.removeListener(filesListener);
 		for (FeatureGroup group : groups) {
 			group.dispose();
 		}

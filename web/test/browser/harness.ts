@@ -7,12 +7,12 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // The page the user interface tests drive in Chromium: Librarian in <vn-app>, on Bindery's XMI engine in memory.
-import { create, MemoryURIHandler, type EClass, type EObject } from "@emf-sapwood/core";
+import { create, MemoryURIHandler, type EClass, type EObject, type EPackage } from "@emf-sapwood/core";
 import { AddCommand } from "@emf-sapwood/edit";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { elkEngine, setDefaultLayoutEngine } from "../../src/diagram-layout.ts";
 import { loadEcore } from "../../src/metamodels.ts";
-import { loadVernacularFiles } from "../../src/file.ts";
+import { loadVernacularFiles, readVernacularFile, registerValidVernacularFiles } from "../../src/file.ts";
 import { preference, Preferences } from "../../src/preferences.ts";
 import { Validator } from "../../src/validation.ts";
 import { setOfflineIcons } from "../../src/offline.ts";
@@ -80,6 +80,15 @@ async function start(sources: Sources, options: { offline?: boolean } = {}): Pro
   app.offline = options.offline === true;
   await app.create(options.offline ? OFFLINE_URI : "mem:/City.library", root);
   Object.assign(window, { app, ePackage });
+}
+
+/** Registers what is right in Librarian's model file as changed while the app is open; returns its mistakes. */
+async function settings(sources: Sources): Promise<string[]> {
+  const { ePackage } = window as unknown as { ePackage: EPackage };
+  const uri = "mem:/model/library.vernacular";
+  const model = await readVernacularFile({ uri, contents: sources.vernacular });
+  return registerValidVernacularFiles(ePackage, [{ model, uri, translations: [sources.properties] }])
+    .problems.map((each) => each.message);
 }
 
 /** A book's value, read from the model, for checking what the user interface did. */
@@ -177,4 +186,4 @@ async function showTeam(): Promise<void> {
   Object.assign(window, { club: { document: made.document, values: text } });
 }
 
-Object.assign(window, { harness: { start, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });
+Object.assign(window, { harness: { start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });

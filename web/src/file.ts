@@ -159,9 +159,49 @@ export function registerVernacularFiles(ePackage: EPackage, models: readonly Ver
 
 /** Checks and combines models without registering them. @throws VernacularFileError as {@link loadVernacularFiles} */
 export function checkVernacularFiles(ePackage: EPackage, models: readonly VernacularFileModel[]): FileSettings {
+  return checkerOf(ePackage, models).result();
+}
+
+/**
+ * Registers what is right in model files and leaves out what isn't, for showing a file while it is being edited. A
+ * mistake costs only the smallest thing it is in, such as one column, decorator or field, or a condition, which then
+ * doesn't apply; the class then uses what it would without that setting. An app should load its own files with
+ * {@link loadVernacularFiles}, which refuses mistakes.
+ *
+ * @returns the registered settings, whose `problems` lists every mistake left out
+ */
+export function registerValidVernacularFiles(ePackage: EPackage, models: readonly VernacularFileModel[]): FileSettings {
+  const settings = checkerOf(ePackage, models).validResult();
+  settings.register();
+  return settings;
+}
+
+function checkerOf(ePackage: EPackage, models: readonly VernacularFileModel[]): FileChecker {
   const checker = new FileChecker(ePackage);
   models.forEach((each) => checker.add(each));
-  return checker.result();
+  return checker;
+}
+
+/**
+ * Calls `listener` with a package whenever its registered files change: loaded, replaced or removed. Open documents
+ * and their elements show the change by themselves. Returns a function that stops it.
+ */
+export function onVernacularFilesChange(listener: (ePackage: EPackage) => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** A number that changes whenever any package's registered files do, for readers that keep what they made of them. */
+export function vernacularFilesRevision(): number {
+  return revision;
+}
+
+const listeners = new Set<(ePackage: EPackage) => void>();
+let revision = 0;
+
+function filesChanged(ePackage: EPackage): void {
+  revision++;
+  [...listeners].forEach((listener) => listener(ePackage));
 }
 
 /**
@@ -275,6 +315,11 @@ export class FileSettings {
   readonly ePackage: EPackage;
   /** Warnings about the files that didn't stop them from being used. */
   readonly warnings: readonly FileProblem[];
+  /**
+   * Everything found wrong: the mistakes left out by {@link registerValidVernacularFiles}, then the warnings.
+   * Settings registered any other way have no mistakes.
+   */
+  readonly problems: readonly FileProblem[];
   /** @internal */ readonly labels = new Map<EClass, string>();
   /** @internal */ readonly tooltips = new Map<EClass, string>();
   /** @internal */ readonly images = new Map<EClass, string>();
@@ -300,9 +345,10 @@ export class FileSettings {
   /** @internal */ readonly preferences: Preference[] = [];
 
   /** @internal */
-  constructor(ePackage: EPackage, warnings: readonly FileProblem[]) {
+  constructor(ePackage: EPackage, problems: readonly FileProblem[]) {
     this.ePackage = ePackage;
-    this.warnings = [...warnings];
+    this.problems = [...problems];
+    this.warnings = this.problems.filter((each) => each.severity === "warning");
   }
 
   /** The settings registered for the package an element belongs to, or null. */
@@ -313,18 +359,26 @@ export class FileSettings {
 
   /** Forgets the settings registered for a package, and the preferences they declared. */
   static unregister(ePackage: EPackage): void {
+    if (FileSettings.#remove(ePackage)) {
+      filesChanged(ePackage);
+    }
+  }
+
+  static #remove(ePackage: EPackage): boolean {
     const settings = registrations.get(ePackage);
     if (settings !== undefined) {
       settings.preferences.forEach((each) => Preferences.default.undeclare(each.name));
       registrations.delete(ePackage);
     }
+    return settings !== undefined;
   }
 
   /** Registers these settings for their package, replacing any registered before, and declares their preferences. */
   register(): void {
-    FileSettings.unregister(this.ePackage);
+    FileSettings.#remove(this.ePackage);
     registrations.set(this.ePackage, this);
     this.preferences.forEach((each) => Preferences.default.declare(each));
+    filesChanged(this.ePackage);
   }
 
   label(eClass: EClass): string | null {
@@ -650,9 +704,21 @@ class FileChecker {
     if (this.#problems.length > 0) {
       throw new VernacularFileError([...this.#problems, ...this.#warnings]);
     }
-    const result = new FileSettings(this.#ePackage, this.#warnings);
+    return this.validResult();
+  }
+
+  /** What is right, with everything found wrong listed. */
+  validResult(): FileSettings {
+    const result = new FileSettings(this.#ePackage, [...this.#problems, ...this.#warnings]);
     this.#settings.forEach((put) => put(result));
     return result;
+  }
+
+  /** Keeps the sound entries of a list, unless none are. */
+  #sound<T>(entries: T[], put: (result: FileSettings, sound: T[]) => void): void {
+    if (entries.length > 0) {
+      this.#setting((result) => put(result, entries));
+    }
   }
 
   #setting(put: (result: FileSettings) => void): void {
@@ -878,25 +944,20 @@ class FileChecker {
     const filters = list(entry, "filters");
     if (filters.length > 0) {
       const checked: TreeFilter[] = [];
-      let ok = true;
       for (const filter of filters) {
         const where = `${className}'s filter ${quote(str(filter, "name"))}`;
         const name = this.#text(`${where}'s name`, str(filter, "name"));
         if (name === null) {
           this.#error(`${className}'s filter has no name`);
-          ok = false;
           continue;
         }
         try {
           checked.push(TreeFilter.when(name, eClass, str(filter, "condition") ?? "", filter.eGet("on") === true));
         } catch (e) {
           this.#error(`${where}: ${(e as Error).message}`);
-          ok = false;
         }
       }
-      if (ok) {
-        this.#setting((result) => result.filters.set(eClass, checked));
-      }
+      this.#sound(checked, (result, sound) => result.filters.set(eClass, sound));
     }
     const groupReferences = entry.eGet("groupReferences");
     if (typeof groupReferences === "boolean") {
@@ -938,31 +999,25 @@ class FileChecker {
   #checkActions(actions: EObject[], eClass: EClass): void {
     const className = eClass.name!;
     const checked: SetValuesAction[] = [];
-    let ok = true;
     for (const action of actions) {
       const where = `${className}'s action ${quote(str(action, "label"))}`;
       const actionLabel = this.#text(`${where}'s label`, str(action, "label"));
       if (actionLabel === null) {
         this.#error(`${className}'s action has no label`);
-        ok = false;
         continue;
       }
       try {
         checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
       } catch (e) {
         this.#error(`${where}: ${(e as Error).message}`);
-        ok = false;
       }
     }
-    if (ok) {
-      this.#setting((result) => result.actions.set(eClass, checked));
-    }
+    this.#sound(checked, (result, sound) => result.actions.set(eClass, sound));
   }
 
   #checkDiagrams(entries: EObject[], eClass: EClass): void {
     const checked: DiagramDefinition[] = [];
     const names = new Set<string>();
-    let ok = true;
     for (const entry of entries) {
       const where = `${eClass.name}'s diagram ${quote(str(entry, "name"))}`;
       const name = this.#text(`${where}'s name`, str(entry, "name"));
@@ -970,12 +1025,10 @@ class FileChecker {
         if (blankToNull(str(entry, "name")) === null) {
           this.#error(`${eClass.name}'s diagram has no name`);
         }
-        ok = false;
         continue;
       }
       if (names.has(name)) {
         this.#error(`${where} is declared twice`);
-        ok = false;
         continue;
       }
       names.add(name);
@@ -992,12 +1045,9 @@ class FileChecker {
         checked.push(builder.build());
       } catch (e) {
         this.#error(`${where}: ${(e as Error).message}`);
-        ok = false;
       }
     }
-    if (ok) {
-      this.#setting((result) => result.diagrams.set(eClass, checked));
-    }
+    this.#sound(checked, (result, sound) => result.diagrams.set(eClass, sound));
   }
 
   #node(node: NodeBuilder, entry: EObject): void {
@@ -1053,7 +1103,6 @@ class FileChecker {
 
   #checkDecorators(entries: EObject[], eClass: EClass): void {
     const checked: Decorator[] = [];
-    let ok = true;
     for (const entry of entries) {
       const conditionText = str(entry, "condition");
       const where = `${eClass.name}'s decorator ${quote(conditionText)}`;
@@ -1071,25 +1120,20 @@ class FileChecker {
         image = this.#image(`${where}'s image`, path);
       }
       if (condition === null || image === null) {
-        ok = false;
         continue;
       }
       const corner = parseCorner((entry.eGet("corner") as EEnumLiteral | null)?.name ?? "topRight");
       checked.push(Decorator.when(condition, image, corner, Number(entry.eGet("priority") ?? 0)));
     }
-    if (ok) {
-      this.#setting((result) => result.decorators.set(eClass, checked));
-    }
+    this.#sound(checked, (result, sound) => result.decorators.set(eClass, sound));
   }
 
   #checkNavigator(tabs: EObject[], eClass: EClass): void {
     const checked: NavigatorTabSettings[] = [];
-    let ok = true;
     tabs.forEach((tab, i) => {
       const names = items(tab.eGet("references")) as string[];
       if (names.length === 0) {
         this.#error(`${eClass.name}'s navigator tab ${i + 1} shows no references`);
-        ok = false;
       }
       const references: EReference[] = [];
       for (const name of names) {
@@ -1098,16 +1142,15 @@ class FileChecker {
           this.#error(
             `${eClass.name}'s navigator: ${quote(name)} is not a containment reference${suggestion(name, eClass.eAllContainments)}`,
           );
-          ok = false;
         } else {
           references.push(feature);
         }
       }
-      checked.push({ title: str(tab, "title"), references });
+      if (references.length > 0) {
+        checked.push({ title: str(tab, "title"), references });
+      }
     });
-    if (ok) {
-      this.#setting((result) => result.navigators.set(eClass, checked));
-    }
+    this.#sound(checked, (result, sound) => result.navigators.set(eClass, sound));
   }
 
   #checkColumns(
@@ -1118,19 +1161,18 @@ class FileChecker {
     put: (result: FileSettings, checked: ColumnSettings[]) => void,
   ): void {
     const checked: ColumnSettings[] = [];
-    let ok = true;
     for (const column of columns) {
       if (column.eClass().name === "LabelColumn") {
         checked.push({ kind: "label" });
         continue;
       }
       const name = str(column, "feature");
-      checked.push({ kind: "feature", feature: name ?? "" });
       if (name !== null && (name.includes(".") || name.startsWith("^"))) {
         const problem = pathProblem(rowClasses, name);
         if (problem !== null) {
           this.#error(`${eClass.name}'s ${what}: in '${name}', ${problem}`);
-          ok = false;
+        } else {
+          checked.push({ kind: "feature", feature: name });
         }
         continue;
       }
@@ -1140,12 +1182,11 @@ class FileChecker {
           ? `${eClass.name} has no feature `
           : `nothing below ${eClass.name} has a feature `;
         this.#error(`${eClass.name}'s ${what}: ${owner}${quote(name)}${suggestion(name, candidates)}`);
-        ok = false;
+      } else {
+        checked.push({ kind: "feature", feature: name });
       }
     }
-    if (ok) {
-      this.#setting((result) => put(result, checked));
-    }
+    this.#sound(checked, put);
   }
 
   #checkPages(
@@ -1154,83 +1195,70 @@ class FileChecker {
     kind: string,
     keep: (result: FileSettings, checked: PageSettings[]) => void,
   ): void {
-    let ok = true;
     const checked: PageSettings[] = pages.map((page, i) => {
       const where = `${eClass.name}'s ${kind} page ${i + 1}`;
       const features = items(page.eGet("features")) as string[];
       const sections = list(page, "sections");
       if (features.length === 0 && sections.length === 0) {
         this.#error(`${where} has no features or sections`);
-        ok = false;
       }
-      for (const name of features) {
-        ok = this.#pageFeature(eClass, name, kind) && ok;
-      }
-      ok = this.#pageCondition(where, eClass, str(page, "condition")) && ok;
       return {
         title: str(page, "title"),
-        features,
-        condition: blankToNull(str(page, "condition")),
+        features: features.filter((name) => this.#pageFeature(eClass, name, kind)),
+        condition: this.#pageCondition(where, eClass, str(page, "condition")),
         sections: sections.map((section, j): SectionSettings => {
           const inSection = `${where}'s section ${j + 1}`;
           const fields = list(section, "fields");
           const columns = Number(section.eGet("columns") ?? 1);
           if (fields.length === 0) {
             this.#error(`${inSection} has no fields`);
-            ok = false;
           }
           if (columns < 1) {
             this.#error(`${inSection} needs at least one column`);
-            ok = false;
           }
-          ok = this.#pageCondition(inSection, eClass, str(section, "condition")) && ok;
           return {
             title: str(section, "title"),
-            columns,
-            condition: blankToNull(str(section, "condition")),
-            fields: fields.flatMap((field): FieldSettings[] => {
-              let name = blankToNull(str(field, "feature"));
-              if (name === null) {
-                this.#error(`${inSection} has a field with no feature`);
-                ok = false;
-                return [];
-              }
-              name = name.trim();
-              if (eClass.getEStructuralFeature(name) !== null) {
-                ok = this.#pageFeature(eClass, name, kind) && ok;
-              } else if (name.includes(".") || name.startsWith("^")) {
-                try {
-                  ModelPath.parse(eClass, name);
-                } catch (e) {
-                  this.#error(`${eClass.name}'s ${kind}: ${(e as Error).message}`);
-                  ok = false;
-                }
-              } else {
-                ok = this.#pageFeature(eClass, name, kind) && ok;
-              }
-              const inField = `${inSection}'s field ${quote(name)}`;
-              ok = this.#pageCondition(inField, eClass, str(field, "condition")) && ok;
-              ok = this.#pageCondition(`${inField}'s enabledWhen`, eClass, str(field, "enabledWhen")) && ok;
-              const widget = blankToNull(str(field, "widget"));
-              ok = this.#editorName(`${inField}'s widget`, widget) && ok;
-              return [
-                {
-                  feature: name,
-                  widget: widget?.trim() ?? null,
-                  label: this.#text(`${inField}'s label`, str(field, "label")),
-                  help: this.#text(`${inField}'s help`, str(field, "help")),
-                  condition: blankToNull(str(field, "condition")),
-                  enabledWhen: blankToNull(str(field, "enabledWhen")),
-                },
-              ];
-            }),
+            columns: Math.max(1, columns),
+            condition: this.#pageCondition(inSection, eClass, str(section, "condition")),
+            fields: fields.flatMap((field) => this.#pageField(field, inSection, eClass, kind) ?? []),
           };
-        }),
+        }).filter((section) => section.fields.length > 0),
       };
-    });
-    if (ok) {
-      this.#setting((result) => keep(result, checked));
+    }).filter((page) => page.features.length > 0 || page.sections.length > 0);
+    this.#sound(checked, keep);
+  }
+
+  /** A section's field without what is wrong about it, or null if there is nothing for it to show. */
+  #pageField(field: EObject, inSection: string, eClass: EClass, kind: string): FieldSettings | null {
+    const name = blankToNull(str(field, "feature"))?.trim() ?? null;
+    if (name === null) {
+      this.#error(`${inSection} has a field with no feature`);
+      return null;
     }
+    let ok = true;
+    if (eClass.getEStructuralFeature(name) === null && (name.includes(".") || name.startsWith("^"))) {
+      try {
+        ModelPath.parse(eClass, name);
+      } catch (e) {
+        this.#error(`${eClass.name}'s ${kind}: ${(e as Error).message}`);
+        ok = false;
+      }
+    } else {
+      ok = this.#pageFeature(eClass, name, kind);
+    }
+    const inField = `${inSection}'s field ${quote(name)}`;
+    const condition = this.#pageCondition(inField, eClass, str(field, "condition"));
+    const enabledWhen = this.#pageCondition(`${inField}'s enabledWhen`, eClass, str(field, "enabledWhen"));
+    const widget = blankToNull(str(field, "widget"));
+    const settings: FieldSettings = {
+      feature: name,
+      widget: this.#editorName(`${inField}'s widget`, widget) ? widget?.trim() ?? null : null,
+      label: this.#text(`${inField}'s label`, str(field, "label")),
+      help: this.#text(`${inField}'s help`, str(field, "help")),
+      condition,
+      enabledWhen,
+    };
+    return ok ? settings : null;
   }
 
   /** Checks a feature named on a wizard or form page; reports it and returns false if it can't be filled in. */
@@ -1249,16 +1277,17 @@ class FileChecker {
     return true;
   }
 
-  #pageCondition(where: string, eClass: EClass, condition: string | null): boolean {
+  /** A page's, section's or field's condition, or null if it has none or it is wrong. */
+  #pageCondition(where: string, eClass: EClass, condition: string | null): string | null {
     if (blankToNull(condition) === null) {
-      return true;
+      return null;
     }
     try {
       Condition.parse(eClass, condition!);
-      return true;
+      return condition;
     } catch (e) {
       this.#error(`${where}'s condition ${quote(condition)}: ${(e as Error).message}`);
-      return false;
+      return null;
     }
   }
 

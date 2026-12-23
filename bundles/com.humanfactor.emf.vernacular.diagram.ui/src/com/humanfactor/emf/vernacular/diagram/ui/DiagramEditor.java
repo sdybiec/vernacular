@@ -80,6 +80,7 @@ import org.eclipse.ui.actions.ActionFactory;
 import org.eclipse.ui.part.EditorPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.osgi.framework.FrameworkUtil;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
@@ -228,6 +229,7 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 		viewer.setKeyHandler(new GraphicalViewerKeyHandler(viewer).setParent(keys));
 		viewer.addSelectionChangedListener(selection);
 		getSite().setSelectionProvider(selection);
+		FilesFollower.follow(viewer.getControl(), this::filesChanged);
 		document.addListener(documentListener);
 		document.getEditingDomain().getCommandStack().addCommandStackListener(commandStackListener);
 	}
@@ -565,6 +567,25 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 		model.recompute();
 		DiagramParts.refreshAll(viewer.getContents());
 		place(false);
+	}
+
+	/**
+	 * Shows the diagram as the model's files declare it now, laid out again if
+	 * its layout changed. If they no longer declare it, it stays as it was.
+	 */
+	private void filesChanged() {
+		DiagramDefinition now = document.getDiagrams().getDiagrams(root.eClass()).stream()
+				.filter(other -> other.name().equals(diagram.name())).findFirst().orElse(null);
+		if (now != null && now != diagram) {
+			boolean arranged = now.layout() == diagram.layout();
+			diagram = now;
+			model.setDiagram(now);
+			if (!arranged) {
+				model.locations.clear();
+			}
+			palette.setChildren(new ArrayList<>(DiagramPalette.create(now, document.getLabelAdapterFactory()).getChildren()));
+		}
+		refresh();
 	}
 
 	/** Forgets every position moved by hand, and lays the diagram out again. */

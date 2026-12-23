@@ -1,0 +1,78 @@
+// Copyright (c) 2026 Vernacular contributors.
+//
+// This program and the accompanying materials are made available under the
+// terms of the Eclipse Public License 2.0 which is available at
+// https://www.eclipse.org/legal/epl-2.0/
+//
+// SPDX-License-Identifier: EPL-2.0
+
+// Librarian's model file changed while the application is open, in Chromium: every view shows it at once.
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import type { Page } from "playwright";
+import { librarianText } from "../fixtures.ts";
+import { closeBrowser, librarianPage } from "./page.ts";
+
+after(closeBrowser);
+
+/** Applies the model file with some of its text replaced, as a live preview would; returns the mistakes left out. */
+function change(page: Page, ...replacements: [string, string][]): Promise<string[]> {
+  let vernacular = librarianText("model/library.vernacular");
+  for (const [from, to] of replacements) {
+    assert.ok(vernacular.includes(from), from);
+    vernacular = vernacular.replace(from, to);
+  }
+  return page.evaluate((sources) => (window as unknown as { harness: { settings(s: unknown): Promise<string[]> } })
+    .harness.settings(sources), { ecore: "", vernacular, properties: librarianText("model/library.properties") });
+}
+
+const LABEL = "&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]";
+
+test("labels, columns, tabs and the form follow the model file", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.locator("vn-table").getByRole("gridcell", { name: "Emma by Austen" }).click();
+  await page.locator("vn-form").getByRole("tab", { name: "Details" }).click();
+  assert.deepEqual(await change(page,
+    [LABEL, "{title} ({pages})"],
+    ['<columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="title"/>'],
+    ['<tabs title="People">', '<tabs title="Writers">'],
+    ['<wizard title="Book">', '<wizard title="Size"><features>pages</features></wizard><wizard title="Book">']), []);
+  await page.getByRole("treeitem", { name: "Emma (474)" }).waitFor();
+  const tabs = page.locator("vn-navigator").getByRole("tab");
+  assert.deepEqual(await tabs.allTextContents(), ["Writers", "Holdings"]);
+  assert.equal(await tabs.nth(1).getAttribute("aria-selected"), "true");
+  assert.deepEqual(await page.locator("vn-table").getByRole("columnheader").allTextContents(),
+    ["Book", "Title", "Pages", "Category", "Author"]);
+  const pages = page.locator("vn-form").getByRole("tab");
+  assert.deepEqual(await pages.allTextContents(), ["Size", "Book", "Details"]);
+  assert.equal(await pages.nth(2).getAttribute("aria-selected"), "true", "the page that was showing");
+});
+
+test("a mistake costs only the setting it is in", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  const mistakes = await change(page, [LABEL, "{title"], ['feature="isbn"/>', 'feature="isbm"/>'],
+    ['<tabs title="Holdings">', '<tabs title="Books">']);
+  assert.equal(mistakes.length, 2, mistakes.join("\n"));
+  await page.locator("vn-navigator").getByRole("tab", { name: "Books" }).waitFor();
+  assert.deepEqual(await page.locator("vn-table").getByRole("columnheader").allTextContents(),
+    ["Book", "Pages", "Category", "Author"]);
+});
+
+test("an open diagram follows, and keeps its nodes in place", async () => {
+  const page = await librarianPage();
+  await page.getByRole("menuitem", { name: "Diagram" }).click().catch(() => page.getByRole("button", { name: "Diagram" }).click());
+  await page.getByRole("menuitem", { name: "Open Diagram…" }).click();
+  const diagram = page.getByRole("listbox", { name: "Writers and books (City Library)" });
+  const austen = diagram.getByRole("option", { name: "Austen", exact: true });
+  await austen.waitFor();
+  const place = await austen.getAttribute("transform");
+  await change(page, ['<edges source="Book" reference="author" arrow="open"/>', ""], [LABEL, "{title}!"]);
+  await diagram.getByRole("option", { name: "Emma!", exact: true }).waitFor();
+  assert.equal(await diagram.getByRole("option", { name: /^Author: / }).count(), 0);
+  assert.equal(await austen.getAttribute("transform"), place);
+});

@@ -49,6 +49,7 @@ import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISaveablePart;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.PartInitException;
@@ -245,7 +246,19 @@ public abstract class ModelNavigator extends ViewPart
 	public void createPartControl(Composite parent) {
 		ModelDocument document = shown();
 		folder = new CTabFolder(parent, SWT.BOTTOM | SWT.FLAT);
-		tabs = getNavigatorTabs().getTabs(document.getRootClass());
+		createTabs(getNavigatorTabs().getTabs(document.getRootClass()));
+		folder.addListener(SWT.Selection, e -> tabChanged());
+		getSite().setSelectionProvider(selectionProvider);
+		createFilterMenu();
+		document.addListener(documentListener);
+		setInput(document.getRoot());
+		tabChanged();
+		showBranch();
+		FilesFollower.follow(folder, this::filesChanged);
+	}
+
+	private void createTabs(List<Tab> newTabs) {
+		tabs = newTabs;
 		for (Tab tab : tabs) {
 			CTabItem item = new CTabItem(folder, SWT.NONE);
 			item.setText(tab.title());
@@ -260,16 +273,56 @@ public abstract class ModelNavigator extends ViewPart
 			hookDragAndDrop(viewer);
 			viewers.add(viewer);
 		}
-		folder.addListener(SWT.Selection, e -> tabChanged());
 		if (!tabs.isEmpty()) {
 			folder.setSelection(0);
 		}
-		getSite().setSelectionProvider(selectionProvider);
+	}
+
+	/**
+	 * Offers the filters the model's files have now, and makes the tabs afresh
+	 * if they differ, keeping the one showing, the selection and what is
+	 * expanded. The trees themselves refresh through the presentation.
+	 */
+	private void filesChanged() {
+		IMenuManager menu = getViewSite().getActionBars().getMenuManager();
+		filterActions.forEach(action -> menu.remove(action.getId()));
+		filterActions.clear();
 		createFilterMenu();
-		document.addListener(documentListener);
-		setInput(document.getRoot());
-		tabChanged();
-		showBranch();
+		List<Tab> now = getNavigatorTabs().getTabs(shown().getRootClass());
+		if (now.equals(tabs)) {
+			return;
+		}
+		Tab showing = getShowingTab();
+		ISelection selection = selectionProvider.getSelection();
+		List<Object> expanded = new ArrayList<>();
+		for (TreeViewer viewer : viewers) {
+			expanded.addAll(List.of(viewer.getExpandedElements()));
+		}
+		folder.setRedraw(false);
+		try {
+			for (CTabItem item : folder.getItems()) {
+				((TreeViewer) item.getData()).getControl().dispose();
+				item.dispose();
+			}
+			viewers.clear();
+			menus.clear();
+			createTabs(now);
+			setInput(shown().getRoot());
+			for (TreeViewer viewer : viewers) {
+				viewer.setExpandedElements(expanded.toArray());
+			}
+			if (showing != null) {
+				tabs.stream().filter(tab -> tab.equals(showing)).findFirst()
+						.or(() -> tabs.stream().filter(tab -> tab.title().equals(showing.title())).findFirst())
+						.ifPresent(this::showTab);
+			}
+			tabChanged();
+			if (getViewer() != null) {
+				getViewer().setSelection(selection);
+			}
+		} finally {
+			folder.setRedraw(true);
+		}
 	}
 
 	/** Shows the shared model's branch above the tree, if its repository has branches. */

@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.util.EContentAdapter;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.dialogs.DialogSettings;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.ColumnViewerEditor;
 import org.eclipse.jface.viewers.FocusCellOwnerDrawHighlighter;
@@ -66,7 +67,7 @@ public class ModelTreeTable {
 	private static final String ORDER = "order";
 
 	private final Cells cells;
-	private final List<Column> columns;
+	private List<Column> columns;
 	private final TreeViewer viewer;
 	private final List<TreeColumn> treeColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
@@ -182,6 +183,40 @@ public class ModelTreeTable {
 
 	public TreeViewer getViewer() {
 		return viewer;
+	}
+
+	/**
+	 * Shows other columns from now on, such as after the model's files changed.
+	 * Columns with the same ids keep their widths and the sort order, and any
+	 * order the user moved them into.
+	 */
+	public void setColumns(List<Column> newColumns) {
+		if (newColumns.isEmpty()) {
+			throw new IllegalArgumentException("A tree table needs a column");
+		}
+		DialogSettings state = new DialogSettings("columns");
+		saveState(state);
+		boolean moved = false;
+		int[] shown = viewer.getTree().getColumnOrder();
+		for (int i = 0; i < shown.length; i++) {
+			moved |= shown[i] != i;
+		}
+		if (!moved) {
+			state.put(ORDER, (String[]) null);
+		}
+		viewer.cancelEditing();
+		viewer.getControl().setRedraw(false);
+		try {
+			setSortOrder(List.of());
+			new ArrayList<>(treeColumns).forEach(TreeColumn::dispose);
+			treeColumns.clear();
+			columns = List.copyOf(newColumns);
+			columns.forEach(this::createColumn);
+			restoreState(state);
+			viewer.refresh();
+		} finally {
+			viewer.getControl().setRedraw(true);
+		}
 	}
 
 	public List<Column> getColumns() {

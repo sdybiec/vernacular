@@ -25,7 +25,7 @@ import {
 import { items, presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { Decorator, type Corner, type Decoration } from "./decorators.ts";
-import { FileSettings, type PartitioningSettings } from "./file.ts";
+import { FileSettings, vernacularFilesRevision, type PartitioningSettings } from "./file.ts";
 import { LabelTemplate, PASSWORD_MASK, type LabelSegment } from "./label.ts";
 import { humanize } from "./preferences.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
@@ -116,6 +116,7 @@ export class Presentation {
   readonly #tooltips = new Map<EClass, string | ComputedText>();
   readonly #compiledLabels = new Map<EClass, LabelTemplate | ComputedText | null>();
   readonly #compiledTooltips = new Map<EClass, LabelTemplate | ComputedText | null>();
+  #revision = vernacularFilesRevision();
   readonly #images = new Map<EClass, string | ComputedImage>();
   readonly #decorators = new Map<EClass, Decorator[]>();
   readonly #orders = new Map<EReference, TreeOrder>();
@@ -226,10 +227,12 @@ export class Presentation {
 
   /** A class's label template or function, its own or its nearest supertype's, or null. */
   labelOf(eClass: EClass): LabelTemplate | ComputedText | null {
+    this.#followFiles();
     return cached(this.#compiledLabels, eClass, () => this.#find(eClass, (c) => this.#ownLabel(c)));
   }
 
   tooltipOf(eClass: EClass): LabelTemplate | ComputedText | null {
+    this.#followFiles();
     return cached(this.#compiledTooltips, eClass, () => this.#find(eClass, (c) => this.#ownTooltip(c)));
   }
 
@@ -638,6 +641,15 @@ export class Presentation {
 
   isReadOnly(object: EObject, feature: EStructuralFeature): boolean {
     return this.readOnlyCondition(feature)?.test(object) ?? false;
+  }
+
+  /** Forgets what was compiled from files that have been loaded again or removed since. */
+  #followFiles(): void {
+    if (this.#revision !== vernacularFilesRevision()) {
+      this.#revision = vernacularFilesRevision();
+      this.#compiledLabels.clear();
+      this.#compiledTooltips.clear();
+    }
   }
 
   #file<T>(element: ENamedElement, setting: (settings: FileSettings) => T | null): T | null {

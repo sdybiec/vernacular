@@ -26,6 +26,7 @@ import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.find.FindMatch;
@@ -95,6 +96,7 @@ public class FindView extends ViewPart {
 			}
 		});
 		getSite().setSelectionProvider(viewer);
+		FilesFollower.follow(viewer.getControl(), viewer::refresh);
 		setContentDescription("Use Edit > Find to search the model.");
 	}
 

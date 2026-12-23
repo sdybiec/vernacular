@@ -15,6 +15,7 @@
  * A row's label can be dragged onto the navigator to move, copy or link its object there.
  */
 
+import type { DocumentChange } from "../document.ts";
 import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwood/core";
 
 import { cellText, columnHeader, Column } from "../columns.ts";
@@ -85,6 +86,14 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
     this.render();
   }
 
+  /** The model's files may give other columns: a cell being edited stops being, as its column may be gone. */
+  protected changed(change: DocumentChange): void {
+    if (change === "settings") {
+      this.#editing = null;
+    }
+    super.changed(change);
+  }
+
   /** The class whose columns the table shows: the rows' common class, or the first row's. */
   #rowType(): EClass | null {
     const first = this.#rows[0];
@@ -103,6 +112,7 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
       return;
     }
     const columns = model.columns.columnsOf(type);
+    this.#column = Math.min(this.#column, Math.max(0, columns.length - 1));
     const table = el("table", { role: "grid", "aria-label": this.#caption === "" ? model.presentation.pluralOf(type) : this.#caption });
     if (this.#caption !== "") {
       table.append(el("caption", {}, this.#caption));

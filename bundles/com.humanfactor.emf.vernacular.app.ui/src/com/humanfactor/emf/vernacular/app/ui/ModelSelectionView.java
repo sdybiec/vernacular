@@ -35,6 +35,7 @@ import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.part.ISetSelectionTarget;
 import org.eclipse.ui.part.ViewPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
@@ -135,6 +136,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 			}
 		};
 		getViewSite().getActionBars().getToolBarManager().add(pin);
+		FilesFollower.follow(viewer.getControl(), this::refresh);
 
 		getSite().getPage().addPostSelectionListener(selectionListener);
 		followCurrentSelection();
