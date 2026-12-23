@@ -138,7 +138,7 @@ public class ModelGrid {
 	/** Columns the user or {@link #restoreState} gave a width, which are no longer packed. */
 	private final Set<Column> sized = new HashSet<>();
 	private final ListRows rows;
-	private ValueEditors editors = ValueEditors.fromAnnotations();
+	private ValueEditors editors;
 
 	/**
 	 * Creates the grid, with no rows until {@link #setInput} is called and
@@ -165,6 +165,7 @@ public class ModelGrid {
 	 */
 	public ModelGrid(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns,
 			List<ColumnGroup> groups) {
+		this.editors = ValueEditors.of(domain);
 		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
 		this.groups = List.copyOf(groups);
@@ -271,8 +272,8 @@ public class ModelGrid {
 	}
 
 	/**
-	 * Sets how cells are edited; by default as {@link ValueEditors#fromAnnotations()}
-	 * chooses, the same as the property sheet.
+	 * Sets how cells are edited; by default as the
+	 * {@linkplain ValueEditors#of domain's} editors choose, the same as the property sheet.
 	 */
 	public void setValueEditors(ValueEditors editors) {
 		this.editors = Objects.requireNonNull(editors);

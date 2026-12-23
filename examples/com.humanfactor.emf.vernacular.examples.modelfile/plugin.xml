@@ -12,6 +12,6 @@
    <extension point="org.eclipse.ui.views">
       <view id="com.humanfactor.emf.vernacular.examples.modelfile.navigator" name="Model File" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator"/>
       <view id="com.humanfactor.emf.vernacular.examples.modelfile.classes" name="Classes" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses"/>
-      <view id="com.humanfactor.emf.vernacular.examples.modelfile.form" name="Form" class="com.humanfactor.emf.vernacular.examples.modelfile.ModelFileForm"/>
+      <view id="com.humanfactor.emf.vernacular.examples.modelfile.form" name="Form" class="com.humanfactor.emf.vernacular.app.ui.FormView"/>
    </extension>
 </plugin>

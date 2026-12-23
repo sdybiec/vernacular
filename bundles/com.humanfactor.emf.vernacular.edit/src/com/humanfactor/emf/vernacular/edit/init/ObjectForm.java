@@ -86,6 +86,7 @@ public final class ObjectForm {
 		this.object = Objects.requireNonNull(object, "object");
 		this.domain = Objects.requireNonNull(domain, "domain");
 		form = new InitializationForm(object, object, pages, adapterFactory);
+		form.setValueEditors(ValueEditors.of(domain));
 		form.setSetter(this::set);
 		form.setChangeable(feature -> object.eResource() == null || !domain.isReadOnly(object.eResource()));
 		adapter = new AdapterImpl() {
@@ -160,6 +161,7 @@ public final class ObjectForm {
 		return form.getValueEditors();
 	}
 
+	/** Sets how fields are edited; by default as the {@linkplain ValueEditors#of domain's} editors choose. */
 	public void setValueEditors(ValueEditors editors) {
 		form.setValueEditors(editors);
 	}

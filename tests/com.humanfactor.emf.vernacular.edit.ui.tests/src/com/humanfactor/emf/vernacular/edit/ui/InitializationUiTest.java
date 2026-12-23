@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.edit.ui;
 
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -398,5 +399,27 @@ class InitializationUiTest {
 		assertEquals(1, made.size());
 		assertEquals("New Novel", made.get(0).getWindowTitle());
 		assertEquals("Dune", m.books(library).get(0).eGet(m.bookTitle));
+	}
+
+	@Test
+	void wizardsFormsTablesAndPropertiesUseTheDomainsEditors() {
+		ValueEditors editors = ValueEditors.fromAnnotations();
+		domain.getCommands().setValueEditors(editors);
+		FillingAction action = new FillingAction(descriptor(m.book));
+		action.run();
+		assertSame(editors, action.forms.get(0).getValueEditors());
+
+		var columns = com.humanfactor.emf.vernacular.edit.ui.table.TableColumns.empty().getColumns(m.book);
+		assertSame(editors, new com.humanfactor.emf.vernacular.edit.ui.table.ModelTable(shell, domain, factory, columns)
+				.getValueEditors());
+		assertSame(editors, new com.humanfactor.emf.vernacular.edit.ui.table.ModelGrid(shell, domain, factory, columns)
+				.getValueEditors());
+		assertSame(editors, new com.humanfactor.emf.vernacular.edit.ui.table.ModelTreeTable(shell, domain, factory,
+				columns).getValueEditors());
+		assertSame(editors, new com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySheetPage(domain)
+				.getPropertySourceProvider().getEditors());
+		var form = com.humanfactor.emf.vernacular.edit.init.ObjectForm.of(herbert, domain, initialization, factory);
+		assertSame(editors, form.getValueEditors());
+		form.dispose();
 	}
 }

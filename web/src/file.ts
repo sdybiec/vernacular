@@ -42,6 +42,7 @@ import { ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences, preference, type Preference, type PreferenceKind } from "./preferences.ts";
 import { setValues, type SetValuesAction } from "./set-values.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
+import type { ModelCheck } from "./validation.ts";
 
 /** The extension of Vernacular model files. */
 export const FILE_EXTENSION = "vernacular";
@@ -55,6 +56,10 @@ export interface FileProblem {
   readonly uri: string | null;
   readonly severity: "error" | "warning";
   readonly message: string;
+  /** The setting in the file the problem is about, such as a column or a class's entry; null if the file couldn't be read. */
+  readonly object: EObject | null;
+  /** The feature of `object` that is wrong, or null if none is alone. */
+  readonly feature: EStructuralFeature | null;
 }
 
 /** Model files that can't be used: every mistake found, and any warnings. */
@@ -110,7 +115,7 @@ export async function readVernacularFile(source: VernacularFileSource): Promise<
   const set = new ResourceSet();
   set.packageRegistry.register(ePackage);
   const resource = set.createResource(source.uri);
-  const fail = (message: string) => new VernacularFileError([{ uri: source.uri, severity: "error", message }]);
+  const fail = (message: string) => new VernacularFileError([{ uri: source.uri, severity: "error", message, object: null, feature: null }]);
   try {
     loadXmi(resource, source.contents);
   } catch (e) {
@@ -174,6 +179,44 @@ export function registerValidVernacularFiles(ePackage: EPackage, models: readonl
   const settings = checkerOf(ePackage, models).validResult();
   settings.register();
   return settings;
+}
+
+/**
+ * What is wrong in model files, the errors first, without registering them. Each problem names the object and feature it
+ * is about, so an app that edits a file can show it there.
+ */
+export function vernacularFileProblems(ePackage: EPackage, models: readonly VernacularFileModel[]): FileProblem[] {
+  return checkerOf(ePackage, models).problems();
+}
+
+/** What an open model file describes: the package, and the file's URI and translations. */
+export interface DescribedFile extends Omit<VernacularFileModel, "model"> {
+  readonly ePackage: EPackage;
+}
+
+/**
+ * Checks a model file that is itself the open document, so an app that edits one shows each mistake on the setting it is
+ * in: `rules.addModelCheck(vernacularFileCheck(() => ({ ePackage, uri: null })))`.
+ *
+ * @param describes what the file describes, since a file doesn't say where its model is; null checks nothing
+ */
+export function vernacularFileCheck(describes: (model: EObject) => DescribedFile | null): ModelCheck {
+  return (root) => {
+    const described = root.eClass().ePackage?.nsURI === FILE_NS_URI && root.eClass().name === "VernacularModel"
+      ? describes(root)
+      : null;
+    if (described === null) {
+      return [];
+    }
+    const { ePackage, uri, translations } = described;
+    return vernacularFileProblems(ePackage, [{ model: root, uri, translations }]).map((problem) => ({
+      severity: problem.severity,
+      message: problem.message.charAt(0).toUpperCase() + problem.message.slice(1),
+      object: problem.object ?? root,
+      feature: problem.feature,
+      rule: "vernacular.file",
+    }));
+  };
 }
 
 function checkerOf(ePackage: EPackage, models: readonly VernacularFileModel[]): FileChecker {
@@ -647,6 +690,8 @@ class FileChecker {
   readonly #settings: ((result: FileSettings) => void)[] = [];
   #file: string | null = null;
   #translations: Map<string, string>[] = [];
+  #at: EObject | null = null;
+  #atFeature: string | null = null;
 
   constructor(ePackage: EPackage) {
     this.#ePackage = ePackage;
@@ -659,10 +704,10 @@ class FileChecker {
     this.#translations = translations.map(parseProperties);
     const packageURI = str(model, "packageURI");
     if (packageURI !== this.#base) {
-      this.#error(`describes package ${quote(packageURI)}, not ${quote(this.#base)}`);
+      this.#error(model, "packageURI", `describes package ${quote(packageURI)}, not ${quote(this.#base)}`);
       return;
     }
-    this.#checkVersion(str(model, "modelVersion"));
+    this.#checkVersion(model);
     this.#classEntries(model, "language", (entry, eClass) => this.#addLanguage(entry, eClass));
     this.#classEntries(model, "icons", (entry, eClass) => this.#addIcons(entry, eClass));
     this.#classEntries(model, "navigation", (entry, eClass) => this.#addNavigation(entry, eClass));
@@ -686,9 +731,9 @@ class FileChecker {
       const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
       if (!(classifier instanceof EEnum)) {
         const enums = (items(this.#ePackage.eClassifiers) as ENamedElement[]).filter((each) => each instanceof EEnum);
-        this.#error(`there is no enumeration ${quote(name)} in ${this.#ePackage.name}${suggestion(name, enums)}`);
+        this.#error(entry, "name", `there is no enumeration ${quote(name)} in ${this.#ePackage.name}${suggestion(name, enums)}`);
       } else if (enumNames.has(name!)) {
-        this.#error(`enumeration ${name} has two entries`);
+        this.#error(entry, "name", `enumeration ${name} has two entries`);
       } else {
         enumNames.add(name!);
         this.#addEnum(entry, classifier);
@@ -702,14 +747,14 @@ class FileChecker {
 
   result(): FileSettings {
     if (this.#problems.length > 0) {
-      throw new VernacularFileError([...this.#problems, ...this.#warnings]);
+      throw new VernacularFileError(this.problems());
     }
     return this.validResult();
   }
 
   /** What is right, with everything found wrong listed. */
   validResult(): FileSettings {
-    const result = new FileSettings(this.#ePackage, [...this.#problems, ...this.#warnings]);
+    const result = new FileSettings(this.#ePackage, this.problems());
     this.#settings.forEach((put) => put(result));
     return result;
   }
@@ -725,35 +770,49 @@ class FileChecker {
     this.#settings.push(put);
   }
 
-  #error(message: string): void {
-    this.#problems.push({ uri: this.#file, severity: "error", message });
+  /** Reports a mistake in a setting, about one of its features unless that is null. */
+  #error(about: EObject, feature: string | null, message: string): void {
+    this.#problems.push(this.#problem("error", about, feature, message));
   }
 
-  #warning(message: string): void {
-    this.#warnings.push({ uri: this.#file, severity: "warning", message });
+  #warning(about: EObject, feature: string | null, message: string): void {
+    this.#warnings.push(this.#problem("warning", about, feature, message));
+  }
+
+  #problem(severity: FileProblem["severity"], object: EObject, feature: string | null, message: string): FileProblem {
+    const named = feature === null ? null : object.eClass().getEStructuralFeature(feature);
+    return { uri: this.#file, severity, message, object, feature: named ?? null };
+  }
+
+  /** Everything wrong, the errors first. */
+  problems(): FileProblem[] {
+    return [...this.#problems, ...this.#warnings];
   }
 
   #classes(): EClass[] {
     return (items(this.#ePackage.eClassifiers) as unknown[]).filter((each): each is EClass => each instanceof EClass);
   }
 
-  #checkVersion(fileVersion: string | null): void {
+  #checkVersion(model: EObject): void {
+    const fileVersion = str(model, "modelVersion");
     if (this.#version === null || fileVersion === null || fileVersion.trim() === "") {
       return;
     }
     const order = compareVersions(fileVersion.trim(), this.#version);
     if (order < 0) {
       this.#warning(
+        model,
+        "modelVersion",
         `was checked against model version ${fileVersion.trim()}, but the model is at ${this.#version}; update it with ` +
           "ModelEvolution.updateFile, which renames what the model renamed",
       );
     } else if (order > 0) {
-      this.#error(`is for model version ${fileVersion.trim()}, newer than the model's ${this.#version}`);
+      this.#error(model, "modelVersion", `is for model version ${fileVersion.trim()}, newer than the model's ${this.#version}`);
     }
   }
 
   /** A name or description as shown: the text itself, or for `%key` the key's translation; a missing one is reported. */
-  #text(what: string, value: string | null): string | null {
+  #text(about: EObject, feature: string, what: string, value: string | null): string | null {
     let text = blankToNull(value);
     if (text === null) {
       return null;
@@ -767,11 +826,11 @@ class FileChecker {
       ? "a properties file"
       : `${this.#file.slice(this.#file.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "")}.properties`;
     if (key === "") {
-      this.#error(`${what}: '%' names no key`);
+      this.#error(about, feature, `${what}: '%' names no key`);
       return null;
     }
     if (this.#translations.length === 0) {
-      this.#error(`${what} uses ${text}, but there is no ${fileName} beside the file`);
+      this.#error(about, feature, `${what} uses ${text}, but there is no ${fileName} beside the file`);
       return null;
     }
     for (const properties of this.#translations) {
@@ -780,23 +839,23 @@ class FileChecker {
         return translated;
       }
     }
-    this.#error(`${what}: ${fileName} has no key ${quote(key)}`);
+    this.#error(about, feature, `${what}: ${fileName} has no key ${quote(key)}`);
     return null;
   }
 
-  #names(element: ENamedElement, what: string, displayName: string | null, description: string | null): void {
-    const name = this.#text(`${what}'s name`, displayName);
+  #names(element: ENamedElement, what: string, entry: EObject): void {
+    const name = this.#text(entry, "displayName", `${what}'s name`, str(entry, "displayName"));
     if (name !== null) {
       this.#setting((result) => result.names.set(element, name));
     }
-    const help = this.#text(`${what}'s description`, description);
+    const help = this.#text(entry, "description", `${what}'s description`, str(entry, "description"));
     if (help !== null) {
       this.#setting((result) => result.descriptions.set(element, help));
     }
   }
 
   /** An image path resolved against the file; the browser can't check it is there. */
-  #image(where: string, path: string): string | null {
+  #image(about: EObject, feature: string, where: string, path: string): string | null {
     try {
       return this.#file === null ? new URL(path.trim()).href : new URL(path.trim(), this.#file).href;
     } catch {
@@ -805,7 +864,7 @@ class FileChecker {
         const base = this.#file === null ? "" : this.#file.slice(0, this.#file.lastIndexOf("/") + 1);
         return base + path.trim();
       }
-      this.#error(`${where}: ${quote(path)} is not a path or URI`);
+      this.#error(about, feature, `${where}: ${quote(path)} is not a path or URI`);
       return null;
     }
   }
@@ -816,12 +875,12 @@ class FileChecker {
       const name = str(literalEntry, "name");
       const literal = name === null ? null : eEnum.getEEnumLiteral(name);
       if (literal === null) {
-        this.#error(`${eEnum.name} has no value ${quote(name)}${suggestion(name, items(eEnum.eLiterals) as EEnumLiteral[])}`);
+        this.#error(literalEntry, "name", `${eEnum.name} has no value ${quote(name)}${suggestion(name, items(eEnum.eLiterals) as EEnumLiteral[])}`);
       } else if (literalNames.has(name!)) {
-        this.#error(`${eEnum.name}.${name} has two entries`);
+        this.#error(literalEntry, "name", `${eEnum.name}.${name} has two entries`);
       } else {
         literalNames.add(name!);
-        this.#names(literal, `${eEnum.name}.${name}`, str(literalEntry, "displayName"), str(literalEntry, "description"));
+        this.#names(literal, `${eEnum.name}.${name}`, literalEntry);
       }
     }
   }
@@ -829,11 +888,11 @@ class FileChecker {
   #addPreference(entry: EObject, names: Set<string>): void {
     const name = str(entry, "name");
     if (!isPreferenceName(name)) {
-      this.#error(`preference ${quote(name)}: a preference's name must be an identifier`);
+      this.#error(entry, "name", `preference ${quote(name)}: a preference's name must be an identifier`);
       return;
     }
     if (names.has(name)) {
-      this.#error(`preference ${name} has two entries`);
+      this.#error(entry, "name", `preference ${name} has two entries`);
       return;
     }
     names.add(name);
@@ -843,13 +902,13 @@ class FileChecker {
         name,
         kind ?? "boolean",
         blankToNull(str(entry, "defaultValue")),
-        this.#text(`preference ${name} label`, str(entry, "label")),
+        this.#text(entry, "label", `preference ${name} label`, str(entry, "label")),
         blankToNull(str(entry, "category")),
         items(entry.eGet("choices")) as string[],
       );
       this.#setting((result) => result.preferences.push(declared));
     } catch (e) {
-      this.#error((e as Error).message);
+      this.#error(entry, null, (e as Error).message);
     }
   }
 
@@ -860,9 +919,9 @@ class FileChecker {
       const name = str(entry, "name");
       const classifier = name === null ? null : this.#ePackage.getEClassifier(name);
       if (!(classifier instanceof EClass)) {
-        this.#error(`there is no class ${quote(name)} in ${this.#ePackage.name}${suggestion(name, this.#classes())}`);
+        this.#error(entry, "name", `there is no class ${quote(name)} in ${this.#ePackage.name}${suggestion(name, this.#classes())}`);
       } else if (names.has(name!)) {
-        this.#error(`class ${name} has two ${context} entries`);
+        this.#error(entry, "name", `class ${name} has two ${context} entries`);
       } else {
         names.add(name!);
         add(entry, classifier);
@@ -882,12 +941,12 @@ class FileChecker {
       const name = str(entry, "name");
       const feature = name === null ? null : eClass.getEStructuralFeature(name);
       if (feature === null) {
-        this.#error(`${eClass.name} has no feature ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
+        this.#error(entry, "name", `${eClass.name} has no feature ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
       } else if (feature.eContainingClass !== eClass) {
         const owner = feature.eContainingClass?.name;
-        this.#error(`${eClass.name}.${name} is declared by ${owner}: set it in ${owner}'s entry`);
+        this.#error(entry, "name", `${eClass.name}.${name} is declared by ${owner}: set it in ${owner}'s entry`);
       } else if (names.has(name!)) {
-        this.#error(`${eClass.name}.${name} has two ${context} entries`);
+        this.#error(entry, "name", `${eClass.name}.${name} has two ${context} entries`);
       } else {
         names.add(name!);
         add(entry, feature);
@@ -897,8 +956,8 @@ class FileChecker {
 
   #addLanguage(entry: EObject, eClass: EClass): void {
     const className = eClass.name!;
-    this.#names(eClass, className, str(entry, "displayName"), str(entry, "description"));
-    const plural = this.#text(`${className}'s plural name`, str(entry, "pluralName"));
+    this.#names(eClass, className, entry);
+    const plural = this.#text(entry, "pluralName", `${className}'s plural name`, str(entry, "pluralName"));
     if (plural !== null) {
       this.#setting((result) => result.plurals.set(eClass, plural));
     }
@@ -912,19 +971,19 @@ class FileChecker {
           LabelTemplate.compile(template, eClass);
           this.#setting((result) => result[map].set(eClass, template));
         } catch (e) {
-          this.#error(`${className}'s ${what}: ${(e as Error).message}`);
+          this.#error(entry, key, `${className}'s ${what}: ${(e as Error).message}`);
         }
       }
     }
     this.#featureEntries(entry, "language", eClass, (featureEntry, feature) =>
-      this.#names(feature, `${className}.${feature.name}`, str(featureEntry, "displayName"), str(featureEntry, "description"))
+      this.#names(feature, `${className}.${feature.name}`, featureEntry)
     );
   }
 
   #addIcons(entry: EObject, eClass: EClass): void {
     const image = blankToNull(str(entry, "image"));
     if (image !== null) {
-      const url = this.#image(`${eClass.name}'s image`, image);
+      const url = this.#image(entry, "image", `${eClass.name}'s image`, image);
       if (url !== null) {
         this.#setting((result) => result.images.set(eClass, url));
       }
@@ -946,15 +1005,15 @@ class FileChecker {
       const checked: TreeFilter[] = [];
       for (const filter of filters) {
         const where = `${className}'s filter ${quote(str(filter, "name"))}`;
-        const name = this.#text(`${where}'s name`, str(filter, "name"));
+        const name = this.#text(filter, "name", `${where}'s name`, str(filter, "name"));
         if (name === null) {
-          this.#error(`${className}'s filter has no name`);
+          this.#error(filter, "name", `${className}'s filter has no name`);
           continue;
         }
         try {
           checked.push(TreeFilter.when(name, eClass, str(filter, "condition") ?? "", filter.eGet("on") === true));
         } catch (e) {
-          this.#error(`${where}: ${(e as Error).message}`);
+          this.#error(filter, "condition", `${where}: ${(e as Error).message}`);
         }
       }
       this.#sound(checked, (result, sound) => result.filters.set(eClass, sound));
@@ -1001,15 +1060,15 @@ class FileChecker {
     const checked: SetValuesAction[] = [];
     for (const action of actions) {
       const where = `${className}'s action ${quote(str(action, "label"))}`;
-      const actionLabel = this.#text(`${where}'s label`, str(action, "label"));
+      const actionLabel = this.#text(action, "label", `${where}'s label`, str(action, "label"));
       if (actionLabel === null) {
-        this.#error(`${className}'s action has no label`);
+        this.#error(action, "label", `${className}'s action has no label`);
         continue;
       }
       try {
         checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
       } catch (e) {
-        this.#error(`${where}: ${(e as Error).message}`);
+        this.#error(action, null, `${where}: ${(e as Error).message}`);
       }
     }
     this.#sound(checked, (result, sound) => result.actions.set(eClass, sound));
@@ -1020,44 +1079,57 @@ class FileChecker {
     const names = new Set<string>();
     for (const entry of entries) {
       const where = `${eClass.name}'s diagram ${quote(str(entry, "name"))}`;
-      const name = this.#text(`${where}'s name`, str(entry, "name"));
+      const name = this.#text(entry, "name", `${where}'s name`, str(entry, "name"));
       if (name === null) {
         if (blankToNull(str(entry, "name")) === null) {
-          this.#error(`${eClass.name}'s diagram has no name`);
+          this.#error(entry, "name", `${eClass.name}'s diagram has no name`);
         }
         continue;
       }
       if (names.has(name)) {
-        this.#error(`${where} is declared twice`);
+        this.#error(entry, "name", `${where} is declared twice`);
         continue;
       }
       names.add(name);
+      this.#reading(entry, null);
       try {
         const builder: DiagramBuilder = DiagramDefinition.on(eClass, name)
           .layout(Diagrams.layout(literal(entry, "layout") ?? "tree"));
         for (const node of list(entry, "nodes")) {
+          this.#reading(node, "path");
           builder.node(str(node, "path") ?? "", (configure) => this.#node(configure, node));
         }
         for (const edge of list(entry, "edges")) {
-          builder.edge(this.#diagramClass(str(edge, "source")), str(edge, "reference") ?? "",
-            (configure) => this.#edge(configure, edge));
+          this.#reading(edge, "source");
+          const source = this.#diagramClass(str(edge, "source"));
+          this.#reading(edge, "reference");
+          builder.edge(source, str(edge, "reference") ?? "", (configure) => this.#edge(configure, edge));
         }
+        this.#reading(entry, null);
         checked.push(builder.build());
       } catch (e) {
-        this.#error(`${where}: ${(e as Error).message}`);
+        this.#error(this.#at!, this.#atFeature, `${where}: ${(e as Error).message}`);
       }
     }
     this.#sound(checked, (result, sound) => result.diagrams.set(eClass, sound));
   }
 
+  /** Notes the setting being read into a diagram, which a mistake thrown there is about. */
+  #reading(object: EObject, feature: string | null): void {
+    this.#at = object;
+    this.#atFeature = feature;
+  }
+
   #node(node: NodeBuilder, entry: EObject): void {
     if (blankToNull(str(entry, "type")) !== null) {
+      this.#reading(entry, "type");
       node.type(this.#diagramClass(str(entry, "type")));
     }
     const tool = entry.eGet("tool");
     if (typeof tool === "boolean") {
       node.tool(tool);
     }
+    this.#reading(entry, null);
     node.style(Style.of({
       shape: oneOf(NODE_SHAPES, literal(entry, "shape")) ?? "rectangle",
       width: number(entry, "width"),
@@ -1066,9 +1138,13 @@ class FileChecker {
       background: str(entry, "background"),
     }));
     for (const style of list(entry, "styles")) {
-      node.when(styleCondition(style), styleOf(style));
+      this.#reading(style, null);
+      const look = styleOf(style);
+      this.#reading(style, "condition");
+      node.when(styleCondition(style), look);
     }
     for (const nested of list(entry, "nodes")) {
+      this.#reading(nested, "path");
       node.node(str(nested, "path") ?? "", (configure) => this.#node(configure, nested));
     }
   }
@@ -1078,6 +1154,7 @@ class FileChecker {
     if (typeof tool === "boolean") {
       edge.tool(tool);
     }
+    this.#reading(entry, null);
     edge.style(Style.of({
       lineStyle: oneOf(LINE_STYLES, literal(entry, "lineStyle")) ?? "solid",
       lineWidth: number(entry, "lineWidth"),
@@ -1085,7 +1162,10 @@ class FileChecker {
       foreground: str(entry, "foreground"),
     }));
     for (const style of list(entry, "styles")) {
-      edge.when(styleCondition(style), styleOf(style));
+      this.#reading(style, null);
+      const look = styleOf(style);
+      this.#reading(style, "condition");
+      edge.when(styleCondition(style), look);
     }
   }
 
@@ -1110,14 +1190,14 @@ class FileChecker {
       try {
         condition = Condition.parse(eClass, conditionText ?? "");
       } catch (e) {
-        this.#error(`${where}: ${(e as Error).message}`);
+        this.#error(entry, "condition", `${where}: ${(e as Error).message}`);
       }
       let image: string | null = null;
       const path = blankToNull(str(entry, "image"));
       if (path === null) {
-        this.#error(`${where} has no image`);
+        this.#error(entry, "image", `${where} has no image`);
       } else {
-        image = this.#image(`${where}'s image`, path);
+        image = this.#image(entry, "image", `${where}'s image`, path);
       }
       if (condition === null || image === null) {
         continue;
@@ -1133,13 +1213,15 @@ class FileChecker {
     tabs.forEach((tab, i) => {
       const names = items(tab.eGet("references")) as string[];
       if (names.length === 0) {
-        this.#error(`${eClass.name}'s navigator tab ${i + 1} shows no references`);
+        this.#error(tab, "references", `${eClass.name}'s navigator tab ${i + 1} shows no references`);
       }
       const references: EReference[] = [];
       for (const name of names) {
         const feature = eClass.getEStructuralFeature(name);
         if (!(feature instanceof EReference) || !feature.containment) {
           this.#error(
+            tab,
+            "references",
             `${eClass.name}'s navigator: ${quote(name)} is not a containment reference${suggestion(name, eClass.eAllContainments)}`,
           );
         } else {
@@ -1170,7 +1252,7 @@ class FileChecker {
       if (name !== null && (name.includes(".") || name.startsWith("^"))) {
         const problem = pathProblem(rowClasses, name);
         if (problem !== null) {
-          this.#error(`${eClass.name}'s ${what}: in '${name}', ${problem}`);
+          this.#error(column, "feature", `${eClass.name}'s ${what}: in '${name}', ${problem}`);
         } else {
           checked.push({ kind: "feature", feature: name });
         }
@@ -1181,7 +1263,7 @@ class FileChecker {
         const owner = rowClasses.length === 1 && rowClasses[0] === eClass
           ? `${eClass.name} has no feature `
           : `nothing below ${eClass.name} has a feature `;
-        this.#error(`${eClass.name}'s ${what}: ${owner}${quote(name)}${suggestion(name, candidates)}`);
+        this.#error(column, "feature", `${eClass.name}'s ${what}: ${owner}${quote(name)}${suggestion(name, candidates)}`);
       } else {
         checked.push({ kind: "feature", feature: name });
       }
@@ -1200,26 +1282,26 @@ class FileChecker {
       const features = items(page.eGet("features")) as string[];
       const sections = list(page, "sections");
       if (features.length === 0 && sections.length === 0) {
-        this.#error(`${where} has no features or sections`);
+        this.#error(page, "features", `${where} has no features or sections`);
       }
       return {
         title: str(page, "title"),
-        features: features.filter((name) => this.#pageFeature(eClass, name, kind)),
-        condition: this.#pageCondition(where, eClass, str(page, "condition")),
+        features: features.filter((name) => this.#pageFeature(page, "features", eClass, name, kind)),
+        condition: this.#pageCondition(page, "condition", where, eClass, str(page, "condition")),
         sections: sections.map((section, j): SectionSettings => {
           const inSection = `${where}'s section ${j + 1}`;
           const fields = list(section, "fields");
           const columns = Number(section.eGet("columns") ?? 1);
           if (fields.length === 0) {
-            this.#error(`${inSection} has no fields`);
+            this.#error(section, "fields", `${inSection} has no fields`);
           }
           if (columns < 1) {
-            this.#error(`${inSection} needs at least one column`);
+            this.#error(section, "columns", `${inSection} needs at least one column`);
           }
           return {
             title: str(section, "title"),
             columns: Math.max(1, columns),
-            condition: this.#pageCondition(inSection, eClass, str(section, "condition")),
+            condition: this.#pageCondition(section, "condition", inSection, eClass, str(section, "condition")),
             fields: fields.flatMap((field) => this.#pageField(field, inSection, eClass, kind) ?? []),
           };
         }).filter((section) => section.fields.length > 0),
@@ -1232,7 +1314,7 @@ class FileChecker {
   #pageField(field: EObject, inSection: string, eClass: EClass, kind: string): FieldSettings | null {
     const name = blankToNull(str(field, "feature"))?.trim() ?? null;
     if (name === null) {
-      this.#error(`${inSection} has a field with no feature`);
+      this.#error(field, "feature", `${inSection} has a field with no feature`);
       return null;
     }
     let ok = true;
@@ -1240,21 +1322,21 @@ class FileChecker {
       try {
         ModelPath.parse(eClass, name);
       } catch (e) {
-        this.#error(`${eClass.name}'s ${kind}: ${(e as Error).message}`);
+        this.#error(field, "feature", `${eClass.name}'s ${kind}: ${(e as Error).message}`);
         ok = false;
       }
     } else {
-      ok = this.#pageFeature(eClass, name, kind);
+      ok = this.#pageFeature(field, "feature", eClass, name, kind);
     }
     const inField = `${inSection}'s field ${quote(name)}`;
-    const condition = this.#pageCondition(inField, eClass, str(field, "condition"));
-    const enabledWhen = this.#pageCondition(`${inField}'s enabledWhen`, eClass, str(field, "enabledWhen"));
+    const condition = this.#pageCondition(field, "condition", inField, eClass, str(field, "condition"));
+    const enabledWhen = this.#pageCondition(field, "enabledWhen", `${inField}'s enabledWhen`, eClass, str(field, "enabledWhen"));
     const widget = blankToNull(str(field, "widget"));
     const settings: FieldSettings = {
       feature: name,
-      widget: this.#editorName(`${inField}'s widget`, widget) ? widget?.trim() ?? null : null,
-      label: this.#text(`${inField}'s label`, str(field, "label")),
-      help: this.#text(`${inField}'s help`, str(field, "help")),
+      widget: this.#editorName(field, "widget", `${inField}'s widget`, widget) ? widget?.trim() ?? null : null,
+      label: this.#text(field, "label", `${inField}'s label`, str(field, "label")),
+      help: this.#text(field, "help", `${inField}'s help`, str(field, "help")),
       condition,
       enabledWhen,
     };
@@ -1262,14 +1344,14 @@ class FileChecker {
   }
 
   /** Checks a feature named on a wizard or form page; reports it and returns false if it can't be filled in. */
-  #pageFeature(eClass: EClass, name: string, kind: string): boolean {
+  #pageFeature(about: EObject, setting: string, eClass: EClass, name: string, kind: string): boolean {
     const feature = eClass.getEStructuralFeature(name);
     if (feature === null) {
-      this.#error(`${eClass.name}'s ${kind}: no feature named ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
+      this.#error(about, setting, `${eClass.name}'s ${kind}: no feature named ${quote(name)}${suggestion(name, eClass.eAllStructuralFeatures)}`);
       return false;
     }
     if (kind === "form" ? !shownOnForms(feature) : !fillsInPage(feature)) {
-      this.#error(kind === "form"
+      this.#error(about, setting, kind === "form"
         ? `${eClass.name}'s form: ${quote(name)} cannot be shown on a form: only changeable attributes and non-containment references can`
         : `${eClass.name}'s ${kind}: ${quote(name)} cannot be filled in: only changeable, single-valued attributes and references can`);
       return false;
@@ -1278,7 +1360,13 @@ class FileChecker {
   }
 
   /** A page's, section's or field's condition, or null if it has none or it is wrong. */
-  #pageCondition(where: string, eClass: EClass, condition: string | null): string | null {
+  #pageCondition(
+    about: EObject,
+    feature: string,
+    where: string,
+    eClass: EClass,
+    condition: string | null,
+  ): string | null {
     if (blankToNull(condition) === null) {
       return null;
     }
@@ -1286,13 +1374,13 @@ class FileChecker {
       Condition.parse(eClass, condition!);
       return condition;
     } catch (e) {
-      this.#error(`${where}'s condition ${quote(condition)}: ${(e as Error).message}`);
+      this.#error(about, feature, `${where}'s condition ${quote(condition)}: ${(e as Error).message}`);
       return null;
     }
   }
 
   /** Checks a value editor's name: a `file:` name must list file name patterns. Others are looked up when used. */
-  #editorName(where: string, name: string | null): boolean {
+  #editorName(about: EObject, feature: string, where: string, name: string | null): boolean {
     if (name === null) {
       return true;
     }
@@ -1300,7 +1388,7 @@ class FileChecker {
       filePatterns(name);
       return true;
     } catch (e) {
-      this.#error(`${where}: ${(e as Error).message}`);
+      this.#error(about, feature, `${where}: ${(e as Error).message}`);
       return false;
     }
   }
@@ -1313,7 +1401,7 @@ class FileChecker {
     const partitioning = entry.eGet("partitioning") as EObject | null;
     if (grouping !== null || partitioning !== null) {
       if (!groupable) {
-        this.#error(`${name}: only many-valued containment references can be grouped or partitioned`);
+        this.#error(entry, grouping !== null ? "grouping" : "partitioning", `${name}: only many-valued containment references can be grouped or partitioned`);
       } else {
         if (grouping !== null) {
           const checked = { grouped: grouping.eGet("grouped") === true, label: str(grouping, "label") };
@@ -1324,14 +1412,14 @@ class FileChecker {
           if (kind === "FixedSizePartitions") {
             const size = Number(partitioning.eGet("size") ?? 0);
             if (size < 1) {
-              this.#error(`${name}: partitions must hold at least 1 value, not ${size}`);
+              this.#error(partitioning, "size", `${name}: partitions must hold at least 1 value, not ${size}`);
             } else {
               this.#setting((result) => result.partitionings.set(feature, { kind: "fixed", size }));
             }
           } else if (kind === "ClassifiedPartitions") {
             const classifier = blankToNull(str(partitioning, "classifier"));
             if (classifier === null) {
-              this.#error(`${name}: partitioning by classifier names no classifier`);
+              this.#error(partitioning, "classifier", `${name}: partitioning by classifier names no classifier`);
             } else {
               this.#setting((result) => result.partitionings.set(feature, { kind: "classified", classifier: classifier.trim() }));
             }
@@ -1345,13 +1433,13 @@ class FileChecker {
     if (order !== null) {
       const where = `${name}'s order`;
       if (!(feature instanceof EReference) || !feature.many || feature.eReferenceType === null) {
-        this.#error(`${where}: only a many-valued reference's values can be ordered`);
+        this.#error(entry, "order", `${where}: only a many-valued reference's values can be ordered`);
       } else {
         try {
           TreeOrder.parse(feature.eReferenceType, order);
           this.#setting((result) => result.orders.set(feature, order.trim()));
         } catch (e) {
-          this.#error(`${where}: ${(e as Error).message}`);
+          this.#error(entry, "order", `${where}: ${(e as Error).message}`);
         }
       }
     }
@@ -1361,7 +1449,7 @@ class FileChecker {
   #addEditing(entry: EObject, feature: EStructuralFeature): void {
     const name = `${feature.eContainingClass!.name}.${feature.name}`;
     const editor = blankToNull(str(entry, "editor"));
-    if (editor !== null && this.#editorName(`${name}'s editor`, editor)) {
+    if (editor !== null && this.#editorName(entry, "editor", `${name}'s editor`, editor)) {
       this.#setting((result) => result.editors.set(feature, editor.trim()));
     }
     const readOnlyWhen = blankToNull(str(entry, "readOnlyWhen"));
@@ -1370,7 +1458,7 @@ class FileChecker {
         Condition.parse(feature.eContainingClass!, readOnlyWhen);
         this.#setting((result) => result.readOnlyWhen.set(feature, readOnlyWhen.trim()));
       } catch (e) {
-        this.#error(`${name}'s readOnlyWhen: ${(e as Error).message}`);
+        this.#error(entry, "readOnlyWhen", `${name}'s readOnlyWhen: ${(e as Error).message}`);
       }
     }
   }

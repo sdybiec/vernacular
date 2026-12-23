@@ -9,6 +9,16 @@
  */
 package com.humanfactor.emf.vernacular.app.tests;
 
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.common.command.CompoundCommand;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.List;
+import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
+import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.ClassLanguage;
+import com.humanfactor.emf.vernacular.app.VernacularFileCheck;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -99,5 +109,51 @@ class DocumentValidationTest {
 		document.open(file("a.library"));
 		EObject reopened = m.books(document.getRoot()).get(0);
 		assertEquals(Diagnostic.ERROR, tracker.getSeverity(reopened), "the reopened model is validated too");
+	}
+
+	@Test
+	void aCommandIsValidatedOnceAtItsEnd() {
+		AtomicInteger checks = new AtomicInteger();
+		document.enableValidation(new VernacularValidator(new ValidatorRegistry().registerModelCheck(root -> {
+			checks.incrementAndGet();
+			return List.of();
+		})));
+		document.createNew(file("a.library"));
+		EditingDomain domain = document.getEditingDomain();
+		checks.set(0);
+		CompoundCommand command = new CompoundCommand();
+		for (int i = 0; i < 5; i++) {
+			command.append(AddCommand.create(domain, document.getRoot(), m.libraryBooks, m.newBook("Book " + i)));
+		}
+		domain.getCommandStack().execute(command);
+		assertEquals(1, checks.get());
+		domain.getCommandStack().undo();
+		assertEquals(2, checks.get());
+	}
+
+	@Test
+	void anOpenModelFilesMistakesAreOnItsSettings() {
+		org.eclipse.emf.ecore.EPackage described = m.library.getEPackage();
+		VernacularPackage p = VernacularPackage.eINSTANCE;
+		EPackage[] target = { described };
+		VernacularFileCheck check = new VernacularFileCheck(() -> target[0]);
+		VernacularModel model = VernacularFactory.eINSTANCE.createVernacularModel();
+		model.setPackageURI(com.humanfactor.emf.vernacular.edit.file.VernacularFiles.packageURI(described));
+		ClassLanguage book = VernacularFactory.eINSTANCE.createClassLanguage();
+		book.setName("Bok");
+		model.getLanguage().add(book);
+		List<RuleDiagnostic> problems = check.check(model);
+		assertEquals(1, problems.size());
+		assertSame(book, problems.get(0).getObject());
+		assertSame(p.getClassEntry_Name(), problems.get(0).getFeature());
+		assertEquals(Diagnostic.ERROR, problems.get(0).getSeverity());
+		assertEquals(0, problems.get(0).getMessage().indexOf("There is no class 'Bok'"), problems.get(0).getMessage());
+
+		book.setName("Book");
+		assertEquals(List.of(), check.check(model));
+		book.setName("Bok");
+		target[0] = null;
+		assertEquals(List.of(), check.check(model), "nothing to check against");
+		assertEquals(List.of(), check.check(m.newLibrary("City")), "not a model file");
 	}
 }

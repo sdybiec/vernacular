@@ -73,7 +73,7 @@ public class ModelTreeTable {
 	private final List<SortKey> sortOrder = new ArrayList<>();
 	private final AdapterFactoryContentProvider contentProvider;
 	private EObject root;
-	private ValueEditors editors = ValueEditors.fromAnnotations();
+	private ValueEditors editors;
 
 	private final Cells.CellText cellText = new Cells.CellText() {
 		@Override
@@ -105,6 +105,7 @@ public class ModelTreeTable {
 	 *                       cell editors, usually the editing domain's
 	 */
 	public ModelTreeTable(Composite parent, EditingDomain domain, AdapterFactory adapterFactory, List<Column> columns) {
+		this.editors = ValueEditors.of(domain);
 		this.cells = new Cells(domain, adapterFactory, this::getValueEditors);
 		this.columns = List.copyOf(columns);
 		if (this.columns.isEmpty()) {
@@ -137,8 +138,8 @@ public class ModelTreeTable {
 	}
 
 	/**
-	 * Sets how cells are edited; by default as {@link ValueEditors#fromAnnotations()}
-	 * chooses, the same as the property sheet.
+	 * Sets how cells are edited; by default as the
+	 * {@linkplain ValueEditors#of domain's} editors choose, the same as the property sheet.
 	 */
 	public void setValueEditors(ValueEditors editors) {
 		this.editors = Objects.requireNonNull(editors);

@@ -34,6 +34,6 @@ public class ModelFilePerspective extends ModelPerspective {
 
 	@Override
 	protected List<String> getBottomViewIds() {
-		return List.of(ModelFileForm.ID, IPageLayout.ID_PROP_SHEET, ProblemsView.ID);
+		return List.of(ModelFile.FORM_ID, IPageLayout.ID_PROP_SHEET, ProblemsView.ID);
 	}
 }

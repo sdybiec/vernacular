@@ -90,6 +90,7 @@ public final class <%=className%>
 <%}%>
 			document.setBehavior(<%=ApplicationNames.customizationClassName(genModel)%>.createBehavior());
 			document.setInteraction(<%=ApplicationNames.customizationClassName(genModel)%>.createInteraction());
+			document.setValueEditors(<%=ApplicationNames.customizationClassName(genModel)%>.createValueEditors());
 			<%=ApplicationNames.customizationClassName(genModel)%>.configure(document);
 		}
 		return document;

@@ -602,6 +602,9 @@ class VernacularFilesTest {
 				() -> VernacularFiles.register(shop, model));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
 		assertEquals(8, messages.size(), String.join("\n", messages));
+		assertEquals(List.of("ClassLanguage.name", "ClassLanguage.label", "NavigatorTab.references",
+				"FeatureNavigation.partitioning", "FeatureForms.name", "WizardPage.features", "ClassForms.name",
+				"FeatureColumn.feature"), e.getProblems().stream().map(VernacularFilesTest::about).toList());
 		assertTrue(messages.get(0).contains("'Prodcut'") && messages.get(0).endsWith("did you mean 'Product'?"),
 				messages.get(0));
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's label")), e.getMessage());
@@ -806,5 +809,42 @@ class VernacularFilesTest {
 				messages.toString());
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("preference 'two words': ")), messages.toString());
 		assertEquals(null, Preferences.getDefault().getPreference("limit"));
+	}
+
+	private static String about(FileProblem problem) {
+		return problem.object().eClass().getName() + "." + (problem.feature() == null ? "" : problem.feature().getName());
+	}
+
+	@Test
+	void problemsNameTheSettingInTheFile() {
+		VernacularModel model = file("1.2.0");
+		WizardPage first = page("First", "nmae");
+		com.humanfactor.emf.vernacular.model.WizardPage second = page("Second");
+		com.humanfactor.emf.vernacular.model.Section section = FILES.createSection();
+		com.humanfactor.emf.vernacular.model.Field good = field(section, "name");
+		com.humanfactor.emf.vernacular.model.Field bad = field(section, "name");
+		bad.setCondition("name >");
+		if (section.getFields().isEmpty()) {
+			section.getFields().addAll(List.of(good, bad));
+		}
+		second.getSections().add(section);
+		forms(model, "Product").getWizard().addAll(List.of(first, second));
+		com.humanfactor.emf.vernacular.model.ClassDiagrams diagrams = FILES.createClassDiagrams();
+		diagrams.setName("Store");
+		com.humanfactor.emf.vernacular.model.DiagramSettings diagram = FILES.createDiagramSettings();
+		diagram.setName("Map");
+		com.humanfactor.emf.vernacular.model.NodeSettings node = FILES.createNodeSettings();
+		node.setPath("nowhere");
+		diagram.getNodes().add(node);
+		diagrams.getDiagrams().add(diagram);
+		model.getDiagrams().add(diagrams);
+
+		List<FileProblem> problems = VernacularFiles.problems(shop, List.of(model));
+		assertEquals(List.of("WizardPage.features", "Field.condition", "NodeSettings.path"),
+				problems.stream().map(VernacularFilesTest::about).toList(), problems.toString());
+		assertSame(first, problems.get(0).object());
+		assertSame(bad, problems.get(1).object(), "the file's own object, not a copy");
+		assertSame(node, problems.get(2).object());
+		assertNull(FileSettings.of(shop), "nothing is registered");
 	}
 }

@@ -52,9 +52,9 @@ public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 	private boolean modelOrder = true;
 	private LocalResourceManager resources;
 
-	/** A page whose editors come from annotations on the model. */
+	/** A page with the {@linkplain ValueEditors#of domain's} editors, by default those the model names. */
 	public ModelPropertySheetPage(AdapterFactoryEditingDomain domain) {
-		this(domain, ValueEditors.fromAnnotations());
+		this(domain, ValueEditors.of(domain));
 	}
 
 	public ModelPropertySheetPage(AdapterFactoryEditingDomain domain, ValueEditors editors) {

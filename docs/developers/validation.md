@@ -50,6 +50,24 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   with a count on each group. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
 
+### Checks of a whole model
+
+A rule sees one object. For a problem that only the whole model shows, or a checker you already have
+that reads a model from its root, register a `ModelCheck`. It returns problems that each name the
+object they are about, and they show there beside the rules' own:
+
+```java
+rules.registerModelCheck(root -> unreachableWriters(root).stream()
+    .map(writer -> new RuleDiagnostic(Diagnostic.WARNING, "writer.unreachable",
+        "No book or article leads to this writer.", writer, null))
+    .toList());
+```
+
+It runs again after every change to the model, once for a whole command, so prefer rules where they
+are enough. A tracker you make yourself also needs `tracker.setModelCheck(validator::checkModel)`;
+`EditorValidation` and `document.enableValidation` do that. In the browser, `rules.addModelCheck` takes a
+function that returns the problems.
+
 ### In an EMF-generated editor
 
 `EditorValidation` sets all of this up for an editing domain: validator, tracker over the whole

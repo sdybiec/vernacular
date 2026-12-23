@@ -13,7 +13,7 @@ domain facts and validation rules aren't presentation settings to override.*
 | **Domain annotations** in the `.ecore` (`http://www.humanfactor.com/vernacular/model`) | What the model means, whatever application shows it | `onDelete`, `dependsOn`, `category`, and validation rules such as `notBlank`, `pattern` and `uniqueBy` |
 | **The Vernacular model file** (`.vernacular`, in the application's bundle) | How one application shows and lets users edit the model, without code | labels and tooltips, names, icons and decorators, grouping and partitions, the navigator's tabs, order and filters, table columns, set-value actions, wizard pages and layouts, preferences |
 | **`Behavior`** (`<Model>Customization.createBehavior()`) | Model logic that a condition can't express | derived values, operations, reactions, initial values, conditional editing, value choices, conversions |
-| **Code** on the document, `Presentation`, `Interaction` or `Initialization` | Everything else, and anything that needs SWT or the file system | label and image functions, computed columns, object actions and editing policies, initializers, replaced wizards and pages, save participants, find providers, importers and exporters |
+| **Code** on the document, `Presentation`, `Interaction`, `Initialization` or `ValueEditors` | Everything else, and anything that needs SWT or the file system | label and image functions, computed columns, object actions and editing policies, initializers, replaced wizards and pages, value editors and formats, save participants, find providers, importers and exporters |
 
 - **Prefer the file** for presentation: it can change without rebuilding, the move tool fills it
   from older presentation annotations, and the IDE checks it as the model changes.

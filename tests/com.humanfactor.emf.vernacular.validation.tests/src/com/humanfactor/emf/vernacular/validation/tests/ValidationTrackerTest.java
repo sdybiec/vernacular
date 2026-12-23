@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.validation.tests;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -278,5 +280,61 @@ class ValidationTrackerTest {
 		limit.set(100);
 		local.revalidateAll();
 		assertEquals(Diagnostic.WARNING, local.getSeverity(library));
+	}
+
+	/** Every title needs its first book to have as many pages as the last: nothing one object's rule can see. */
+	private List<RuleDiagnostic> lastIsLongest(EObject root) {
+		validations.incrementAndGet();
+		if (root.eClass() != m.library || m.books(root).size() < 2) {
+			return List.of();
+		}
+		EObject first = m.books(root).get(0);
+		EObject last = m.books(root).get(m.books(root).size() - 1);
+		return (Integer) first.eGet(m.bookPages) <= (Integer) last.eGet(m.bookPages) ? List.of()
+				: List.of(new RuleDiagnostic(Diagnostic.WARNING, "longest", "Longer than the last", first, m.bookPages));
+	}
+
+	@Test
+	void aModelChecksProblemsAreOnTheObjectsTheyName() {
+		tracker.setModelCheck(this::lastIsLongest);
+		dune.eSet(m.bookPages, 412);
+		tracker.track(library);
+		assertEquals(List.of(dune), tracker.getObjectsWithProblems());
+		assertEquals(Diagnostic.WARNING, tracker.getSeverity(library));
+
+		dune.eSet(m.bookTitle, " ");
+		assertEquals(2, tracker.getDiagnostic(dune).getChildren().size(), "with the rules' problems");
+		assertEquals(Diagnostic.ERROR, tracker.getSeverity(library));
+		dune.eSet(m.bookTitle, "Dune");
+
+		emma.eSet(m.bookPages, 474);
+		assertEquals(List.of(), tracker.getObjectsWithProblems(), "a change to another object cleared it");
+		assertEquals(Diagnostic.OK, tracker.getSeverity(library));
+	}
+
+	@Test
+	void aModelIsCheckedOnceForACompoundChange() {
+		tracker.track(library);
+		tracker.setModelCheck(this::lastIsLongest);
+		validations.set(0);
+		tracker.beginChanges();
+		for (int pages = 0; pages < 10; pages++) {
+			dune.eSet(m.bookPages, pages);
+		}
+		assertEquals(0, validations.get());
+		tracker.endChanges();
+		assertEquals(3, validations.get(), "the book, its library and the model");
+		assertEquals(List.of(dune), tracker.getObjectsWithProblems());
+		assertThrows(IllegalStateException.class, tracker::endChanges);
+	}
+
+	@Test
+	void validatingATreeChecksTheModelToo() {
+		VernacularValidator validator = new VernacularValidator(
+				new ValidatorRegistry().registerModelCheck(this::lastIsLongest));
+		assertEquals(Diagnostic.OK, validator.validateTree(library).getSeverity());
+		dune.eSet(m.bookPages, 412);
+		assertEquals(List.of("longest"),
+				RuleDiagnostic.collect(validator.validateTree(library)).stream().map(RuleDiagnostic::getRuleId).toList());
 	}
 }

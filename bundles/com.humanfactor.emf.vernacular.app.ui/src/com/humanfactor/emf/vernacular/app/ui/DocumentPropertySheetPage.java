@@ -60,8 +60,9 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 		}
 	};
 
+	/** A page with the document's value editors. */
 	public DocumentPropertySheetPage(ModelDocument document) {
-		this(document, ValueEditors.fromAnnotations());
+		this(document, document.getValueEditors());
 	}
 
 	public DocumentPropertySheetPage(ModelDocument document, ValueEditors editors) {

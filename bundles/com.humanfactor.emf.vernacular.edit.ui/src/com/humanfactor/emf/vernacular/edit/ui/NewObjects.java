@@ -27,6 +27,7 @@ import com.humanfactor.emf.vernacular.edit.init.Creation;
 import com.humanfactor.emf.vernacular.edit.init.CreationCommand;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.init.Initializer;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /** What the New Child and New Sibling actions share. */
 final class NewObjects {
@@ -59,6 +60,7 @@ final class NewObjects {
 		List<Page> pages = initialization.getPages(child, adapterFactory);
 		if (!pages.isEmpty() || WizardReplacements.of(initialization).getWizard(child.eClass()) != null) {
 			InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
+			form.setValueEditors(ValueEditors.of(domain));
 			form.setInitializer(initializer, creation);
 			if (!initialize.test(form)) {
 				form.revert();

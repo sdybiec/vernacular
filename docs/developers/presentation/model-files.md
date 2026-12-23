@@ -82,15 +82,26 @@ settings.getProblems().forEach(System.err::println); // what was left out
 
 A mistake costs only the smallest thing it is in, such as one column or field, or a page's
 condition, which then doesn't apply. An application should load its own files with `load`, which
-refuses mistakes. Change files on the thread the model is edited on, which is the UI thread in an
+refuses mistakes. `VernacularFiles.problems` lists the mistakes without registering anything. Each
+`FileProblem` names the object in the file it is about, such as a column, and the feature that is
+wrong. Change files on the thread the model is edited on, which is the UI thread in an
 Eclipse application.
 
 A view of your own that shows labels through the document's adapter factory follows without more
 code. One that keeps something else it made from the settings can make it again with
 `FilesFollower.follow(control, change)`, or `VernacularFiles.addListener` outside SWT.
 
+An application whose document is itself a model file shows each mistake on the setting it is in, as
+the user edits, with a check of the whole model:
+
+```java
+document.enableValidation(new VernacularValidator(ModelRules.registry(VernacularPackage.eINSTANCE)
+        .registerModelCheck(new VernacularFileCheck(() -> LibraryPackage.eINSTANCE))));
+```
+
 In the browser, `registerVernacularFiles` and `registerValidVernacularFiles` do the same, and
 `onVernacularFilesChange` tells a listener. An open document announces the change as `settings`.
+`vernacularFileProblems` and `vernacularFileCheck` are the counterparts of `problems` and the check.
 
 ## Checking files in the IDE
 

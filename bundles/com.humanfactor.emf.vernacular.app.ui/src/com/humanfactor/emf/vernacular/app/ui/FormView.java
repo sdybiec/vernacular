@@ -103,9 +103,9 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 		return Initialization.fromAnnotations();
 	}
 
-	/** The value editors fields use; by default from annotations and loaded Vernacular model files. */
+	/** The value editors fields use; by default the shown document's. */
 	protected ValueEditors getValueEditors() {
-		return ValueEditors.fromAnnotations();
+		return document == null ? ValueEditors.fromAnnotations() : document.getValueEditors();
 	}
 
 	@Override

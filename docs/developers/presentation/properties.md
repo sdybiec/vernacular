@@ -140,6 +140,18 @@ ValueEditors editors = ValueEditors.fromAnnotations()
                 (CellEditorFactory) (parent, object, descriptor) -> new SpineCellEditor(parent)));
 ```
 
+Give them to the document, once, and its forms, tables, property sheet, new-object wizards, operation
+dialogs, conflicts and history all use them, for every model it opens:
+
+```java
+document.setValueEditors(editors);
+```
+
+Set them before any part shows the document. A generated application does it with
+`<Model>Customization.createValueEditors()`. `ValueEditors.of(editingDomain)` finds the document's
+editors, which a table or form of your own already does by itself. A single view can still differ:
+give its table others with `setValueEditors`, or override `FormView.getValueEditors()`.
+
 A custom editor is a `CellEditorFactory` in the property sheet and tables; wizards edit its
 value as text.
 

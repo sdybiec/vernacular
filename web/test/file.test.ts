@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EReference, type EStructuralFeature } from "@emf-sapwood/core";
+import { EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import {
   FileSettings,
   loadVernacularFiles,
@@ -18,11 +18,13 @@ import {
   registerVernacularFiles,
   translationsBeside,
   VernacularFileError,
+  vernacularFileCheck,
   type VernacularFileSource,
 } from "../src/file.ts";
 import { Preferences } from "../src/preferences.ts";
 import { Presentation } from "../src/presentation.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
+import { ProblemTracker, RuleRegistry, Validator } from "../src/validation.ts";
 
 function librarian(contents = librarianText("model/library.vernacular")): VernacularFileSource {
   return { uri: LIBRARIAN_FILE, contents, translations: [librarianText("model/library.properties")] };
@@ -237,4 +239,37 @@ test("what is right in a file applies beside its mistakes, and open readers foll
     stop();
   }
   assert.deepEqual(heard, [ePackage, ePackage, ePackage], "once for each change");
+});
+
+test("each mistake names its setting, and an open file's are its document's problems", async () => {
+  const ePackage = await libraryPackage();
+  const model = await readVernacularFile({
+    uri: LIBRARIAN_FILE,
+    contents: file(`
+  <language name="Bok"/>
+  <language name="Book" label="{titel}"/>
+  <forms name="Book"><wizard title="A"><features>title</features></wizard>
+    <wizard title="B"><sections><fields feature="title" condition="pages >"/></sections></wizard></forms>
+  <tables name="Book"><columns xsi:type="vernacular:FeatureColumn" feature="pagez"/></tables>
+  <diagrams name="Library"><diagrams name="Map"><nodes path="books"><styles condition="pages >"/></nodes></diagrams></diagrams>`),
+  });
+  const rules = new RuleRegistry().addModelCheck(vernacularFileCheck(() => ({ ePackage, uri: LIBRARIAN_FILE })));
+  const tracker = new ProblemTracker(new Validator({ rules, structural: false }));
+  await tracker.validate(model);
+  const about = () => tracker.problems.map((each) => `${each.object.eClass().name}.${each.feature?.name}`);
+  assert.deepEqual(about(), [
+    "ClassLanguage.name",
+    "ClassLanguage.label",
+    "Field.condition",
+    "FeatureColumn.feature",
+    "StyleSettings.condition",
+  ]);
+  const list = (object: EObject, feature: string) => object.eGet(feature) as { get(index: number): EObject };
+  const column = list(list(model, "tables").get(0), "columns").get(0);
+  assert.match(tracker.problem(column, column.eClass().getEStructuralFeature("feature")!)!.message, /^Book's columns: .*'pages'/);
+  assert.equal(tracker.severityOf(model), "error");
+  column.eSet("feature", "pages");
+  await tracker.validate(model);
+  assert.equal(about().length, 4);
+  assert.equal(tracker.severityOf(column), null);
 });
