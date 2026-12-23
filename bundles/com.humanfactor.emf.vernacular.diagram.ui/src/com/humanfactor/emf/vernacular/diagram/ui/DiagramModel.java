@@ -35,7 +35,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
  */
 final class DiagramModel {
 
-	final DiagramDefinition diagram;
+	private DiagramDefinition diagram;
 	final EObject root;
 	private final AdapterFactory labels;
 	private final ResourceManager resources = new LocalResourceManager(JFaceResources.getResources());
@@ -47,6 +47,11 @@ final class DiagramModel {
 		this.root = root;
 		this.labels = labels;
 		this.content = diagram.content(root);
+	}
+
+	/** Shows another version of the diagram's declaration from the next {@link #recompute()}. */
+	void setDiagram(DiagramDefinition diagram) {
+		this.diagram = diagram;
 	}
 
 	void recompute() {

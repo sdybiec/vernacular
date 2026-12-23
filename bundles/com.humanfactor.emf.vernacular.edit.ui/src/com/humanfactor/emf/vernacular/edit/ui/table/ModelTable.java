@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.dialogs.DialogSettings;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.ColumnViewerEditor;
@@ -64,7 +65,7 @@ public class ModelTable {
 	private static final String ORDER = "order";
 
 	private final Cells cells;
-	private final List<Column> columns;
+	private List<Column> columns;
 	private final TableViewer viewer;
 	private final List<TableColumn> tableColumns = new ArrayList<>();
 	private final List<SortKey> sortOrder = new ArrayList<>();
@@ -148,12 +149,16 @@ public class ModelTable {
 	 */
 	public void setInput(EObject owner, EReference reference) {
 		rows.setInput(owner, reference);
-		if (owner != null) {
+		setHeaders();
+		viewer.setInput(rows.getViewerInput());
+	}
+
+	private void setHeaders() {
+		if (rows.getOwner() != null) {
 			for (int i = 0; i < columns.size(); i++) {
-				tableColumns.get(i).setText(getHeader(columns.get(i), reference.getEReferenceType()));
+				tableColumns.get(i).setText(getHeader(columns.get(i), rows.getReference().getEReferenceType()));
 			}
 		}
-		viewer.setInput(rows.getViewerInput());
 	}
 
 	/** The list's owner, or {@code null}. */
@@ -168,6 +173,39 @@ public class ModelTable {
 
 	public TableViewer getViewer() {
 		return viewer;
+	}
+
+	/**
+	 * Shows other columns from now on, such as after the model's files changed.
+	 * Columns with the same ids keep their widths and the sort order, and any
+	 * order the user moved them into.
+	 */
+	public void setColumns(List<Column> newColumns) {
+		DialogSettings state = new DialogSettings("columns");
+		saveState(state);
+		boolean moved = false;
+		int[] shown = viewer.getTable().getColumnOrder();
+		for (int i = 0; i < shown.length; i++) {
+			moved |= shown[i] != i;
+		}
+		if (!moved) {
+			state.put(ORDER, (String[]) null);
+		}
+		viewer.cancelEditing();
+		viewer.getControl().setRedraw(false);
+		try {
+			setSortOrder(List.of());
+			new ArrayList<>(tableColumns).forEach(TableColumn::dispose);
+			tableColumns.clear();
+			columns = List.copyOf(newColumns);
+			columns.forEach(this::createColumn);
+			rows.setColumns(columns);
+			setHeaders();
+			restoreState(state);
+			viewer.refresh();
+		} finally {
+			viewer.getControl().setRedraw(true);
+		}
 	}
 
 	public List<Column> getColumns() {

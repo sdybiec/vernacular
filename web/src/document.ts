@@ -36,6 +36,7 @@ import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand, selectio
 import { planDrop, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
 import { isEObject } from "./path.ts";
 import type { EditGuard } from "./policies.ts";
+import { onVernacularFilesChange } from "./file.ts";
 import { Preferences } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
@@ -77,14 +78,15 @@ export interface NewChild {
 }
 
 /**
- * What changed: the model, through a command, undo or redo; the problems; the document's saved state; or a
- * preference, which labels, decorators and conditions may read. For a document kept on a server: `incoming`, when
+ * What changed: the model, through a command, undo or redo; the problems; the document's saved state; a
+ * preference, which labels, decorators and conditions may read; or `settings`, when Vernacular model files were
+ * loaded again or removed, so anything may look different. For a document kept on a server: `incoming`, when
  * Update, Sync or resolving conflicts brought other users' changes in (with one `model` after it); `server`, when
  * the server announced a version the document isn't based on, or it caught up; and `states`, when objects' states
  * (new, changed, conflict) changed other than by an edit.
  */
 export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed" | "preferences" | "incoming" | "server"
-  | "states";
+  | "states" | "settings";
 
 /** How to settle a conflict: keep this user's change, or the other user's. */
 export type Resolution = "KEEP_MINE" | "KEEP_THEIRS";
@@ -174,6 +176,7 @@ export class VernacularDocument {
   readonly #bindery: EDocumentListener;
   readonly #stackListener: () => void;
   readonly #stopPreferences: () => void;
+  readonly #stopFiles: () => void;
   readonly #reactions: Reactions | null;
   #validation: Promise<unknown> = Promise.resolve();
   #closed = false;
@@ -227,6 +230,10 @@ export class VernacularDocument {
       void this.validate();
     };
     document.commandStack.addCommandStackListener(this.#stackListener);
+    this.#stopFiles = onVernacularFilesChange(() => {
+      this.#fire("settings");
+      void this.validate();
+    });
     this.#stopPreferences = Preferences.default.listen(() => {
       this.#fire("preferences");
       void this.validate();
@@ -896,6 +903,7 @@ export class VernacularDocument {
     this.document.commandStack.removeCommandStackListener(this.#stackListener);
     this.document.removeListener(this.#bindery);
     this.#stopPreferences();
+    this.#stopFiles();
     this.#listeners.clear();
   }
 

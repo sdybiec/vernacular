@@ -30,6 +30,7 @@ import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.model.WizardPage;
 
@@ -161,6 +162,7 @@ public class Initialization {
 	private final Map<EClass, String> specs = new HashMap<>();
 	private final Map<EClass, List<Page>> layouts = new HashMap<>();
 	private final Map<EClass, List<Page>> resolved = new HashMap<>();
+	private int revision = VernacularFiles.revision();
 	private final Map<EClass, Initializer> initializers = new HashMap<>();
 	private final Map<EClass, String> formSpecs = new HashMap<>();
 	private final Map<EClass, List<Page>> formLayouts = new HashMap<>();
@@ -411,6 +413,10 @@ public class Initialization {
 	 *                                  malformed
 	 */
 	public List<Page> getPages(EClass eClass) {
+		if (revision != VernacularFiles.revision()) {
+			revision = VernacularFiles.revision();
+			resolved.clear();
+		}
 		List<Page> pages = resolved.get(eClass);
 		if (pages == null) {
 			pages = find(eClass);

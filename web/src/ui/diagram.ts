@@ -453,8 +453,25 @@ svg:focus { outline: none; }
     input.select();
   }
 
+  /** Shows the diagram as the model's files declare it now, or as it was if they no longer do. */
+  #followFiles(): void {
+    const shown = this.#diagram;
+    const now = shown === null || this.#root === null ? null
+      : this.model?.diagrams.diagram(this.#root.eClass(), shown.name) ?? null;
+    if (now !== null && now !== shown) {
+      if (now.layout !== shown!.layout) {
+        this.#placed.clear();
+      }
+      this.#diagram = now;
+    }
+  }
+
   protected changed(change: DocumentChange): void {
-    if (change === "model" || change === "preferences" || change === "problems" || change === "states" || change === "server") {
+    if (change === "model" || change === "preferences" || change === "problems" || change === "states" || change === "server"
+      || change === "settings") {
+      if (change === "settings") {
+        this.#followFiles();
+      }
       super.changed(change);
     }
   }

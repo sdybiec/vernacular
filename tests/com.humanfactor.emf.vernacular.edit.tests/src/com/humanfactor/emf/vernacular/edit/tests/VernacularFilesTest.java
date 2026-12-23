@@ -271,6 +271,70 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void aPresentationFollowsFilesLoadedAgain() {
+		VernacularModel model = file("1.2.0");
+		language(model, "Item").setLabel("{name}");
+		VernacularFiles.register(shop, model);
+		Presentation presentation = Presentation.fromAnnotations();
+		assertEquals("{name}", presentation.getLabelTemplate(product).toString());
+		assertTrue(presentation.getOrder(products) == null);
+
+		List<EPackage> heard = new java.util.ArrayList<>();
+		java.util.function.Consumer<EPackage> listener = heard::add;
+		VernacularFiles.addListener(listener);
+		try {
+			language(model, "Product").setLabel("{name}: {price}");
+			featureNavigation(model, "Store", "products").setOrder("price");
+			VernacularFiles.register(shop, model);
+			assertEquals("{name}: {price}", presentation.getLabelTemplate(product).toString());
+			assertTrue(presentation.getOrder(products) != null);
+			VernacularFiles.unregister(shop);
+			VernacularFiles.unregister(shop);
+			assertTrue(presentation.getLabel(product) == null);
+			assertEquals(List.of(shop, shop), heard, "once for each change");
+		} finally {
+			VernacularFiles.removeListener(listener);
+		}
+	}
+
+	@Test
+	void registerValidLeavesOutOnlyWhatIsWrong() {
+		VernacularModel model = file("1.2.0");
+		language(model, "Item").setLabel("{name}");
+		language(model, "Product").setLabel("{nam");
+		for (String feature : List.of("name", "prize", "price")) {
+			com.humanfactor.emf.vernacular.model.FeatureColumn column = FILES.createFeatureColumn();
+			column.setFeature(feature);
+			tables(model, "Product").getColumns().add(column);
+		}
+		com.humanfactor.emf.vernacular.model.NavigatorTab tab = FILES.createNavigatorTab();
+		tab.setTitle("Stock");
+		tab.getReferences().addAll(List.of("products", "featured"));
+		navigation(model, "Store").getTabs().add(tab);
+		com.humanfactor.emf.vernacular.model.WizardPage page = FILES.createWizardPage();
+		page.setCondition("price >");
+		page.getFeatures().addAll(List.of("name", "nmae"));
+		forms(model, "Product").getWizard().add(page);
+		com.humanfactor.emf.vernacular.model.WizardPage empty = FILES.createWizardPage();
+		empty.getFeatures().add("nmae");
+		forms(model, "Product").getWizard().add(empty);
+
+		assertThrows(VernacularFileException.class, () -> VernacularFiles.register(shop, model));
+		FileSettings settings = VernacularFiles.registerValid(shop, List.of(model));
+		assertEquals(settings, FileSettings.of(shop));
+		assertEquals(6, settings.getProblems().size(), () -> settings.getProblems().toString());
+		assertEquals(List.of(), settings.getWarnings());
+		assertEquals("{name}", Presentation.fromAnnotations().getLabelTemplate(product).toString(), "the supertype's");
+		assertEquals(List.of("name", "price"), settings.getColumns(product).stream()
+				.map(column -> ((com.humanfactor.emf.vernacular.model.FeatureColumn) column).getFeature()).toList());
+		assertEquals(List.of("products"), settings.getNavigator(store).get(0).getReferences());
+		assertEquals(1, settings.getWizard(product).size(), "a page with nothing right on it is left out");
+		assertEquals(List.of("name"), settings.getWizard(product).get(0).getFeatures());
+		assertTrue(settings.getWizard(product).get(0).getCondition() == null);
+		assertEquals(List.of("products", "featured"), tab.getReferences(), "the file itself is untouched");
+	}
+
+	@Test
 	void aFileGivesTheSameResultsAsTheEquivalentAnnotations() throws IOException {
 		VernacularFiles.load(shop, save(everything(), "shop.vernacular"));
 		String fromFile = describe(Presentation.fromAnnotations(), Initialization.fromAnnotations(), product, store);

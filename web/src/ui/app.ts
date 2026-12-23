@@ -1012,7 +1012,8 @@ export class AppElement extends HTMLElement {
     if (change === "server" && this.#model?.isOutOfDate) {
       this.say(`A newer version of ${this.#model.displayName} is on the server: Update or Sync brings it in`);
     }
-    if (change === "model" || change === "preferences") {
+    // A settings change leaves the rows as they are when none is selected: the table shows its new columns by itself.
+    if (change === "model" || change === "preferences" || (change === "settings" && this.table.selection.length > 0)) {
       // Rows may have gone or come; show the selection's reference again.
       this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
     }

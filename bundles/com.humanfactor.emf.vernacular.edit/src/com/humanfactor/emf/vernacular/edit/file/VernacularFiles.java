@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -104,17 +105,62 @@ public final class VernacularFiles {
 	}
 
 	/**
+	 * Registers what is right in models of Vernacular model files and leaves
+	 * out what isn't, for showing a file while it is being edited. A mistake
+	 * costs only the smallest thing it is in, such as one column, decorator or
+	 * field, or a condition, which then doesn't apply; the class then uses what
+	 * it would without that setting. An application should load its own files
+	 * with {@link #load}, which refuses mistakes.
+	 *
+	 * @return the registered settings; {@link FileSettings#getProblems()} lists
+	 *         every mistake left out
+	 */
+	public static FileSettings registerValid(EPackage ePackage, List<VernacularModel> models) {
+		FileSettings settings = checker(ePackage, models).validResult();
+		settings.register();
+		return settings;
+	}
+
+	/**
+	 * Hears the package whose registered files change: loaded, replaced or
+	 * removed. {@code Presentation} and the other readers made with
+	 * {@code fromAnnotations()} already read the new settings then, and
+	 * Vernacular's views show them by themselves. The listener is called by the
+	 * thread that changes the files, which should be the one the model is
+	 * edited on.
+	 */
+	public static void addListener(Consumer<EPackage> listener) {
+		FileSettings.addListener(Objects.requireNonNull(listener));
+	}
+
+	public static void removeListener(Consumer<EPackage> listener) {
+		FileSettings.removeListener(listener);
+	}
+
+	/**
+	 * A number that changes whenever any package's registered files do, for
+	 * readers that keep what they made of the settings.
+	 */
+	public static int revision() {
+		return FileSettings.revision();
+	}
+
+	/**
 	 * Checks models of Vernacular model files against a package and combines
 	 * them, without registering them.
 	 *
 	 * @throws VernacularFileException listing every mistake
 	 */
 	public static FileSettings check(EPackage ePackage, List<VernacularModel> models) {
+		return checker(ePackage, models).result();
+	}
+
+	private static FileChecker checker(EPackage ePackage, List<VernacularModel> models) {
 		FileChecker checker = new FileChecker(ePackage);
 		for (VernacularModel model : models) {
 			checker.add(model);
 		}
-		return checker.result();
+		return checker;
 	}
 
 	/**

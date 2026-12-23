@@ -310,7 +310,6 @@ final class FileChecker {
 
 	private void checkDecorators(List<DecoratorSettings> entries, EClass eClass) {
 		List<Decorator> decorators = new ArrayList<>();
-		boolean ok = true;
 		for (DecoratorSettings entry : entries) {
 			String where = eClass.getName() + "'s decorator " + quote(entry.getCondition());
 			Condition condition = null;
@@ -326,16 +325,12 @@ final class FileChecker {
 				image = image(where + "'s image", entry.getImage());
 			}
 			if (condition == null || image == null) {
-				ok = false;
 				continue;
 			}
 			decorators.add(Decorator.when(condition, image, Corner.parse(entry.getCorner().getLiteral()),
 					entry.getPriority()));
 		}
-		if (ok) {
-			List<Decorator> checked = List.copyOf(decorators);
-			setting(() -> result.decorators.put(eClass, checked));
-		}
+		settings(decorators, checked -> result.decorators.put(eClass, checked));
 	}
 
 	/**
@@ -408,13 +403,11 @@ final class FileChecker {
 		}
 		if (!entry.getFilters().isEmpty()) {
 			List<TreeFilter> filters = new ArrayList<>();
-			boolean ok = true;
 			for (FilterSettings filter : entry.getFilters()) {
 				String where = eClass.getName() + "'s filter " + quote(filter.getName());
 				String name = text(where + "'s name", filter.getName());
 				if (name == null) {
 					error(eClass.getName() + "'s filter has no name");
-					ok = false;
 					continue;
 				}
 				try {
@@ -422,13 +415,9 @@ final class FileChecker {
 							filter.isOn()));
 				} catch (IllegalArgumentException e) {
 					error(where + ": " + e.getMessage());
-					ok = false;
 				}
 			}
-			if (ok) {
-				List<TreeFilter> checked = List.copyOf(filters);
-				setting(() -> result.filters.put(eClass, checked));
-			}
+			settings(filters, checked -> result.filters.put(eClass, checked));
 		}
 		Boolean groupReferences = entry.getGroupReferences();
 		if (groupReferences != null) {
@@ -463,13 +452,11 @@ final class FileChecker {
 
 	private void checkActions(List<ActionSettings> entries, EClass eClass) {
 		List<ObjectAction> actions = new ArrayList<>();
-		boolean ok = true;
 		for (ActionSettings action : entries) {
 			String where = eClass.getName() + "'s action " + quote(action.getLabel());
 			String actionLabel = text(where + "'s label", action.getLabel());
 			if (actionLabel == null) {
 				error(eClass.getName() + "'s action has no label");
-				ok = false;
 				continue;
 			}
 			try {
@@ -477,19 +464,14 @@ final class FileChecker {
 						action.getCondition()));
 			} catch (IllegalArgumentException e) {
 				error(where + ": " + e.getMessage());
-				ok = false;
 			}
 		}
-		if (ok) {
-			List<ObjectAction> checked = List.copyOf(actions);
-			setting(() -> result.actions.put(eClass, checked));
-		}
+		settings(actions, checked -> result.actions.put(eClass, checked));
 	}
 
 	private void checkDiagrams(List<DiagramSettings> entries, EClass eClass) {
 		List<DiagramDefinition> diagrams = new ArrayList<>();
 		Set<String> names = new HashSet<>();
-		boolean ok = true;
 		for (DiagramSettings entry : entries) {
 			String where = eClass.getName() + "'s diagram " + quote(entry.getName());
 			String name = text(where + "'s name", entry.getName());
@@ -497,12 +479,10 @@ final class FileChecker {
 				if (blankToNull(entry.getName()) == null) {
 					error(eClass.getName() + "'s diagram has no name");
 				}
-				ok = false;
 				continue;
 			}
 			if (!names.add(name)) {
 				error(where + " is declared twice");
-				ok = false;
 				continue;
 			}
 			try {
@@ -518,13 +498,9 @@ final class FileChecker {
 				diagrams.add(builder.build());
 			} catch (IllegalArgumentException e) {
 				error(where + ": " + e.getMessage());
-				ok = false;
 			}
 		}
-		if (ok) {
-			List<DiagramDefinition> checked = List.copyOf(diagrams);
-			setting(() -> result.diagrams.put(eClass, checked));
-		}
+		settings(diagrams, checked -> result.diagrams.put(eClass, checked));
 	}
 
 	private void node(DiagramDefinition.NodeBuilder node, NodeSettings settings) {
@@ -590,31 +566,28 @@ final class FileChecker {
 	}
 
 	private void checkNavigator(List<NavigatorTab> tabs, EClass eClass) {
-		boolean ok = true;
-		for (int i = 0; i < tabs.size(); i++) {
-			NavigatorTab tab = tabs.get(i);
+		List<NavigatorTab> checked = new ArrayList<>(EcoreUtil.copyAll(tabs));
+		for (int i = 0; i < checked.size(); i++) {
+			NavigatorTab tab = checked.get(i);
 			if (tab.getReferences().isEmpty()) {
 				error(eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
-				ok = false;
 			}
-			for (String name : tab.getReferences()) {
-				EStructuralFeature feature = eClass.getEStructuralFeature(name);
-				if (!(feature instanceof EReference reference) || !reference.isContainment()) {
-					error(eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
-							+ suggestion(name, eClass.getEAllContainments()));
-					ok = false;
+			tab.getReferences().removeIf(name -> {
+				if (eClass.getEStructuralFeature(name) instanceof EReference reference && reference.isContainment()) {
+					return false;
 				}
-			}
+				error(eClass.getName() + "'s navigator: " + quote(name) + " is not a containment reference"
+						+ suggestion(name, eClass.getEAllContainments()));
+				return true;
+			});
 		}
-		if (ok) {
-			List<NavigatorTab> copy = List.copyOf(tabs);
-			setting(() -> result.navigators.put(eClass, copy));
-		}
+		checked.removeIf(tab -> tab.getReferences().isEmpty());
+		settings(checked, sound -> result.navigators.put(eClass, sound));
 	}
 
 	private void checkColumns(List<Column> columns, EClass eClass, List<EClass> rowClasses, String what,
 			Consumer<List<Column>> put) {
-		boolean ok = true;
+		List<Column> checked = new ArrayList<>();
 		for (Column column : columns) {
 			if (column instanceof FeatureColumn featureColumn) {
 				String name = featureColumn.getFeature();
@@ -622,7 +595,8 @@ final class FileChecker {
 					String problem = pathProblem(rowClasses, name);
 					if (problem != null) {
 						error(eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
-						ok = false;
+					} else {
+						checked.add(column);
 					}
 					continue;
 				}
@@ -632,14 +606,12 @@ final class FileChecker {
 					error(eClass.getName() + "'s " + what + ": " + (rowClasses.size() == 1 && rowClasses.get(0) == eClass
 							? eClass.getName() + " has no feature " : "nothing below " + eClass.getName() + " has a feature ")
 							+ quote(name) + suggestion(name, candidates));
-					ok = false;
+					continue;
 				}
 			}
+			checked.add(column);
 		}
-		if (ok) {
-			List<Column> copy = List.copyOf(columns);
-			setting(() -> put.accept(copy));
-		}
+		settings(checked, put);
 	}
 
 	/**
@@ -665,70 +637,80 @@ final class FileChecker {
 	}
 
 	/**
-	 * Checks a class's wizard or form pages, and keeps them if they are sound.
+	 * Checks a class's wizard or form pages, and keeps what is sound in them.
 	 *
 	 * @param kind "wizard" or "form", for messages
 	 */
 	private void checkWizard(List<WizardPage> pages, EClass eClass, String kind,
 			java.util.function.Consumer<List<WizardPage>> keep) {
-		boolean ok = true;
 		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
 		for (int i = 0; i < copy.size(); i++) {
 			WizardPage page = copy.get(i);
 			String where = eClass.getName() + "'s " + kind + " page " + (i + 1);
 			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
 				error(where + " has no features or sections");
-				ok = false;
 			}
-			for (String name : page.getFeatures()) {
-				ok &= wizardFeature(eClass, name, kind);
+			page.getFeatures().removeIf(name -> !wizardFeature(eClass, name, kind));
+			if (!wizardCondition(where, eClass, page.getCondition())) {
+				page.setCondition(null);
 			}
-			ok &= wizardCondition(where, eClass, page.getCondition());
 			for (int j = 0; j < page.getSections().size(); j++) {
 				Section section = page.getSections().get(j);
 				String inSection = where + "'s section " + (j + 1);
 				if (section.getFields().isEmpty()) {
 					error(inSection + " has no fields");
-					ok = false;
 				}
 				if (section.getColumns() < 1) {
 					error(inSection + " needs at least one column");
-					ok = false;
+					section.setColumns(1);
 				}
-				ok &= wizardCondition(inSection, eClass, section.getCondition());
-				for (Field field : section.getFields()) {
-					String name = blankToNull(field.getFeature());
-					if (name == null) {
-						error(inSection + " has a field with no feature");
-						ok = false;
-						continue;
-					}
-					name = name.strip();
-					if (eClass.getEStructuralFeature(name) != null) {
-						ok &= wizardFeature(eClass, name, kind);
-					} else if (name.contains(".") || name.startsWith("^")) {
-						try {
-							ModelPath.parse(eClass, name);
-						} catch (IllegalArgumentException e) {
-							error(eClass.getName() + "'s " + kind + ": " + e.getMessage());
-							ok = false;
-						}
-					} else {
-						ok &= wizardFeature(eClass, name, kind);
-					}
-					String inField = inSection + "'s field " + quote(name);
-					ok &= wizardCondition(inField, eClass, field.getCondition());
-					ok &= wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen());
-					field.setLabel(text(inField + "'s label", field.getLabel()));
-					field.setHelp(text(inField + "'s help", field.getHelp()));
-					ok &= editorName(inField + "'s widget", field.getWidget());
+				if (!wizardCondition(inSection, eClass, section.getCondition())) {
+					section.setCondition(null);
 				}
+				section.getFields().removeIf(field -> !checkField(field, inSection, eClass, kind));
 			}
+			page.getSections().removeIf(section -> section.getFields().isEmpty());
 		}
-		if (ok) {
-			List<WizardPage> pagesCopy = List.copyOf(copy);
-			setting(() -> keep.accept(pagesCopy));
+		copy.removeIf(page -> page.getFeatures().isEmpty() && page.getSections().isEmpty());
+		settings(copy, keep);
+	}
+
+	/**
+	 * Checks a section's field, clearing what is wrong about it.
+	 *
+	 * @return {@code false} if there is nothing for it to show
+	 */
+	private boolean checkField(Field field, String inSection, EClass eClass, String kind) {
+		String name = blankToNull(field.getFeature());
+		if (name == null) {
+			error(inSection + " has a field with no feature");
+			return false;
 		}
+		name = name.strip();
+		boolean ok = true;
+		if (eClass.getEStructuralFeature(name) == null && (name.contains(".") || name.startsWith("^"))) {
+			try {
+				ModelPath.parse(eClass, name);
+			} catch (IllegalArgumentException e) {
+				error(eClass.getName() + "'s " + kind + ": " + e.getMessage());
+				ok = false;
+			}
+		} else {
+			ok = wizardFeature(eClass, name, kind);
+		}
+		String inField = inSection + "'s field " + quote(name);
+		if (!wizardCondition(inField, eClass, field.getCondition())) {
+			field.setCondition(null);
+		}
+		if (!wizardCondition(inField + "'s enabledWhen", eClass, field.getEnabledWhen())) {
+			field.setEnabledWhen(null);
+		}
+		field.setLabel(text(inField + "'s label", field.getLabel()));
+		field.setHelp(text(inField + "'s help", field.getHelp()));
+		if (!editorName(inField + "'s widget", field.getWidget())) {
+			field.setWidget(null);
+		}
+		return ok;
 	}
 
 	/** Checks a feature named on a wizard or form page; reports and returns {@code false} if it can't be filled in. */
@@ -826,9 +808,24 @@ final class FileChecker {
 			all.addAll(warnings);
 			throw new VernacularFileException(all);
 		}
-		result = new FileSettings(ePackage, warnings);
+		return validResult();
+	}
+
+	/** What is right, with everything found wrong listed. */
+	FileSettings validResult() {
+		List<FileProblem> all = new ArrayList<>(problems);
+		all.addAll(warnings);
+		result = new FileSettings(ePackage, all);
 		settings.forEach(Runnable::run);
 		return result;
+	}
+
+	/** Keeps the sound entries of a list, unless none are. */
+	private <T> void settings(List<T> sound, Consumer<List<T>> put) {
+		if (!sound.isEmpty()) {
+			List<T> copy = List.copyOf(sound);
+			setting(() -> put.accept(copy));
+		}
 	}
 
 	private void setting(Runnable put) {

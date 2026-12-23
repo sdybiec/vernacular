@@ -19,6 +19,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PartInitException;
+import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
@@ -81,6 +82,8 @@ public class ModelTableEditor extends DocumentEditor {
 			table.restoreState(saved);
 		}
 		table.getViewer().getControl().addDisposeListener(e -> table.saveState(getSettings(settings, true)));
+		FilesFollower.follow(table.getViewer().getControl(),
+				() -> table.setColumns(getTableColumns().getColumns(reference.getEReferenceType())));
 		return table.getViewer();
 	}
 

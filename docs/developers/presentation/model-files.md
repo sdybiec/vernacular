@@ -66,6 +66,32 @@ the package, where every reader made with `fromAnnotations()` finds them (`Prese
 `TableColumns`, `NavigatorTabs`, `Initialization`, `ValueEditors`); readers made with
 `empty()` ignore them. `VernacularFiles.unregister` goes back to annotations alone.
 
+## Changing settings while the application runs
+
+Loading or registering a package's files again replaces its settings, and open views show the
+change at once: labels, icons, order and partitions, the navigator's tabs and filters, table
+columns, forms, properties and diagrams. They keep the selection, what is expanded, the page
+showing, column widths and sorting. An open wizard keeps the pages it was opened with.
+
+To show a file while someone is editing it, register what is right in it:
+
+```java
+FileSettings settings = VernacularFiles.registerValid(LibraryPackage.eINSTANCE, List.of(model));
+settings.getProblems().forEach(System.err::println); // what was left out
+```
+
+A mistake costs only the smallest thing it is in, such as one column or field, or a page's
+condition, which then doesn't apply. An application should load its own files with `load`, which
+refuses mistakes. Change files on the thread the model is edited on, which is the UI thread in an
+Eclipse application.
+
+A view of your own that shows labels through the document's adapter factory follows without more
+code. One that keeps something else it made from the settings can make it again with
+`FilesFollower.follow(control, change)`, or `VernacularFiles.addListener` outside SWT.
+
+In the browser, `registerVernacularFiles` and `registerValidVernacularFiles` do the same, and
+`onVernacularFilesChange` tells a listener. An open document announces the change as `settings`.
+
 ## Checking files in the IDE
 
 With the tools feature installed, the IDE checks every `.vernacular` file in the workspace

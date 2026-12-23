@@ -14,6 +14,7 @@
  * on the document, so it can be undone.
  */
 
+import type { DocumentChange } from "../document.ts";
 import type { EObject } from "@emf-sapwood/core";
 
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
@@ -27,6 +28,8 @@ export class FormElement extends VernacularElement {
   #form: ObjectForm | null = null;
   #object: EObject | null = null;
   #page = 0;
+  /** The page to show again in a form made afresh, by its title. */
+  #pageTitle: string | null = null;
   readonly #id = `vn-form-${nextId++}`;
 
   protected css(): string {
@@ -53,6 +56,15 @@ ${VALUES_STYLE}`;
     this.#page = 0;
     this.#form = null;
     this.render();
+  }
+
+  /** The model's files may lay the form out differently: makes it afresh, showing the same page. */
+  protected changed(change: DocumentChange): void {
+    if (change === "settings" && this.#form !== null) {
+      this.#pageTitle ??= this.#form.shownPages[this.#page]?.title ?? null;
+      this.#form = null;
+    }
+    super.changed(change);
   }
 
   protected selectionChanged(): void {
@@ -82,6 +94,11 @@ ${VALUES_STYLE}`;
       return;
     }
     const focusedId = (this.root.activeElement as HTMLElement | null)?.id ?? null;
+    if (this.#pageTitle !== null) {
+      const same = pages.findIndex((page) => page.title === this.#pageTitle);
+      this.#page = same >= 0 ? same : this.#page;
+      this.#pageTitle = null;
+    }
     this.#page = Math.min(this.#page, pages.length - 1);
     const nodes: Node[] = [el("h2", {}, model.presentation.labelText(object))];
     const panelId = `${this.#id}-panel`;

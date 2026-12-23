@@ -25,6 +25,7 @@ import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.label.ComputedText;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
@@ -206,6 +207,7 @@ public class Presentation {
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
 	private final Map<String, PartitionClassifier> classifiers = new HashMap<>();
 	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
+	private int revision = VernacularFiles.revision();
 	private static final String UNGROUPED = new String("ungrouped");
 	private static final String DEFAULT_LABEL = new String("default");
 
@@ -399,6 +401,7 @@ public class Presentation {
 	 * none: code wins over files and files over annotations.
 	 */
 	public Condition getReadOnlyWhen(EStructuralFeature feature) {
+		followFiles();
 		return compiledReadOnly.computeIfAbsent(feature, f -> {
 			Condition condition = readOnly.get(f);
 			if (condition == null) {
@@ -450,6 +453,7 @@ public class Presentation {
 	 * for the model's order. Code wins over files and files over annotations.
 	 */
 	public TreeOrder getOrder(EReference reference) {
+		followFiles();
 		return compiledOrders.computeIfAbsent(reference, r -> {
 			TreeOrder order = orders.get(r);
 			if (order == null) {
@@ -530,6 +534,7 @@ public class Presentation {
 	 * supertypes', from code, files and annotations.
 	 */
 	public List<TreeFilter> getFilters(EClass eClass) {
+		followFiles();
 		return compiledFilters.computeIfAbsent(eClass, c -> {
 			List<TreeFilter> all = new java.util.ArrayList<>(ownFilters(c));
 			for (EClass superType : c.getEAllSuperTypes()) {
@@ -585,6 +590,7 @@ public class Presentation {
 	 *                                  classifier
 	 */
 	public Grouping getGrouping(EClass eClass, EReference reference) {
+		followFiles();
 		return resolvedGroupings.computeIfAbsent(eClass, this::resolveGroupings).get(reference);
 	}
 
@@ -593,7 +599,20 @@ public class Presentation {
 	 * feature order.
 	 */
 	public List<EReference> getGroupedReferences(EClass eClass) {
+		followFiles();
 		return List.copyOf(resolvedGroupings.computeIfAbsent(eClass, this::resolveGroupings).keySet());
+	}
+
+	/** Forgets what was compiled from files that have been loaded again or removed since. */
+	private void followFiles() {
+		int now = VernacularFiles.revision();
+		if (now != revision) {
+			revision = now;
+			for (Map<?, ?> made : List.<Map<?, ?>>of(compiled, compiledTooltips, compiledImages, compiledDecorators, compiledOrders,
+					compiledReadOnly, compiledFilters, resolvedGroupings)) {
+				made.clear();
+			}
+		}
 	}
 
 	private Map<EReference, Grouping> resolveGroupings(EClass eClass) {
@@ -793,6 +812,7 @@ public class Presentation {
 	 * code wins over files and files over annotations.
 	 */
 	public ComputedImage getImage(EClass eClass) {
+		followFiles();
 		return compiledImages.computeIfAbsent(eClass, c -> {
 			ComputedImage found = ownImage(c);
 			List<EClass> superTypes = c.getEAllSuperTypes();
@@ -808,6 +828,7 @@ public class Presentation {
 	 * supertypes, nearest first, each class's from code, files and annotations.
 	 */
 	public List<Decorator> getDecorators(EClass eClass) {
+		followFiles();
 		return compiledDecorators.computeIfAbsent(eClass, c -> {
 			List<Decorator> all = new java.util.ArrayList<>(ownDecorators(c));
 			List<EClass> superTypes = c.getEAllSuperTypes();
@@ -873,6 +894,7 @@ public class Presentation {
 	 * For each class, code wins over files and files over annotations.
 	 */
 	public ComputedText getLabel(EClass eClass) {
+		followFiles();
 		return compiled.computeIfAbsent(eClass, c -> java.util.Optional.ofNullable(find(c, this::ownLabel)))
 				.orElse(null);
 	}
@@ -882,6 +904,7 @@ public class Presentation {
 	 * finds labels, or {@code null} for none.
 	 */
 	public ComputedText getTooltip(EClass eClass) {
+		followFiles();
 		return compiledTooltips
 				.computeIfAbsent(eClass, c -> java.util.Optional.ofNullable(find(c, this::ownTooltip))).orElse(null);
 	}

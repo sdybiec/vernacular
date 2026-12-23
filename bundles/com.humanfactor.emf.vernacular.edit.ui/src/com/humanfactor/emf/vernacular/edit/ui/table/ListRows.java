@@ -41,7 +41,7 @@ final class ListRows {
 	}
 
 	private final Changes changes;
-	private final List<ModelPath> columnPaths;
+	private List<ModelPath> columnPaths;
 	private final Set<EObject> watched = new HashSet<>();
 	private final Dependencies dependencies = new Dependencies();
 	private final Map<EObject, Dependencies.Watch> pathWatches = new HashMap<>();
@@ -69,7 +69,17 @@ final class ListRows {
 
 	ListRows(List<Column> columns, Changes changes) {
 		this.changes = changes;
-		this.columnPaths = columns.stream().flatMap(c -> c.getPaths().stream()).distinct().toList();
+		this.columnPaths = paths(columns);
+	}
+
+	private static List<ModelPath> paths(List<Column> columns) {
+		return columns.stream().flatMap(c -> c.getPaths().stream()).distinct().toList();
+	}
+
+	/** Follows what other columns' paths reach from now on. */
+	void setColumns(List<Column> columns) {
+		columnPaths = paths(columns);
+		setInput(owner, reference);
 	}
 
 	/**
