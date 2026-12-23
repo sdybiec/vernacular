@@ -27,6 +27,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,8 +55,21 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
-          cache-dependency-path: '**/pom.xml'
+      # As in build.yml: a cache of this job's own, and Maven offline after an exact hit.
+      - name: Cache what Maven and Tycho download
+        id: maven-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-docs-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/.mvn/*') }}
+          restore-keys: maven-${{ runner.os }}-docs-
+      - name: Run Maven offline after an exact cache hit
+        run: |
+          if [ "${{ steps.maven-cache.outputs.cache-hit }}" = true ]; then
+            echo "MAVEN_ARGS=-o" >> "$GITHUB_ENV"
+          else
+            echo "MAVEN_ARGS=-Daether.connector.http.retryHandler.interval=1000" >> "$GITHUB_ENV"
+          fi
       - name: Install MkDocs Material and web/'s packages
         run: |
           pip install -r vernacular/docs/requirements.txt
