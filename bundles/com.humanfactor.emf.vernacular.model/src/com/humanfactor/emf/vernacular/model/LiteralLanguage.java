@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.model;
 
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 
 /**
@@ -25,6 +26,7 @@ import org.eclipse.emf.ecore.EObject;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getTarget <em>Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getDisplayName <em>Display Name</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getDescription <em>Description</em>}</li>
  * </ul>
@@ -55,6 +57,32 @@ public interface LiteralLanguage extends EObject {
 	 * @generated
 	 */
 	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The value the entry names, found by the name and set by writing it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Target</em>' reference.
+	 * @see #setTarget(EEnumLiteral)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getLiteralLanguage_Target()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EEnumLiteral getTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getTarget <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Target</em>' reference.
+	 * @see #getTarget()
+	 * @generated
+	 */
+	void setTarget(EEnumLiteral value);
 
 	/**
 	 * Returns the value of the '<em><b>Display Name</b></em>' attribute.

@@ -17,6 +17,7 @@ import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
@@ -40,6 +41,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getPath <em>Path</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getType <em>Type</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getTypeTarget <em>Type Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getTool <em>Tool</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getShape <em>Shape</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getWidth <em>Width</em>}</li>
@@ -92,6 +94,16 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @ordered
 	 */
 	protected String type = TYPE_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTypeTarget() <em>Type Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTypeTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TYPE_TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.NODE_SETTINGS__TYPE_TARGET).getSettingDelegate();
 
 	/**
 	 * The default value of the '{@link #getTool() <em>Tool</em>}' attribute.
@@ -304,6 +316,26 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @generated
 	 */
 	@Override
+	public EClass getTypeTarget() {
+		return (EClass)TYPE_TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTypeTarget(EClass newTypeTarget) {
+		TYPE_TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTypeTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Boolean getTool() {
 		return tool;
 	}
@@ -490,6 +522,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return getPath();
 			case VernacularPackage.NODE_SETTINGS__TYPE:
 				return getType();
+			case VernacularPackage.NODE_SETTINGS__TYPE_TARGET:
+				return getTypeTarget();
 			case VernacularPackage.NODE_SETTINGS__TOOL:
 				return getTool();
 			case VernacularPackage.NODE_SETTINGS__SHAPE:
@@ -524,6 +558,9 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return;
 			case VernacularPackage.NODE_SETTINGS__TYPE:
 				setType((String)newValue);
+				return;
+			case VernacularPackage.NODE_SETTINGS__TYPE_TARGET:
+				setTypeTarget((EClass)newValue);
 				return;
 			case VernacularPackage.NODE_SETTINGS__TOOL:
 				setTool((Boolean)newValue);
@@ -569,6 +606,9 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 			case VernacularPackage.NODE_SETTINGS__TYPE:
 				setType(TYPE_EDEFAULT);
 				return;
+			case VernacularPackage.NODE_SETTINGS__TYPE_TARGET:
+				setTypeTarget((EClass)null);
+				return;
 			case VernacularPackage.NODE_SETTINGS__TOOL:
 				setTool(TOOL_EDEFAULT);
 				return;
@@ -609,6 +649,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return PATH_EDEFAULT == null ? path != null : !PATH_EDEFAULT.equals(path);
 			case VernacularPackage.NODE_SETTINGS__TYPE:
 				return TYPE_EDEFAULT == null ? type != null : !TYPE_EDEFAULT.equals(type);
+			case VernacularPackage.NODE_SETTINGS__TYPE_TARGET:
+				return TYPE_TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.NODE_SETTINGS__TOOL:
 				return TOOL_EDEFAULT == null ? tool != null : !TOOL_EDEFAULT.equals(tool);
 			case VernacularPackage.NODE_SETTINGS__SHAPE:

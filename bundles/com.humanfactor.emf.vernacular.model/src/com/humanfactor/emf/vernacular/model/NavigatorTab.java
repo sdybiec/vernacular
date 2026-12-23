@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.model;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 
 /**
  * <!-- begin-user-doc -->
@@ -24,6 +25,7 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NavigatorTab#getTitle <em>Title</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NavigatorTab#getReferences <em>References</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NavigatorTab#getTargets <em>Targets</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNavigatorTab()
@@ -64,5 +66,21 @@ public interface NavigatorTab extends EObject {
 	 * @generated
 	 */
 	EList<String> getReferences();
+
+	/**
+	 * Returns the value of the '<em><b>Targets</b></em>' reference list.
+	 * The list contents are of type {@link org.eclipse.emf.ecore.EReference}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The references the tab names, found by their names and set by writing them. Names that aren't found are left out, and kept when this is set.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Targets</em>' reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNavigatorTab_Targets()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EList<EReference> getTargets();
 
 } // NavigatorTab

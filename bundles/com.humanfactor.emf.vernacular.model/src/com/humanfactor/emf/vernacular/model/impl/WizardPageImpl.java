@@ -18,6 +18,7 @@ import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
@@ -40,6 +41,7 @@ import com.humanfactor.emf.vernacular.model.WizardPage;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl#getTitle <em>Title</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl#getFeatures <em>Features</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl#getTargets <em>Targets</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl#getSections <em>Sections</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl#getCondition <em>Condition</em>}</li>
  * </ul>
@@ -76,6 +78,16 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 	 * @ordered
 	 */
 	protected EList<String> features;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTargets() <em>Targets</em>}' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTargets()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGETS__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.WIZARD_PAGE__TARGETS).getSettingDelegate();
 
 	/**
 	 * The cached value of the '{@link #getSections() <em>Sections</em>}' containment reference list.
@@ -167,6 +179,17 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@SuppressWarnings("unchecked")
+	@Override
+	public EList<EStructuralFeature> getTargets() {
+		return (EList<EStructuralFeature>)TARGETS__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	@Override
 	public EList<Section> getSections() {
 		if (sections == null) {
@@ -224,6 +247,8 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 				return getTitle();
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				return getFeatures();
+			case VernacularPackage.WIZARD_PAGE__TARGETS:
+				return getTargets();
 			case VernacularPackage.WIZARD_PAGE__SECTIONS:
 				return getSections();
 			case VernacularPackage.WIZARD_PAGE__CONDITION:
@@ -247,6 +272,10 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				getFeatures().clear();
 				getFeatures().addAll((Collection<? extends String>)newValue);
+				return;
+			case VernacularPackage.WIZARD_PAGE__TARGETS:
+				getTargets().clear();
+				getTargets().addAll((Collection<? extends EStructuralFeature>)newValue);
 				return;
 			case VernacularPackage.WIZARD_PAGE__SECTIONS:
 				getSections().clear();
@@ -273,6 +302,9 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				getFeatures().clear();
 				return;
+			case VernacularPackage.WIZARD_PAGE__TARGETS:
+				getTargets().clear();
+				return;
 			case VernacularPackage.WIZARD_PAGE__SECTIONS:
 				getSections().clear();
 				return;
@@ -295,6 +327,8 @@ public class WizardPageImpl extends MinimalEObjectImpl.Container implements Wiza
 				return TITLE_EDEFAULT == null ? title != null : !TITLE_EDEFAULT.equals(title);
 			case VernacularPackage.WIZARD_PAGE__FEATURES:
 				return features != null && !features.isEmpty();
+			case VernacularPackage.WIZARD_PAGE__TARGETS:
+				return TARGETS__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.WIZARD_PAGE__SECTIONS:
 				return sections != null && !sections.isEmpty();
 			case VernacularPackage.WIZARD_PAGE__CONDITION:

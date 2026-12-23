@@ -13,6 +13,7 @@ import org.eclipse.emf.common.notify.Notification;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
@@ -27,6 +28,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureColumnImpl#getFeature <em>Feature</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureColumnImpl#getTarget <em>Target</em>}</li>
  * </ul>
  *
  * @generated
@@ -51,6 +53,16 @@ public class FeatureColumnImpl extends ColumnImpl implements FeatureColumn {
 	 * @ordered
 	 */
 	protected String feature = FEATURE_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTarget() <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.FEATURE_COLUMN__TARGET).getSettingDelegate();
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -100,10 +112,32 @@ public class FeatureColumnImpl extends ColumnImpl implements FeatureColumn {
 	 * @generated
 	 */
 	@Override
+	public EStructuralFeature getTarget() {
+		return (EStructuralFeature)TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTarget(EStructuralFeature newTarget) {
+		TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
 			case VernacularPackage.FEATURE_COLUMN__FEATURE:
 				return getFeature();
+			case VernacularPackage.FEATURE_COLUMN__TARGET:
+				return getTarget();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -118,6 +152,9 @@ public class FeatureColumnImpl extends ColumnImpl implements FeatureColumn {
 		switch (featureID) {
 			case VernacularPackage.FEATURE_COLUMN__FEATURE:
 				setFeature((String)newValue);
+				return;
+			case VernacularPackage.FEATURE_COLUMN__TARGET:
+				setTarget((EStructuralFeature)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -134,6 +171,9 @@ public class FeatureColumnImpl extends ColumnImpl implements FeatureColumn {
 			case VernacularPackage.FEATURE_COLUMN__FEATURE:
 				setFeature(FEATURE_EDEFAULT);
 				return;
+			case VernacularPackage.FEATURE_COLUMN__TARGET:
+				setTarget((EStructuralFeature)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -148,6 +188,8 @@ public class FeatureColumnImpl extends ColumnImpl implements FeatureColumn {
 		switch (featureID) {
 			case VernacularPackage.FEATURE_COLUMN__FEATURE:
 				return FEATURE_EDEFAULT == null ? feature != null : !FEATURE_EDEFAULT.equals(feature);
+			case VernacularPackage.FEATURE_COLUMN__TARGET:
+				return TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 		}
 		return super.eIsSet(featureID);
 	}

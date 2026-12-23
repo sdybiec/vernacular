@@ -32,6 +32,7 @@ import org.eclipse.emf.ecore.EReference;
  * <!-- end-model-doc -->
  * @see com.humanfactor.emf.vernacular.model.VernacularFactory
  * @model kind="package"
+ *        annotation="http://www.eclipse.org/emf/2002/Ecore settingDelegates='http://www.humanfactor.com/vernacular/behavior'"
  * @generated
  */
 public interface VernacularPackage extends EPackage {
@@ -214,13 +215,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_ENTRY__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ENTRY__TARGET = 1;
+
+	/**
 	 * The number of structural features of the '<em>Class Entry</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_ENTRY_FEATURE_COUNT = 1;
+	int CLASS_ENTRY_FEATURE_COUNT = 2;
 
 	/**
 	 * The number of operations of the '<em>Class Entry</em>' class.
@@ -251,13 +261,22 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_ENTRY__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_ENTRY__TARGET = 1;
+
+	/**
 	 * The number of structural features of the '<em>Feature Entry</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_ENTRY_FEATURE_COUNT = 1;
+	int FEATURE_ENTRY_FEATURE_COUNT = 2;
 
 	/**
 	 * The number of operations of the '<em>Feature Entry</em>' class.
@@ -286,6 +305,15 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int CLASS_LANGUAGE__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_LANGUAGE__TARGET = CLASS_ENTRY__TARGET;
 
 	/**
 	 * The feature id for the '<em><b>Label</b></em>' attribute.
@@ -379,6 +407,15 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_LANGUAGE__NAME = FEATURE_ENTRY__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_LANGUAGE__TARGET = FEATURE_ENTRY__TARGET;
+
+	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -434,6 +471,15 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_ICONS__NAME = CLASS_ENTRY__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS__TARGET = CLASS_ENTRY__TARGET;
+
+	/**
 	 * The feature id for the '<em><b>Image</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -487,6 +533,15 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int CLASS_NAVIGATION__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__TARGET = CLASS_ENTRY__TARGET;
 
 	/**
 	 * The feature id for the '<em><b>Hidden</b></em>' attribute.
@@ -571,6 +626,15 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_NAVIGATION__NAME = FEATURE_ENTRY__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_NAVIGATION__TARGET = FEATURE_ENTRY__TARGET;
+
+	/**
 	 * The feature id for the '<em><b>Grouping</b></em>' containment reference.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -633,6 +697,15 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int CLASS_FORMS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_FORMS__TARGET = CLASS_ENTRY__TARGET;
 
 	/**
 	 * The feature id for the '<em><b>Wizard</b></em>' containment reference list.
@@ -699,6 +772,15 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_FORMS__NAME = FEATURE_ENTRY__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_FORMS__TARGET = FEATURE_ENTRY__TARGET;
+
+	/**
 	 * The feature id for the '<em><b>Editor</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -752,6 +834,15 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int CLASS_TABLES__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_TABLES__TARGET = CLASS_ENTRY__TARGET;
 
 	/**
 	 * The feature id for the '<em><b>Columns</b></em>' containment reference list.
@@ -809,6 +900,15 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_DIAGRAMS__NAME = CLASS_ENTRY__NAME;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_DIAGRAMS__TARGET = CLASS_ENTRY__TARGET;
+
+	/**
 	 * The feature id for the '<em><b>Diagrams</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -853,6 +953,15 @@ public interface VernacularPackage extends EPackage {
 	 * @ordered
 	 */
 	int CLASS_ACTIONS__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ACTIONS__TARGET = CLASS_ENTRY__TARGET;
 
 	/**
 	 * The feature id for the '<em><b>Actions</b></em>' containment reference list.
@@ -1093,13 +1202,22 @@ public interface VernacularPackage extends EPackage {
 	int NAVIGATOR_TAB__REFERENCES = 1;
 
 	/**
+	 * The feature id for the '<em><b>Targets</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NAVIGATOR_TAB__TARGETS = 2;
+
+	/**
 	 * The number of structural features of the '<em>Navigator Tab</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int NAVIGATOR_TAB_FEATURE_COUNT = 2;
+	int NAVIGATOR_TAB_FEATURE_COUNT = 3;
 
 	/**
 	 * The number of operations of the '<em>Navigator Tab</em>' class.
@@ -1186,13 +1304,22 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_COLUMN__FEATURE = COLUMN_FEATURE_COUNT + 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN__TARGET = COLUMN_FEATURE_COUNT + 1;
+
+	/**
 	 * The number of structural features of the '<em>Feature Column</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_COLUMN_FEATURE_COUNT = COLUMN_FEATURE_COUNT + 1;
+	int FEATURE_COLUMN_FEATURE_COUNT = COLUMN_FEATURE_COUNT + 2;
 
 	/**
 	 * The number of operations of the '<em>Feature Column</em>' class.
@@ -1232,13 +1359,22 @@ public interface VernacularPackage extends EPackage {
 	int WIZARD_PAGE__FEATURES = 1;
 
 	/**
+	 * The feature id for the '<em><b>Targets</b></em>' reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int WIZARD_PAGE__TARGETS = 2;
+
+	/**
 	 * The feature id for the '<em><b>Sections</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int WIZARD_PAGE__SECTIONS = 2;
+	int WIZARD_PAGE__SECTIONS = 3;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -1247,7 +1383,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int WIZARD_PAGE__CONDITION = 3;
+	int WIZARD_PAGE__CONDITION = 4;
 
 	/**
 	 * The number of structural features of the '<em>Wizard Page</em>' class.
@@ -1256,7 +1392,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int WIZARD_PAGE_FEATURE_COUNT = 4;
+	int WIZARD_PAGE_FEATURE_COUNT = 5;
 
 	/**
 	 * The number of operations of the '<em>Wizard Page</em>' class.
@@ -1351,13 +1487,22 @@ public interface VernacularPackage extends EPackage {
 	int FIELD__FEATURE = 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIELD__TARGET = 1;
+
+	/**
 	 * The feature id for the '<em><b>Widget</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD__WIDGET = 1;
+	int FIELD__WIDGET = 2;
 
 	/**
 	 * The feature id for the '<em><b>Label</b></em>' attribute.
@@ -1366,7 +1511,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD__LABEL = 2;
+	int FIELD__LABEL = 3;
 
 	/**
 	 * The feature id for the '<em><b>Help</b></em>' attribute.
@@ -1375,7 +1520,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD__HELP = 3;
+	int FIELD__HELP = 4;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -1384,7 +1529,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD__CONDITION = 4;
+	int FIELD__CONDITION = 5;
 
 	/**
 	 * The feature id for the '<em><b>Enabled When</b></em>' attribute.
@@ -1393,7 +1538,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD__ENABLED_WHEN = 5;
+	int FIELD__ENABLED_WHEN = 6;
 
 	/**
 	 * The number of structural features of the '<em>Field</em>' class.
@@ -1402,7 +1547,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int FIELD_FEATURE_COUNT = 6;
+	int FIELD_FEATURE_COUNT = 7;
 
 	/**
 	 * The number of operations of the '<em>Field</em>' class.
@@ -1610,13 +1755,22 @@ public interface VernacularPackage extends EPackage {
 	int ENUM_LANGUAGE__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ENUM_LANGUAGE__TARGET = 1;
+
+	/**
 	 * The feature id for the '<em><b>Literals</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_LANGUAGE__LITERALS = 1;
+	int ENUM_LANGUAGE__LITERALS = 2;
 
 	/**
 	 * The number of structural features of the '<em>Enum Language</em>' class.
@@ -1625,7 +1779,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int ENUM_LANGUAGE_FEATURE_COUNT = 2;
+	int ENUM_LANGUAGE_FEATURE_COUNT = 3;
 
 	/**
 	 * The number of operations of the '<em>Enum Language</em>' class.
@@ -1656,13 +1810,22 @@ public interface VernacularPackage extends EPackage {
 	int LITERAL_LANGUAGE__NAME = 0;
 
 	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LITERAL_LANGUAGE__TARGET = 1;
+
+	/**
 	 * The feature id for the '<em><b>Display Name</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_LANGUAGE__DISPLAY_NAME = 1;
+	int LITERAL_LANGUAGE__DISPLAY_NAME = 2;
 
 	/**
 	 * The feature id for the '<em><b>Description</b></em>' attribute.
@@ -1671,7 +1834,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_LANGUAGE__DESCRIPTION = 2;
+	int LITERAL_LANGUAGE__DESCRIPTION = 3;
 
 	/**
 	 * The number of structural features of the '<em>Literal Language</em>' class.
@@ -1680,7 +1843,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int LITERAL_LANGUAGE_FEATURE_COUNT = 3;
+	int LITERAL_LANGUAGE_FEATURE_COUNT = 4;
 
 	/**
 	 * The number of operations of the '<em>Literal Language</em>' class.
@@ -1866,13 +2029,22 @@ public interface VernacularPackage extends EPackage {
 	int NODE_SETTINGS__TYPE = 1;
 
 	/**
+	 * The feature id for the '<em><b>Type Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__TYPE_TARGET = 2;
+
+	/**
 	 * The feature id for the '<em><b>Tool</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL = 2;
+	int NODE_SETTINGS__TOOL = 3;
 
 	/**
 	 * The feature id for the '<em><b>Shape</b></em>' attribute.
@@ -1881,7 +2053,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__SHAPE = 3;
+	int NODE_SETTINGS__SHAPE = 4;
 
 	/**
 	 * The feature id for the '<em><b>Width</b></em>' attribute.
@@ -1890,7 +2062,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__WIDTH = 4;
+	int NODE_SETTINGS__WIDTH = 5;
 
 	/**
 	 * The feature id for the '<em><b>Height</b></em>' attribute.
@@ -1899,7 +2071,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__HEIGHT = 5;
+	int NODE_SETTINGS__HEIGHT = 6;
 
 	/**
 	 * The feature id for the '<em><b>Foreground</b></em>' attribute.
@@ -1908,7 +2080,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__FOREGROUND = 6;
+	int NODE_SETTINGS__FOREGROUND = 7;
 
 	/**
 	 * The feature id for the '<em><b>Background</b></em>' attribute.
@@ -1917,7 +2089,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__BACKGROUND = 7;
+	int NODE_SETTINGS__BACKGROUND = 8;
 
 	/**
 	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
@@ -1926,7 +2098,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__STYLES = 8;
+	int NODE_SETTINGS__STYLES = 9;
 
 	/**
 	 * The feature id for the '<em><b>Nodes</b></em>' containment reference list.
@@ -1935,7 +2107,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__NODES = 9;
+	int NODE_SETTINGS__NODES = 10;
 
 	/**
 	 * The number of structural features of the '<em>Node Settings</em>' class.
@@ -1944,7 +2116,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS_FEATURE_COUNT = 10;
+	int NODE_SETTINGS_FEATURE_COUNT = 11;
 
 	/**
 	 * The number of operations of the '<em>Node Settings</em>' class.
@@ -1975,13 +2147,31 @@ public interface VernacularPackage extends EPackage {
 	int EDGE_SETTINGS__SOURCE = 0;
 
 	/**
+	 * The feature id for the '<em><b>Source Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__SOURCE_TARGET = 1;
+
+	/**
 	 * The feature id for the '<em><b>Reference</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__REFERENCE = 1;
+	int EDGE_SETTINGS__REFERENCE = 2;
+
+	/**
+	 * The feature id for the '<em><b>Reference Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__REFERENCE_TARGET = 3;
 
 	/**
 	 * The feature id for the '<em><b>Tool</b></em>' attribute.
@@ -1990,7 +2180,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL = 2;
+	int EDGE_SETTINGS__TOOL = 4;
 
 	/**
 	 * The feature id for the '<em><b>Line Style</b></em>' attribute.
@@ -1999,7 +2189,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__LINE_STYLE = 3;
+	int EDGE_SETTINGS__LINE_STYLE = 5;
 
 	/**
 	 * The feature id for the '<em><b>Line Width</b></em>' attribute.
@@ -2008,7 +2198,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__LINE_WIDTH = 4;
+	int EDGE_SETTINGS__LINE_WIDTH = 6;
 
 	/**
 	 * The feature id for the '<em><b>Arrow</b></em>' attribute.
@@ -2017,7 +2207,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__ARROW = 5;
+	int EDGE_SETTINGS__ARROW = 7;
 
 	/**
 	 * The feature id for the '<em><b>Foreground</b></em>' attribute.
@@ -2026,7 +2216,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__FOREGROUND = 6;
+	int EDGE_SETTINGS__FOREGROUND = 8;
 
 	/**
 	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
@@ -2035,7 +2225,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__STYLES = 7;
+	int EDGE_SETTINGS__STYLES = 9;
 
 	/**
 	 * The number of structural features of the '<em>Edge Settings</em>' class.
@@ -2044,7 +2234,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS_FEATURE_COUNT = 8;
+	int EDGE_SETTINGS_FEATURE_COUNT = 10;
 
 	/**
 	 * The number of operations of the '<em>Edge Settings</em>' class.
@@ -2353,6 +2543,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getClassEntry_Name();
 
 	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.ClassEntry#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassEntry#getTarget()
+	 * @see #getClassEntry()
+	 * @generated
+	 */
+	EReference getClassEntry_Target();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureEntry <em>Feature Entry</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2372,6 +2573,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getFeatureEntry_Name();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.FeatureEntry#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureEntry#getTarget()
+	 * @see #getFeatureEntry()
+	 * @generated
+	 */
+	EReference getFeatureEntry_Target();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassLanguage <em>Class Language</em>}'.
@@ -2954,6 +3166,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getNavigatorTab_References();
 
 	/**
+	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.model.NavigatorTab#getTargets <em>Targets</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Targets</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.NavigatorTab#getTargets()
+	 * @see #getNavigatorTab()
+	 * @generated
+	 */
+	EReference getNavigatorTab_Targets();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.Column <em>Column</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2995,6 +3218,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getFeatureColumn_Feature();
 
 	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.FeatureColumn#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureColumn#getTarget()
+	 * @see #getFeatureColumn()
+	 * @generated
+	 */
+	EReference getFeatureColumn_Target();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.WizardPage <em>Wizard Page</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3025,6 +3259,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getWizardPage_Features();
+
+	/**
+	 * Returns the meta object for the reference list '{@link com.humanfactor.emf.vernacular.model.WizardPage#getTargets <em>Targets</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference list '<em>Targets</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.WizardPage#getTargets()
+	 * @see #getWizardPage()
+	 * @generated
+	 */
+	EReference getWizardPage_Targets();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.WizardPage#getSections <em>Sections</em>}'.
@@ -3122,6 +3367,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getField_Feature();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.Field#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.Field#getTarget()
+	 * @see #getField()
+	 * @generated
+	 */
+	EReference getField_Target();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.Field#getWidget <em>Widget</em>}'.
@@ -3294,6 +3550,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getEnumLanguage_Name();
 
 	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.EnumLanguage#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EnumLanguage#getTarget()
+	 * @see #getEnumLanguage()
+	 * @generated
+	 */
+	EReference getEnumLanguage_Target();
+
+	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.EnumLanguage#getLiterals <em>Literals</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3324,6 +3591,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getLiteralLanguage_Name();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getTarget <em>Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LiteralLanguage#getTarget()
+	 * @see #getLiteralLanguage()
+	 * @generated
+	 */
+	EReference getLiteralLanguage_Target();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LiteralLanguage#getDisplayName <em>Display Name</em>}'.
@@ -3510,6 +3788,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getNodeSettings_Type();
 
 	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTypeTarget <em>Type Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Type Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.NodeSettings#getTypeTarget()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EReference getNodeSettings_TypeTarget();
+
+	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTool <em>Tool</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3619,6 +3908,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getEdgeSettings_Source();
 
 	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getSourceTarget <em>Source Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Source Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EdgeSettings#getSourceTarget()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EReference getEdgeSettings_SourceTarget();
+
+	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getReference <em>Reference</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3628,6 +3928,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getEdgeSettings_Reference();
+
+	/**
+	 * Returns the meta object for the reference '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getReferenceTarget <em>Reference Target</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the reference '<em>Reference Target</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EdgeSettings#getReferenceTarget()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EReference getEdgeSettings_ReferenceTarget();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getTool <em>Tool</em>}'.
@@ -3971,6 +4282,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute CLASS_ENTRY__NAME = eINSTANCE.getClassEntry_Name();
 
 		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_ENTRY__TARGET = eINSTANCE.getClassEntry_Target();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureEntryImpl <em>Feature Entry</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -3987,6 +4306,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute FEATURE_ENTRY__NAME = eINSTANCE.getFeatureEntry_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_ENTRY__TARGET = eINSTANCE.getFeatureEntry_Target();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassLanguageImpl <em>Class Language</em>}' class.
@@ -4449,6 +4776,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute NAVIGATOR_TAB__REFERENCES = eINSTANCE.getNavigatorTab_References();
 
 		/**
+		 * The meta object literal for the '<em><b>Targets</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference NAVIGATOR_TAB__TARGETS = eINSTANCE.getNavigatorTab_Targets();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ColumnImpl <em>Column</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4487,6 +4822,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute FEATURE_COLUMN__FEATURE = eINSTANCE.getFeatureColumn_Feature();
 
 		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_COLUMN__TARGET = eINSTANCE.getFeatureColumn_Target();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.WizardPageImpl <em>Wizard Page</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4511,6 +4854,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute WIZARD_PAGE__FEATURES = eINSTANCE.getWizardPage_Features();
+
+		/**
+		 * The meta object literal for the '<em><b>Targets</b></em>' reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference WIZARD_PAGE__TARGETS = eINSTANCE.getWizardPage_Targets();
 
 		/**
 		 * The meta object literal for the '<em><b>Sections</b></em>' containment reference list feature.
@@ -4587,6 +4938,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute FIELD__FEATURE = eINSTANCE.getField_Feature();
+
+		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FIELD__TARGET = eINSTANCE.getField_Target();
 
 		/**
 		 * The meta object literal for the '<em><b>Widget</b></em>' attribute feature.
@@ -4729,6 +5088,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute ENUM_LANGUAGE__NAME = eINSTANCE.getEnumLanguage_Name();
 
 		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ENUM_LANGUAGE__TARGET = eINSTANCE.getEnumLanguage_Target();
+
+		/**
 		 * The meta object literal for the '<em><b>Literals</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4753,6 +5120,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute LITERAL_LANGUAGE__NAME = eINSTANCE.getLiteralLanguage_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference LITERAL_LANGUAGE__TARGET = eINSTANCE.getLiteralLanguage_Target();
 
 		/**
 		 * The meta object literal for the '<em><b>Display Name</b></em>' attribute feature.
@@ -4897,6 +5272,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute NODE_SETTINGS__TYPE = eINSTANCE.getNodeSettings_Type();
 
 		/**
+		 * The meta object literal for the '<em><b>Type Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference NODE_SETTINGS__TYPE_TARGET = eINSTANCE.getNodeSettings_TypeTarget();
+
+		/**
 		 * The meta object literal for the '<em><b>Tool</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -4979,12 +5362,28 @@ public interface VernacularPackage extends EPackage {
 		EAttribute EDGE_SETTINGS__SOURCE = eINSTANCE.getEdgeSettings_Source();
 
 		/**
+		 * The meta object literal for the '<em><b>Source Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EDGE_SETTINGS__SOURCE_TARGET = eINSTANCE.getEdgeSettings_SourceTarget();
+
+		/**
 		 * The meta object literal for the '<em><b>Reference</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
 		EAttribute EDGE_SETTINGS__REFERENCE = eINSTANCE.getEdgeSettings_Reference();
+
+		/**
+		 * The meta object literal for the '<em><b>Reference Target</b></em>' reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference EDGE_SETTINGS__REFERENCE_TARGET = eINSTANCE.getEdgeSettings_ReferenceTarget();
 
 		/**
 		 * The meta object literal for the '<em><b>Tool</b></em>' attribute feature.

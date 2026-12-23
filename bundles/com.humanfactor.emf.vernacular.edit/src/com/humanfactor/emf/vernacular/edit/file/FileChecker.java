@@ -291,7 +291,7 @@ final class FileChecker {
 		return translated;
 	}
 
-	private static List<EEnum> enums(EPackage ePackage) {
+	static List<EEnum> enums(EPackage ePackage) {
 		List<EEnum> enums = new ArrayList<>();
 		for (EClassifier classifier : ePackage.getEClassifiers()) {
 			if (classifier instanceof EEnum eEnum) {
@@ -914,7 +914,7 @@ final class FileChecker {
 		return name == null ? "(no name)" : "'" + name + "'";
 	}
 
-	private static List<EClass> classes(EPackage ePackage) {
+	static List<EClass> classes(EPackage ePackage) {
 		return ePackage.getEClassifiers().stream().filter(EClass.class::isInstance).map(EClass.class::cast).toList();
 	}
 
@@ -980,7 +980,7 @@ final class FileChecker {
 	 * The classes whose objects can be below an object of a class, as rows of
 	 * a tree table rooted at it.
 	 */
-	private static List<EClass> descendants(EClass rootType) {
+	static List<EClass> descendants(EClass rootType) {
 		Set<EClass> found = new LinkedHashSet<>();
 		Deque<EClass> queue = new ArrayDeque<>(List.of(rootType));
 		while (!queue.isEmpty()) {

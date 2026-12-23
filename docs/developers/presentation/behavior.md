@@ -59,6 +59,21 @@ were declared. A multi-valued feature's function returns a collection, which `eG
 unmodifiable `EList`. The feature must be derived; registering a function for a feature that
 isn't, or a path that doesn't exist, fails at once.
 
+A fourth argument, a function that sets the value, makes the feature editable. It changes the
+features the value is computed from:
+
+```java
+.derived(ENTRY_TARGET, entry -> classNamed(entry.eGet(ENTRY_NAME)), "name",
+        (entry, target) -> entry.eSet(ENTRY_NAME, target == null ? null : ((EClass) target).getName()))
+```
+
+The feature must be changeable. Forms, tables and the property sheet then edit it like a stored
+one, each time as one undoable command, and undo restores exactly what was stored. A form can name
+it, shows it as required if a feature it is stored in is, and shows the problems found on that
+feature. A list is set as a whole. `choices` says which values to offer. `Behavior.parentOf(object)`
+gives an object's container, or for a new object that isn't in the model yet, the object it will be
+created in, so a wizard can offer what fits there.
+
 - **Dynamic models** use every registration.
 - **Generated models** call a delegate only if the Ecore declared it before generation: the
   package lists `http://www.humanfactor.com/vernacular/behavior` in its `settingDelegates` annotation, and

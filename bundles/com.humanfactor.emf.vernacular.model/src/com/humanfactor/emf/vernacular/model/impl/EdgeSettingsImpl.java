@@ -17,6 +17,8 @@ import org.eclipse.emf.common.notify.NotificationChain;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
@@ -40,7 +42,9 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getSource <em>Source</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getSourceTarget <em>Source Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getReference <em>Reference</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getReferenceTarget <em>Reference Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getTool <em>Tool</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getLineStyle <em>Line Style</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getLineWidth <em>Line Width</em>}</li>
@@ -73,6 +77,16 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	protected String source = SOURCE_EDEFAULT;
 
 	/**
+	 * The cached setting delegate for the '{@link #getSourceTarget() <em>Source Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getSourceTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate SOURCE_TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.EDGE_SETTINGS__SOURCE_TARGET).getSettingDelegate();
+
+	/**
 	 * The default value of the '{@link #getReference() <em>Reference</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -91,6 +105,16 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @ordered
 	 */
 	protected String reference = REFERENCE_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getReferenceTarget() <em>Reference Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getReferenceTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate REFERENCE_TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.EDGE_SETTINGS__REFERENCE_TARGET).getSettingDelegate();
 
 	/**
 	 * The default value of the '{@link #getTool() <em>Tool</em>}' attribute.
@@ -250,6 +274,26 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @generated
 	 */
 	@Override
+	public EClass getSourceTarget() {
+		return (EClass)SOURCE_TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setSourceTarget(EClass newSourceTarget) {
+		SOURCE_TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newSourceTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getReference() {
 		return reference;
 	}
@@ -265,6 +309,26 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 		reference = newReference;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.EDGE_SETTINGS__REFERENCE, oldReference, reference));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getReferenceTarget() {
+		return (EReference)REFERENCE_TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setReferenceTarget(EReference newReferenceTarget) {
+		REFERENCE_TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newReferenceTarget);
 	}
 
 	/**
@@ -419,8 +483,12 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 		switch (featureID) {
 			case VernacularPackage.EDGE_SETTINGS__SOURCE:
 				return getSource();
+			case VernacularPackage.EDGE_SETTINGS__SOURCE_TARGET:
+				return getSourceTarget();
 			case VernacularPackage.EDGE_SETTINGS__REFERENCE:
 				return getReference();
+			case VernacularPackage.EDGE_SETTINGS__REFERENCE_TARGET:
+				return getReferenceTarget();
 			case VernacularPackage.EDGE_SETTINGS__TOOL:
 				return getTool();
 			case VernacularPackage.EDGE_SETTINGS__LINE_STYLE:
@@ -449,8 +517,14 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 			case VernacularPackage.EDGE_SETTINGS__SOURCE:
 				setSource((String)newValue);
 				return;
+			case VernacularPackage.EDGE_SETTINGS__SOURCE_TARGET:
+				setSourceTarget((EClass)newValue);
+				return;
 			case VernacularPackage.EDGE_SETTINGS__REFERENCE:
 				setReference((String)newValue);
+				return;
+			case VernacularPackage.EDGE_SETTINGS__REFERENCE_TARGET:
+				setReferenceTarget((EReference)newValue);
 				return;
 			case VernacularPackage.EDGE_SETTINGS__TOOL:
 				setTool((Boolean)newValue);
@@ -486,8 +560,14 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 			case VernacularPackage.EDGE_SETTINGS__SOURCE:
 				setSource(SOURCE_EDEFAULT);
 				return;
+			case VernacularPackage.EDGE_SETTINGS__SOURCE_TARGET:
+				setSourceTarget((EClass)null);
+				return;
 			case VernacularPackage.EDGE_SETTINGS__REFERENCE:
 				setReference(REFERENCE_EDEFAULT);
+				return;
+			case VernacularPackage.EDGE_SETTINGS__REFERENCE_TARGET:
+				setReferenceTarget((EReference)null);
 				return;
 			case VernacularPackage.EDGE_SETTINGS__TOOL:
 				setTool(TOOL_EDEFAULT);
@@ -521,8 +601,12 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 		switch (featureID) {
 			case VernacularPackage.EDGE_SETTINGS__SOURCE:
 				return SOURCE_EDEFAULT == null ? source != null : !SOURCE_EDEFAULT.equals(source);
+			case VernacularPackage.EDGE_SETTINGS__SOURCE_TARGET:
+				return SOURCE_TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.EDGE_SETTINGS__REFERENCE:
 				return REFERENCE_EDEFAULT == null ? reference != null : !REFERENCE_EDEFAULT.equals(reference);
+			case VernacularPackage.EDGE_SETTINGS__REFERENCE_TARGET:
+				return REFERENCE_TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 			case VernacularPackage.EDGE_SETTINGS__TOOL:
 				return TOOL_EDEFAULT == null ? tool != null : !TOOL_EDEFAULT.equals(tool);
 			case VernacularPackage.EDGE_SETTINGS__LINE_STYLE:

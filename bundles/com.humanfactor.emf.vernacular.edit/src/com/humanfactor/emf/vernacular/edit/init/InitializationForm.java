@@ -418,8 +418,14 @@ public final class InitializationForm {
 			return feature == null ? null : DisplayNames.description(feature);
 		}
 
+		/** The fewest values allowed: for a derived value that can be set, of what holds it. */
+		private int lowerBound() {
+			return Behavior.storedIn(object, feature).stream().mapToInt(EStructuralFeature::getLowerBound).max()
+					.orElse(feature.getLowerBound());
+		}
+
 		public boolean isRequired() {
-			return feature != null && feature.isRequired();
+			return feature != null && lowerBound() >= 1;
 		}
 
 		/**
@@ -445,7 +451,7 @@ public final class InitializationForm {
 				return false;
 			}
 			Behavior behavior = Behavior.of(object);
-			return behavior == null || behavior.canEdit(object, feature);
+			return Behavior.canAssign(object, feature) && (behavior == null || behavior.canEdit(object, feature));
 		}
 
 		/**
@@ -602,7 +608,7 @@ public final class InitializationForm {
 				return false;
 			}
 			if (isMany()) {
-				return getValues().size() < feature.getLowerBound();
+				return getValues().size() < lowerBound();
 			}
 			Object value = getValue();
 			return value == null || value instanceof String string && string.isBlank();

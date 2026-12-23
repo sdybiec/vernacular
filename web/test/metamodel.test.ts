@@ -6,17 +6,17 @@
 //
 // SPDX-License-Identifier: EPL-2.0
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { VERNACULAR_ECORE } from "../src/metamodel.ts";
 import { FILE_NS_URI, vernacularPackage } from "../src/file.ts";
 
 test("the embedded metamodel is the model bundle's vernacular.ecore (run npm run embed if not)", () => {
-  const ecore = readFileSync(
-    new URL("../../bundles/com.humanfactor.emf.vernacular.model/model/vernacular.ecore", import.meta.url),
-    "utf8",
-  );
-  assert.equal(VERNACULAR_ECORE, ecore);
+  const script = fileURLToPath(new URL("../scripts/embed-metamodel.mjs", import.meta.url));
+  const check = spawnSync(process.execPath, [script, "--check"], { encoding: "utf8" });
+  assert.equal(check.status, 0, check.stderr);
+  assert.doesNotMatch(VERNACULAR_ECORE, /derived="true"|settingDelegates|2002\/Ecore#\/\/EClass/);
 });
 
 test("the metamodel reads, with the file namespace", async () => {

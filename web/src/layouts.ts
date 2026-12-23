@@ -26,7 +26,7 @@ import {
 } from "@emf-sapwood/core";
 
 import { category, presentationAnnotation } from "./annotations.ts";
-import { Behavior } from "./behavior.ts";
+import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
 import { isEObject, ModelPath } from "./path.ts";
@@ -421,7 +421,7 @@ export class ObjectForm {
     this.object = object;
     this.presentation = options.presentation ?? Presentation.fromAnnotations();
     this.scope = options.scope ?? null;
-    this.#set = options.set ?? defaultSet;
+    this.#set = options.set ?? setValue;
     this.#changeable = options.changeable ?? (() => true);
     this.#guard = options.guard ?? (() => null);
     this.pages = pages.map((page) => ({
@@ -478,14 +478,6 @@ export class ObjectForm {
   }
 }
 
-function defaultSet(object: EObject, feature: EStructuralFeature, value: unknown): void {
-  if (value === null || value === undefined) {
-    object.eUnset(feature);
-  } else {
-    object.eSet(feature, value);
-  }
-}
-
 export class Field {
   readonly form: ObjectForm;
   readonly layout: FieldLayout;
@@ -525,7 +517,13 @@ export class Field {
   }
 
   get required(): boolean {
-    return this.feature !== null && this.feature.required;
+    return this.lowerBound > 0;
+  }
+
+  /** How many values the field needs: its feature's, or for a derived one that can be set, what it is stored in. */
+  get lowerBound(): number {
+    return this.feature === null ? 0
+      : Math.max(...storedIn(this.form.object, this.feature).map((feature) => feature.lowerBound));
   }
 
   get shown(): boolean {
@@ -545,7 +543,7 @@ export class Field {
     if (feature === null) {
       return "it shows a path";
     }
-    if (feature.derived) {
+    if (feature.derived && !isAssignable(object, feature)) {
       return "it is computed";
     }
     if (!feature.changeable) {
@@ -709,7 +707,7 @@ export class Field {
       return false;
     }
     if (this.many) {
-      return this.values.length < this.feature!.lowerBound;
+      return this.values.length < this.lowerBound;
     }
     const value = this.value;
     return value === null || value === undefined || (typeof value === "string" && value.trim() === "");

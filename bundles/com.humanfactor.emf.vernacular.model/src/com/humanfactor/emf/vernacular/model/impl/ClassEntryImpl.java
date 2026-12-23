@@ -16,6 +16,7 @@ import org.eclipse.emf.common.notify.Notification;
 
 import org.eclipse.emf.ecore.EClass;
 
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
 
@@ -28,6 +29,7 @@ import org.eclipse.emf.ecore.impl.MinimalEObjectImpl;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl#getTarget <em>Target</em>}</li>
  * </ul>
  *
  * @generated
@@ -52,6 +54,16 @@ public abstract class ClassEntryImpl extends MinimalEObjectImpl.Container implem
 	 * @ordered
 	 */
 	protected String name = NAME_EDEFAULT;
+
+	/**
+	 * The cached setting delegate for the '{@link #getTarget() <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getTarget()
+	 * @generated
+	 * @ordered
+	 */
+	protected EStructuralFeature.Internal.SettingDelegate TARGET__ESETTING_DELEGATE = ((EStructuralFeature.Internal)VernacularPackage.Literals.CLASS_ENTRY__TARGET).getSettingDelegate();
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -101,10 +113,32 @@ public abstract class ClassEntryImpl extends MinimalEObjectImpl.Container implem
 	 * @generated
 	 */
 	@Override
+	public EClass getTarget() {
+		return (EClass)TARGET__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setTarget(EClass newTarget) {
+		TARGET__ESETTING_DELEGATE.dynamicSet(this, null, 0, newTarget);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
 			case VernacularPackage.CLASS_ENTRY__NAME:
 				return getName();
+			case VernacularPackage.CLASS_ENTRY__TARGET:
+				return getTarget();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -119,6 +153,9 @@ public abstract class ClassEntryImpl extends MinimalEObjectImpl.Container implem
 		switch (featureID) {
 			case VernacularPackage.CLASS_ENTRY__NAME:
 				setName((String)newValue);
+				return;
+			case VernacularPackage.CLASS_ENTRY__TARGET:
+				setTarget((EClass)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -135,6 +172,9 @@ public abstract class ClassEntryImpl extends MinimalEObjectImpl.Container implem
 			case VernacularPackage.CLASS_ENTRY__NAME:
 				setName(NAME_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_ENTRY__TARGET:
+				setTarget((EClass)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -149,6 +189,8 @@ public abstract class ClassEntryImpl extends MinimalEObjectImpl.Container implem
 		switch (featureID) {
 			case VernacularPackage.CLASS_ENTRY__NAME:
 				return NAME_EDEFAULT == null ? name != null : !NAME_EDEFAULT.equals(name);
+			case VernacularPackage.CLASS_ENTRY__TARGET:
+				return TARGET__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
 		}
 		return super.eIsSet(featureID);
 	}

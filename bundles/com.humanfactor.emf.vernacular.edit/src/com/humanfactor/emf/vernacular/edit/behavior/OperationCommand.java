@@ -41,7 +41,7 @@ public final class OperationCommand extends ChangeCommand {
 		setLabel(label);
 	}
 
-	private static Notifier scope(EObject target) {
+	static Notifier scope(EObject target) {
 		if (target.eResource() != null && target.eResource().getResourceSet() != null) {
 			return target.eResource().getResourceSet();
 		}

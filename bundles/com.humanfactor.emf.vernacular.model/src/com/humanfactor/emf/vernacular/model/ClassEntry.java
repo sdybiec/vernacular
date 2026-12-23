@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.model;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
 /**
@@ -25,6 +26,7 @@ import org.eclipse.emf.ecore.EObject;
  * </p>
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassEntry#getName <em>Name</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ClassEntry#getTarget <em>Target</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassEntry()
@@ -53,5 +55,31 @@ public interface ClassEntry extends EObject {
 	 * @generated
 	 */
 	void setName(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The class the entry names, or none if the model has no such class. Found by the name, and set by writing it: the file stores only names.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Target</em>' reference.
+	 * @see #setTarget(EClass)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassEntry_Target()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EClass getTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ClassEntry#getTarget <em>Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Target</em>' reference.
+	 * @see #getTarget()
+	 * @generated
+	 */
+	void setTarget(EClass value);
 
 } // ClassEntry

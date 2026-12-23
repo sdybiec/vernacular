@@ -33,9 +33,20 @@ final class Containers {
 	/**
 	 * Returns the classes that can contain an object of any of the given classes:
 	 * each class with a containment reference, its own or inherited, whose type
-	 * is the object's class, a superclass of it, or {@code EObject}.
+	 * is the object's class, a superclass of it, or {@code EObject}. If there are
+	 * none, those that can contain an object of a subclass, as for an abstract
+	 * class that is only contained as one of its subclasses.
 	 */
 	static Set<EClass> of(Set<EClass> classes) {
+		Set<EClass> containers = of(classes, false);
+		return containers.isEmpty() ? of(classes, true) : containers;
+	}
+
+	/**
+	 * Returns the classes that can contain an object of any of the given classes,
+	 * or if asked, also those that can contain only some of their subclasses.
+	 */
+	static Set<EClass> of(Set<EClass> classes, boolean subclasses) {
 		Set<EClass> containers = new LinkedHashSet<>();
 		for (EClass candidate : classesInScope(classes)) {
 			for (EReference containment : candidate.getEAllContainments()) {
@@ -44,7 +55,8 @@ final class Containers {
 					continue;
 				}
 				for (EClass contained : classes) {
-					if (type == EcorePackage.Literals.EOBJECT || type.isSuperTypeOf(contained)) {
+					if (type == EcorePackage.Literals.EOBJECT || type.isSuperTypeOf(contained)
+							|| subclasses && contained.isSuperTypeOf(type)) {
 						containers.add(candidate);
 					}
 				}

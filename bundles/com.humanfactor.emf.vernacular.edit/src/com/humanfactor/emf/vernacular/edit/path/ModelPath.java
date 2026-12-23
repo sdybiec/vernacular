@@ -337,6 +337,11 @@ public record ModelPath(List<Step> steps) {
 					return new ContainerStep(container, repeated);
 				}
 			}
+			for (EClass container : Containers.of(from, true)) {
+				if (container.getName().equals(className)) {
+					return new ContainerStep(container, repeated); // it holds only some subclasses
+				}
+			}
 			throw new IllegalArgumentException("no " + className + " can contain " + names(from)
 					+ "; what can is " + names(containers));
 		}

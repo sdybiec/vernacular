@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.model;
 import org.eclipse.emf.common.util.EList;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 
 /**
  * <!-- begin-user-doc -->
@@ -28,6 +29,7 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.WizardPage#getTitle <em>Title</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.WizardPage#getFeatures <em>Features</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.WizardPage#getTargets <em>Targets</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.WizardPage#getSections <em>Sections</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.WizardPage#getCondition <em>Condition</em>}</li>
  * </ul>
@@ -73,6 +75,22 @@ public interface WizardPage extends EObject {
 	 * @generated
 	 */
 	EList<String> getFeatures();
+
+	/**
+	 * Returns the value of the '<em><b>Targets</b></em>' reference list.
+	 * The list contents are of type {@link org.eclipse.emf.ecore.EStructuralFeature}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The features the page names, found by their names and set by writing them. Names that aren't found are left out, and kept when this is set.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Targets</em>' reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getWizardPage_Targets()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EList<EStructuralFeature> getTargets();
 
 	/**
 	 * Returns the value of the '<em><b>Sections</b></em>' containment reference list.

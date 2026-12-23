@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
@@ -36,6 +37,7 @@ import org.eclipse.emf.edit.provider.ItemPropertyDescriptorDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
 import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
@@ -97,7 +99,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 					return false;
 				}
 				Behavior own = Behavior.of(target);
-				return own == null || own.canEdit(target, feature);
+				return Behavior.canAssign(target, feature) && (own == null || own.canEdit(target, feature));
 			}
 
 			@Override
@@ -106,6 +108,17 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 				EObject target = thing instanceof EObject eObject ? eObject : owner;
 				Behavior own = Behavior.of(target);
 				return own == null ? offered : own.getChoices(target, feature, offered);
+			}
+
+			@Override
+			public void setPropertyValue(Object thing, Object value) {
+				EObject target = thing instanceof EObject eObject ? eObject : owner;
+				EditingDomain domain = AdapterFactoryEditingDomain.getEditingDomainFor(target);
+				if (domain != null && feature.isDerived() && feature.isMany()) {
+					domain.getCommandStack().execute(AssignCommand.create(domain, target, feature, value));
+				} else {
+					super.setPropertyValue(thing, value);
+				}
 			}
 		};
 	}

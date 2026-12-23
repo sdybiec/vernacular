@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.model;
 
 import org.eclipse.emf.common.util.EList;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 
 /**
@@ -28,6 +29,7 @@ import org.eclipse.emf.ecore.EObject;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getPath <em>Path</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getType <em>Type</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTypeTarget <em>Type Target</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTool <em>Tool</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getShape <em>Shape</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getWidth <em>Width</em>}</li>
@@ -92,6 +94,32 @@ public interface NodeSettings extends EObject {
 	 * @generated
 	 */
 	void setType(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Type Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The class the node's type names, found by the name and set by writing it.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Type Target</em>' reference.
+	 * @see #setTypeTarget(EClass)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_TypeTarget()
+	 * @model resolveProxies="false" transient="true" volatile="true" derived="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/behavior"
+	 * @generated
+	 */
+	EClass getTypeTarget();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getTypeTarget <em>Type Target</em>}' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Type Target</em>' reference.
+	 * @see #getTypeTarget()
+	 * @generated
+	 */
+	void setTypeTarget(EClass value);
 
 	/**
 	 * Returns the value of the '<em><b>Tool</b></em>' attribute.

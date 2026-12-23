@@ -30,6 +30,7 @@ import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.viewers.TextCellEditor;
+import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
@@ -658,7 +659,7 @@ final class Cells {
 				Target target = target(column, element);
 				if (target != null && !Objects.equals(target.object().eGet(target.feature()), value)) {
 					ModelAccess.of(domain).execute(
-							SetCommand.create(domain, target.object(), target.feature(), value));
+							AssignCommand.create(domain, target.object(), target.feature(), value));
 				}
 			}
 		};
