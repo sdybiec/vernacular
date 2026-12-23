@@ -11,6 +11,8 @@ package com.humanfactor.emf.vernacular.app.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import java.util.List;
 
@@ -90,5 +92,40 @@ class NavigatorTabsTest {
 		root.getEAnnotations().add(annotation);
 		assertEquals("All", NavigatorTabs.fromAnnotations().getTabs(root).get(0).title());
 		assertEquals(2, NavigatorTabs.empty().getTabs(root).size(), "annotations not read");
+	}
+
+	@Test
+	void theTabsShowTheRootIfAsked() {
+		assertFalse(NavigatorTabs.empty().getTabs(m.library).stream().anyMatch(Tab::showsRoot), "not by default");
+		assertTrue(NavigatorTabs.empty().showRoot(m.library, true).getTabs(m.library).stream().allMatch(Tab::showsRoot));
+		assertTrue(NavigatorTabs.empty().tabs(m.library, "All: books, writers").showRoot(m.library, true)
+				.getTabs(m.library).get(0).showsRoot());
+
+		EClass root = EcoreUtil.copy(m.library);
+		EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
+		annotation.setSource(Presentation.SOURCE);
+		annotation.getDetails().put(NavigatorTabs.SHOW_ROOT, "true");
+		root.getEAnnotations().add(annotation);
+		assertTrue(NavigatorTabs.fromAnnotations().isShowingRoot(root));
+		assertFalse(NavigatorTabs.empty().isShowingRoot(root), "annotations not read");
+		assertFalse(NavigatorTabs.fromAnnotations().showRoot(root, false).isShowingRoot(root), "code wins");
+	}
+
+	@Test
+	void aFileSaysWhetherTheTabsShowTheRoot() {
+		VernacularFactory files = VernacularFactory.eINSTANCE;
+		VernacularModel file = files.createVernacularModel();
+		file.setPackageURI(m.library.getEPackage().getNsURI());
+		ClassNavigation entry = files.createClassNavigation();
+		entry.setName("Library");
+		entry.setShowRoot(true);
+		file.getNavigation().add(entry);
+		VernacularFiles.register(m.library.getEPackage(), file);
+		try {
+			assertTrue(NavigatorTabs.fromAnnotations().getTabs(m.library).stream().allMatch(Tab::showsRoot),
+					"also where the file declares no tabs");
+		} finally {
+			VernacularFiles.unregister(m.library.getEPackage());
+		}
 	}
 }

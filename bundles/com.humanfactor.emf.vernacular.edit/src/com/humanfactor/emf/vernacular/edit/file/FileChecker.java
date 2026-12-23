@@ -430,6 +430,10 @@ final class FileChecker {
 		if (groupReferences != null) {
 			setting(() -> result.groupReferences.put(eClass, groupReferences));
 		}
+		Boolean showRoot = entry.getShowRoot();
+		if (showRoot != null) {
+			setting(() -> result.showRoots.put(eClass, showRoot));
+		}
 		if (!entry.getTabs().isEmpty()) {
 			checkNavigator(entry.getTabs(), eClass);
 		}

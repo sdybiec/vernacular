@@ -43,6 +43,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getGroupReferences <em>Group References</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getTabs <em>Tabs</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getFeatures <em>Features</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getShowRoot <em>Show Root</em>}</li>
  * </ul>
  *
  * @generated
@@ -117,6 +118,26 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 	 * @ordered
 	 */
 	protected EList<FeatureNavigation> features;
+
+	/**
+	 * The default value of the '{@link #getShowRoot() <em>Show Root</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getShowRoot()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final Boolean SHOW_ROOT_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getShowRoot() <em>Show Root</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getShowRoot()
+	 * @generated
+	 * @ordered
+	 */
+	protected Boolean showRoot = SHOW_ROOT_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -228,6 +249,29 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 	 * @generated
 	 */
 	@Override
+	public Boolean getShowRoot() {
+		return showRoot;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setShowRoot(Boolean newShowRoot) {
+		Boolean oldShowRoot = showRoot;
+		showRoot = newShowRoot;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT, oldShowRoot, showRoot));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.CLASS_NAVIGATION__FILTERS:
@@ -258,6 +302,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 				return getTabs();
 			case VernacularPackage.CLASS_NAVIGATION__FEATURES:
 				return getFeatures();
+			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
+				return getShowRoot();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -289,6 +335,9 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 				getFeatures().clear();
 				getFeatures().addAll((Collection<? extends FeatureNavigation>)newValue);
 				return;
+			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
+				setShowRoot((Boolean)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -316,6 +365,9 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 			case VernacularPackage.CLASS_NAVIGATION__FEATURES:
 				getFeatures().clear();
 				return;
+			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
+				setShowRoot(SHOW_ROOT_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -338,6 +390,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 				return tabs != null && !tabs.isEmpty();
 			case VernacularPackage.CLASS_NAVIGATION__FEATURES:
 				return features != null && !features.isEmpty();
+			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
+				return SHOW_ROOT_EDEFAULT == null ? showRoot != null : !SHOW_ROOT_EDEFAULT.equals(showRoot);
 		}
 		return super.eIsSet(featureID);
 	}
@@ -356,6 +410,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 		result.append(hidden);
 		result.append(", groupReferences: ");
 		result.append(groupReferences);
+		result.append(", showRoot: ");
+		result.append(showRoot);
 		result.append(')');
 		return result.toString();
 	}

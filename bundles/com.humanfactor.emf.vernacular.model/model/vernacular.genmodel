@@ -100,6 +100,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/groupReferences"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassNavigation/tabs"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassNavigation/features"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/showRoot"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//FeatureNavigation">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureNavigation/grouping"/>

@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.app.ui.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -24,7 +25,9 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.emf.edit.provider.resource.ResourceItemProviderAdapterFactory;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
@@ -52,7 +55,7 @@ import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 class ModelNavigatorTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;
-	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private ComposedAdapterFactory itemProviders;
 	private PresentationAdapterFactory factory;
 	private ModelDocument document;
 	private IWorkbenchPage page;
@@ -66,7 +69,9 @@ class ModelNavigatorTest {
 
 	@BeforeEach
 	void setUp() throws Exception {
-		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		// As applications have them: the root can be selected, and its parent is the file.
+		itemProviders = new ComposedAdapterFactory(List.of(new ResourceItemProviderAdapterFactory(),
+				new ReflectiveItemProviderAdapterFactory()));
 		factory = new PresentationAdapterFactory(itemProviders,
 				Presentation.empty().label(m.writer, "{name}").label(m.book, "{title}"));
 		document = new ModelDocument(m.library, factory, DeletionRules.clearAll());
@@ -198,5 +203,88 @@ class ModelNavigatorTest {
 		assertFalse(navigator.isDirty());
 		assertTrue(Files.readString(folder.resolve("city.library")).contains("Dune Messiah"));
 		assertFalse(navigator.isSaveOnCloseNeeded(), "closing the view leaves the model open");
+	}
+
+	private List<IAction> newChildren(Tab tab) {
+		MenuManager menu = new MenuManager();
+		navigator.getMenu(tab).menuAboutToShow(menu);
+		List<IAction> children = new ArrayList<>();
+		for (IContributionItem item : menu.getItems()) {
+			if (item instanceof MenuManager submenu && submenu.getMenuText().equals("&New Child")) {
+				for (IContributionItem child : submenu.getItems()) {
+					children.add(((ActionContributionItem) child).getAction());
+				}
+			}
+		}
+		return children;
+	}
+
+	/** The objects of the rows showing under a tree's first row. */
+	private static List<Object> rowsBelowTheFirst(TreeViewer viewer) {
+		List<Object> rows = new ArrayList<>();
+		for (org.eclipse.swt.widgets.TreeItem item : viewer.getTree().getItem(0).getItems()) {
+			rows.add(item.getData());
+		}
+		return rows;
+	}
+
+	@Test
+	void everyTabCanShowTheRootAboveItsLists() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().showRoot(m.library, true);
+		show();
+		for (Tab tab : navigator.getTabs()) {
+			TreeViewer viewer = navigator.getViewer(tab);
+			assertEquals(List.of(library), elements(viewer), tab.title());
+			assertTrue(viewer.getTree().getItem(0).getExpanded(), "open at first");
+			assertNull(((ITreeContentProvider) viewer.getContentProvider()).getParent(library));
+		}
+		assertEquals(List.of(herbert), rowsBelowTheFirst(navigator.getViewer(tab("Writers"))), "only the tab's list");
+		TreeViewer books = navigator.getViewer(tab("Books"));
+		assertEquals(List.of(dune), rowsBelowTheFirst(books));
+		assertSame(library, ((ITreeContentProvider) books.getContentProvider()).getParent(dune));
+	}
+
+	@Test
+	void theShownRootOffersNewChildrenOfItsTab() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().showRoot(m.library, true);
+		show();
+		Tab books = tab("Books");
+		TreeViewer viewer = navigator.getViewer(books);
+		assertEquals(2, newChildren(books).size(), "with nothing selected");
+		viewer.setSelection(new StructuredSelection(library));
+		List<IAction> children = newChildren(books);
+		assertEquals(2, children.size(), "Book and Novel, not writers");
+		children.get(0).run();
+		assertEquals(2, m.books(library).size());
+		while (org.eclipse.swt.widgets.Display.getCurrent().readAndDispatch()) {
+			// The tree refreshes in the next event.
+		}
+		assertEquals(m.books(library), rowsBelowTheFirst(viewer), "the new book shows");
+	}
+
+	@Test
+	void selectingTheShownRootStaysOnTheTab() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().showRoot(m.library, true);
+		show();
+		navigator.showTab(tab("Books"));
+		navigator.selectReveal(new StructuredSelection(library));
+		assertEquals(tab("Books"), navigator.getShowingTab());
+		assertEquals(List.of(library), navigator.getViewer().getStructuredSelection().toList());
+		navigator.selectReveal(new StructuredSelection(herbert));
+		assertEquals(tab("Writers"), navigator.getShowingTab());
+		assertEquals(List.of(herbert), navigator.getViewer().getStructuredSelection().toList());
+	}
+
+	@Test
+	void theShownRootFollowsTheDocument() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().tabs(m.library, "Everything: writers, books").showRoot(m.library, true);
+		show();
+		TreeViewer viewer = navigator.getViewer(tab("Everything"));
+		assertEquals(2, rowsBelowTheFirst(viewer).size(), "the groups");
+		document.close();
+		assertTrue(elements(viewer).isEmpty());
+		document.createNew(URI.createFileURI(folder.resolve("other.library").toString()));
+		assertEquals(List.of(document.getRoot()), elements(viewer));
+		assertTrue(viewer.getTree().getItem(0).getExpanded());
 	}
 }

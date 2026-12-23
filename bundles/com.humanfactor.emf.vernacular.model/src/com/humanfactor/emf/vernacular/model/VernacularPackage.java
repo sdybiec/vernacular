@@ -607,13 +607,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_NAVIGATION__FEATURES = CLASS_ENTRY_FEATURE_COUNT + 4;
 
 	/**
+	 * The feature id for the '<em><b>Show Root</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_NAVIGATION__SHOW_ROOT = CLASS_ENTRY_FEATURE_COUNT + 5;
+
+	/**
 	 * The number of structural features of the '<em>Class Navigation</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_NAVIGATION_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 5;
+	int CLASS_NAVIGATION_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 6;
 
 	/**
 	 * The number of operations of the '<em>Class Navigation</em>' class.
@@ -3254,6 +3263,17 @@ public interface VernacularPackage extends EPackage {
 	EReference getClassNavigation_Features();
 
 	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getShowRoot <em>Show Root</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Show Root</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassNavigation#getShowRoot()
+	 * @see #getClassNavigation()
+	 * @generated
+	 */
+	EAttribute getClassNavigation_ShowRoot();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeatureNavigation <em>Feature Navigation</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -5319,6 +5339,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_NAVIGATION__FEATURES = eINSTANCE.getClassNavigation_Features();
+
+		/**
+		 * The meta object literal for the '<em><b>Show Root</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute CLASS_NAVIGATION__SHOW_ROOT = eINSTANCE.getClassNavigation_ShowRoot();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeatureNavigationImpl <em>Feature Navigation</em>}' class.

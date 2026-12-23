@@ -34,6 +34,20 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 	private final BinaryOperator<Object> treeParent;
 	private Object root;
 
+	/** The input of a tree that shows the root itself: a tree viewer never shows its input. */
+	private record RootInput(EObject root) {
+	}
+
+	/** What a tab's tree takes as its input to show a root, or {@code null} for none. */
+	public static Object input(Tab tab, EObject root) {
+		return root != null && tab.showsRoot() ? new RootInput(root) : root;
+	}
+
+	/** The root that a tree with an {@link #input input} shows. */
+	static Object rootOf(Object input) {
+		return input instanceof RootInput shown ? shown.root() : input;
+	}
+
 	/** @param treeParent the parent of an element, given the element and its usual parent */
 	public TabContentProvider(AdapterFactory adapterFactory, Tab tab, BinaryOperator<Object> treeParent) {
 		super(adapterFactory);
@@ -48,11 +62,30 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 	@Override
 	public void inputChanged(org.eclipse.jface.viewers.Viewer viewer, Object oldInput, Object newInput) {
 		super.inputChanged(viewer, oldInput, newInput);
-		root = newInput;
+		root = rootOf(newInput);
 	}
 
 	@Override
 	public Object[] getElements(Object input) {
+		return input instanceof RootInput shown ? new Object[] { shown.root() } : contents(input);
+	}
+
+	@Override
+	public Object[] getChildren(Object element) {
+		return isShownRoot(element) ? contents(element) : super.getChildren(element);
+	}
+
+	@Override
+	public boolean hasChildren(Object element) {
+		return isShownRoot(element) ? contents(element).length > 0 : super.hasChildren(element);
+	}
+
+	private boolean isShownRoot(Object element) {
+		return tab.showsRoot() && element != null && element == root;
+	}
+
+	/** What the tab shows of the root. */
+	private Object[] contents(Object input) {
 		if (!(input instanceof EObject)) {
 			return new Object[0];
 		}
@@ -63,13 +96,16 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 			}
 		}
 		if (shown.size() == 1 && tab.references().size() == 1 && shown.get(0) instanceof FeatureGroup group) {
-			return getChildren(group);
+			return super.getChildren(group);
 		}
 		return shown.toArray();
 	}
 
 	@Override
 	public Object getParent(Object element) {
+		if (isShownRoot(element)) {
+			return null;
+		}
 		Object parent = super.getParent(element);
 		if (parent instanceof FeatureGroup group && group.getOwner() == root && tab.references().size() == 1) {
 			parent = root;

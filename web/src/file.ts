@@ -376,6 +376,7 @@ export class FileSettings {
   /** @internal */ readonly readOnlyWhen = new Map<EStructuralFeature, string>();
   /** @internal */ readonly groupReferences = new Map<EClass, boolean>();
   /** @internal */ readonly navigators = new Map<EClass, NavigatorTabSettings[]>();
+  /** @internal */ readonly showRoots = new Map<EClass, boolean>();
   /** @internal */ readonly columns = new Map<EClass, ColumnSettings[]>();
   /** @internal */ readonly treeColumns = new Map<EClass, ColumnSettings[]>();
   /** @internal */ readonly wizards = new Map<EClass, PageSettings[]>();
@@ -469,6 +470,11 @@ export class FileSettings {
 
   navigator(eClass: EClass): readonly NavigatorTabSettings[] {
     return this.navigators.get(eClass) ?? [];
+  }
+
+  /** Whether a class's navigator tabs show the object itself at the top, or null if the file doesn't say. */
+  showsRoot(eClass: EClass): boolean | null {
+    return this.showRoots.get(eClass) ?? null;
   }
 
   columnsOf(eClass: EClass): readonly ColumnSettings[] {
@@ -995,6 +1001,10 @@ class FileChecker {
     const groupReferences = entry.eGet("groupReferences");
     if (typeof groupReferences === "boolean") {
       this.#setting((result) => result.groupReferences.set(eClass, groupReferences));
+    }
+    const showRoot = entry.eGet("showRoot");
+    if (typeof showRoot === "boolean") {
+      this.#setting((result) => result.showRoots.set(eClass, showRoot));
     }
     const tabs = list(entry, "tabs");
     if (tabs.length > 0) {

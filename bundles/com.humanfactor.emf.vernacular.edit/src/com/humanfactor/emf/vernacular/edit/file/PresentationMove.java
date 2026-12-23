@@ -88,7 +88,7 @@ public final class PresentationMove {
 			Presentation.IMAGE, Presentation.DECORATORS, Presentation.HIDDEN, Presentation.FILTERS,
 			Interaction.ACTIONS,
 			Presentation.GROUP_REFERENCES,
-			"navigator", "columns", "treeColumns", "wizard", "form", Diagrams.KEY);
+			"navigator", "showRoot", "columns", "treeColumns", "wizard", "form", Diagrams.KEY);
 
 	/** The presentation keys on a feature that move into the file. */
 	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
@@ -260,6 +260,13 @@ public final class PresentationMove {
 					yield free;
 				}
 				case "navigator" -> fill(navigation(eClass).getTabs(), tabs(value));
+				case "showRoot" -> {
+					boolean free = navigation(eClass).getShowRoot() == null;
+					if (free) {
+						navigation(eClass).setShowRoot(Boolean.valueOf(value.strip()));
+					}
+					yield free;
+				}
 				case "columns" -> fill(tables(eClass).getColumns(), columns(value));
 				case "treeColumns" -> fill(tables(eClass).getTreeColumns(), columns(value));
 				case "form" -> fill(forms(eClass).getForm(), pages(value));

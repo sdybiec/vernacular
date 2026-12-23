@@ -68,6 +68,7 @@ public final class FileSettings {
 	final Map<EStructuralFeature, String> readOnlyWhen = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
+	final Map<EClass, Boolean> showRoots = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
 	final Map<EClass, List<Column>> treeColumns = new HashMap<>();
 	final Map<EClass, List<WizardPage>> wizards = new HashMap<>();
@@ -191,6 +192,11 @@ public final class FileSettings {
 	/** A root class's navigator tabs. */
 	public List<NavigatorTab> getNavigator(EClass eClass) {
 		return navigators.getOrDefault(eClass, List.of());
+	}
+
+	/** Whether a root class's navigator tabs show the root itself at the top, as its own setting. */
+	public Boolean getShowRoot(EClass eClass) {
+		return showRoots.get(eClass);
 	}
 
 	/** A class's table columns. */

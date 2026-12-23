@@ -100,6 +100,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	private Predicate<? super CommandParameter> childFilter = descriptor -> true;
 	private boolean siblingsShown = true;
 	private java.util.function.Supplier<?> emptySelectionTarget = () -> null;
+	private java.util.function.UnaryOperator<Object> newChildTarget = selected -> selected;
 	private IStructuredSelection selection = StructuredSelection.EMPTY;
 	private StructuredViewer viewer;
 
@@ -156,6 +157,17 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	 */
 	public EditorContextMenu setEmptySelectionTarget(java.util.function.Supplier<?> target) {
 		emptySelectionTarget = target;
+		return this;
+	}
+
+	/**
+	 * What New Child adds to when an element is selected, given the element; by
+	 * default the element itself. A tree that shows a group's objects without the
+	 * group gives the group for the object above them, whose own New Child leaves
+	 * grouped objects to their groups.
+	 */
+	public EditorContextMenu setNewChildTarget(java.util.function.UnaryOperator<Object> target) {
+		newChildTarget = java.util.Objects.requireNonNull(target);
 		return this;
 	}
 
@@ -222,7 +234,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	public void menuAboutToShow(IMenuManager menu) {
 		update();
 		menu.add(new Separator(GROUP_NEW));
-		Object parent = selection.size() == 1 ? selection.getFirstElement()
+		Object parent = selection.size() == 1 ? newChildTarget.apply(selection.getFirstElement())
 				: selection.isEmpty() ? emptySelectionTarget.get() : null;
 		if (parent != null) {
 			IStructuredSelection parentSelection = new StructuredSelection(parent);

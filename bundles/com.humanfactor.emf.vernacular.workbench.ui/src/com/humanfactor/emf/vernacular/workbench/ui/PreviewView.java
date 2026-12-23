@@ -392,6 +392,10 @@ public class PreviewView extends ViewPart {
 			}
 			IStructuredSelection selection = getViewer() == null ? StructuredSelection.EMPTY
 					: getViewer().getStructuredSelection();
+			if (showing != null && !showing.showsRoot()) {
+				// If the tabs show the root now, it opens on what they showed before.
+				expanded.add(preview.getRoot());
+			}
 			replaceTabs(now);
 			for (CTabItem item : folder.getItems()) {
 				((TreeViewer) item.getData()).setExpandedElements(expanded.toArray());
@@ -422,7 +426,10 @@ public class PreviewView extends ViewPart {
 			viewer.setContentProvider(new TabContentProvider(preview.getAdapterFactory(), tab, (element, up) -> up));
 			ModelLabelProvider.install(viewer, preview.getAdapterFactory());
 			viewer.addSelectionChangedListener(event -> showSelected());
-			viewer.setInput(preview.getRoot());
+			if (tab.showsRoot()) {
+				viewer.setAutoExpandLevel(2);
+			}
+			viewer.setInput(TabContentProvider.input(tab, preview.getRoot()));
 			CTabItem item = new CTabItem(folder, SWT.NONE);
 			item.setText(tab.title());
 			item.setControl(viewer.getControl());
