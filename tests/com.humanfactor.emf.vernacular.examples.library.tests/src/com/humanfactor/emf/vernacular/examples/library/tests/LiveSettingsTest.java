@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -137,6 +138,20 @@ class LiveSettingsTest {
 		return texts;
 	}
 
+	/**
+	 * Checks what the navigator shows, waiting for it. EMF holds a viewer's
+	 * refresh for 200 ms when a change came from another thread, as from a CDO
+	 * session an earlier test used, and what changes meanwhile waits with it.
+	 */
+	private static void assertShows(List<String> expected, Supplier<List<String>> shown) {
+		long until = System.nanoTime() + 5_000_000_000L;
+		while (!expected.equals(shown.get()) && System.nanoTime() < until) {
+			settle();
+			Thread.onSpinWait();
+		}
+		assertEquals(expected, shown.get());
+	}
+
 	private static void collect(TreeItem[] items, List<String> texts) {
 		for (TreeItem item : items) {
 			if (item.getItemCount() == 0) {
@@ -149,23 +164,23 @@ class LiveSettingsTest {
 
 	@Test
 	void theNavigatorShowsLabelsOrderAndPartitionsAtOnce() {
-		assertEquals(List.of("Dune", "Emma"), tree());
+		assertShows(List.of("Dune", "Emma"), this::tree);
 		navigator.getViewer().setSelection(new StructuredSelection(dune), true);
 		label("{title} ({pages})");
 		apply();
-		assertEquals(List.of("Dune (412)", "Emma (100)"), tree());
+		assertShows(List.of("Dune (412)", "Emma (100)"), this::tree);
 		assertEquals(dune, ((IStructuredSelection) navigator.getViewer().getSelection()).getFirstElement());
 
 		// The label follows what it now shows.
 		set(dune, "pages", 500);
 		settle();
-		assertEquals(List.of("Dune (500)", "Emma (100)"), tree());
+		assertShows(List.of("Dune (500)", "Emma (100)"), this::tree);
 
 		navigation("Library").getFeatures().get(0).setOrder("pages");
 		navigation("Library").getFeatures().get(0).setPartitioning(null);
 		apply();
-		assertEquals(List.of("Emma (100)", "Dune (500)"),
-				Arrays.stream(navigator.getViewer().getTree().getItems()).map(TreeItem::getText).toList());
+		assertShows(List.of("Emma (100)", "Dune (500)"),
+				() -> Arrays.stream(navigator.getViewer().getTree().getItems()).map(TreeItem::getText).toList());
 
 		// A half-typed label costs only the label.
 		label("{title} ({pag");
@@ -188,14 +203,14 @@ class LiveSettingsTest {
 				.getFirstElement());
 		assertEquals(List.of("Only Attributed"), navigator.getFilterActions().stream().map(IAction::getText).toList());
 		navigator.setFilterOn("Only Attributed", true);
-		assertEquals(List.of(), tree());
+		assertShows(List.of(), this::tree);
 		navigator.setFilterOn("Only Attributed", false);
 
 		TreeViewer kept = navigator.getViewer();
 		label("{title}!");
 		apply();
 		assertSame(kept, navigator.getViewer(), "tabs that didn't change are kept");
-		assertEquals(List.of("Dune!", "Emma!"), tree());
+		assertShows(List.of("Dune!", "Emma!"), this::tree);
 	}
 
 	@Test
