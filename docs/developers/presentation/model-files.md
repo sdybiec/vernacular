@@ -136,6 +136,33 @@ loading would report is a problem marker on the line of the class or feature it 
 the closest existing name as a suggestion. A file older than the model gets a warning. A file
 whose model isn't in the workspace gets an information marker and isn't checked.
 
+## Editing files in the IDE
+
+The tools feature also has an editor for `.vernacular` files, which a double click opens. It shows
+the application's own model: every class, feature and enumeration, with its settings in each
+context below it, and the form of whatever is selected beside it.
+
+- **Customize**, on a class, feature or enumeration's context menu, adds settings in a context that
+  has none. **Delete** takes settings away. Undo takes back either.
+- Names come from the workspace's `.ecore`: classes and features are picked rather than typed, and a
+  name the model doesn't have is marked, both in the tree and in the form.
+- **Vernacular Navigator** (*Window > Show View > Other > Vernacular*) shows the same file by context: all
+  labels together, all forms together. What is selected there shows in the editor's form too.
+- Double-clicking a problem on a model file selects the setting it is about.
+- *Window > Perspective > Open Perspective > Other > Vernacular* arranges these together. The editor works
+  in any perspective.
+
+When a model has several packages, the files beside the open one that describe the others open with
+it, and are edited, undone and saved together.
+
+The editor follows the workspace. When the `.ecore` changes, the tree and the checks follow. When
+the file changes on disk, such as after switching a branch, it is read again; if you have unsaved
+changes, the editor asks first.
+
+**Open With > Text Editor** always works, and is the way to repair a file that isn't valid XML. Saving
+from the editor keeps the file's encoding and line endings, but lays it out again and removes XML
+comments, so it warns before saving a file that has them. A file without changes isn't written.
+
 ## Updating a file to a new model version
 
 When a new model version renames classes or features, a file checked against an older version

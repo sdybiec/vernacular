@@ -28,18 +28,22 @@
    </extension>
    <extension point="org.eclipse.ui.views">
       <view
+            category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.contents"
             name="Contents"
             class="com.humanfactor.emf.vernacular.app.ui.ContentsView"/>
       <view
+            category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.references"
             name="References"
             class="com.humanfactor.emf.vernacular.app.ui.ReferencesView"/>
       <view
+            category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.find"
             name="Find"
             class="com.humanfactor.emf.vernacular.app.ui.FindView"/>
       <view
+            category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.form"
             name="Form"
             class="com.humanfactor.emf.vernacular.app.ui.FormView"/>

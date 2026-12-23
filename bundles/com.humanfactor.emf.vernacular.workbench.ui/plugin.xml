@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension point="org.eclipse.ui.editors">
+      <editor
+            id="com.humanfactor.emf.vernacular.workbench.ui.editor"
+            name="Vernacular Model File Editor"
+            icon="icons/obj16/model-file.png"
+            extensions="vernacular"
+            default="true"
+            class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor"/>
+   </extension>
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.navigator"
+            name="Vernacular Navigator"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator"/>
+   </extension>
+   <extension point="org.eclipse.ui.perspectives">
+      <perspective
+            id="com.humanfactor.emf.vernacular.workbench.ui.perspective"
+            name="Vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.VernacularPerspective"/>
+   </extension>
+   <!-- Saves a file opened with another only if it was changed. -->
+   <extension point="org.eclipse.emf.ecore.extension_parser">
+      <parser
+            type="vernacular"
+            class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileResource$Factory"/>
+   </extension>
+</plugin>

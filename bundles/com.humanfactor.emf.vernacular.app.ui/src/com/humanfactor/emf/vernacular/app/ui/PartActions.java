@@ -29,7 +29,7 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
  * they work in any workbench: Undo and Redo for views without an editing
  * context menu, and Find where no Vernacular application offers its own.
  */
-final class PartActions {
+public final class PartActions {
 
 	private final IActionBars bars;
 	private final UndoAction undo = new UndoAction() {
@@ -48,7 +48,7 @@ final class PartActions {
 	private boolean disposed;
 
 	/** @param area the part's controls: Undo first takes over text still being typed in them */
-	PartActions(IActionBars bars, Control area) {
+	public PartActions(IActionBars bars, Control area) {
 		this.bars = bars;
 		this.area = area;
 		undo.setEnabled(false);
@@ -56,7 +56,7 @@ final class PartActions {
 	}
 
 	/** Undoes and redoes in the open model of a document, or nowhere for {@code null}. */
-	void setDocument(ModelDocument document) {
+	public void setDocument(ModelDocument document) {
 		if (disposed) {
 			return;
 		}
@@ -70,13 +70,13 @@ final class PartActions {
 	}
 
 	/** Leaves the action bars alone from now on: their part is closing. */
-	void dispose() {
+	public void dispose() {
 		disposed = true;
 		domain = null;
 	}
 
 	/** Follows a change on the command stack. */
-	void update() {
+	public void update() {
 		if (domain != null) {
 			undo.update();
 			redo.update();
@@ -95,7 +95,7 @@ final class PartActions {
 	}
 
 	/** Gives a part Edit &gt; Find for the document it shows, unless a running application has it. */
-	static void addFind(IActionBars bars, IWorkbenchPartSite site, Supplier<ModelDocument> document) {
+	public static void addFind(IActionBars bars, IWorkbenchPartSite site, Supplier<ModelDocument> document) {
 		if (ModelWorkbenchAdvisor.getRunning() != null) {
 			return;
 		}

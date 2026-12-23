@@ -6,7 +6,7 @@
       provider-name="Vernacular">
 
    <description>
-      Generators for validation code and applications from an EMF GenModel, with their commands for the Eclipse IDE.
+      Generators for validation code and applications from an EMF GenModel, with their commands for the Eclipse IDE, and the editor for Vernacular model files.
    </description>
 
    <copyright>
@@ -42,6 +42,10 @@
 
    <plugin
          id="com.humanfactor.emf.vernacular.workbench"
+         version="0.0.0"/>
+
+   <plugin
+         id="com.humanfactor.emf.vernacular.workbench.ui"
          version="0.0.0"/>
 
 </feature>
