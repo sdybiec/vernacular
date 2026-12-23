@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/workbench" modelVersion="1.0">
+  <language name="Application" label="{name}"/>
+  <language name="DomainElement" label="{name}[  &lt;qualifier>{contexts}&lt;/qualifier>]" tooltip="{name}">
+    <features name="contexts" displayName="Customized in"/>
+  </language>
+  <language name="DomainClass" displayName="Class" pluralName="Classes">
+    <features name="superTypes" displayName="Extends"/>
+  </language>
+  <language name="DomainFeature" displayName="Feature" label="{name}[ : {type}][  &lt;qualifier>{contexts}&lt;/qualifier>]"/>
+  <language name="DomainEnum" displayName="Enumeration"/>
+  <navigation name="DomainElement">
+    <filters name="Show Only What Is Customized" condition="customized = false"/>
+  </navigation>
+  <forms name="Application">
+    <form title="Application">
+      <features>name</features>
+    </form>
+  </forms>
+  <forms name="DomainClass">
+    <form title="Class">
+      <features>name</features>
+      <features>superTypes</features>
+      <features>contexts</features>
+      <features>inherited</features>
+    </form>
+  </forms>
+  <forms name="DomainFeature">
+    <form title="Feature">
+      <features>name</features>
+      <features>type</features>
+      <features>contexts</features>
+    </form>
+  </forms>
+  <forms name="DomainEnum">
+    <form title="Enumeration">
+      <features>name</features>
+      <features>values</features>
+      <features>contexts</features>
+    </form>
+  </forms>
+</vernacular:VernacularModel>

@@ -88,6 +88,8 @@ public final class DeletionPlan {
 	 * Plans the deletion of a selection, refused if it would change an object
 	 * that {@code guard} says can't be changed now: a deleted object, the
 	 * container it is removed from, or an object whose reference is cleared.
+	 * An object that is {@linkplain #isFixed fixed} in its container is always
+	 * refused.
 	 *
 	 * @param guard why an object can't be changed, or {@code null} if it can
 	 */
@@ -105,6 +107,9 @@ public final class DeletionPlan {
 			refuse(guard, object, object, refused);
 		}
 		for (EObject root : roots) {
+			if (isFixed(root) && refused.add(root)) {
+				refusals.add(new Refusal(root, root, FIXED));
+			}
 			refuse(guard, root, root.eContainer(), refused);
 		}
 		for (Usage usage : cleared) {
@@ -120,6 +125,18 @@ public final class DeletionPlan {
 				refusals.add(new Refusal(target, object, reason));
 			}
 		}
+	}
+
+	/** Why an object can't be taken out of a list the model says can't change. */
+	private static final String FIXED = "a fixed part of the model";
+
+	/**
+	 * Whether the model fixes an object in its container: the containment
+	 * reference that holds it is not changeable, so the object can't be
+	 * deleted, cut or moved.
+	 */
+	public static boolean isFixed(EObject object) {
+		return object.eContainer() != null && !object.eContainmentFeature().isChangeable();
 	}
 
 	/** The model objects a selection stands for, in order, once each. */

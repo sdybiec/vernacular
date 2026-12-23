@@ -7,10 +7,10 @@
 #
 # SPDX-License-Identifier: EPL-2.0
 #
-# Checks that the code generated from bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel is
-# up to date: regenerates com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit with ModelForge (EMF's
-# generator in plain Maven, no Eclipse needed) over copies of both bundles, and fails if anything
-# differs from what is checked in. JMerge keeps methods marked @generated NOT, and EMF leaves an
+# Checks that the code generated from Vernacular's own GenModels is up to date: vernacular.genmodel, for
+# com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit, and workbench.genmodel, for
+# com.humanfactor.emf.vernacular.workbench. Regenerates them with ModelForge (EMF's generator in plain Maven,
+# no Eclipse needed) over copies of the bundles, and fails if anything differs from what is checked in. JMerge keeps methods marked @generated NOT, and EMF leaves an
 # existing MANIFEST.MF and build.properties alone, so only generated code is compared.
 #
 # Run from the repository root:
@@ -20,7 +20,8 @@ set -euo pipefail
 
 root=$(pwd)
 check="$root/releng/model-check"
-bundles=(com.humanfactor.emf.vernacular.model com.humanfactor.emf.vernacular.model.edit)
+bundles=(com.humanfactor.emf.vernacular.model com.humanfactor.emf.vernacular.model.edit
+	com.humanfactor.emf.vernacular.workbench)
 # What EMF writes for each bundle, besides the code in src/.
 files=(plugin.xml plugin.properties build.properties META-INF icons)
 
@@ -33,6 +34,8 @@ esac
 
 model="$root/bundles/com.humanfactor.emf.vernacular.model/model"
 python3 -I "$check/genmodel-in-step.py" "$model/vernacular.genmodel" "$model/vernacular.ecore"
+workbench="$root/bundles/com.humanfactor.emf.vernacular.workbench/model"
+python3 -I "$check/genmodel-in-step.py" "$workbench/workbench.genmodel" "$workbench/workbench.ecore"
 
 rm -rf "$check/target"
 for bundle in "${bundles[@]}"; do
@@ -74,13 +77,13 @@ for bundle in "${bundles[@]}"; do
 done
 
 if $update; then
-	echo "Regenerated ${bundles[*]} from vernacular.genmodel."
+	echo "Regenerated ${bundles[*]} from their GenModels."
 elif [ $status -ne 0 ]; then
 	echo >&2
-	echo "The generated code above differs from vernacular.genmodel. Regenerate it with" >&2
+	echo "The generated code above differs from its GenModel. Regenerate it with" >&2
 	echo "  releng/model-check/check.sh --update" >&2
 	echo "and mark hand-edited methods @generated NOT." >&2
 	exit 1
 else
-	echo "The generated code matches vernacular.genmodel."
+	echo "The generated code matches its GenModels."
 fi

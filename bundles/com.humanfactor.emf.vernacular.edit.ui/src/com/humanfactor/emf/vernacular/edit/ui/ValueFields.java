@@ -146,6 +146,12 @@ public final class ValueFields {
 		public void setEnabled(boolean enabled) {
 			layout.setEnabled(enabled);
 			control.setEnabled(enabled);
+			if (layout != control && layout instanceof Composite composite) {
+				// A button in a disabled composite can't be pressed, but doesn't look it.
+				for (Control child : composite.getChildren()) {
+					child.setEnabled(enabled);
+				}
+			}
 		}
 
 		/**

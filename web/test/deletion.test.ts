@@ -274,3 +274,18 @@ test("a document deletes as one undoable step, and refuses when read-only", asyn
   assert.equal(refused.isAllowed, false);
   assert.match(refused.describe(label, name)[0], /is read-only\.$/);
 });
+
+test("an object in a list the model says can't change can't be deleted, but what it refers to can", async () => {
+  const { library, herbert, dune, reference } = await shelf();
+  dune.eSet("author", herbert);
+  // As if its Ecore said so, once the list is filled.
+  Object.defineProperty(reference("Library", "books"), "changeable", { value: false });
+  const label = (object: EObject) => (object.eGet(object === dune ? "title" : "name") as string);
+
+  const plan = DeletionPlan.create([dune], DeletionRules.clearAll(), null);
+  assert.equal(plan.isAllowed, false);
+  assert.equal(plan.describe(label, (r) => r.name!)[0], "Cannot delete Dune: it is a fixed part of the model.");
+
+  assert.equal(DeletionPlan.create([herbert], DeletionRules.clearAll(), null).isAllowed, true);
+  assert.equal(DeletionPlan.create([library], DeletionRules.clearAll(), null).isAllowed, true, "with all it holds");
+});

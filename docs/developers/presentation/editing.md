@@ -49,6 +49,10 @@ plan.describe(labels);
 
 Selecting a group or partition node stands for its values, in delete, cut and copy.
 
+An object in a containment reference that the Ecore model declares not changeable is a fixed part of
+the model. It can't be deleted, cut or moved, and nothing can be added beside it, although the
+object itself can still be edited.
+
 In the editor's action bar contributor, `SafeDeleteAction` (in `com.humanfactor.emf.vernacular.edit.ui`)
 replaces EMF's Delete action. It shows the plan and asks before deleting when other objects
 would change. A refused deletion stays enabled, so it can explain which references stand in

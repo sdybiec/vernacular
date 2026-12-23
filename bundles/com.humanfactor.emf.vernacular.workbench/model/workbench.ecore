@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="design" nsURI="http://www.humanfactor.com/vernacular/workbench/1.0"
+    nsPrefix="design">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="settingDelegates" value="http://www.humanfactor.com/vernacular/behavior"/>
+    <details key="invocationDelegates" value="http://www.humanfactor.com/vernacular/behavior"/>
+  </eAnnotations>
+  <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+    <details key="documentation" value="The Vernacular Workbench's view of an application being designed: every part of its model, with what the Vernacular model file says about it."/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EClass" name="Application">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="An application being designed: the model it presents and what its Vernacular model file says about each part of it. These design-time objects are computed from the two and never saved."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The name of the application's model."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="described"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EPackage" transient="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The package the file describes."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="file"
+        eType="ecore:EClass ../../com.humanfactor.emf.vernacular.model/model/vernacular.ecore#//VernacularModel" transient="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The Vernacular model file being edited."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="types" upperBound="-1"
+        eType="#//DomainType" changeable="false" containment="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The classes and enumerations of the model, in its order, customized or not."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="preferences" upperBound="-1"
+        eType="ecore:EClass ../../com.humanfactor.emf.vernacular.model/model/vernacular.ecore#//PreferenceSettings" transient="true" volatile="true" derived="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The application's preferences."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="unresolved" upperBound="-1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EObject" transient="true" volatile="true" derived="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The entries for classes and enumerations that the model doesn't have, such as after one is renamed."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="index"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EJavaObject" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The entries by the class, feature or enumeration they name, which the design-time objects look theirs up in. For the behavior only."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="inheritable"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EJavaObject" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The settings that subclasses take over, by class. For the behavior only."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DomainElement" abstract="true">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A part of the application's model and what the file says about it."/>
+    </eAnnotations>
+    <eOperations name="resetToDefault">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Removes everything the file says about this part of the model, including a class's features, so it is presented as by default."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eOperations>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="element"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//ENamedElement" transient="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The part of the model this stands for."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Its name in the model."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="customized"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Whether the file says anything about it."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="contexts"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The contexts that customize it, such as Language, Forms."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="entries" upperBound="-1"
+        eType="ecore:EClass http://www.eclipse.org/emf/2002/Ecore#//EObject" transient="true" volatile="true" derived="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Its entries in the file, one for each context that customizes it."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DomainType" abstract="true" eSuperTypes="#//DomainElement">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A class or an enumeration."/>
+    </eAnnotations>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DomainClass" eSuperTypes="#//DomainType">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A class of the application's model."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="features" upperBound="-1"
+        eType="#//DomainFeature" changeable="false" containment="true" resolveProxies="false">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The features the class declares, customized or not."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="superTypes"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The classes it extends."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="inherited" upperBound="-1"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What the file sets for the classes it extends that applies to it too, because it has no setting of its own or adds to theirs."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DomainFeature" eSuperTypes="#//DomainElement">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A feature that a class of the application's model declares."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="type"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The type of its values, such as Writer, or Book [*] for many."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DomainEnum" eSuperTypes="#//DomainType">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="An enumeration of the application's model."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="values"
+        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" transient="true" volatile="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The enumeration's values."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
+    </eStructuralFeatures>
+  </eClassifiers>
+</ecore:EPackage>

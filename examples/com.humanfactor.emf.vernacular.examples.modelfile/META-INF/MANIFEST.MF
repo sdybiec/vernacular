@@ -10,6 +10,7 @@ Automatic-Module-Name: com.humanfactor.emf.vernacular.examples.modelfile
 Require-Bundle: com.humanfactor.emf.vernacular.app.ui;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.model,
  com.humanfactor.emf.vernacular.model.edit,
+ com.humanfactor.emf.vernacular.workbench,
  com.humanfactor.emf.vernacular.validation.ui,
  org.eclipse.ui.workbench,
  org.eclipse.core.runtime,

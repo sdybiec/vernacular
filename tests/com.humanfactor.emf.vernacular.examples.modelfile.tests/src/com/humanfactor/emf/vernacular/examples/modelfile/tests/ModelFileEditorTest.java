@@ -40,6 +40,8 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Combo;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.TreeItem;
@@ -51,14 +53,16 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFile;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses;
-import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileClasses.Subject;
+import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
+import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
+import com.humanfactor.emf.vernacular.workbench.design.DomainFeature;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.examples.modelfile.ModelFileNavigator;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -123,13 +127,14 @@ class ModelFileEditorTest {
 	@Test
 	void showsTheFileByClass() {
 		TreeViewer viewer = classes.getViewer();
-		assertEquals(List.of("Library", "Writer", "Book", "Category"), roots(viewer), "the model's own order");
+		assertEquals(List.of("Library", "Writer", "Book", "Category"), java.util.Arrays.stream(viewer.getTree().getItems())
+				.map(item -> ((DomainElement) item.getData()).getName()).toList(), "the model's own order");
 		TreeItem book = viewer.getTree().getItem(2);
 		viewer.expandAll();
 		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Tables", "Actions"),
-				java.util.Arrays.stream(book.getItems()).map(TreeItem::getText).toList());
+				texts(book, 6));
 		List<String> texts = texts(viewer);
-		assertTrue(texts.containsAll(List.of("Hide Books Without an Author when no author", "Catalog", "isbn %isbn")),
+		assertTrue(texts.containsAll(List.of("Hide Books Without an Author when no author", "Catalog", "isbn : EString  Language")),
 				texts.toString());
 
 		// What is selected here can be edited in the form.
@@ -142,24 +147,78 @@ class ModelFileEditorTest {
 	@Test
 	void customizesAClassInAnotherContextAndFollowsRenames() {
 		TreeViewer viewer = classes.getViewer();
-		Subject writer = (Subject) viewer.getTree().getItem(1).getData();
-		assertEquals(List.of("Icons", "Navigation", "Tables", "Diagrams", "Actions"),
-				ModelFileClasses.missing(writer).stream().map(DisplayNames::name).toList());
-		classes.customize(writer, P.getVernacularModel_Icons());
-		settle();
-		viewer.expandAll();
-		assertEquals(List.of("Language", "Icons", "Forms"),
-				java.util.Arrays.stream(viewer.getTree().getItem(1).getItems()).map(TreeItem::getText).toList());
-
+		DomainElement writer = (DomainElement) viewer.getTree().getItem(1).getData();
 		EditingDomain domain = document.getEditingDomain();
+		ObjectAction icons = document.getInteraction().getActions().stream()
+				.filter(action -> action.getId().equals("vernacular.customize.icons")).findFirst().orElseThrow();
+		assertTrue(icons.appliesTo(List.of(writer)));
+		domain.getCommandStack().execute(icons.createCommand(domain, List.of(writer)));
+		settle();
+		assertEquals("Writer  Language, Icons, Forms", roots(viewer).get(1));
+		viewer.expandAll();
+		assertEquals(List.of("Language", "Icons", "Forms"), texts(viewer.getTree().getItem(1), 3));
+
 		domain.getCommandStack().execute(SetCommand.create(domain, tables("Book"), P.getClassEntry_Name(), "Bok"));
 		settle();
-		assertEquals(List.of("Library", "Writer", "Book", "Category", "Bok not in the model"), roots(viewer));
+		assertEquals("Bok  Tables, not in the model", roots(viewer).getLast());
+		assertFalse(roots(viewer).get(2).contains("Tables"));
 		domain.getCommandStack().undo();
 		domain.getCommandStack().undo();
 		settle();
-		assertEquals(List.of("Library", "Writer", "Book", "Category"), roots(viewer));
-		assertEquals(2, viewer.getTree().getItem(1).getItemCount());
+		assertEquals("Writer  Language, Forms", roots(viewer).get(1));
+		assertEquals(4, roots(viewer).size());
+	}
+
+	@Test
+	void showsAClassInTheFormWithNothingToEdit() {
+		page().activate(classes);
+		classes.selectReveal(new StructuredSelection(ModelFile.getApplication().getTypes().get(2)));
+		settle();
+		assertEquals("Book", form.getForm().getField(DesignPackage.eINSTANCE.getDomainElement_Name()).getText());
+		for (Field field : form.getForm().getFields()) {
+			assertFalse(field.isEditable(), field.getLabel());
+		}
+		Field inherited = form.getForm().getField(DesignPackage.eINSTANCE.getDomainClass_Inherited());
+		Composite control = (Composite) form.getFormControl().getValueField(inherited).getLayoutControl();
+		for (Control child : control.getChildren()) {
+			assertFalse(child.getEnabled(), "Edit... looks disabled too");
+		}
+	}
+
+	@Test
+	void showsAFeaturesEntryBelowTheFeatureOnly() {
+		TreeViewer viewer = classes.getViewer();
+		page().activate(classes);
+		EObject entry = ModelFile.getModel().getLanguage().stream().filter(c -> "Book".equals(c.getName())).findFirst()
+				.orElseThrow().getFeatures().get(0);
+		classes.selectReveal(new StructuredSelection(entry));
+		settle();
+		assertEquals(List.of(entry), viewer.getStructuredSelection().toList());
+		TreeItem shown = viewer.getTree().getSelection()[0];
+		assertEquals("Language", shown.getText());
+		assertTrue(shown.getParentItem().getData() instanceof DomainFeature, "below the feature");
+		assertEquals("Book", ((DomainElement) shown.getParentItem().getParentItem().getData()).getName());
+	}
+
+	@Test
+	void theApplicationIsNotInTheFile() throws Exception {
+		assertFalse(document.isDirty());
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, tables("Book"), P.getClassEntry_Name(), "Library"));
+		assertTrue(document.isDirty());
+		document.save();
+		assertFalse(document.isDirty());
+		assertFalse(Files.readString(file).contains("DomainClass"));
+		try (var files = Files.list(folder)) {
+			assertEquals(List.of("icons", "library.properties", "library.vernacular"),
+					files.map(path -> path.getFileName().toString()).sorted().toList());
+		}
+		document.close();
+		settle();
+		assertEquals(List.of(), roots(classes.getViewer()));
+		assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity());
+		settle();
+		assertEquals(4, roots(classes.getViewer()).size());
 	}
 
 	@Test
@@ -211,6 +270,10 @@ class ModelFileEditorTest {
 		List<String> texts = new ArrayList<>();
 		collect(viewer.getTree().getItems(), texts);
 		return texts;
+	}
+
+	private static List<String> texts(TreeItem parent, int count) {
+		return java.util.Arrays.stream(parent.getItems()).limit(count).map(TreeItem::getText).toList();
 	}
 
 	private void select(EObject object) {

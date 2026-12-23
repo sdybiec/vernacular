@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -38,6 +39,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFileException;
@@ -299,5 +301,15 @@ class DisplayNamesTest {
 		assertEquals("Class Language", DisplayNames.name(VernacularPackage.Literals.CLASS_LANGUAGE));
 		assertEquals("Plural Name", DisplayNames.name(VernacularPackage.Literals.CLASS_LANGUAGE__PLURAL_NAME));
 		assertEquals("Plural name", Presentation.humanize("pluralName"));
+	}
+
+	@Test
+	void codeNamesAnOperationAndTheActionThatRunsIt() {
+		EOperation checkOut = EcoreFactory.eINSTANCE.createEOperation();
+		checkOut.setName("checkOutToMember");
+		product.getEOperations().add(checkOut);
+		assertEquals("Check out to member", ObjectAction.forOperation(checkOut).getLabel());
+		DisplayNames.setName(checkOut, "Check Out to Member");
+		assertEquals("Check Out to Member", ObjectAction.forOperation(checkOut).getLabel());
 	}
 }

@@ -23,6 +23,7 @@ import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 
+import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.VernacularFileCheck;
 import com.humanfactor.emf.vernacular.edit.Interaction;
@@ -41,6 +42,9 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.model.provider.VernacularItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.DesignItemProviderAdapterFactory;
+import com.humanfactor.emf.vernacular.workbench.design.Application;
 
 /**
  * The application's document and what it says about the model file's own model:
@@ -56,6 +60,9 @@ public final class ModelFile {
 	static final String FORM_ID = "com.humanfactor.emf.vernacular.examples.modelfile.form";
 
 	private static ModelDocument document;
+
+	/** The open file by the parts of the model it describes. */
+	private static Application application;
 
 	private ModelFile() {
 	}
@@ -122,7 +129,8 @@ public final class ModelFile {
 			VernacularFiles.load(VernacularPackage.eINSTANCE, URI.createPlatformPluginURI(
 					"/com.humanfactor.emf.vernacular.examples.modelfile/model/modelfile.vernacular", true));
 			PresentationAdapterFactory adapterFactory = new PresentationAdapterFactory(
-					new ComposedAdapterFactory(List.of(new VernacularItemProviderAdapterFactory(),
+					new ComposedAdapterFactory(List.of(new DesignItemProviderAdapterFactory(),
+							new VernacularItemProviderAdapterFactory(),
 							new ReflectiveItemProviderAdapterFactory())),
 					presentation());
 			document = new ModelDocument(VernacularPackage.eINSTANCE.getVernacularModel(), adapterFactory,
@@ -131,9 +139,26 @@ public final class ModelFile {
 					.registerModelCheck(new VernacularFileCheck(ModelFile::getTarget))));
 			document.setValueEditors(createEditors());
 			document.setInteraction(Interaction.fromAnnotations());
-			document.setBehavior(FileReferences.addTo(Behavior.create(), settings -> target));
+			ApplicationDesign.addActions(document.getInteraction());
+			document.setBehavior(ApplicationDesign.addTo(FileReferences.addTo(Behavior.create(), settings -> target)));
+			document.addListener(new DocumentListener() {
+				@Override
+				public void opened(ModelDocument opened) {
+					application = target == null ? null : ApplicationDesign.open(getModel(), target);
+				}
+
+				@Override
+				public void closed(ModelDocument closed) {
+					application = null;
+				}
+			});
 		}
 		return document;
+	}
+
+	/** The application the open file is about: its classes, features and enumerations, or {@code null}. */
+	public static Application getApplication() {
+		return application;
 	}
 
 	/** The open model file. */

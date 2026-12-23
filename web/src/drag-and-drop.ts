@@ -20,7 +20,7 @@ import type { Command } from "@emf-sapwood/edit";
 import {
   ChangeCommand, changeRefusal, copyAll, holdingReference, holds, noPlace, putInto, type EditingContext,
 } from "./clipboard.ts";
-import { selectionLabel, some } from "./deletion.ts";
+import { DeletionPlan, FIXED, selectionLabel, some } from "./deletion.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import { Drop, type DropOperation, type DropRequest } from "./policies.ts";
@@ -88,6 +88,9 @@ export function planDrop(context: EditingContext, target: EObject | TreeNode, ob
       const refusal = changeRefusal(context, object) ?? changeRefusal(context, object.eContainer());
       if (refusal !== null) {
         return refuse(refusal);
+      }
+      if (DeletionPlan.isFixed(object)) {
+        return refuse(`${context.names.labelText(object) || context.names.nameOf(object.eClass())} is ${FIXED}`);
       }
     }
   }

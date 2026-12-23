@@ -24,8 +24,9 @@ mvn verify -Dvernacular.updateSnapshots=true
 ```
 
 The Java code in `com.humanfactor.emf.vernacular.model` and `com.humanfactor.emf.vernacular.model.edit` is generated from
-`bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel`. After changing `vernacular.ecore`,
-reload the GenModel in Eclipse (Reload in its editor) and regenerate the model and edit code,
+`bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel`, and the `design` packages of
+`com.humanfactor.emf.vernacular.workbench` from its `model/workbench.genmodel`. After changing either Ecore file,
+reload its GenModel in Eclipse (Reload in its editor) and regenerate the code,
 in Eclipse or with [ModelForge](https://github.com/sdybiec/ModelForge), which runs EMF's
 generator in plain Maven:
 
@@ -33,11 +34,11 @@ generator in plain Maven:
 releng/model-check/check.sh --update
 ```
 
-Without `--update`, the script regenerates both bundles into copies under
+Without `--update`, the script regenerates the bundles into copies under
 `releng/model-check/target` and fails if anything differs from what is checked in; CI runs it
 first. JMerge keeps methods marked `@generated NOT`, and EMF leaves the bundles' `MANIFEST.MF` and
 `build.properties` alone. ModelForge doesn't reload the GenModel, so the script stops first if the
-GenModel lacks a class, feature or literal of `vernacular.ecore`. It needs Maven and Python 3, not
+GenModel lacks a class, feature or literal of its Ecore file. It needs Maven and Python 3, not
 Eclipse.
 
 The build uses [Tycho](https://github.com/eclipse-tycho/tycho) against Eclipse 2025-09

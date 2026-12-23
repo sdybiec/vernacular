@@ -28,6 +28,7 @@ import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.DeleteCommand;
 import org.eclipse.emf.edit.command.DragAndDropCommand;
 import org.eclipse.emf.edit.command.DragAndDropFeedback;
+import org.eclipse.emf.edit.command.MoveCommand;
 import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
@@ -135,6 +136,26 @@ class EditGuardTest {
 		assertFalse(plan.isAllowed(), "clearing Dune's author would change Dune");
 		assertEquals(dune, plan.getRefusals().get(0).object());
 		assertEquals(herbert, plan.getRefusals().get(0).target());
+	}
+
+	@Test
+	void whatTheModelFixesInAListCantBeTakenOutAddedToOrReordered() {
+		m.books(library).add(m.newBook("Dune Messiah"));
+		m.libraryBooks.setChangeable(false);
+		try {
+			SafeDeleteCommand delete = assertInstanceOf(SafeDeleteCommand.class, DeleteCommand.create(domain, dune));
+			assertFalse(delete.canExecute());
+			assertEquals("Cannot delete Dune: it is a fixed part of the model.",
+					delete.getPlan().describe(this::name).get(0));
+			assertFalse(RemoveCommand.create(domain, dune).canExecute(), "cut");
+			assertFalse(RemoveCommand.create(domain, library, m.libraryBooks, dune).canExecute());
+			assertFalse(AddCommand.create(domain, library, m.libraryBooks, m.newBook("Heretics")).canExecute());
+			assertFalse(MoveCommand.create(domain, library, m.libraryBooks, dune, 1).canExecute());
+			assertTrue(SetCommand.create(domain, dune, m.bookPages, 412).canExecute(), "the object itself can change");
+			assertTrue(DeleteCommand.create(domain, herbert).canExecute(), "and what isn't fixed can go");
+		} finally {
+			m.libraryBooks.setChangeable(true);
+		}
 	}
 
 	@Test
