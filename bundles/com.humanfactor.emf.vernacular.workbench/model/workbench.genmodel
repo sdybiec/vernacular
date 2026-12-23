@@ -9,15 +9,19 @@
   <foreignModel>workbench.ecore</foreignModel>
   <genPackages prefix="Design" basePackage="com.humanfactor.emf.vernacular.workbench" disposableProviderFactory="true"
       ecorePackage="workbench.ecore#/">
+    <genClasses ecoreClass="workbench.ecore#//DomainPackage">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//DomainPackage/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainPackage/described"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainPackage/file"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//DomainPackage/fileName"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainPackage/types"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainPackage/preferences"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainPackage/unresolved"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//DomainPackage/index"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//DomainPackage/inheritable"/>
+    </genClasses>
     <genClasses ecoreClass="workbench.ecore#//Application">
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//Application/name"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/described"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/file"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/types"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/preferences"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/unresolved"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//Application/index"/>
-      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//Application/inheritable"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//Application/packages"/>
     </genClasses>
     <genClasses ecoreClass="workbench.ecore#//DomainElement">
       <genFeatures createChild="false" ecoreFeature="ecore:EReference workbench.ecore#//DomainElement/element"/>

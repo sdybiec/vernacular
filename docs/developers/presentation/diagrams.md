@@ -8,7 +8,8 @@ supertypes' diagrams.
 
 A diagram declares:
 - **Nodes:** paths from the root, such as `writers` or `books`, whose objects are shown. `as` a
-  subclass shows only its objects. Nodes nested inside a node, from paths starting at its object,
+  subclass shows only its objects; the class can be in [another package](model-files.md#models-of-several-packages)
+  of the model. Nodes nested inside a node, from paths starting at its object,
   show inside it, so a containment reference can be a compartment. Each object is shown once.
 - **Edges:** references between shown objects, such as `Book.author`. An edge whose ends no node
   of the diagram shows is a mistake.

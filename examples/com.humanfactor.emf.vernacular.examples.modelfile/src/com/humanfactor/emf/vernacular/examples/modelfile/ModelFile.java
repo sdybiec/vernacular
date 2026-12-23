@@ -9,7 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.examples.modelfile;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
@@ -20,6 +22,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 
@@ -33,6 +37,7 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.FileReferences;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -45,6 +50,7 @@ import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.DesignItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * The application's document and what it says about the model file's own model:
@@ -61,7 +67,7 @@ public final class ModelFile {
 
 	private static ModelDocument document;
 
-	/** The open file by the parts of the model it describes. */
+	/** The open file, and those beside it, by the parts of the model they describe. */
 	private static Application application;
 
 	private ModelFile() {
@@ -88,7 +94,7 @@ public final class ModelFile {
 	}
 
 	private static ValueEditor suggest(Function<EObject, List<String>> names) {
-		return ValueEditor.suggest(settings -> target == null ? List.of() : names.apply(settings));
+		return ValueEditor.suggest(settings -> describedBy(settings) == null ? List.of() : names.apply(settings));
 	}
 
 	private static List<String> featuresOf(EObject settings) {
@@ -100,8 +106,7 @@ public final class ModelFile {
 	private static EClass classOf(EObject settings) {
 		for (EObject o = settings; o != null; o = Behavior.parentOf(o)) {
 			if (o instanceof ClassEntry entry) {
-				return entry.getName() != null && target.getEClassifier(entry.getName()) instanceof EClass c
-						? c : null;
+				return entry.getName() != null && describedBy(settings).getEClassifier(entry.getName()) instanceof EClass c ? c : null;
 			}
 		}
 		return null;
@@ -136,15 +141,18 @@ public final class ModelFile {
 			document = new ModelDocument(VernacularPackage.eINSTANCE.getVernacularModel(), adapterFactory,
 					DeletionRules.fromAnnotations());
 			document.enableValidation(new VernacularValidator(ModelRules.registry(VernacularPackage.eINSTANCE)
-					.registerModelCheck(new VernacularFileCheck(ModelFile::getTarget))));
+					.registerModelCheck(new VernacularFileCheck(ModelFile::describedBy))));
 			document.setValueEditors(createEditors());
 			document.setInteraction(Interaction.fromAnnotations());
 			ApplicationDesign.addActions(document.getInteraction());
-			document.setBehavior(ApplicationDesign.addTo(FileReferences.addTo(Behavior.create(), settings -> target)));
+			document.setBehavior(ApplicationDesign.addTo(FileReferences.addTo(Behavior.create(), ModelFile::describedBy)));
 			document.addListener(new DocumentListener() {
 				@Override
 				public void opened(ModelDocument opened) {
-					application = target == null ? null : ApplicationDesign.open(getModel(), target);
+					application = target == null ? null
+							: ApplicationDesign.open(getModel(), target, otherFiles(getModel()));
+					// The files beside it have just been read, and are checked against their own packages.
+					document.getValidation().getTracker().revalidateAll();
 				}
 
 				@Override
@@ -154,6 +162,54 @@ public final class ModelFile {
 			});
 		}
 		return document;
+	}
+
+	/**
+	 * The package that a setting's file describes: the target, or for a file
+	 * opened with it, another of its model's packages.
+	 */
+	static EPackage describedBy(EObject setting) {
+		EObject at = setting;
+		for (EObject up = at; up != null; up = Behavior.parentOf(up)) {
+			at = up;
+		}
+		DomainPackage domain = application == null ? null : ApplicationDesign.packageOf(application, at);
+		return domain == null ? target : domain.getDescribed();
+	}
+
+	/**
+	 * Opens the model files beside a file that describe the other packages of
+	 * its model, in the same document, so they are edited, undone and saved with
+	 * it.
+	 */
+	private static VernacularModel[] otherFiles(VernacularModel file) {
+		URI uri = file.eResource().getURI();
+		File[] beside = uri.isFile() ? new File(uri.trimSegments(1).toFileString())
+				.listFiles((folder, name) -> name.endsWith(".vernacular") && !name.equals(URI.decode(uri.lastSegment())))
+				: null;
+		List<VernacularModel> others = new ArrayList<>();
+		if (beside != null) {
+			Arrays.sort(beside);
+			List<EPackage> packages = ModelPackages.of(target);
+			for (File each : beside) {
+				URI other = URI.createFileURI(each.getPath());
+				// Read apart first: a file of another application isn't part of this document.
+				if (read(VernacularFiles.newResourceSet(), other) instanceof VernacularModel model && packages.stream()
+						.anyMatch(p -> p != target && ApplicationDesign.describes(model, p))) {
+					others.add((VernacularModel) read(file.eResource().getResourceSet(), other));
+				}
+			}
+		}
+		return others.toArray(VernacularModel[]::new);
+	}
+
+	private static EObject read(ResourceSet resourceSet, URI uri) {
+		try {
+			Resource resource = resourceSet.getResource(uri, true);
+			return resource.getContents().isEmpty() ? null : resource.getContents().get(0);
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	/** The application the open file is about: its classes, features and enumerations, or {@code null}. */

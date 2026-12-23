@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<com.humanfactor.emf.emodel.manager.test.library:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:com.humanfactor.emf.emodel.manager.test.library="http://www.humanfactor.com/Library/2.1.5" name="Project Gutenberg eBook Library">
+  <writers firstName="Laura F." lastName="Kready" books="//@borrowedBooks.0" birthYear="-1" deathYear="-1"/>
+  <writers firstName="L. Adams (Lily Moresby Adams)" lastName="Beck" books="//@returnedBooks.0 //@returnedBooks.64" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Arthur" lastName="Sullivan" books="//@returnedBooks.1 //@returnedBooks.101" birthYear="1842" deathYear="1900"/>
+  <writers firstName="Robert Ranke" lastName="Graves" books="//@returnedBooks.2 //@returnedBooks.69" birthYear="1895" deathYear="1985"/>
+  <writers firstName="Finley Peter" lastName="Dunne" books="//@returnedBooks.3 //@returnedBooks.104 //@returnedBooks.87 //@returnedBooks.80 //@returnedBooks.95" birthYear="1867" deathYear="1936"/>
+  <writers firstName="Meriwether" lastName="Lewis" books="//@returnedBooks.4 //@returnedBooks.56" birthYear="1774" deathYear="1809"/>
+  <writers firstName="Alice Hale" lastName="Burnett" books="//@returnedBooks.5 //@returnedBooks.70 //@borrowedBooks.12" birthYear="-1" deathYear="-1"/>
+  <writers firstName="John H." lastName="Stokes" books="//@returnedBooks.6" birthYear="1885" deathYear="1961"/>
+  <writers firstName="Frank" lastName="Marryat" books="//@returnedBooks.7" birthYear="1826" deathYear="1855"/>
+  <writers firstName="William" lastName="Winter" books="//@returnedBooks.8" birthYear="1836" deathYear="1917"/>
+  <writers firstName="T. Martin" lastName="Wood" books="//@borrowedBooks.1" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Dion Clayton" lastName="Calthrop" books="//@returnedBooks.9" birthYear="1878" deathYear="1937"/>
+  <writers firstName="Helen" lastName="Keller" books="//@returnedBooks.10" birthYear="1880" deathYear="1968"/>
+  <writers firstName="Frederick Augustus" lastName="Voigt" books="//@returnedBooks.11" birthYear="1892" deathYear="1957"/>
+  <writers firstName="William" lastName="Congreve" books="//@returnedBooks.12 //@returnedBooks.88 //@borrowedBooks.7 //@returnedBooks.71 //@returnedBooks.61 //@returnedBooks.94" birthYear="1670" deathYear="1729"/>
+  <writers firstName="Willis J." lastName="Abbot" books="//@returnedBooks.13 //@returnedBooks.58 //@borrowedBooks.8" birthYear="1863" deathYear="1934"/>
+  <writers firstName="An" lastName="Elector" books="//@returnedBooks.14" birthYear="-1" deathYear="-1"/>
+  <writers firstName="George H. (George Herbert)" lastName="Carpenter" books="//@returnedBooks.15" birthYear="1865" deathYear="1939"/>
+  <writers firstName="Nannie R." lastName="Glass" books="//@returnedBooks.16" birthYear="-1" deathYear="-1"/>
+  <writers firstName="La Salle Corbell" lastName="Pickett" books="//@borrowedBooks.2" birthYear="1848" deathYear="1931"/>
+  <writers firstName="Francis Brett" lastName="Young" books="//@returnedBooks.17" birthYear="1884" deathYear="1954"/>
+  <writers firstName="Miller Reese" lastName="Hutchinson" books="//@returnedBooks.18" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Emily" lastName="Dickinson" books="//@returnedBooks.19 //@returnedBooks.83 //@returnedBooks.62 //@returnedBooks.97 //@returnedBooks.103 //@returnedBooks.85" birthYear="1830" deathYear="1886"/>
+  <writers firstName="Mrs Mary Spring" lastName="Corning" books="//@returnedBooks.20" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Ella" lastName="Rodman" books="//@returnedBooks.21" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Charles" lastName="Garvice" books="//@borrowedBooks.3 //@borrowedBooks.9 //@returnedBooks.89 //@returnedBooks.92" birthYear="-1" deathYear="-1"/>
+  <writers firstName="" lastName="Arachne" books="//@returnedBooks.22" birthYear="-1" deathYear="-1"/>
+  <writers firstName="M. R. (Montague Rhodes)" lastName="James" books="//@returnedBooks.23 //@returnedBooks.86 //@returnedBooks.84 //@returnedBooks.54 //@returnedBooks.68 //@returnedBooks.75" birthYear="1862" deathYear="1936"/>
+  <writers firstName="R. Talbot" lastName="Kelly" books="//@returnedBooks.24" birthYear="1861" deathYear="1934"/>
+  <writers firstName="Abbie Phillips" lastName="Walker" books="//@returnedBooks.25" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Ethel Allen" lastName="Murphy" books="//@returnedBooks.26" birthYear="-1" deathYear="-1"/>
+  <writers firstName="J. Macdonald (James Macdonald)" lastName="Oxley" books="//@returnedBooks.27 //@returnedBooks.74" birthYear="1855" deathYear="1907"/>
+  <writers firstName="A. M. (Albert Moore)" lastName="Reese" books="//@borrowedBooks.4 //@returnedBooks.99" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Virginia Carter" lastName="Castleman" books="//@returnedBooks.28" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Gerard" lastName="Fowke" books="//@returnedBooks.29" birthYear="1855" deathYear="1933"/>
+  <writers firstName="Emile Joseph" lastName="Dillon" books="//@returnedBooks.30 //@returnedBooks.73" birthYear="1854" deathYear="1933"/>
+  <writers firstName="" lastName="Lucian of Samosata" books="//@returnedBooks.31 //@returnedBooks.63 //@returnedBooks.45 //@returnedBooks.60" birthYear="120" deathYear="180"/>
+  <writers firstName="John Austin" lastName="Stevens" books="//@returnedBooks.32" birthYear="-1" deathYear="-1"/>
+  <writers firstName="T. (Thomas)" lastName="Troward" books="//@returnedBooks.33 //@returnedBooks.81 //@returnedBooks.72 //@returnedBooks.98 //@returnedBooks.76" birthYear="1847" deathYear="1916"/>
+  <writers firstName="Robert Rives" lastName="La Monte" books="//@returnedBooks.34" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Robert Edward" lastName="Sanderson" books="//@returnedBooks.35" birthYear="1828" deathYear="1913"/>
+  <writers firstName="Charles Morton" lastName="Aikman" books="//@returnedBooks.36" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Francis C. (Francis Channing)" lastName="Woodworth" books="//@returnedBooks.37 //@borrowedBooks.10 //@returnedBooks.57 //@borrowedBooks.11 //@returnedBooks.91" birthYear="1812" deathYear="1859"/>
+  <writers firstName="Zoe Anderson" lastName="Norris" books="//@returnedBooks.38" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Stella George Stern" lastName="Perry" books="//@borrowedBooks.5" birthYear="1877" deathYear="1956"/>
+  <writers firstName="William Maxwell" lastName="Evarts" books="//@returnedBooks.39" birthYear="1818" deathYear="1901"/>
+  <writers firstName="Buckingham" lastName="Smith" books="//@returnedBooks.40" birthYear="-1" deathYear="-1"/>
+  <writers firstName="R. Austin (Richard Austin)" lastName="Freeman" books="//@returnedBooks.41 //@returnedBooks.82 //@returnedBooks.102 //@returnedBooks.79 //@returnedBooks.59 //@returnedBooks.77" birthYear="1862" deathYear="1943"/>
+  <writers firstName="Edwin" lastName="Lefevre" books="//@returnedBooks.42" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Maria" lastName="Montessori" books="//@borrowedBooks.6" birthYear="1870" deathYear="1952"/>
+  <writers firstName="M." lastName="Jacson" books="//@returnedBooks.43" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Annie Hamilton" lastName="Donnell" books="//@returnedBooks.44 //@returnedBooks.66 //@returnedBooks.67 //@returnedBooks.90 //@returnedBooks.55" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Charles Monroe" lastName="Sheldon" books="//@returnedBooks.46 //@returnedBooks.93 //@returnedBooks.96 //@returnedBooks.65" birthYear="1857" deathYear="1946"/>
+  <writers firstName="Ed" lastName="Krol" books="//@returnedBooks.47" birthYear="-1" deathYear="-1"/>
+  <writers firstName="St. George William Joseph" lastName="Stock" books="//@returnedBooks.48 //@returnedBooks.100" birthYear="-1" deathYear="-1"/>
+  <writers firstName="George P." lastName="Watson" books="//@returnedBooks.49" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Ruth Edna" lastName="Kelley" books="//@returnedBooks.50" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Elizabeth" lastName="Miller" books="//@returnedBooks.51 //@returnedBooks.78" birthYear="-1" deathYear="-1"/>
+  <writers firstName="Noah [pseud.]" lastName="Lott" books="//@returnedBooks.52" birthYear="-1" deathYear="-1"/>
+  <writers firstName="W. C. (William Crary)" lastName="Brownell" books="//@returnedBooks.53" birthYear="1851" deathYear="1928"/>
+  <borrowedBooks title="A Study of Fairy Tales" pages="261" category="Biography" author="//@writers.0"/>
+  <borrowedBooks title="George Du Maurier, the Satirist of the Victorians" pages="230" author="//@writers.10"/>
+  <borrowedBooks title="Literary Hearthstones of Dixie" pages="245" category="Biography" author="//@writers.19"/>
+  <borrowedBooks title="Nell, of Shorne Mills&#xA;or, One Heart's Burden" pages="244" author="//@writers.25"/>
+  <borrowedBooks title="Wanderings in the Orient" pages="234" category="ScienceFiction" author="//@writers.32"/>
+  <borrowedBooks title="The Sculpture and Mural Decorations of the Exposition&#xA;A Pictorial Survey of the Art of the Panama-Pacific international exposition" pages="171" category="Biography" author="//@writers.44"/>
+  <borrowedBooks title="Spontaneous Activity in Education" pages="194" author="//@writers.49"/>
+  <borrowedBooks title="The Old Bachelor: a Comedy" pages="104" author="//@writers.14"/>
+  <borrowedBooks title="American Merchant Ships and Sailors" pages="112" category="ScienceFiction" author="//@writers.15"/>
+  <borrowedBooks title="Adrien Leroy" pages="267" category="ScienceFiction" author="//@writers.25"/>
+  <borrowedBooks title="Jack Mason, the Old Sailor" pages="292" category="Biography" author="//@writers.42"/>
+  <borrowedBooks title="Stories about Animals: with Pictures to Match" pages="108" category="Biography" author="//@writers.42"/>
+  <borrowedBooks title="Christmas Holidays at Merryvale&#xA;The Merryvale Boys" pages="249" category="ScienceFiction" author="//@writers.6"/>
+  <returnedBooks title="The Ladies&#xA;A Shining Constellation of Wit and Beauty" pages="224" category="Biography" author="//@writers.1"/>
+  <returnedBooks title="The Lost Chord" pages="200" category="Biography" author="//@writers.2"/>
+  <returnedBooks title="Fairies and Fusiliers" pages="277" category="Biography" author="//@writers.3"/>
+  <returnedBooks title="Mr. Dooley in Peace and in War" pages="279" category="Biography" author="//@writers.4"/>
+  <returnedBooks title="The Journals of Lewis and Clark, 1804-1806" pages="154" author="//@writers.5"/>
+  <returnedBooks title="Hallowe'en at Merryvale" pages="210" category="ScienceFiction" author="//@writers.6"/>
+  <returnedBooks title="The Third Great Plague&#xA;A Discussion of Syphilis for Everyday People" pages="250" category="ScienceFiction" author="//@writers.7"/>
+  <returnedBooks title="Borneo and the Indian Archipelago&#xA;with drawings of costume and scenery" pages="194" category="Biography" author="//@writers.8"/>
+  <returnedBooks title="Shadows of the Stage" pages="286" category="ScienceFiction" author="//@writers.9"/>
+  <returnedBooks title="The Pirate's Pocket Book" pages="156" category="ScienceFiction" author="//@writers.11"/>
+  <returnedBooks title="The Song of the Stone Wall" pages="297" category="ScienceFiction" author="//@writers.12"/>
+  <returnedBooks title="Combed Out" pages="214" author="//@writers.13"/>
+  <returnedBooks title="Love for Love: a Comedy" pages="138" author="//@writers.14"/>
+  <returnedBooks title="The Naval History of the United States&#xA;Volume 1 (of 2)" pages="205" author="//@writers.15"/>
+  <returnedBooks title="A Review and Exposition, of the Falsehoods and Misrepresentations, of a Pamphlet Addressed to the Republicans of the County of Saratoga, Signed, &quot;A Citizen&quot;" pages="220" category="Biography" author="//@writers.16"/>
+  <returnedBooks title="The Life-Story of Insects" pages="106" category="ScienceFiction" author="//@writers.17"/>
+  <returnedBooks title="The Mountain Spring and Other Poems" pages="102" category="Biography" author="//@writers.18"/>
+  <returnedBooks title="The Tragic Bride" pages="189" category="ScienceFiction" author="//@writers.20"/>
+  <returnedBooks title="Transcontinental Telephone Address to Thomas A. Edison" pages="237" author="//@writers.21"/>
+  <returnedBooks title="Poems by Emily Dickinson, Three Series, Complete" pages="291" category="ScienceFiction" author="//@writers.22"/>
+  <returnedBooks title="Miss Elliot's Girls" pages="126" author="//@writers.23"/>
+  <returnedBooks title="A Grandmother's Recollections" pages="187" category="Biography" author="//@writers.24"/>
+  <returnedBooks title="Cobwebs of Thought" pages="154" category="ScienceFiction" author="//@writers.26"/>
+  <returnedBooks title="Old Testament Legends&#xA;being stories out of some of the less-known apochryphal books of the old testament" pages="205" author="//@writers.27"/>
+  <returnedBooks title="Peeps at Many Lands: Egypt" pages="258" category="ScienceFiction" author="//@writers.28"/>
+  <returnedBooks title="Sandman's Goodnight Stories" pages="228" author="//@writers.29"/>
+  <returnedBooks title="The Angel of Thought and Other Poems&#xA;Impressions from Old Masters" pages="206" author="//@writers.30"/>
+  <returnedBooks title="The Young Woodsman&#xA;Life in the Forests of Canada" pages="203" category="ScienceFiction" author="//@writers.31"/>
+  <returnedBooks title="Pocahontas.&#xA;A Poem" pages="108" category="ScienceFiction" author="//@writers.33"/>
+  <returnedBooks title="Archeological Investigations&#xA;Bureau of American Ethnology, Bulletin 76" pages="128" category="ScienceFiction" author="//@writers.34"/>
+  <returnedBooks title="The Sceptics of the Old Testament: Job - Koheleth - Agur" pages="173" category="Biography" author="//@writers.35"/>
+  <returnedBooks title="Works of Lucian of Samosata â Volume 01" pages="151" author="//@writers.36"/>
+  <returnedBooks title="Albert Gallatin&#xA;American Statesmen Series, Vol. XIII" pages="239" category="Biography" author="//@writers.37"/>
+  <returnedBooks title="The Edinburgh Lectures on Mental Science" pages="235" category="Biography" author="//@writers.38"/>
+  <returnedBooks title="Socialism: Positive and Negative" pages="233" category="ScienceFiction" author="//@writers.39"/>
+  <returnedBooks title="The Life of the Waiting Soul&#xA;in the Intermediate State" pages="248" category="Biography" author="//@writers.40"/>
+  <returnedBooks title="Manures and the principles of manuring" pages="267" author="//@writers.41"/>
+  <returnedBooks title="Wreaths of Friendship&#xA;A Gift for the Young" pages="145" category="ScienceFiction" author="//@writers.42"/>
+  <returnedBooks title="The Way of the Wind" pages="157" category="ScienceFiction" author="//@writers.43"/>
+  <returnedBooks title="Eulogy on Chief-Justice Chase&#xA;Delivered by William M. Evarts before the Alumni of&#xA;Dartmouth College, at Hanover" pages="299" category="Biography" author="//@writers.45"/>
+  <returnedBooks title="Grammatical Sketch of the Heve Language&#xA;Shea's Library of American Linguistics. Volume III." pages="190" category="Biography" author="//@writers.46"/>
+  <returnedBooks title="The Uttermost Farthing&#xA;A Savant's Vendetta" category="Biography" author="//@writers.47"/>
+  <returnedBooks title="The Tipster&#xA;1901, From &quot;Wall Street Stories&quot;" pages="145" category="Biography" author="//@writers.48"/>
+  <returnedBooks title="The Record of a Regiment of the Line&#xA;Being a Regimental History of the 1st Battalion Devonshire&#xA;Regiment during the Boer War 1899-1902" pages="219" author="//@writers.50"/>
+  <returnedBooks title="Rebecca Mary" pages="131" author="//@writers.51"/>
+  <returnedBooks title="Trips to the Moon" pages="172" category="Biography" author="//@writers.36"/>
+  <returnedBooks title="Robert Hardy's Seven Days&#xA;A Dream and Its Consequences" pages="125" category="Biography" author="//@writers.52"/>
+  <returnedBooks title="Hitchhiker's Guide to the Internet" pages="195" category="ScienceFiction" author="//@writers.53"/>
+  <returnedBooks title="Guide to Stoicism" pages="271" author="//@writers.54"/>
+  <returnedBooks title="Snyder, Does Your Mother Know You're Out?" pages="289" category="Biography" author="//@writers.55"/>
+  <returnedBooks title="The Book of Hallowe'en" pages="178" author="//@writers.56"/>
+  <returnedBooks title="The Yoke&#xA;A Romance of the Days when the Lord Redeemed the Children of Israel from the Bondage of Egypt" pages="111" category="ScienceFiction" author="//@writers.57"/>
+  <returnedBooks title="The Silly Syclopedia" pages="266" category="ScienceFiction" author="//@writers.58"/>
+  <returnedBooks title="French Art&#xA;Classic and Contemporary Painting and Sculpture" pages="127" author="//@writers.59"/>
+  <returnedBooks title="The Five Jars" pages="191" category="Biography" author="//@writers.27"/>
+  <returnedBooks title="Miss Theodosia's Heartstrings" pages="156" category="Biography" author="//@writers.51"/>
+  <returnedBooks title="History of the Expedition under the Command of Captains Lewis and Clark, Vol. I.&#xA;To the Sources of the Missouri, Thence Across the Rocky Mountains and Down the River Columbia to the Pacific Ocean.&#xA;Performed During the Years 1804-5-6." pages="178" category="Biography" author="//@writers.5"/>
+  <returnedBooks title="The Diving Bell&#xA;Or, Pearls to be Sought for" pages="141" category="ScienceFiction" author="//@writers.42"/>
+  <returnedBooks title="The Naval History of the United States&#xA;Volume 2 (of 2)" pages="105" category="Biography" author="//@writers.15"/>
+  <returnedBooks title="The Eye of Osiris" pages="179" category="Biography" author="//@writers.47"/>
+  <returnedBooks title="Works of Lucian of Samosata â Volume 03" pages="204" author="//@writers.36"/>
+  <returnedBooks title="Incognita; or, Love and Duty Reconcil'd" pages="142" category="Biography" author="//@writers.14"/>
+  <returnedBooks title="Poems by Emily Dickinson, Series One" pages="245" category="ScienceFiction" author="//@writers.22"/>
+  <returnedBooks title="Works of Lucian of Samosata â Volume 02" pages="244" author="//@writers.36"/>
+  <returnedBooks title="The ninth vibration and other stories" pages="109" category="ScienceFiction" author="//@writers.1"/>
+  <returnedBooks title="The Crucifixion of Philip Strong" pages="288" author="//@writers.52"/>
+  <returnedBooks title="Four Girls and a Compact" pages="130" category="ScienceFiction" author="//@writers.51"/>
+  <returnedBooks title="Gloria and Treeless Street" pages="280" category="ScienceFiction" author="//@writers.51"/>
+  <returnedBooks title="Ghost Stories of an Antiquary" pages="224" category="Biography" author="//@writers.27"/>
+  <returnedBooks title="Country Sentiment" pages="144" category="ScienceFiction" author="//@writers.3"/>
+  <returnedBooks title="A Day at the County Fair" pages="108" category="Biography" author="//@writers.6"/>
+  <returnedBooks title="The Double-Dealer, a comedy" pages="127" author="//@writers.14"/>
+  <returnedBooks title="The DorÃ© Lectures&#xA;being Sunday addresses at the DorÃ© Gallery, London, given in connection with the Higher Thought Centre" pages="119" category="Biography" author="//@writers.38"/>
+  <returnedBooks title="The Inside Story of the Peace Conference" pages="223" category="ScienceFiction" author="//@writers.35"/>
+  <returnedBooks title="Bert Lloyd's Boyhood&#xA;A Story from Nova Scotia" pages="176" category="Biography" author="//@writers.31"/>
+  <returnedBooks title="A Thin Ghost and Others" pages="267" category="Biography" author="//@writers.27"/>
+  <returnedBooks title="The Law and the Word" pages="155" author="//@writers.38"/>
+  <returnedBooks title="The Mystery of 31 New Inn" pages="186" category="Biography" author="//@writers.47"/>
+  <returnedBooks title="The City of Delight&#xA;A Love Drama of the Siege and Fall of Jerusalem" pages="141" category="Biography" author="//@writers.57"/>
+  <returnedBooks title="The Red Thumb Mark" pages="282" author="//@writers.47"/>
+  <returnedBooks title="Mr. Dooley: In the Hearts of His Countrymen" pages="176" category="Biography" author="//@writers.4"/>
+  <returnedBooks title="The Creative Process in the Individual" pages="163" category="ScienceFiction" author="//@writers.38"/>
+  <returnedBooks title="The Vanishing Man" pages="114" author="//@writers.47"/>
+  <returnedBooks title="Selected Poems of Emily Dickinson" pages="101" category="Biography" author="//@writers.22"/>
+  <returnedBooks title="Ghost Stories of an Antiquary&#xA;Part 2: More Ghost Stories" pages="104" author="//@writers.27"/>
+  <returnedBooks title="Life: Poem XXI&#xA;A Book" pages="136" author="//@writers.22"/>
+  <returnedBooks title="Ghost Stories of an Antiquary" pages="227" author="//@writers.27"/>
+  <returnedBooks title="Observations By Mr. Dooley" pages="197" author="//@writers.4"/>
+  <returnedBooks title="The Way of the World" pages="190" category="ScienceFiction" author="//@writers.14"/>
+  <returnedBooks title="At Love's Cost" pages="197" author="//@writers.25"/>
+  <returnedBooks title="Three Young Knights" pages="121" category="ScienceFiction" author="//@writers.51"/>
+  <returnedBooks title="Mike Marble&#xA;His Crotchets and Oddities." pages="256" category="Biography" author="//@writers.42"/>
+  <returnedBooks title="The Woman's Way" pages="122" category="Biography" author="//@writers.25"/>
+  <returnedBooks title="The High Calling" pages="291" author="//@writers.52"/>
+  <returnedBooks title="The Comedies of William Congreve&#xA;Volume 1 [of 2]" pages="159" category="Biography" author="//@writers.14"/>
+  <returnedBooks title="Mr. Dooley Says" pages="143" category="Biography" author="//@writers.4"/>
+  <returnedBooks title="In His Steps" pages="192" author="//@writers.52"/>
+  <returnedBooks title="Poems by Emily Dickinson, Third Series" pages="273" category="ScienceFiction" author="//@writers.22"/>
+  <returnedBooks title="The Hidden Power&#xA;And Other Papers upon Mental Science" pages="264" category="Biography" author="//@writers.38"/>
+  <returnedBooks title="Development of the Digestive Canal of the American Alligator" pages="145" category="ScienceFiction" author="//@writers.32"/>
+  <returnedBooks title="Deductive Logic" pages="154" category="ScienceFiction" author="//@writers.54"/>
+  <returnedBooks title="After Dinner Toast at Little Menlo" pages="158" category="Biography" author="//@writers.2"/>
+  <returnedBooks title="John Thorndyke's Cases&#xA;related by Christopher Jervis&#xA;and edited by R. Austin Freeman" pages="197" category="ScienceFiction" author="//@writers.47"/>
+  <returnedBooks title="Poems by Emily Dickinson, Series Two" pages="118" category="ScienceFiction" author="//@writers.22"/>
+  <returnedBooks title="Mr. Dooley's Philosophy" pages="111" category="Biography" author="//@writers.4"/>
+  <patrons lastName="Abbott" firstName="Ada" gender="female" profession="Teacher"/>
+  <patrons lastName="Baker" firstName="Ben" profession="Nurse" memberId="1"/>
+  <patrons lastName="Castro" firstName="Carla" gender="female" profession="Carpenter" memberId="2"/>
+  <patrons lastName="Dube" firstName="Dev" profession="Engineer" memberId="3"/>
+  <patrons lastName="Ellis" firstName="Elena" gender="female" profession="Baker" memberId="4"/>
+  <patrons lastName="Faber" firstName="Farid" profession="Teacher" memberId="5"/>
+  <patrons lastName="Grant" firstName="Grace" gender="female" profession="Nurse" memberId="6"/>
+  <patrons lastName="Holm" firstName="Hugo" profession="Carpenter" memberId="7"/>
+  <patrons lastName="Ibarra" firstName="Ines" gender="female" profession="Engineer" memberId="8"/>
+  <patrons lastName="Jensen" firstName="Jonas" profession="Baker" memberId="9"/>
+  <patrons lastName="Keller" firstName="Kira" gender="female" profession="Teacher" memberId="10"/>
+  <patrons lastName="Lund" firstName="Liam" profession="Nurse" memberId="11"/>
+  <patrons lastName="Moreau" firstName="Maya" gender="female" profession="Carpenter" memberId="12"/>
+  <patrons lastName="Novak" firstName="Nils" profession="Engineer" memberId="13"/>
+  <patrons lastName="Okafor" firstName="Olga" gender="female" profession="Baker" memberId="14"/>
+  <patrons lastName="Petrov" firstName="Pavel" profession="Teacher" memberId="15"/>
+  <patrons lastName="Quist" firstName="Quinn" gender="female" profession="Nurse" memberId="16"/>
+  <patrons lastName="Rossi" firstName="Rosa" profession="Carpenter" memberId="17"/>
+  <patrons lastName="Sato" firstName="Sven" gender="female" profession="Engineer" memberId="18"/>
+  <patrons lastName="Tanaka" firstName="Tara" profession="Baker" memberId="19"/>
+  <patrons lastName="Unger" firstName="Umar" gender="female" profession="Teacher" memberId="20"/>
+  <patrons lastName="Varga" firstName="Vera" profession="Nurse" memberId="21"/>
+  <patrons lastName="Weber" firstName="Will" gender="female" profession="Carpenter" memberId="22"/>
+  <patrons lastName="Xu" firstName="Xenia" profession="Engineer" memberId="23"/>
+  <patrons lastName="Young" firstName="Yusuf" gender="female" profession="Baker" memberId="24"/>
+</com.humanfactor.emf.emodel.manager.test.library:Library>

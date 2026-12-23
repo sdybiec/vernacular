@@ -38,3 +38,21 @@ presentation.classifier("decade", new PartitionClassifier() {
 
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
 `classifier:firstLetter`, and its partitions use the labels the tree shows.
+
+## Feature maps
+
+A feature map keeps several lists in one order. A library's `books`, for example, can hold the values of
+`borrowedBooks` and `returnedBooks`. Vernacular shows the lists and never the map:
+
+- Each list is grouped, partitioned, put on a navigator tab, created in, dropped on and deleted from
+  like any other containment reference. Dropping a book on the other list moves it there.
+- The map itself isn't a field, a column or a Find result.
+
+Ecore marks such lists `derived`, but Vernacular doesn't treat them as computed, since users change them.
+
+Two limits come from the libraries underneath:
+
+- **Slow opening of large files.** EMF finds each reference such as `//@returnedBooks.4404` by counting through
+  the map. A library of 22,565 books took 6 to 8 seconds to load, against 0.3 seconds or less with an
+  ordinary `books` list. IDs (`xmi:id` or an ID attribute) avoid it, and the browser isn't affected.
+- **No undo in the browser.** Sapwood 0.5.1 can't undo a change to a list that a feature map keeps.

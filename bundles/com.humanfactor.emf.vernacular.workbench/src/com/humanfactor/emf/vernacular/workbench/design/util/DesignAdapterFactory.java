@@ -75,6 +75,10 @@ public class DesignAdapterFactory extends AdapterFactoryImpl {
 	protected DesignSwitch<Adapter> modelSwitch =
 		new DesignSwitch<Adapter>() {
 			@Override
+			public Adapter caseDomainPackage(DomainPackage object) {
+				return createDomainPackageAdapter();
+			}
+			@Override
 			public Adapter caseApplication(Application object) {
 				return createApplicationAdapter();
 			}
@@ -117,6 +121,20 @@ public class DesignAdapterFactory extends AdapterFactoryImpl {
 		return modelSwitch.doSwitch((EObject)target);
 	}
 
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.workbench.design.DomainPackage <em>Domain Package</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.workbench.design.DomainPackage
+	 * @generated
+	 */
+	public Adapter createDomainPackageAdapter() {
+		return null;
+	}
 
 	/**
 	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.workbench.design.Application <em>Application</em>}'.

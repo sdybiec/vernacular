@@ -68,6 +68,7 @@ import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 
 /**
  * The one model an application opens, shared by every editor and view, stored
@@ -295,6 +296,9 @@ public class ModelDocument {
 	 */
 	public ModelDocument(EClass rootClass, AdapterFactory adapterFactory, DeletionRules deletionRules) {
 		this.rootClass = rootClass;
+		if (rootClass.getEPackage() != null) {
+			ModelPackages.connect(rootClass.getEPackage());
+		}
 		this.adapterFactory = adapterFactory;
 		this.deletionRules = deletionRules;
 		this.domain = newDomain(domains.createCommandStack(EDocumentStackOperation.NONE), null, resource -> false);
@@ -358,13 +362,16 @@ public class ModelDocument {
 		return defaultDomains;
 	}
 
-	/** Makes a model's package known to a resource set, so that models of dynamic packages load. */
+	/** Makes a model's packages known to a resource set, so that models of dynamic packages load. */
 	private static void register(ResourceSet resourceSet, EPackage ePackage) {
-		if (ePackage == null || ePackage.getNsURI() == null) {
+		if (ePackage == null) {
 			return;
 		}
-		resourceSet.getPackageRegistry().putIfAbsent(ePackage.getNsURI(), ePackage);
-		ePackage.getESubpackages().forEach(sub -> register(resourceSet, sub));
+		for (EPackage each : ModelPackages.of(ePackage)) {
+			if (each.getNsURI() != null) {
+				resourceSet.getPackageRegistry().putIfAbsent(each.getNsURI(), each);
+			}
+		}
 	}
 
 	/**
@@ -1379,7 +1386,7 @@ public class ModelDocument {
 				: next.getEditingDomain();
 		batches = next == null ? null : ChangeBatches.install(domain.getResourceSet());
 		DerivedFeatures watched = behavior == null ? derivedFeatures : derivedFeatures.including(behavior);
-		if (next != null && watched.declaresAny(rootClass.getEPackage())) {
+		if (next != null && ModelPackages.of(rootClass.getEPackage()).stream().anyMatch(watched::declaresAny)) {
 			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
 		}
 		if (validation != null) {

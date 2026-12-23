@@ -65,6 +65,7 @@ import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
 import com.humanfactor.emf.vernacular.workbench.design.DomainClass;
 import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /** An application's classes, features and enumerations, with what its model file says about each. */
 class ApplicationDesignTest {
@@ -112,7 +113,7 @@ class ApplicationDesignTest {
 		open();
 	}
 
-	private void open() {
+	private void open(VernacularModel... others) {
 		interaction = ApplicationDesign.addActions(Interaction.empty());
 		Behavior behavior = ApplicationDesign.addTo(FileReferences.addTo(Behavior.create(), settings -> shop));
 		behavior.install(P);
@@ -125,7 +126,12 @@ class ApplicationDesignTest {
 		Resource resource = new ResourceImpl(URI.createURI("memory:/shop.vernacular"));
 		domain.getResourceSet().getResources().add(resource);
 		resource.getContents().add(file);
-		application = ApplicationDesign.open(file, shop);
+		for (int i = 0; i < others.length; i++) {
+			Resource beside = new ResourceImpl(URI.createURI("memory:/other" + i + ".vernacular"));
+			domain.getResourceSet().getResources().add(beside);
+			beside.getContents().add(others[i]);
+		}
+		application = ApplicationDesign.open(file, shop, others);
 	}
 
 	@AfterEach
@@ -267,6 +273,62 @@ class ApplicationDesignTest {
 		domain.getCommandStack().execute(SetCommand.create(domain, own, P.getClassLanguage_Label(), "{isbn}"));
 		assertEquals(List.of(), book.getInherited());
 		assertEquals(List.of(), ((DomainClass) type("Item")).getInherited());
+	}
+
+	/** Moves Item to a package of its own, {@code base}, which the shop's Book extends. */
+	private EPackage splitOffItem() {
+		tearDown();
+		EPackage base = EcoreFactory.eINSTANCE.createEPackage();
+		base.setName("base");
+		base.setNsURI("http://example.org/base/1.0");
+		base.getEClassifiers().add(shop.getEClassifier("Item"));
+		file.getLanguage().clear();
+		return base;
+	}
+
+	@Test
+	void showsEveryPackageOfTheModelWithItsOwnFile() {
+		EPackage base = splitOffItem();
+		VernacularModel other = VernacularFactory.eINSTANCE.createVernacularModel();
+		other.setPackageURI("http://example.org/base");
+		ClassLanguage language = VernacularFactory.eINSTANCE.createClassLanguage();
+		language.setName("Item");
+		language.setLabel("{name}");
+		other.getLanguage().add(language);
+		open(other);
+		assertEquals(List.of("Book", "Kind"), application.getTypes().stream().map(DomainElement::getName).toList());
+		DomainPackage second = application.getPackages().get(0);
+		assertEquals(1, application.getPackages().size());
+		assertSame(base, second.getDescribed());
+		assertEquals("base  other0.vernacular", text(second));
+		DomainElement item = second.getTypes().get(0);
+		assertEquals("Language", item.getContexts());
+		assertSame(item, ApplicationDesign.subjectOf(application, language));
+		assertSame(second, ApplicationDesign.packageOf(application, language));
+		assertSame(application, ApplicationDesign.of(other));
+		assertEquals(List.of("Label from Item: {name}"), ((DomainClass) type("Book")).getInherited(),
+				"from the other package's file");
+
+		run("Forms", item);
+		assertEquals("Item", other.getForms().get(0).getName());
+		assertTrue(file.getForms().isEmpty(), "in its own package's file");
+		domain.getCommandStack().undo();
+		domain.getCommandStack().execute(SetCommand.create(domain, language, P.getClassLanguage_Label(), "{name}!"));
+		assertEquals(List.of("Label from Item: {name}!"), ((DomainClass) type("Book")).getInherited());
+		domain.getCommandStack().execute(SetCommand.create(domain, language, P.getClassEntry_Name(), "Book"));
+		assertEquals(List.of(language), second.getUnresolved(), "Book is the other package's");
+		assertFalse(type("Book").isCustomized());
+	}
+
+	@Test
+	void aPackageWithoutAFileIsShownAndNotCustomizable() {
+		splitOffItem();
+		open();
+		DomainPackage second = application.getPackages().get(0);
+		assertEquals("base", text(second).strip());
+		assertEquals(List.of(), offered(second.getTypes().get(0)));
+		assertFalse(second.getTypes().get(0).isCustomized());
+		assertEquals(List.of(), ((DomainClass) type("Book")).getInherited());
 	}
 
 	@Test

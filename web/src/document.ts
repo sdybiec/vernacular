@@ -42,6 +42,8 @@ import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
 import type { Exporter, Importer, ImportSource } from "./transfer.ts";
 import { ProblemTracker, Validator } from "./validation.ts";
+import { isComputed } from "./feature-maps.ts";
+import { withSubclasses } from "./packages.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
 export interface Customizations {
@@ -511,15 +513,13 @@ export class VernacularDocument {
     const found: { reference: EReference; eClass: EClass }[] = [];
     for (const reference of parent.eClass().eAllContainments) {
       const type = reference.eReferenceType;
-      if (type === null || reference.derived || !reference.changeable
+      if (type === null || isComputed(reference) || !reference.changeable
         || (!reference.many && parent.eGet(reference) !== null)
         || (reference.many && reference.upperBound > 0
           && (parent.eGet(reference) as { size: number }).size >= reference.upperBound)) {
         continue;
       }
-      const classes = (type.ePackage?.eClassifiers.toArray() ?? [type]).filter(
-        (each): each is EClass => each instanceof EClass && type.isSuperTypeOf(each) && !each.abstract && !each.interface,
-      );
+      const classes = withSubclasses(type).filter((each) => !each.abstract && !each.interface);
       for (const eClass of classes) {
         found.push({ reference, eClass });
       }

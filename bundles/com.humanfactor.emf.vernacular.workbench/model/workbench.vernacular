@@ -3,7 +3,10 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/workbench" modelVersion="1.0">
-  <language name="Application" label="{name}"/>
+  <language name="DomainPackage" displayName="Package" label="{name}[  &lt;qualifier>{fileName}&lt;/qualifier>]" tooltip="{name}">
+    <features name="fileName" displayName="Model file"/>
+  </language>
+  <language name="Application" displayName="Application"/>
   <language name="DomainElement" label="{name}[  &lt;qualifier>{contexts}&lt;/qualifier>]" tooltip="{name}">
     <features name="contexts" displayName="Customized in"/>
   </language>
@@ -12,12 +15,14 @@
   </language>
   <language name="DomainFeature" displayName="Feature" label="{name}[ : {type}][  &lt;qualifier>{contexts}&lt;/qualifier>]"/>
   <language name="DomainEnum" displayName="Enumeration"/>
+  <navigation name="Application" groupReferences="false"/>
   <navigation name="DomainElement">
     <filters name="Show Only What Is Customized" condition="customized = false"/>
   </navigation>
-  <forms name="Application">
-    <form title="Application">
+  <forms name="DomainPackage">
+    <form title="Package">
       <features>name</features>
+      <features>fileName</features>
     </form>
   </forms>
   <forms name="DomainClass">

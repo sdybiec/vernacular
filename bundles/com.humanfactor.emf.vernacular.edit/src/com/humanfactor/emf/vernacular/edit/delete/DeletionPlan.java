@@ -29,6 +29,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules.Action;
 
@@ -241,7 +242,7 @@ public final class DeletionPlan {
 
 	private static void addUsage(List<Usage> usages, Setting setting, EObject target) {
 		if (setting.getEStructuralFeature() instanceof EReference reference && !reference.isContainment()
-				&& !reference.isContainer() && reference.isChangeable() && !reference.isDerived()) {
+				&& !reference.isContainer() && reference.isChangeable() && !FeatureMaps.isComputed(reference)) {
 			usages.add(new Usage(setting.getEObject(), reference, target));
 		}
 	}

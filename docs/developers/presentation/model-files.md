@@ -49,6 +49,30 @@ without the version segment that model versions add, and `modelVersion` records 
 was last checked against, so a new model version breaks nothing unless names change. A feature's
 settings go in an entry for the class that declares it.
 
+### Models of several packages
+
+A model can be several packages, nested in one `.ecore` or in files that refer to each other. Each
+package has its own model file, registered for that package:
+
+```java
+VernacularFiles.load(LibraryPackage.eINSTANCE, uri("library.vernacular"));
+VernacularFiles.load(PersonPackage.eINSTANCE, uri("person.vernacular"));
+```
+
+A file can still refer to the other packages of its model:
+
+- **Paths** go through any of them. `^(Library).name` in `person.vernacular` goes up from a person to its
+  library, although the person's package knows nothing of libraries.
+- **Diagrams** name a class of another package by its name, or as `person.Person` if several packages have
+  one of that name.
+
+A package can't tell which others use it, so Vernacular finds them when the packages are loaded
+together, registered with EMF, or used by an open document. For packages made in other ways, call
+`ModelPackages.connect` with the package that uses the others (`connectPackages` in the browser)
+before loading the files.
+
+### Loading
+
 An application loads its files once, at startup, from its own bundle:
 
 ```java

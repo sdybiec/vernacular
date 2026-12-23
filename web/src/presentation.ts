@@ -29,6 +29,7 @@ import { FileSettings, vernacularFilesRevision, type PartitioningSettings } from
 import { LabelTemplate, PASSWORD_MASK, type LabelSegment } from "./label.ts";
 import { humanize } from "./preferences.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
+import { modelClasses } from "./packages.ts";
 
 /** The registered classifier that splits values by the first letter of their labels. */
 export const FIRST_LETTER = "firstLetter";
@@ -460,16 +461,14 @@ export class Presentation {
     return [eClass, ...eClass.eAllSuperTypes].flatMap((each) => this.#ownFilters(each));
   }
 
-  /** Every filter of a package, once by name, for a tree's filter menu. */
+  /** Every filter of a package and the others of its model, once by name, for a tree's filter menu. */
   packageFilters(ePackage: EPackage): TreeFilter[] {
     const byName = new Map<string, TreeFilter>();
     for (const list of this.#filters.values()) {
       list.forEach((each) => byName.has(each.name) || byName.set(each.name, each));
     }
-    for (const classifier of items(ePackage.eClassifiers)) {
-      if (classifier instanceof EClass) {
-        this.#ownFilters(classifier).forEach((each) => byName.has(each.name) || byName.set(each.name, each));
-      }
+    for (const eClass of modelClasses(ePackage)) {
+      this.#ownFilters(eClass).forEach((each) => byName.has(each.name) || byName.set(each.name, each));
     }
     return [...byName.values()];
   }

@@ -15,6 +15,7 @@
 
 import { EEnum, type EAttribute, type EClass, type EFactory, type EObject } from "@emf-sapwood/core";
 
+import { isFeatureMap } from "./feature-maps.ts";
 import { Condition } from "./condition.ts";
 import type { Presentation } from "./presentation.ts";
 
@@ -201,7 +202,7 @@ function text(object: EObject, query: FindQuery, presentation: Presentation): Fi
     return { object, where: Finder.LABEL };
   }
   for (const attribute of object.eClass().eAllAttributes) {
-    if ((!attribute.derived && !object.eIsSet(attribute)) || presentation.isPassword(attribute)) {
+    if ((!attribute.derived && !object.eIsSet(attribute)) || isFeatureMap(attribute) || presentation.isPassword(attribute)) {
       // A password's text is never matched, so a search can't reveal it.
       continue;
     }

@@ -13,6 +13,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -35,6 +36,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 
 /**
@@ -416,10 +418,17 @@ public final class Behavior {
 		return null;
 	}
 
-	/** Forgets the behavior installed for a package; its delegates stay in place. */
+	/**
+	 * Forgets the behavior installed for a package, and for the other packages of
+	 * its model; its delegates stay in place.
+	 */
 	public static void uninstall(EPackage ePackage) {
+		List<EPackage> used = ModelPackages.of(ePackage);
 		synchronized (INSTALLED) {
-			INSTALLED.remove(ePackage);
+			Behavior removed = INSTALLED.remove(ePackage);
+			if (removed != null) {
+				used.forEach(each -> INSTALLED.remove(each, removed));
+			}
 		}
 	}
 
@@ -589,18 +598,58 @@ public final class Behavior {
 
 	/**
 	 * Puts this behavior in place for the features and operations of a
-	 * package and its subpackages, and returns what couldn't take effect: one
-	 * message per registration on a generated feature or operation whose Ecore
-	 * doesn't declare {@value #DELEGATE_URI}. Registrations for other packages
-	 * are left for their own {@code install}.
+	 * package, its subpackages, and the other packages of its
+	 * {@linkplain ModelPackages#of model} that this behavior registers something
+	 * for. Returns what couldn't take effect: one message per registration on a
+	 * generated feature or operation whose Ecore doesn't declare
+	 * {@value #DELEGATE_URI}. Registrations for packages the model doesn't use are
+	 * left for their own {@code install}.
 	 */
 	public List<String> install(EPackage ePackage) {
 		List<String> problems = new ArrayList<>();
 		synchronized (INSTALLED) {
 			INSTALLED.put(ePackage, this);
 		}
-		install(ePackage, problems);
+		ModelPackages.connect(ePackage);
+		installTree(ePackage, problems);
+		Set<EPackage> registered = packages();
+		for (EPackage used : ModelPackages.of(ePackage)) {
+			if (registered.contains(used) && !isWithin(used, ePackage)) {
+				synchronized (INSTALLED) {
+					INSTALLED.put(used, this);
+				}
+				install(used, problems);
+			}
+		}
 		return problems;
+	}
+
+	private void installTree(EPackage ePackage, List<String> problems) {
+		install(ePackage, problems);
+		for (EPackage subpackage : ePackage.getESubpackages()) {
+			installTree(subpackage, problems);
+		}
+	}
+
+	private static boolean isWithin(EPackage ePackage, EPackage outer) {
+		for (EPackage p = ePackage; p != null; p = p.getESuperPackage()) {
+			if (p == outer) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** The packages this behavior registers anything for. */
+	private Set<EPackage> packages() {
+		Set<EPackage> packages = new LinkedHashSet<>();
+		for (Set<EStructuralFeature> features : List.of(derived.keySet(), reactions.keySet(), initials.keySet(),
+				editable.keySet(), choices.keySet())) {
+			features.forEach(feature -> packages.add(feature.getEContainingClass().getEPackage()));
+		}
+		operations.keySet().forEach(operation -> packages.add(operation.getEContainingClass().getEPackage()));
+		conversions.keySet().forEach(type -> packages.add(type.getEPackage()));
+		return packages;
 	}
 
 	private void install(EPackage ePackage, List<String> problems) {
@@ -647,9 +696,6 @@ public final class Behavior {
 					BehaviorDelegates.removeConversion(type);
 				}
 			}
-		}
-		for (EPackage subpackage : ePackage.getESubpackages()) {
-			install(subpackage, problems);
 		}
 	}
 

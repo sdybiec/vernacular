@@ -24,6 +24,7 @@ import { DeletionPlan, FIXED, selectionLabel, some } from "./deletion.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import { Drop, type DropOperation, type DropRequest } from "./policies.ts";
+import { isComputed } from "./feature-maps.ts";
 
 /** Where in a target's row a drop lands: on the object, or before or after it in its container's ordered reference. */
 export type DropPlace = "on" | "before" | "after";
@@ -234,7 +235,7 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
 function copyReference(owner: EObject, objects: readonly EObject[], given: EReference | null): EReference | null {
   const candidates = given !== null ? [given] : owner.eClass().eAllContainments;
   return candidates.find((reference) => {
-    if (!reference.changeable || reference.derived || !objects.every((object) => holds(reference, object.eClass()))) {
+    if (!reference.changeable || isComputed(reference) || !objects.every((object) => holds(reference, object.eClass()))) {
       return false;
     }
     if (!reference.many) {
@@ -249,7 +250,7 @@ function copyReference(owner: EObject, objects: readonly EObject[], given: ERefe
 function linkReference(owner: EObject, objects: readonly EObject[], given: EReference | null): EReference | null {
   const candidates = given !== null ? [given] : owner.eClass().eAllReferences;
   return candidates.find((reference) => {
-    if (reference.containment || reference.container || !reference.changeable || reference.derived
+    if (reference.containment || reference.container || !reference.changeable || isComputed(reference)
       || !objects.every((object) => holds(reference, object.eClass()))) {
       return false;
     }

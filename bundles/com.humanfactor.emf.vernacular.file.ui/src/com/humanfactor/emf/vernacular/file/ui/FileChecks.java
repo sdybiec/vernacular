@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,7 +61,11 @@ public final class FileChecks {
 	private static final Pattern ENTRY = Pattern.compile(
 			"<(?:language|enums|icons|navigation|forms|tables|diagrams|actions)\\s[^>]*?name=\"([^\"]*)\"");
 
-	/** Packages read from {@code .ecore} files, kept until a file changes. */
+	/**
+	 * Packages read from the workspace's {@code .ecore} files, kept until one
+	 * changes. They are read together, so that a package used by another file's
+	 * classes is the same one there, and finds them.
+	 */
 	private static final Map<IFile, Cached> MODELS = new HashMap<>();
 
 	private record Cached(long stamp, List<EPackage> packages) {
@@ -119,10 +124,10 @@ public final class FileChecks {
 		}
 	}
 
-	/** Forgets what was read from an {@code .ecore} file, so it is read again. */
-	static void forget(IFile ecore) {
+	/** Forgets what was read from the {@code .ecore} files, so they are read again. */
+	static void forget() {
 		synchronized (MODELS) {
-			MODELS.remove(ecore);
+			MODELS.clear();
 		}
 	}
 
@@ -136,8 +141,8 @@ public final class FileChecks {
 			return null;
 		}
 		EPackage newest = null;
-		for (IFile ecore : files("ecore")) {
-			for (EPackage ePackage : packages(ecore)) {
+		for (Cached read : models(files("ecore"))) {
+			for (EPackage ePackage : read.packages()) {
 				if (packageURI.equals(VernacularFiles.packageURI(ePackage)) && (newest == null
 						|| VernacularFiles.compareVersions(version(ePackage), version(newest)) > 0)) {
 					newest = ePackage;
@@ -152,29 +157,35 @@ public final class FileChecks {
 		return version == null ? "0" : version;
 	}
 
-	private static List<EPackage> packages(IFile ecore) {
+	private static List<Cached> models(List<IFile> ecores) {
 		synchronized (MODELS) {
-			Cached cached = MODELS.get(ecore);
-			if (cached != null && cached.stamp() == ecore.getModificationStamp()) {
-				return cached.packages();
-			}
-			List<EPackage> packages = new ArrayList<>();
-			try {
+			boolean current = MODELS.keySet().equals(Set.copyOf(ecores)) && ecores.stream()
+					.allMatch(ecore -> MODELS.get(ecore).stamp() == ecore.getModificationStamp());
+			if (!current) {
+				MODELS.clear();
 				ResourceSet resourceSet = new ResourceSetImpl();
 				resourceSet.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore",
 						new EcoreResourceFactoryImpl());
-				Resource resource = resourceSet.getResource(uri(ecore), true);
-				resource.getAllContents().forEachRemaining(object -> {
-					if (object instanceof EPackage ePackage) {
-						packages.add(ePackage);
-					}
-				});
-			} catch (RuntimeException e) {
-				// A model that can't be read describes nothing; the Ecore editor reports why.
+				for (IFile ecore : ecores) {
+					MODELS.put(ecore, new Cached(ecore.getModificationStamp(), packages(resourceSet, ecore)));
+				}
 			}
-			MODELS.put(ecore, new Cached(ecore.getModificationStamp(), packages));
-			return packages;
+			return ecores.stream().map(MODELS::get).toList();
 		}
+	}
+
+	private static List<EPackage> packages(ResourceSet resourceSet, IFile ecore) {
+		List<EPackage> packages = new ArrayList<>();
+		try {
+			resourceSet.getResource(uri(ecore), true).getAllContents().forEachRemaining(object -> {
+				if (object instanceof EPackage ePackage) {
+					packages.add(ePackage);
+				}
+			});
+		} catch (RuntimeException e) {
+			// A model that can't be read describes nothing; the Ecore editor reports why.
+		}
+		return packages;
 	}
 
 	private static List<IFile> files(String extension) throws CoreException {

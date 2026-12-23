@@ -20,6 +20,7 @@ import {
 import { domainAnnotation } from "./annotations.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
+import { isComputed } from "./feature-maps.ts";
 
 /** Annotation key for a reference's deletion rule. */
 export const ON_DELETE = "onDelete";
@@ -396,7 +397,7 @@ function findUsages(targets: readonly EObject[], scopes: readonly Scope[]): Usag
       seen.add(object);
       for (const feature of object.eClass().eAllStructuralFeatures) {
         if (!(feature instanceof EReference) || feature.containment || feature.container || !feature.changeable
-          || feature.derived || !object.eIsSet(feature)) {
+          || isComputed(feature) || !object.eIsSet(feature)) {
           continue;
         }
         for (const value of values(object, feature)) {

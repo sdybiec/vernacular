@@ -16,6 +16,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcorePackage;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
@@ -77,7 +78,7 @@ public record NodeDefinition(ModelPath path, EClass objectClass, Boolean tool, S
 		if (Boolean.FALSE.equals(tool) || path.steps().size() != 1
 				|| !(path.steps().get(0) instanceof FeatureStep step) || step.repeated()
 				|| !(step.feature() instanceof EReference reference) || !reference.isContainment()
-				|| !reference.isChangeable() || reference.isDerived() || objectClass.isAbstract()
+				|| !reference.isChangeable() || FeatureMaps.isComputed(reference) || objectClass.isAbstract()
 				|| objectClass.isInterface()) {
 			return null;
 		}

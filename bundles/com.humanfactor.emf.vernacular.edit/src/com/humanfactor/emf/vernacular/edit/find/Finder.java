@@ -24,6 +24,7 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
@@ -137,8 +138,10 @@ public final class Finder {
 			return new FindMatch(object, LABEL);
 		}
 		for (EAttribute attribute : object.eClass().getEAllAttributes()) {
-			if (!attribute.isDerived() && !object.eIsSet(attribute) || ValueEditors.isPassword(attribute)) {
-				// A password's text is never matched, so a search can't reveal it.
+			if (!attribute.isDerived() && !object.eIsSet(attribute) || FeatureMaps.isFeatureMap(attribute)
+					|| ValueEditors.isPassword(attribute)) {
+				// A feature map's objects are searched themselves. A password's text is never
+				// matched, so a search can't reveal it.
 				continue;
 			}
 			Object value;

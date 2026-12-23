@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.decorate.Condition;
@@ -379,7 +380,12 @@ public class Initialization {
 	 * container. Many-valued features are edited in a values dialog.
 	 */
 	public static boolean inForms(EStructuralFeature feature) {
-		return feature.isChangeable() && !feature.isDerived() && !feature.isTransient() && !feature.isVolatile()
+		if (FeatureMaps.isFeatureMap(feature)) {
+			return false;
+		}
+		boolean stored = !feature.isDerived() && !feature.isTransient() && !feature.isVolatile()
+				|| FeatureMaps.isInFeatureMap(feature);
+		return feature.isChangeable() && stored
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 
@@ -394,7 +400,7 @@ public class Initialization {
 	 * the object's behavior can set it, and is otherwise only shown.
 	 */
 	public static boolean shownOnForms(EStructuralFeature feature) {
-		return feature.isChangeable()
+		return feature.isChangeable() && !FeatureMaps.isFeatureMap(feature)
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 

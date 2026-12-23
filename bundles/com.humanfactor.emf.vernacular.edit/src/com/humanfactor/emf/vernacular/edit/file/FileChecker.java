@@ -9,12 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.edit.file;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Deque;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -47,6 +44,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
@@ -454,7 +452,7 @@ final class FileChecker {
 					columns -> result.columns.put(eClass, columns));
 		}
 		if (!entry.getTreeColumns().isEmpty()) {
-			checkColumns(entry.getTreeColumns(), eClass, descendants(eClass), "tree columns",
+			checkColumns(entry.getTreeColumns(), eClass, ModelPackages.descendants(eClass), "tree columns",
 					columns -> result.treeColumns.put(eClass, columns));
 		}
 	}
@@ -582,14 +580,15 @@ final class FileChecker {
 		return style;
 	}
 
-	/** A class a diagram names, in the described package. */
+	/** A class a diagram names, in the described package or another of its model. */
 	private EClass diagramClass(String name) {
 		if (name == null || name.isBlank()) {
 			throw new IllegalArgumentException("an edge names no class");
 		}
-		if (!(ePackage.getEClassifier(name.strip()) instanceof EClass eClass)) {
+		EClass eClass = ModelPackages.find(ePackage, name.strip());
+		if (eClass == null) {
 			throw new IllegalArgumentException(ePackage.getName() + " has no class " + quote(name.strip())
-					+ suggestion(name.strip(), classes(ePackage)));
+					+ suggestion(name.strip(), ModelPackages.classes(ePackage)));
 		}
 		return eClass;
 	}
@@ -974,34 +973,5 @@ final class FileChecker {
 		} catch (NumberFormatException e) {
 			return 0;
 		}
-	}
-
-	/**
-	 * The classes whose objects can be below an object of a class, as rows of
-	 * a tree table rooted at it.
-	 */
-	static List<EClass> descendants(EClass rootType) {
-		Set<EClass> found = new LinkedHashSet<>();
-		Deque<EClass> queue = new ArrayDeque<>(List.of(rootType));
-		while (!queue.isEmpty()) {
-			EClass eClass = queue.removeFirst();
-			for (EReference containment : eClass.getEAllContainments()) {
-				EClass type = containment.getEReferenceType();
-				List<EClass> types = new ArrayList<>(List.of(type));
-				if (type.getEPackage() != null) {
-					for (EClassifier classifier : type.getEPackage().getEClassifiers()) {
-						if (classifier instanceof EClass subclass && type.isSuperTypeOf(subclass) && subclass != type) {
-							types.add(subclass);
-						}
-					}
-				}
-				for (EClass candidate : types) {
-					if (found.add(candidate)) {
-						queue.addLast(candidate);
-					}
-				}
-			}
-		}
-		return List.copyOf(found);
 	}
 }

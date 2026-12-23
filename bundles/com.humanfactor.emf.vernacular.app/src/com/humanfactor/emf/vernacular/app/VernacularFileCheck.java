@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.app;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.Diagnostic;
@@ -41,7 +42,7 @@ public final class VernacularFileCheck implements ModelCheck {
 	/** The rule identifier of the problems. */
 	public static final String RULE_ID = "vernacular.file";
 
-	private final Supplier<EPackage> described;
+	private final Function<? super VernacularModel, EPackage> described;
 
 	/**
 	 * @param described gives the package the open file describes, since a file
@@ -51,12 +52,21 @@ public final class VernacularFileCheck implements ModelCheck {
 	 *                  {@code revalidateAll()}.
 	 */
 	public VernacularFileCheck(Supplier<EPackage> described) {
+		this(file -> described.get());
+	}
+
+	/**
+	 * For a document of several files, each describing a package of the model.
+	 *
+	 * @param described gives the package that a file describes, or {@code null}
+	 */
+	public VernacularFileCheck(Function<? super VernacularModel, EPackage> described) {
 		this.described = Objects.requireNonNull(described, "described");
 	}
 
 	@Override
 	public List<RuleDiagnostic> check(EObject root) {
-		EPackage ePackage = root instanceof VernacularModel ? described.get() : null;
+		EPackage ePackage = root instanceof VernacularModel file ? described.apply(file) : null;
 		if (ePackage == null) {
 			return List.of();
 		}

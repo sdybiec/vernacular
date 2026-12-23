@@ -84,7 +84,7 @@ public final class FileCheckJob extends WorkspaceJob implements IResourceChangeL
 							&& delta.getKind() != IResourceDelta.REMOVED) {
 						changed.add(file);
 					} else if ("ecore".equals(file.getFileExtension())) {
-						FileChecks.forget(file);
+						FileChecks.forget();
 						models[0] = true;
 					}
 				}

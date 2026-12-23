@@ -104,6 +104,38 @@ class FileChecksTest {
 				markers(file));
 	}
 
+	/** A shop contains the shelf's books, so a path from a book can go up to a shop in another file. */
+	@Test
+	void aPathGoesUpToAModelInAnotherFile() throws Exception {
+		file("model/shelf.ecore", ecoreText("1.0.0", "title"));
+		file("shop/shop.ecore", """
+				<?xml version="1.0" encoding="UTF-8"?>
+				<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+				    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+				    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="shop"
+				    nsURI="http://www.example.org/shop/1.0.0" nsPrefix="shop">
+				  <eClassifiers xsi:type="ecore:EClass" name="Shop">
+				    <eStructuralFeatures xsi:type="ecore:EAttribute" name="city"
+				        eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+				    <eStructuralFeatures xsi:type="ecore:EReference" name="books" upperBound="-1" containment="true"
+				        eType="ecore:EClass ../model/shelf.ecore#//Book"/>
+				  </eClassifiers>
+				</ecore:EPackage>
+				""".getBytes(StandardCharsets.UTF_8));
+		String text = new String(vernacularText("1.0.0", "Book", "title"), StandardCharsets.UTF_8);
+		String label = "<language name=\"Book\" label=\"{title} in {^(Shop).%s}\"/>\n  <forms name";
+		IFile right = file("model/shelf.vernacular",
+				text.replace("<forms name", label.formatted("city")).getBytes(StandardCharsets.UTF_8));
+		IFile wrong = file("model/wrong.vernacular",
+				text.replace("<forms name", label.formatted("town")).getBytes(StandardCharsets.UTF_8));
+		FileChecks.check(right);
+		FileChecks.check(wrong);
+		assertEquals(List.of(), markers(right));
+		List<String> mistakes = markers(wrong);
+		assertEquals(1, mistakes.size());
+		assertTrue(mistakes.get(0).contains("Shop has no feature 'town'"), mistakes::toString);
+	}
+
 	@Test
 	void aFileWhoseModelIsNotInTheWorkspaceIsNotChecked() throws Exception {
 		IFile file = vernacular("2.0.0", "Bok", "titel");

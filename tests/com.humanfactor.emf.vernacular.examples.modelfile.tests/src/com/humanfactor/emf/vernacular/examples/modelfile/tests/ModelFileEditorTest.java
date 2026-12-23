@@ -30,6 +30,10 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
@@ -70,6 +74,7 @@ import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
 /** Edits a copy of Librarian's model file in the prototype, running as the application. */
@@ -219,6 +224,64 @@ class ModelFileEditorTest {
 		assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity());
 		settle();
 		assertEquals(4, roots(classes.getViewer()).size());
+	}
+
+	@Test
+	void editsTheFilesOfAModelsOtherPackagesWithIt() throws Exception {
+		document.close();
+		EPackage shop = ePackage("shop", "Shop");
+		EPackage people = ePackage("people", "Person");
+		EReference staff = EcoreFactory.eINSTANCE.createEReference();
+		staff.setName("staff");
+		staff.setEType(people.getEClassifier("Person"));
+		staff.setContainment(true);
+		((EClass) shop.getEClassifier("Shop")).getEStructuralFeatures().add(staff);
+		Path file = write("shop", "<language name=\"Shop\" label=\"{name}\"/>");
+		Path beside = write("people", "<language name=\"Person\" label=\"{nam}\"/>");
+		String another = Files.readString(write("unrelated", "<language name=\"Other\"/>"));
+		ModelFile.setTarget(shop);
+		document.open(URI.createFileURI(file.toString()));
+		settle();
+		TreeViewer viewer = classes.getViewer();
+		assertEquals(List.of("Shop  Language", "people  people.vernacular"),
+				roots(viewer).stream().map(String::strip).toList());
+		viewer.expandAll();
+		assertEquals("Person", ((DomainElement) viewer.getTree().getItem(1).getItem(0).getData()).getName());
+
+		VernacularModel other = ModelFile.getApplication().getPackages().get(0).getFile();
+		var tracker = document.getValidation().getTracker();
+		assertEquals(List.of(other.getLanguage().get(0)), tracker.getObjectsWithProblems(),
+				"checked against its own package");
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, other.getLanguage().get(0),
+				P.getClassLanguage_Label(), "{name}!"));
+		settle();
+		assertEquals(List.of(), tracker.getObjectsWithProblems());
+		assertTrue(document.isDirty());
+		document.save();
+		assertTrue(Files.readString(beside).contains("{name}!"), "saved with the document");
+		assertEquals(another, Files.readString(folder.resolve("unrelated.vernacular")));
+	}
+
+	private static EPackage ePackage(String name, String className) {
+		EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+		ePackage.setName(name);
+		ePackage.setNsURI("http://example.org/" + name + "/1.0");
+		EClass eClass = EcoreFactory.eINSTANCE.createEClass();
+		eClass.setName(className);
+		EAttribute attribute = EcoreFactory.eINSTANCE.createEAttribute();
+		attribute.setName("name");
+		attribute.setEType(EcorePackage.Literals.ESTRING);
+		eClass.getEStructuralFeatures().add(attribute);
+		ePackage.getEClassifiers().add(eClass);
+		return ePackage;
+	}
+
+	private Path write(String name, String settings) throws Exception {
+		return Files.writeString(folder.resolve(name + ".vernacular"), "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+				+ "<vernacular:VernacularModel xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\""
+				+ " xmlns:vernacular=\"http://www.humanfactor.com/vernacular/file/1.0\" packageURI=\"http://example.org/"
+				+ name + "\" modelVersion=\"1.0\">" + settings + "</vernacular:VernacularModel>\n");
 	}
 
 	@Test

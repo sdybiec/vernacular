@@ -14,6 +14,7 @@ import com.humanfactor.emf.vernacular.model.VernacularModel;
 
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 import com.humanfactor.emf.vernacular.workbench.design.DomainType;
 
 import java.util.Collection;
@@ -43,98 +44,21 @@ import org.eclipse.emf.ecore.util.InternalEList;
  * The following features are implemented:
  * </p>
  * <ul>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getName <em>Name</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getDescribed <em>Described</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getFile <em>File</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getTypes <em>Types</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getPreferences <em>Preferences</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getUnresolved <em>Unresolved</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getIndex <em>Index</em>}</li>
- *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getInheritable <em>Inheritable</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.workbench.design.impl.ApplicationImpl#getPackages <em>Packages</em>}</li>
  * </ul>
  *
  * @generated
  */
-public class ApplicationImpl extends MinimalEObjectImpl.Container implements Application {
+public class ApplicationImpl extends DomainPackageImpl implements Application {
 	/**
-	 * The cached setting delegate for the '{@link #getName() <em>Name</em>}' attribute.
+	 * The cached value of the '{@link #getPackages() <em>Packages</em>}' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
-	 * @see #getName()
+	 * @see #getPackages()
 	 * @generated
 	 * @ordered
 	 */
-	protected EStructuralFeature.Internal.SettingDelegate NAME__ESETTING_DELEGATE = ((EStructuralFeature.Internal)DesignPackage.Literals.APPLICATION__NAME).getSettingDelegate();
-
-	/**
-	 * The cached value of the '{@link #getDescribed() <em>Described</em>}' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getDescribed()
-	 * @generated
-	 * @ordered
-	 */
-	protected EPackage described;
-
-	/**
-	 * The cached value of the '{@link #getFile() <em>File</em>}' reference.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getFile()
-	 * @generated
-	 * @ordered
-	 */
-	protected VernacularModel file;
-
-	/**
-	 * The cached value of the '{@link #getTypes() <em>Types</em>}' containment reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getTypes()
-	 * @generated
-	 * @ordered
-	 */
-	protected EList<DomainType> types;
-
-	/**
-	 * The cached setting delegate for the '{@link #getPreferences() <em>Preferences</em>}' reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getPreferences()
-	 * @generated
-	 * @ordered
-	 */
-	protected EStructuralFeature.Internal.SettingDelegate PREFERENCES__ESETTING_DELEGATE = ((EStructuralFeature.Internal)DesignPackage.Literals.APPLICATION__PREFERENCES).getSettingDelegate();
-
-	/**
-	 * The cached setting delegate for the '{@link #getUnresolved() <em>Unresolved</em>}' reference list.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getUnresolved()
-	 * @generated
-	 * @ordered
-	 */
-	protected EStructuralFeature.Internal.SettingDelegate UNRESOLVED__ESETTING_DELEGATE = ((EStructuralFeature.Internal)DesignPackage.Literals.APPLICATION__UNRESOLVED).getSettingDelegate();
-
-	/**
-	 * The cached setting delegate for the '{@link #getIndex() <em>Index</em>}' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getIndex()
-	 * @generated
-	 * @ordered
-	 */
-	protected EStructuralFeature.Internal.SettingDelegate INDEX__ESETTING_DELEGATE = ((EStructuralFeature.Internal)DesignPackage.Literals.APPLICATION__INDEX).getSettingDelegate();
-
-	/**
-	 * The cached setting delegate for the '{@link #getInheritable() <em>Inheritable</em>}' attribute.
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @see #getInheritable()
-	 * @generated
-	 * @ordered
-	 */
-	protected EStructuralFeature.Internal.SettingDelegate INHERITABLE__ESETTING_DELEGATE = ((EStructuralFeature.Internal)DesignPackage.Literals.APPLICATION__INHERITABLE).getSettingDelegate();
+	protected EList<DomainPackage> packages;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -161,139 +85,11 @@ public class ApplicationImpl extends MinimalEObjectImpl.Container implements App
 	 * @generated
 	 */
 	@Override
-	public String getName() {
-		return (String)NAME__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void setName(String newName) {
-		NAME__ESETTING_DELEGATE.dynamicSet(this, null, 0, newName);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EPackage getDescribed() {
-		return described;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void setDescribed(EPackage newDescribed) {
-		EPackage oldDescribed = described;
-		described = newDescribed;
-		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, DesignPackage.APPLICATION__DESCRIBED, oldDescribed, described));
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public VernacularModel getFile() {
-		return file;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void setFile(VernacularModel newFile) {
-		VernacularModel oldFile = file;
-		file = newFile;
-		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, DesignPackage.APPLICATION__FILE, oldFile, file));
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EList<DomainType> getTypes() {
-		if (types == null) {
-			types = new EObjectContainmentEList<DomainType>(DomainType.class, this, DesignPackage.APPLICATION__TYPES);
+	public EList<DomainPackage> getPackages() {
+		if (packages == null) {
+			packages = new EObjectContainmentEList<DomainPackage>(DomainPackage.class, this, DesignPackage.APPLICATION__PACKAGES);
 		}
-		return types;
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@SuppressWarnings("unchecked")
-	@Override
-	public EList<PreferenceSettings> getPreferences() {
-		return (EList<PreferenceSettings>)PREFERENCES__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@SuppressWarnings("unchecked")
-	@Override
-	public EList<EObject> getUnresolved() {
-		return (EList<EObject>)UNRESOLVED__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Object getIndex() {
-		return (Object)INDEX__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void setIndex(Object newIndex) {
-		INDEX__ESETTING_DELEGATE.dynamicSet(this, null, 0, newIndex);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public Object getInheritable() {
-		return (Object)INHERITABLE__ESETTING_DELEGATE.dynamicGet(this, null, 0, true, false);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void setInheritable(Object newInheritable) {
-		INHERITABLE__ESETTING_DELEGATE.dynamicSet(this, null, 0, newInheritable);
+		return packages;
 	}
 
 	/**
@@ -304,8 +100,8 @@ public class ApplicationImpl extends MinimalEObjectImpl.Container implements App
 	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
-			case DesignPackage.APPLICATION__TYPES:
-				return ((InternalEList<?>)getTypes()).basicRemove(otherEnd, msgs);
+			case DesignPackage.APPLICATION__PACKAGES:
+				return ((InternalEList<?>)getPackages()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -318,93 +114,10 @@ public class ApplicationImpl extends MinimalEObjectImpl.Container implements App
 	@Override
 	public Object eGet(int featureID, boolean resolve, boolean coreType) {
 		switch (featureID) {
-			case DesignPackage.APPLICATION__NAME:
-				return getName();
-			case DesignPackage.APPLICATION__DESCRIBED:
-				return getDescribed();
-			case DesignPackage.APPLICATION__FILE:
-				return getFile();
-			case DesignPackage.APPLICATION__TYPES:
-				return getTypes();
-			case DesignPackage.APPLICATION__PREFERENCES:
-				return getPreferences();
-			case DesignPackage.APPLICATION__UNRESOLVED:
-				return getUnresolved();
-			case DesignPackage.APPLICATION__INDEX:
-				return getIndex();
-			case DesignPackage.APPLICATION__INHERITABLE:
-				return getInheritable();
+			case DesignPackage.APPLICATION__PACKAGES:
+				return getPackages();
 		}
 		return super.eGet(featureID, resolve, coreType);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@SuppressWarnings("unchecked")
-	@Override
-	public void eSet(int featureID, Object newValue) {
-		switch (featureID) {
-			case DesignPackage.APPLICATION__NAME:
-				setName((String)newValue);
-				return;
-			case DesignPackage.APPLICATION__DESCRIBED:
-				setDescribed((EPackage)newValue);
-				return;
-			case DesignPackage.APPLICATION__FILE:
-				setFile((VernacularModel)newValue);
-				return;
-			case DesignPackage.APPLICATION__PREFERENCES:
-				getPreferences().clear();
-				getPreferences().addAll((Collection<? extends PreferenceSettings>)newValue);
-				return;
-			case DesignPackage.APPLICATION__UNRESOLVED:
-				getUnresolved().clear();
-				getUnresolved().addAll((Collection<? extends EObject>)newValue);
-				return;
-			case DesignPackage.APPLICATION__INDEX:
-				setIndex(newValue);
-				return;
-			case DesignPackage.APPLICATION__INHERITABLE:
-				setInheritable(newValue);
-				return;
-		}
-		super.eSet(featureID, newValue);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public void eUnset(int featureID) {
-		switch (featureID) {
-			case DesignPackage.APPLICATION__NAME:
-				NAME__ESETTING_DELEGATE.dynamicUnset(this, null, 0);
-				return;
-			case DesignPackage.APPLICATION__DESCRIBED:
-				setDescribed((EPackage)null);
-				return;
-			case DesignPackage.APPLICATION__FILE:
-				setFile((VernacularModel)null);
-				return;
-			case DesignPackage.APPLICATION__PREFERENCES:
-				getPreferences().clear();
-				return;
-			case DesignPackage.APPLICATION__UNRESOLVED:
-				getUnresolved().clear();
-				return;
-			case DesignPackage.APPLICATION__INDEX:
-				INDEX__ESETTING_DELEGATE.dynamicUnset(this, null, 0);
-				return;
-			case DesignPackage.APPLICATION__INHERITABLE:
-				INHERITABLE__ESETTING_DELEGATE.dynamicUnset(this, null, 0);
-				return;
-		}
-		super.eUnset(featureID);
 	}
 
 	/**
@@ -415,22 +128,8 @@ public class ApplicationImpl extends MinimalEObjectImpl.Container implements App
 	@Override
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
-			case DesignPackage.APPLICATION__NAME:
-				return NAME__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
-			case DesignPackage.APPLICATION__DESCRIBED:
-				return described != null;
-			case DesignPackage.APPLICATION__FILE:
-				return file != null;
-			case DesignPackage.APPLICATION__TYPES:
-				return types != null && !types.isEmpty();
-			case DesignPackage.APPLICATION__PREFERENCES:
-				return PREFERENCES__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
-			case DesignPackage.APPLICATION__UNRESOLVED:
-				return UNRESOLVED__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
-			case DesignPackage.APPLICATION__INDEX:
-				return INDEX__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
-			case DesignPackage.APPLICATION__INHERITABLE:
-				return INHERITABLE__ESETTING_DELEGATE.dynamicIsSet(this, null, 0);
+			case DesignPackage.APPLICATION__PACKAGES:
+				return packages != null && !packages.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

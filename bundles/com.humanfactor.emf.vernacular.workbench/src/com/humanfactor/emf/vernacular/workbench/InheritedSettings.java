@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
@@ -76,43 +77,47 @@ record InheritedSettings(Map<String, Map<EStructuralFeature, String>> settings) 
 				.collect(Collectors.joining(", "));
 	}
 
-	/** What a class inherits, one line for each setting, such as "Label from Publication: {title}". */
-	List<String> describe(EClass eClass) {
+	/**
+	 * What a class inherits, one line for each setting, such as "Label from
+	 * Publication: {title}", from the settings of each package's file.
+	 */
+	static List<String> describe(EClass eClass, Map<EPackage, InheritedSettings> files) {
 		List<EClass> superTypes = new ArrayList<>(eClass.getEAllSuperTypes()).reversed();
 		List<String> lines = new ArrayList<>();
 		for (EStructuralFeature feature : REPLACED) {
 			// A form also stands in for a wizard's pages, so the nearest class with either decides.
 			List<EStructuralFeature> replacing = feature == P.getClassForms_Form()
 					? Arrays.asList(P.getClassForms_Form(), P.getClassForms_Wizard()) : List.of(feature);
-			if (replacing.stream().anyMatch(f -> has(eClass, f))) {
+			if (replacing.stream().anyMatch(f -> has(files, eClass, f))) {
 				continue;
 			}
 			for (EClass superType : superTypes) {
-				if (has(superType, feature)) {
-					lines.add(line(feature, superType));
+				if (has(files, superType, feature)) {
+					lines.add(line(files, feature, superType));
 				}
-				if (replacing.stream().anyMatch(f -> has(superType, f))) {
+				if (replacing.stream().anyMatch(f -> has(files, superType, f))) {
 					break;
 				}
 			}
 		}
 		for (EStructuralFeature feature : ADDED) {
-			superTypes.stream().filter(superType -> has(superType, feature))
-					.forEach(superType -> lines.add(line(feature, superType)));
+			superTypes.stream().filter(superType -> has(files, superType, feature))
+					.forEach(superType -> lines.add(line(files, feature, superType)));
 		}
 		return lines;
 	}
 
-	private boolean has(EClass eClass, EStructuralFeature feature) {
-		return of(eClass).containsKey(feature);
+	private static boolean has(Map<EPackage, InheritedSettings> files, EClass eClass, EStructuralFeature feature) {
+		return of(files, eClass).containsKey(feature);
 	}
 
-	private Map<EStructuralFeature, String> of(EClass eClass) {
-		return settings.getOrDefault("class " + eClass.getName(), Map.of());
+	private static Map<EStructuralFeature, String> of(Map<EPackage, InheritedSettings> files, EClass eClass) {
+		InheritedSettings file = files.get(eClass.getEPackage());
+		return file == null ? Map.of() : file.settings.getOrDefault("class " + eClass.getName(), Map.of());
 	}
 
-	private String line(EStructuralFeature feature, EClass superType) {
-		String value = of(superType).get(feature);
+	private static String line(Map<EPackage, InheritedSettings> files, EStructuralFeature feature, EClass superType) {
+		String value = of(files, superType).get(feature);
 		return DisplayNames.name(feature) + " from " + superType.getName() + (value == null ? "" : ": " + value);
 	}
 }

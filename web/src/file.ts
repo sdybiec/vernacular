@@ -43,6 +43,8 @@ import { isPreferenceName, Preferences, preference, type Preference, type Prefer
 import { setValues, type SetValuesAction } from "./set-values.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
 import type { ModelCheck } from "./validation.ts";
+import { isFeatureMap } from "./feature-maps.ts";
+import { descendants, findClass, modelClasses } from "./packages.ts";
 
 /** The extension of Vernacular model files. */
 export const FILE_EXTENSION = "vernacular";
@@ -652,34 +654,6 @@ function distance(a: string, b: string): number {
   return previous[b.length];
 }
 
-/** The classes whose objects can be below an object of a class, as rows of a tree table rooted at it. */
-function descendants(rootType: EClass): EClass[] {
-  const found = new Set<EClass>();
-  const queue = [rootType];
-  while (queue.length > 0) {
-    const eClass = queue.shift()!;
-    for (const containment of eClass.eAllContainments) {
-      const type = containment.eReferenceType;
-      if (type === null) {
-        continue;
-      }
-      const types = [type];
-      for (const classifier of items(type.ePackage?.eClassifiers)) {
-        if (classifier instanceof EClass && classifier !== type && type.isSuperTypeOf(classifier)) {
-          types.push(classifier);
-        }
-      }
-      for (const candidate of types) {
-        if (!found.has(candidate)) {
-          found.add(candidate);
-          queue.push(candidate);
-        }
-      }
-    }
-  }
-  return [...found];
-}
-
 /** Checks model files against a package and combines them, collecting every mistake before giving up. */
 class FileChecker {
   readonly #ePackage: EPackage;
@@ -1169,16 +1143,16 @@ class FileChecker {
     }
   }
 
-  /** A class a diagram names, in the described package. */
+  /** A class a diagram names, in the described package or another of its model. */
   #diagramClass(name: string | null): EClass {
     if (name === null || name.trim() === "") {
       throw new Error("an edge names no class");
     }
-    const classifier = this.#ePackage.getEClassifier(name.trim());
-    if (!(classifier instanceof EClass)) {
-      throw new Error(`${this.#ePackage.name} has no class ${quote(name.trim())}${suggestion(name.trim(), this.#classes())}`);
+    const eClass = findClass(this.#ePackage, name.trim());
+    if (eClass === null) {
+      throw new Error(`${this.#ePackage.name} has no class ${quote(name.trim())}${suggestion(name.trim(), modelClasses(this.#ePackage))}`);
     }
-    return classifier;
+    return eClass;
   }
 
   #checkDecorators(entries: EObject[], eClass: EClass): void {
@@ -1504,6 +1478,6 @@ export function fillsInPage(feature: EStructuralFeature): boolean {
  * edited if the behavior has a function to set it.
  */
 export function shownOnForms(feature: EStructuralFeature): boolean {
-  return feature.changeable
+  return feature.changeable && !isFeatureMap(feature)
     && !(feature instanceof EReference && (feature.containment || feature.container));
 }

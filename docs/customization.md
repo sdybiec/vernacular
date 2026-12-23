@@ -2146,15 +2146,16 @@ are the view by class:
 
 | Class | What it is | What it shows |
 |---|---|---|
-| `Application` | The package that the file describes | `types`, `preferences`, and `unresolved`, the entries for classes and enums that the model doesn't have |
+| `DomainPackage` | A package of the model, and the file that describes it | `types`, `fileName`, `preferences`, and `unresolved`, the entries for classes and enums that the package doesn't have |
+| `Application` | The package that the open file describes, itself a `DomainPackage` | `packages`, the model's other packages |
 | `DomainClass` | A class, in the model's own order | `features`, `superTypes`, and `inherited`, such as "Label from Publication: {title}" |
 | `DomainFeature` | A feature that the class declares | `type` |
 | `DomainEnum` | An enum | `values` |
 
-The last three are `DomainElement`s, with their `name`, whether they are `customized`, the `contexts` that
+The last three classes are `DomainElement`s, with their `name`, whether they are `customized`, the `contexts` that
 customize them, and their `entries` in the file.
 
-- **No state of their own.** `ApplicationDesign.open(file, package)` puts the application beside the file in the
+- **No state of their own.** `ApplicationDesign.open(file, package, others)` puts the application beside the file in the
   document's resource set, in a resource that is no file, so commands and undo cover both and saving
   writes only the model file. All they say is derived by a `Behavior`, and follows the file
   whichever view or editor changes it.
@@ -2171,10 +2172,31 @@ customize them, and their `entries` in the file.
   up its trees (`configureViewer`). The prototype's Classes view is now such a navigator, with the
   same menus, drag and drop, filters and selection as any other.
 
-A file describes one package, so the tree starts at that package's classes. Finding an application's
-other packages and model files, and showing which file each setting comes from, needs the project they
-are in, so it comes with the IDE editor. So does moving the prototype's presentation of the model file
-into the workbench bundle.
+- **Several packages.** A file describes one package, so a model of several has a file for each. The tree
+  starts at the open file's package, with the others below it, each with its file's name. Customize
+  adds to the file of the class's own package, and a class says what it inherits from another package's
+  file. A package without a file is shown and can't be customized.
+
+The prototype opens the files that lie beside the open one and describe the model's other packages, in
+the same document, so one Undo and one Save cover them all. Finding them anywhere in a project, creating
+one for a package that has none, and moving the prototype's presentation of the model file into the
+workbench bundle come with the IDE editor.
+
+#### Models of several packages
+
+Cambium's library showed what a model of more than one package needs. Its patrons are `Person`s of
+another package, nested in one version and in an `.ecore` of its own in another, and in the nested version
+its books are a [feature map](developers/presentation/grouping.md#feature-maps). The tests of both
+platforms use both versions.
+
+| Gap | What happened | Now |
+|---|---|---|
+| `^` between files | `^(Library)` from a `Person` in a file of its own was refused: "Person is never contained" | Packages that use a package are found: loaded together, registered, or connected by a document or behavior |
+| Behavior | Took effect only in the root's package and those nested in it | Takes effect in every package of the model that it registers something for |
+| Diagrams | Could name only classes of the root's package | Name any class of the model, with its package's name where several have it |
+| Filters and subclasses | The View menu, New menus and default tables looked in one package | Look in the whole model |
+| The IDE's file checks | Read each `.ecore` alone | Read the workspace's models together |
+| Feature maps | Their lists counted as computed: no creation in diagrams, no cleared references on deletion, and the raw map on forms. In the browser, copying a library took the original's books | Their lists are ordinary lists, and the map is never shown |
 
 ### Stage 32: icons
 

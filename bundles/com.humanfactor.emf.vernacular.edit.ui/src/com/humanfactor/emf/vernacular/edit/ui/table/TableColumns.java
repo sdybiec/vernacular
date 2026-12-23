@@ -9,27 +9,23 @@
  */
 package com.humanfactor.emf.vernacular.edit.ui.table;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 
 /**
  * Which columns a table of a class's objects shows.
@@ -268,7 +264,7 @@ public final class TableColumns {
 			for (EClass candidate : classes) {
 				FileSettings settings = FileSettings.of(candidate);
 				if (settings != null && !settings.getTreeColumns(candidate).isEmpty()) {
-					return fromFile(settings.getTreeColumns(candidate), descendants(rootType));
+					return fromFile(settings.getTreeColumns(candidate), ModelPackages.descendants(rootType));
 				}
 			}
 			for (EClass candidate : classes) {
@@ -289,7 +285,7 @@ public final class TableColumns {
 	 * @throws IllegalArgumentException if a name is no feature of those classes
 	 */
 	public static List<Column> parseTree(EClass rootType, String spec) {
-		List<EClass> classes = descendants(rootType);
+		List<EClass> classes = ModelPackages.descendants(rootType);
 		List<Column> columns = new ArrayList<>();
 		for (String name : spec.split(",")) {
 			name = name.strip();
@@ -320,41 +316,11 @@ public final class TableColumns {
 	public static List<Column> treeDefaults(EClass rootType) {
 		Map<String, Column> columns = new LinkedHashMap<>();
 		columns.put(Column.LABEL, Column.label());
-		for (EClass eClass : descendants(rootType)) {
+		for (EClass eClass : ModelPackages.descendants(rootType)) {
 			for (Column column : defaults(eClass)) {
 				columns.putIfAbsent(column.id(), column);
 			}
 		}
 		return List.copyOf(columns.values());
-	}
-
-	/**
-	 * The classes whose objects can be below an object of a class: the types of
-	 * its containment references, their subclasses in the same packages, and
-	 * so on down, nearest first.
-	 */
-	static List<EClass> descendants(EClass rootType) {
-		Set<EClass> found = new LinkedHashSet<>();
-		Deque<EClass> queue = new ArrayDeque<>(List.of(rootType));
-		while (!queue.isEmpty()) {
-			EClass eClass = queue.removeFirst();
-			for (EReference containment : eClass.getEAllContainments()) {
-				EClass type = containment.getEReferenceType();
-				List<EClass> types = new ArrayList<>(List.of(type));
-				if (type.getEPackage() != null) {
-					for (EClassifier classifier : type.getEPackage().getEClassifiers()) {
-						if (classifier instanceof EClass subclass && type.isSuperTypeOf(subclass) && subclass != type) {
-							types.add(subclass);
-						}
-					}
-				}
-				for (EClass candidate : types) {
-					if (found.add(candidate)) {
-						queue.addLast(candidate);
-					}
-				}
-			}
-		}
-		return List.copyOf(found);
 	}
 }

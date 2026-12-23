@@ -514,6 +514,7 @@ Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-w
 | ✅ | The other gaps the prototype found in Vernacular: problems on objects, one registry of value editors |
 | ✅ | References derived from the model file's names, and pickers for them |
 | ✅ | The application as the domain: every class, feature and enum, customized or not |
+| ✅ | Models of several packages, each with its own model file, and feature maps, on both platforms |
 | | Vernacular's views without the application shell: several documents in a window |
 | | The IDE editor for `.vernacular` files, and the Vernacular perspective |
 | | Editors with content assist for paths, conditions and templates |
