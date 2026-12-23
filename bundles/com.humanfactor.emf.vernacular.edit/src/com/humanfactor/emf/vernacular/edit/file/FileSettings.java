@@ -12,10 +12,12 @@ package com.humanfactor.emf.vernacular.edit.file;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EClassifier;
@@ -51,6 +53,8 @@ public final class FileSettings {
 	private final EPackage ePackage;
 	private static final List<Consumer<EPackage>> LISTENERS = new CopyOnWriteArrayList<>();
 	private static volatile int revision;
+	/** The packages whose settings were read from files, and those files. */
+	private static final Map<EPackage, List<URI>> FILES = new WeakHashMap<>();
 
 	private final List<FileProblem> problems;
 	final Map<EClass, String> labels = new HashMap<>();
@@ -259,13 +263,20 @@ public final class FileSettings {
 	}
 
 	void register() {
+		register(List.of());
+	}
+
+	/** Registers settings read from files, which are remembered so they can be read again. */
+	void register(List<URI> files) {
 		remove(ePackage);
+		setFiles(ePackage, files);
 		ePackage.eAdapters().add(new Registration(this));
 		preferences.forEach(Preferences.getDefault()::declare);
 		changed(ePackage);
 	}
 
 	static void unregister(EPackage ePackage) {
+		setFiles(ePackage, List.of());
 		if (remove(ePackage)) {
 			changed(ePackage);
 		}
@@ -289,6 +300,23 @@ public final class FileSettings {
 			revision++;
 		}
 		LISTENERS.forEach(listener -> listener.accept(ePackage));
+	}
+
+	/** The packages whose registered settings were read from files, with the files. */
+	static Map<EPackage, List<URI>> loaded() {
+		synchronized (FILES) {
+			return new HashMap<>(FILES);
+		}
+	}
+
+	private static void setFiles(EPackage ePackage, List<URI> files) {
+		synchronized (FILES) {
+			if (files.isEmpty()) {
+				FILES.remove(ePackage);
+			} else {
+				FILES.put(ePackage, List.copyOf(files));
+			}
+		}
 	}
 
 	private static boolean remove(EPackage ePackage) {

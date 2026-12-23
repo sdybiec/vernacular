@@ -18,8 +18,8 @@ import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
 /**
  * The Vernacular perspective: the workspace's files above the open model file
- * by context, with properties and problems below the editors, which have the form
- * beside them. It is a convenience: the editor and the views work in any perspective.
+ * by context, with the preview, properties and problems below the editors, which
+ * have the form beside them. It is a convenience: the editor and the views work in any perspective.
  */
 public class VernacularPerspective extends ModelPerspective {
 
@@ -40,6 +40,6 @@ public class VernacularPerspective extends ModelPerspective {
 
 	@Override
 	protected List<String> getBottomViewIds() {
-		return List.of(IPageLayout.ID_PROP_SHEET, ProblemsView.ID, IPageLayout.ID_PROBLEM_VIEW);
+		return List.of(PreviewView.ID, IPageLayout.ID_PROP_SHEET, ProblemsView.ID, IPageLayout.ID_PROBLEM_VIEW);
 	}
 }

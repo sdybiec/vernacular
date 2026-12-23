@@ -116,7 +116,7 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
 | `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
 | `bundles/com.humanfactor.emf.vernacular.workbench` | The Vernacular Workbench without a user interface: an application as a domain, its behavior, and the model files that present it and `.vernacular` files |
-| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator and the perspective |
+| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview and the perspective |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |

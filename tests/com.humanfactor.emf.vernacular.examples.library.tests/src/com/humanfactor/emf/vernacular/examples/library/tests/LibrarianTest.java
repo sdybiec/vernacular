@@ -284,6 +284,55 @@ class LibrarianTest {
 		assertTrue(Files.readString(file).contains(Library.VERSION_2));
 	}
 
+	/** The tests are started as the IDE starts an application, so Librarian watches its model file. */
+	@Test
+	void showsItsModelFileAsItIsSaved() throws Exception {
+		Path model = Files.createDirectories(folder.resolve("model"));
+		Files.createDirectories(model.resolve("icons"));
+		for (String name : List.of("library.vernacular", "library.properties", "icons/no-author.png")) {
+			try (java.io.InputStream in = org.eclipse.emf.ecore.resource.URIConverter.INSTANCE.createInputStream(
+					URI.createPlatformPluginURI("/com.humanfactor.emf.vernacular.examples.library/model/" + name, true))) {
+				Files.copy(in, model.resolve(name));
+			}
+		}
+		Path file = model.resolve("library.vernacular");
+		List<URI> own = List.of(URI.createPlatformPluginURI(
+				"/com.humanfactor.emf.vernacular.examples.library/model/library.vernacular", true));
+		com.humanfactor.emf.vernacular.edit.file.VernacularFiles.load(Library.PACKAGE, URI.createFileURI(file.toString()));
+		try {
+			document.createNew(URI.createFileURI(folder.resolve("city.library").toString()));
+			EditingDomain domain = document.getEditingDomain();
+			EObject writer = EcoreUtil.create(Library.WRITER);
+			writer.eSet(Library.WRITER.getEStructuralFeature("name"), "Frank Herbert");
+			domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), Library.LIBRARY_WRITERS, writer));
+			LibraryNavigator navigator = (LibraryNavigator) page().findView(LibraryNavigator.ID);
+			navigator.showTab(navigator.getTabs().get(0));
+			navigator.getViewer().setSelection(new StructuredSelection(writer));
+			// Long enough for the application to have seen the file as it is.
+			waitFor(1500, () -> false);
+
+			Files.writeString(file, Files.readString(file).replace("title=\"People\"", "title=\"Authors\""));
+			assertTrue(waitFor(20_000, () -> "Authors".equals(navigator.getTabs().get(0).title())), "loaded again");
+			assertTrue(document.isDirty(), "the unsaved change is still there");
+			assertSame(writer, navigator.getViewer().getStructuredSelection().getFirstElement());
+		} finally {
+			com.humanfactor.emf.vernacular.edit.file.VernacularFiles.load(Library.PACKAGE, own.toArray(URI[]::new));
+			settle();
+		}
+	}
+
+	private static boolean waitFor(long most, java.util.function.BooleanSupplier condition) throws InterruptedException {
+		long end = System.currentTimeMillis() + most;
+		while (!condition.getAsBoolean()) {
+			if (System.currentTimeMillis() > end) {
+				return false;
+			}
+			settle();
+			Thread.sleep(20);
+		}
+		return true;
+	}
+
 	/** The texts of every item in the navigator's showing tree, fully expanded. */
 	private static List<String> treeTexts(LibraryNavigator navigator) {
 		TreeViewer viewer = navigator.getViewer();

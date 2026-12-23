@@ -9,4 +9,6 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.workbench.tests
 Require-Bundle: com.humanfactor.emf.vernacular.workbench,
  com.humanfactor.emf.vernacular.model.edit
-Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)"
+Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
+ org.junit.jupiter.api.function;version="[5.10.0,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.10.0,6.0.0)"

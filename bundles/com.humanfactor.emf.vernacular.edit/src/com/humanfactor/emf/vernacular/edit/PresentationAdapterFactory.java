@@ -46,6 +46,7 @@ import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.label.ComputedText;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
@@ -68,6 +69,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Presentation presentation;
 	private final List<FeatureGroup> groups = new ArrayList<>();
 	private final Dependencies dependencies = new Dependencies();
+	/** The packages of the objects shown so far: only their models' files matter here. */
+	private final Set<org.eclipse.emf.ecore.EPackage> shownPackages = java.util.Collections
+			.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
 	/** For each labelled object, what its template's paths reach. */
 	private final Map<EObject, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
 	/** For each object with a computed icon or decorators, what their paths reach. */
@@ -158,11 +162,14 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final java.util.function.Consumer<String> preferenceListener = name -> refreshAll();
 
 	/**
-	 * When the model's files are loaded again, everything shown may look
+	 * When the files of a model shown are loaded again, everything shown may look
 	 * different and follow other values: what was watched is forgotten, to be
 	 * watched afresh as it is shown, and viewers refresh completely.
 	 */
 	private final java.util.function.Consumer<org.eclipse.emf.ecore.EPackage> filesListener = ePackage -> {
+		if (shownPackages.stream().noneMatch(shown -> ModelPackages.areRelated(shown, ePackage))) {
+			return;
+		}
 		for (Map<EObject, Dependencies.Watch> watches : List.of(labelWatches, imageWatches, treeWatches)) {
 			watches.values().forEach(Dependencies.Watch::stop);
 			watches.clear();
@@ -421,6 +428,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	@Override
 	public Object adapt(Object target, Object type) {
+		shows(target);
 		if (isLabelExtension(type)) {
 			Object adapter = super.adapt(target, IItemLabelProvider.class);
 			return ((Class<?>) type).isInstance(adapter) ? adapter : null;
@@ -436,6 +444,12 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 */
 	public static boolean isLabelExtension(Object type) {
 		return type == IItemStyledLabelProvider.class || type == IItemToolTipProvider.class;
+	}
+
+	private void shows(Object target) {
+		if (target instanceof EObject object && object.eClass().getEPackage() != null) {
+			shownPackages.add(object.eClass().getEPackage());
+		}
 	}
 
 	@Override
@@ -497,6 +511,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * conditions hold drawn in its corners.
 	 */
 	public Object getImage(Object object) {
+		shows(object);
 		Object image = null;
 		if (object instanceof EObject eObject) {
 			ComputedImage computed = presentation.getImage(eObject.eClass());
@@ -538,6 +553,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	}
 
 	private StyledString computedLabel(Object object) {
+		shows(object);
 		if (object instanceof EObject eObject) {
 			ComputedText label = presentation.getLabel(eObject.eClass());
 			if (label != null && rendering.add(eObject)) {

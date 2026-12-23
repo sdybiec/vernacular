@@ -108,7 +108,7 @@ public class ModelTreeTableEditor extends DocumentEditor {
 			tree.restoreState(saved);
 		}
 		tree.getViewer().getControl().addDisposeListener(e -> tree.saveState(getSettings(settings, true)));
-		FilesFollower.follow(tree.getViewer().getControl(),
+		FilesFollower.follow(tree.getViewer().getControl(), () -> root.eClass().getEPackage(),
 				() -> tree.setColumns(getTableColumns().getTreeColumns(root.eClass())));
 		return tree.getViewer();
 	}

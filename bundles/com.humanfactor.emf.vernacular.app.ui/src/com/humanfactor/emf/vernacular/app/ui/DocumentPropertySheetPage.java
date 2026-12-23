@@ -91,7 +91,7 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 	@Override
 	public void createControl(Composite parent) {
 		super.createControl(parent);
-		FilesFollower.follow(getControl(), this::refresh);
+		FilesFollower.follow(getControl(), () -> document.getRootClass().getEPackage(), this::refresh);
 		hook();
 	}
 

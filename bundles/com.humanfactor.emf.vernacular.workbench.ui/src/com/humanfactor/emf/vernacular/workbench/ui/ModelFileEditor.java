@@ -432,6 +432,11 @@ public class ModelFileEditor extends EditorPart
 		}
 	}
 
+	/** The open file. */
+	ModelFileDocument getFile() {
+		return open;
+	}
+
 	/** The file's document, shared with every other editor and view of the file. */
 	public ModelDocument getDocument() {
 		return open.getDocument();

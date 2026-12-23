@@ -86,7 +86,7 @@ public class ObjectFormPane {
 		area.setLayout(new FillLayout());
 		nothing = new Label(area, SWT.WRAP);
 		nothing.setText(getNothingShown());
-		FilesFollower.follow(area, this::filesChanged);
+		FilesFollower.follow(area, () -> input == null ? null : input.eClass().getEPackage(), this::filesChanged);
 	}
 
 	/** The layouts forms are made from; by default from annotations and loaded Vernacular model files. */

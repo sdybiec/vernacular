@@ -10,11 +10,14 @@
 package com.humanfactor.emf.vernacular.edit.ui;
 
 import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.swt.widgets.Control;
 
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 
 /**
  * Runs something in a view when Vernacular model files are loaded again or
@@ -35,10 +38,33 @@ public final class FilesFollower {
 		this.change = change;
 	}
 
-	/** Runs {@code change} after files change, while the control exists. */
+	/** Runs {@code change} after any package's files change, while the control exists. */
 	public static void follow(Control control, Runnable change) {
+		follow(control, ePackage -> true, change);
+	}
+
+	/**
+	 * Runs {@code change} after the files of a model change, while the control
+	 * exists. Other models' files, such as those of an application being designed
+	 * in the IDE, leave the view alone.
+	 *
+	 * @param shown a package of the model the view shows now, or {@code null}
+	 *              while it shows none
+	 */
+	public static void follow(Control control, Supplier<EPackage> shown, Runnable change) {
+		follow(control, changed -> {
+			EPackage now = shown.get();
+			return now != null && ModelPackages.areRelated(now, changed);
+		}, change);
+	}
+
+	private static void follow(Control control, Predicate<EPackage> concerns, Runnable change) {
 		FilesFollower follower = new FilesFollower(control, change);
-		Consumer<EPackage> listener = ePackage -> follower.schedule();
+		Consumer<EPackage> listener = ePackage -> {
+			if (concerns.test(ePackage)) {
+				follower.schedule();
+			}
+		};
 		VernacularFiles.addListener(listener);
 		control.addDisposeListener(e -> VernacularFiles.removeListener(listener));
 	}

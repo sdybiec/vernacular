@@ -112,6 +112,8 @@ final class ModelFileDocument {
 	private final PresentationAdapterFactory adapterFactory;
 	private final ModelDocument document;
 	private final Set<Listener> listeners = new LinkedHashSet<>();
+	/** Told when the file is read again or its model changes; unlike a listener, they don't keep the file open. */
+	private final Set<Runnable> followers = new LinkedHashSet<>();
 	/** The files read, as they were when last read or saved here. */
 	private final Map<IFile, Long> stamps = new HashMap<>();
 	private IFile file;
@@ -238,6 +240,15 @@ final class ModelFileDocument {
 		listeners.remove(listener);
 	}
 
+	/** Runs something each time the file is read again or its model changes, as long as an editor shows it. */
+	void addFollower(Runnable follower) {
+		followers.add(follower);
+	}
+
+	void removeFollower(Runnable follower) {
+		followers.remove(follower);
+	}
+
 	/**
 	 * Closes the file once no part shows it: neither an editor of the file, nor
 	 * a table of one of its lists, which may outlive that and hold unsaved
@@ -344,6 +355,7 @@ final class ModelFileDocument {
 		}
 		// The files beside it are checked too, each against its own package.
 		document.getValidation().getTracker().revalidateAll();
+		List.copyOf(followers).forEach(Runnable::run);
 	}
 
 	/** The files beside this one that describe the model's other packages, open in the same document. */

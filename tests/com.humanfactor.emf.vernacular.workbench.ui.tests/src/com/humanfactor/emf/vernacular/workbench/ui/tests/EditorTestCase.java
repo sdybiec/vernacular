@@ -148,11 +148,15 @@ abstract class EditorTestCase {
 		return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 	}
 
+	/** Lets the workbench react, for a moment at least and until it has nothing left to do. */
 	protected static void settle() {
 		Display display = Display.getCurrent();
 		long end = System.currentTimeMillis() + 300;
-		while (System.currentTimeMillis() < end) {
+		while (true) {
 			if (!display.readAndDispatch()) {
+				if (System.currentTimeMillis() >= end) {
+					return;
+				}
 				try {
 					Thread.sleep(10);
 				} catch (InterruptedException e) {

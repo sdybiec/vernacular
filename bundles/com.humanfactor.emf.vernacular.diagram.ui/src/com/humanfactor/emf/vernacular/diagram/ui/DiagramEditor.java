@@ -229,7 +229,7 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 		viewer.setKeyHandler(new GraphicalViewerKeyHandler(viewer).setParent(keys));
 		viewer.addSelectionChangedListener(selection);
 		getSite().setSelectionProvider(selection);
-		FilesFollower.follow(viewer.getControl(), this::filesChanged);
+		FilesFollower.follow(viewer.getControl(), () -> root.eClass().getEPackage(), this::filesChanged);
 		document.addListener(documentListener);
 		document.getEditingDomain().getCommandStack().addCommandStackListener(commandStackListener);
 	}
