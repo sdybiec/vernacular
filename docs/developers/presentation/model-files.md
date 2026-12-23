@@ -146,6 +146,9 @@ context below it, and the form of whatever is selected beside it.
   has none. **Delete** takes settings away. Undo takes back either.
 - Names come from the workspace's `.ecore`: classes and features are picked rather than typed, and a
   name the model doesn't have is marked, both in the tree and in the form.
+- Paths, conditions, label templates, orders and an action's values are completed as you type.
+  **Ctrl+Space** lists what can go where the caret is, and so does typing a character that starts
+  something, such as `.` or `{`. A light bulb beside the field shows that it does this.
 - **Vernacular Navigator** (*Window > Show View > Other > Vernacular*) shows the same file by context: all
   labels together, all forms together. What is selected there shows in the editor's form too.
 - Double-clicking a problem on a model file selects the setting it is about.

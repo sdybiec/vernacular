@@ -41,6 +41,7 @@ import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -118,7 +119,7 @@ class ModelFileEditorTest extends EditorTestCase {
 		page().activate(editor);
 		editor.selectReveal(new StructuredSelection(tables("Book").getColumns().get(1)));
 		settle();
-		assertEquals(List.of("title", "isbn", "pages", "category", "author"), offered(P.getFeatureColumn_Feature()));
+		assertEquals(List.of("title", "isbn", "pages", "category", "author", "^", "^*"), completed(P.getFeatureColumn_Feature()));
 	}
 
 	@Test
@@ -236,7 +237,7 @@ class ModelFileEditorTest extends EditorTestCase {
 		select(tables("Book"));
 		assertEquals(List.of("Library", "Writer", "Book"), offered(P.getClassEntry_Target()));
 		select(tables("Book").getColumns().get(1));
-		assertEquals(List.of("title", "isbn", "pages", "category", "author"), offered(P.getFeatureColumn_Feature()));
+		assertEquals(List.of("title", "isbn", "pages", "category", "author", "^", "^*"), completed(P.getFeatureColumn_Feature()));
 	}
 
 	@Test
@@ -247,7 +248,8 @@ class ModelFileEditorTest extends EditorTestCase {
 				VernacularFactory.eINSTANCE.createFeatureColumn()));
 		FeatureColumn column = (FeatureColumn) tables("Book").getColumns().get(before);
 		select(column);
-		Combo feature = combo(P.getFeatureColumn_Feature());
+		Text feature = (Text) form.getFormControl().getValueField(form.getForm().getField(P.getFeatureColumn_Feature()))
+				.getControl();
 		feature.setText("title");
 		feature.notifyListeners(SWT.DefaultSelection, new Event());
 		settle();
@@ -306,6 +308,14 @@ class ModelFileEditorTest extends EditorTestCase {
 		return List.of(combo(feature).getItems());
 	}
 
+	/** What Ctrl+Space shows in an empty field. */
+	private List<String> completed(EStructuralFeature feature) {
+		Field field = form.getForm().getField(feature);
+		org.junit.jupiter.api.Assertions.assertInstanceOf(Text.class,
+				form.getFormControl().getValueField(field).getControl());
+		return field.getEditing().propose("", 0).stream().map(p -> p.text()).toList();
+	}
+
 	private static void collect(TreeItem[] items, List<String> texts) {
 		for (TreeItem item : items) {
 			texts.add(item.getText());
@@ -336,7 +346,7 @@ class ModelFileEditorTest extends EditorTestCase {
 	void aMultiLineFieldShowsItsLines() {
 		select(model().getLanguage().get(2));
 		Field description = form.getForm().getField(P.getClassLanguage_Description());
-		org.eclipse.swt.widgets.Text text = (org.eclipse.swt.widgets.Text) form.getFormControl()
+		Text text = (Text) form.getFormControl()
 				.getValueField(description).getControl();
 		assertTrue(text.getSize().y >= 4 * text.getLineHeight(), text.getSize().toString());
 	}

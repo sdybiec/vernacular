@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 
 /**
@@ -265,6 +266,17 @@ public final class EditedValue {
 		}
 		String problem = Facets.check(dataType, value);
 		return problem == null ? null : label + " must " + problem + ".";
+	}
+
+	/** Whether text is {@linkplain ValueEditor#withAssist completed} as it is typed. */
+	public boolean hasAssist() {
+		return editor.getAssist() != null && object != null
+				&& (getWidget() == Widget.TEXT || getWidget() == Widget.MULTI_LINE);
+	}
+
+	/** What can be typed at the caret of text being edited. */
+	public List<TextAssist.Proposal> propose(String text, int caret) {
+		return hasAssist() ? editor.getAssist().propose(object, text, caret) : List.of();
 	}
 
 	/** For {@link Widget#SUGGEST}: the values offered. */

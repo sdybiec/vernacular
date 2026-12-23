@@ -154,6 +154,24 @@ public record ModelPath(List<Step> steps) {
 		return List.copyOf(paths);
 	}
 
+	/**
+	 * Returns the classes the step after these can start from, such as Library
+	 * after {@code ^} from a book: what the last step reaches, or nothing if that
+	 * is a value.
+	 *
+	 * @throws IllegalArgumentException as {@link #parse} does
+	 */
+	public static Set<EClass> classesAfter(EClass eClass, String steps) {
+		Parser parser = new Parser(eClass, steps);
+		parser.parse();
+		return Collections.unmodifiableSet(parser.current);
+	}
+
+	/** Returns the classes that can contain an object of any of these, which {@code ^} reaches. */
+	public static Set<EClass> containersOf(Set<EClass> classes) {
+		return Collections.unmodifiableSet(Containers.of(classes));
+	}
+
 	/** Returns the last step. */
 	public Step last() {
 		return steps.get(steps.size() - 1);
@@ -250,6 +268,8 @@ public record ModelPath(List<Step> steps) {
 
 		private final EClass start;
 		private final String text;
+		/** The classes the next step starts from; empty after an attribute. */
+		private Set<EClass> current;
 
 		Parser(EClass start, String text) {
 			this.start = start;
@@ -258,8 +278,7 @@ public record ModelPath(List<Step> steps) {
 
 		ModelPath parse() {
 			List<Step> steps = new ArrayList<>();
-			// The classes the next step starts from; empty after an attribute.
-			Set<EClass> current = new LinkedHashSet<>(List.of(start));
+			current = new LinkedHashSet<>(List.of(start));
 			String previous = null;
 			String[] names = text.split("\\.", -1);
 			for (String raw : names) {
