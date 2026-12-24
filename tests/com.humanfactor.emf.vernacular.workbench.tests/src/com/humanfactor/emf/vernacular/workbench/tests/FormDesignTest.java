@@ -239,6 +239,38 @@ class FormDesignTest {
 	}
 
 	@Test
+	void whatIsDroppedGoesBeforeOrAfter() {
+		FormDesign design = form();
+		assertFalse(design.canDrop(field(design, "price"), field(design, "title"), false), "it is there already");
+		assertFalse(design.canDrop(field(design, "price"), field(design, "isbn"), true));
+		assertFalse(design.canDrop(field(design, "related"), design.getPages().get(0), false), "it is the last");
+		assertTrue(design.canDrop(field(design, "price"), field(design, "title"), true));
+		execute(design.move(field(design, "pages"), field(design, "title"), true, false));
+		assertEquals("{pages title price isbn related}", text(form()));
+
+		Item section = execute(form().newSection(form().getPages().get(0), false));
+		Item other = execute(form().newSection(section, false));
+		execute(form().delete(field(form(), "isbn"), false));
+		execute(form().place(book.getEStructuralFeature("isbn"), other, false));
+		design = form();
+		assertEquals(section, FormDesign.targetOf(other, section));
+		assertEquals(other, FormDesign.targetOf(section, field(design, "isbn")), "sections go beside sections");
+		assertTrue(FormDesign.isBeside(other, section));
+		execute(design.move(other, section, true, false));
+		design = form();
+		execute(design.move(field(design, "title"), field(design, "isbn"), true, false));
+		assertEquals("{pages price related [New Section: title' isbn'] [New Section: ]}", text(form()));
+
+		Item page = execute(form().newPage(null, false));
+		design = form();
+		assertEquals(design.getPages().get(0), FormDesign.targetOf(page, field(design, "isbn")));
+		execute(design.move(page, design.getPages().get(0), true, false));
+		assertEquals("New Page", ((com.humanfactor.emf.vernacular.model.WizardPage) form().getPages().get(0).setting()).getTitle());
+		undoes("{pages price related [New Section: title' isbn'] [New Section: ]} {New Page: }");
+		assertFalse(form().canDrop(book.getEStructuralFeature("extras"), page, false), "it is no field");
+	}
+
+	@Test
 	void whatIsDeletedCanBePlacedAgain() {
 		FormDesign design = form();
 		execute(design.delete(field(design, "price"), false));

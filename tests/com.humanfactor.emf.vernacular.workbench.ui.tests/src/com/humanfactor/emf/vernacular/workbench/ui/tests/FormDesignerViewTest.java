@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,17 +37,21 @@ import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Listener;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.TabFolder;
 import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.model.ClassForms;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.FormDesign;
 import com.humanfactor.emf.vernacular.workbench.FormDesign.Item;
 import com.humanfactor.emf.vernacular.workbench.FormDesign.Kind;
 import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
@@ -57,6 +62,9 @@ import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 class FormDesignerViewTest extends EditorTestCase {
 
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
+
+	@TempDir
+	static Path mouse;
 
 	private final List<String> logged = new ArrayList<>();
 	private final ILogListener log = (status, plugin) -> {
@@ -71,22 +79,29 @@ class FormDesignerViewTest extends EditorTestCase {
 	void showForms() throws Exception {
 		Platform.addLogListener(log);
 		view = (FormDesignerView) page().showView(FormDesignerView.ID);
-		page().toggleZoom(page().findViewReference(FormDesignerView.ID));
+		maximize(true);
 		settle();
 	}
 
 	@AfterEach
 	void hideForms() {
+		page().setEditorAreaVisible(true);
 		page().hideView(view);
 		settle();
 		Platform.removeLogListener(log);
 		assertEquals(List.of(), logged);
 	}
 
+	/** Gives the view all of the window, or lets the editor show too. */
+	private void maximize(boolean all) {
+		page().setEditorAreaVisible(!all);
+		page().activate(view);
+		settle();
+	}
+
 	private void openLibrarian() throws Exception {
 		editor = open(librarian());
-		page().activate(view);
-		page().toggleZoom(page().findViewReference(FormDesignerView.ID));
+		maximize(true);
 		settle();
 	}
 
@@ -353,7 +368,7 @@ class FormDesignerViewTest extends EditorTestCase {
 	@Test
 	void followsWhatIsSelectedInTheEditor() throws Exception {
 		openLibrarian();
-		page().toggleZoom(page().findViewReference(FormDesignerView.ID));
+		maximize(false);
 		page().activate(editor);
 		settle();
 		var catalog = forms("Book").getWizard().get(1).getSections().get(0);
@@ -372,5 +387,96 @@ class FormDesignerViewTest extends EditorTestCase {
 		assertEquals(Kind.WIZARD, view.getDesign().getKind());
 		assertEquals("pages", view.getItem().getFeature());
 		assertNotNull(view.getSettings().getForm());
+	}
+
+	/** A point of what is drawn, as parts of its width and height. */
+	private static Point in(Rectangle bounds, double across, double down) {
+		return new Point(bounds.x + (int) (bounds.width * across), bounds.y + (int) (bounds.height * down));
+	}
+
+	private Rectangle inOutline(String text) {
+		Tree tree = view.getOutline().getTree();
+		return Display.getCurrent().map(tree, null, find(tree.getItems(), text).getBounds());
+	}
+
+	private static TreeItem find(TreeItem[] items, String text) {
+		for (TreeItem item : items) {
+			TreeItem found = item.getText().equals(text) ? item : find(item.getItems(), text);
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	private void drag(Point... points) throws Exception {
+		Mouse.drag(mouse, EditorTestCase::settle, points);
+	}
+
+	@Test
+	void fieldsAreDraggedOnTheForm() throws Exception {
+		openLibrarian();
+		show("Book", Kind.WIZARD);
+		drag(in(view.getBounds(field("isbn")), 0.5, 0.5), in(view.getBounds(field("title")), 0.6, 0.3));
+		assertEquals(List.of("isbn", "title"), forms("Book").getWizard().get(0).getFeatures(), "over text boxes");
+		assertEquals("isbn", view.getItem().getFeature());
+
+		// Staying on a tab shows its page.
+		TabFolder tabs = view.getForm().getTabFolder();
+		Rectangle details = Display.getCurrent().map(tabs, null, tabs.getItem(1).getBounds());
+		view.select(field("category"));
+		settle();
+		Point besideCategory = in(view.getBounds(field("category")), 0.2, 0.5);
+		select("title");
+		drag(in(view.getBounds(field("title")), 0.1, 0.5), in(details, 0.5, 0.5), besideCategory);
+		assertEquals(List.of("Book", "  isbn", "Details", "  Catalog", "    pages", "    title", "    category"),
+				outline().subList(0, 7));
+
+		editor.getDocument().getEditingDomain().getCommandStack().undo();
+		editor.getDocument().getEditingDomain().getCommandStack().undo();
+		settle();
+		assertFalse(editor.isDirty(), "each drop is one command");
+	}
+
+	@Test
+	void sectionsAndFeaturesAreDragged() throws Exception {
+		openLibrarian();
+		show("Book", Kind.WIZARD);
+		select("author");
+		Item catalog = FormDesign.getChildren(view.getDesign().getPages().get(1)).get(0);
+		Item author = FormDesign.getChildren(view.getDesign().getPages().get(1)).get(1);
+		Rectangle title = view.getBounds(author);
+		drag(new Point(title.x + title.width / 2, title.y + 4), in(view.getBounds(catalog), 0.5, 0.2));
+		assertEquals(author, FormDesign.getChildren(view.getDesign().getPages().get(1)).get(0));
+
+		select("isbn");
+		run("Delete");
+		drag(in(inOutline("isbn"), 0.5, 0.5), in(view.getBounds(field("title")), 0.5, 0.8));
+		assertEquals(List.of("title", "isbn"), forms("Book").getWizard().get(0).getFeatures());
+	}
+
+	@Test
+	void theOutlineIsDraggedToo() throws Exception {
+		openLibrarian();
+		show("Book", Kind.WIZARD);
+		drag(in(inOutline("isbn"), 0.5, 0.5), in(inOutline("title"), 0.5, 0.05));
+		assertEquals(List.of("isbn", "title"), forms("Book").getWizard().get(0).getFeatures());
+		drag(in(inOutline("Details"), 0.5, 0.5), in(inOutline("Book"), 0.5, 0.05));
+		assertEquals("Details", forms("Book").getWizard().get(0).getTitle());
+		select("pages");
+		run("Delete");
+		drag(in(inOutline("isbn"), 0.5, 0.5), in(inOutline(FormDesignerView.NOT_PLACED), 0.5, 0.5));
+		assertEquals(List.of("title"), forms("Book").getWizard().get(1).getFeatures(), "it is taken off");
+	}
+
+	@Test
+	void whatDoesNotFitIsNotDropped() throws Exception {
+		openLibrarian();
+		show("Book", Kind.WIZARD);
+		Rectangle isbn = view.getBounds(field("isbn"));
+		drag(in(isbn, 0.5, 0.5), in(isbn, 0.7, 0.6));
+		drag(in(isbn, 0.5, 0.5), in(Display.getCurrent().map(view.getSettings().getControl(), null,
+				view.getSettings().getControl().getClientArea()), 0.5, 0.5));
+		assertFalse(editor.isDirty());
 	}
 }

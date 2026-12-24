@@ -549,7 +549,7 @@ open. The design is in [customization.md](customization.md#stage-33-forms-and-wi
 | ✅ | Missing and outdated icons in the Problems view, and no error when a diagram's document closes during a refresh |
 | ✅ | Wizards, diagrams, object actions and problems in the preview |
 | ✅ | The Form Designer: the live form, its outline and the selected part's settings |
-| ⬜ | Dragging onto the form and the outline |
+| ✅ | Dragging onto the form and the outline |
 | ⬜ | Librarian's forms arranged in the designer in CI, and the documentation |
 
 ## Stage 34: The workbench: the navigator and labels

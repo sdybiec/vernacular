@@ -330,13 +330,18 @@ public final class FormDesign {
 		return change("New Section", where, shared, (list, item) -> {
 			Section section = VernacularFactory.eINSTANCE.createSection();
 			section.setTitle("New Section");
-			insertSection(section, item);
+			insertSection(section, item, false);
 			return new Item(section);
 		});
 	}
 
 	/** Adds a field for a feature: at the end of a page or section, or after a field; on a first page if there is none. */
 	public Command place(EStructuralFeature feature, Item where, boolean shared) {
+		return place(feature, where, false, shared);
+	}
+
+	/** Adds a field for a feature, before a field rather than after it if so asked. */
+	public Command place(EStructuralFeature feature, Item where, boolean before, boolean shared) {
 		if (!accepts(feature)) {
 			return UnexecutableCommand.INSTANCE;
 		}
@@ -348,8 +353,54 @@ public final class FormDesign {
 				}
 				at = new Item(list.getLast());
 			}
-			return insertField(feature.getName(), null, at);
+			return insertField(feature.getName(), null, at, before);
 		});
+	}
+
+	/**
+	 * What something would be put before, after or in, if it were dropped on another
+	 * thing: a page goes beside pages, a section beside sections or in a page, and a
+	 * field beside fields or in a section or page.
+	 *
+	 * @param dragged an {@link Item}, or a feature to place
+	 */
+	public static Item targetOf(Object dragged, Item over) {
+		Item target = over;
+		if (dragged instanceof Item item && !item.isField()) {
+			while (target != null && (target.isField() || item.isPage() && target.isSection())) {
+				target = getParent(target);
+			}
+		}
+		return target;
+	}
+
+	/** Whether something dropped on another thing goes before or after it, rather than in it. */
+	public static boolean isBeside(Object dragged, Item target) {
+		return dragged instanceof Item item && (item.isPage() ? target.isPage() : item.isSection() && target.isSection())
+				|| target.isField();
+	}
+
+	/**
+	 * Whether something can be dropped there, and it would change anything.
+	 *
+	 * @param before whether it goes before the target rather than after it, if it
+	 *               {@linkplain #isBeside goes beside} it
+	 */
+	public boolean canDrop(Object dragged, Item target, boolean before) {
+		if (dragged instanceof EStructuralFeature feature) {
+			return accepts(feature);
+		}
+		if (!(dragged instanceof Item item) || !canMove(item, target)) {
+			return false;
+		}
+		if (!isBeside(item, target)) {
+			List<Item> there = getChildren(target);
+			return there.isEmpty() || !there.getLast().equals(item);
+		}
+		List<Item> among = siblings(target);
+		int from = among.indexOf(item);
+		int to = among.indexOf(target) + (before ? 0 : 1);
+		return from < 0 || to != from && to != from + 1;
 	}
 
 	/** Whether something can be moved to where something else is. */
@@ -371,24 +422,29 @@ public final class FormDesign {
 	 * section, or after a field.
 	 */
 	public Command move(Item item, Item to, boolean shared) {
+		return move(item, to, false, shared);
+	}
+
+	/** Moves something, before what it goes beside rather than after it if so asked. */
+	public Command move(Item item, Item to, boolean before, boolean shared) {
 		if (!canMove(item, to) || pathOf(item).isEmpty()) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		return change("Move", List.of(item, to), shared, (list, items) -> move(list, items.get(0), items.get(1)));
+		return change("Move", List.of(item, to), shared, (list, items) -> move(list, items.get(0), items.get(1), before));
 	}
 
-	private static Item move(EList<WizardPage> list, Item item, Item to) {
+	private static Item move(EList<WizardPage> list, Item item, Item to, boolean before) {
 		if (item.isPage()) {
 			WizardPage page = (WizardPage) item.setting();
 			WizardPage after = pageOf(to);
 			list.remove(page);
-			list.add(list.indexOf(after) + 1, page);
+			list.add(list.indexOf(after) + (before ? 0 : 1), page);
 			return item;
 		}
 		if (item.isSection()) {
 			Section section = (Section) item.setting();
 			remove(section);
-			insertSection(section, to);
+			insertSection(section, to, before);
 			return item;
 		}
 		String name = item.getFeature();
@@ -399,11 +455,11 @@ public final class FormDesign {
 			if (to.isListed() && to.setting() == page && to.index() > item.index()) {
 				target = new Item(page, to.index() - 1);
 			}
-			return insertField(name, null, target);
+			return insertField(name, null, target, before);
 		}
 		Field field = (Field) item.setting();
 		remove(field);
-		return insertField(name, field, target);
+		return insertField(name, field, target, before);
 	}
 
 	/** Whether something can change places with the one before or after it. */
@@ -578,10 +634,10 @@ public final class FormDesign {
 		EcoreUtil.remove(setting);
 	}
 
-	private static void insertSection(Section section, Item at) {
+	private static void insertSection(Section section, Item at, boolean before) {
 		WizardPage page = pageOf(at);
 		EObject setting = at.setting() instanceof Field field ? field.eContainer() : at.setting();
-		int index = setting instanceof Section after ? page.getSections().indexOf(after) + 1
+		int index = setting instanceof Section after ? page.getSections().indexOf(after) + (before ? 0 : 1)
 				: at.isListed() ? 0 : page.getSections().size();
 		page.getSections().add(index, section);
 	}
@@ -589,13 +645,14 @@ public final class FormDesign {
 	/**
 	 * Adds a field: to a page's list if that can say it, else to a section.
 	 *
-	 * @param field its settings, or {@code null} if it has none
+	 * @param field  its settings, or {@code null} if it has none
+	 * @param before whether it goes before a field rather than after it
 	 */
-	private static Item insertField(String name, Field field, Item at) {
+	private static Item insertField(String name, Field field, Item at, boolean before) {
 		boolean plain = field == null || isPlain(field);
 		if (at.isListed() || at.isPage() && ((WizardPage) at.setting()).getSections().isEmpty()) {
 			WizardPage page = (WizardPage) at.setting();
-			int index = at.isListed() ? at.index() + 1 : page.getFeatures().size();
+			int index = at.isListed() ? at.index() + (before ? 0 : 1) : page.getFeatures().size();
 			if (plain) {
 				page.getFeatures().add(index, name);
 				return new Item(page, index);
@@ -608,7 +665,7 @@ public final class FormDesign {
 		int index;
 		if (at.setting() instanceof Field after) {
 			section = (Section) after.eContainer();
-			index = section.getFields().indexOf(after) + 1;
+			index = section.getFields().indexOf(after) + (before ? 0 : 1);
 		} else {
 			section = at.setting() instanceof WizardPage page ? page.getSections().getLast() : (Section) at.setting();
 			index = section.getFields().size();

@@ -15,13 +15,19 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.ScrolledComposite;
+import org.eclipse.swt.dnd.DND;
+import org.eclipse.swt.dnd.DropTargetAdapter;
+import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -30,6 +36,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.TabFolder;
+import org.eclipse.swt.widgets.TabItem;
 
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.FieldLayout;
@@ -59,18 +66,44 @@ final class FormCanvas {
 	static final String NO_OBJECT = "No object can be made of the class or a subclass, so only the outline shows its pages.";
 
 	private static final int MARGIN = 3;
+	private static final int TAB_DELAY = 500;
+	private static final int SCROLL_EDGE = 20;
+	private static final int SCROLL_STEP = 10;
 
 	private final Composite area;
 	private final Consumer<Item> select;
+	private final FormDrag drag;
+	private final BiConsumer<Item, Boolean> drop;
 	private final Map<Object, Item> items = new LinkedHashMap<>();
 	private Label nothing;
 	private ObjectForm form;
 	private ObjectFormControl control;
+	private FormDesign design;
 	private Item selected;
+	private Spot aimed;
+	/** The tab a drag is over, and since when. */
+	private int tab = -1;
+	private long tabSince;
 
-	/** @param select given what the user clicks */
-	FormCanvas(Composite parent, Consumer<Item> select) {
+	/**
+	 * Where a drop goes.
+	 *
+	 * @param before whether before the target rather than after it, if it goes
+	 *               beside it
+	 */
+	record Spot(Item target, boolean before) {
+	}
+
+	/**
+	 * @param select given what the user clicks
+	 * @param drag   what is dragged within the designer
+	 * @param drop   given what something is dropped on, and whether it goes before
+	 *               it, while it is still being dragged
+	 */
+	FormCanvas(Composite parent, Consumer<Item> select, FormDrag drag, BiConsumer<Item, Boolean> drop) {
 		this.select = select;
+		this.drag = drag;
+		this.drop = drop;
 		area = new Composite(parent, SWT.NONE);
 		area.setLayout(new FillLayout());
 	}
@@ -87,6 +120,7 @@ final class FormCanvas {
 	/** Draws the pages afresh, showing the same one. */
 	void show(ApplicationPreview preview, FormDesign design, boolean arranging) {
 		int page = control == null ? 0 : control.getTabFolder().getSelectionIndex();
+		this.design = design;
 		area.setRedraw(false);
 		try {
 			clear();
@@ -110,6 +144,7 @@ final class FormCanvas {
 				}
 				if (arranging) {
 					followMouse();
+					takeDrops();
 				}
 			}
 			area.layout(true, true);
@@ -220,11 +255,21 @@ final class FormCanvas {
 					}
 				}
 			});
-			page.getControl().addListener(SWT.Paint, e -> page.getPage().sections()
-					.forEach(section -> mark(e.gc, section, page.getSectionControl(section).getBounds())));
+			page.getControl().addListener(SWT.Paint, e -> {
+				page.getPage().sections().forEach(section -> {
+					Rectangle bounds = page.getSectionControl(section).getBounds();
+					mark(e.gc, section, bounds);
+					markSpot(e.gc, section, bounds, false);
+				});
+				Point size = page.getControl().getSize();
+				markSpot(e.gc, page.getPage(), new Rectangle(2 * MARGIN, 2 * MARGIN, size.x - 4 * MARGIN, size.y - 4 * MARGIN),
+						false);
+			});
 			for (FormSection section : page.getPage().sections()) {
-				page.getSectionControl(section).addListener(SWT.Paint,
-						e -> section.fields().forEach(field -> mark(e.gc, field, boundsOf(page, field))));
+				page.getSectionControl(section).addListener(SWT.Paint, e -> section.fields().forEach(field -> {
+					mark(e.gc, field, boundsOf(page, field));
+					markSpot(e.gc, field, boundsOf(page, field), section.columns() > 1);
+				}));
 			}
 		}
 	}
@@ -242,6 +287,192 @@ final class FormCanvas {
 		gc.setForeground(area.getDisplay().getSystemColor(SWT.COLOR_LIST_SELECTION));
 		gc.setLineWidth(2);
 		gc.drawRectangle(bounds.x - MARGIN, bounds.y - MARGIN, bounds.width + 2 * MARGIN, bounds.height + 2 * MARGIN);
+	}
+
+	/** Shows where a drop goes: a line beside something, or a frame around what it goes in. */
+	private void markSpot(GC gc, Object part, Rectangle bounds, boolean across) {
+		if (aimed == null || !aimed.target().equals(items.get(part))) {
+			return;
+		}
+		gc.setForeground(area.getDisplay().getSystemColor(SWT.COLOR_LIST_SELECTION));
+		if (!FormDesign.isBeside(drag.getDragged(), aimed.target())) {
+			gc.setLineWidth(1);
+			gc.setLineStyle(SWT.LINE_DASH);
+			gc.drawRectangle(bounds.x - MARGIN, bounds.y - MARGIN, bounds.width + 2 * MARGIN, bounds.height + 2 * MARGIN);
+			gc.setLineStyle(SWT.LINE_SOLID);
+			return;
+		}
+		gc.setLineWidth(3);
+		if (across) {
+			int x = aimed.before() ? bounds.x - 2 : bounds.x + bounds.width + 2;
+			gc.drawLine(x, bounds.y, x, bounds.y + bounds.height);
+		} else {
+			int y = aimed.before() ? bounds.y - 2 : bounds.y + bounds.height + 2;
+			gc.drawLine(bounds.x, y, bounds.x + bounds.width, y);
+		}
+	}
+
+	// --- dragging
+
+	private void takeDrops() {
+		TabFolder folder = control.getTabFolder();
+		FormDrag.onto(folder, Drops::new);
+		for (FormPageControl page : control.getPageControls()) {
+			drag.from(page.getControl().getParent(), point -> {
+				Item at = at(point);
+				return at == null || at.isPage() ? null : at;
+			});
+		}
+	}
+
+	/** Shows where what is dragged over the form would go, and has it go there. */
+	private final class Drops extends DropTargetAdapter {
+
+		@Override
+		public void dragEnter(DropTargetEvent event) {
+			dragOver(event);
+		}
+
+		@Override
+		public void dragOperationChanged(DropTargetEvent event) {
+			dragOver(event);
+		}
+
+		@Override
+		public void dragOver(DropTargetEvent event) {
+			Point point = new Point(event.x, event.y);
+			turnTo(point);
+			scrollNear(point);
+			aim(spotAt(point));
+			event.detail = aimed == null ? DND.DROP_NONE : DND.DROP_MOVE;
+			event.feedback = DND.FEEDBACK_NONE;
+		}
+
+		@Override
+		public void dragLeave(DropTargetEvent event) {
+			aim(null);
+		}
+
+		@Override
+		public void drop(DropTargetEvent event) {
+			Spot spot = spotAt(new Point(event.x, event.y));
+			if (spot != null) {
+				drop.accept(spot.target(), spot.before());
+			}
+		}
+	}
+
+	/** Shows a page once a drag has stayed on its tab for a while. */
+	private void turnTo(Point point) {
+		TabFolder folder = control.getTabFolder();
+		TabItem over = folder.getItem(folder.toControl(point));
+		int index = over == null ? -1 : folder.indexOf(over);
+		if (index != tab) {
+			tab = index;
+			tabSince = System.currentTimeMillis();
+		} else if (index >= 0 && index != folder.getSelectionIndex()
+				&& System.currentTimeMillis() - tabSince >= TAB_DELAY) {
+			folder.setSelection(index);
+		}
+	}
+
+	/** Scrolls a long page while a drag is near its top or bottom. */
+	private void scrollNear(Point point) {
+		int index = control.getTabFolder().getSelectionIndex();
+		if (index < 0 || !(control.getPageControls().get(index).getControl().getParent() instanceof ScrolledComposite scrolled)) {
+			return;
+		}
+		Rectangle shown = scrolled.getClientArea();
+		int y = scrolled.toControl(point).y;
+		int by = y >= 0 && y < SCROLL_EDGE ? -SCROLL_STEP
+				: y <= shown.height && y > shown.height - SCROLL_EDGE ? SCROLL_STEP : 0;
+		if (by != 0) {
+			Point origin = scrolled.getOrigin();
+			scrolled.setOrigin(origin.x, origin.y + by);
+		}
+	}
+
+	private void aim(Spot spot) {
+		if (!Objects.equals(aimed, spot)) {
+			aimed = spot;
+			redraw();
+		}
+	}
+
+	/** Where what is being dragged would go at a point of the display, or {@code null} if nowhere. */
+	private Spot spotAt(Point point) {
+		return drag.getDragged() == null ? null : spotAt(drag.getDragged(), point);
+	}
+
+	/** Where something would go if it were dropped at a point of the display, or {@code null} if nowhere. */
+	Spot spotAt(Object dragged, Point point) {
+		Item over = at(point);
+		if (over == null || !area.getDisplay().map(shown().getControl().getParent(), null,
+				((Composite) shown().getControl().getParent()).getClientArea()).contains(point)) {
+			return null;
+		}
+		FormSection section = over.isPage() ? listAt(point) : null;
+		if (over.isSection() || section != null) {
+			Item near = nearest(section != null ? section : sectionOf(over), point);
+			over = near == null ? over : near;
+		}
+		Item target = FormDesign.targetOf(dragged, over);
+		if (target == null) {
+			return null;
+		}
+		boolean before = false;
+		Rectangle bounds = FormDesign.isBeside(dragged, target) ? getBounds(target) : null;
+		if (bounds != null) {
+			before = target.isField() && columnsOf(target) > 1 ? point.x < bounds.x + bounds.width / 2
+					: point.y < bounds.y + bounds.height / 2;
+		}
+		return design.canDrop(dragged, target, before) ? new Spot(target, before) : null;
+	}
+
+	/** The section drawn for the features a page lists, if the point is in it. */
+	private FormSection listAt(Point point) {
+		FormPageControl page = shown();
+		return page.getPage().sections().stream().filter(each -> !items.containsKey(each)
+				&& page.getSectionControl(each).getBounds().contains(page.getControl().toControl(point))).findFirst()
+				.orElse(null);
+	}
+
+	private FormSection sectionOf(Item item) {
+		return shown().getPage().sections().stream().filter(each -> item.equals(items.get(each))
+				|| each.fields().stream().anyMatch(field -> item.equals(items.get(field)))).findFirst().orElse(null);
+	}
+
+	private int columnsOf(Item field) {
+		FormSection section = sectionOf(field);
+		return section == null ? 1 : section.columns();
+	}
+
+	/** The field of a section that is nearest to a point of the display, or {@code null} if it has none. */
+	private Item nearest(FormSection section, Point point) {
+		FormPageControl page = shown();
+		Point local = page.getSectionControl(section).toControl(point);
+		Item nearest = null;
+		int least = Integer.MAX_VALUE;
+		for (Field field : section.fields()) {
+			Rectangle at = boundsOf(page, field);
+			int distance = Math.max(0, Math.max(at.x - local.x, local.x - at.x - at.width))
+					+ Math.max(0, Math.max(at.y - local.y, local.y - at.y - at.height));
+			if (distance < least && items.containsKey(field)) {
+				least = distance;
+				nearest = items.get(field);
+			}
+		}
+		return nearest;
+	}
+
+	/** Forgets where a drag was, once it has finished. */
+	void dragFinished() {
+		tab = -1;
+		aim(null);
+	}
+
+	private FormPageControl shown() {
+		return control.getPageControls().get(control.getTabFolder().getSelectionIndex());
 	}
 
 	/** Where a field and its label are in their section. */
@@ -312,12 +543,20 @@ final class FormCanvas {
 				control.getTabFolder().setSelection(i);
 			}
 		}
-		pages.forEach(page -> page.getControl().redraw(0, 0, page.getControl().getSize().x,
-				page.getControl().getSize().y, true));
+		redraw();
+	}
+
+	private void redraw() {
+		if (control != null) {
+			control.getPageControls().forEach(page -> page.getControl().redraw(0, 0, page.getControl().getSize().x,
+					page.getControl().getSize().y, true));
+		}
 	}
 
 	void clear() {
 		items.clear();
+		aimed = null;
+		tab = -1;
 		if (nothing != null) {
 			nothing.dispose();
 			nothing = null;
