@@ -55,6 +55,28 @@ class DiagramLayouterTest {
 		}
 	}
 
+	@ParameterizedTest
+	@EnumSource(DiagramLayout.class)
+	void separatePairsDoNotCoverEachOther(DiagramLayout layout) {
+		Dimension size = new Dimension(145, 38);
+		DiagramLayouter<String> layouter = new DiagramLayouter<>();
+		for (int i = 1; i <= 5; i++) {
+			layouter.node("writer" + i, size);
+		}
+		for (int i = 1; i <= 5; i++) {
+			layouter.node("book" + i, size);
+			if (i != 4) {
+				layouter.link("book" + i, "writer" + i);
+			}
+		}
+		List<Rectangle> boxes = layouter.arrange(layout).values().stream().map(p -> new Rectangle(p, size)).toList();
+		for (int i = 0; i < boxes.size(); i++) {
+			for (int j = i + 1; j < boxes.size(); j++) {
+				assertFalse(boxes.get(i).intersects(boxes.get(j)), layout + ": nodes " + i + " and " + j + " overlap");
+			}
+		}
+	}
+
 	@Test
 	void aTreePutsEachNodeBelowTheOneLinkingToIt() {
 		Map<String, Point> placed = tree().arrange(DiagramLayout.TREE);

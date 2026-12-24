@@ -110,6 +110,12 @@ public final class DiagramPositions {
 		return result;
 	}
 
+	/** Positions kept only while they are used, in no file. */
+	public static DiagramPositions unsaved() {
+		return new DiagramPositions(null);
+	}
+
+	/** The layout file, or {@code null} if the positions aren't saved. */
 	public Path getFile() {
 		return file;
 	}
@@ -151,8 +157,11 @@ public final class DiagramPositions {
 		return prefix == null || positions.keySet().stream().noneMatch(key -> key.startsWith(prefix));
 	}
 
-	/** Writes the file, or deletes it when it holds no positions. */
+	/** Writes the file, if there is one, or deletes it when it holds no positions. */
 	public void save() {
+		if (file == null) {
+			return;
+		}
 		try {
 			if (positions.isEmpty()) {
 				Files.deleteIfExists(file);

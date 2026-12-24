@@ -119,6 +119,9 @@ model commands: `connect`, `disconnect`, `reconnectSource`, `reconnectTarget` an
 `configureMenu`, `getInitialization`, `getInteraction` and `createPropertySheetPage` can be
 overridden as in `DocumentEditor`.
 
+The editor shows a `DiagramPane`: one diagram and its palette, over any editing domain. A view can show one
+too, as the workbench's preview does, with `DiagramPositions.unsaved()` where moved nodes needn't be kept.
+
 ## Diagrams of shared models
 
 A diagram of a shared model needs nothing of its own: once `SharedModels.install` has added the

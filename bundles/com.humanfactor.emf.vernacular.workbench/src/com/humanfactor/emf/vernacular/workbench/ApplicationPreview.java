@@ -28,6 +28,7 @@ import java.util.UUID;
 
 import org.eclipse.emf.common.CommonPlugin;
 import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -35,6 +36,7 @@ import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -55,9 +57,11 @@ import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
+import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
@@ -66,6 +70,11 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.validation.ClassValidator;
+import com.humanfactor.emf.vernacular.validation.ModelRules;
+import com.humanfactor.emf.vernacular.validation.Rule;
+import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
+import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 
 /**
  * An application being designed, as its users will see it: its packages with
@@ -85,12 +94,20 @@ public final class ApplicationPreview {
 			Double.class, Float.class, Integer.class, Long.class, Short.class, BigDecimal.class, BigInteger.class,
 			Date.class, byte[].class);
 
+	/** The submenu of the actions that the preview shows but can't run. */
+	public static final String NOT_RUN = "Not Run in the Preview";
+	private static final String NEEDS_CODE = "It runs the application's code, which the preview doesn't";
+
 	private final EPackage described;
 	private final Map<EPackage, EPackage> copies = new HashMap<>();
 	private final Set<EPackage> applied = new LinkedHashSet<>();
 	private final List<EStructuralFeature> placeholders = new ArrayList<>();
 	private final PresentationAdapterFactory adapterFactory;
-	private EditingDomain domain;
+	private final EditorValidation validation;
+	private final List<String> ruleMistakes = new ArrayList<>();
+	private final List<EOperation> operations = new ArrayList<>();
+	private final List<String> codeRules = new ArrayList<>();
+	private VernacularEditingDomain domain;
 	private EObject root;
 	private URI document;
 	/** The folder of the icons as designed, or {@code null} while there are none. */
@@ -104,6 +121,8 @@ public final class ApplicationPreview {
 				new ComposedAdapterFactory(List.of(new ReflectiveItemProviderAdapterFactory())),
 				Presentation.fromAnnotations());
 		domain = newDomain(newResourceSet());
+		validation = new EditorValidation(domain, rules());
+		findCode();
 	}
 
 	private void copyPackages() {
@@ -141,6 +160,42 @@ public final class ApplicationPreview {
 			}
 		}
 		copies.values().forEach(ModelPackages::connect);
+	}
+
+	/** The rules in the model's annotations, without those with mistakes and those about placeholders. */
+	private ValidatorRegistry rules() {
+		ValidatorRegistry registry = new ValidatorRegistry();
+		for (EClass eClass : classes()) {
+			ModelRules.Result result = ModelRules.read(eClass);
+			ruleMistakes.addAll(result.problems());
+			@SuppressWarnings("unchecked")
+			Rule<EObject>[] rules = result.rules().stream().filter(rule -> !placeholders.contains(rule.feature()))
+					.map(ModelRules.Declared::toRule).toArray(Rule[]::new);
+			if (rules.length > 0) {
+				registry.register(ClassValidator.of(eClass, rules));
+			}
+		}
+		return registry;
+	}
+
+	private List<EClass> classes() {
+		return ModelPackages.classes(copies.get(described));
+	}
+
+	/** Finds what only the application's code can run: operations, and constraints EMF generates methods for. */
+	private void findCode() {
+		for (EClass eClass : classes()) {
+			for (EOperation operation : eClass.getEOperations()) {
+				if (EcoreUtil.isInvariant(operation)) {
+					codeRules.add(DisplayNames.name(eClass) + "'s " + operation.getName());
+				} else {
+					operations.add(operation);
+				}
+			}
+			for (String constraint : EcoreUtil.getConstraints(eClass)) {
+				codeRules.add(DisplayNames.name(eClass) + "'s " + constraint);
+			}
+		}
 	}
 
 	/** Whether EMF can't convert a type's values to and from text without the application's code. */
@@ -378,9 +433,10 @@ public final class ApplicationPreview {
 
 	private void show(ResourceSet resources, EObject newRoot, URI uri) {
 		adapterFactory.forget(domain.getResourceSet());
+		document = uri;
 		domain = newDomain(resources);
 		root = newRoot;
-		document = uri;
+		validation.setEditingDomain(domain);
 	}
 
 	private ResourceSet newResourceSet() {
@@ -394,7 +450,7 @@ public final class ApplicationPreview {
 		return resources;
 	}
 
-	private EditingDomain newDomain(ResourceSet resources) {
+	private VernacularEditingDomain newDomain(ResourceSet resources) {
 		return new VernacularEditingDomain(adapterFactory, new BasicCommandStack(), resources,
 				DeletionRules.fromAnnotations()) {
 			@Override
@@ -424,6 +480,47 @@ public final class ApplicationPreview {
 		return adapterFactory;
 	}
 
+	/**
+	 * Gives what {@link #getAdapterFactory()} does, with the problems found in the
+	 * objects over their icons.
+	 */
+	public AdapterFactory getLabelAdapterFactory() {
+		return validation.getAdapterFactory();
+	}
+
+	/**
+	 * Checks what is shown after each change, by EMF's own checks and the rules in
+	 * the model's annotations. Rules about placeholders are left out, as are those
+	 * with {@linkplain #getRuleMistakes() mistakes}, and rules in code aren't run.
+	 */
+	public EditorValidation getValidation() {
+		return validation;
+	}
+
+	/** What is wrong in the rules in the model's annotations. */
+	public List<String> getRuleMistakes() {
+		return List.copyOf(ruleMistakes);
+	}
+
+	/** The names of the constraints that the application's code checks, such as {@code Book's validIsbn}: they aren't checked here. */
+	public List<String> getCodeRules() {
+		return List.copyOf(codeRules);
+	}
+
+	/**
+	 * The object actions of the application: those that set values, and one for
+	 * each operation, disabled because it takes the application's code, in a
+	 * submenu that says so.
+	 */
+	public Interaction getInteraction() {
+		Interaction interaction = Interaction.fromAnnotations();
+		for (EOperation operation : operations) {
+			interaction.action(ObjectAction.forOperation(operation).enabledWhen(objects -> NEEDS_CODE)
+					.placed(null, NOT_RUN, Integer.MAX_VALUE));
+		}
+		return interaction;
+	}
+
 	/** The names of the features whose values code computes, such as {@code Writer.bookCount}: they are placeholders here. */
 	public List<String> getPlaceholders() {
 		return placeholders.stream().map(each -> DisplayNames.name(each.getEContainingClass()) + "'s "
@@ -432,6 +529,7 @@ public final class ApplicationPreview {
 
 	/** Takes the settings off the copied packages, and stops following the model. */
 	public void dispose() {
+		validation.dispose();
 		adapterFactory.dispose();
 		applied.forEach(VernacularFiles::unregister);
 		applied.clear();

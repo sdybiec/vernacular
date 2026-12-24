@@ -29,9 +29,9 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 
 /**
- * What a diagram editor shows: the diagram's content now, where its top-level
+ * What a diagram shows: the diagram's content now, where its top-level
  * nodes are, and its labels, icons, tooltips and colors. The root edit part's
- * model; one per editor.
+ * model; one per {@link DiagramPane}.
  */
 final class DiagramModel {
 

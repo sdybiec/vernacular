@@ -18,11 +18,13 @@ import java.util.Map;
 
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
+import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.gef.EditDomain;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IMenuManager;
@@ -36,8 +38,10 @@ import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.layout.GridData;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.TabItem;
@@ -45,19 +49,28 @@ import org.eclipse.ui.part.ViewPart;
 
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import com.humanfactor.emf.vernacular.app.ui.TabContentProvider;
+import com.humanfactor.emf.vernacular.app.ui.TabMenus;
+import com.humanfactor.emf.vernacular.diagram.ui.DiagramPane;
+import com.humanfactor.emf.vernacular.diagram.ui.DiagramPositions;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.Partition;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
+import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
+import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.validation.tracking.ValidationListener;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
@@ -65,9 +78,11 @@ import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * The application of the model file edited last, as its users will see it: its
- * navigator, with the form of what is selected there and the table of the list
- * it is in. It follows every change to the file, saved or not, and to its
- * model.
+ * navigator, with the form of what is selected there, the table of the list it
+ * is in and the diagrams it is in. It follows every change to the file, saved
+ * or not, and to its model. The context menus make new objects through their
+ * wizards and run the object actions that set values; the rules in the model's
+ * annotations are checked, and their problems show on the tree and the form.
  * <p>
  * It shows objects made up from the model, which can be changed to see how
  * conditions follow, or a document the developer chooses, read-only. Nothing
@@ -81,6 +96,11 @@ public class PreviewView extends ViewPart {
 
 	/** Shown while no model file has been opened. */
 	public static final String NO_FILE = "Open a Vernacular model file to preview its application.";
+
+	/** The title of the tab with the diagrams. */
+	public static final String DIAGRAM = "Diagram";
+	/** Shown on that tab while there is no diagram to show. */
+	public static final String NO_DIAGRAM = "No diagram is declared for what is selected, or for what contains it.";
 
 	private ModelFileDocument file;
 	private CommandStack stack;
@@ -97,16 +117,33 @@ public class PreviewView extends ViewPart {
 	private CTabFolder details;
 	private Composite formArea;
 	private Composite tableArea;
+	private Composite diagramArea;
+	private Combo diagrams;
+	private Label noDiagram;
 	private List<Tab> tabs = List.of();
 	private ObjectForm form;
 	private ObjectFormControl formControl;
 	private ModelTable table;
+	private final List<EditorContextMenu> menus = new ArrayList<>();
+	/** What the diagram tab is to show the diagrams of, or {@code null}. */
+	private EObject diagramObject;
+	private List<DiagramDefinition> diagramsShown = List.of();
+	private DiagramPane diagram;
+	private EObject diagramOwner;
+	private DiagramPositions positions = DiagramPositions.unsaved();
+	private boolean problemsPending;
 	private final List<IAction> filterActions = new ArrayList<>();
 	private Action openDocument;
 	private Action madeUp;
 
 	private final CommandStackListener stackListener = event -> scheduleUpdate();
 	private final Runnable follower = this::scheduleUpdate;
+	private final ValidationListener problemListener = new ValidationListener() {
+		@Override
+		public void diagnosticChanged(EObject object, Diagnostic oldDiagnostic, Diagnostic newDiagnostic) {
+			problemsChanged();
+		}
+	};
 
 	private EditedModelFile edited;
 
@@ -128,12 +165,26 @@ public class PreviewView extends ViewPart {
 		details = new CTabFolder(content, SWT.BOTTOM | SWT.FLAT);
 		formArea = detail("Form");
 		tableArea = detail("Table");
+		createDiagramArea();
+		details.addListener(SWT.Selection, e -> showDiagram());
 		details.setSelection(0);
 		content.setWeights(2, 3);
 		createActions();
 		edited = new EditedModelFile(getSite().getPage(), this::show);
 		edited.start();
 		update();
+	}
+
+	private void createDiagramArea() {
+		diagramArea = detail(DIAGRAM);
+		GridLayoutFactory.fillDefaults().applyTo(diagramArea);
+		diagrams = new Combo(diagramArea, SWT.READ_ONLY | SWT.DROP_DOWN);
+		GridDataFactory.fillDefaults().align(SWT.BEGINNING, SWT.CENTER).applyTo(diagrams);
+		diagrams.addListener(SWT.Selection, e -> openDiagram(diagramsShown.get(diagrams.getSelectionIndex())));
+		noDiagram = new Label(diagramArea, SWT.WRAP);
+		noDiagram.setText(NO_DIAGRAM);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(noDiagram);
+		show(diagrams, false);
 	}
 
 	private Composite detail(String title) {
@@ -241,6 +292,7 @@ public class PreviewView extends ViewPart {
 			URI document = preview == null ? null : preview.getDocument();
 			clear();
 			preview = new ApplicationPreview(application.getDescribed());
+			preview.getValidation().getTracker().addListener(problemListener);
 			apply(files);
 			showAgain(shownRoot, document);
 		} else {
@@ -275,8 +327,9 @@ public class PreviewView extends ViewPart {
 	}
 
 	private void clear() {
-		clearDetails();
+		// First the tabs: as one goes, the next shows, with its details.
 		replaceTabs(List.of());
+		clearDetails();
 		if (preview != null) {
 			preview.dispose();
 			preview = null;
@@ -330,6 +383,7 @@ public class PreviewView extends ViewPart {
 	/** Shows another model from the top. */
 	private void showModel() {
 		clearDetails();
+		positions = DiagramPositions.unsaved();
 		EClass rootClass = preview.getRoot().eClass();
 		roots.select(rootClasses.indexOf(rootClass));
 		replaceTabs(NavigatorTabs.fromAnnotations().getTabs(rootClass));
@@ -373,6 +427,7 @@ public class PreviewView extends ViewPart {
 		if (table != null) {
 			table.setColumns(TableColumns.fromAnnotations().getColumns(table.getReference().getEReferenceType()));
 		}
+		showDiagram();
 	}
 
 	private void replaceTabs(List<Tab> now) {
@@ -380,11 +435,12 @@ public class PreviewView extends ViewPart {
 			((TreeViewer) item.getData()).getControl().dispose();
 			item.dispose();
 		}
+		menus.clear();
 		tabs = now;
 		for (Tab tab : now) {
 			TreeViewer viewer = new TreeViewer(folder, SWT.H_SCROLL | SWT.V_SCROLL);
 			viewer.setContentProvider(new TabContentProvider(preview.getAdapterFactory(), tab, (element, up) -> up));
-			ModelLabelProvider.install(viewer, preview.getAdapterFactory());
+			ModelLabelProvider.install(viewer, preview.getLabelAdapterFactory());
 			viewer.addSelectionChangedListener(event -> showSelected());
 			if (tab.showsRoot()) {
 				viewer.setAutoExpandLevel(2);
@@ -394,6 +450,11 @@ public class PreviewView extends ViewPart {
 			item.setText(tab.title());
 			item.setControl(viewer.getControl());
 			item.setData(viewer);
+			EditorContextMenu menu = new EditorContextMenu(preview.getEditingDomain(), Initialization.fromAnnotations());
+			menu.setInteraction(preview.getInteraction());
+			TabMenus.configure(menu, tab, viewer, () -> preview.getRoot().eClass(), preview::getAdapterFactory);
+			menu.hook(viewer);
+			menus.add(menu);
 		}
 		if (!now.isEmpty()) {
 			folder.setSelection(0);
@@ -411,6 +472,9 @@ public class PreviewView extends ViewPart {
 		if (getViewer() == null) {
 			return;
 		}
+		if (table != null && table.getOwner().eResource() == null) {
+			clearTable();
+		}
 		Object selected = getViewer().getStructuredSelection().getFirstElement();
 		if (selected == null) {
 			selectFirst();
@@ -418,16 +482,126 @@ public class PreviewView extends ViewPart {
 		}
 		if (selected instanceof FeatureGroup group) {
 			showTable(group.getOwner(), group.getReference());
+			showDiagramOf(group.getOwner());
 		} else if (selected instanceof Partition partition) {
 			showTable(partition.getGroup().getOwner(), partition.getGroup().getReference());
+			showDiagramOf(partition.getGroup().getOwner());
 		} else if (selected instanceof EObject object) {
-			if (form == null || form.getObject() != object) {
-				showForm(object);
+			showObject(object);
+			showDiagramOf(object);
+		}
+	}
+
+	private void showObject(EObject object) {
+		if (form == null || form.getObject() != object) {
+			showForm(object);
+		}
+		if (object.eContainer() != null && object.eContainmentFeature().isMany()) {
+			showTable(object.eContainer(), object.eContainmentFeature());
+		}
+	}
+
+	// --- diagrams
+
+	private void showDiagramOf(EObject object) {
+		diagramObject = object;
+		showDiagram();
+	}
+
+	/**
+	 * Shows the diagram of the object selected, or of the nearest object
+	 * containing it that has one, with what is selected in it. Waits until its
+	 * tab shows.
+	 */
+	private void showDiagram() {
+		if (details.getSelection() == null || details.getSelection().getControl() != diagramArea) {
+			return;
+		}
+		EObject owner = preview == null || diagramObject == null || diagramObject.eResource() == null ? null
+				: diagramObject;
+		List<DiagramDefinition> found = List.of();
+		while (owner != null) {
+			found = Diagrams.fromAnnotations().getDiagrams(owner.eClass());
+			if (!found.isEmpty()) {
+				break;
 			}
-			if (object.eContainer() != null && object.eContainmentFeature().isMany()) {
-				showTable(object.eContainer(), object.eContainmentFeature());
+			owner = owner.eContainer();
+		}
+		DiagramPane before = diagram;
+		String name = before == null ? null : before.getDiagram().name();
+		diagramsShown = found;
+		diagrams.setItems(found.stream().map(DiagramDefinition::name).toArray(String[]::new));
+		show(diagrams, !found.isEmpty());
+		show(noDiagram, found.isEmpty());
+		if (found.isEmpty()) {
+			clearDiagram();
+		} else {
+			DiagramDefinition same = found.stream().filter(each -> each.name().equals(name)).findFirst().orElse(null);
+			if (same == null || before.getRoot() != owner) {
+				clearDiagram();
+				diagramOwner = owner;
+				openDiagram(same == null ? found.get(0) : same);
+			}
+			diagrams.select(diagrams.indexOf(diagram.getDiagram().name()));
+			if (diagram.getContent().node(diagramObject) != null) {
+				diagram.getSelectionProvider().setSelection(new StructuredSelection(diagramObject));
 			}
 		}
+		diagramArea.layout(true, true);
+	}
+
+	private static void show(Control control, boolean visible) {
+		control.setVisible(visible);
+		((GridData) control.getLayoutData()).exclude = !visible;
+	}
+
+	private void openDiagram(DiagramDefinition definition) {
+		if (diagram != null) {
+			diagram.getControl().dispose();
+		}
+		diagram = new DiagramPane(diagramArea, new EditDomain(), preview.getEditingDomain(),
+				preview.getLabelAdapterFactory(), diagramOwner, definition, positions) {
+			@Override
+			protected Interaction getInteraction() {
+				return preview.getInteraction();
+			}
+
+			@Override
+			protected void rootRemoved() {
+				showDiagram();
+			}
+		};
+		GridDataFactory.fillDefaults().grab(true, true).applyTo(diagram.getControl());
+		diagram.getSelectionProvider().addSelectionChangedListener(event -> {
+			if (event.getStructuredSelection().getFirstElement() instanceof EObject object) {
+				showObject(object);
+			}
+		});
+		diagramArea.layout(true, true);
+	}
+
+	private void clearDiagram() {
+		if (diagram != null) {
+			diagram.getControl().dispose();
+			diagram = null;
+			diagramOwner = null;
+		}
+	}
+
+	// --- problems
+
+	/** Shows the problems of the form's object as they are now, once for changes close together. */
+	private void problemsChanged() {
+		if (problemsPending || content == null || content.isDisposed()) {
+			return;
+		}
+		problemsPending = true;
+		content.getDisplay().asyncExec(() -> {
+			problemsPending = false;
+			if (formControl != null && !formControl.getControl().isDisposed()) {
+				formControl.update();
+			}
+		});
 	}
 
 	/** Shows an object's form, on the page that shows now if it has it. */
@@ -440,6 +614,10 @@ public class PreviewView extends ViewPart {
 		}
 		form = ObjectForm.of(object, preview.getEditingDomain(), Initialization.fromAnnotations(),
 				preview.getAdapterFactory());
+		form.setProblems((owner, feature) -> {
+			Diagnostic problem = DocumentPropertySheetPage.problem(preview.getValidation(), owner, feature);
+			return problem == null ? null : problem.getMessage();
+		});
 		formControl = new ObjectFormControl(formArea, form);
 		for (TabItem item : formControl.getTabFolder().getItems()) {
 			if (item.getText().equals(page)) {
@@ -454,7 +632,7 @@ public class PreviewView extends ViewPart {
 			return;
 		}
 		clearTable();
-		table = new ModelTable(tableArea, preview.getEditingDomain(), preview.getAdapterFactory(),
+		table = new ModelTable(tableArea, preview.getEditingDomain(), preview.getLabelAdapterFactory(),
 				TableColumns.fromAnnotations().getColumns(reference.getEReferenceType()));
 		table.setInput(owner, reference);
 		tableArea.layout(true, true);
@@ -463,6 +641,8 @@ public class PreviewView extends ViewPart {
 	private void clearDetails() {
 		clearForm();
 		clearTable();
+		clearDiagram();
+		diagramObject = null;
 	}
 
 	private void clearForm() {
@@ -542,6 +722,12 @@ public class PreviewView extends ViewPart {
 		if (!computed.isEmpty()) {
 			parts.add("Computed by code, so only placeholders here: " + String.join(", ", computed) + ".");
 		}
+		if (!preview.getCodeRules().isEmpty()) {
+			parts.add("Rules in code, so not checked here: " + String.join(", ", preview.getCodeRules()) + ".");
+		}
+		if (!preview.getRuleMistakes().isEmpty()) {
+			parts.add("Rules left out, for their mistakes: " + String.join(" ", preview.getRuleMistakes()));
+		}
 		return String.join(" ", parts);
 	}
 
@@ -564,6 +750,26 @@ public class PreviewView extends ViewPart {
 	public TreeViewer getViewer() {
 		CTabItem item = folder == null ? null : folder.getSelection();
 		return item == null ? null : (TreeViewer) item.getData();
+	}
+
+	/** The context menu of the navigator's tab that shows, or {@code null}. */
+	public EditorContextMenu getMenu() {
+		return folder == null || folder.getSelectionIndex() < 0 ? null : menus.get(folder.getSelectionIndex());
+	}
+
+	/** Shows one of the tabs beside the navigator, such as {@link #DIAGRAM}. */
+	public void showDetail(String title) {
+		for (CTabItem item : details.getItems()) {
+			if (item.getText().equals(title)) {
+				details.setSelection(item);
+				showDiagram();
+			}
+		}
+	}
+
+	/** The diagram, or {@code null} while its tab doesn't show or there is none. */
+	public DiagramPane getDiagram() {
+		return diagram;
 	}
 
 	/** The form of the object selected, or {@code null}. */
@@ -595,9 +801,8 @@ public class PreviewView extends ViewPart {
 			file.removeFollower(follower);
 			file = null;
 		}
-		if (form != null) {
-			form.dispose();
-		}
+		// Nothing that waits its turn may find the form or the diagram without a model.
+		clearDetails();
 		if (preview != null) {
 			preview.dispose();
 			preview = null;

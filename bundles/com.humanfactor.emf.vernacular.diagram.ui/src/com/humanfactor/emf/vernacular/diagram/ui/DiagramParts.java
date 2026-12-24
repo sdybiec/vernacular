@@ -63,13 +63,13 @@ import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
 
-/** The diagram editor's edit parts: the diagram, its nodes and its edges. */
+/** A diagram's edit parts: the diagram, its nodes and its edges. */
 final class DiagramParts implements EditPartFactory {
 
-	private final DiagramEditor editor;
+	private final DiagramPane pane;
 
-	DiagramParts(DiagramEditor editor) {
-		this.editor = editor;
+	DiagramParts(DiagramPane pane) {
+		this.pane = pane;
 	}
 
 	/** A model command as a diagram command, or {@code null} when it can't run. */
@@ -93,7 +93,7 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		public void execute() {
-			editor.getEditingDomain().getCommandStack().execute(command);
+			pane.getEditingDomain().getCommandStack().execute(command);
 		}
 
 		@Override
@@ -117,7 +117,7 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		public void execute() {
-			editor.createNode(owner, definition, location);
+			pane.createNode(owner, definition, location);
 		}
 
 		@Override
@@ -203,13 +203,13 @@ final class DiagramParts implements EditPartFactory {
 				@Override
 				protected Command getCreateCommand(CreateRequest request) {
 					if (!(request.getNewObject() instanceof NodeDefinition definition)
-							|| !editor.getDiagram().nodes().contains(definition)
+							|| !pane.getDiagram().nodes().contains(definition)
 							|| definition.creationReference() == null
-							|| VernacularCommands.refusalFor(editor.getRoot()) != null) {
+							|| VernacularCommands.refusalFor(pane.getRoot()) != null) {
 						return null;
 					}
 					Object constraint = getConstraintFor(request);
-					return new CreateCommand(editor.getRoot(), definition,
+					return new CreateCommand(pane.getRoot(), definition,
 							constraint instanceof Rectangle r ? r.getLocation() : null);
 				}
 			});
@@ -246,7 +246,7 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		public void redo() {
-			editor.moved(node, to);
+			pane.moved(node, to);
 		}
 
 		@Override
@@ -283,7 +283,7 @@ final class DiagramParts implements EditPartFactory {
 		public void performRequest(Request request) {
 			if (RequestConstants.REQ_DIRECT_EDIT.equals(request.getType())
 					|| RequestConstants.REQ_OPEN.equals(request.getType())) {
-				editor.directEdit(node().object());
+				pane.directEdit(node().object());
 			}
 		}
 
@@ -326,7 +326,7 @@ final class DiagramParts implements EditPartFactory {
 			@Override
 			protected Command getConnectionCreateCommand(CreateConnectionRequest request) {
 				if (request.getNewObject() instanceof EdgeDefinition edge
-						&& editor.getDiagram().connectionTools().contains(edge)
+						&& pane.getDiagram().connectionTools().contains(edge)
 						&& edge.source().isInstance(node().object())) {
 					StartCommand start = new StartCommand(edge, node().object());
 					request.setStartCommand(start);
@@ -338,7 +338,7 @@ final class DiagramParts implements EditPartFactory {
 			@Override
 			protected Command getConnectionCompleteCommand(CreateConnectionRequest request) {
 				return request.getStartCommand() instanceof StartCommand start
-						? model(DiagramCommands.connect(editor.getEditingDomain(), start.edge, start.source,
+						? model(DiagramCommands.connect(pane.getEditingDomain(), start.edge, start.source,
 								node().object()))
 						: null;
 			}
@@ -346,14 +346,14 @@ final class DiagramParts implements EditPartFactory {
 			@Override
 			protected Command getReconnectSourceCommand(ReconnectRequest request) {
 				return request.getConnectionEditPart().getModel() instanceof DiagramContent.Edge edge
-						? model(DiagramCommands.reconnectSource(editor.getEditingDomain(), edge, node().object()))
+						? model(DiagramCommands.reconnectSource(pane.getEditingDomain(), edge, node().object()))
 						: null;
 			}
 
 			@Override
 			protected Command getReconnectTargetCommand(ReconnectRequest request) {
 				return request.getConnectionEditPart().getModel() instanceof DiagramContent.Edge edge
-						? model(DiagramCommands.reconnectTarget(editor.getEditingDomain(), edge, node().object()))
+						? model(DiagramCommands.reconnectTarget(pane.getEditingDomain(), edge, node().object()))
 						: null;
 			}
 		}
@@ -363,7 +363,7 @@ final class DiagramParts implements EditPartFactory {
 			@Override
 			protected Command getDirectEditCommand(DirectEditRequest request) {
 				Object value = request.getCellEditor().getValue();
-				return model(DiagramCommands.rename(editor.getEditingDomain(), node().object(),
+				return model(DiagramCommands.rename(pane.getEditingDomain(), node().object(),
 						value == null ? "" : value.toString()));
 			}
 
@@ -468,7 +468,7 @@ final class DiagramParts implements EditPartFactory {
 			installEditPolicy(EditPolicy.CONNECTION_ROLE, new ConnectionEditPolicy() {
 				@Override
 				protected Command getDeleteCommand(GroupRequest request) {
-					return model(DiagramCommands.disconnect(editor.getEditingDomain(), edge()));
+					return model(DiagramCommands.disconnect(pane.getEditingDomain(), edge()));
 				}
 			});
 		}

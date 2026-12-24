@@ -51,6 +51,7 @@ public final class DiagramLayouter<N> {
 	/** The space left at the diagram's top and left. */
 	public static final int MARGIN = 20;
 	private static final int GAP = 40;
+	private static final int MOST_PASSES = 200;
 
 	private final Map<N, Dimension> sizes = new LinkedHashMap<>();
 	private final List<Object[]> links = new ArrayList<>();
@@ -85,6 +86,7 @@ public final class DiagramLayouter<N> {
 		};
 		context.algorithm.setLayoutContext(context);
 		context.algorithm.applyLayout(true);
+		separate(context.nodes);
 		double minX = Double.MAX_VALUE;
 		double minY = Double.MAX_VALUE;
 		for (Node node : context.nodes) {
@@ -98,6 +100,42 @@ public final class DiagramLayouter<N> {
 					(int) Math.round(node.y - node.height / 2 - minY) + MARGIN));
 		}
 		return result;
+	}
+
+	/**
+	 * Pushes nodes that cover each other apart, each pair the shorter way: a spring
+	 * layout draws linked nodes together whatever their size. Others stay.
+	 */
+	private void separate(List<Node> nodes) {
+		boolean moved = true;
+		for (int pass = 0; moved && pass < MOST_PASSES; pass++) {
+			moved = false;
+			for (int i = 0; i < nodes.size(); i++) {
+				for (int j = i + 1; j < nodes.size(); j++) {
+					Node one = nodes.get(i);
+					Node other = nodes.get(j);
+					double dx = other.x - one.x;
+					double dy = other.y - one.y;
+					double width = (one.width + other.width) / 2;
+					double height = (one.height + other.height) / 2;
+					if (Math.abs(dx) >= width || Math.abs(dy) >= height) {
+						continue;
+					}
+					moved = true;
+					double across = width + GAP - Math.abs(dx);
+					double down = height + GAP - Math.abs(dy);
+					if (across < down) {
+						double by = (dx < 0 ? -across : across) / 2;
+						one.x -= by;
+						other.x += by;
+					} else {
+						double by = (dy < 0 ? -down : down) / 2;
+						one.y -= by;
+						other.y += by;
+					}
+				}
+			}
+		}
 	}
 
 	private static SpringLayoutAlgorithm spring() {

@@ -58,7 +58,7 @@ a file that has them. A file without changes isn't written.
 ## The preview
 
 The **Vernacular Preview** shows the navigator of the application whose model file you edited last,
-with the form of what is selected there and the table of the list it is in. Each change to the file
+with the form of what is selected there, the table of the list it is in, and its diagram. Each change to the file
 shows at once, saved or not, and so does Undo. What is selected and expanded stays.
 
 - It starts with **objects made up from the model**: a few in every list, of every class it can hold.
@@ -67,12 +67,20 @@ shows at once, saved or not, and so does Undo. What is selected and expanded sta
   chooses which class is the root, and **Made-up Objects** makes them afresh.
 - **Open Document...** shows one of the application's own documents instead, read-only. It has to be XMI
   of the current model version, since upgrading one takes the application's code.
+- **New Child** and **New Sibling** on the context menu open the class's new-object wizard. Object actions
+  that set values run, and Undo reverts them.
+- The **Diagram** tab shows the diagrams of the selected object, or of the nearest object containing it that has any.
+  You can move and add nodes there as in the application; where you moved them isn't saved.
+- **The rules in the model's annotations are checked** after each change, with EMF's own checks. Problems show on the
+  tree's icons and beside the form's fields. Made-up values can break a rule too: Librarian's made-up ISBNs
+  aren't 13 digits.
 - **None of the application's code runs.** A value that a `Behavior` computes is a placeholder, and the view
-  names those features. A data type that only the application can convert shows the text stored.
+  names those features. A data type that only the application can convert shows the text stored. Actions that
+  call an operation are disabled, under **Not Run in the Preview** on the context menu. The view names the
+  constraints that EMF generates methods for, which it doesn't check; it can't tell which other rules an
+  application's code has.
 - A setting with a mistake is left out until it is right, and the view counts them. While the file
   can't be read, the preview stays as it was.
-
-The preview doesn't show diagrams, wizards, object actions or problems.
 
 ## The icon designer
 
