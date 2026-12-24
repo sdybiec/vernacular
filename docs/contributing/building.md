@@ -58,6 +58,10 @@ mvn verify
 To use a repository elsewhere, pass `-Dbindery.repository=<URL>`. `.github/workflows/build.yml`
 checks Bindery out at the commit it pins.
 
+Tests of the user interface open windows, and `FormDesignerViewTest` drags with the display's own mouse, which
+goes to the window on top. So leave the mouse alone while it runs, and don't build with `-T` on one display: test
+bundles would run at once, and one's window could cover another's.
+
 `verify` also builds a p2 repository named Vernacular in `releng/com.humanfactor.emf.vernacular.repository/target/repository`,
 zipped beside it as `vernacular-repository-<version>.zip`. It holds the Vernacular and Vernacular
 Tools features with their sources, and Bindery, Cambium and Tessera, which the Vernacular feature

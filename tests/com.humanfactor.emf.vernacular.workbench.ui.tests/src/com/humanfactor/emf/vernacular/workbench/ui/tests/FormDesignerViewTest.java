@@ -409,7 +409,10 @@ class FormDesignerViewTest extends EditorTestCase {
 		return null;
 	}
 
+	/** Drags in the window, once it is above others: the mouse goes to whichever window is on top. */
 	private void drag(Point... points) throws Exception {
+		page().getWorkbenchWindow().getShell().moveAbove(null);
+		settle();
 		Mouse.drag(mouse, EditorTestCase::settle, points);
 	}
 
