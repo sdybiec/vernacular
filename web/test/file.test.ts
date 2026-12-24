@@ -154,7 +154,7 @@ test("form fields must be features a form can show", async () => {
   <forms name="Library">
     <form><features>books</features></form>
   </forms>`));
-  assert.equal(message, "Library's form: 'books' cannot be shown on a form: only changeable attributes and non-containment references can");
+  assert.equal(message, "Library's form: 'books' cannot be shown on a form: only attributes and non-containment references can");
 });
 
 test("a wizard may not name a many-valued feature", async () => {

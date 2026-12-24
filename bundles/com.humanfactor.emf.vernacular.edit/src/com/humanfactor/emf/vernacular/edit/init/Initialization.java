@@ -476,18 +476,19 @@ public class Initialization {
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 
-	/** Whether a wizard page may name a feature: as a form page may, and single-valued. */
+	/** Whether a wizard page may name a feature: as a form page may, and changeable and single-valued. */
 	public static boolean fillsInPage(EStructuralFeature feature) {
-		return shownOnForms(feature) && !feature.isMany();
+		return shownOnForms(feature) && feature.isChangeable() && !feature.isMany();
 	}
 
 	/**
-	 * Whether a form page may name a feature: changeable, and no containment or
-	 * container. A derived feature can be named too: its field can be edited if
-	 * the object's behavior can set it, and is otherwise only shown.
+	 * Whether a form page may name a feature: no containment or container. A
+	 * feature that can't be changed, such as a computed one, is only shown. A
+	 * changeable derived feature's field can be edited if the object's behavior
+	 * can set it, and is otherwise only shown.
 	 */
 	public static boolean shownOnForms(EStructuralFeature feature) {
-		return feature.isChangeable() && !FeatureMaps.isFeatureMap(feature)
+		return !FeatureMaps.isFeatureMap(feature)
 				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
 	}
 
@@ -662,7 +663,7 @@ public class Initialization {
 		}
 		if ("Form".equals(kind) ? !shownOnForms(feature) : !fillsInPage(feature)) {
 			throw problem(kind, spec, eClass, "Form".equals(kind)
-					? "'" + name + "' cannot be shown on a form: only changeable attributes and non-containment references can"
+					? "'" + name + "' cannot be shown on a form: only attributes and non-containment references can"
 					: "'" + name + "' cannot be filled in: only changeable, single-valued attributes and references can");
 		}
 		return feature;

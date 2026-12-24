@@ -150,11 +150,24 @@ class ManyValuedFormTest {
 		assertEquals("Wizard \"members\" for Team: 'members' cannot be filled in: only changeable, single-valued"
 				+ " attributes and references can",
 				assertThrows(IllegalArgumentException.class, () -> Initialization.parse("members", team)).getMessage());
-		assertEquals("Form \"people\" for Club: 'people' cannot be shown on a form: only changeable attributes and"
+		assertEquals("Form \"people\" for Club: 'people' cannot be shown on a form: only attributes and"
 				+ " non-containment references can",
 				assertThrows(IllegalArgumentException.class,
 						() -> Initialization.empty().form(club, "people").getFormPages(EcoreUtil.create(club), factory))
 						.getMessage());
+	}
+
+	@Test
+	void aFormCanNameAComputedFeatureWhichIsShownButNotEditedAndAWizardCannot() {
+		size.setLowerBound(1);
+		Initialization initialization = Initialization.empty().form(team, "name, size");
+		form = ObjectForm.of(reds, domain, initialization, factory);
+		Field field = form.getField(size);
+		assertTrue(field.isShown());
+		assertFalse(field.isEditable());
+		assertFalse(field.isRequired(), "nobody can fill it in");
+		assertFalse(field.isMissing());
+		assertThrows(IllegalArgumentException.class, () -> Initialization.parse("size", team));
 	}
 
 	@Test
