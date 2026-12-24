@@ -552,7 +552,7 @@ open. The design is in [customization.md](customization.md#stage-33-forms-and-wi
 | ✅ | Dragging onto the form and the outline |
 | ✅ | Librarian's forms arranged in the designer in CI, and the documentation |
 
-## Stage 34: The workbench: the navigator and labels
+## Stage 34: The workbench: the navigator and labels (done)
 
 Goal: design the navigator on a live tree, and compose labels with the result in view. The design is in
 [customization.md](customization.md#stage-34-the-navigator-and-labels).
