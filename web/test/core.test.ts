@@ -13,6 +13,7 @@ import { create, EEnum, ResourceSet, type EObject } from "@emf-sapwood/core";
 import { Condition } from "../src/condition.ts";
 import { ChangeBatches, Dependencies } from "../src/dependencies.ts";
 import { LabelTemplate } from "../src/label.ts";
+import { loadEcore } from "../src/metamodels.ts";
 import { ModelPath } from "../src/path.ts";
 import { Preferences, preference } from "../src/preferences.ts";
 import { TreeOrder } from "../src/tree.ts";
@@ -123,4 +124,48 @@ test("watches fire once per batch when anything along a path changes", async () 
   dependencies.dispose();
   bronte.eSet("name", "C. Bronte");
   assert.equal(fired, 3);
+});
+
+test("a watch follows ancestors again once a deleted object is put back", async () => {
+  const { set, root, book: newBook, bookClass } = await library();
+  const book = newBook("Emma");
+  const batches = ChangeBatches.install(set);
+  const dependencies = new Dependencies();
+  const books = root.eGet("books") as { remove(object: EObject): boolean; add(object: EObject): boolean };
+  let fired = 0;
+  dependencies.watch(book, [ModelPath.parse(bookClass, "title"), ModelPath.parse(bookClass, "^(Library).name")], () => fired++);
+  batches.run(() => books.remove(book));
+  assert.equal(fired, 1);
+  book.eSet("title", "Persuasion");
+  assert.equal(fired, 2);
+  batches.run(() => books.add(book));
+  assert.equal(fired, 3, "it has an ancestor again");
+  root.eSet("name", "Town");
+  assert.equal(fired, 4, "and depends on it, outside a batch too");
+  dependencies.dispose();
+});
+
+test("an object that refers to its container needs no batches to follow it", async () => {
+  const [ePackage] = await loadEcore([{ uri: "mem:/rooms.ecore", contents: `<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="rooms" nsURI="http://example.org/rooms" nsPrefix="rooms">
+  <eClassifiers xsi:type="ecore:EClass" name="Room">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="shelves" upperBound="-1" eType="#//Shelf" containment="true" eOpposite="#//Shelf/room"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Shelf">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="room" eType="#//Room" eOpposite="#//Room/shelves"/>
+  </eClassifiers>
+</ecore:EPackage>` }]);
+  const room = create(eClass(ePackage, "Room"));
+  const shelf = create(eClass(ePackage, "Shelf"));
+  const dependencies = new Dependencies();
+  let fired = 0;
+  dependencies.watch(shelf, [ModelPath.parse(shelf.eClass(), "^(Room).name")], () => fired++);
+  (room.eGet("shelves") as { add(o: EObject): void }).add(shelf);
+  assert.ok(fired > 0, "it says that it has a container");
+  fired = 0;
+  room.eSet("name", "Attic");
+  assert.equal(fired, 1);
+  dependencies.dispose();
 });

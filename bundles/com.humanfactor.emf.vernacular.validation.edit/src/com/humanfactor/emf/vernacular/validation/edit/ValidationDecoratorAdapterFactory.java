@@ -25,7 +25,6 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
-import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemColorProvider;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
@@ -38,10 +37,10 @@ import org.eclipse.emf.edit.provider.ITableItemFontProvider;
 import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
-import org.eclipse.emf.edit.provider.ItemProviderDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
+import com.humanfactor.emf.vernacular.edit.LayerAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
@@ -64,7 +63,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
  * viewer.setContentProvider(new AdapterFactoryContentProvider(decorated));
  * </pre>
  */
-public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory implements ValidationListener {
+public class ValidationDecoratorAdapterFactory extends LayerAdapterFactory implements ValidationListener {
 
 	private static final int MAX_INTERMEDIARY_DEPTH = 32;
 
@@ -236,7 +235,7 @@ public class ValidationDecoratorAdapterFactory extends DecoratorAdapterFactory i
 	/**
 	 * Adds the validation overlay to the decorated item provider's image.
 	 */
-	static final class Decorator extends ItemProviderDecorator implements IEditingDomainItemProvider,
+	static final class Decorator extends LayerDecorator implements IEditingDomainItemProvider,
 			IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 			ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
 			ITableItemFontProvider, IItemStyledLabelProvider, IItemToolTipProvider, Adapter {

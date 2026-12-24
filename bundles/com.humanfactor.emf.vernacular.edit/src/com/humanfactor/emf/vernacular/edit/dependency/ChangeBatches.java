@@ -12,8 +12,10 @@ package com.humanfactor.emf.vernacular.edit.dependency;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -57,6 +59,11 @@ public final class ChangeBatches extends AdapterImpl {
 	private final Map<Object, Runnable> pending = new LinkedHashMap<>();
 	private final Map<Object, Integer> rounds = new HashMap<>();
 	private final Set<Object> ran = new HashSet<>();
+	/**
+	 * The watches whose {@code ^} paths ended at an object with no container, by
+	 * that object: it may get one, and need not say so itself.
+	 */
+	private final Map<EObject, Set<Dependencies.Watch>> tops = new IdentityHashMap<>();
 	private int depth;
 	private boolean running;
 
@@ -158,11 +165,40 @@ public final class ChangeBatches extends AdapterImpl {
 		}
 	}
 
+	/** Has a watch updated at the end of the batch in which an object gets a container. */
+	void addTop(EObject top, Dependencies.Watch watch) {
+		tops.computeIfAbsent(top, object -> new LinkedHashSet<>()).add(watch);
+	}
+
+	void removeTop(EObject top, Dependencies.Watch watch) {
+		Set<Dependencies.Watch> watches = tops.get(top);
+		if (watches != null && watches.remove(watch) && watches.isEmpty()) {
+			tops.remove(top);
+		}
+	}
+
+	/** Adds the updates of watches whose top object has a container now. */
+	private void addAttached() {
+		List<Dependencies.Watch> attached = new ArrayList<>();
+		tops.forEach((top, watches) -> {
+			if (top.eContainer() != null) {
+				attached.addAll(watches);
+			}
+		});
+		attached.forEach(watch -> watch.addTo(this));
+	}
+
 	private void runPending() {
 		running = true;
 		RuntimeException failure = null;
 		try {
-			while (!pending.isEmpty()) {
+			while (true) {
+				if (pending.isEmpty()) {
+					addAttached();
+				}
+				if (pending.isEmpty()) {
+					break;
+				}
 				Iterator<Map.Entry<Object, Runnable>> first = pending.entrySet().iterator();
 				Map.Entry<Object, Runnable> next = first.next();
 				first.remove();
