@@ -72,7 +72,7 @@ final class FormCanvas {
 
 	private final Composite area;
 	private final Consumer<Item> select;
-	private final FormDrag drag;
+	private final DesignDrag drag;
 	private final BiConsumer<Item, Boolean> drop;
 	private final Map<Object, Item> items = new LinkedHashMap<>();
 	private Label nothing;
@@ -100,7 +100,7 @@ final class FormCanvas {
 	 * @param drop   given what something is dropped on, and whether it goes before
 	 *               it, while it is still being dragged
 	 */
-	FormCanvas(Composite parent, Consumer<Item> select, FormDrag drag, BiConsumer<Item, Boolean> drop) {
+	FormCanvas(Composite parent, Consumer<Item> select, DesignDrag drag, BiConsumer<Item, Boolean> drop) {
 		this.select = select;
 		this.drag = drag;
 		this.drop = drop;
@@ -316,7 +316,7 @@ final class FormCanvas {
 
 	private void takeDrops() {
 		TabFolder folder = control.getTabFolder();
-		FormDrag.onto(folder, Drops::new);
+		DesignDrag.onto(folder, Drops::new);
 		for (FormPageControl page : control.getPageControls()) {
 			drag.from(page.getControl().getParent(), point -> {
 				Item at = at(point);

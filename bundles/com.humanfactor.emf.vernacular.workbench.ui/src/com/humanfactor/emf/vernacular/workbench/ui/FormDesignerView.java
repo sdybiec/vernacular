@@ -100,7 +100,7 @@ public class FormDesignerView extends ModelFileView {
 	private Button customize;
 	private ObjectFormPane settings;
 
-	private final FormDrag drag = new FormDrag(() -> canvas.dragFinished());
+	private final DesignDrag drag = new DesignDrag(() -> canvas.dragFinished());
 	private final List<EditAction> actions = new ArrayList<>();
 	private ApplicationPreview preview;
 	private List<EClass> shownClasses = List.of();
@@ -224,7 +224,7 @@ public class FormDesignerView extends ModelFileView {
 			return at == NOT_PLACED ? null : at;
 		});
 		DropTarget target = new DropTarget(outline.getControl(), DND.DROP_MOVE);
-		target.setTransfer(FormDrag.getTransfer());
+		target.setTransfer(DesignDrag.getTransfer());
 		target.addDropListener(new OutlineDrop());
 
 		EditAction add = new EditAction("Add", "Add a field for the feature, after what is selected on the form",
@@ -410,7 +410,7 @@ public class FormDesignerView extends ModelFileView {
 
 		@Override
 		public boolean validateDrop(Object over, int operation, TransferData transferType) {
-			if (drag.getDragged() == null || !FormDrag.getTransfer().isSupportedType(transferType)) {
+			if (drag.getDragged() == null || !DesignDrag.getTransfer().isSupportedType(transferType)) {
 				return false;
 			}
 			Item to = target();

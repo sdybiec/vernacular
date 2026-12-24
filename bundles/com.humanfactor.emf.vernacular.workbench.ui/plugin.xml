@@ -24,6 +24,12 @@
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.PreviewView"/>
       <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.navigatordesigner"
+            name="Vernacular Navigator Designer"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView"/>
+      <view
             id="com.humanfactor.emf.vernacular.workbench.ui.forms"
             name="Vernacular Forms"
             category="com.humanfactor.emf.vernacular"

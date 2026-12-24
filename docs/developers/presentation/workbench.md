@@ -114,6 +114,33 @@ before the first change: change them there, for everything that shows them, or c
 An editor or page that the application's code provides isn't shown, since no code runs: a field shows its usual editor
 with the name of its own, and the page shows as declared.
 
+## The navigator designer
+
+The **Vernacular Navigator Designer** view arranges the application's [navigator](../application/navigator.md) in the model file you edited last.
+
+![The navigator designer, with Librarian's writers hidden](../../guide/images/navigator-designer.png)
+
+The tree has the tabs at the top, the lists on each tab below them, and then what the application shows, with made-up objects.
+**Open Document...** in the view's menu shows one of the application's documents instead. If a document of the application can start
+with one of several classes, choose which at the top: each has its own tabs.
+
+- **New Tab** adds a tab after the selected one. **Rename**, or F2, changes a tab's title where it is.
+- **Drag** a list onto a tab, or a tab or list to another position. **Move Up**, **Move Down**, **Cut** and **Paste** do the same without
+  dragging.
+- **Delete** removes a tab, or takes a list off it. A list that no tab shows is under **Not in a Tab**: drag it onto a
+  tab to have it back.
+- Select a list, or anything in it, to set its [group, partitions](grouping.md) and order on the right.
+- Select an object to hide its class or give it filters. **Class** also offers its superclasses, whose settings count for all
+  of their subclasses.
+
+What the application leaves out is gray here, and its tooltip says why, so you can bring it back. A setting that the file
+doesn't have shows its default, and where that comes from: a superclass or an annotation.
+
+Each change can be undone, and the preview shows it at once. The first change to the tabs writes them to the file, and from then on
+a list you add to the model is under **Not in a Tab**. **Reset to Default** removes the tabs from the file again.
+
+Filters and partitions that the application's code provides aren't shown, since no code runs.
+
 ## The icon designer
 
 The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you

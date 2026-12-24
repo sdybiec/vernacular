@@ -26,9 +26,6 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.DynamicEObjectImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import org.eclipse.emf.edit.command.ChangeCommand;
-import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
-import org.eclipse.emf.edit.domain.EditingDomain;
 
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.Presentation;
@@ -41,7 +38,6 @@ import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.WizardPage;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
-import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * The pages of one class's form or new-object wizard, as an application's model
@@ -210,7 +206,7 @@ public final class FormDesign {
 
 	/** Whether shared pages can be changed where they are: their class is in a package with a file. */
 	public boolean canChangeShared() {
-		return isEditable(fileOf(owner));
+		return ApplicationDesign.isEditable(fileOf(owner));
 	}
 
 	/** What is wrong with the annotation that has the pages, or {@code null}. */
@@ -535,7 +531,7 @@ public final class FormDesign {
 
 	/** Removes the class's own pages, so it shows a superclass's, its wizard's or those made from the model again. */
 	public Command reset() {
-		if (!canReset() || !isEditable(fileOf(eClass))) {
+		if (!canReset() || !ApplicationDesign.isEditable(fileOf(eClass))) {
 			return UnexecutableCommand.INSTANCE;
 		}
 		return new Change("Reset to Default", () -> {
@@ -567,7 +563,7 @@ public final class FormDesign {
 		EClass changed = there ? owner : eClass;
 		Kind changedKind = there ? ownerKind : kind;
 		List<List<Integer>> paths = items.stream().map(this::pathOf).toList();
-		if (!isEditable(fileOf(changed)) || paths.stream().anyMatch(List::isEmpty)) {
+		if (!ApplicationDesign.isEditable(fileOf(changed)) || paths.stream().anyMatch(List::isEmpty)) {
 			return UnexecutableCommand.INSTANCE;
 		}
 		return new Change(text, () -> {
@@ -583,31 +579,15 @@ public final class FormDesign {
 		});
 	}
 
-	/** One undoable change to the application's files, with the item it was about as its result. */
-	private final class Change extends ChangeCommand {
-
-		private final Supplier<Item> change;
-		private Item result;
+	private final class Change extends FilesChange<Item> {
 
 		Change(String text, Supplier<Item> change) {
-			super(List.copyOf(ApplicationIcons.filesOf(application)));
-			this.change = change;
-			setLabel(text);
-		}
-
-		@Override
-		protected void doExecute() {
-			result = change.get();
-		}
-
-		@Override
-		public Collection<?> getResult() {
-			return result == null ? List.of() : List.of(result);
+			super(application, text, change);
 		}
 
 		@Override
 		public Collection<?> getAffectedObjects() {
-			return result == null ? List.of() : List.of(result.setting());
+			return about() == null ? List.of() : List.of(about().setting());
 		}
 	}
 
@@ -702,17 +682,7 @@ public final class FormDesign {
 	// --- the files
 
 	private VernacularModel fileOf(EClass described) {
-		return ApplicationDesign.packagesOf(application).stream()
-				.filter(each -> each.getDescribed() == described.getEPackage()).map(DomainPackage::getFile)
-				.filter(Objects::nonNull).findFirst().orElse(null);
-	}
-
-	private static boolean isEditable(VernacularModel file) {
-		if (file == null) {
-			return false;
-		}
-		EditingDomain domain = AdapterFactoryEditingDomain.getEditingDomainFor(file);
-		return domain == null || file.eResource() == null || !domain.isReadOnly(file.eResource());
+		return ApplicationDesign.fileOf(application, described.getEPackage());
 	}
 
 	/** A class's entry in its package's file, the last if there are several, whose pages win; or {@code null}. */

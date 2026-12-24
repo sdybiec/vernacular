@@ -41,6 +41,9 @@ public class LibraryNavigator extends ModelNavigator {
 navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
 ```
 
+In Eclipse, the workbench's [navigator designer](../presentation/workbench.md#the-navigator-designer) arranges the tabs in the model
+file as the navigator will look.
+
 ## Several documents in one window
 
 Vernacular's views also work without `ModelWorkbenchAdvisor`, such as in the Eclipse IDE, where

@@ -2448,12 +2448,16 @@ to create the first object:
   are what the group looks like, as a class's decorators are. A partition has no object of its own to ask, so partitions
   get neither.
 
-**The Navigator Designer** shows the application's navigator on the preview's sample or document, live:
+**The Navigator Designer** (built) shows the application's navigator on the preview's sample or a document, live:
 
-- Tabs are added, renamed and reordered in place, and a containment list is dragged onto a tab.
-- A list's group, partitioning and order are set from its node, and a class's `hidden` and filters from any
-  of its objects. A setting that hides something shows it dimmed in the designer, so it can be undone there.
-- It says where a setting comes from when it is inherited or the default, as the tree by class does.
+- It is one tree, with the tabs at the top, the lists on each below them, and then what the application shows. All tabs
+  are in view at once, so a list can be dragged from one to another, which a folder of tabs would hide.
+- Tabs are added, renamed and reordered in place, and a containment list is dragged onto a tab. Lists that no tab
+  shows are under **Not in a Tab**.
+- A list's group, partitioning and order are set from its node or anything in it, and a class's `hidden` and filters
+  from any of its objects. What a setting hides shows gray in the designer and says why, so it can be undone there.
+- It says where a setting comes from when it is inherited or the default, as the tree by class does. A
+  superclass can be chosen to change the setting there.
 
 **The label composer** is a value editor for label, tooltip and group templates: the text with content assist, the
 features to insert, and the result for sample objects as it is typed, including one with empty values. A decorator's
