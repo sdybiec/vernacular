@@ -40,6 +40,6 @@ public class VernacularPerspective extends ModelPerspective {
 
 	@Override
 	protected List<String> getBottomViewIds() {
-		return List.of(PreviewView.ID, IconDesignerView.ID, PaletteView.ID, IconLibraryView.ID, IPageLayout.ID_PROP_SHEET, ProblemsView.ID, IPageLayout.ID_PROBLEM_VIEW);
+		return List.of(PreviewView.ID, FormDesignerView.ID, IconDesignerView.ID, PaletteView.ID, IconLibraryView.ID, IPageLayout.ID_PROP_SHEET, ProblemsView.ID, IPageLayout.ID_PROBLEM_VIEW);
 	}
 }

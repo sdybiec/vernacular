@@ -12,7 +12,9 @@ package com.humanfactor.emf.vernacular.edit.file;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
@@ -706,7 +708,11 @@ final class FileChecker {
 	 */
 	private void checkWizard(List<WizardPage> pages, EClass eClass, String kind,
 			java.util.function.Consumer<List<WizardPage>> keep) {
-		List<WizardPage> copy = new ArrayList<>(EcoreUtil.copyAll(pages));
+		EcoreUtil.Copier copier = new EcoreUtil.Copier();
+		List<WizardPage> copy = new ArrayList<>(copier.copyAll(pages));
+		copier.copyReferences();
+		Map<EObject, EObject> originals = new HashMap<>();
+		copier.forEach((original, copied) -> originals.put(copied, original));
 		for (int i = 0; i < copy.size(); i++) {
 			WizardPage page = copy.get(i);
 			WizardPage original = pages.get(i);
@@ -744,6 +750,7 @@ final class FileChecker {
 			page.getSections().removeIf(section -> section.getFields().isEmpty());
 		}
 		copy.removeIf(page -> page.getFeatures().isEmpty() && page.getSections().isEmpty());
+		setting(() -> result.originals.putAll(originals));
 		settings(copy, keep);
 	}
 

@@ -82,6 +82,35 @@ shows at once, saved or not, and so does Undo. What is selected and expanded sta
 - A setting with a mistake is left out until it is right, and the view counts them. While the file
   can't be read, the preview stays as it was.
 
+## The form designer
+
+The **Vernacular Forms** view arranges the [form of a class](properties.md), or the [wizard for its new objects](new-objects.md), in the
+model file you edited last.
+
+![The form designer, with the wizard for Librarian's books](../../guide/images/form-designer.png)
+
+- Choose the class, and its **Form** or **Wizard**. The view also follows what you select in the editor.
+- **Arrange** shows every page, section and field, those with a condition marked with it. Click one to select
+  it, here or in the outline on the left, and change its settings on the right.
+- **Try** has the form work as in the application, on made-up objects, to see what the conditions do.
+- **Move Up**, **Move Down**, **Cut** and **Paste** in the outline arrange. **Paste** puts a field after the selected
+  one, or at the end of the selected section or page. **New Page** and **New Section** add after what is selected.
+- **Not Placed Yet** lists the features the form could show and doesn't. **Add**, or a double click, places one.
+- A field that its page only lists by name has no settings. **Customize** gives it some, by making the
+  page's list a section.
+
+Each change can be undone, and the preview shows it at once.
+
+**The first change writes the pages.** A class without pages in the file shows ones made from the model. The
+first change writes them to the file as they were, with the change. From then on a feature you add to the
+model isn't on the form by itself, but under **Not Placed Yet**. **Reset to Default** removes the class's pages again.
+
+**Shared pages.** A class can show its superclass's pages, and a form its wizard's. The view says so, and asks
+before the first change: change them there, for everything that shows them, or change a copy.
+
+An editor or page that the application's code provides isn't shown, since no code runs: a field shows its usual editor
+with the name of its own, and the page shows as declared.
+
 ## The icon designer
 
 The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you

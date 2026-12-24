@@ -67,11 +67,35 @@ public class Initialization {
 	 *
 	 * @param condition when the page is shown, such as a {@link Condition}; always
 	 *                  if {@code null}
+	 * @param setting   the page in a Vernacular model file it was read from, or
+	 *                  {@code null}
 	 */
-	public record Page(String title, List<Section> sections, Predicate<EObject> condition) {
+	public record Page(String title, List<Section> sections, Predicate<EObject> condition, EObject setting) {
 		public Page {
 			Objects.requireNonNull(title, "title");
 			sections = List.copyOf(sections);
+		}
+
+		/** A page that isn't from a file. */
+		public Page(String title, List<Section> sections, Predicate<EObject> condition) {
+			this(title, sections, condition, null);
+		}
+
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Page that && Objects.equals(title, that.title) && Objects.equals(sections, that.sections)
+					&& Objects.equals(condition, that.condition);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(title, sections, condition);
+		}
+
+		@Override
+		public String toString() {
+			return "Page[title=" + title + ", sections=" + sections + ", condition=" + condition + "]";
 		}
 
 		/** A page of features, one per row, always shown. */
@@ -92,13 +116,39 @@ public class Initialization {
 	 * @param title     shown above the fields; none if {@code null}
 	 * @param columns   how many fields are laid out side by side, at least one
 	 * @param condition when the section is shown; always if {@code null}
+	 * @param setting   the section in a Vernacular model file it was read from, or
+	 *                  {@code null}, also for the features a page lists
 	 */
-	public record Section(String title, int columns, List<FieldLayout> fields, Predicate<EObject> condition) {
+	public record Section(String title, int columns, List<FieldLayout> fields, Predicate<EObject> condition,
+			EObject setting) {
 		public Section {
 			if (columns < 1) {
 				throw new IllegalArgumentException("A section needs at least one column");
 			}
 			fields = List.copyOf(fields);
+		}
+
+		/** A section that isn't from a file. */
+		public Section(String title, int columns, List<FieldLayout> fields, Predicate<EObject> condition) {
+			this(title, columns, fields, condition, null);
+		}
+
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Section that && Objects.equals(title, that.title) && columns == that.columns
+					&& Objects.equals(fields, that.fields) && Objects.equals(condition, that.condition);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(title, columns, fields, condition);
+		}
+
+		@Override
+		public String toString() {
+			return "Section[title=" + title + ", columns=" + columns + ", fields=" + fields
+					+ ", condition=" + condition + "]";
 		}
 
 		/** An untitled section of features, one per row, always shown. */
@@ -121,13 +171,42 @@ public class Initialization {
 	 *                    description
 	 * @param condition   when the field is shown; always if {@code null}
 	 * @param enabledWhen when the field can be changed; always if {@code null}
+	 * @param setting     the field in a Vernacular model file it was read from, or
+	 *                    {@code null}, also for a feature that a page lists
 	 */
 	public record FieldLayout(EStructuralFeature feature, ModelPath path, String widget, String label, String help,
-			Predicate<EObject> condition, Predicate<EObject> enabledWhen) {
+			Predicate<EObject> condition, Predicate<EObject> enabledWhen, EObject setting) {
 		public FieldLayout {
 			if ((feature == null) == (path == null)) {
 				throw new IllegalArgumentException("A field has either a feature or a path");
 			}
+		}
+
+		/** A field that isn't from a file. */
+		public FieldLayout(EStructuralFeature feature, ModelPath path, String widget, String label, String help,
+				Predicate<EObject> condition, Predicate<EObject> enabledWhen) {
+			this(feature, path, widget, label, help, condition, enabledWhen, null);
+		}
+
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof FieldLayout that && Objects.equals(feature, that.feature) && Objects.equals(path, that.path)
+					&& Objects.equals(widget, that.widget) && Objects.equals(label, that.label)
+					&& Objects.equals(help, that.help) && Objects.equals(condition, that.condition)
+					&& Objects.equals(enabledWhen, that.enabledWhen);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		@Override
+		public String toString() {
+			return "FieldLayout[feature=" + feature + ", path=" + path + ", widget=" + widget
+					+ ", label=" + label + ", help=" + help + ", condition=" + condition
+					+ ", enabledWhen=" + enabledWhen + "]";
 		}
 
 		public static FieldLayout of(EStructuralFeature feature) {
@@ -139,23 +218,23 @@ public class Initialization {
 		}
 
 		public FieldLayout withWidget(String widget) {
-			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen, setting);
 		}
 
 		public FieldLayout withLabel(String label) {
-			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen, setting);
 		}
 
 		public FieldLayout withHelp(String help) {
-			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen, setting);
 		}
 
 		public FieldLayout shownWhen(Predicate<EObject> condition) {
-			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen, setting);
 		}
 
 		public FieldLayout enabledWhen(Predicate<EObject> enabledWhen) {
-			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen);
+			return new FieldLayout(feature, path, widget, label, help, condition, enabledWhen, setting);
 		}
 	}
 
@@ -298,7 +377,15 @@ public class Initialization {
 	 *                                  annotation is malformed
 	 */
 	public List<Page> getFormPages(EObject object, AdapterFactory adapterFactory) {
-		EClass eClass = object.eClass();
+		return getFormPages(object.eClass(), object, adapterFactory);
+	}
+
+	/**
+	 * The pages of a class's form, for an object of it or of a subclass that may
+	 * have pages of its own: {@link #getFormPages(EObject, AdapterFactory)} as
+	 * though the object were of that class.
+	 */
+	public List<Page> getFormPages(EClass eClass, EObject object, AdapterFactory adapterFactory) {
 		List<EClass> classes = new ArrayList<>(eClass.getEAllSuperTypes());
 		classes.add(eClass);
 		for (int i = classes.size() - 1; i >= 0; i--) {
@@ -457,7 +544,7 @@ public class Initialization {
 		if (spec == null && useAnnotations) {
 			FileSettings settings = FileSettings.of(owner);
 			if (settings != null && !settings.getWizard(owner).isEmpty()) {
-				return fromFile(settings.getWizard(owner), eClass);
+				return fromFile(settings, settings.getWizard(owner), eClass);
 			}
 			spec = annotation(owner, WIZARD);
 		}
@@ -474,14 +561,14 @@ public class Initialization {
 		if (spec == null && useAnnotations) {
 			FileSettings settings = FileSettings.of(owner);
 			if (settings != null && !settings.getForm(owner).isEmpty()) {
-				return fromFile(settings.getForm(owner), eClass);
+				return fromFile(settings, settings.getForm(owner), eClass);
 			}
 			spec = annotation(owner, FORM);
 		}
 		return spec == null ? null : parse(spec, eClass, "Form");
 	}
 
-	private static List<Page> fromFile(List<WizardPage> filePages, EClass eClass) {
+	private static List<Page> fromFile(FileSettings settings, List<WizardPage> filePages, EClass eClass) {
 		List<Page> pages = new ArrayList<>();
 		for (int i = 0; i < filePages.size(); i++) {
 			WizardPage filePage = filePages.get(i);
@@ -506,12 +593,13 @@ public class Initialization {
 					fields.add(new FieldLayout(field.feature(), field.path(), blankToNull(fileField.getWidget()),
 							blankToNull(fileField.getLabel()), blankToNull(fileField.getHelp()),
 							condition(eClass, fileField.getCondition()),
-							condition(eClass, fileField.getEnabledWhen())));
+							condition(eClass, fileField.getEnabledWhen()), settings.getOriginal(fileField)));
 				}
 				sections.add(new Section(blankToNull(fileSection.getTitle()), fileSection.getColumns(), fields,
-						condition(eClass, fileSection.getCondition())));
+						condition(eClass, fileSection.getCondition()), settings.getOriginal(fileSection)));
 			}
-			pages.add(new Page(title, sections, condition(eClass, filePage.getCondition())));
+			pages.add(new Page(title, sections, condition(eClass, filePage.getCondition()),
+					settings.getOriginal(filePage)));
 		}
 		return List.copyOf(pages);
 	}

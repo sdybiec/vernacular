@@ -12,9 +12,7 @@ package com.humanfactor.emf.vernacular.workbench.ui;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
@@ -22,7 +20,6 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.gef.EditDomain;
 import org.eclipse.jface.action.Action;
@@ -69,12 +66,9 @@ import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
-import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.validation.tracking.ValidationListener;
-import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
-import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * The application of the model file edited last, as its users will see it: its
@@ -280,12 +274,6 @@ public class PreviewView extends ViewPart {
 			showNote();
 			return;
 		}
-		Map<EPackage, VernacularModel> files = new HashMap<>();
-		for (DomainPackage each : ApplicationDesign.packagesOf(application)) {
-			if (each.getFile() != null) {
-				files.put(each.getDescribed(), each.getFile());
-			}
-		}
 		if (preview == null || preview.getDescribed() != application.getDescribed()) {
 			String shownRoot = preview == null || preview.getRoot() == null ? null
 					: preview.getRoot().eClass().getName();
@@ -293,17 +281,17 @@ public class PreviewView extends ViewPart {
 			clear();
 			preview = new ApplicationPreview(application.getDescribed());
 			preview.getValidation().getTracker().addListener(problemListener);
-			apply(files);
+			apply(application);
 			showAgain(shownRoot, document);
 		} else {
-			apply(files);
+			apply(application);
 			showSettings();
 		}
 		showNote();
 	}
 
-	private void apply(Map<EPackage, VernacularModel> files) {
-		mistakes = (int) preview.apply(files).stream().filter(FileProblem::isError).count();
+	private void apply(Application application) {
+		mistakes = (int) preview.apply(application).stream().filter(FileProblem::isError).count();
 	}
 
 	/** Shows the changed model with what was shown before, if that is still possible. */

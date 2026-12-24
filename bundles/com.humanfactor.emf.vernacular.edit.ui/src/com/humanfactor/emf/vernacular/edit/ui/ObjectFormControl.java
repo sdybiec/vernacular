@@ -48,9 +48,21 @@ public final class ObjectFormControl {
 	private final List<FormPageControl> pages = new ArrayList<>();
 	private List<FormPage> shown = List.of();
 	private boolean updatePending;
+	private final boolean arranging;
 
 	public ObjectFormControl(Composite parent, ObjectForm form) {
+		this(parent, form, false);
+	}
+
+	/**
+	 * @param arranging whether the form is shown to be arranged rather than filled
+	 *                  in: every page, section and field is there, marked with the
+	 *                  condition under which it would be, and nothing takes input;
+	 *                  see {@link FormPageControl}
+	 */
+	public ObjectFormControl(Composite parent, ObjectForm form, boolean arranging) {
 		this.form = form;
+		this.arranging = arranging;
 		composite = new Composite(parent, SWT.NONE);
 		composite.setLayout(new FillLayout());
 		build();
@@ -92,7 +104,7 @@ public final class ObjectFormControl {
 		if (composite.isDisposed()) {
 			return;
 		}
-		if (!form.getShownPages().equals(shown)) {
+		if (!pagesNow().equals(shown)) {
 			build();
 			return;
 		}
@@ -103,10 +115,14 @@ public final class ObjectFormControl {
 				}
 				valueField.showProblem(form.getProblem(field));
 			});
-			if (page.arrange(form::isShown)) {
+			if (!arranging && page.arrange(form::isShown)) {
 				fit(page);
 			}
 		}
+	}
+
+	private List<FormPage> pagesNow() {
+		return arranging ? form.getPages() : form.getShownPages();
 	}
 
 	private void scheduleUpdate() {
@@ -128,22 +144,26 @@ public final class ObjectFormControl {
 			folder.dispose();
 		}
 		pages.clear();
-		shown = form.getShownPages();
+		shown = pagesNow();
 		folder = new TabFolder(composite, SWT.TOP);
 		for (FormPage page : shown) {
 			TabItem item = new TabItem(folder, SWT.NONE);
-			item.setText(page.title() == null ? "" : page.title());
+			item.setText((page.title() == null ? "" : page.title())
+					+ (arranging ? FormPageControl.mark(page.condition(), 25) : ""));
 			ScrolledComposite scrolled = new ScrolledComposite(folder, SWT.V_SCROLL | SWT.H_SCROLL);
 			scrolled.setExpandHorizontal(true);
 			scrolled.setExpandVertical(true);
 			FormPageControl control = new FormPageControl(scrolled, page,
 					(body, field) -> ValueFields.create(body, InitializationWizard.binding(field), form::getText,
-							this::scheduleUpdate, Commit.ON_LEAVE));
+							this::scheduleUpdate, Commit.ON_LEAVE),
+					arranging);
 			scrolled.setContent(control.getControl());
 			item.setControl(scrolled);
 			pages.add(control);
 			control.getValueFields().forEach((field, valueField) -> valueField.showProblem(form.getProblem(field)));
-			control.arrange(form::isShown);
+			if (!arranging) {
+				control.arrange(form::isShown);
+			}
 			fit(control);
 			if (item.getText().equals(selected)) {
 				folder.setSelection(item);

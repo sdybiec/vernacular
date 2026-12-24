@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
 
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.swt.SWT;
@@ -42,19 +43,32 @@ public final class FormPageControl {
 	private final Map<Field, ValueField> fields = new LinkedHashMap<>();
 	private final Map<Field, Label> labels = new LinkedHashMap<>();
 	private final Map<FormSection, Composite> sections = new LinkedHashMap<>();
+	private final boolean arranging;
 
 	/**
 	 * @param fieldFactory makes the value field for a feature field in its section's body
 	 */
 	public FormPageControl(Composite parent, FormPage page, BiFunction<Composite, Field, ValueField> fieldFactory) {
+		this(parent, page, fieldFactory, false);
+	}
+
+	/**
+	 * @param arranging whether the page is shown to be arranged rather than filled
+	 *                  in: each section has a frame, everything is shown, marked with
+	 *                  the condition under which it would be, and nothing takes input,
+	 *                  so a click goes to the control the page is in
+	 */
+	public FormPageControl(Composite parent, FormPage page, BiFunction<Composite, Field, ValueField> fieldFactory,
+			boolean arranging) {
 		this.page = page;
+		this.arranging = arranging;
 		composite = new Composite(parent, SWT.NONE);
 		GridLayoutFactory.swtDefaults().spacing(12, 8).applyTo(composite);
 		for (FormSection section : page.sections()) {
 			Composite body;
-			if (section.title() != null) {
+			if (section.title() != null || arranging) {
 				Group group = new Group(composite, SWT.NONE);
-				group.setText(section.title());
+				group.setText((section.title() == null ? "" : section.title()) + mark(section.condition()));
 				GridLayoutFactory.swtDefaults().numColumns(2 * section.columns()).spacing(12, 5).applyTo(group);
 				body = group;
 			} else {
@@ -65,7 +79,7 @@ public final class FormPageControl {
 			sections.put(section, body);
 			for (Field field : section.fields()) {
 				Label label = new Label(body, SWT.NONE);
-				label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + ":");
+				label.setText(field.getLabel() + (field.isRequired() ? " *" : "") + mark(field) + ":");
 				GridDataFactory.swtDefaults().applyTo(label);
 				ValueField valueField;
 				if (field.getFeature() == null) {
@@ -88,6 +102,39 @@ public final class FormPageControl {
 				labels.put(field, label);
 			}
 		}
+		if (arranging) {
+			composite.setEnabled(false);
+		}
+	}
+
+	/** Names a field's own value editor, which may be drawn as another, and says when it is shown, while arranging. */
+	private String mark(Field field) {
+		String widget = field.getLayout().widget();
+		return (arranging && widget != null ? " (" + widget + ")" : "") + mark(field.getLayout().condition());
+	}
+
+	/** Says when something is shown, while arranging, or nothing. */
+	private String mark(Predicate<EObject> condition) {
+		return arranging ? mark(condition, 40) : "";
+	}
+
+	/** Says when something with a condition is shown, such as {@code  [when author]}, or nothing without one. */
+	public static String mark(Predicate<EObject> condition, int length) {
+		if (condition == null) {
+			return "";
+		}
+		String text = condition.toString();
+		return " [when " + (text.length() > length ? text.substring(0, length - 3) + "..." : text) + "]";
+	}
+
+	/** The label of a field, or {@code null} if the page doesn't have it. */
+	public Label getLabel(Field field) {
+		return labels.get(field);
+	}
+
+	/** What a section's labels and fields are in, or {@code null} if the page doesn't have it. */
+	public Composite getSectionControl(FormSection section) {
+		return sections.get(section);
 	}
 
 	public FormPage getPage() {
@@ -113,8 +160,12 @@ public final class FormPageControl {
 	 * can be changed, and shows path fields' values as they stand.
 	 *
 	 * @return whether anything was shown or hidden
+	 * @throws IllegalStateException if the page is shown to be arranged
 	 */
 	public boolean arrange(Predicate<FormSection> sectionShown) {
+		if (arranging) {
+			throw new IllegalStateException("The page shows everything");
+		}
 		boolean moved = false;
 		for (Map.Entry<FormSection, Composite> section : sections.entrySet()) {
 			moved |= show(section.getValue(), sectionShown.test(section.getKey()));

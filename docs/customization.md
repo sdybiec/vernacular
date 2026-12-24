@@ -2367,32 +2367,35 @@ loose ends come first.
   preview share, so the workbench requires the diagram bundle, and GEF with it. A rule about a value that code
   computes isn't checked, since the preview has only a placeholder for it.
 
-**The designer**
+**The designer** (built, but for dragging)
 
 The Form Designer is a view of the workbench, like the icon designer. It follows the model file editor's
 selection, and shows one class's form or wizard in three parts:
 
 | Part | What it shows |
 |---|---|
-| **The form** | The page as the application draws it, by the same `FormPageControl`, filled in from the preview's sample object or document |
+| **The form** | The page as the application draws it, by the same `FormPageControl`, filled in with objects made up from the model. They are the designer's own, since a document open in the preview is read-only and Try needs to change them |
 | **The outline** | Pages, sections and fields as a tree, and below them the features not placed yet |
 | **The settings** | The selected page's, section's or field's own: title, columns, label, help, value editor, conditions, with [content assist](#content-assist) |
 
 - **Arrange and Try.** In Arrange, a click selects a field or section, a drag moves it, and nothing is typed
   into. In Try, the form works as in the application, to see conditions show and hide things.
 - **Hidden things can be reached.** In Arrange, a page, section or field whose condition doesn't hold is
-  shown, marked with its condition. The application's form leaves it out, so `FormPageControl` gains
-  this as an option.
-- **Each control knows its setting.** What a page is made from (`Page`, `Section`, `FieldLayout`) forgets the
-  object in the file it came from. It is to remember it, as a `FileProblem` does, so that a click
-  on a control finds its setting.
+  shown, marked with its condition. The application's form leaves it out, so this is an option of
+  `FormPageControl`.
+- **Each control knows its setting.** What a page is made from (`Page`, `Section`, `FieldLayout`) remembers the
+  object in the file it came from, as a `FileProblem` does, so that a click on a control finds its
+  setting. What is empty or has a mistake isn't drawn, and is only in the outline.
+- **Without a window.** `FormDesign`, in the workbench bundle, finds a class's pages and makes the commands
+  that change them; the view only shows and runs them.
 - **Dragging.** A feature from the outline becomes a field where it is dropped; fields move within and
   between sections and pages; sections and pages are reordered. A line shows where the drop goes. A feature
   the form or wizard can't take is refused, by the file checker's own rules.
 - **Without a mouse.** The outline does everything that dragging does, with Move Up and Move Down, Cut and
   Paste, New Page, New Section and Delete.
 - **One command each.** A drop, rename or deletion is one undoable command in the model file's document,
-  so Undo, Save and the preview work as for any other setting.
+  so Undo, Save and the preview work as for any other setting. The settings of something that has none in the file
+  yet are behind a Customize button, which writes them.
 
 **What the first edit writes.** Often there is nothing in the file for the page being shown:
 
@@ -2400,7 +2403,7 @@ selection, and shows one class's form or wizard in three parts:
 |---|---|
 | A default page, or one per category | Writes the pages as shown, then makes the change, as one command. From then on a new feature isn't added by itself: it is listed under the features not placed yet |
 | Pages inherited from a superclass | Asks first: change them there, for every subclass, or copy them to this class |
-| Its wizard's pages as its form | Asks first: change both, or give the form its own pages |
+| Its wizard's pages as its form | Asks first: change both, or give the form its own pages. Either question is asked once while the class shows |
 | A page that lists `features` | Keeps the list for a reorder. A label, a second column or anything else a list can't say turns it into an untitled section |
 
 Reset to Default removes a class's pages again.
