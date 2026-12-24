@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.edit.label;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -29,6 +30,7 @@ import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
 
 /**
@@ -311,6 +313,10 @@ public final class LabelTemplate implements ComputedText {
 				}
 				if (step instanceof ContainerStep container) {
 					current = container.accepts(eObject.eContainer()) ? eObject.eContainer() : null;
+				} else if (step instanceof IncomingStep) {
+					List<Object> sources = new ArrayList<>();
+					ModelPath.follow(step, eObject, sources, Collections.newSetFromMap(new IdentityHashMap<>()));
+					current = sources;
 				} else {
 					current = eObject.eGet(((FeatureStep) step).feature());
 				}

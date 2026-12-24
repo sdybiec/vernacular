@@ -36,6 +36,11 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * references: if they don't all have the next feature, the path names the class
  * it means, as in {@code ^(Library).name}, and that step is then followed only
  * when the container is a {@code Library}.</li>
+ * <li>{@code ~item} steps to the objects that refer to the object with a
+ * reference that has no opposite: from a book, the loans whose {@code item} it
+ * is. If more than one class has such a reference, the path names the one it
+ * means, as in {@code ~item(Loan)}. It finds what is loaded; see
+ * {@link IncomingReferences}.</li>
  * <li>A step followed by {@code *} is followed any number of times, including
  * none: {@code parent*.name} reaches the object's own name, its parent's, its
  * grandparent's, and so on, and {@code ^*.name} reaches the names of the object
@@ -49,7 +54,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 public record ModelPath(List<Step> steps) {
 
 	/** One step of a path. */
-	public sealed interface Step permits FeatureStep, ContainerStep {
+	public sealed interface Step permits FeatureStep, ContainerStep, IncomingStep {
 
 		/** Whether the step is followed any number of times, including none. */
 		boolean repeated();
@@ -59,6 +64,12 @@ public record ModelPath(List<Step> steps) {
 		 * object.
 		 */
 		boolean isMany();
+
+		/**
+		 * The class of the objects the step reaches, or {@code null} if it
+		 * reaches values, or containers of any class.
+		 */
+		EClass reached();
 	}
 
 	/**
@@ -72,6 +83,11 @@ public record ModelPath(List<Step> steps) {
 		@Override
 		public boolean isMany() {
 			return repeated || feature.isMany();
+		}
+
+		@Override
+		public EClass reached() {
+			return feature instanceof EReference reference ? reference.getEReferenceType() : null;
 		}
 
 		@Override
@@ -101,9 +117,53 @@ public record ModelPath(List<Step> steps) {
 		}
 
 		@Override
+		public EClass reached() {
+			return type;
+		}
+
+		@Override
 		public String toString() {
 			return "^" + (type == null ? "" : "(" + type.getName() + ")") + (repeated ? "*" : "");
 		}
+	}
+
+	/**
+	 * A step to the objects that refer to the object, {@code ~item}: from a book,
+	 * the loans whose {@code item} it is. They come in no particular order.
+	 *
+	 * @param reference the reference they refer to it with, which has no opposite
+	 * @param type      the class they must be, or {@code null} for any that has
+	 *                  the reference
+	 * @param repeated  whether the step is followed any number of times
+	 * @see IncomingReferences
+	 */
+	public record IncomingStep(EReference reference, EClass type, boolean repeated) implements Step {
+
+		/** Returns whether the step goes on to an object that refers to this one. */
+		public boolean accepts(EObject source) {
+			return type == null || type.isInstance(source);
+		}
+
+		@Override
+		public boolean isMany() {
+			return true;
+		}
+
+		@Override
+		public EClass reached() {
+			return type == null ? reference.getEContainingClass() : type;
+		}
+
+		@Override
+		public String toString() {
+			return "~" + reference.getName() + (type == null ? "" : "(" + type.getName() + ")") + (repeated ? "*" : "");
+		}
+	}
+
+	/** Whether a name in a list of features, such as a table's columns, is a path rather than a feature's name. */
+	public static boolean isPath(String name) {
+		String text = name.strip();
+		return text.indexOf('.') >= 0 || text.startsWith("^") || text.startsWith("~");
 	}
 
 	public ModelPath {
@@ -172,6 +232,11 @@ public record ModelPath(List<Step> steps) {
 		return Collections.unmodifiableSet(Containers.of(classes));
 	}
 
+	/** Returns the references that {@code ~} can follow back from an object of all of these classes. */
+	public static List<EReference> incomingOf(Set<EClass> classes) {
+		return Incoming.to(classes);
+	}
+
 	/** Returns the last step. */
 	public Step last() {
 		return steps.get(steps.size() - 1);
@@ -212,7 +277,8 @@ public record ModelPath(List<Step> steps) {
 
 	/**
 	 * Adds what one step reaches from one object: the values of a feature (a
-	 * many-valued feature's values one by one), or the container. A repeated step
+	 * many-valued feature's values one by one), the container, or the objects that
+	 * refer to it. A repeated step
 	 * adds the object itself too, then what it reaches again from each object it
 	 * reached, once each.
 	 *
@@ -229,6 +295,24 @@ public record ModelPath(List<Step> steps) {
 			for (EObject object = from; object != null && seen.add(object); object = object.eContainer()) {
 				if (container.type() == null || container.type().isInstance(object)) {
 					into.add(object);
+				}
+			}
+			return;
+		}
+		if (step instanceof IncomingStep incoming) {
+			if (incoming.repeated()) {
+				if (!seen.add(from)) {
+					return;
+				}
+				into.add(from);
+			}
+			for (EObject source : IncomingReferences.to(from, incoming.reference())) {
+				if (incoming.accepts(source)) {
+					if (incoming.repeated()) {
+						follow(step, source, into, seen);
+					} else {
+						into.add(source);
+					}
 				}
 			}
 			return;
@@ -296,6 +380,10 @@ public record ModelPath(List<Step> steps) {
 					steps.add(step);
 					current = step.type() != null ? new LinkedHashSet<>(List.of(step.type()))
 							: repeated ? withAncestors(current) : Containers.of(current);
+				} else if (name.startsWith("~")) {
+					IncomingStep step = Incoming.step(name, repeated, current);
+					steps.add(step);
+					current = new LinkedHashSet<>(List.of(step.reached()));
 				} else {
 					FeatureStep step = feature(name, repeated, current);
 					steps.add(step);

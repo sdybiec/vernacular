@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.DynamicEObjectImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
@@ -661,7 +662,7 @@ public final class FormDesign {
 
 	/** Whether a field says nothing but its feature, so that a page can list it. */
 	private static boolean isPlain(Field field) {
-		return field.getFeature() != null && !field.getFeature().contains(".") && !field.getFeature().strip().startsWith("^")
+		return field.getFeature() != null && !ModelPath.isPath(field.getFeature())
 				&& field.eClass().getEAllAttributes().stream()
 						.noneMatch(each -> !"feature".equals(each.getName()) && field.eIsSet(each));
 	}

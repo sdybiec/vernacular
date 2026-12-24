@@ -563,7 +563,7 @@ Goal: design the navigator on a live tree, and compose labels with the result in
 | ✅ | Group labels as templates, and decorators on groups, on both platforms |
 | ✅ | The Navigator Designer: tabs, groups, partitions, order, filters and hidden classes |
 | ✅ | The label composer, for labels, tooltips, group labels and decorators |
-| ⬜ | Paths along incoming references: decide, and add them if they are worth their cost |
+| ✅ | Paths along incoming references, `~item`, on both platforms |
 | ⬜ | Librarian's navigator and labels edited in CI, and the documentation |
 
 ## Stage 35: The workbench: validation rules

@@ -200,6 +200,8 @@ public final class InitializationForm {
 		for (ModelPath.Step step : path.steps()) {
 			if (step instanceof ModelPath.FeatureStep featureStep) {
 				names.add(DisplayNames.name(featureStep.feature()));
+			} else if (step instanceof ModelPath.IncomingStep incoming) {
+				names.add(DisplayNames.name(incoming.reached()));
 			}
 		}
 		return names.isEmpty() ? path.toString() : String.join(" ", names);

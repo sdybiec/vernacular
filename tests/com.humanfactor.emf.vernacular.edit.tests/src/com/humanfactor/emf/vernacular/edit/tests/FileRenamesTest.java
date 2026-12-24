@@ -125,6 +125,10 @@ class FileRenamesTest {
 		assertEquals("pageCount: {pages}[ \\{pageCount\\} by {author.name}]", language(file, "Book").getLabel(),
 				"text outside braces and escaped braces stay");
 		assertEquals("<bold>{^(Author).name}</bold>", language(file, "Book").getTooltip());
+
+		language(file, "Book").setTooltip("{~pageCount(Writer)#}");
+		FileRenames.apply(file, library, mapping());
+		assertEquals("{~pages(Author)#}", language(file, "Book").getTooltip(), "a class after a reference too");
 	}
 
 	@Test

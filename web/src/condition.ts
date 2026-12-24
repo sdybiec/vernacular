@@ -8,8 +8,8 @@
 
 // Conditions on objects, as the desktop's Condition: `overdue`, `no author`, `category = Fiction`,
 // `any books: overdue`, `$showLost`, joined by `and` and `or`.
-import { EEnum, EEnumLiteral, EReference, type EClass, type EObject } from "@emf-sapwood/core";
-import { isEObject, ModelPath } from "./path.ts";
+import { EEnum, EEnumLiteral, type EClass, type EObject } from "@emf-sapwood/core";
+import { isEObject, ModelPath, reachedBy } from "./path.ts";
 import { isPreferenceName, Preferences } from "./preferences.ts";
 
 /** A condition on objects of one class. */
@@ -55,11 +55,11 @@ export class Condition {
           throw new Error("'any' needs a path, ':' and a condition, as in 'any books: overdue'");
         }
         const path = ModelPath.parse(eClass, source.slice(4, colon).trim());
-        const last = path.last;
-        if (!(last.kind === "feature" && last.feature instanceof EReference && last.feature.eReferenceType !== null)) {
+        const type = path.last.kind === "container" ? null : reachedBy(path.last);
+        if (type === null) {
           throw new Error(`'${path}' must reach objects for 'any'`);
         }
-        const inner = Condition.parse(last.feature.eReferenceType, source.slice(colon + 1));
+        const inner = Condition.parse(type, source.slice(colon + 1));
         const paths = [path, ...inner.paths.map((each) => new ModelPath([...path.steps, ...each.steps]))];
         return new Condition(
           source,

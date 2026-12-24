@@ -412,6 +412,8 @@ final class Cells {
 					names.add(DisplayNames.name(featureStep.feature()));
 				} else if (step instanceof ModelPath.ContainerStep container && container.type() != null) {
 					names.add(DisplayNames.name(container.type()));
+				} else if (step instanceof ModelPath.IncomingStep incoming) {
+					names.add(DisplayNames.name(incoming.reached()));
 				}
 			}
 			return String.join(" ", names);

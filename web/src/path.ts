@@ -6,9 +6,10 @@
 //
 // SPDX-License-Identifier: EPL-2.0
 
-// Paths through a model, as the desktop's ModelPath: `author.name`, `^.name`, `^(Library).name`, `parent*`, `^*`.
+// Paths through a model, as the desktop's ModelPath: `author.name`, `^.name`, `^(Library).name`, `parent*`, `^*`, `~item`.
 import { EClass, EcorePackage, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import { hasFeature, items } from "./annotations.ts";
+import { IncomingReferences } from "./incoming.ts";
 import { classesIn, packagesAround } from "./packages.ts";
 
 /** A step that follows a feature: for the last step, the feature watched. */
@@ -28,11 +29,36 @@ export interface ContainerStep {
   readonly repeated: boolean;
 }
 
-export type Step = FeatureStep | ContainerStep;
+/** A step to the objects that refer to the object, `~item`: from a book, the loans whose `item` it is. */
+export interface IncomingStep {
+  readonly kind: "incoming";
+  /** The reference they refer to it with, which has no opposite. */
+  readonly reference: EReference;
+  /** The class they must be, or null for any that has the reference. */
+  readonly type: EClass | null;
+  /** Whether it is followed any number of times. */
+  readonly repeated: boolean;
+}
+
+export type Step = FeatureStep | ContainerStep | IncomingStep;
+
+/** The class of the objects a step reaches, or null if it reaches values, or containers of any class. */
+export function reachedBy(step: Step): EClass | null {
+  if (step.kind === "feature") {
+    return step.feature instanceof EReference ? step.feature.eReferenceType : null;
+  }
+  return step.kind === "container" ? step.type : step.type ?? step.reference.eContainingClass;
+}
+
+/** Whether a name in a list of features, such as a table's columns, is a path rather than a feature's name. */
+export function isPath(name: string): boolean {
+  const text = name.trim();
+  return text.includes(".") || text.startsWith("^") || text.startsWith("~");
+}
 
 /** Whether a step can reach more than one object or value from one object. */
 export function isMany(step: Step): boolean {
-  return step.kind === "feature" ? step.repeated || step.feature.many : step.repeated;
+  return step.kind === "feature" ? step.repeated || step.feature.many : step.kind === "incoming" || step.repeated;
 }
 
 /** Whether a container step goes on to `container`. */
@@ -43,6 +69,9 @@ export function accepts(step: ContainerStep, container: EObject | null): contain
 function stepText(step: Step): string {
   if (step.kind === "feature") {
     return `${step.feature.name}${step.repeated ? "*" : ""}`;
+  }
+  if (step.kind === "incoming") {
+    return `~${step.reference.name}${step.type === null ? "" : `(${step.type.name})`}${step.repeated ? "*" : ""}`;
   }
   return `^${step.type === null ? "" : `(${step.type.name})`}${step.repeated ? "*" : ""}`;
 }
@@ -129,7 +158,7 @@ export function isEObject(value: unknown): value is EObject {
 
 /**
  * Adds what one step reaches from one object: the values of a feature (a many-valued feature's values one by one), or
- * the container. A repeated step adds the object itself too, then what it reaches again from each object it reached,
+ * the container, or the objects that refer to it. A repeated step adds the object itself too, then what it reaches again from each object it reached,
  * once each.
  */
 export function follow(step: Step, from: EObject, into: Set<unknown>, seen: Set<EObject>): void {
@@ -154,6 +183,19 @@ export function follow(step: Step, from: EObject, into: Set<unknown>, seen: Set<
     }
     seen.add(from);
     into.add(from);
+  }
+  if (step.kind === "incoming") {
+    for (const source of IncomingReferences.to(from, step.reference)) {
+      if (step.type !== null && !step.type.isInstance(source)) {
+        continue;
+      }
+      if (step.repeated) {
+        follow(step, source, into, seen);
+      } else {
+        into.add(source);
+      }
+    }
+    return;
   }
   if (!hasFeature(from.eClass(), step.feature)) {
     return; // reached through a subclass's reference, or an object of another class
@@ -191,6 +233,10 @@ function parse(start: EClass, text: string): ModelPath {
       const step = containerStep(name, repeated, current);
       steps.push(step);
       current = step.type !== null ? new Set([step.type]) : repeated ? withAncestors(current) : containersOf(current);
+    } else if (name.startsWith("~")) {
+      const step = incomingStep(name, repeated, current);
+      steps.push(step);
+      current = new Set([reachedBy(step)!]);
     } else {
       const step = featureStep(name, repeated, current);
       steps.push(step);
@@ -254,6 +300,75 @@ function containerStep(name: string, repeated: boolean, from: Set<EClass>): Cont
     }
   }
   throw new Error(`no ${className} can contain ${names(from)}; what can is ${names(containers)}`);
+}
+
+function incomingStep(text: string, repeated: boolean, from: Set<EClass>): IncomingStep {
+  let name = text.slice(1).trim();
+  let className: string | null = null;
+  const open = name.indexOf("(");
+  if (open >= 0) {
+    if (!name.endsWith(")")) {
+      throw new Error(`'~${name}' should be '~reference' or '~reference(Class)'`);
+    }
+    className = name.slice(open + 1, -1).trim();
+    name = name.slice(0, open).trim();
+  }
+  if (name === "") {
+    throw new Error("'~' needs the name of a reference, as in '~item'");
+  }
+  const all = [...classesInScope(from)].flatMap((each) => items(each.eReferences) as EReference[])
+    .filter((reference) => [...from].every((each) => canReferTo(reference, each)));
+  const named = all.filter((reference) => reference.name === name);
+  if (named.length === 0) {
+    const others = new Set(all.filter((each) => incomingProblem(each) === null).map((each) => each.name));
+    throw new Error(`no reference '${name}' can refer to ${names(from)}` +
+      (others.size === 0 ? "" : `; what can is ${[...others].join(", ")}`));
+  }
+  const owners = names(new Set(named.map((each) => each.eContainingClass!)));
+  let reference: EReference | undefined;
+  let type: EClass | null = null;
+  if (className !== null) {
+    type = [...classesInScope(from)].find((each) => each.name === className) ?? null;
+    reference = named.find((each) => type !== null && hasFeature(type, each));
+    if (reference === undefined) {
+      throw new Error(`no ${className} has a reference '${name}' to ${names(from)}; what has is ${owners}`);
+    }
+  } else if (named.length > 1) {
+    throw new Error(`more than one class refers to ${names(from)} with '${name}' (${owners}); name the one you mean, ` +
+      `as in ~${name}(${named[0].eContainingClass!.name})`);
+  } else {
+    reference = named[0];
+  }
+  const problem = incomingProblem(reference);
+  if (problem !== null) {
+    throw new Error(problem);
+  }
+  const step: IncomingStep = { kind: "incoming", reference, type, repeated };
+  if (repeated && !canReferTo(reference, reachedBy(step)!)) {
+    throw new Error(`'${stepText(step)}' repeats a step, but nothing refers to a ${reachedBy(step)!.name} with '${name}'`);
+  }
+  return step;
+}
+
+function canReferTo(reference: EReference, eClass: EClass): boolean {
+  const type = reference.eReferenceType;
+  return type !== null
+    && (type === EcorePackage.getEClassifier("EObject") || type.isSuperTypeOf(eClass) || eClass.isSuperTypeOf(type));
+}
+
+/** Why a reference can't be followed back, or null. */
+function incomingProblem(reference: EReference): string | null {
+  const name = `${reference.eContainingClass!.name}.${reference.name}`;
+  if (reference.containment) {
+    return `${name} contains the object, so use '^'`;
+  }
+  if (reference.eOpposite !== null) {
+    return `${name} has an opposite, so use '${reference.eOpposite.name}'`;
+  }
+  if (reference.derived || reference.volatile) {
+    return `${name} is computed, so it can't be followed back`;
+  }
+  return null;
 }
 
 function withAncestors(from: Set<EClass>): Set<EClass> {

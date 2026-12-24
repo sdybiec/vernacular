@@ -200,6 +200,15 @@ class ExpressionComposerTest {
 	}
 
 	@Test
+	void whatRefersToAnObjectIsListedAndCounted() {
+		language("Item", P.getClassLanguage_Label());
+		Part followers = composer.getParts(null).stream().filter(each -> each.path().equals("~next")).findFirst().orElseThrow();
+		assertEquals("{~next#}", composer.insert(followers, "", 0, 0).text());
+		assertNotNull(composer.check("{~next.name}"), "a step before the last reaches one object");
+		assertEquals("0", composer.render("{~next#}", composer.getSamples().get(5)).getString());
+	}
+
+	@Test
 	void whatCodeComputesIsSaidToBeMadeUp() {
 		language("Item", P.getClassLanguage_Label());
 		assertEquals(List.of(), composer.getPlaceholders("{name}"));
@@ -245,7 +254,7 @@ class ExpressionComposerTest {
 	void valuesAreInsertedAndSurrounded() {
 		preference("currency");
 		language("Item", P.getClassLanguage_Label());
-		assertEquals(List.of("name", "kind", "onSale", "stock", "next", "^", "$currency"),
+		assertEquals(List.of("name", "kind", "onSale", "stock", "next", "^", "~next", "$currency"),
 				composer.getParts(null).stream().map(Part::path).toList());
 		assertFalse(part(null, "name").hasParts());
 		assertTrue(part(null, "next").hasParts());

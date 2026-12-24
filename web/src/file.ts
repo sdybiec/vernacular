@@ -38,7 +38,7 @@ import {
 import { groupTemplate, LabelTemplate } from "./label.ts";
 import { VERNACULAR_ECORE } from "./metamodel.ts";
 import { loadEcore } from "./metamodels.ts";
-import { ModelPath } from "./path.ts";
+import { isPath, ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences, preference, type Preference, type PreferenceKind } from "./preferences.ts";
 import { setValues, type SetValuesAction } from "./set-values.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
@@ -1295,7 +1295,7 @@ class FileChecker {
         continue;
       }
       const name = str(column, "feature");
-      if (name !== null && (name.includes(".") || name.startsWith("^"))) {
+      if (name !== null && isPath(name)) {
         const problem = pathProblem(rowClasses, name);
         if (problem !== null) {
           this.#error(column, "feature", `${eClass.name}'s ${what}: in '${name}', ${problem}`);
@@ -1364,7 +1364,7 @@ class FileChecker {
       return null;
     }
     let ok = true;
-    if (eClass.getEStructuralFeature(name) === null && (name.includes(".") || name.startsWith("^"))) {
+    if (eClass.getEStructuralFeature(name) === null && isPath(name)) {
       try {
         ModelPath.parse(eClass, name);
       } catch (e) {

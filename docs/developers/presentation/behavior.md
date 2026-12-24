@@ -22,6 +22,8 @@ Each path is a chain of steps, read by `ModelPath`:
   step is then followed only when the container is a `Shelf`.
 - `*` after a step follows it any number of times, including none: `^*.name` reaches the
   object's own name and the names of everything that contains it.
+- `~item`, a step to the objects that refer to the object with their `item`. See
+  [What refers to an object](#what-refers-to-an-object).
 
 The paths are checked against the model, so a typo fails with a message naming the feature or
 class.
@@ -41,6 +43,32 @@ DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
 ```
 
 `DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
+
+### What refers to an object
+
+A loan may know its book when the book doesn't know its loans: `Loan.item` has no opposite.
+`~` follows such a reference back:
+
+```
+onLoan:  dependsOn = "~item.returned"        // of every loan whose item is this book
+```
+
+- It works in labels (`{title}[ ({~item#} loans)]`), conditions (`any ~item: overdue`, `no ~item`),
+  columns, diagrams and code, on the desktop and in the browser. It always reaches many objects,
+  in no particular order.
+- If more than one class has such a reference, name the one you mean, as in `~item(Loan)`.
+- It is only for references with no other way back. If the reference has an opposite, use that, and
+  if it contains the object, use `^`; the message for the path says which.
+- `~sequelTo*` follows it any number of times, as `*` does after any step.
+
+The first path that uses a reference this way makes an index of it, which then follows the model,
+so that a new loan updates its own book and no other. Without it, a value that each book
+computes from all the library's loans, `^(Library).loans.item`, is computed again for every book
+whenever any loan changes.
+
+The index covers what is loaded. A loan in a file that isn't loaded doesn't count until it is. On a
+shared CDO model, making the index fetches the whole model, so there prefer an opposite in
+the model, or a derived value that asks the server.
 
 ### Computing derived values in code
 

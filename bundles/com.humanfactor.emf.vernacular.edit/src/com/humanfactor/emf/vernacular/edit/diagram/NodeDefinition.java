@@ -20,6 +20,7 @@ import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
 
 /**
@@ -57,6 +58,9 @@ public record NodeDefinition(ModelPath path, EClass objectClass, Boolean tool, O
 		Step last = path.last();
 		if (last instanceof FeatureStep step && step.feature() instanceof EReference reference) {
 			return reference.getEReferenceType();
+		}
+		if (last instanceof IncomingStep step) {
+			return step.reached();
 		}
 		if (last instanceof ContainerStep step) {
 			return step.type() == null ? EcorePackage.Literals.EOBJECT : step.type();

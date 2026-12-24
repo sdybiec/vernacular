@@ -21,8 +21,9 @@ presentation.label(BOOK, book -> book.getPages() > 500 ? book.getTitle() + " (lo
         "title", "pages");
 ```
 
-Paths go down to children (`books.due`), up to ancestors (`^(Library).name`, `^*.name`) and
-along any other reference. A path that code reads but doesn't declare leaves a label out of
+Paths go down to children (`books.due`), up to ancestors (`^(Library).name`, `^*.name`),
+along any other reference, and [back along one](behavior.md#what-refers-to-an-object) (`~item`, the
+loans of a book). A path that code reads but doesn't declare leaves a label out of
 date. A test can look for those: `RefreshCheck` changes each value of a sample model in turn,
 works every label, icon and decorator out again, and reports each one that changed without a
 refresh:

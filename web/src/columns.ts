@@ -20,7 +20,7 @@ import {
 } from "@emf-sapwood/core";
 import { items, presentationAnnotation } from "./annotations.ts";
 import { FileSettings, type ColumnSettings } from "./file.ts";
-import { isEObject, ModelPath } from "./path.ts";
+import { isEObject, isPath, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { descendants } from "./packages.ts";
 
@@ -272,10 +272,6 @@ function fromFile(columns: readonly ColumnSettings[], rowClasses: readonly EClas
   return result;
 }
 
-function isPath(name: string): boolean {
-  return name.includes(".") || name.startsWith("^");
-}
-
 function pathAmong(classes: readonly EClass[], name: string): Column {
   let first: Error | null = null;
   for (const candidate of classes) {
@@ -298,9 +294,9 @@ export function columnHeader(column: Column, rowType: EClass | null, presentatio
       .map((step) =>
         step.kind === "feature"
           ? presentation.nameOf(step.feature)
-          : step.type === null
+          : reachedBy(step) === null
           ? null
-          : presentation.nameOf(step.type)
+          : presentation.nameOf(reachedBy(step)!)
       )
       .filter((each) => each !== null)
       .join(" ");

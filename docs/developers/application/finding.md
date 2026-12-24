@@ -38,7 +38,7 @@ notes what the server couldn't search:
   show numbers and enumerations as the user sees them, so those are searched only in objects
   already loaded. A password's text is never matched, though the server sees it.
 - **A condition** runs on the server where it can be written in OCL. A part that can't, such as a
-  `^` or `*` step or a derived feature, is checked here on the objects the server found. A
+  `^`, `~` or `*` step or a derived feature, is checked here on the objects the server found. A
   preference is read here.
 - **A condition in code** (`FindQuery.matching`) is searched here, loading everything, as is any
   search when the server can't run queries. The view says so.
