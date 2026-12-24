@@ -35,6 +35,8 @@ assertEquals(List.of(), new RefreshCheck(document.getLabelAdapterFactory(),
 The function returns a `String`, or EMF's `StyledString` for a styled label. Code wins over the
 Vernacular model file, and the file over annotations.
 
+In Eclipse, the workbench's [label composer](workbench.md#the-label-composer) shows what a template comes to while you type it.
+
 ## Tooltips
 
 A class's `tooltip`, in the Vernacular model file, as an annotation or in code, is the text

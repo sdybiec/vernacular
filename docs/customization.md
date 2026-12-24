@@ -2459,9 +2459,12 @@ to create the first object:
 - It says where a setting comes from when it is inherited or the default, as the tree by class does. A
   superclass can be chosen to change the setting there.
 
-**The label composer** is a value editor for label, tooltip and group templates: the text with content assist, the
-features to insert, and the result for sample objects as it is typed, including one with empty values. A decorator's
-condition is shown the same way: which sample objects meet it, on their icons.
+**The label composer** (built) is a dialog for label, tooltip and group templates, opened from the setting's field: the
+text with content assist, the features to insert, and the result for sample objects as it is typed, including one with
+empty values. A decorator's condition is shown the same way: which sample objects meet it, on their icons. The other
+conditions of a model file use the same dialog, without the icons. It works on the preview's copies, so nothing in the
+file changes until it is accepted, and no code of the application runs: it names the values that are made up for that
+reason. The button beside the field is a general value editor, `TextComposer`, which applications can use too.
 
 **Incoming references** ("the loans of this book", when only a loan knows its book) have no path today. A label that
 needs one uses a derived value in code. Whether paths should have them is decided in this stage, from what Librarian

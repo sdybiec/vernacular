@@ -170,8 +170,16 @@ Set them before any part shows the document. A generated application does it wit
 editors, which a table or form of your own already does by itself. A single view can still differ:
 give its table others with `setValueEditors`, or override `FormView.getValueEditors()`.
 
-A custom editor is a `CellEditorFactory` in the property sheet and tables; wizards edit its
-value as text.
+A custom editor is a `CellEditorFactory` in the property sheet and tables; forms and wizards edit its
+value as text. For a text that is easier to make in a dialog of its own, give a `TextComposer` instead: forms and
+wizards show **...** beside the field, which opens it, and the property sheet and tables edit the text:
+
+```java
+editors.feature(ReportPackage.Literals.REPORT__QUERY, ValueEditor.custom(
+        (TextComposer) (shell, edited, text) -> QueryDialog.open(shell, text)));
+```
+
+It returns the new text, or `null` if the user cancelled. `withAssist` completes the text here too.
 
 **Display formats.** Text is shown and typed in a `DisplayFormat`, apart from how it is stored:
 - one set in code for the data type or its Java class (`format(...)`), or on the editor itself

@@ -30,6 +30,7 @@ import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.ICellEditorListener;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.layout.FillLayout;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
@@ -40,6 +41,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
+import com.humanfactor.emf.vernacular.edit.ui.TextComposer;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields.Commit;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
@@ -88,6 +90,10 @@ class AssistedTextTest {
 	}
 
 	private Text field() {
+		return field(editors);
+	}
+
+	private Text field(ValueEditors editors) {
 		EditedValue editing = editors.edit(note, PATH);
 		Text text = assertInstanceOf(Text.class, ValueFields.create(shell, new ValueFields.Binding() {
 			@Override
@@ -245,8 +251,46 @@ class AssistedTextTest {
 		assertFalse(text.isFocusControl());
 	}
 
+	/** The same completion, with a dialog that makes the text. */
+	private ValueEditors composed(TextComposer composer) {
+		return ValueEditors.empty().feature(PATH, ValueEditor.custom(composer).withAssist(editors.find(PATH).getAssist()));
+	}
+
+	@Test
+	void aComposedTextCanBeTypedOrMadeInItsDialog() {
+		List<String> asked = new ArrayList<>();
+		String[] made = { null };
+		Text text = field(composed((shell, edited, now) -> {
+			assertEquals(note, edited.getObject());
+			asked.add(now);
+			return made[0];
+		}));
+		press(text, SWT.CTRL, ' ');
+		assertEquals(3, listed().size());
+		press(text, SWT.ESC);
+		press(text, 't');
+		Button button = assertInstanceOf(Button.class, text.getParent().getChildren()[1]);
+		button.notifyListeners(SWT.Selection, new Event());
+		assertEquals(List.of("t"), asked, "what is typed so far");
+		assertEquals("t", text.getText(), "it was cancelled");
+		assertEquals(List.of(), set);
+		made[0] = "title";
+		button.notifyListeners(SWT.Selection, new Event());
+		assertEquals("title", text.getText());
+		assertEquals(List.of("title"), set, "what the dialog gives is handed over at once");
+	}
+
 	@Test
 	void aCellHasTheSameList() {
+		aCellCompletes(editors);
+	}
+
+	@Test
+	void aCellEditsAComposedTextAsText() {
+		aCellCompletes(composed((shell, edited, now) -> null));
+	}
+
+	private void aCellCompletes(ValueEditors editors) {
 		var source = (IItemPropertySource) new ReflectiveItemProviderAdapterFactory().adapt(note, IItemPropertySource.class);
 		var cell = ValueCellEditors.create(shell, editors, note, source.getPropertyDescriptor(note, PATH));
 		Text text = assertInstanceOf(Text.class, cell.getControl());

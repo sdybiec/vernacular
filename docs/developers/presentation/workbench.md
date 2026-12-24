@@ -39,6 +39,7 @@ context below it. The form shows whatever is selected.
 - Paths, conditions, label templates, orders and an action's values are completed as you type.
   **Ctrl+Space** lists what can go where the caret is, and so does typing a character that starts
   something, such as `.` or `{`. A light bulb beside the field shows that it does this.
+- **...** beside a label template or condition [composes it](#the-label-composer) with the result in view.
 - The **Vernacular Navigator** shows the same file by context: all labels together, all forms together.
   What is selected there shows in the editor's form too.
 - Double-clicking a problem on a model file selects the setting it is about.
@@ -129,7 +130,8 @@ with one of several classes, choose which at the top: each has its own tabs.
   dragging.
 - **Delete** removes a tab, or takes a list off it. A list that no tab shows is under **Not in a Tab**: drag it onto a
   tab to have it back.
-- Select a list, or anything in it, to set its [group, partitions](grouping.md) and order on the right.
+- Select a list, or anything in it, to set its [group, partitions](grouping.md) and order on the right. **...** beside
+  the group's label opens the [label composer](#the-label-composer).
 - Select an object to hide its class or give it filters. **Class** also offers its superclasses, whose settings count for all
   of their subclasses.
 
@@ -140,6 +142,27 @@ Each change can be undone, and the preview shows it at once. The first change to
 a list you add to the model is under **Not in a Tab**. **Reset to Default** removes the tabs from the file again.
 
 Filters and partitions that the application's code provides aren't shown, since no code runs.
+
+## The label composer
+
+**...** beside a [label, tooltip](labels.md) or [group label](grouping.md) opens a dialog that shows the text as the application will,
+while you type it.
+
+![The label composer, with the label of Librarian's books](../../guide/images/label-composer.png)
+
+- **Result** shows the text for made-up objects of the class and its subclasses. The last one has no values, so you see
+  what is left then, such as a stray comma.
+- **Insert** lists the features, what they lead to, the object's container as `^`, and the preferences. Double-click one
+  to insert it. For a feature with many values, that inserts how many there are.
+- **If Present** puts the selected text in brackets, so that it shows only when every value in it is there. **Bold**, **Italic**,
+  **Qualifier** and **Counter** style it. Tooltips are plain text, so they have no styles.
+- **Ctrl+Space** completes the text here too. A mistake is explained below the text, and **OK** waits until it is fixed.
+
+Conditions have the same dialog: those of decorators, filters, actions, styles, and pages, sections and fields. **Result** then
+says which objects meet the condition, and a [decorator](icons.md) shows on the icons of those that do.
+
+No code of the application runs, so a value that code computes is made up here. The dialog says which ones are.
+**OK** makes one change, which can be undone.
 
 ## The icon designer
 

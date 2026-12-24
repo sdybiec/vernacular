@@ -182,7 +182,8 @@ public final class ValueEditor {
 
 	/**
 	 * An editor the user interface supplies: for example, the property sheet
-	 * takes an {@code com.humanfactor.emf.vernacular.edit.ui.properties.CellEditorFactory}.
+	 * takes an {@code com.humanfactor.emf.vernacular.edit.ui.properties.CellEditorFactory},
+	 * and forms an {@code com.humanfactor.emf.vernacular.edit.ui.TextComposer}.
 	 * Where the user interface cannot show it, the value is edited as text.
 	 */
 	public static ValueEditor custom(Object editor) {
@@ -196,8 +197,9 @@ public final class ValueEditor {
 
 	/**
 	 * The same editor, completing text as it is typed. It is for
-	 * {@link Widget#TEXT}, {@link Widget#MULTI_LINE} and, for colors with names,
-	 * {@link Widget#COLOR}; others don't use it.
+	 * {@link Widget#TEXT}, {@link Widget#MULTI_LINE}, {@link Widget#CUSTOM} where
+	 * it is edited as text and, for colors with names, {@link Widget#COLOR};
+	 * others don't use it.
 	 */
 	public ValueEditor withAssist(TextAssist assist) {
 		return new ValueEditor(widget, format, suggestions, custom, patterns, Objects.requireNonNull(assist));

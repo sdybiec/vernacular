@@ -271,7 +271,8 @@ public final class EditedValue {
 	/** Whether text is {@linkplain ValueEditor#withAssist completed} as it is typed. */
 	public boolean hasAssist() {
 		return editor.getAssist() != null && object != null
-				&& (getWidget() == Widget.TEXT || getWidget() == Widget.MULTI_LINE || getWidget() == Widget.COLOR);
+				&& (getWidget() == Widget.TEXT || getWidget() == Widget.MULTI_LINE || getWidget() == Widget.COLOR
+						|| getWidget() == Widget.CUSTOM);
 	}
 
 	/** What can be typed at the caret of text being edited. */

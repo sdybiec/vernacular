@@ -139,6 +139,11 @@ public final class NavigatorDesign {
 
 	// --- the tabs
 
+	/** The application whose navigator it is. */
+	public Application getApplication() {
+		return application;
+	}
+
 	public EClass getRoot() {
 		return root;
 	}

@@ -58,19 +58,26 @@ public final class ModelFileValueEditors {
 
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
 
+	/** The settings that are label templates. */
+	static final List<EStructuralFeature> TEMPLATES = List.of(P.getClassLanguage_Label(), P.getClassLanguage_Tooltip(),
+			P.getGrouping_Label());
+
+	/** The settings that are conditions on objects. */
+	static final List<EStructuralFeature> CONDITIONS = List.of(P.getDecoratorSettings_Condition(),
+			P.getFilterSettings_Condition(), P.getActionSettings_Condition(), P.getFeatureForms_ReadOnlyWhen(),
+			P.getWizardPage_Condition(), P.getSection_Condition(), P.getField_Condition(), P.getField_EnabledWhen(),
+			P.getStyleSettings_Condition());
+
 	private ModelFileValueEditors() {
 	}
 
 	/** The editors for a document of model files that an {@linkplain ApplicationDesign application} shows. */
 	public static ValueEditors create() {
 		ValueEditors editors = ValueEditors.fromAnnotations();
-		assist(editors, P.getClassLanguage_Label(), ModelFileValueEditors::template);
-		assist(editors, P.getClassLanguage_Tooltip(), ModelFileValueEditors::template);
-		assist(editors, P.getGrouping_Label(), ModelFileValueEditors::template);
-		for (EStructuralFeature condition : List.of(P.getDecoratorSettings_Condition(), P.getFilterSettings_Condition(),
-				P.getActionSettings_Condition(), P.getFeatureForms_ReadOnlyWhen(), P.getWizardPage_Condition(),
-				P.getSection_Condition(), P.getField_Condition(), P.getField_EnabledWhen(),
-				P.getStyleSettings_Condition())) {
+		for (EStructuralFeature template : TEMPLATES) {
+			assist(editors, template, ModelFileValueEditors::template);
+		}
+		for (EStructuralFeature condition : CONDITIONS) {
 			assist(editors, condition, ModelFileValueEditors::condition);
 		}
 		assist(editors, P.getFeatureColumn_Feature(),
@@ -151,7 +158,7 @@ public final class ModelFileValueEditors {
 	}
 
 	/** The class a setting is about: that of the class entry it is in. */
-	private static EClass classOf(EObject setting) {
+	static EClass classOf(EObject setting) {
 		EPackage described = ApplicationDesign.describedBy(setting);
 		for (EObject o = setting; o != null && described != null; o = Behavior.parentOf(o)) {
 			if (o instanceof ClassEntry entry) {
@@ -165,7 +172,7 @@ public final class ModelFileValueEditors {
 	 * The class of the objects a setting is about, which in a diagram are those
 	 * of the node or line it is in; {@code null} while the diagram doesn't say.
 	 */
-	private static EClass objectsOf(EObject setting) {
+	static EClass objectsOf(EObject setting) {
 		for (EObject o = setting; o != null; o = Behavior.parentOf(o)) {
 			if (o instanceof EdgeSettings edge) {
 				return find(edge, edge.getSource());

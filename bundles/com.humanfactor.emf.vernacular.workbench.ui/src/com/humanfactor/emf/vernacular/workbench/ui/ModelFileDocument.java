@@ -157,7 +157,7 @@ final class ModelFileDocument {
 		document.enableValidation(new VernacularValidator(
 				ModelRules.registry(p).registerModelCheck(
 						ApplicationIcons.check(new VernacularFileCheck(ApplicationDesign::describedBy)))));
-		document.setValueEditors(ModelFileValueEditors.create());
+		document.setValueEditors(ExpressionDialog.addTo(ModelFileValueEditors.create()));
 		document.setInteraction(Interaction.fromAnnotations());
 		ApplicationDesign.addActions(document.getInteraction());
 		document.setBehavior(shared);
