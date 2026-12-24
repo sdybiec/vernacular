@@ -73,6 +73,8 @@ public final class ValueCellEditors {
 		return switch (edited.getWidget()) {
 		case CUSTOM -> edited.getEditor().getCustom() instanceof CellEditorFactory factory
 				? factory.createEditor(parent, object, descriptor)
+				: edited.hasAssist() && !feature.isMany()
+						? new AssistedCellEditor(parent, edited, descriptor.getDisplayName(object))
 				: text(parent, edited, descriptor.getDisplayName(object));
 		case VALUES -> new FeatureValuesCellEditor(parent, object, descriptor);
 		// A color that can also be a name is typed; the dialog would show none for it.

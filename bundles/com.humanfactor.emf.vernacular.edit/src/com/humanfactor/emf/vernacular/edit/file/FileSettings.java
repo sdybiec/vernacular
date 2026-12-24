@@ -56,6 +56,8 @@ public final class FileSettings {
 	private static volatile int revision;
 	/** The packages whose settings were read from files, and those files. */
 	private static final Map<EPackage, List<URI>> FILES = new WeakHashMap<>();
+	/** The preferences each package's registered settings declare. */
+	private static final Map<EPackage, List<Preference>> DECLARED = new WeakHashMap<>();
 
 	private final List<FileProblem> problems;
 	final Map<EClass, String> labels = new HashMap<>();
@@ -312,6 +314,9 @@ public final class FileSettings {
 		remove(ePackage);
 		setFiles(ePackage, files);
 		ePackage.eAdapters().add(new Registration(this));
+		synchronized (DECLARED) {
+			DECLARED.put(ePackage, List.copyOf(preferences));
+		}
 		preferences.forEach(Preferences.getDefault()::declare);
 		changed(ePackage);
 	}
@@ -364,12 +369,24 @@ public final class FileSettings {
 		boolean removed = false;
 		for (org.eclipse.emf.common.notify.Adapter adapter : List.copyOf(ePackage.eAdapters())) {
 			if (adapter instanceof Registration registration) {
-				registration.settings.preferences.forEach(p -> Preferences.getDefault().undeclare(p.name()));
+				undeclare(ePackage, registration.settings.preferences);
 				ePackage.eAdapters().remove(adapter);
 				removed = true;
 			}
 		}
 		return removed;
+	}
+
+	/** Takes back a package's preferences, but not those another declares too, such as a copy of it being previewed. */
+	private static void undeclare(EPackage ePackage, List<Preference> preferences) {
+		synchronized (DECLARED) {
+			DECLARED.remove(ePackage);
+			for (Preference preference : preferences) {
+				Preferences.getDefault().undeclare(preference.name());
+				DECLARED.values().stream().flatMap(List::stream).filter(each -> each.name().equals(preference.name()))
+						.findFirst().ifPresent(Preferences.getDefault()::declare);
+			}
+		}
 	}
 
 	private static final class Registration extends AdapterImpl {

@@ -562,7 +562,7 @@ Goal: design the navigator on a live tree, and compose labels with the result in
 | ✅ | New Child on a grouped object, and hiding empty groups, on both platforms |
 | ✅ | Group labels as templates, and decorators on groups, on both platforms |
 | ✅ | The Navigator Designer: tabs, groups, partitions, order, filters and hidden classes |
-| ⬜ | The label composer, for labels, tooltips, group labels and decorators |
+| ✅ | The label composer, for labels, tooltips, group labels and decorators |
 | ⬜ | Paths along incoming references: decide, and add them if they are worth their cost |
 | ⬜ | Librarian's navigator and labels edited in CI, and the documentation |
 

@@ -620,7 +620,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	}
 
 	/** Turns a value shown in a label into text. */
-	protected String valueText(Object value) {
+	public String valueText(Object value) {
 		if (value instanceof EObject eObject) {
 			return getText(eObject);
 		}

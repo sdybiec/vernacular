@@ -27,6 +27,7 @@ import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Group;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
@@ -48,6 +49,7 @@ import com.humanfactor.emf.vernacular.model.NoPartitions;
 import com.humanfactor.emf.vernacular.model.Partitioning;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.workbench.ExpressionComposer;
 import com.humanfactor.emf.vernacular.workbench.ModelFileValueEditors;
 import com.humanfactor.emf.vernacular.workbench.NavigatorDesign;
 import com.humanfactor.emf.vernacular.workbench.NavigatorDesign.Inherited;
@@ -82,6 +84,7 @@ final class NavigatorSettings {
 	private Group listGroup;
 	private Choice grouped;
 	private Text groupLabel;
+	private Button composeLabel;
 	private Choice partitions;
 	private Text partitionBy;
 	private Text order;
@@ -130,6 +133,7 @@ final class NavigatorSettings {
 				index -> design.setGrouped(subject.list(), index == 0 ? null : index == 1));
 		groupLabel = text(listGroup, "Label", "What the group is called. It can show the owner's values, such as Books ({books#})",
 				P.getGrouping_Label(), value -> design.setGroupLabel(subject.list(), value));
+		composeLabel = compose(groupLabel);
 		partitions = new Choice(listGroup, "Partitions", "How a long list is split", index -> switch (index) {
 		case 1 -> design.setPartitioning(subject.list(), VernacularFactory.eINSTANCE.createNoPartitions());
 		case 2 -> design.setPartitioning(subject.list(), NavigatorDesign.ofSize(NavigatorDesign.USUAL_SIZE));
@@ -250,7 +254,7 @@ final class NavigatorSettings {
 		};
 		AssistedText assist = assisted == null ? null
 				: AssistedText.on(text, ValueEditors.empty().feature(assisted, ValueEditor.text().withAssist(assistOf(assisted)))
-						.edit(null, assisted), set);
+						.edit(assisted, assisted), set);
 		text.addListener(SWT.FocusOut, e -> {
 			if (assist == null || !assist.isOpen()) {
 				set.run();
@@ -258,6 +262,22 @@ final class NavigatorSettings {
 		});
 		text.addListener(SWT.DefaultSelection, e -> set.run());
 		return text;
+	}
+
+	/** Puts a button beside the group's label that opens the dialog to compose it. */
+	private Button compose(Text label) {
+		Composite both = new Composite(label.getParent(), SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(both);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(both);
+		label.setParent(both);
+		return button(both, "...", "Compose the label with the result in view", () -> {
+			String made = ExpressionDialog.compose(label.getShell(),
+					ExpressionComposer.ofGroupLabel(design.getApplication(), subject.list()), label.getText());
+			if (made != null) {
+				label.setText(made);
+				label.notifyListeners(SWT.DefaultSelection, new Event());
+			}
+		});
 	}
 
 	private TextAssist assistOf(EStructuralFeature setting) {
@@ -377,6 +397,7 @@ final class NavigatorSettings {
 		grouped.combo.setEnabled(groupable);
 		set(groupLabel, grouping == null ? null : grouping.getLabel());
 		groupLabel.setEnabled(groupable && (grouping == null ? groups : grouping.isGrouped()));
+		composeLabel.setEnabled(groupLabel.isEnabled());
 
 		Partitioning partitioning = entry == null ? null : entry.getPartitioning();
 		String annotated = NavigatorDesign.getAnnotated(list, Presentation.PARTITION);

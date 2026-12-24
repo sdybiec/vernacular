@@ -224,7 +224,10 @@ public final class ValueFields {
 		case CHECKLIST -> checklist(parent, binding, choiceText, changed);
 		case PASSWORD -> text(parent, binding, SWT.BORDER | SWT.PASSWORD, changed, commit);
 		case VALUES -> values(parent, binding, choiceText, changed);
-		case TEXT, CUSTOM -> text(parent, binding, SWT.BORDER, changed, commit);
+		case CUSTOM -> editing.getEditor().getCustom() instanceof TextComposer composer
+				? composed(parent, binding, composer, changed, commit)
+				: text(parent, binding, SWT.BORDER, changed, commit);
+		case TEXT -> text(parent, binding, SWT.BORDER, changed, commit);
 		};
 	}
 
@@ -297,6 +300,30 @@ public final class ValueFields {
 		}
 		return textual(new ValueField(text, text), text, access(text), access(binding), changed, commit,
 				binding.getEditing());
+	}
+
+	/** Text with a button that opens a dialog to make it in. */
+	private static ValueField composed(Composite parent, Binding binding, TextComposer composer, Runnable changed,
+			Commit commit) {
+		Composite composite = new Composite(parent, SWT.NONE);
+		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(composite);
+		Text text = new Text(composite, SWT.BORDER);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(text);
+		text.setText(nonNull(binding.getText()));
+		ValueField field = textual(new ValueField(text, composite), text, access(text), access(binding), changed, commit,
+				binding.getEditing());
+		Button compose = new Button(composite, SWT.PUSH);
+		compose.setText("...");
+		compose.setToolTipText("Edit it in a dialog");
+		compose.addListener(SWT.Selection, e -> {
+			String made = composer.compose(parent.getShell(), binding.getEditing(), text.getText());
+			if (made != null && !text.isDisposed()) {
+				text.setText(made);
+				// What the dialog gives is a choice made: hand it over at once.
+				text.notifyListeners(SWT.DefaultSelection, new Event());
+			}
+		});
+		return field;
 	}
 
 	private static ValueField suggest(Composite parent, Binding binding, Collection<String> suggestions,

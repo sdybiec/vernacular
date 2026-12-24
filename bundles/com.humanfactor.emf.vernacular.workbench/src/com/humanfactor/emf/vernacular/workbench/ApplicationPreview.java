@@ -652,6 +652,11 @@ public final class ApplicationPreview {
 				+ DisplayNames.name(each).toLowerCase()).toList();
 	}
 
+	/** Whether code computes a feature shown here, so that its value is a placeholder. */
+	boolean isPlaceholder(EStructuralFeature copied) {
+		return placeholders.contains(copied);
+	}
+
 	/** Takes the settings off the copied packages, and stops following the model. */
 	public void dispose() {
 		validation.dispose();

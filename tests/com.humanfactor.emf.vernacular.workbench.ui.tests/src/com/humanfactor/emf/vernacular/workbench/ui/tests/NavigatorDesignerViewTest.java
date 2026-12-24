@@ -167,7 +167,10 @@ class NavigatorDesignerViewTest extends EditorTestCase {
 		List<Control> all = controls((Composite) view.getSettings(), new ArrayList<>());
 		for (int i = 0; i < all.size() - 1; i++) {
 			if (all.get(i) instanceof Label each && each.isVisible() && each.getText().equals(label)) {
-				return all.get(i + 1);
+				Control found = all.get(i + 1);
+				// A text with a button beside it is in a composite with that.
+				return found instanceof Composite both && both.getChildren().length == 2
+						&& both.getChildren()[0] instanceof Text text ? text : found;
 			}
 		}
 		throw new AssertionError(label + " in " + all.stream().filter(Label.class::isInstance).map(each -> ((Label) each).getText()).toList());
