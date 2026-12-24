@@ -4,6 +4,9 @@ These tree nodes are not part of the model. A user can still use them as normal:
 paste, drag and drop, and delete on a group or partition all act on the owner's reference, as
 one undoable command.
 
+In Eclipse, the workbench's [navigator designer](workbench.md#the-navigator-designer) sets groups, partitions and order on the
+navigator as it will look.
+
 **Group references** (`true` / `false`) puts all of a reference's elements under an
 intermediary tree node. A Library might contain two separate containment lists, writers and
 books. Shown directly under the library, the two kinds are mixed together. Intermediary

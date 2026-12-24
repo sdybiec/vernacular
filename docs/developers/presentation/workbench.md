@@ -116,7 +116,7 @@ with the name of its own, and the page shows as declared.
 
 ## The navigator designer
 
-The **Vernacular Navigator Designer** view arranges the application's [navigator](navigator.md) in the model file you edited last.
+The **Vernacular Navigator Designer** view arranges the application's [navigator](../application/navigator.md) in the model file you edited last.
 
 ![The navigator designer, with Librarian's writers hidden](../../guide/images/navigator-designer.png)
 
