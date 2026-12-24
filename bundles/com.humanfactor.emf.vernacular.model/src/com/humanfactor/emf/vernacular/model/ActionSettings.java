@@ -28,6 +28,8 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.ActionSettings#getLabel <em>Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ActionSettings#getValues <em>Values</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ActionSettings#getCondition <em>Condition</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ActionSettings#getImage <em>Image</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ActionSettings#getIcon <em>Icon</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getActionSettings()
@@ -134,5 +136,55 @@ public interface ActionSettings extends EObject {
 	 * @generated
 	 */
 	void setCondition(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The icon beside the action in menus, as a path relative to the Vernacular model file or a URI.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Image</em>' attribute.
+	 * @see #setImage(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getActionSettings_Image()
+	 * @model
+	 * @generated
+	 */
+	String getImage();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ActionSettings#getImage <em>Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Image</em>' attribute.
+	 * @see #getImage()
+	 * @generated
+	 */
+	void setImage(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The design that the image is made from. An image without one was made elsewhere.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Icon</em>' containment reference.
+	 * @see #setIcon(IconDesign)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getActionSettings_Icon()
+	 * @model containment="true"
+	 * @generated
+	 */
+	IconDesign getIcon();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ActionSettings#getIcon <em>Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Icon</em>' containment reference.
+	 * @see #getIcon()
+	 * @generated
+	 */
+	void setIcon(IconDesign value);
 
 } // ActionSettings

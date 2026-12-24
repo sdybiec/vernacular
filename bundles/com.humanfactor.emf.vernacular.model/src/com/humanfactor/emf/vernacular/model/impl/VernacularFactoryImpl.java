@@ -68,6 +68,7 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.CLASS_LANGUAGE: return createClassLanguage();
 			case VernacularPackage.FEATURE_LANGUAGE: return createFeatureLanguage();
 			case VernacularPackage.CLASS_ICONS: return createClassIcons();
+			case VernacularPackage.FEATURE_ICONS: return createFeatureIcons();
 			case VernacularPackage.CLASS_NAVIGATION: return createClassNavigation();
 			case VernacularPackage.FEATURE_NAVIGATION: return createFeatureNavigation();
 			case VernacularPackage.CLASS_FORMS: return createClassForms();
@@ -206,6 +207,17 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public ClassIcons createClassIcons() {
 		ClassIconsImpl classIcons = new ClassIconsImpl();
 		return classIcons;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FeatureIcons createFeatureIcons() {
+		FeatureIconsImpl featureIcons = new FeatureIconsImpl();
+		return featureIcons;
 	}
 
 	/**

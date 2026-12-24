@@ -52,6 +52,7 @@ public class ObjectActionItem extends Action {
 		if (reason != null) {
 			setToolTipText(reason);
 		}
+		MenuImages.set(this, action.getImage());
 	}
 
 	/** Why a selected object can't be changed, by the domain's edit guards, such as another user's lock. */

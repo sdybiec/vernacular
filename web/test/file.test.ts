@@ -23,6 +23,8 @@ import {
 } from "../src/file.ts";
 import { Preferences } from "../src/preferences.ts";
 import { Presentation } from "../src/presentation.ts";
+import { ObjectAction } from "../src/actions.ts";
+import { paletteOf } from "../src/diagram-editing.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
 import { ProblemTracker, RuleRegistry, Validator } from "../src/validation.ts";
 
@@ -272,4 +274,32 @@ test("each mistake names its setting, and an open file's are its document's prob
   await tracker.validate(model);
   assert.equal(about().length, 4);
   assert.equal(tracker.severityOf(column), null);
+});
+
+test("groups, partitions, actions and diagram tools have images", async () => {
+  const ePackage = await libraryPackage();
+  const text = librarianText("model/library.vernacular")
+    .replace('  <icons name="Book">', '  <icons name="Library">\n    <features name="books" image="icons/books.svg" partitionImage="icons/some.svg"/>\n  </icons>\n  <icons name="Book" image="icons/Book.svg">')
+    .replace('<actions label="File Under Science"', '<actions label="File Under Science" image="icons/file.svg"')
+    .replace('<nodes path="writers"', '<nodes path="writers" toolImage="icons/new-writer.svg"')
+    .replace('<edges source="Book"', '<edges toolImage="icons/author.svg" source="Book"');
+  const settings = await loadVernacularFiles(ePackage, librarian(text));
+  const url = (name: string) => new URL(`icons/${name}`, LIBRARIAN_FILE).href;
+  try {
+    const books = feature("Library", "books", ePackage) as EReference;
+    const presentation = Presentation.fromAnnotations();
+    assert.equal(presentation.groupImageOf(books), url("books.svg"));
+    assert.equal(presentation.partitionImageOf(books), url("some.svg"));
+    assert.equal(presentation.groupImageOf(feature("Library", "writers", ePackage) as EReference), null);
+    assert.equal(presentation.groupImage(books, "coded.svg").groupImageOf(books), "coded.svg");
+    assert.equal(ObjectAction.setValues(settings.actionsOf(eClass(ePackage, "Book"))[0]).image, url("file.svg"));
+    const palette = paletteOf(settings.diagramsOf(eClass(ePackage, "Library"))[0], presentation);
+    assert.deepEqual(palette.objects.map((tool) => tool.image), [url("new-writer.svg"), url("Book.svg")]);
+    assert.deepEqual(palette.lines.map((tool) => tool.image), [url("author.svg")]);
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+  await assert.rejects(loadVernacularFiles(ePackage, librarian(librarianText("model/library.vernacular")
+    .replace('  <icons name="Book">', '  <icons name="Book">\n    <features name="author" image="icons/a.svg"/>'))),
+  /Book\.author: only many-valued containment references have groups and partitions to give an icon/);
 });

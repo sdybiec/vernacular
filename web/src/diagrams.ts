@@ -143,6 +143,8 @@ export class NodeDefinition {
   readonly objectClass: EClass;
   /** Whether the palette has a tool to create these, or null to decide from the path. */
   readonly tool: boolean | null;
+  /** The URL of the tool's icon, or null for the class's. */
+  readonly toolImage: string | null;
   readonly style: Style;
   readonly styles: readonly ConditionalStyle[];
   readonly nodes: readonly NodeDefinition[];
@@ -151,6 +153,7 @@ export class NodeDefinition {
     path: ModelPath,
     objectClass: EClass,
     tool: boolean | null,
+    toolImage: string | null,
     style: Style,
     styles: readonly ConditionalStyle[],
     nodes: readonly NodeDefinition[],
@@ -158,6 +161,7 @@ export class NodeDefinition {
     this.path = path;
     this.objectClass = objectClass;
     this.tool = tool;
+    this.toolImage = toolImage;
     this.style = style;
     this.styles = [...styles];
     this.nodes = [...nodes];
@@ -219,10 +223,12 @@ export class EdgeDefinition {
   readonly reference: EReference;
   /** Whether the palette has a tool to connect nodes, or null to decide from the reference. */
   readonly tool: boolean | null;
+  /** The URL of the tool's icon, or null for none. */
+  readonly toolImage: string | null;
   readonly style: Style;
   readonly styles: readonly ConditionalStyle[];
 
-  constructor(source: EClass, reference: EReference, tool: boolean | null, style: Style,
+  constructor(source: EClass, reference: EReference, tool: boolean | null, toolImage: string | null, style: Style,
     styles: readonly ConditionalStyle[]) {
     const owner = reference.eContainingClass;
     if (owner === null || (owner !== source && !owner.isSuperTypeOf(source))) {
@@ -231,6 +237,7 @@ export class EdgeDefinition {
     this.source = source;
     this.reference = reference;
     this.tool = tool;
+    this.toolImage = toolImage;
     this.style = style;
     this.styles = [...styles];
   }
@@ -397,6 +404,7 @@ export class NodeBuilder {
   readonly #path: ModelPath;
   #type: EClass | null = null;
   #tool: boolean | null = null;
+  #toolImage: string | null = null;
   #style: Style = Style.NONE;
   readonly #conditions: { condition: string; style: Style }[] = [];
   readonly #nodes: NodeDefinition[] = [];
@@ -435,6 +443,12 @@ export class NodeBuilder {
     return this;
   }
 
+  /** The URL of the icon of the palette's tool, or null for the usual one. */
+  toolImage(value: string | null): this {
+    this.#toolImage = value;
+    return this;
+  }
+
   style(value: Style): this {
     this.#style = value;
     return this;
@@ -462,7 +476,7 @@ export class NodeBuilder {
       condition: Condition.parse(objectClass, condition),
       style,
     }));
-    return new NodeDefinition(this.#path, objectClass, this.#tool, this.#style, styles, this.#nodes);
+    return new NodeDefinition(this.#path, objectClass, this.#tool, this.#toolImage, this.#style, styles, this.#nodes);
   }
 
   toString(): string {
@@ -475,6 +489,7 @@ export class EdgeBuilder {
   readonly #source: EClass;
   readonly #reference: EReference;
   #tool: boolean | null = null;
+  #toolImage: string | null = null;
   #style: Style = Style.NONE;
   readonly #styles: ConditionalStyle[] = [];
 
@@ -496,6 +511,12 @@ export class EdgeBuilder {
     return this;
   }
 
+  /** The URL of the icon of the palette's tool, or null for the usual one. */
+  toolImage(value: string | null): this {
+    this.#toolImage = value;
+    return this;
+  }
+
   style(value: Style): this {
     this.#style = value;
     return this;
@@ -512,7 +533,7 @@ export class EdgeBuilder {
 
   /** @internal */
   build(): EdgeDefinition {
-    return new EdgeDefinition(this.#source, this.#reference, this.#tool, this.#style, this.#styles);
+    return new EdgeDefinition(this.#source, this.#reference, this.#tool, this.#toolImage, this.#style, this.#styles);
   }
 }
 

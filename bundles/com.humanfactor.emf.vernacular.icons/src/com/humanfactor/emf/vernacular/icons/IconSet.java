@@ -14,6 +14,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -21,10 +22,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.BiConsumer;
+import java.util.function.Function;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.URIConverter;
@@ -33,8 +39,10 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.vernacular.edit.file.ModelFileResource;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
-import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
+import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.Palette;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
@@ -125,8 +133,8 @@ public final class IconSet {
 	}
 
 	/**
-	 * Gives every concrete class that has neither an icon nor a design a
-	 * generated design, and makes the generated designs again for the model and
+	 * Gives every concrete class, and every group and partition node, that has
+	 * neither an icon nor a design a generated design, and makes the generated designs again for the model and
 	 * palette as they are now. Leaves alone every design that somebody changed
 	 * and every image that isn't made from a design. Files without a palette
 	 * between them get one.
@@ -147,7 +155,9 @@ public final class IconSet {
 		}
 		List<String> colors = new IconColors(palettes()).names();
 		if (!colors.isEmpty()) {
-			addDesigns(targets, IconDefaults.shades(List.copyOf(targets.keySet()), colors));
+			Map<EClass, IconDefaults.Shade> shades = IconDefaults.shades(List.copyOf(targets.keySet()), colors);
+			addDesigns(targets, shades);
+			addGroupDesigns(shades, colors.getFirst());
 		}
 		addImages();
 		boolean any = !changed.isEmpty();
@@ -195,24 +205,173 @@ public final class IconSet {
 		}
 	}
 
+	/**
+	 * Gives the group and partition nodes that the navigator shows designs that
+	 * go with what they hold: the figure and color of its class on a square,
+	 * lighter for partitions.
+	 */
+	private void addGroupDesigns(Map<EClass, IconDefaults.Shade> shades, String color) {
+		GroupNodes nodes = new GroupNodes(packages, files, this::packageOf);
+		Map<EReference, VernacularModel> references = new LinkedHashMap<>();
+		for (EPackage ePackage : packages) {
+			VernacularModel first = files.stream().filter(each -> packageOf(each) == ePackage).findFirst().orElse(null);
+			for (var classifier : first == null ? List.<EClassifier>of() : ePackage.getEClassifiers()) {
+				if (classifier instanceof EClass eClass) {
+					for (EReference each : eClass.getEReferences()) {
+						if (nodes.isGrouped(each) || nodes.isPartitioned(each)) {
+							references.put(each, fileOf(each, ePackage, first));
+						}
+					}
+				}
+			}
+		}
+		Map<EReference, FigureDesign> figures = figures(references, shades.keySet());
+		references.forEach((reference, file) -> {
+			FeatureIcons entry = entry(file, reference);
+			IconDesign group = IconDefaults.group(figures.get(reference), designOf(reference.getEReferenceType(),
+					shades.keySet()), shadeOf(reference, shades, color));
+			if (nodes.isGrouped(reference)) {
+				replace(file, reference, entry, FeatureIcons::getImage, FeatureIcons::getIcon, FeatureIcons::setIcon, group);
+			}
+			if (nodes.isPartitioned(reference)) {
+				IconDesign designed = entry == null ? null : entry.getIcon();
+				boolean usable = designed != null && !designed.isGenerated() && designed.getShape() != null
+						&& designed.getFigure() != null;
+				replace(file, reference, entry(file, reference), FeatureIcons::getPartitionImage,
+						FeatureIcons::getPartitionIcon, FeatureIcons::setPartitionIcon,
+						IconDefaults.partition(usable ? designed : group));
+			}
+		});
+	}
+
+	/**
+	 * A figure for each group: its class's, or letters of its own when another
+	 * group shows that. A group keeps the figure it has when others come.
+	 */
+	private Map<EReference, FigureDesign> figures(Map<EReference, VernacularModel> references, Set<EClass> classes) {
+		Map<EReference, FigureDesign> figures = new LinkedHashMap<>();
+		Set<String> taken = new HashSet<>();
+		Map<EReference, FigureDesign> had = new LinkedHashMap<>();
+		Map<EReference, FigureDesign> ofClass = new HashMap<>();
+		references.forEach((reference, file) -> {
+			IconDesign design = designOf(reference.getEReferenceType(), classes);
+			ofClass.put(reference, design == null ? null : design.getFigure());
+			FeatureIcons entry = entry(file, reference);
+			IconDesign now = entry == null ? null : entry.getIcon() != null ? entry.getIcon() : entry.getPartitionIcon();
+			if (now != null && now.getFigure() != null) {
+				if (now.isGenerated()) {
+					had.put(reference, now.getFigure());
+				} else {
+					taken.add(IconDefaults.key(now.getFigure()));
+				}
+			}
+		});
+		had.forEach((reference, figure) -> {
+			FigureDesign shared = ofClass.get(reference);
+			if (shared != null && IconDefaults.key(shared).equals(IconDefaults.key(figure))
+					&& taken.add(IconDefaults.key(shared))) {
+				figures.put(reference, shared);
+			}
+		});
+		had.forEach((reference, figure) -> {
+			FigureDesign shared = ofClass.get(reference);
+			if (!figures.containsKey(reference)) {
+				if (shared != null && taken.add(IconDefaults.key(shared))) {
+					figures.put(reference, shared);
+				} else if (figure.getFigure() == null && IconDefaults.fits(figure.getText(), reference.getName())
+						&& taken.add(figure.getText())) {
+					figures.put(reference, IconDefaults.letters(figure.getText()));
+				}
+			}
+		});
+		for (EReference reference : references.keySet()) {
+			FigureDesign shared = ofClass.get(reference);
+			if (!figures.containsKey(reference)) {
+				if (shared == null || !taken.add(IconDefaults.key(shared))) {
+					String own = IconDefaults.letters(reference.getName(), taken);
+					taken.add(own);
+					shared = IconDefaults.letters(own);
+				}
+				figures.put(reference, shared);
+			}
+		}
+		return figures;
+	}
+
+	/** Puts a generated design where there is neither an image nor a design, or an older generated one. */
+	private void replace(VernacularModel file, EReference reference, FeatureIcons entry,
+			Function<FeatureIcons, String> image, Function<FeatureIcons, IconDesign> now,
+			BiConsumer<FeatureIcons, IconDesign> set, IconDesign design) {
+		IconDesign had = entry == null ? null : now.apply(entry);
+		if (had == null ? entry != null && !blank(image.apply(entry))
+				: !had.isGenerated() || EcoreUtil.equals(had, design)) {
+			return;
+		}
+		FeatureIcons changing = entry;
+		if (changing == null) {
+			EClass owner = reference.getEContainingClass();
+			ClassIcons ofClass = entry(file, owner);
+			if (ofClass == null) {
+				ofClass = VernacularFactory.eINSTANCE.createClassIcons();
+				ofClass.setName(owner.getName());
+				file.getIcons().add(ofClass);
+			}
+			changing = VernacularFactory.eINSTANCE.createFeatureIcons();
+			changing.setName(reference.getName());
+			ofClass.getFeatures().add(changing);
+		}
+		set.accept(changing, design);
+		changed.add(file);
+	}
+
+	/** The design of a class's icon, if it is one of these and has a figure. */
+	private IconDesign designOf(EClass eClass, Set<EClass> classes) {
+		if (!classes.contains(eClass)) {
+			return null;
+		}
+		IconDesign design = null;
+		for (VernacularModel file : files) {
+			ClassIcons entry = packageOf(file) == eClass.getEPackage() ? entry(file, eClass) : null;
+			if (entry != null && (entry.getIcon() != null || !blank(entry.getImage()))) {
+				design = entry.getIcon();
+			}
+		}
+		return design == null || design.getFigure() == null || IconDefaults.key(design.getFigure()) == null ? null : design;
+	}
+
+	/** The color of what a reference holds: its class's, or of the first of its class's subclasses. */
+	private static IconDefaults.Shade shadeOf(EReference reference, Map<EClass, IconDefaults.Shade> shades,
+			String color) {
+		EClass type = reference.getEReferenceType();
+		if (shades.containsKey(type)) {
+			return shades.get(type);
+		}
+		for (EPackage ePackage : packagesOf(shades.keySet())) {
+			for (var classifier : ePackage.getEClassifiers()) {
+				if (classifier instanceof EClass eClass && shades.containsKey(eClass) && type.isSuperTypeOf(eClass)) {
+					return shades.get(eClass);
+				}
+			}
+		}
+		return new IconDefaults.Shade(color, 0);
+	}
+
+	private static Set<EPackage> packagesOf(Set<EClass> classes) {
+		Set<EPackage> packages = new LinkedHashSet<>();
+		classes.forEach(each -> packages.add(each.getEPackage()));
+		return packages;
+	}
+
 	/** Gives each design without an image the image that is made from it. */
 	private void addImages() {
 		for (VernacularModel file : files) {
+			List<IconHolder> holders = IconHolder.of(file);
 			Set<String> used = new HashSet<>();
-			for (ClassIcons entry : file.getIcons()) {
-				used.add(entry.getImage());
-				entry.getDecorators().forEach(decorator -> used.add(decorator.getImage()));
-			}
-			for (ClassIcons entry : file.getIcons()) {
-				if (entry.getIcon() != null && blank(entry.getImage())) {
-					entry.setImage(unused(file, entry.getName(), used));
+			holders.forEach(holder -> used.add(holder.getImage()));
+			for (IconHolder holder : holders) {
+				if (holder.getDesign() != null && blank(holder.getImage())) {
+					holder.setImage(unused(file, holder.name(), used));
 					changed.add(file);
-				}
-				for (DecoratorSettings decorator : entry.getDecorators()) {
-					if (decorator.getIcon() != null && blank(decorator.getImage())) {
-						decorator.setImage(unused(file, entry.getName() + "-decorator", used));
-						changed.add(file);
-					}
 				}
 			}
 		}
@@ -223,8 +382,8 @@ public final class IconSet {
 			String image = FOLDER + "/" + name + (i == 1 ? "" : "-" + i) + EXTENSION;
 			URI uri = resolve(file, image);
 			// Files in one folder share its icons folder, and a drawing somebody made may have the name.
-			boolean elsewhere = files.stream().filter(each -> each != file).flatMap(each -> each.getIcons().stream()
-					.map(entry -> resolve(each, entry.getImage()))).anyMatch(uri::equals);
+			boolean elsewhere = files.stream().filter(each -> each != file).anyMatch(each -> IconHolder.of(each).stream()
+					.anyMatch(holder -> uri.equals(resolve(each, holder.getImage()))));
 			if (!elsewhere && !made(uri) && used.add(image)) {
 				return image;
 			}
@@ -262,19 +421,31 @@ public final class IconSet {
 		Map<URI, String> images = new LinkedHashMap<>();
 		for (VernacularModel file : files) {
 			EPackage ePackage = packageOf(file);
-			for (ClassIcons entry : file.getIcons()) {
-				if (entry.getIcon() != null && ePackage != null
-						&& !(ePackage.getEClassifier(entry.getName()) instanceof EClass)) {
-					problems.add(entry.getName() + " has an icon design, but there is no such class");
+			Set<String> gone = new HashSet<>();
+			for (IconHolder holder : IconHolder.of(file)) {
+				String target = holder.getDesign() == null || ePackage == null ? null : gone(holder.settings(), ePackage);
+				if (target != null && gone.add(target)) {
+					problems.add(target);
 				}
-				render(file, entry.getName() + "'s icon", entry.getIcon(), entry.getImage(), colors, images, problems);
-				for (DecoratorSettings decorator : entry.getDecorators()) {
-					render(file, entry.getName() + "'s decorator when " + decorator.getCondition(), decorator.getIcon(),
-							decorator.getImage(), colors, images, problems);
-				}
+				render(file, holder.what(), holder.getDesign(), holder.getImage(), colors, images, problems);
 			}
 		}
 		return images;
+	}
+
+	/** What is missing from the model that a setting with a design is about, or {@code null} if it is there. */
+	private static String gone(EObject settings, EPackage ePackage) {
+		EObject entry = settings;
+		while (!(entry instanceof ClassEntry)) {
+			entry = entry.eContainer();
+		}
+		String name = ((ClassEntry) entry).getName();
+		if (!(ePackage.getEClassifier(name) instanceof EClass eClass)) {
+			return name + " has an icon design, but there is no such class";
+		}
+		return settings instanceof FeatureIcons feature && eClass.getEStructuralFeature(feature.getName()) == null
+				? name + "." + feature.getName() + " has an icon design, but there is no such feature"
+				: null;
 	}
 
 	private void render(VernacularModel file, String what, IconDesign design, String image, IconColors colors,
@@ -409,6 +580,23 @@ public final class IconSet {
 			}
 		}
 		return found;
+	}
+
+	/** The last file that has an entry for the reference's icons, or else for its class's, or the package's first. */
+	private VernacularModel fileOf(EReference reference, EPackage ePackage, VernacularModel first) {
+		VernacularModel found = null;
+		for (VernacularModel each : files) {
+			if (packageOf(each) == ePackage && entry(each, reference) != null) {
+				found = each;
+			}
+		}
+		return found != null ? found : fileOf(reference.getEContainingClass(), ePackage, first);
+	}
+
+	private static FeatureIcons entry(VernacularModel file, EReference reference) {
+		ClassIcons entry = entry(file, reference.getEContainingClass());
+		return entry == null ? null : entry.getFeatures().stream()
+				.filter(each -> reference.getName().equals(each.getName())).findFirst().orElse(null);
 	}
 
 	private static boolean isMapEntry(EClass eClass) {

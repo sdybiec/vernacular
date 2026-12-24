@@ -52,6 +52,7 @@ export const BASE_STYLE = `
 .label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .icon { position: relative; display: inline-block; width: 16px; height: 16px; flex: none; }
 .icon img { width: 16px; height: 16px; }
+.icon img.grayed { filter: grayscale(1); opacity: 0.5; }
 .icon img.decoration { position: absolute; width: 8px; height: 8px; }
 .decoration.topLeft { top: -1px; left: -1px; }
 .decoration.topRight { top: -1px; right: -1px; }
@@ -228,6 +229,44 @@ export function objectLabel(model: VernacularDocument, object: EObject): HTMLEle
     label.title = tooltip;
   }
   return label;
+}
+
+/** Images found to have no `-disabled` one beside them, which are grayed instead. */
+const withoutDisabled = new Set<string>();
+
+/**
+ * An icon that isn't an object's: a group's, a menu item's or a tool's. A disabled one is the image made for that,
+ * `NAME-disabled.svg` beside `NAME.svg`, if there is one, and otherwise the same image in grays.
+ */
+export function plainIcon(image: string, disabled = false): HTMLElement {
+  const img = el("img", { src: image, alt: "" });
+  const other = disabled ? disabledImage(image) : null;
+  if (disabled && (other === null || withoutDisabled.has(image))) {
+    img.classList.add("grayed");
+  } else if (other !== null) {
+    img.addEventListener("error", () => {
+      withoutDisabled.add(image);
+      img.classList.add("grayed");
+      img.src = image;
+    }, { once: true });
+    img.src = other;
+  }
+  return el("span", { class: "icon", "aria-hidden": "true" }, img);
+}
+
+/** The address an image's disabled one would have, or null for an image that is no file, such as a data URL. */
+function disabledImage(image: string): string | null {
+  const parts = /^(?!data:|blob:)([^?#]*[^/?#])(\.[a-z0-9]+)([?#].*)?$/i.exec(image);
+  return parts === null ? null : `${parts[1]}-disabled${parts[2]}${parts[3] ?? ""}`;
+}
+
+/** What a menu item shows: its label, after its icon or the space for one if any of the menu's items has one. */
+export function menuItemContent(label: string, image: string | null, reason: string | null, icons: boolean): (Node | string)[] {
+  if (!icons) {
+    return [label];
+  }
+  return [el("span", { class: "label" },
+    image === null ? el("span", { class: "icon", "aria-hidden": "true" }) : plainIcon(image, reason !== null), el("span", {}, label))];
 }
 
 /** The words a severity is announced by. */

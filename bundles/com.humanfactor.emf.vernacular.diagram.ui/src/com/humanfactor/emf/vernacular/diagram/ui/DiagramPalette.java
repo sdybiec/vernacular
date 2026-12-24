@@ -30,6 +30,7 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
+import com.humanfactor.emf.vernacular.edit.ui.MenuImages;
 
 /**
  * A diagram's palette: the selection and marquee tools, an Objects drawer with
@@ -64,7 +65,8 @@ final class DiagramPalette {
 				String name = DisplayNames.name(eClass);
 				boolean repeated = nodes.stream().filter(other -> other.objectClass() == eClass).count() > 1;
 				String owner = DisplayNames.name(reference.getEContainingClass());
-				ImageDescriptor icon = icon(labels, eClass);
+				ImageDescriptor icon = node.toolImage() != null ? MenuImages.descriptor(node.toolImage())
+						: icon(labels, eClass);
 				drawer.add(new CreationToolEntry(repeated ? name + " in " + owner : name,
 						"Creates " + article(name) + " in " + article(owner) + "'s "
 								+ DisplayNames.name(reference).toLowerCase(),
@@ -80,10 +82,11 @@ final class DiagramPalette {
 				String reference = DisplayNames.name(edge.reference());
 				boolean repeated = edges.stream()
 						.filter(other -> DisplayNames.name(other.reference()).equals(reference)).count() > 1;
+				ImageDescriptor icon = MenuImages.descriptor(edge.toolImage());
 				drawer.add(new ConnectionCreationToolEntry(repeated ? source + " " + reference : reference,
 						"Connects " + article(source) + " to its "
 								+ reference.toLowerCase(),
-						factory(edge), null, null));
+						factory(edge), icon, icon));
 			}
 			root.add(drawer);
 		}

@@ -133,6 +133,9 @@ class FileRenamesTest {
 		DecoratorSettings decorator = FILES.createDecoratorSettings();
 		decorator.setCondition("not lost and pageCount or $pageCount = pageCount");
 		icons(file, "Book").getDecorators().add(decorator);
+		var shown = FILES.createFeatureIcons();
+		shown.setName("pageCount");
+		icons(file, "Book").getFeatures().add(shown);
 		ActionSettings action = FILES.createActionSettings();
 		action.setValues("pageCount = 0, lost = true");
 		action.setCondition("any author.books: pageCount");
@@ -142,6 +145,7 @@ class FileRenamesTest {
 
 		assertEquals("not lost and pages or $pageCount = pageCount", decorator.getCondition());
 		assertEquals("pages = 0, lost = true", action.getValues());
+		assertEquals("pages", shown.getName());
 		assertEquals("any author.books: pages", action.getCondition());
 	}
 

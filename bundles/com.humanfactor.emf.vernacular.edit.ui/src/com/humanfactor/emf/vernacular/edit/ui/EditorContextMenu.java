@@ -30,7 +30,6 @@ import org.eclipse.emf.edit.ui.action.CutAction;
 import org.eclipse.emf.edit.ui.action.PasteAction;
 import org.eclipse.emf.edit.ui.action.RedoAction;
 import org.eclipse.emf.edit.ui.action.UndoAction;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuListener;
@@ -320,9 +319,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 				&& domain instanceof AdapterFactoryEditingDomain adapterDomain) {
 			Object image = new AdapterFactoryItemDelegator(adapterDomain.getAdapterFactory())
 					.getImage(parameter.getValue());
-			if (image != null) {
-				action.setImageDescriptor(ExtendedImageRegistry.INSTANCE.getImageDescriptor(image));
-			}
+			MenuImages.set(action, image);
 		}
 		return action;
 	}

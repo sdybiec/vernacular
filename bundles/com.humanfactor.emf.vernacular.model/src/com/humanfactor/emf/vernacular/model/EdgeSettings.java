@@ -38,6 +38,8 @@ import org.eclipse.emf.ecore.EReference;
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getArrow <em>Arrow</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getForeground <em>Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getStyles <em>Styles</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolImage <em>Tool Image</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings()
@@ -292,5 +294,55 @@ public interface EdgeSettings extends EObject {
 	 * @generated
 	 */
 	EList<StyleSettings> getStyles();
+
+	/**
+	 * Returns the value of the '<em><b>Tool Image</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The icon of the palette's tool for connecting nodes with this reference, as a path relative to the Vernacular model file or a URI.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tool Image</em>' attribute.
+	 * @see #setToolImage(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_ToolImage()
+	 * @model
+	 * @generated
+	 */
+	String getToolImage();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolImage <em>Tool Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tool Image</em>' attribute.
+	 * @see #getToolImage()
+	 * @generated
+	 */
+	void setToolImage(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Tool Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The design that the tool's image is made from. An image without one was made elsewhere.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tool Icon</em>' containment reference.
+	 * @see #setToolIcon(IconDesign)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_ToolIcon()
+	 * @model containment="true"
+	 * @generated
+	 */
+	IconDesign getToolIcon();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolIcon <em>Tool Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tool Icon</em>' containment reference.
+	 * @see #getToolIcon()
+	 * @generated
+	 */
+	void setToolIcon(IconDesign value);
 
 } // EdgeSettings

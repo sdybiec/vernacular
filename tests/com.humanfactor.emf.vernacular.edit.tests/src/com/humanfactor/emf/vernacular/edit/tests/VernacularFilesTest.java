@@ -69,6 +69,11 @@ import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.PreferenceKind;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
+import com.humanfactor.emf.vernacular.model.ActionSettings;
+import com.humanfactor.emf.vernacular.model.DiagramSettings;
+import com.humanfactor.emf.vernacular.model.NodeSettings;
+import com.humanfactor.emf.vernacular.model.EdgeSettings;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.WizardPage;
@@ -410,6 +415,72 @@ class VernacularFilesTest {
 		assertEquals(decorators.get(0).decoration(), decorators.get(0).apply(priced));
 		assertEquals("coded.png", Presentation.fromAnnotations().image(item, "coded.png").getImage(product)
 				.imageOf(priced), "code wins over files");
+	}
+
+	@Test
+	void groupsPartitionsActionsAndToolsHaveImages() throws IOException {
+		reference(product, "substitute", product, false);
+		Files.createDirectories(folder.resolve("icons"));
+		for (String each : List.of("group", "partition", "action", "node", "edge")) {
+			Files.write(folder.resolve("icons/" + each + ".png"), new byte[] { 1 });
+		}
+		VernacularModel model = file("1.2.0");
+		FeatureIcons shown = feature(icons(model, "Store").getFeatures(), "products", FILES::createFeatureIcons);
+		shown.setImage("icons/group.png");
+		shown.setPartitionImage("icons/partition.png");
+		ActionSettings action = FILES.createActionSettings();
+		action.setLabel("Give Away");
+		action.setValues("price = 0");
+		action.setImage("icons/action.png");
+		actions(model, "Product").getActions().add(action);
+		DiagramSettings diagram = FILES.createDiagramSettings();
+		diagram.setName("Stock");
+		NodeSettings node = FILES.createNodeSettings();
+		node.setPath("products");
+		node.setToolImage("icons/node.png");
+		diagram.getNodes().add(node);
+		EdgeSettings edge = FILES.createEdgeSettings();
+		edge.setSource("Product");
+		edge.setReference("substitute");
+		edge.setToolImage("icons/edge.png");
+		diagram.getEdges().add(edge);
+		entry(model.getDiagrams(), "Store", FILES::createClassDiagrams).getDiagrams().add(diagram);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFiles.load(shop, saved);
+
+		Presentation presentation = Presentation.fromAnnotations();
+		assertEquals(URI.createURI("icons/group.png").resolve(saved), presentation.getGroupImage(products));
+		assertEquals(URI.createURI("icons/partition.png").resolve(saved), presentation.getPartitionImage(products));
+		assertEquals(null, presentation.getGroupImage(suppliers));
+		assertEquals("coded.png", presentation.groupImage(products, "coded.png").getGroupImage(products), "code wins");
+		FileSettings settings = FileSettings.of(shop);
+		assertEquals(URI.createURI("icons/action.png").resolve(saved), settings.getActions(product).get(0).getImage());
+		var made = settings.getDiagrams(store).get(0);
+		assertEquals(URI.createURI("icons/node.png").resolve(saved), made.nodes().get(0).toolImage());
+		assertEquals(URI.createURI("icons/edge.png").resolve(saved), made.edges().get(0).toolImage());
+	}
+
+	@Test
+	void imagesOfNoGroupAndMissingOnesAreReported() throws IOException {
+		VernacularModel model = file("1.2.0");
+		feature(icons(model, "Store").getFeatures(), "featured", FILES::createFeatureIcons).setImage("icons/group.png");
+		feature(icons(model, "Store").getFeatures(), "products", FILES::createFeatureIcons)
+				.setPartitionImage("icons/partition.png");
+		ActionSettings action = FILES.createActionSettings();
+		action.setLabel("Give Away");
+		action.setValues("price = 0");
+		action.setImage("icons/action.png");
+		actions(model, "Product").getActions().add(action);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFileException e = assertThrows(VernacularFileException.class,
+				() -> VernacularFiles.load(shop, saved));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertEquals(3, messages.size(), messages.toString());
+		assertEquals("Store.featured: only many-valued containment references have groups and partitions to give an icon",
+				messages.get(0));
+		assertTrue(messages.get(1).startsWith("Store.products's partition image: there is no image at "), messages.get(1));
+		assertTrue(messages.get(2).startsWith("Product's action 'Give Away''s image: there is no image at "),
+				messages.get(2));
 	}
 
 	@Test

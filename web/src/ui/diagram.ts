@@ -51,7 +51,7 @@ import {
 import type { DiagramContent, DiagramDefinition, DiagramEdge, DiagramNode, NodeShape, Style } from "../diagrams.ts";
 import type { DocumentChange, NewChild, VernacularDocument } from "../document.ts";
 import { decorationsOf } from "../offline.ts";
-import { attempt, el, moveIndex, VernacularElement } from "./base.ts";
+import { attempt, el, menuItemContent, moveIndex, VernacularElement } from "./base.ts";
 import { deleteSelection } from "./delete.ts";
 import { NewObjectElement } from "./new-object.ts";
 
@@ -90,6 +90,7 @@ type MenuTarget =
 
 interface MenuEntry {
   readonly label: string;
+  readonly image?: string | null;
   readonly reason: string | null;
   readonly run: () => void;
 }
@@ -1090,8 +1091,10 @@ svg:focus { outline: none; }
   /** The palette: Select, then the Objects tools and the Lines tools; arrow keys move between them. */
   #paletteElement(palette: Palette): HTMLElement {
     const element = el("div", { class: "palette", role: "toolbar", "aria-label": "Palette", "aria-orientation": "vertical" });
+    const icons = [...palette.objects, ...palette.lines].some((tool) => tool.image !== null);
     const button = (label: string, title: string, tool: DiagramTool | null) => {
-      const each = el("button", { type: "button", title, "aria-pressed": "false" }, label);
+      const each = el("button", { type: "button", title, "aria-pressed": "false" },
+        ...menuItemContent(label, tool?.image ?? null, null, icons));
       (each as unknown as { tool: DiagramTool | null }).tool = tool;
       each.addEventListener("click", () => {
         const current = this.#tool;
@@ -1155,6 +1158,7 @@ svg:focus { outline: none; }
       for (const child of model.newChildren(owner)) {
         entries.push({
           label: `New ${child.label}`,
+          image: presentation.classImage(child.eClass),
           reason: readOnly,
           run: () => this.#create(owner, child, target.kind === "canvas" ? point : null),
         });
@@ -1165,6 +1169,7 @@ svg:focus { outline: none; }
       for (const action of model.actionsFor(objects)) {
         entries.push({
           label: action.label,
+          image: action.image,
           reason: action.needsArguments ? "Run it from the navigator, which asks for its arguments." : action.whyDisabled(objects),
           run: () => void attempt(() => model.run(action, objects), say),
         });
@@ -1205,6 +1210,7 @@ svg:focus { outline: none; }
       }
     };
     const items: HTMLElement[] = [];
+    const icons = entries.some((entry) => entry?.image);
     for (const entry of entries) {
       if (entry === null) {
         menu.append(el("div", { role: "separator" }));
@@ -1216,7 +1222,7 @@ svg:focus { outline: none; }
         tabindex: -1,
         "aria-disabled": reason !== null ? "true" : null,
         title: reason,
-      }, entry.label);
+      }, ...menuItemContent(entry.label, entry.image ?? null, reason, icons));
       const run = () => {
         if (reason !== null) {
           return;

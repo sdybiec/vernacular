@@ -93,6 +93,13 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassIcons/image"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassIcons/decorators"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassIcons/icon"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassIcons/features"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//FeatureIcons">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureIcons/image"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureIcons/icon"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureIcons/partitionImage"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureIcons/partitionIcon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ClassNavigation">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/hidden"/>
@@ -138,6 +145,8 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/label"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/values"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/condition"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/image"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ActionSettings/icon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//FilterSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FilterSettings/name"/>
@@ -226,6 +235,8 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/background"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/styles"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/nodes"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/toolImage"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/toolIcon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//EdgeSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/source"/>
@@ -238,6 +249,8 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/arrow"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/foreground"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/styles"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/toolImage"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/toolIcon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//StyleSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/condition"/>

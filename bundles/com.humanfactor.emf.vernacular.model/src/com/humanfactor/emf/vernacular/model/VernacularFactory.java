@@ -65,6 +65,15 @@ public interface VernacularFactory extends EFactory {
 	ClassIcons createClassIcons();
 
 	/**
+	 * Returns a new object of class '<em>Feature Icons</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Icons</em>'.
+	 * @generated
+	 */
+	FeatureIcons createFeatureIcons();
+
+	/**
 	 * Returns a new object of class '<em>Class Navigation</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

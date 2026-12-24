@@ -103,3 +103,51 @@ test("the root shows above each tab's lists when the model file says so", async 
   await page.getByRole("tab", { name: "Holdings" }).click();
   assert.equal(await rows.count(), 1, "and it stays closed");
 });
+
+test("groups, menu items and tools show their icons, and disabled ones the image made for that or grays", async () => {
+  const page = await librarianPage();
+  const asked: string[] = [];
+  await page.route("http://localhost/pictures/**", (route) => {
+    const name = route.request().url().split("/pictures/")[1];
+    asked.push(name);
+    return ["file.svg", "file-disabled.svg", "books.svg", "some.svg", "author.svg", "plain.svg"].includes(name)
+      ? route.fulfill({ contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><rect width="16" height="16"/></svg>' })
+      : route.fulfill({ status: 404 });
+  });
+  const url = (name: string) => `http://localhost/pictures/${name}`;
+  const icons = `  <icons name="Library">
+    <features name="books" image="${url("books.svg")}" partitionImage="${url("some.svg")}"/>
+  </icons>
+`;
+  assert.deepEqual(await change(page,
+    ['  <icons name="Book">', `${icons}  <icons name="Book">`],
+    ["      <references>writers</references>", "      <references>writers</references>\n      <references>books</references>"],
+    ['<actions label="File Under Science"', `<actions label="Lose" values="pages = 0" condition="no title" image="${url("plain.svg")}"/>\n    <actions label="File Under Science" image="${url("file.svg")}"`],
+    ['<edges source="Book"', `<edges toolImage="${url("author.svg")}" source="Book"`]), []);
+  const image = (within: ReturnType<Page["locator"]>) => within.locator(".icon img").first();
+
+  // The People tab has two references now, so each has its group node.
+  const group = page.getByRole("treeitem", { name: "Books", exact: true });
+  assert.equal(await image(group).getAttribute("src"), url("books.svg"));
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  const partition = page.getByRole("treeitem", { name: "E", exact: true });
+  assert.equal(await image(partition).getAttribute("src"), url("some.svg"));
+  await partition.click();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("treeitem", { name: "Emma by Austen" }).click({ button: "right" });
+  const file = page.getByRole("menuitem", { name: "File Under Science" });
+  assert.equal(await image(file).getAttribute("src"), url("file.svg"));
+  const lose = page.getByRole("menuitem", { name: "Lose" });
+  assert.equal(await lose.getAttribute("aria-disabled"), "true");
+  await lose.locator("img.grayed").waitFor();
+  assert.equal(await image(lose).getAttribute("src"), url("plain.svg"), "there is no plain-disabled.svg");
+  await file.click();
+
+  // Filing it under Science disables the action.
+  await page.getByRole("treeitem", { name: "Emma by Austen" }).click({ button: "right" });
+  assert.equal(await image(file).getAttribute("src"), url("file-disabled.svg"));
+  assert.equal(await file.locator("img.grayed").count(), 0);
+  await lose.locator("img.grayed").waitFor();
+  assert.equal(asked.filter((name) => name === "plain-disabled.svg").length, 1, "looked for once");
+  await page.keyboard.press("Escape");
+});

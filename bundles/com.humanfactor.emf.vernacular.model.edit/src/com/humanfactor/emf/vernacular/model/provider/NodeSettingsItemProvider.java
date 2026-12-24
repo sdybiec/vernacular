@@ -79,6 +79,7 @@ public class NodeSettingsItemProvider
 			addHeightPropertyDescriptor(object);
 			addForegroundPropertyDescriptor(object);
 			addBackgroundPropertyDescriptor(object);
+			addToolImagePropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -282,6 +283,28 @@ public class NodeSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Tool Image feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addToolImagePropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_NodeSettings_toolImage_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_NodeSettings_toolImage_feature", "_UI_NodeSettings_type"),
+				 VernacularPackage.Literals.NODE_SETTINGS__TOOL_IMAGE,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This specifies how to implement {@link #getChildren} and is used to deduce an appropriate feature for an
 	 * {@link org.eclipse.emf.edit.command.AddCommand}, {@link org.eclipse.emf.edit.command.RemoveCommand} or
 	 * {@link org.eclipse.emf.edit.command.MoveCommand} in {@link #createCommand}.
@@ -295,6 +318,7 @@ public class NodeSettingsItemProvider
 			super.getChildrenFeatures(object);
 			childrenFeatures.add(VernacularPackage.Literals.NODE_SETTINGS__STYLES);
 			childrenFeatures.add(VernacularPackage.Literals.NODE_SETTINGS__NODES);
+			childrenFeatures.add(VernacularPackage.Literals.NODE_SETTINGS__TOOL_ICON);
 		}
 		return childrenFeatures;
 	}
@@ -358,10 +382,12 @@ public class NodeSettingsItemProvider
 			case VernacularPackage.NODE_SETTINGS__HEIGHT:
 			case VernacularPackage.NODE_SETTINGS__FOREGROUND:
 			case VernacularPackage.NODE_SETTINGS__BACKGROUND:
+			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 			case VernacularPackage.NODE_SETTINGS__NODES:
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
 		}
@@ -388,6 +414,11 @@ public class NodeSettingsItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.NODE_SETTINGS__NODES,
 				 VernacularFactory.eINSTANCE.createNodeSettings()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.NODE_SETTINGS__TOOL_ICON,
+				 VernacularFactory.eINSTANCE.createIconDesign()));
 	}
 
 	/**

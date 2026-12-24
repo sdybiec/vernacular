@@ -39,6 +39,7 @@ import com.humanfactor.emf.vernacular.model.EnumLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FeatureLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.Field;
@@ -117,6 +118,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass classIconsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featureIconsEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -815,6 +823,66 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getClassIcons_Features() {
+		return (EReference)classIconsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeatureIcons() {
+		return featureIconsEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureIcons_Image() {
+		return (EAttribute)featureIconsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureIcons_Icon() {
+		return (EReference)featureIconsEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeatureIcons_PartitionImage() {
+		return (EAttribute)featureIconsEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getFeatureIcons_PartitionIcon() {
+		return (EReference)featureIconsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getClassNavigation() {
 		return classNavigationEClass;
 	}
@@ -1167,6 +1235,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EAttribute getActionSettings_Condition() {
 		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getActionSettings_Image() {
+		return (EAttribute)actionSettingsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getActionSettings_Icon() {
+		return (EReference)actionSettingsEClass.getEStructuralFeatures().get(5);
 	}
 
 	/**
@@ -1915,6 +2003,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getNodeSettings_ToolImage() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getNodeSettings_ToolIcon() {
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getEdgeSettings() {
 		return edgeSettingsEClass;
 	}
@@ -2017,6 +2125,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EReference getEdgeSettings_Styles() {
 		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getEdgeSettings_ToolImage() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getEdgeSettings_ToolIcon() {
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
 	/**
@@ -2546,6 +2674,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(classIconsEClass, CLASS_ICONS__IMAGE);
 		createEReference(classIconsEClass, CLASS_ICONS__DECORATORS);
 		createEReference(classIconsEClass, CLASS_ICONS__ICON);
+		createEReference(classIconsEClass, CLASS_ICONS__FEATURES);
+
+		featureIconsEClass = createEClass(FEATURE_ICONS);
+		createEAttribute(featureIconsEClass, FEATURE_ICONS__IMAGE);
+		createEReference(featureIconsEClass, FEATURE_ICONS__ICON);
+		createEAttribute(featureIconsEClass, FEATURE_ICONS__PARTITION_IMAGE);
+		createEReference(featureIconsEClass, FEATURE_ICONS__PARTITION_ICON);
 
 		classNavigationEClass = createEClass(CLASS_NAVIGATION);
 		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__HIDDEN);
@@ -2591,6 +2726,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__LABEL);
 		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__VALUES);
 		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__CONDITION);
+		createEAttribute(actionSettingsEClass, ACTION_SETTINGS__IMAGE);
+		createEReference(actionSettingsEClass, ACTION_SETTINGS__ICON);
 
 		filterSettingsEClass = createEClass(FILTER_SETTINGS);
 		createEAttribute(filterSettingsEClass, FILTER_SETTINGS__NAME);
@@ -2683,6 +2820,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__BACKGROUND);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__STYLES);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__NODES);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL_IMAGE);
+		createEReference(nodeSettingsEClass, NODE_SETTINGS__TOOL_ICON);
 
 		edgeSettingsEClass = createEClass(EDGE_SETTINGS);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__SOURCE);
@@ -2695,6 +2834,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__ARROW);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__FOREGROUND);
 		createEReference(edgeSettingsEClass, EDGE_SETTINGS__STYLES);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL_IMAGE);
+		createEReference(edgeSettingsEClass, EDGE_SETTINGS__TOOL_ICON);
 
 		styleSettingsEClass = createEClass(STYLE_SETTINGS);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__CONDITION);
@@ -2783,6 +2924,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		classLanguageEClass.getESuperTypes().add(this.getClassEntry());
 		featureLanguageEClass.getESuperTypes().add(this.getFeatureEntry());
 		classIconsEClass.getESuperTypes().add(this.getClassEntry());
+		featureIconsEClass.getESuperTypes().add(this.getFeatureEntry());
 		classNavigationEClass.getESuperTypes().add(this.getClassEntry());
 		featureNavigationEClass.getESuperTypes().add(this.getFeatureEntry());
 		classFormsEClass.getESuperTypes().add(this.getClassEntry());
@@ -2835,6 +2977,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getClassIcons_Image(), ecorePackage.getEString(), "image", null, 0, 1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassIcons_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getClassIcons_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getClassIcons_Features(), this.getFeatureIcons(), null, "features", null, 0, -1, ClassIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featureIconsEClass, FeatureIcons.class, "FeatureIcons", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeatureIcons_Image(), ecorePackage.getEString(), "image", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureIcons_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getFeatureIcons_PartitionImage(), ecorePackage.getEString(), "partitionImage", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureIcons_PartitionIcon(), this.getIconDesign(), null, "partitionIcon", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classNavigationEClass, ClassNavigation.class, "ClassNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassNavigation_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2880,6 +3029,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getActionSettings_Label(), ecorePackage.getEString(), "label", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getActionSettings_Values(), ecorePackage.getEString(), "values", null, 1, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getActionSettings_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getActionSettings_Image(), ecorePackage.getEString(), "image", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getActionSettings_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, ActionSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(filterSettingsEClass, FilterSettings.class, "FilterSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getFilterSettings_Name(), ecorePackage.getEString(), "name", null, 1, 1, FilterSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2972,6 +3123,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getNodeSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_ToolImage(), ecorePackage.getEString(), "toolImage", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getNodeSettings_ToolIcon(), this.getIconDesign(), null, "toolIcon", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(edgeSettingsEClass, EdgeSettings.class, "EdgeSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getEdgeSettings_Source(), ecorePackage.getEString(), "source", null, 1, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -2984,6 +3137,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getEdgeSettings_Arrow(), this.getArrowStyle(), "arrow", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEdgeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_ToolImage(), ecorePackage.getEString(), "toolImage", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getEdgeSettings_ToolIcon(), this.getIconDesign(), null, "toolIcon", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(styleSettingsEClass, StyleSettings.class, "StyleSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getStyleSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -3306,6 +3461,42 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The design that the image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
+		  (getClassIcons_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "What the group and partition nodes of the class\'s references look like."
+		   });
+		addAnnotation
+		  (featureIconsEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What the nodes that hold a many-valued containment reference\'s values look like in the navigator."
+		   });
+		addAnnotation
+		  (getFeatureIcons_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon of the reference\'s group node, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getFeatureIcons_Icon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the image is made from. An image without one was made elsewhere."
+		   });
+		addAnnotation
+		  (getFeatureIcons_PartitionImage(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon of the partitions the reference\'s values are split into, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getFeatureIcons_PartitionIcon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the partitions\' image is made from. An image without one was made elsewhere."
+		   });
+		addAnnotation
 		  (classNavigationEClass,
 		   source,
 		   new String[] {
@@ -3472,6 +3663,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "A decorator condition every selected object must meet for the action to be enabled, such as not lost; always enabled if not given."
+		   });
+		addAnnotation
+		  (getActionSettings_Image(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon beside the action in menus, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getActionSettings_Icon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
 		  (filterSettingsEClass,
@@ -3786,6 +3989,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Nodes nested inside this one, in a compartment, with paths from its object."
 		   });
 		addAnnotation
+		  (getNodeSettings_ToolImage(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon of the palette\'s tool for creating these objects, as a path relative to the Vernacular model file or a URI; their class\'s icon if not given."
+		   });
+		addAnnotation
+		  (getNodeSettings_ToolIcon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the tool\'s image is made from. An image without one was made elsewhere."
+		   });
+		addAnnotation
 		  (edgeSettingsEClass,
 		   source,
 		   new String[] {
@@ -3850,6 +4065,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Changes to the style while a condition, read on the source object, holds; later ones win."
+		   });
+		addAnnotation
+		  (getEdgeSettings_ToolImage(),
+		   source,
+		   new String[] {
+			   "documentation", "The icon of the palette\'s tool for connecting nodes with this reference, as a path relative to the Vernacular model file or a URI."
+		   });
+		addAnnotation
+		  (getEdgeSettings_ToolIcon(),
+		   source,
+		   new String[] {
+			   "documentation", "The design that the tool\'s image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
 		  (styleSettingsEClass,

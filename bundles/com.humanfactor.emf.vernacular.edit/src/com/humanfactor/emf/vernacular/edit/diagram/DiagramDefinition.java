@@ -182,6 +182,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		private final ModelPath path;
 		private EClass type;
 		private Boolean tool;
+		private Object toolImage;
 		private Style style = Style.NONE;
 		private final List<String> conditions = new ArrayList<>();
 		private final List<Style> conditionStyles = new ArrayList<>();
@@ -219,6 +220,12 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			return this;
 		}
 
+		/** The icon of the palette's tool: anything EMF's image registry accepts, or {@code null} for the objects' class's icon. */
+		public NodeBuilder toolImage(Object image) {
+			this.toolImage = image;
+			return this;
+		}
+
 		public NodeBuilder style(Style value) {
 			this.style = Objects.requireNonNull(value, "style");
 			return this;
@@ -253,7 +260,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			for (int i = 0; i < conditions.size(); i++) {
 				styles.add(new ConditionalStyle(Condition.parse(objectClass, conditions.get(i)), conditionStyles.get(i)));
 			}
-			return new NodeDefinition(path, objectClass, tool, style, styles, nodes);
+			return new NodeDefinition(path, objectClass, tool, toolImage, style, styles, nodes);
 		}
 
 		@Override
@@ -268,6 +275,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		private final EClass source;
 		private final EReference reference;
 		private Boolean tool;
+		private Object toolImage;
 		private Style style = Style.NONE;
 		private final List<ConditionalStyle> styles = new ArrayList<>();
 
@@ -289,6 +297,12 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			return this;
 		}
 
+		/** The icon of the palette's tool: anything EMF's image registry accepts, or {@code null} for none. */
+		public EdgeBuilder toolImage(Object image) {
+			this.toolImage = image;
+			return this;
+		}
+
 		public EdgeBuilder style(Style value) {
 			this.style = Objects.requireNonNull(value, "style");
 			return this;
@@ -301,7 +315,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		}
 
 		private EdgeDefinition build() {
-			return new EdgeDefinition(source, reference, tool, style, styles);
+			return new EdgeDefinition(source, reference, tool, toolImage, style, styles);
 		}
 	}
 }

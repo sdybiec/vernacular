@@ -69,6 +69,7 @@ import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
@@ -401,6 +402,30 @@ final class FileChecker {
 		if (!entry.getDecorators().isEmpty()) {
 			checkDecorators(entry.getDecorators(), eClass);
 		}
+		features("icons", entry.getFeatures(), eClass, this::addIcons);
+	}
+
+	private void addIcons(FeatureIcons entry, EStructuralFeature feature) {
+		String name = feature.getEContainingClass().getName() + "." + feature.getName();
+		if (!(feature instanceof EReference reference && reference.isContainment() && reference.isMany())) {
+			error(entry, Literals.FEATURE_ENTRY__NAME,
+					name + ": only many-valued containment references have groups and partitions to give an icon");
+			return;
+		}
+		Object group = optionalImage(entry, Literals.FEATURE_ICONS__IMAGE, name + "'s group image", entry.getImage());
+		if (group != null) {
+			setting(() -> result.groupImages.put(feature, group));
+		}
+		Object partition = optionalImage(entry, Literals.FEATURE_ICONS__PARTITION_IMAGE, name + "'s partition image",
+				entry.getPartitionImage());
+		if (partition != null) {
+			setting(() -> result.partitionImages.put(feature, partition));
+		}
+	}
+
+	/** Resolves an image path as {@link #image} does, or returns {@code null} if there is none. */
+	private Object optionalImage(EObject about, EStructuralFeature feature, String where, String path) {
+		return blankToNull(path) == null ? null : image(about, feature, where, path);
 	}
 
 	private void addNavigation(ClassNavigation entry, EClass eClass) {
@@ -472,7 +497,8 @@ final class FileChecker {
 			}
 			try {
 				actions.add(SetValues.of(eClass, action.getId(), actionLabel, action.getValues(),
-						action.getCondition()));
+						action.getCondition()).withImage(optionalImage(action, Literals.ACTION_SETTINGS__IMAGE,
+								where + "'s image", action.getImage())));
 			} catch (IllegalArgumentException e) {
 				error(action, null, where + ": " + e.getMessage());
 			}
@@ -534,6 +560,8 @@ final class FileChecker {
 		if (settings.getTool() != null) {
 			node.tool(settings.getTool());
 		}
+		node.toolImage(optionalImage(settings, Literals.NODE_SETTINGS__TOOL_IMAGE,
+				"the image of the tool for " + quote(settings.getPath()), settings.getToolImage()));
 		at(settings, null);
 		node.style(Style.of().shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)))
 				.size(settings.getWidth(), settings.getHeight()).foreground(settings.getForeground())
@@ -552,6 +580,8 @@ final class FileChecker {
 		if (settings.getTool() != null) {
 			edge.tool(settings.getTool());
 		}
+		edge.toolImage(optionalImage(settings, Literals.EDGE_SETTINGS__TOOL_IMAGE,
+				"the image of the tool for " + quote(settings.getReference()), settings.getToolImage()));
 		at(settings, null);
 		edge.style(Style.of().lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)))
 				.lineWidth(settings.getLineWidth())

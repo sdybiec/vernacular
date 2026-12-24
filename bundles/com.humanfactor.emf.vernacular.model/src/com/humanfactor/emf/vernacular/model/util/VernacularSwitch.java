@@ -112,6 +112,13 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.FEATURE_ICONS: {
+				FeatureIcons featureIcons = (FeatureIcons)theEObject;
+				T result = caseFeatureIcons(featureIcons);
+				if (result == null) result = caseFeatureEntry(featureIcons);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case VernacularPackage.CLASS_NAVIGATION: {
 				ClassNavigation classNavigation = (ClassNavigation)theEObject;
 				T result = caseClassNavigation(classNavigation);
@@ -425,6 +432,21 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseClassIcons(ClassIcons object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Icons</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Icons</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeatureIcons(FeatureIcons object) {
 		return null;
 	}
 

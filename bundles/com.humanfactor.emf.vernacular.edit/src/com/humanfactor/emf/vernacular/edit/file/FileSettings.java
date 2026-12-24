@@ -75,6 +75,8 @@ public final class FileSettings {
 	final Map<EClass, List<WizardPage>> forms = new HashMap<>();
 	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
 	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
+	final Map<EStructuralFeature, Object> groupImages = new HashMap<>();
+	final Map<EStructuralFeature, Object> partitionImages = new HashMap<>();
 	final Map<EStructuralFeature, String> editors = new HashMap<>();
 	final Map<ENamedElement, String> names = new HashMap<>();
 	final Map<EClass, String> plurals = new HashMap<>();
@@ -232,6 +234,16 @@ public final class FileSettings {
 	/** How a many-valued containment reference's values are split into partitions. */
 	public Partitioning getPartitioning(EStructuralFeature feature) {
 		return partitionings.get(feature);
+	}
+
+	/** The icon of a many-valued containment reference's group node, as a URI resolved against the file. */
+	public Object getGroupImage(EStructuralFeature feature) {
+		return groupImages.get(feature);
+	}
+
+	/** The icon of a many-valued containment reference's partitions, as a URI resolved against the file. */
+	public Object getPartitionImage(EStructuralFeature feature) {
+		return partitionImages.get(feature);
 	}
 
 	/** The name of a feature's property editor. */

@@ -65,6 +65,7 @@ As an annotation, `actions` lists them separated by `;`:
 - The condition is a [decorator condition](../../developers/presentation/icons.md#icons-and-decorators) every selected object must
   meet; without one the action is always enabled.
 - The id is made from the label (`mark-as-lost`), or given with `id` in the file.
+- An `image` in the file is the [icon](icons.md#icons-and-decorators) beside it in menus; in code, `withImage` gives any action one.
 - Code wins over files, and files over annotations, for actions with the same id.
 
 An action becomes an Eclipse command, with a key binding and a place in the main menu or

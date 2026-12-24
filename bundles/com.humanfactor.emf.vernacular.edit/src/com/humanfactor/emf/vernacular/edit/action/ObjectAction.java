@@ -83,6 +83,7 @@ public final class ObjectAction {
 	private final int order;
 	private String undoLabel;
 	private boolean selectsAffected;
+	private Object image;
 	private EOperation operation;
 	/** What the action does without a command, if it doesn't change the model. */
 	private BiConsumer<? super EditingDomain, ? super List<EObject>> perform;
@@ -151,6 +152,7 @@ public final class ObjectAction {
 		copy.operation = operation;
 		copy.perform = perform;
 		copy.selectsAffected = selectsAffected;
+		copy.image = image;
 		return copy;
 	}
 
@@ -178,6 +180,23 @@ public final class ObjectAction {
 		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
 		copy.selectsAffected = true;
 		return copy;
+	}
+
+	/**
+	 * This action, with an icon beside it in menus.
+	 *
+	 * @param image anything EMF's image registry accepts, such as a URL or an
+	 *              EMF URI, or {@code null} for none
+	 */
+	public ObjectAction withImage(Object image) {
+		ObjectAction copy = copy(selection, visible, disabledReason, forOne, forSeveral, group, submenu, order);
+		copy.image = image;
+		return copy;
+	}
+
+	/** The action's icon, or {@code null} if it has none. */
+	public Object getImage() {
+		return image;
 	}
 
 	/** Whether what the action's command affected is selected afterwards. */

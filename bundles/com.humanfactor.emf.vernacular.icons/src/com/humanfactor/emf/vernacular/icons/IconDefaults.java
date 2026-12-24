@@ -20,15 +20,17 @@ import java.util.Map;
 import java.util.Set;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.IconDesign;
+import com.humanfactor.emf.vernacular.model.IconShape;
 import com.humanfactor.emf.vernacular.model.Palette;
 import com.humanfactor.emf.vernacular.model.PaletteColor;
 import com.humanfactor.emf.vernacular.model.ShapeDesign;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 
-/** The designs that classes get until somebody designs them. */
+/** The designs that classes, groups and partitions get until somebody designs them. */
 final class IconDefaults {
 
 	/** ColorBrewer's Dark2, whose colors are easy to tell apart. */
@@ -61,13 +63,43 @@ final class IconDefaults {
 		shape.setFill(shade.color());
 		shape.setTint(shade.tint());
 		design.setShape(shape);
-		FigureDesign figure = VernacularFactory.eINSTANCE.createFigureDesign();
-		figure.setText(letters);
-		design.setFigure(figure);
+		design.setFigure(letters(letters));
 		return design;
 	}
 
 	record Shade(String color, double tint) {
+	}
+
+	/** Letters as a design's figure. */
+	static FigureDesign letters(String letters) {
+		FigureDesign figure = VernacularFactory.eINSTANCE.createFigureDesign();
+		figure.setText(letters);
+		return figure;
+	}
+
+	/** A design for a reference's group node: a figure on a square, in its class's color. */
+	static IconDesign group(FigureDesign figure, IconDesign ofClass, Shade shade) {
+		ShapeDesign shapeOfClass = ofClass == null ? null : ofClass.getShape();
+		boolean colored = shapeOfClass != null && shapeOfClass.getFill() != null;
+		IconDesign design = design(null, colored ? new Shade(shapeOfClass.getFill(), shapeOfClass.getTint()) : shade);
+		design.setFigure(EcoreUtil.copy(figure));
+		design.getShape().setKind(shapeOfClass != null && shapeOfClass.getKind() == IconShape.SQUARE ? IconShape.CIRCLE
+				: IconShape.SQUARE);
+		return design;
+	}
+
+	/** A design for the partitions of what a group node holds: the group's, lighter, or darker if it is light. */
+	static IconDesign partition(IconDesign group) {
+		IconDesign design = EcoreUtil.copy(group);
+		double tint = design.getShape().getTint();
+		design.getShape().setTint(tint > 0.4 ? tint - 0.5 : tint + 0.5);
+		design.getFigure().setColor(null);
+		return design;
+	}
+
+	/** What tells one figure from another. */
+	static String key(FigureDesign figure) {
+		return figure.getFigure() != null ? figure.getFigure() : figure.getText();
 	}
 
 	/**
