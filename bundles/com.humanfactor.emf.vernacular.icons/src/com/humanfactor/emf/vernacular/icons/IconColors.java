@@ -26,25 +26,26 @@ final class IconColors {
 
 	private final Map<String, Integer> named = new LinkedHashMap<>();
 
-	private final List<String> problems = new ArrayList<>();
+	private final List<IconProblem> problems = new ArrayList<>();
 
 	/** @param palettes those of an application's files; the first color of a name is the one used */
 	IconColors(List<Palette> palettes) {
 		for (Palette palette : palettes) {
 			for (PaletteColor color : palette.getColors()) {
 				if (blank(color.getName())) {
-					problems.add("A color of the palette has no name");
+					problems.add(new IconProblem(color, "A color of the palette has no name"));
 				} else if (!Colors.isColor(color.getValue())) {
-					problems.add("The palette's " + color.getName() + " is " + color.getValue() + ", not a color such as #1b9e77");
+					problems.add(new IconProblem(color,
+							"The palette's " + color.getName() + " is " + color.getValue() + ", not a color such as #1b9e77"));
 				} else if (named.putIfAbsent(color.getName(), Colors.parse(color.getValue())) != null) {
-					problems.add("The palette has two colors named " + color.getName());
+					problems.add(new IconProblem(color, "The palette has two colors named " + color.getName()));
 				}
 			}
 		}
 	}
 
 	/** What is wrong with the palettes. */
-	List<String> paletteProblems() {
+	List<IconProblem> paletteProblems() {
 		return problems;
 	}
 

@@ -33,6 +33,7 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.IPath;
+import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -76,6 +77,7 @@ import com.humanfactor.emf.vernacular.model.provider.VernacularItemProviderAdapt
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
 import com.humanfactor.emf.vernacular.workbench.ModelFileValueEditors;
 import com.humanfactor.emf.vernacular.workbench.DesignItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
@@ -111,6 +113,7 @@ final class ModelFileDocument {
 
 	private final PresentationAdapterFactory adapterFactory;
 	private final ModelDocument document;
+	private final IShellProvider shell;
 	private final Set<Listener> listeners = new LinkedHashSet<>();
 	/** Told when the file is read again or its model changes; unlike a listener, they don't keep the file open. */
 	private final Set<Runnable> followers = new LinkedHashSet<>();
@@ -142,6 +145,7 @@ final class ModelFileDocument {
 
 	private ModelFileDocument(IFile file, IShellProvider shell) {
 		this.file = file;
+		this.shell = shell;
 		VernacularPackage p = VernacularPackage.eINSTANCE;
 		Behavior shared = behavior();
 		adapterFactory = new PresentationAdapterFactory(
@@ -151,7 +155,8 @@ final class ModelFileDocument {
 				Presentation.fromAnnotations().label(EcorePackage.Literals.ENAMED_ELEMENT, "{name}"));
 		document = new ModelDocument(p.getVernacularModel(), adapterFactory, DeletionRules.fromAnnotations());
 		document.enableValidation(new VernacularValidator(
-				ModelRules.registry(p).registerModelCheck(new VernacularFileCheck(ApplicationDesign::describedBy))));
+				ModelRules.registry(p).registerModelCheck(
+						ApplicationIcons.check(new VernacularFileCheck(ApplicationDesign::describedBy)))));
 		document.setValueEditors(ModelFileValueEditors.create());
 		document.setInteraction(Interaction.fromAnnotations());
 		ApplicationDesign.addActions(document.getInteraction());
@@ -177,6 +182,7 @@ final class ModelFileDocument {
 				outOfDate = false;
 				overwrite = false;
 				listeners.forEach(Listener::statusChanged);
+				writeIcons();
 			}
 		});
 		DocumentHost.connect(document, shell, com.humanfactor.emf.vernacular.app.ui.Interaction.dialogs());
@@ -326,11 +332,21 @@ final class ModelFileDocument {
 	}
 
 	private static String reason(Diagnostic diagnostic) {
-		Throwable cause = diagnostic.getException();
+		Throwable cause = cause(diagnostic.getException());
+		return cause == null || cause.getMessage() == null ? diagnostic.getMessage() : cause.getMessage();
+	}
+
+	private static String reason(IOException e) {
+		Throwable cause = cause(e);
+		return cause.getMessage() == null ? cause.toString() : cause.getMessage();
+	}
+
+	private static Throwable cause(Throwable thrown) {
+		Throwable cause = thrown;
 		while (cause != null && cause.getCause() != null && cause.getCause() != cause) {
 			cause = cause.getCause();
 		}
-		return cause == null || cause.getMessage() == null ? diagnostic.getMessage() : cause.getMessage();
+		return cause;
 	}
 
 	/** Reads the file again, in place of what is open. */
@@ -445,6 +461,21 @@ final class ModelFileDocument {
 		return commented.isEmpty() ? SaveCheck.OK
 				: SaveCheck.warn("Saving removes the XML comments in " + commented
 						+ ". To keep them, cancel and use Open With > Text Editor.");
+	}
+
+	/** Writes the images that are missing or don't look as their designs say, beside the files. */
+	void writeIcons() {
+		Application application = getApplication();
+		if (application == null) {
+			return;
+		}
+		try {
+			ApplicationIcons.of(application).saveImages();
+		} catch (IOException e) {
+			DocumentHost.getInteraction(document).showError(shell.getShell(), "Cannot Write Icons",
+					new BasicDiagnostic(Diagnostic.ERROR, "com.humanfactor.emf.vernacular.workbench.ui", 0,
+							"The model file is saved, but not all of its icons: " + reason(e), new Object[] { e }));
+		}
 	}
 
 	private static boolean hasComments(IFile file) {

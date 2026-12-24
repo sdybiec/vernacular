@@ -15,6 +15,7 @@ import java.util.Locale;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassActions;
@@ -39,9 +40,10 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
  * @param image    the entry's image
  * @param design   the entry's design
  */
-record IconHolder(String what, String name, EObject settings, EStructuralFeature image, EStructuralFeature design) {
+public record IconHolder(String what, String name, EObject settings, EStructuralFeature image, EStructuralFeature design) {
 
-	String getImage() {
+	/** The path of its image, or {@code null}. */
+	public String getImage() {
 		return (String) settings.eGet(image);
 	}
 
@@ -49,7 +51,8 @@ record IconHolder(String what, String name, EObject settings, EStructuralFeature
 		settings.eSet(image, path);
 	}
 
-	IconDesign getDesign() {
+	/** Its design, or {@code null}. */
+	public IconDesign getDesign() {
 		return (IconDesign) settings.eGet(design);
 	}
 
@@ -64,8 +67,15 @@ record IconHolder(String what, String name, EObject settings, EStructuralFeature
 				Literals.FEATURE_ICONS__PARTITION_ICON);
 	}
 
+	/** What shows a design, or {@code null} if the design isn't in a file. */
+	public static IconHolder of(IconDesign design) {
+		return EcoreUtil.getRootContainer(design) instanceof VernacularModel file
+				? of(file).stream().filter(holder -> holder.getDesign() == design).findFirst().orElse(null)
+				: null;
+	}
+
 	/** Every setting of a file that can have an icon, in the file's order. */
-	static List<IconHolder> of(VernacularModel file) {
+	public static List<IconHolder> of(VernacularModel file) {
 		List<IconHolder> holders = new ArrayList<>();
 		for (ClassIcons entry : file.getIcons()) {
 			String name = entry.getName();

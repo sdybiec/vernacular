@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.workbench;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 import java.util.function.Function;
 import java.util.function.Predicate;
 
@@ -34,6 +36,7 @@ import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.icons.FigureSet;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
@@ -77,7 +80,44 @@ public final class ModelFileValueEditors {
 				.path(one(objectsOf(Behavior.parentOf(node))), EReference.class::isInstance, text, caret));
 		assist(editors, P.getActionSettings_Values(), of(ExpressionAssist::values, ModelFileValueEditors::classOf));
 		assist(editors, P.getFeatureNavigation_Order(), of(ExpressionAssist::order, ModelFileValueEditors::ordered));
+		for (EStructuralFeature color : List.of(P.getShapeDesign_Fill(), P.getShapeDesign_Stroke(),
+				P.getFigureDesign_Color(), P.getBadgeDesign_Color())) {
+			editors.feature(color, ValueEditor.color().withAssist(ModelFileValueEditors::color));
+		}
+		editors.feature(P.getPaletteColor_Value(), ValueEditor.color());
+		assist(editors, P.getFigureDesign_Figure(), ModelFileValueEditors::figure);
+		assist(editors, P.getBadgeDesign_Figure(), ModelFileValueEditors::figure);
 		return editors;
+	}
+
+	/** The palette's colors: those that start with the text, or all of them after one is chosen. */
+	private static List<Proposal> color(EObject setting, String text, int caret) {
+		var application = ApplicationDesign.shownWith(setting);
+		if (application == null) {
+			return List.of();
+		}
+		String typed = text.substring(0, caret).strip().toLowerCase(Locale.ROOT);
+		Map<String, String> colors = ApplicationIcons.of(application).colors();
+		boolean any = colors.keySet().stream().noneMatch(name -> name.toLowerCase(Locale.ROOT).startsWith(typed))
+				|| colors.containsKey(text.strip());
+		return colors.entrySet().stream()
+				.filter(color -> any || color.getKey().toLowerCase(Locale.ROOT).startsWith(typed))
+				.map(color -> new Proposal(color.getKey(), color.getKey().length(),
+						color.getKey() + "  " + color.getValue(), null))
+				.toList();
+	}
+
+	/** The pictures whose name has the text in it. */
+	private static List<Proposal> figure(EObject setting, String text, int caret) {
+		String typed = text.substring(0, caret).strip().toLowerCase(Locale.ROOT);
+		return pictures().stream().filter(name -> name.contains(typed))
+				.map(name -> new Proposal(name, name.length(), name, null)).toList();
+	}
+
+	/** The names of every picture that a design can show, such as {@code fontawesome/book}. */
+	public static List<String> pictures() {
+		return FigureSet.PICTURES.stream()
+				.flatMap(set -> FigureSet.get(set).names().stream().map(name -> set + "/" + name)).toList();
 	}
 
 	private static void assist(ValueEditors editors, EStructuralFeature setting, TextAssist assist) {

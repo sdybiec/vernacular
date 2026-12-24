@@ -380,7 +380,8 @@ public final class ValueFields {
 			}
 		} : access(binding);
 		text.setText(bound.get());
-		ValueField field = textual(new ValueField(text, composite), text, access(text), bound, changed, commit);
+		ValueField field = textual(new ValueField(text, composite), text, access(text), bound, changed, commit,
+				binding.getEditing());
 		Button pick = new Button(composite, SWT.PUSH);
 		pick.setText("...");
 		pick.addListener(SWT.Selection, e -> {

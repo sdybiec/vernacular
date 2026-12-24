@@ -122,6 +122,7 @@ public final class ApplicationDesign {
 
 	private static void register(Behavior behavior) {
 		keepChangedIcons(behavior);
+		ApplicationIcons.addTo(behavior);
 		behavior
 				.derived(D.getDomainPackage_Name(), p -> nameOf(((DomainPackage) p).getDescribed()), "described")
 				.derived(D.getDomainPackage_FileName(), p -> fileName(((DomainPackage) p).getFile()), "file")
@@ -259,6 +260,15 @@ public final class ApplicationDesign {
 				.filter(resource -> RESOURCE.equals(resource.getURI())).flatMap(resource -> resource.getContents().stream())
 				.filter(Application.class::isInstance).map(Application.class::cast)
 				.filter(application -> packageOf(application, file) != null).findFirst().orElse(null);
+	}
+
+	/** The application that shows the file a setting is in, or a new setting will be in; {@code null} if none does. */
+	static Application shownWith(EObject setting) {
+		EObject at = setting;
+		for (EObject up = at; up != null; up = Behavior.parentOf(up)) {
+			at = up;
+		}
+		return at instanceof VernacularModel file ? of(file) : null;
 	}
 
 	/** An application's packages, the one it was opened for first. */
