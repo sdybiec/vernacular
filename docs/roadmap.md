@@ -487,7 +487,7 @@ and drop with cut, copy and paste. The design is in
 | ✅ | Drop, copy and paste policies on `Interaction` and edit guards on the document; drag and drop in the navigator; Cut, Copy and Paste |
 | ✅ | Librarian using them, drops and pastes in the agreement report, and the documentation |
 
-## Stage 30: History on a Vellum server
+## Stage 30: History on a Vellum server (done)
 
 Goal: stage 19's history in the browser, for documents on a Vellum server: the History panel, past
 versions, Compare and commit comments. The design is in
@@ -500,7 +500,7 @@ versions, Compare and commit comments. The design is in
 | ✅ | `vn-history`, past versions in read-only tabs, Compare and commit comments |
 | ✅ | Librarian, and the real-server browser tests |
 
-## Stage 31: The workbench foundation
+## Stage 31: The workbench foundation (done)
 
 Goal: the Vernacular Workbench as a Vernacular application whose domain is the model file, in the
 Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-workbench-foundation).
@@ -521,7 +521,7 @@ Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-w
 | ✅ | The preview, which follows each change, and running applications that reload their model files |
 | ✅ | Librarian's model file edited in the workbench in CI, and the documentation |
 
-## Stage 32: The workbench: icons
+## Stage 32: The workbench: icons (done)
 
 Goal: the first visual tools in the Vernacular Workbench, for icons: designs generated for every
 class and group and then customized, an icon designer and an icon library in the Eclipse IDE, the
