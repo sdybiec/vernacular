@@ -521,7 +521,7 @@ Eclipse IDE. The design is in [customization.md](customization.md#stage-31-the-w
 | ✅ | The preview, which follows each change, and running applications that reload their model files |
 | ✅ | Librarian's model file edited in the workbench in CI, and the documentation |
 
-## Stage 32: The workbench: icons
+## Stage 32: The workbench: icons (done)
 
 Goal: the first visual tools in the Vernacular Workbench, for icons: designs generated for every
 class and group and then customized, an icon designer and an icon library in the Eclipse IDE, the
