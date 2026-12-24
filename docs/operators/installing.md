@@ -9,7 +9,7 @@ required software** checked, so EMF can come from the Eclipse release.
 
 The runtime feature, `com.humanfactor.emf.vernacular.feature`, needs only the Eclipse release. The optional
 features add what [their servers](index.md) need: CDO and Net4j and SLF4J come from the Eclipse release,
-and EMFStore 1.9.0's client from EMFStore's site, which the repository references.
+and EMFStore's client from the site of the EMFStore fork Bindery uses, which the repository references.
 
 ## Applications
 

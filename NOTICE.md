@@ -46,11 +46,12 @@ ships these:
 | Bundles | Project | Provider | License |
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.vellum`, `com.humanfactor.emf.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
-| `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.3.0 (EMFStore-NG) | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.5.0 (EMFStore-NG) | Human Factor | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
-ships these. EMFStore 1.9.0's client isn't shipped: it installs from EMFStore's own site
-(`https://download.eclipse.org/emfstore/releases_19/190`), which the repository references, under its own licenses.
+ships these. EMFStore's client isn't shipped: it installs from the site of the EMFStore fork Bindery uses
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.0.0/`), which the repository references, under its
+own licenses.
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|

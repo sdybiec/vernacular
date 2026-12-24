@@ -132,7 +132,7 @@ class BrowserApplicationGeneratorTest {
 		String manifest = read(app.resolve("package.json"));
 		assertTrue(manifest.contains("\"@humanfactor/vernacular-web\": \"file:/work/vernacular/web\""), manifest);
 		assertTrue(manifest.contains("\"@humanfactor/bindery-web-vellum\": \"file:/work/bindery/web-vellum\""), manifest);
-		assertTrue(manifest.contains("\"@emf-vellum/engine\": \"^1.3.0\""), manifest);
+		assertTrue(manifest.contains("\"@emf-vellum/engine\": \"^1.5.0\""), manifest);
 		assertTrue(read(app.resolve("tsconfig.json")).contains("\"preserveSymlinks\": true"));
 		assertTrue(read(app.resolve("build.mjs")).contains("vellum-worker.js"));
 		String main = read(app.resolve("src/main.ts"));

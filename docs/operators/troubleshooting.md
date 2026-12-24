@@ -22,6 +22,7 @@ are the ones operators meet most:
 | EDOC-702 | Merge needed | Update or Sync found conflicts; the user resolves them with Resolve Conflicts... |
 | EDOC-703 | Out of date | The local copy is behind the server; Update or Sync first |
 | EDOC-704 | Locked | Another user holds a lock; the message names them |
+| EDOC-707 | Busy | Other users were syncing the same EMFStore or Vellum project the whole time; the user tries again. If it lasts, a client holds the project, which the server frees after 30 seconds |
 
 If an application can't reach an EMFStore server that is running, check that it was given the server's
 certificate: see [Certificates](emfstore.md#certificates).

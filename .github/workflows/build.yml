@@ -24,7 +24,7 @@ permissions:
 
 env:
   # Bindery is built from source until it is released. Move this pin when Vernacular needs newer Bindery code.
-  BINDERY_REF: 71b859bb4d8eda699b9521e4f8fdbd3abb3785ff
+  BINDERY_REF: efd85c374cb83cbbd9ab8408d4419930350d4c20
   # The bare Eclipse platform that the install check installs Vernacular into.
   ECLIPSE_PLATFORM: https://download.eclipse.org/eclipse/downloads/drops4/R-4.37-202509050730/eclipse-platform-4.37-linux-gtk-x86_64.tar.gz
 
@@ -169,8 +169,8 @@ jobs:
       - name: Install from the repository
         # Installs the features into a bare Eclipse platform, as Install New Software would:
         # Bindery and EMFStore-NG's client come from the repository, EMF (Transaction and Validation
-        # too) and the rest from the Eclipse release it references, and EMFStore 1.9.0's client from
-        # EMFStore's site, which it also references.
+        # too) and the rest from the Eclipse release it references, and EMFStore's client from
+        # the site of its fork, which it also references.
         run: |
           [ -f eclipse-platform.tar.gz ] || curl -sSLf -o eclipse-platform.tar.gz "$ECLIPSE_PLATFORM"
           mkdir install-check

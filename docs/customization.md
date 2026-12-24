@@ -1274,8 +1274,10 @@ bundle `com.humanfactor.emf.bindery.engine.emfstore.migration` upgrades stored p
 Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfactor.emf.vernacular.emfstore`
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
-1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. An EMFStore
-document's resource set is EMFStore's whole client workspace, with its other projects and users, so a
+1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
+moved to EMFStore 2.0.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
+too. An EMFStore document's resource set is EMFStore's whole client workspace, with its other projects and users, so a
 document validates its root element and what it contains whenever its root resource isn't in the
 resource set (`EditorValidation.setEditingDomain(domain, scope)`).
 
@@ -1368,7 +1370,7 @@ fail every build that uses it. Several Eclipse bundles aren't on Central, as che
 
 - EMF's `org.eclipse.emf.edit.ui` and `org.eclipse.emf.common.ui`, which Vernacular's and
   Bindery's views, editors and wizards require, so those bundles aren't published.
-- CDO, EMF Transaction and Workspace, GEF Classic and EMFStore 1.9, so the bundles for shared
+- CDO, EMF Transaction and Workspace, GEF Classic and EMFStore, so the bundles for shared
   models, transactions, diagrams and EMFStore stay p2-only.
 - Bindery's XMI engine isn't published yet, so the bundles that require it, Vernacular's `app`
   among them, wait for it. Tessera, which it builds on, is on Central from 2.6.0.
