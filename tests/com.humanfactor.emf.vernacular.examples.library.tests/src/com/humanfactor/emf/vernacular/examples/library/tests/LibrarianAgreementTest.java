@@ -51,6 +51,7 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.RefreshCheck;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
@@ -124,6 +125,15 @@ class LibrarianAgreementTest {
 		Files.writeString(Path.of("target/librarian-agreement.txt"), report, StandardCharsets.UTF_8);
 		assertEquals(Files.readString(snapshot, StandardCharsets.UTF_8), report,
 				"the desktop's report, in target/librarian-agreement.txt, differs from " + snapshot);
+	}
+
+	@Test
+	void everyLabelIconAndDecoratorRefreshesWhenWhatItReadsChanges() throws IOException {
+		Path file = folder.resolve("City.library");
+		Files.copy(AGREEMENT.resolve("City.library"), file);
+		document.open(URI.createFileURI(file.toString()));
+		assertEquals(List.of(), new RefreshCheck(document.getLabelAdapterFactory(),
+				document.getEditingDomain()).checkEveryChange());
 	}
 
 	/** The searches both cores run: text in labels and values, and conditions, one of which applies to nothing. */

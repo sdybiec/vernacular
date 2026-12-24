@@ -21,6 +21,17 @@ presentation.label(BOOK, book -> book.getPages() > 500 ? book.getTitle() + " (lo
         "title", "pages");
 ```
 
+Paths go down to children (`books.due`), up to ancestors (`^(Library).name`, `^*.name`) and
+along any other reference. A path that code reads but doesn't declare leaves a label out of
+date. A test can look for those: `RefreshCheck` changes each value of a sample model in turn,
+works every label, icon and decorator out again, and reports each one that changed without a
+refresh:
+
+```java
+assertEquals(List.of(), new RefreshCheck(document.getLabelAdapterFactory(),
+        document.getEditingDomain()).checkEveryChange());
+```
+
 The function returns a `String`, or EMF's `StyledString` for a styled label. Code wins over the
 Vernacular model file, and the file over annotations.
 

@@ -230,3 +230,8 @@ each command, undo and redo:
 ChangeBatches batches = ChangeBatches.install(editingDomain.getResourceSet());
 batches.run(() -> commandStack.execute(command));
 ```
+
+A deleted object has no ancestors, and most models don't tell an object when it gets a
+container. The batches do: when a command, or its undo, puts an object back, whatever depends
+on its ancestors updates at the end of that batch. Without batches, labels, icons and decorators
+catch up when a viewer next asks for them; for watches of your own, call `Watch.update()`.

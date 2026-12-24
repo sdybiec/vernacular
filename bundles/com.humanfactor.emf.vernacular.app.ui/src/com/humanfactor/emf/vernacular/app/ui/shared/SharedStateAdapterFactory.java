@@ -27,7 +27,6 @@ import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.common.notify.impl.NotificationImpl;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemColorProvider;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
@@ -40,10 +39,10 @@ import org.eclipse.emf.edit.provider.ITableItemColorProvider;
 import org.eclipse.emf.edit.provider.ITableItemFontProvider;
 import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
-import org.eclipse.emf.edit.provider.ItemProviderDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
+import com.humanfactor.emf.vernacular.edit.LayerAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
@@ -69,7 +68,7 @@ import com.humanfactor.emf.bindery.ui.EDocumentImages;
  * object clean, so {@link #refresh()} checks the objects shown so far again and
  * updates the labels of those whose overlays changed.
  */
-public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
+public class SharedStateAdapterFactory extends LayerAdapterFactory {
 
 	/** The overlays drawn. */
 	public enum Overlay {
@@ -271,7 +270,7 @@ public class SharedStateAdapterFactory extends DecoratorAdapterFactory {
 	}
 
 	/** Adds the state overlays to the decorated item provider's image. */
-	static final class Decorator extends ItemProviderDecorator implements IEditingDomainItemProvider,
+	static final class Decorator extends LayerDecorator implements IEditingDomainItemProvider,
 			IStructuredItemContentProvider, ITreeItemContentProvider, IItemLabelProvider, IItemPropertySource,
 			ITableItemLabelProvider, IItemColorProvider, IItemFontProvider, ITableItemColorProvider,
 			ITableItemFontProvider, IItemStyledLabelProvider, IItemToolTipProvider, Adapter {

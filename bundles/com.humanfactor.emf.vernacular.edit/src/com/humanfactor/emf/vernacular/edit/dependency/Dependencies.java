@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.edit.dependency;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -21,6 +22,7 @@ import java.util.Set;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
@@ -39,6 +41,13 @@ import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
  * followed again, since they may now reach other objects, and the call back
  * runs once, however many of the watched values changed.
  * <p>
+ * An object in no container, because it was deleted or is new, says when it
+ * gets one only if its class has a reference to its container. Without one, a
+ * {@code ^} path that ends there is followed again at the end of the first
+ * batch in which it has one. Where no batches are installed either, call
+ * {@link Watch#update()} before relying on the watch again, such as when the
+ * object is shown.
+ * <p>
  * Call {@link Watch#stop()} on a watch, or {@link #dispose()} on all of them,
  * to stop.
  */
@@ -54,7 +63,7 @@ public final class Dependencies {
 	public Watch watch(EObject owner, List<ModelPath> paths, Runnable changed) {
 		Watch watch = new Watch(owner, List.copyOf(paths), changed);
 		watches.add(watch);
-		watch.rewatch();
+		watch.rewatch(ChangeBatches.of(owner));
 		return watch;
 	}
 
@@ -77,6 +86,10 @@ public final class Dependencies {
 		private final Runnable changed;
 		private final Set<Target> watching = new HashSet<>();
 		private boolean stopped;
+		/** The objects with no container that the paths' {@code ^} steps ended at. */
+		private final Set<EObject> tops = Collections.newSetFromMap(new IdentityHashMap<>());
+		/** The batches that look at those objects when they end. */
+		private ChangeBatches waitingIn;
 
 		private Watch(EObject owner, List<ModelPath> paths, Runnable changed) {
 			this.owner = owner;
@@ -95,6 +108,7 @@ public final class Dependencies {
 			}
 			stopped = true;
 			watches.remove(this);
+			waitIn(null, Set.of());
 			for (Target target : watching) {
 				unwatch(target);
 			}
@@ -108,20 +122,61 @@ public final class Dependencies {
 			if (!batches.isInstalled()) {
 				batches = ChangeBatches.of(owner);
 			}
+			addTo(batches);
+		}
+
+		/** Has the paths followed again and the call back run, once, when the batch ends. */
+		void addTo(ChangeBatches batches) {
 			batches.update(this, () -> {
 				if (!stopped) {
-					rewatch();
+					rewatch(batches);
 					changed.run();
 				}
 			});
 		}
 
-		/** Follows the paths again, watching what they reach now. */
-		void rewatch() {
-			Set<Target> reached = new HashSet<>();
-			for (ModelPath path : paths) {
-				walk(path.steps(), 0, owner, reached, new HashSet<>());
+		/** Whether an object that a path ended at, for want of a container, has one now. */
+		boolean isOutOfDate() {
+			for (EObject top : tops) {
+				if (top.eContainer() != null) {
+					return true;
+				}
 			}
+			return false;
+		}
+
+		/**
+		 * Follows the paths again if an object they ended at, for want of a
+		 * container, has one now. It doesn't call back.
+		 */
+		public void update() {
+			if (!stopped && isOutOfDate()) {
+				rewatch(ChangeBatches.of(owner));
+			}
+		}
+
+		/** Has batches look at the paths' top objects from now on, instead of at the ones before. */
+		private void waitIn(ChangeBatches batches, Set<EObject> newTops) {
+			if (waitingIn != null) {
+				tops.forEach(top -> waitingIn.removeTop(top, this));
+			}
+			tops.clear();
+			tops.addAll(newTops);
+			waitingIn = batches;
+			if (batches != null) {
+				tops.forEach(top -> batches.addTop(top, this));
+			}
+		}
+
+		/** Follows the paths again, watching what they reach now. */
+		void rewatch(ChangeBatches batches) {
+			Set<Target> reached = new HashSet<>();
+			Set<EObject> newTops = Collections.newSetFromMap(new IdentityHashMap<>());
+			for (ModelPath path : paths) {
+				walk(path.steps(), 0, owner, reached, newTops, new HashSet<>());
+			}
+			// A change to a deleted object finds no batches, but those it was deleted in may put it back.
+			waitIn(batches.isInstalled() ? batches : waitingIn, newTops);
 			for (Target gone : new ArrayList<>(watching)) {
 				if (!reached.contains(gone)) {
 					watching.remove(gone);
@@ -147,7 +202,8 @@ public final class Dependencies {
 			}
 		}
 
-		private void walk(List<Step> steps, int index, EObject object, Set<Target> reached, Set<Visit> visited) {
+		private void walk(List<Step> steps, int index, EObject object, Set<Target> reached, Set<EObject> newTops,
+				Set<Visit> visited) {
 			if (index == steps.size() || !visited.add(new Visit(object, index))) {
 				return;
 			}
@@ -157,16 +213,23 @@ public final class Dependencies {
 				if (parent != null) {
 					// Moving the object out of its container changes what '^' reaches.
 					reached.add(new Target(parent, object.eContainmentFeature()));
+				} else {
+					newTops.add(object);
+					for (EReference reference : object.eClass().getEAllReferences()) {
+						if (reference.isContainer()) {
+							reached.add(new Target(object, reference));
+						}
+					}
 				}
 				if (container.repeated()) {
 					if (container.type() == null || container.type().isInstance(object)) {
-						walk(steps, index + 1, object, reached, visited);
+						walk(steps, index + 1, object, reached, newTops, visited);
 					}
 					if (parent != null) {
-						walk(steps, index, parent, reached, visited);
+						walk(steps, index, parent, reached, newTops, visited);
 					}
 				} else if (container.accepts(parent)) {
-					walk(steps, index + 1, parent, reached, visited);
+					walk(steps, index + 1, parent, reached, newTops, visited);
 				}
 				return;
 			}
@@ -176,10 +239,10 @@ public final class Dependencies {
 			}
 			reached.add(new Target(object, feature));
 			if (step.repeated()) {
-				walk(steps, index + 1, object, reached, visited);
+				walk(steps, index + 1, object, reached, newTops, visited);
 			}
 			for (EObject next : values(object, feature)) {
-				walk(steps, step.repeated() ? index : index + 1, next, reached, visited);
+				walk(steps, step.repeated() ? index : index + 1, next, reached, newTops, visited);
 			}
 		}
 	}

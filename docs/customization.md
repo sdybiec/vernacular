@@ -180,6 +180,11 @@ Vernacular tracks this twice: label templates follow the feature paths they show
 - Paths are checked against the model when they are declared, so a typo fails with a message
   naming the feature, as `dependsOn` does today.
 - Notifications are batched per command, so one undoable change refreshes each label once.
+- An object with no container doesn't say when it gets one, unless the model declares the
+  container reference. Paths that end at such an object are followed again at the end of the
+  batch that puts it in a container, such as when a deletion is undone.
+- A test helper, `RefreshCheck`, finds paths that code reads but didn't declare: it changes a
+  sample model, and reports what changed without a refresh.
 - A **preference** can be watched like a feature, so changing one refreshes whatever depends
   on it (see Preferences).
 

@@ -340,7 +340,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * children when one changes.
 	 */
 	private void watchPlace(EObject value) {
-		if (treeWatches.containsKey(value)) {
+		Dependencies.Watch watch = treeWatches.get(value);
+		if (watch != null) {
+			watch.update();
 			return;
 		}
 		List<ModelPath> paths = new ArrayList<>();
@@ -541,7 +543,12 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	}
 
 	private void watchImage(EObject owner, ComputedImage computed, List<Decorator> decorators) {
-		if (imageWatches.containsKey(owner) || (computed == null && decorators.isEmpty())) {
+		Dependencies.Watch watch = imageWatches.get(owner);
+		if (watch != null) {
+			watch.update();
+			return;
+		}
+		if (computed == null && decorators.isEmpty()) {
 			return;
 		}
 		List<ModelPath> paths = new ArrayList<>(computed == null ? List.of() : computed.paths());
@@ -700,6 +707,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 				}
 				fireLabelUpdate(owner);
 			}));
+		} else {
+			watch.update();
 		}
 		showLabelsOf(owner, template);
 	}

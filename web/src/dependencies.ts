@@ -33,6 +33,8 @@ export class ChangeBatches {
   readonly #pending = new Map<unknown, () => void>();
   readonly #rounds = new Map<unknown, number>();
   readonly #ran = new Set<unknown>();
+  /** The watches whose `^` paths ended at an object with no container, by that object: it may get one, and need not say so. */
+  readonly #tops = new Map<EObject, Set<Watch>>();
   #depth = 0;
   #running = false;
   #installed = false;
@@ -114,11 +116,39 @@ export class ChangeBatches {
     return [...this.#pending.keys()];
   }
 
+  /** @internal Has a watch updated at the end of the batch in which an object gets a container. */
+  addTop(top: EObject, watch: Watch): void {
+    const watches = this.#tops.get(top) ?? new Set();
+    this.#tops.set(top, watches.add(watch));
+  }
+
+  /** @internal */
+  removeTop(top: EObject, watch: Watch): void {
+    const watches = this.#tops.get(top);
+    if (watches?.delete(watch) && watches.size === 0) {
+      this.#tops.delete(top);
+    }
+  }
+
+  /** Adds the updates of watches whose top object has a container now. */
+  #addAttached(): void {
+    const attached = [...this.#tops].filter(([top]) => top.eContainer() !== null).flatMap(([, watches]) => [...watches]);
+    for (const watch of attached) {
+      this.update(watch, () => watch.run(this));
+    }
+  }
+
   #runPending(): void {
     this.#running = true;
     const failures: unknown[] = [];
     try {
-      while (this.#pending.size > 0) {
+      while (true) {
+        if (this.#pending.size === 0) {
+          this.#addAttached();
+        }
+        if (this.#pending.size === 0) {
+          break;
+        }
         const [key, update] = this.#pending.entries().next().value!;
         this.#pending.delete(key);
         this.#rounds.set(key, (this.#rounds.get(key) ?? 0) + 1);
@@ -156,7 +186,7 @@ export class Dependencies {
   watch(owner: EObject, paths: readonly ModelPath[], changed: () => void): Watch {
     const watch = new Watch(this, owner, [...paths], changed);
     this.#watches.add(watch);
-    watch.rewatch();
+    watch.rewatch(ChangeBatches.of(owner));
     return watch;
   }
 
@@ -211,6 +241,10 @@ export class Watch {
   /** Feature by object, for the targets watched now. */
   #watching = new Map<EObject, Set<EStructuralFeature>>();
   #stopped = false;
+  /** The objects with no container that the paths' `^` steps ended at. */
+  #tops = new Set<EObject>();
+  /** The batches that look at those objects when they end. */
+  #waitingIn: ChangeBatches | null = null;
 
   /** @internal */
   constructor(dependencies: Dependencies, owner: EObject, paths: ModelPath[], changed: () => void) {
@@ -227,6 +261,7 @@ export class Watch {
     }
     this.#stopped = true;
     this.#dependencies.forget(this);
+    this.#waitIn(null, new Set());
     for (const [object, features] of this.#watching) {
       features.forEach((feature) => this.#dependencies.remove({ object, feature }, this));
     }
@@ -240,21 +275,54 @@ export class Watch {
     if (!batches.isInstalled) {
       batches = ChangeBatches.of(this.owner);
     }
-    batches.update(this, () => {
-      if (!this.#stopped) {
-        this.rewatch();
-        this.#changed();
-      }
-    });
+    batches.update(this, () => this.run(batches));
+  }
+
+  /** @internal Follows the paths again and calls back. */
+  run(batches: ChangeBatches): void {
+    if (!this.#stopped) {
+      this.rewatch(batches);
+      this.#changed();
+    }
+  }
+
+  /** @internal Whether an object that a path ended at, for want of a container, has one now. */
+  get isOutOfDate(): boolean {
+    return [...this.#tops].some((top) => top.eContainer() !== null);
+  }
+
+  /**
+   * Follows the paths again if an object they ended at, for want of a container, has one now, without calling back.
+   * Installed batches see to it as they end; without them, call this before relying on the watch again.
+   */
+  update(): void {
+    if (!this.#stopped && this.isOutOfDate) {
+      this.rewatch(ChangeBatches.of(this.owner));
+    }
+  }
+
+  /** Has batches look at the paths' top objects from now on, instead of at the ones before. */
+  #waitIn(batches: ChangeBatches | null, tops: Set<EObject>): void {
+    for (const top of this.#tops) {
+      this.#waitingIn?.removeTop(top, this);
+    }
+    this.#tops = tops;
+    this.#waitingIn = batches;
+    for (const top of tops) {
+      batches?.addTop(top, this);
+    }
   }
 
   /** @internal Follows the paths again, watching what they reach now. */
-  rewatch(): void {
+  rewatch(batches: ChangeBatches): void {
+    const tops = new Set<EObject>();
     const reached = new Map<EObject, Set<EStructuralFeature>>();
     const visited = new Map<readonly Step[], Map<EObject, Set<number>>>();
     for (const path of this.#paths) {
-      this.#walk(path.steps, 0, this.owner, reached, visited);
+      this.#walk(path.steps, 0, this.owner, reached, tops, visited);
     }
+    // A change to a deleted object finds no batches, but those it was deleted in may put it back.
+    this.#waitIn(batches.isInstalled ? batches : this.#waitingIn, tops);
     for (const [object, features] of this.#watching) {
       for (const feature of features) {
         if (!reached.get(object)?.has(feature)) {
@@ -277,6 +345,7 @@ export class Watch {
     index: number,
     object: EObject,
     reached: Map<EObject, Set<EStructuralFeature>>,
+    tops: Set<EObject>,
     visited: Map<readonly Step[], Map<EObject, Set<number>>>,
   ): void {
     if (index === steps.length) {
@@ -311,16 +380,24 @@ export class Watch {
       if (parent !== null && containment !== null) {
         // Moving the object out of its container changes what '^' reaches.
         reach(parent, containment);
+      } else if (parent === null) {
+        tops.add(object);
+        // Where its class refers to its container, the object says itself when it gets one.
+        for (const reference of object.eClass().eAllReferences) {
+          if (reference.container) {
+            reach(object, reference);
+          }
+        }
       }
       if (step.repeated) {
         if (step.type === null || step.type.isInstance(object)) {
-          this.#walk(steps, index + 1, object, reached, visited);
+          this.#walk(steps, index + 1, object, reached, tops, visited);
         }
         if (parent !== null) {
-          this.#walk(steps, index, parent, reached, visited);
+          this.#walk(steps, index, parent, reached, tops, visited);
         }
       } else if (accepts(step, parent)) {
-        this.#walk(steps, index + 1, parent, reached, visited);
+        this.#walk(steps, index + 1, parent, reached, tops, visited);
       }
       return;
     }
@@ -331,14 +408,14 @@ export class Watch {
     if (step.feature.derived) {
       // A derived value changes when what it is computed from does, as the desktop's derived notifications say.
       for (const dependency of derivedDependencies(step.feature)) {
-        this.#walk(dependency.steps, 0, object, reached, visited);
+        this.#walk(dependency.steps, 0, object, reached, tops, visited);
       }
     }
     if (step.repeated) {
-      this.#walk(steps, index + 1, object, reached, visited);
+      this.#walk(steps, index + 1, object, reached, tops, visited);
     }
     for (const next of objectValues(object, step.feature)) {
-      this.#walk(steps, step.repeated ? index : index + 1, next, reached, visited);
+      this.#walk(steps, step.repeated ? index : index + 1, next, reached, tops, visited);
     }
   }
 }
