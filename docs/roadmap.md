@@ -538,6 +538,48 @@ application's palette, and SVG icons written into the application. The design is
 | ✅ | The icon library view, and assigning library icons |
 | ✅ | Librarian with a designed icon set, and the documentation |
 
+## Stage 33: The workbench: forms and wizards
+
+Goal: arrange a class's form and new-object wizard on the form itself, and close what stages 31 and 32 left
+open. The design is in [customization.md](customization.md#stage-33-forms-and-wizards).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap for stages 33 to 35 |
+| ⬜ | Missing and outdated icons in the Problems view, and no error when a diagram's document closes during a refresh |
+| ⬜ | Wizards, diagrams, object actions and problems in the preview |
+| ⬜ | The Form Designer: the live form, its outline and the selected part's settings |
+| ⬜ | Dragging onto the form and the outline |
+| ⬜ | Librarian's forms arranged in the designer in CI, and the documentation |
+
+## Stage 34: The workbench: the navigator and labels
+
+Goal: design the navigator on a live tree, and compose labels with the result in view. The design is in
+[customization.md](customization.md#stage-34-the-navigator-and-labels).
+
+| | |
+|---|---|
+| ⬜ | New Child on a grouped object, and hiding empty groups, on both platforms |
+| ⬜ | Group labels as templates, and decorators on groups, on both platforms |
+| ⬜ | The Navigator Designer: tabs, groups, partitions, order, filters and hidden classes |
+| ⬜ | The label composer, for labels, tooltips, group labels and decorators |
+| ⬜ | Paths along incoming references: decide, and add them if they are worth their cost |
+| ⬜ | Librarian's navigator and labels edited in CI, and the documentation |
+
+## Stage 35: The workbench: validation rules
+
+Goal: rules across features without code, and an editor that runs them on real data. The design is in
+[customization.md](customization.md#stage-35-validation-rules).
+
+| | |
+|---|---|
+| ⬜ | A bundle for conditions, paths and the dependency engine, which validation can use |
+| ⬜ | Condition rules and each rule's own message and severity, in Java and the browser, rechecked when what they read changes, and in the agreement report |
+| ⬜ | Condition rules in the validation generator |
+| ⬜ | The rules editor for a project's `.ecore` |
+| ⬜ | Running the rules on a sample or a document |
+| ⬜ | Librarian's rules, and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
@@ -568,3 +610,7 @@ application's palette, and SVG icons written into the application. The design is
   application developers are built with what they build applications with, and what the
   workbench lacks is fixed in Vernacular for everyone. The model file still stores names, not
   references; the workbench derives references from them.
+
+- **Validation rules stay in the Ecore model.** The workbench's rules editor writes annotations in the
+  `.ecore`, not in the model file: rules are facts that every application of a model shares, and the
+  generator and the browser read them from one place. Conditions join them, so that rules across features need no code.

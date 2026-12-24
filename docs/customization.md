@@ -1938,9 +1938,9 @@ The rules for every workbench tool:
 
 The foundation comes first (stage 31): the model file as naked objects, and an IDE editor for it.
 Icons come next (stage 32), because EMF's generated icons are the same for every class, so they
-can't tell entities apart. Visual editors for the other points of variability follow in later stages:
-wizard pages and layouts, grouping and partitions, labels, tooltips and decorators, validation rules
-and navigator tabs. Until then, the foundation edits them in its forms.
+can't tell entities apart. Visual editors for the other points of variability follow: forms and
+wizards (stage 33); navigator tabs, grouping, labels, tooltips and decorators (stage 34); and validation
+rules (stage 35). Until then, the foundation edits them in its forms, and validation rules are edited in the `.ecore`.
 
 ### Stage 31: the workbench foundation
 
@@ -2027,8 +2027,8 @@ already offers the application's classes and features for an attribute, so choic
 | No suggestions for a list of names | A tab's references and a page's features are typed as text | Done: references from names, below |
 | Computed values can't be edited | A `Behavior` could compute a class from its name, but not set it | Done, on both platforms: references from names, below |
 | `^` misses some containers | A path from an abstract class that is only contained as its subclasses was refused | Done, on both platforms |
-| A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | The New menus |
-| Empty groups are always shown | A class has a dozen groups, most of them empty | A presentation setting |
+| A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | [Stage 34](#stage-34-the-navigator-and-labels) |
+| Empty groups are always shown | A class has a dozen groups, most of them empty | [Stage 34](#stage-34-the-navigator-and-labels) |
 | Tabs reach only the root's lists | A tab couldn't collect every class's wizards or diagrams | Done: the model's shape, below |
 | A tree can't be organized by names | The view by class was a view in code, since its classes aren't objects of the file | Done: the application as the domain, below |
 | What a model says can't change could be deleted | Delete, Cut and Move took objects out of a list that isn't changeable | Done, on both platforms |
@@ -2057,7 +2057,7 @@ concern.
 | **Actions** | What users can do | `ClassActions` | `actions` |
 | **Preferences** | What users can set | `PreferenceSettings` | |
 
-Validation rules, which are annotations today, could become a context later.
+Validation rules aren't a context: they stay annotations in the Ecore model ([stage 35](#stage-35-validation-rules)).
 
 - **Aggregates.** A class's entry in a context, such as a `ClassForms` with its pages, is an aggregate
   that refers to the class by name. A change to one context never touches another.
@@ -2325,8 +2325,8 @@ color distance).
   nobody has said. Unlike a drawn icon, the copy is made at once, as the model file alone couldn't make it later, so undo leaves the file.
   A library icon has no `-disabled` image; the platform grays it.
 - **Problems.** The model file editor reports a design that can't be drawn, or whose class is gone. An image
-  that saving will write isn't reported as missing. The workbench is to report too, in the Problems view: a target with no icon, and committed icons that
-  don't match their designs.
+  that saving will write isn't reported as missing. A target with no icon, and committed icons that don't
+  match their designs, come to the Problems view in [stage 33](#stage-33-forms-and-wizards).
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
   model file: `IconsGenerator` in the application generator's bundle. An application's test fails
   when its committed icons are out of date (`IconSet.check()`), with a property to rewrite them, as
@@ -2344,6 +2344,172 @@ color distance).
   icons page shows how to make one like it. It showed that a decorator's image has to say it is smaller
   than an icon, since the desktop draws it as large as it says: 8 pixels, as the browser does.
   Its test isn't run inside Librarian, which doesn't start while an image is missing.
+
+### Stage 33: forms and wizards
+
+A designer arranges a class's form and its new-object wizard on the form itself. The model file can
+already say everything this needs (pages, sections, fields, conditions), so its format doesn't change. Three
+loose ends come first.
+
+**Loose ends**
+
+- **Icons in the Problems view.** The workspace's problem markers gain a target with no icon, and committed
+  icons that don't match their designs, for applications that have icon designs. An application without any gets
+  neither. `IconSet.check()` finds both today, for tests.
+- **A diagram that closes while it refreshes.** A refresh of the diagram editor waits its turn on the display
+  thread, and logs a `NullPointerException` when its document has closed by then. It is to do nothing.
+- **The preview shows the rest of the application.** New opens a class's wizard on the sample; diagrams and
+  object actions show; and the rules in the model's annotations run, with their problems on the tree and
+  the form. Actions that call an operation, and rules in code, need the application's code, so the preview
+  lists them as not run.
+
+**The designer**
+
+The Form Designer is a view of the workbench, like the icon designer. It follows the model file editor's
+selection, and shows one class's form or wizard in three parts:
+
+| Part | What it shows |
+|---|---|
+| **The form** | The page as the application draws it, by the same `FormPageControl`, filled in from the preview's sample object or document |
+| **The outline** | Pages, sections and fields as a tree, and below them the features not placed yet |
+| **The settings** | The selected page's, section's or field's own: title, columns, label, help, value editor, conditions, with [content assist](#content-assist) |
+
+- **Arrange and Try.** In Arrange, a click selects a field or section, a drag moves it, and nothing is typed
+  into. In Try, the form works as in the application, to see conditions show and hide things.
+- **Hidden things can be reached.** In Arrange, a page, section or field whose condition doesn't hold is
+  shown, marked with its condition. The application's form leaves it out, so `FormPageControl` gains
+  this as an option.
+- **Each control knows its setting.** What a page is made from (`Page`, `Section`, `FieldLayout`) forgets the
+  object in the file it came from. It is to remember it, as a `FileProblem` does, so that a click
+  on a control finds its setting.
+- **Dragging.** A feature from the outline becomes a field where it is dropped; fields move within and
+  between sections and pages; sections and pages are reordered. A line shows where the drop goes. A feature
+  the form or wizard can't take is refused, by the file checker's own rules.
+- **Without a mouse.** The outline does everything that dragging does, with Move Up and Move Down, Cut and
+  Paste, New Page, New Section and Delete.
+- **One command each.** A drop, rename or deletion is one undoable command in the model file's document,
+  so Undo, Save and the preview work as for any other setting.
+
+**What the first edit writes.** Often there is nothing in the file for the page being shown:
+
+| The class shows | The first edit |
+|---|---|
+| A default page, or one per category | Writes the pages as shown, then makes the change, as one command. From then on a new feature isn't added by itself: it is listed under the features not placed yet |
+| Pages inherited from a superclass | Asks first: change them there, for every subclass, or copy them to this class |
+| Its wizard's pages as its form | Asks first: change both, or give the form its own pages |
+| A page that lists `features` | Keeps the list for a reorder. A label, a second column or anything else a list can't say turns it into an untitled section |
+
+Reset to Default removes a class's pages again.
+
+**Limits.** Pages replaced in SWT (`WizardReplacements`) are code, which the workbench doesn't run, so the
+designer shows the declared page. A `widget` that names an editor registered in code is drawn as the usual one,
+with its name.
+
+**The risk** is dragging over real text boxes and lists, which take the mouse for themselves, and differently
+on each platform. In Arrange the page is to take no input, and a click or drop is found by the
+controls' bounds. CI runs on Linux only, so the pull request for dragging starts with a small trial, to be run by
+hand on Windows and macOS too. If a platform doesn't allow it, dragging starts from the labels and section titles, and the
+outline is unaffected.
+
+**Librarian.** `EditedFilesTest` arranges a form of Librarian's in the designer, saves it, and checks that only
+what changed is different in the file.
+
+### Stage 34: the navigator and labels
+
+**Fixes in Vernacular**, on both platforms, in this order, since hiding empty groups would otherwise leave no way
+to create the first object:
+
+- **New Child on a grouped object.** The menu of an object whose references are grouped offers what its groups do,
+  named by class. Where two references take the same class, the group's name is added.
+- **Empty groups can be hidden.** `ClassNavigation` gains `hideEmptyGroups`, inherited by subclasses and off by default. A group appears
+  with its first object. While something is dragged that a hidden group would take, dropping it on the owner adds it there.
+- **Group labels can say what they hold.** A group's `label` becomes a template on its owner, such as
+  `Books ({books#})` or `Books[ ({overdueCount} overdue)]`, where `overdueCount` is a derived value of the
+  library. It needs no new syntax, and it refreshes as labels do. A label without braces means what it does now.
+- **Decorators on groups.** `FeatureNavigation` gains `decorators`, with conditions on the owner, for the group's node:
+  `any books: overdue`. A partition has no object of its own to ask, so partitions get neither.
+
+**The Navigator Designer** shows the application's navigator on the preview's sample or document, live:
+
+- Tabs are added, renamed and reordered in place, and a containment list is dragged onto a tab.
+- A list's group, partitioning and order are set from its node, and a class's `hidden` and filters from any
+  of its objects. A setting that hides something shows it dimmed in the designer, so it can be undone there.
+- It says where a setting comes from when it is inherited or the default, as the tree by class does.
+
+**The label composer** is a value editor for label, tooltip and group templates: the text with content assist, the
+features to insert, and the result for sample objects as it is typed, including one with empty values. A decorator's
+condition is shown the same way: which sample objects meet it, on their icons.
+
+**Incoming references** ("the loans of this book", when only a loan knows its book) have no path today. A label that
+needs one uses a derived value in code. Whether paths should have them is decided in this stage, from what Librarian
+and Cambium's library need: they cost a cross-referencer over the whole model, and shared models can't
+load everything that refers to an object.
+
+### Stage 35: validation rules
+
+**Rules stay in the `.ecore`.** They are facts about the model that every application of it shares, so the
+workbench edits the annotations in the project's `.ecore`, not the model file, and the generator and the browser go
+on reading one place.
+
+**Conditions as rules.** Declared rules check one feature. A class can also declare rules that a whole object must
+meet, in the condition language of decorators, filters and forms. For a library whose books can be anthologies:
+
+```xml
+<eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+  <details key="authorKnown" value="author or anthology"/>
+  <details key="authorKnown.message" value="Choose who wrote {0}."/>
+  <details key="authorKnown.severity" value="warning"/>
+  <details key="authorKnown.feature" value="author"/>
+</eAnnotations>
+```
+
+- On a class, each key without a dot is a rule's name, and its value the condition that must hold. The rule's id
+  is `library.Book.authorKnown`. Subclasses inherit it.
+- `message` is required, because a condition doesn't say what to do about it; `{0}` is the object's label.
+  `severity` is `error` unless it says otherwise. `feature` is where a form shows the problem; without it,
+  the problem is the object's.
+- Preferences (`$name`) are refused: whether a model is valid can't depend on who looks at it.
+- On a feature, `pattern.message`, `min.severity` and the like may now say a rule's own message or severity, since a feature
+  with two rules has had to share one of each. `min` and `max` are one rule, under either key.
+- Quick fixes, and anything a condition can't say, stay in code.
+
+**Two changes underneath**
+
+- **A bundle for the language.** Conditions, paths and the dependency engine are in
+  `com.humanfactor.emf.vernacular.edit`, which the validation bundle doesn't use, so that a server can validate without
+  EMF.Edit. They move to `com.humanfactor.emf.vernacular.expression`, which needs only EMF's core. What they take from the edit
+  bundle (preferences, and the packages of registered model files) is handed to them. Packages are renamed; there are no users
+  to migrate.
+- **Rechecking what a rule reads.** `ValidationTracker` checks a changed object and its container again. A rule that reads
+  `author.name`, or anything further away, would go stale, so the tracker follows a declared rule's paths with the
+  dependency engine, as labels do. The browser's `ProblemTracker` does the same. Rules in code can name their paths too.
+
+**Both platforms, and the generator.** `ModelRules` reads the new rules in Java and TypeScript, and the validation
+generator writes them. The agreement report lists each rule's problems on Librarian's sample, so the platforms can't differ
+unnoticed. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
+still refuses any.
+
+**The rules editor**
+
+- **A document of its own.** Edit Validation Rules, on a class, a feature or the `.ecore`, opens an editor for the
+  `.ecore`'s rules, with its own Undo and Save, because it changes another file than the model file editor does.
+- **Rules as objects.** It shows a rule as an object with a form for its kind (not blank, pattern, range, unique, condition),
+  computed from the annotations as the [application's domain](#the-application-as-the-domain) is from the model file. It changes
+  nothing else in the `.ecore`, and writes tags that didn't change as they were, as the IDE editor does. Comments are lost, with
+  the same warning.
+- **The `.ecore` open elsewhere.** A change on disk is read again, and asked about first when there are unsaved changes, as
+  for model files.
+- **Models without an `.ecore` in the workspace** show their rules and can't be changed.
+- **Generated models.** Generated package code has a copy of the annotations, so a running application sees a changed
+  rule only after its model code is generated again. The editor says so when the `.ecore` has a GenModel.
+
+**Running rules on a document.** The editor runs the rules, saved or not, against the preview's sample or a document that
+the developer chooses, and lists how many objects each rule finds, and which, with their messages. Opening one shows
+it in the preview. Rules in code don't run there, and it says so.
+
+**Not in this stage.** Keys from `eKeys`, their scope and what happens on a clash are proposed in Bindery's
+specification, for all engines together. Once that is agreed, `uniqueBy` can default to a reference's `eKeys`, and the
+rules editor gets their settings.
 
 ## Decisions
 
