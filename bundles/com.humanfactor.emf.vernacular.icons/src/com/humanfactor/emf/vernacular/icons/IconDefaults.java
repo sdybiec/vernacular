@@ -33,11 +33,6 @@ import com.humanfactor.emf.vernacular.model.VernacularFactory;
 /** The designs that classes, groups and partitions get until somebody designs them. */
 final class IconDefaults {
 
-	/** ColorBrewer's Dark2, whose colors are easy to tell apart. */
-	private static final String[][] DARK2 = { { "teal", "#1b9e77" }, { "orange", "#d95f02" }, { "purple", "#7570b3" },
-			{ "pink", "#e7298a" }, { "green", "#66a61e" }, { "yellow", "#e6ab02" }, { "brown", "#a6761d" },
-			{ "gray", "#666666" } };
-
 	/** How the shades of related classes differ, in turn. */
 	private static final double[] TINTS = { 0, 0.35, -0.3, 0.55, -0.5, 0.2, -0.15 };
 
@@ -46,10 +41,10 @@ final class IconDefaults {
 
 	static Palette palette() {
 		Palette palette = VernacularFactory.eINSTANCE.createPalette();
-		for (String[] each : DARK2) {
+		for (KnownPalette.NamedColor each : KnownPalette.DARK2.getColors()) {
 			PaletteColor color = VernacularFactory.eINSTANCE.createPaletteColor();
-			color.setName(each[0]);
-			color.setValue(each[1]);
+			color.setName(each.name());
+			color.setValue(each.value());
 			palette.getColors().add(color);
 		}
 		return palette;

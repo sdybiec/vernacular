@@ -101,6 +101,36 @@ its image stays as it was.
 To give an icon to an object action, a diagram tool or a decorator, add an **Icon** to it with **New Child** in the editor. It
 gets a path for its image too.
 
+## The palette
+
+The **Vernacular Palette** view shows the colors that the [icon designs](icons.md#icon-designs) of the
+model file you edited last can name, each with how many icons use it.
+
+![The palette, with Librarian's icons in ColorBrewer's Dark2](../../guide/images/palette.png)
+
+- **Generate Palette** makes up new colors that are easy to tell apart, in the **Style** and the number you choose.
+  Check the colors to keep. They stay as they are, and the new ones are about as strong and as light.
+- **Use Palette** takes one of ColorBrewer's palettes, but for the colors that are checked.
+- Change the selected color with the sliders, by its **hue**, **saturation** and **lightness**, or give its name and value
+  below them. Dragging a slider is one change to undo.
+- **Add Color** adds one that differs from the others. **Remove Color** removes the selected one, and
+  the editor warns if an icon still names it.
+
+**The icons follow.** A changed color changes every icon that names it. Renaming a color renames it in the
+designs too, and with a new palette each design takes the color that is now in the same place.
+Generated designs stay generated.
+
+The chart shows the palette as people with each kind of color blindness see it, and in grays. Below it
+is what to know about the colors:
+
+- **Hard to tell apart**: two colors differ by less than 20 ΔE (CIE 1976).
+- **Look alike** with a kind of color blindness: they differ by less than 10 ΔE as those people see them.
+- **Faint** on a light or a dark background: the contrast is less than 3:1, WCAG's least for graphics.
+
+It is advice, not a list of mistakes: letters and pictures tell icons apart too, and nearly every palette has
+some. The editor does warn when two classes, groups or partitions have icons that look the same, or
+that differ only in a color that is as light.
+
 ## In the running application
 
 An application that you start from the IDE also watches its model files, and the `.properties` files

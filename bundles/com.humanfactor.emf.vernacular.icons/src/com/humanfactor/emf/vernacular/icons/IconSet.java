@@ -46,6 +46,7 @@ import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.Palette;
+import com.humanfactor.emf.vernacular.model.ShapeDesign;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -74,6 +75,9 @@ public final class IconSet {
 
 	/** The system property that makes {@link #check} write the icons, when {@code true}. */
 	public static final String UPDATE_PROPERTY = "com.humanfactor.emf.vernacular.icons.update";
+
+	/** The most that two colors' lightness, from 0 to 100, can differ for them to look the same in grays. */
+	private static final double AS_LIGHT = 10;
 
 	/** The folder of the icons, beside the model file. */
 	public static final String FOLDER = "icons";
@@ -410,6 +414,70 @@ public final class IconSet {
 		List<IconProblem> problems = new ArrayList<>();
 		render(problems);
 		return problems;
+	}
+
+	/**
+	 * Classes, groups or partitions whose icons are easily mistaken for each other's: they are the
+	 * same, or differ only in a color that is as light, which doesn't show in grays. It is about the later of the two.
+	 */
+	public List<IconProblem> findLookalikes() {
+		IconColors colors = new IconColors(palettes());
+		Map<List<Object>, List<IconHolder>> alike = new LinkedHashMap<>();
+		for (IconHolder holder : designed()) {
+			if ((holder.settings() instanceof ClassIcons || holder.settings() instanceof FeatureIcons)
+					&& colors.problems(holder.getDesign()).isEmpty()) {
+				alike.computeIfAbsent(List.of(holder.design(), IconRenderer.render(uncolored(holder.getDesign()), colors, false)),
+						key -> new ArrayList<>()).add(holder);
+			}
+		}
+		List<IconProblem> found = new ArrayList<>();
+		for (List<IconHolder> holders : alike.values()) {
+			for (int i = 1; i < holders.size(); i++) {
+				IconHolder holder = holders.get(i);
+				for (IconHolder other : holders.subList(0, i)) {
+					// A later file can give a class another icon in place of an earlier one's.
+					String how = other.what().equals(holder.what()) ? null
+							: alike(holder.getDesign(), other.getDesign(), colors);
+					if (how != null) {
+						found.add(new IconProblem(holder.getDesign(), holder.what() + how + other.what()));
+						break;
+					}
+				}
+			}
+		}
+		return found;
+	}
+
+	private static String alike(IconDesign design, IconDesign other, IconColors colors) {
+		if (IconRenderer.render(design, colors, false).equals(IconRenderer.render(other, colors, false))) {
+			return " looks the same as ";
+		}
+		double difference = Math.abs(lightness(design, colors) - lightness(other, colors));
+		return difference < AS_LIGHT ? " differs only in color, not in grays, from " : null;
+	}
+
+	/** How light an icon's largest part is, from 0 to 100. */
+	private static double lightness(IconDesign design, IconColors colors) {
+		ShapeDesign shape = design.getShape();
+		int color = shape != null ? Colors.shade(colors.get(shape.getFill()), shape.getTint())
+				: design.getFigure().getColor() != null ? colors.get(design.getFigure().getColor()) : Colors.BLACK;
+		return Colors.lab(color)[0];
+	}
+
+	/** A copy of a design with all in the same color, for comparing the rest. */
+	private static IconDesign uncolored(IconDesign design) {
+		IconDesign copy = EcoreUtil.copy(design);
+		String gray = "#808080";
+		if (copy.getShape() != null) {
+			copy.getShape().setFill(gray);
+			copy.getShape().setTint(0);
+			copy.getShape().setStroke(null);
+		}
+		if (copy.getFigure() != null) {
+			copy.getFigure().setColor(null);
+		}
+		copy.getBadges().forEach(badge -> badge.setColor(gray));
+		return copy;
 	}
 
 	/** Everything in the files that has a design, in their order. */

@@ -13,12 +13,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -41,8 +44,12 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.behavior.ReactiveCommandStack;
 import com.humanfactor.emf.vernacular.edit.behavior.Reactions;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.icons.KnownPalette;
+import com.humanfactor.emf.vernacular.icons.PaletteGenerator;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.IconDesign;
+import com.humanfactor.emf.vernacular.model.PaletteColor;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -51,6 +58,7 @@ import com.humanfactor.emf.vernacular.validation.ModelCheck;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
+import com.humanfactor.emf.vernacular.workbench.ApplicationPalette;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
@@ -101,7 +109,7 @@ class ApplicationIconsTest {
 	}
 
 	private void generate() {
-		stack.execute(ApplicationIcons.generate(domain, application));
+		stack.execute(ApplicationIcons.generate(application));
 	}
 
 	private ClassIcons icons(String name) {
@@ -133,9 +141,9 @@ class ApplicationIconsTest {
 	@Test
 	void thereIsNothingToGenerateTwice() {
 		generate();
-		assertFalse(ApplicationIcons.generate(domain, application).canExecute());
+		assertFalse(ApplicationIcons.generate(application).canExecute());
 		eClass("Loan");
-		assertTrue(ApplicationIcons.generate(domain, application).canExecute());
+		assertTrue(ApplicationIcons.generate(application).canExecute());
 	}
 
 	@Test
@@ -146,9 +154,9 @@ class ApplicationIconsTest {
 		assertFalse(ApplicationIcons.canReset(design), "it is as generated");
 		stack.execute(SetCommand.create(domain, design.getShape(), P.getShapeDesign_Fill(), "#123456"));
 		assertTrue(ApplicationIcons.canReset(design));
-		assertFalse(ApplicationIcons.generate(domain, application).canExecute(), "it is left alone");
+		assertFalse(ApplicationIcons.generate(application).canExecute(), "it is left alone");
 
-		Command reset = ApplicationIcons.reset(domain, application, design);
+		Command reset = ApplicationIcons.reset(application, design);
 		stack.execute(reset);
 		assertEquals("Reset Icon", stack.getUndoCommand().getLabel());
 		assertEquals(fill, icons("Book").getIcon().getShape().getFill());
@@ -200,6 +208,97 @@ class ApplicationIconsTest {
 				problems.stream().map(RuleDiagnostic::getMessage).toList());
 		assertEquals(design, problems.getFirst().getObject());
 		assertEquals(Diagnostic.WARNING, problems.getFirst().getSeverity());
+	}
+
+	@Test
+	void warnsOfIconsThatLookAlike() {
+		generate();
+		assertEquals(List.of(), check());
+		IconDesign member = icons("Member").getIcon();
+		stack.execute(SetCommand.create(domain, member.getFigure(), P.getFigureDesign_Text(), "B"));
+		assertEquals(List.of("Member's icon differs only in color, not in grays, from Book's icon"),
+				check().stream().map(RuleDiagnostic::getMessage).toList());
+		stack.execute(SetCommand.create(domain, member.getShape(), P.getShapeDesign_Fill(), fill("Book")));
+		stack.execute(SetCommand.create(domain, member.getShape(), P.getShapeDesign_Tint(), icons("Book").getIcon().getShape().getTint()));
+		assertEquals(List.of("Member's icon looks the same as Book's icon"),
+				check().stream().map(RuleDiagnostic::getMessage).toList());
+	}
+
+	private PaletteColor color(String name) {
+		return ApplicationPalette.colors(application).stream().filter(each -> name.equals(each.getName())).findFirst()
+				.orElseThrow(() -> new AssertionError(name));
+	}
+
+	private String fill(String name) {
+		return icons(name).getIcon().getShape().getFill();
+	}
+
+	@Test
+	void designsFollowAColorsNewName() {
+		generate();
+		String before = fill("Book");
+		stack.execute(SetCommand.create(domain, icons("Member").getIcon().getShape(), P.getShapeDesign_Stroke(), before));
+		assertFalse(icons("Member").getIcon().isGenerated());
+		assertEquals(List.of("Book's icon", "Member's icon"),
+				ApplicationPalette.uses(application, before).stream().map(IconHolder::what).toList());
+
+		stack.execute(SetCommand.create(domain, color(before), P.getPaletteColor_Name(), "sea"));
+		assertEquals("sea", fill("Book"));
+		assertEquals("sea", icons("Member").getIcon().getShape().getStroke());
+		assertTrue(icons("Book").getIcon().isGenerated(), "still as generated");
+		assertFalse(ApplicationIcons.generate(application).canExecute());
+		assertEquals(List.of(), check());
+		stack.undo();
+		assertEquals(before, fill("Book"));
+		assertEquals(before, icons("Member").getIcon().getShape().getStroke());
+
+		stack.execute(SetCommand.create(domain, color(before), P.getPaletteColor_Name(), "orange"));
+		assertEquals(before, fill("Book"), "there is another orange");
+	}
+
+	@Test
+	void generatesAPalette() {
+		generate();
+		stack.execute(SetCommand.create(domain, icons("Member").getIcon(), P.getIconDesign_Margin(), 10.0));
+		VernacularModel start = EcoreUtil.copy(file);
+		PaletteColor kept = color(fill("Member"));
+		String value = kept.getValue(), book = color(fill("Book")).getValue();
+		stack.execute(ApplicationPalette.generate(application, PaletteGenerator.VIBRANT, Set.of(kept), 5, new Random(3)));
+		assertEquals("Generate Palette", stack.getUndoCommand().getLabel());
+		assertEquals(5, ApplicationPalette.colors(application).size());
+		assertEquals(value, kept.getValue());
+		assertSame(kept, color(fill("Member")));
+		assertNotEquals(book, color(fill("Book")).getValue(), "another color, by its new name");
+		assertTrue(icons("Book").getIcon().isGenerated());
+		assertFalse(icons("Member").getIcon().isGenerated());
+		assertEquals(10.0, icons("Member").getIcon().getMargin());
+		assertEquals(5, ApplicationPalette.colors(application).stream().map(PaletteColor::getName).distinct().count());
+		assertFalse(ApplicationIcons.generate(application).canExecute(), "the generated designs are current");
+		assertEquals(List.of(), check());
+		stack.undo();
+		assertTrue(EcoreUtil.equals(start, file));
+
+		stack.execute(ApplicationPalette.generate(application, PaletteGenerator.SPECTRUM,
+				Set.copyOf(ApplicationPalette.colors(application)), 2, new Random(3)));
+		assertTrue(EcoreUtil.equals(start, file), "all are kept");
+	}
+
+	@Test
+	void usesAKnownPalette() {
+		stack.execute(ApplicationPalette.use(application, KnownPalette.SET1, Set.of()));
+		assertEquals(List.of("red", "blue", "green", "purple", "orange", "yellow", "brown", "pink", "gray"),
+				ApplicationPalette.colors(application).stream().map(PaletteColor::getName).toList());
+		assertTrue(file.getIcons().isEmpty(), "only generating icons adds designs");
+		assertFalse(ApplicationPalette.use(application, KnownPalette.SET1, Set.of()).canExecute());
+		generate();
+		assertEquals(List.of("red", "blue"), List.of(fill("Book"), fill("Member")));
+		stack.execute(SetCommand.create(domain, icons("Member").getIcon(), P.getIconDesign_Margin(), 10.0));
+		// Dark2 has an orange too, and Set1's green moves from the third place to the fifth.
+		stack.execute(ApplicationPalette.use(application, KnownPalette.DARK2, Set.of(color("orange"))));
+		assertEquals(List.of("teal", "orange2", "purple", "pink", "orange", "yellow", "brown", "gray"),
+				ApplicationPalette.colors(application).stream().map(PaletteColor::getName).toList());
+		assertEquals("#ff7f00", color("orange").getValue());
+		assertEquals(List.of("teal", "orange2"), List.of(fill("Book"), fill("Member")));
 	}
 
 	@Test

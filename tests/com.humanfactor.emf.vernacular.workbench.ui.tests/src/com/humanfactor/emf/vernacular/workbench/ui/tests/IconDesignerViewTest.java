@@ -55,15 +55,12 @@ class IconDesignerViewTest extends EditorTestCase {
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
 
 	private IconDesignerView view;
-	private Composite area;
 
 	@BeforeEach
 	void showIcons() throws Exception {
-		Display display = Display.getCurrent();
 		view = (IconDesignerView) page().showView(IconDesignerView.ID);
 		settle();
 		view.setFocus();
-		area = display.getFocusControl() == null ? null : display.getFocusControl().getParent();
 	}
 
 	@AfterEach
@@ -247,7 +244,8 @@ class IconDesignerViewTest extends EditorTestCase {
 				}
 			}
 		});
-		Button choose = controls(area, new ArrayList<>()).stream().filter(Button.class::isInstance).map(Button.class::cast)
+		Button choose = controls(page().getWorkbenchWindow().getShell(), new ArrayList<>()).stream()
+				.filter(Button.class::isInstance).map(Button.class::cast)
 				.filter(each -> each.getText().equals("Choose Picture...")).findFirst().orElseThrow();
 		choose.notifyListeners(SWT.Selection, new Event());
 		settle();

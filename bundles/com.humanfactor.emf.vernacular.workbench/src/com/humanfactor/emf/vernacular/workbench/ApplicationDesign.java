@@ -123,6 +123,7 @@ public final class ApplicationDesign {
 	private static void register(Behavior behavior) {
 		keepChangedIcons(behavior);
 		ApplicationIcons.addTo(behavior);
+		ApplicationPalette.addTo(behavior);
 		behavior
 				.derived(D.getDomainPackage_Name(), p -> nameOf(((DomainPackage) p).getDescribed()), "described")
 				.derived(D.getDomainPackage_FileName(), p -> fileName(((DomainPackage) p).getFile()), "file")

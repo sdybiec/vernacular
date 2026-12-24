@@ -113,7 +113,8 @@ design is a shape with letters or a picture on it:
 | `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too |
 | `margin` | The space around the shape, as a percentage |
 
-Colors are names from the `palette`, or `#rrggbb`. Run time reads only `image`: a design does
+Colors are names from the `palette`, or `#rrggbb`. The workbench's
+[palette view](workbench.md#the-palette) generates palettes and shows which colors are hard to tell apart. Run time reads only `image`: a design does
 nothing until the icons are generated.
 
 Beside `icon`, which goes with `image`, a reference's entry has `partitionIcon` for its
