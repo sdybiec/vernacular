@@ -409,7 +409,7 @@ value in, beside its values in order, with Add, Remove, Up and Down. A unique fe
 again, a typed value is checked as it is typed, Add stops at the upper bound and OK waits for the lower one. OK calls
 `Field.setValues`, which sets them as one undoable change and does nothing if they haven't changed. Forms show such
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
-(`fillsIn`).
+(`fillsIn`). A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
 
 Not in the browser yet: tree-tables.
 

@@ -429,8 +429,9 @@ public final class InitializationForm {
 					.orElse(feature.getLowerBound());
 		}
 
+		/** Whether the field needs a value; one that can't be changed never does. */
 		public boolean isRequired() {
-			return feature != null && lowerBound() >= 1;
+			return feature != null && feature.isChangeable() && lowerBound() >= 1;
 		}
 
 		/**
@@ -442,13 +443,13 @@ public final class InitializationForm {
 		}
 
 		/**
-		 * Whether the field can be changed: it fills in a feature, its
+		 * Whether the field can be changed: it fills in a changeable feature, its
 		 * layout's enabling condition holds, no read-only condition of the
 		 * presentation holds of the object, its behavior lets it be edited,
 		 * and no edit guard of its domain refuses it, such as another user's lock.
 		 */
 		public boolean isEditable() {
-			if (feature == null || !holds(layout.enabledWhen()) || !changeable.test(feature)) {
+			if (feature == null || !feature.isChangeable() || !holds(layout.enabledWhen()) || !changeable.test(feature)) {
 				return false;
 			}
 			if (presentation != null && presentation.isReadOnly(object, feature)
