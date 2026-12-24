@@ -2335,8 +2335,10 @@ color distance).
   paths. The figure sets include Font Awesome 4.6's icons without its brands (SIL Open Font License; the CC BY 4.0 that later
   versions have isn't theirs), and the palettes include
   ColorBrewer's (Apache 2.0); NOTICE.md credits them.
-- **Librarian.** Librarian gets a designed icon set, generated and then customized, and its
-  documentation shows the workflow.
+- **Librarian.** Librarian has a designed icon set, generated and then customized, and the guide's
+  icons page shows how to make one like it. It showed that a decorator's image has to say it is smaller
+  than an icon, since the desktop draws it as large as it says: 8 pixels, as the browser does.
+  Its test isn't run inside Librarian, which doesn't start while an image is missing.
 
 ## Decisions
 

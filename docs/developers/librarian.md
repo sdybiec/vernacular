@@ -9,6 +9,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - a File Under Science action in the books' context menu, for fiction;
 - the navigator's People and Holdings tabs;
 - books partitioned by first letter;
+- [icons drawn from designs](presentation/icons.md#an-example-librarians-icons), in a palette of its own;
 - the table's columns and the New Book wizard;
 - names translated from `model/library.properties`, such as "ISBN" for `isbn`;
 - the rule that a writer can't be deleted while a book names them;
@@ -22,6 +23,8 @@ reflective item providers, and four small classes. Its file and annotations set 
 - working offline: File > Open from Server... checks a library out from a Vellum, CDO or EMFStore server, and
   Commit, Update and Sync exchange changes with it (`OfflineActions.install(advisor)` in
   `LibraryApplication`). The window title says "out of date" while the server has a newer version.
+
+![Librarian, with books by first letter, a mark on those without an author, and the problems found](../guide/images/librarian.png)
 
 Its code (`Library.createBehavior()`, `Library.createInteraction()` and `Library.getDocument()`) adds:
 - a writer's derived `bookCount`, and the `addBook(title)` operation offered as "Add book";

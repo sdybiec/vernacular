@@ -15,10 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.IntUnaryOperator;
 
+import org.eclipse.emf.ecore.EObject;
+
 import com.humanfactor.emf.vernacular.icons.FigureSet.Figure;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.Corner;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
+import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.IconShape;
 import com.humanfactor.emf.vernacular.model.ShapeDesign;
@@ -61,8 +64,18 @@ final class IconRenderer {
 		return new IconRenderer(colors, disabled).draw(design);
 	}
 
+	/**
+	 * The width and height that the image of a design says it has, in pixels. The desktop draws a
+	 * decorator as large as its image says, over an icon, so it has to be smaller than one.
+	 */
+	static int size(EObject settings) {
+		return settings instanceof DecoratorSettings ? 8 : 16;
+	}
+
 	private String draw(IconDesign design) {
-		out.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 128 128\">\n");
+		int size = size(design.eContainer());
+		out.append("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"").append(size).append("\" height=\"").append(size)
+				.append("\" viewBox=\"0 0 128 128\">\n");
 		out.append(MARK).append('\n');
 		double box = SIZE - 2 * percent(design.getMargin());
 		ShapeDesign shape = design.getShape();

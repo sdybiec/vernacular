@@ -7,9 +7,9 @@ Book | Emma by Jane Austen | Emma by Jane Austen, ISBN 9780141439587 (Fiction) |
 Book | Persuasion by Jane Austen | Persuasion by Jane Austen, ISBN 123 (Fiction) | -
 Book | On the Origin of Species by Charles Darwin | On the Origin of Species by Charles Darwin, ISBN 9780451529060 (Science and nature) | -
 Book | Pride and Prejudice by Jane Austen | Pride and Prejudice by Jane Austen (Fiction) | -
-Book | Anonymous | Anonymous (History) | bottomRight no-author.png
-Book | Anonymous | Anonymous (Biography) | bottomRight no-author.png
-Book |  |  (Fiction) | bottomRight no-author.png
+Book | Anonymous | Anonymous (History) | bottomRight no-author.svg
+Book | Anonymous | Anonymous (Biography) | bottomRight no-author.svg
+Book |  |  (Fiction) | bottomRight no-author.svg
 # Navigator: People
 - Jane Austen
 - Charles Darwin

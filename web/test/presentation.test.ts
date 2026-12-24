@@ -88,7 +88,7 @@ test("decorations follow their conditions and preferences", () => {
   const { writer, book } = library();
   const orphan = book("Anonymous");
   const [decoration] = [...presentation.decorationsOf(orphan).values()];
-  assert.equal(decoration.image, new URL("icons/no-author.png", LIBRARIAN_FILE).href);
+  assert.equal(decoration.image, new URL("icons/no-author.svg", LIBRARIAN_FILE).href);
   assert.equal(presentation.decorationsOf(book("Emma", writer("Austen"))).size, 0);
   Preferences.default.set("flagUnattributed", false);
   try {

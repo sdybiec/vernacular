@@ -42,6 +42,7 @@ import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.icons.FigureSet;
 import com.humanfactor.emf.vernacular.icons.IconProblem;
 import com.humanfactor.emf.vernacular.icons.IconSet;
+import com.humanfactor.emf.vernacular.icons.IconTarget;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.Corner;
@@ -165,6 +166,13 @@ class IconSetTest {
 		assertEquals("gold", entries.get("Order").getIcon().getShape().getFill());
 		assertEquals("icons/Supplier-decorator.svg", entries.get("Supplier").getDecorators().getFirst().getImage());
 		assertTrue(images().containsAll(List.of("tome.svg", "tome-disabled.svg", "Supplier-decorator.svg")));
+		// The desktop draws a decorator over an icon as large as it says it is.
+		assertTrue(Files.readString(folder.resolve("icons/Supplier-decorator.svg")).contains(" width=\"8\" height=\"8\" "));
+		assertTrue(Files.readString(folder.resolve("icons/tome.svg")).contains(" width=\"16\" height=\"16\" "));
+		IconTarget decorator = icons.targets().stream().filter(each -> each.what().startsWith("Supplier's decorator"))
+				.findFirst().orElseThrow();
+		String copied = icons.addImage(decorator, "lock", Files.readString(folder.resolve("icons/tome.svg")));
+		assertTrue(Files.readString(folder.resolve(copied)).contains("width=\"8\" height=\"8\""));
 		assertTrue(Files.readString(file()).contains(designed.substring(designed.indexOf("  <icons name=\"Book\""),
 				designed.indexOf("  <icons name=\"Supplier\""))), "what didn't change is as it was");
 	}

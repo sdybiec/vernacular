@@ -12,8 +12,45 @@
   <enums name="Category">
     <literals name="Science" displayName="%category.science"/>
   </enums>
-  <icons name="Book">
-    <decorators condition="no author and $flagUnattributed" image="icons/no-author.png" corner="bottomRight"/>
+  <icons name="Library" image="icons/Library.svg">
+    <icon margin="4.0">
+      <shape kind="pentagon" fill="leaf"/>
+      <figure figure="fontawesome/building"/>
+    </icon>
+    <features name="writers" image="icons/Library-writers.svg">
+      <icon generated="true">
+        <shape kind="square" fill="ink"/>
+        <figure figure="fontawesome/user"/>
+      </icon>
+    </features>
+    <features name="books" image="icons/Library-books.svg" partitionImage="icons/Library-books-partition.svg">
+      <icon generated="true">
+        <shape kind="square" fill="amber"/>
+        <figure figure="fontawesome/book"/>
+      </icon>
+      <partitionIcon generated="true">
+        <shape kind="square" fill="amber" tint="0.5"/>
+        <figure figure="fontawesome/book"/>
+      </partitionIcon>
+    </features>
+  </icons>
+  <icons name="Writer" image="icons/Writer.svg">
+    <icon margin="4.0">
+      <shape fill="ink"/>
+      <figure figure="fontawesome/user"/>
+    </icon>
+  </icons>
+  <icons name="Book" image="icons/Book.svg">
+    <decorators condition="no author and $flagUnattributed" image="icons/no-author.svg" corner="bottomRight">
+      <icon>
+        <shape fill="brick"/>
+        <figure figure="fontawesome/question" scale="1.2"/>
+      </icon>
+    </decorators>
+    <icon margin="4.0">
+      <shape kind="hexagon" fill="amber"/>
+      <figure figure="fontawesome/book"/>
+    </icon>
   </icons>
   <navigation name="Library">
     <tabs title="People">
@@ -63,11 +100,28 @@
       <nodes path="books" shape="rounded" background="#fff6d8">
         <styles condition="no author" foreground="#b42318"/>
       </nodes>
-      <edges source="Book" reference="author" arrow="open"/>
+      <edges source="Book" reference="author" arrow="open" toolImage="icons/author.svg">
+        <toolIcon>
+          <shape fill="ink" tint="0.35"/>
+          <figure figure="fontawesome/pencil"/>
+        </toolIcon>
+      </edges>
     </diagrams>
   </diagrams>
   <actions name="Book">
-    <actions label="File Under Science" values="category = Science" condition="category = Fiction"/>
+    <actions label="File Under Science" values="category = Science" condition="category = Fiction" image="icons/file-under-science.svg">
+      <icon>
+        <shape kind="square" fill="plum" cornerRadius="15.0"/>
+        <figure figure="fontawesome/flask"/>
+      </icon>
+    </actions>
   </actions>
   <preferences name="flagUnattributed" type="boolean" defaultValue="true" label="Mark books without an author"/>
+  <palette>
+    <colors name="leaf" value="#2e7d4f"/>
+    <colors name="ink" value="#2f5d9b"/>
+    <colors name="amber" value="#a86412"/>
+    <colors name="plum" value="#7a4b94"/>
+    <colors name="brick" value="#b42318"/>
+  </palette>
 </vernacular:VernacularModel>

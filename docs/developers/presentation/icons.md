@@ -109,8 +109,8 @@ design is a shape with letters or a picture on it:
 | Part | What it says |
 |---|---|
 | `shape` | `kind` (`circle`, `square`, `pentagon`, `hexagon` or `octagon`), `fill`, `tint` (a lighter or darker shade of the fill, from -1 to 1), `gradient`, `stroke`, `strokeWidth`, `cornerRadius` |
-| `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY` |
-| `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too |
+| `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY`. `scale` 1 fits the shape, and 0.5 is half as large |
+| `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too. It is drawn 8 pixels large |
 | `margin` | The space around the shape, as a percentage |
 | `library` | In place of all of the above, for an icon from an [icon library](workbench.md#the-icon-library): its `path` in the library, its `source` and its `license`. The image is a copy |
 
@@ -186,4 +186,45 @@ assertEquals(List.of(), IconSet.load(packages, files).check());
 
 It lists classes and groups without an icon, mistakes in designs, designs whose class or reference is gone, and images that
 are missing or don't match their design. Run the test with
-`-Dcom.humanfactor.emf.vernacular.icons.update=true` to write them instead.
+`-Dcom.humanfactor.emf.vernacular.icons.update=true` to write them instead. Two things to know:
+
+- Tycho starts the tests in a Java process of their own, which gets only the properties that
+  `systemProperties` of `tycho-surefire-plugin` names, so name this one there.
+- Don't run it inside the application. A model file with an image that is missing is a mistake, and the application
+  may not start to have it written. The check needs only the model and the `icons` bundle.
+
+### An example: Librarian's icons
+
+[Librarian](../librarian.md) has a set of its own. To make one like it in the
+[workbench](workbench.md#the-icon-designer):
+
+1. **Generate Icons** gives the classes and groups letters, in the colors of ColorBrewer's Dark2.
+2. Replace the [palette](workbench.md#the-palette). Librarian has five colors with names of its own: `leaf`, `ink`,
+   `amber`, `plum` and `brick`.
+3. Give each class a picture and a shape: a library is a building on a pentagon, a writer a
+   person on a circle, and a book a book on a hexagon. They differ in shape as well as in color, for people who
+   don't tell the colors apart.
+4. Leave the groups and partitions generated. **Generate Icons** again gives them their class's picture and color.
+5. Add an **Icon** to a decorator, an action and a diagram tool with **New Child**. Librarian has a question mark on books
+   without an author, a flask for File Under Science and a pencil for the Author line.
+6. Save, and commit the images.
+
+This is a class, and a group that follows its member's class:
+
+```xml
+<icons name="Library" image="icons/Library.svg">
+  <icon margin="4.0">
+    <shape kind="pentagon" fill="leaf"/>
+    <figure figure="fontawesome/building"/>
+  </icon>
+  <features name="writers" image="icons/Library-writers.svg">
+    <icon generated="true">
+      <shape kind="square" fill="ink"/>
+      <figure figure="fontawesome/user"/>
+    </icon>
+  </features>
+</icons>
+```
+
+`LibrarianIconsTest`, in Vernacular's icon tests, fails when the committed images are out of date.
+The browser version shows the same files.

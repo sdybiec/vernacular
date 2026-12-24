@@ -248,7 +248,7 @@ class IconLibraryTest {
 
 	private static void use(IconSet set, String what, LibraryEntry icon) throws IOException {
 		IconTarget target = target(set, what);
-		set.use(target, icon.toLibraryIcon(), set.addImage(target.file(), "edit-find", icon.getSvg()));
+		set.use(target, icon.toLibraryIcon(), set.addImage(target, "edit-find", icon.getSvg()));
 	}
 
 	@Test
@@ -326,13 +326,13 @@ class IconLibraryTest {
 	@Test
 	void neverReplacesAnotherDrawing() throws IOException {
 		IconSet set = shop();
-		VernacularModel file = target(set, "Book's icon").file();
-		assertEquals("icons/edit-find.svg", set.addImage(file, "edit-find", FIND));
-		assertEquals("icons/edit-find.svg", set.addImage(file, "edit-find", FIND));
-		assertEquals("icons/edit-find-2.svg", set.addImage(file, "edit-find", FIND.replace("9", "8")));
-		assertEquals("icons/a-b.svg", set.addImage(file, "../a b", FIND));
-		assertEquals("icons/x-disabled-icon.svg", set.addImage(file, "x-disabled", FIND));
+		IconTarget target = target(set, "Book's icon");
+		assertEquals("icons/edit-find.svg", set.addImage(target, "edit-find", FIND));
+		assertEquals("icons/edit-find.svg", set.addImage(target, "edit-find", FIND));
+		assertEquals("icons/edit-find-2.svg", set.addImage(target, "edit-find", FIND.replace("9", "8")));
+		assertEquals("icons/a-b.svg", set.addImage(target, "../a b", FIND));
+		assertEquals("icons/x-disabled-icon.svg", set.addImage(target, "x-disabled", FIND));
 		Files.writeString(folder.resolve("icons/y-disabled.svg"), FIND);
-		assertEquals("icons/y-2.svg", set.addImage(file, "y", FIND));
+		assertEquals("icons/y-2.svg", set.addImage(target, "y", FIND));
 	}
 }

@@ -289,7 +289,12 @@ class LibrarianTest {
 	void showsItsModelFileAsItIsSaved() throws Exception {
 		Path model = Files.createDirectories(folder.resolve("model"));
 		Files.createDirectories(model.resolve("icons"));
-		for (String name : List.of("library.vernacular", "library.properties", "icons/no-author.png")) {
+		List<String> names = new ArrayList<>(List.of("library.vernacular", "library.properties"));
+		for (java.net.URL icon : java.util.Collections.list(org.eclipse.core.runtime.Platform
+				.getBundle("com.humanfactor.emf.vernacular.examples.library").findEntries("model/icons", "*.svg", false))) {
+			names.add("icons/" + icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1));
+		}
+		for (String name : names) {
 			try (java.io.InputStream in = org.eclipse.emf.ecore.resource.URIConverter.INSTANCE.createInputStream(
 					URI.createPlatformPluginURI("/com.humanfactor.emf.vernacular.examples.library/model/" + name, true))) {
 				Files.copy(in, model.resolve(name));

@@ -536,7 +536,7 @@ application's palette, and SVG icons written into the application. The design is
 | ✅ | The icon designer, the workbench's editor for a model file's icon designs |
 | ✅ | The palette editor and its checks |
 | ✅ | The icon library view, and assigning library icons |
-| | Librarian with a designed icon set, and the documentation |
+| ✅ | Librarian with a designed icon set, and the documentation |
 
 ## Decisions
 

@@ -24,7 +24,7 @@ const TYPES: Record<string, string> = {
   ".ecore": "application/xml; charset=utf-8",
   ".vernacular": "application/xml; charset=utf-8",
   ".properties": "text/plain; charset=utf-8",
-  ".png": "image/png",
+  ".svg": "image/svg+xml",
 };
 
 let dist = "";
@@ -77,8 +77,14 @@ test("Librarian starts with a sample library, saved in the browser's private fil
   await page.getByRole("treeitem", { name: "B", exact: true }).click();
   const decoration = page.getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration");
   const src = (await decoration.getAttribute("src")) ?? "";
-  assert.match(src, /\/model\/icons\/no-author\.png$/);
+  assert.match(src, /\/model\/icons\/no-author\.svg$/);
   assert.equal(await page.evaluate((url) => fetch(url).then((response) => response.ok), src), true);
+  // So are the icons that the model file designs for its classes and for the books' partitions.
+  const loaded = (icon: ReturnType<Page["locator"]>) => icon.evaluate((image: HTMLImageElement) =>
+    image.decode().then(() => new URL(image.src).pathname.split("/").at(-1)));
+  assert.equal(await loaded(page.getByRole("gridcell", { name: "Beowulf" }).locator(".icon img").first()), "Book.svg");
+  assert.equal(await loaded(page.getByRole("treeitem", { name: "B", exact: true }).locator(".icon img").first()),
+    "Library-books-partition.svg");
 });
 
 test("a change saved in Librarian is there when it's opened again", async () => {

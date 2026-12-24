@@ -71,7 +71,8 @@ test("an open diagram follows, and keeps its nodes in place", async () => {
   const austen = diagram.getByRole("option", { name: "Austen", exact: true });
   await austen.waitFor();
   const place = await austen.getAttribute("transform");
-  await change(page, ['<edges source="Book" reference="author" arrow="open"/>', ""], [LABEL, "{title}!"]);
+  const edge = /<edges source="Book".*?<\/edges>/s.exec(librarianText("model/library.vernacular"))![0];
+  await change(page, [edge, ""], [LABEL, "{title}!"]);
   await diagram.getByRole("option", { name: "Emma!", exact: true }).waitFor();
   assert.equal(await diagram.getByRole("option", { name: /^Author: / }).count(), 0);
   assert.equal(await austen.getAttribute("transform"), place);
@@ -115,15 +116,13 @@ test("groups, menu items and tools show their icons, and disabled ones the image
       : route.fulfill({ status: 404 });
   });
   const url = (name: string) => `http://localhost/pictures/${name}`;
-  const icons = `  <icons name="Library">
-    <features name="books" image="${url("books.svg")}" partitionImage="${url("some.svg")}"/>
-  </icons>
-`;
   assert.deepEqual(await change(page,
-    ['  <icons name="Book">', `${icons}  <icons name="Book">`],
+    ['image="icons/Library-books.svg" partitionImage="icons/Library-books-partition.svg"',
+      `image="${url("books.svg")}" partitionImage="${url("some.svg")}"`],
     ["      <references>writers</references>", "      <references>writers</references>\n      <references>books</references>"],
-    ['<actions label="File Under Science"', `<actions label="Lose" values="pages = 0" condition="no title" image="${url("plain.svg")}"/>\n    <actions label="File Under Science" image="${url("file.svg")}"`],
-    ['<edges source="Book"', `<edges toolImage="${url("author.svg")}" source="Book"`]), []);
+    ['<actions label="File Under Science"', `<actions label="Lose" values="pages = 0" condition="no title" image="${url("plain.svg")}"/>\n    <actions label="File Under Science"`],
+    ['image="icons/file-under-science.svg"', `image="${url("file.svg")}"`],
+    ['toolImage="icons/author.svg"', `toolImage="${url("author.svg")}"`]), []);
   const image = (within: ReturnType<Page["locator"]>) => within.locator(".icon img").first();
 
   // The People tab has two references now, so each has its group node.

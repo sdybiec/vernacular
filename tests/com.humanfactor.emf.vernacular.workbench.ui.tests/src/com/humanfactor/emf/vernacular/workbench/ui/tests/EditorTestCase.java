@@ -13,8 +13,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.core.resources.IContainer;
@@ -25,6 +27,7 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.URIConverter;
@@ -70,7 +73,12 @@ abstract class EditorTestCase {
 
 	/** Librarian's model file, with its model beside it. */
 	protected IFile librarian() throws Exception {
-		for (String name : List.of("library.properties", "icons/no-author.png", "versions/2.0.0/library.ecore")) {
+		for (String name : List.of("library.properties", "versions/2.0.0/library.ecore")) {
+			file("model/" + name, librarian(name));
+		}
+		URI example = URI.createURI(LIBRARIAN);
+		for (URL icon : Collections.list(Platform.getBundle(example.segment(0)).findEntries("model/icons", "*.svg", false))) {
+			String name = "icons/" + icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1);
 			file("model/" + name, librarian(name));
 		}
 		return file("model/library.vernacular", librarian("library.vernacular"));
