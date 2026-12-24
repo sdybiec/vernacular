@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
@@ -58,6 +60,7 @@ import com.humanfactor.emf.vernacular.edit.Presentation.FixedSize;
 import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
 import com.humanfactor.emf.vernacular.edit.Presentation.Partitioning;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 class PresentationGroupsTest {
@@ -156,6 +159,63 @@ class PresentationGroupsTest {
 		assertTrue(tree(library).hasChildren(library));
 		assertEquals(List.of("Writers", "Books"), texts(children(library)));
 		assertFalse(tree(group(library, 1)).hasChildren(group(library, 1)));
+	}
+
+	@Test
+	void emptyGroupsCanBeLeftOutUntilTheyShowSomething() {
+		TreeFilter longBooks = TreeFilter.when("Hide Long Books", m.book,
+				book -> (Integer) book.eGet(m.bookPages) > 500, false, "pages");
+		libraries().hideEmptyGroups(m.library, true).filter(longBooks);
+		assertFalse(tree(library).hasChildren(library));
+		assertEquals(List.of(), children(library));
+		EObject dune = addBooks(library, "Dune").get(0);
+		assertEquals(List.of("Books"), texts(children(library)));
+		assertSame(children(library).get(0), parent(dune));
+
+		List<Object> refreshed = new ArrayList<>();
+		factory.addListener(n -> {
+			if (n instanceof IViewerNotification viewer && viewer.isContentRefresh()) {
+				refreshed.add(viewer.getElement());
+			}
+		});
+		factory.setFilterOn(longBooks.name(), true);
+		assertEquals(List.of("Books"), texts(children(library)));
+		dune.eSet(m.bookPages, 612);
+		assertTrue(refreshed.contains(library), "the owner's children, since the group goes");
+		assertEquals(List.of(), children(library), "a group whose objects are all filtered out shows nothing either");
+		assertFalse(tree(library).hasChildren(library));
+		refreshed.clear();
+		dune.eSet(m.bookPages, 412);
+		assertTrue(refreshed.contains(library), "and when it comes back");
+		assertEquals(List.of("Books"), texts(children(library)));
+		refreshed.clear();
+		m.books(library).clear();
+		assertTrue(refreshed.contains(library));
+		assertEquals(List.of(), children(library));
+	}
+
+	@Test
+	void whatALeftOutGroupTakesIsDroppedAndCreatedOnTheOwner() {
+		libraries().hideEmptyGroups(m.library, true);
+		assertEquals(List.of(), children(library));
+		List<EObject> books = addBooks(m.newLibrary("Other"), "Dune");
+		execute(DragAndDropCommand.create(domain, library, 0.5f,
+				DragAndDropFeedback.DROP_MOVE | DragAndDropFeedback.DROP_COPY, DragAndDropFeedback.DROP_MOVE, books));
+		assertEquals(books, m.books(library));
+		assertEquals(List.of("Books"), texts(children(library)));
+	}
+
+	@Test
+	void leavingOutEmptyGroupsIsInheritedAndReadFromAnnotations() {
+		Dynamic d = new Dynamic();
+		annotate(d.catalog, Presentation.HIDE_EMPTY_GROUPS, "true");
+		EClass special = EcoreFactory.eINSTANCE.createEClass();
+		special.setName("Special");
+		special.getESuperTypes().add(d.catalog);
+		d.ePackage.getEClassifiers().add(special);
+		assertTrue(Presentation.fromAnnotations().isHidingEmptyGroups(special));
+		assertFalse(Presentation.empty().isHidingEmptyGroups(special), "not unless something says so");
+		assertFalse(Presentation.fromAnnotations().hideEmptyGroups(special, false).isHidingEmptyGroups(special));
 	}
 
 	@Test
@@ -330,7 +390,7 @@ class PresentationGroupsTest {
 	// --- editing through the nodes
 
 	@Test
-	void newChildrenAreOfferedOnTheGroupOnly() {
+	void newChildrenAreOfferedOnTheGroupAndItsOwner() {
 		libraries();
 		FeatureGroup books = group(library, 1);
 		Collection<?> onGroup = books.getNewChildDescriptors(books, domain, null);
@@ -340,10 +400,8 @@ class PresentationGroupsTest {
 		}
 		IEditingDomainItemProvider provider = (IEditingDomainItemProvider) factory.adapt(library,
 				IEditingDomainItemProvider.class);
-		for (Object descriptor : provider.getNewChildDescriptors(library, domain, null)) {
-			EReference reference = (EReference) ((CommandParameter) descriptor).getEStructuralFeature();
-			assertFalse(reference == m.libraryBooks || reference == m.libraryWriters, reference.getName());
-		}
+		assertEquals(Set.of(m.libraryBooks, m.libraryWriters), provider.getNewChildDescriptors(library, domain, null).stream()
+				.map(each -> ((CommandParameter) each).getEStructuralFeature()).collect(Collectors.toSet()));
 
 		CommandParameter novel = onGroup.stream().map(CommandParameter.class::cast)
 				.filter(p -> ((EObject) p.getValue()).eClass() == m.novel).findFirst().orElseThrow();

@@ -25,6 +25,11 @@ import java.util.List;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
@@ -191,6 +196,38 @@ class EditorContextMenuTest {
 		newBook.run();
 		assertEquals(2, m.books(library).size());
 		assertTrue(menu.getUndoAction().isEnabled(), "the creation can be undone");
+	}
+
+	@Test
+	void anObjectOffersWhatItsGroupsDo() {
+		List<IAction> children = submenu(open(library), "&New Child");
+		assertEquals(3, children.size(), "Writer, Book and Novel");
+		children.stream().filter(a -> a.getText().contains("Novel")).findFirst().orElseThrow().run();
+		assertEquals(2, m.books(library).size());
+	}
+
+	@Test
+	void aClassInTwoGroupsIsNamedWithTheGroup() {
+		EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
+		ePackage.setName("catalog");
+		ePackage.setNsURI("http://www.humanfactor.com/vernacular/tests/menu");
+		EClass catalog = EcoreFactory.eINSTANCE.createEClass(), entry = EcoreFactory.eINSTANCE.createEClass();
+		catalog.setName("Catalog");
+		entry.setName("Entry");
+		ePackage.getEClassifiers().addAll(List.of(catalog, entry));
+		for (String name : List.of("current", "retired")) {
+			EReference reference = EcoreFactory.eINSTANCE.createEReference();
+			reference.setName(name);
+			reference.setEType(entry);
+			reference.setContainment(true);
+			reference.setUpperBound(-1);
+			catalog.getEStructuralFeatures().add(reference);
+		}
+		factory.getPresentation().group((EReference) catalog.getEStructuralFeature("current"), "On the Shelves");
+		EObject object = EcoreUtil.create(catalog);
+		library.eResource().getContents().add(object);
+		assertEquals(List.of("Entry (On the Shelves)", "Entry (Retired)"),
+				submenu(open(object), "&New Child").stream().map(IAction::getText).toList());
 	}
 
 	@Test

@@ -129,6 +129,7 @@ export class Presentation {
   readonly #groupImages = new Map<EReference, string>();
   readonly #partitionImages = new Map<EReference, string>();
   readonly #groupingReferences = new Map<EClass, boolean>();
+  readonly #hidingEmptyGroups = new Map<EClass, boolean>();
   readonly #classifiers = new Map<string, PartitionClassifier>([[FIRST_LETTER, byFirstLetter(0)]]);
   readonly #rendering = new Set<EObject>();
 
@@ -538,6 +539,12 @@ export class Presentation {
     return this;
   }
 
+  /** Whether an object of a class leaves group nodes out of the tree while they have nothing to show. */
+  hideEmptyGroups(eClass: EClass, hide: boolean): this {
+    this.#hidingEmptyGroups.set(eClass, hide);
+    return this;
+  }
+
   /** Splits a reference's values: `none`, a size, `size:N` or `classifier:ID`. */
   partition(reference: EReference, partitioning: Partitioning | number | string): this {
     checkGroupable(reference);
@@ -632,16 +639,24 @@ export class Presentation {
    * supertype, else when it has more than one containment and one of them is many-valued.
    */
   isGroupingReferences(eClass: EClass): boolean {
-    let own = this.#ownGroupingReferences(eClass);
-    const superTypes = eClass.eAllSuperTypes;
-    for (let i = superTypes.length - 1; own === null && i >= 0; i--) {
-      own = this.#ownGroupingReferences(superTypes[i]);
-    }
+    const own = nearest(eClass, (each) => this.#ownGroupingReferences(each));
     if (own !== null) {
       return own;
     }
     const containments = eClass.eAllContainments;
     return containments.length > 1 && containments.some((each) => each.many);
+  }
+
+  /**
+   * Whether an object of a class leaves group nodes out of the tree while they have nothing to show: as set for it or
+   * its nearest supertype, else not.
+   */
+  isHidingEmptyGroups(eClass: EClass): boolean {
+    return nearest(eClass, (each) => {
+      const value = this.#annotation(each, "hideEmptyGroups");
+      return this.#hidingEmptyGroups.get(each) ?? this.#file(each, (s) => s.hidesEmptyGroups(each)) ??
+        (value === null ? null : value.trim().toLowerCase() === "true");
+    }) ?? false;
   }
 
   #ownGroupingReferences(eClass: EClass): boolean | null {
@@ -703,6 +718,16 @@ export class Presentation {
     const value = presentationAnnotation(element, key);
     return value === null || value.trim() === "" ? null : value;
   }
+}
+
+/** What a class or its nearest supertype that says something says. */
+function nearest(eClass: EClass, setting: (eClass: EClass) => boolean | null): boolean | null {
+  let own = setting(eClass);
+  const superTypes = eClass.eAllSuperTypes;
+  for (let i = superTypes.length - 1; own === null && i >= 0; i--) {
+    own = setting(superTypes[i]);
+  }
+  return own;
 }
 
 function isEObject(value: unknown): value is EObject {

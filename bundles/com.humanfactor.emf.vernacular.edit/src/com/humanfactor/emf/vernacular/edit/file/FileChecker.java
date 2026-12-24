@@ -457,6 +457,10 @@ final class FileChecker {
 		if (groupReferences != null) {
 			setting(() -> result.groupReferences.put(eClass, groupReferences));
 		}
+		Boolean hideEmptyGroups = entry.getHideEmptyGroups();
+		if (hideEmptyGroups != null) {
+			setting(() -> result.hideEmptyGroups.put(eClass, hideEmptyGroups));
+		}
 		Boolean showRoot = entry.getShowRoot();
 		if (showRoot != null) {
 			setting(() -> result.showRoots.put(eClass, showRoot));

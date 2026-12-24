@@ -108,6 +108,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassNavigation/tabs"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassNavigation/features"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/showRoot"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/hideEmptyGroups"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//FeatureNavigation">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//FeatureNavigation/grouping"/>

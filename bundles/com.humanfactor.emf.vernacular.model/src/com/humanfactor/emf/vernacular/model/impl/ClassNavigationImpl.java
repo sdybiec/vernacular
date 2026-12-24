@@ -44,6 +44,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getTabs <em>Tabs</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getFeatures <em>Features</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getShowRoot <em>Show Root</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl#getHideEmptyGroups <em>Hide Empty Groups</em>}</li>
  * </ul>
  *
  * @generated
@@ -138,6 +139,26 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 	 * @ordered
 	 */
 	protected Boolean showRoot = SHOW_ROOT_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getHideEmptyGroups() <em>Hide Empty Groups</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getHideEmptyGroups()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final Boolean HIDE_EMPTY_GROUPS_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getHideEmptyGroups() <em>Hide Empty Groups</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getHideEmptyGroups()
+	 * @generated
+	 * @ordered
+	 */
+	protected Boolean hideEmptyGroups = HIDE_EMPTY_GROUPS_EDEFAULT;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -272,6 +293,29 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 	 * @generated
 	 */
 	@Override
+	public Boolean getHideEmptyGroups() {
+		return hideEmptyGroups;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setHideEmptyGroups(Boolean newHideEmptyGroups) {
+		Boolean oldHideEmptyGroups = hideEmptyGroups;
+		hideEmptyGroups = newHideEmptyGroups;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS, oldHideEmptyGroups, hideEmptyGroups));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.CLASS_NAVIGATION__FILTERS:
@@ -304,6 +348,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 				return getFeatures();
 			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
 				return getShowRoot();
+			case VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS:
+				return getHideEmptyGroups();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -338,6 +384,9 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
 				setShowRoot((Boolean)newValue);
 				return;
+			case VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS:
+				setHideEmptyGroups((Boolean)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -368,6 +417,9 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
 				setShowRoot(SHOW_ROOT_EDEFAULT);
 				return;
+			case VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS:
+				setHideEmptyGroups(HIDE_EMPTY_GROUPS_EDEFAULT);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -392,6 +444,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 				return features != null && !features.isEmpty();
 			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
 				return SHOW_ROOT_EDEFAULT == null ? showRoot != null : !SHOW_ROOT_EDEFAULT.equals(showRoot);
+			case VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS:
+				return HIDE_EMPTY_GROUPS_EDEFAULT == null ? hideEmptyGroups != null : !HIDE_EMPTY_GROUPS_EDEFAULT.equals(hideEmptyGroups);
 		}
 		return super.eIsSet(featureID);
 	}
@@ -412,6 +466,8 @@ public class ClassNavigationImpl extends ClassEntryImpl implements ClassNavigati
 		result.append(groupReferences);
 		result.append(", showRoot: ");
 		result.append(showRoot);
+		result.append(", hideEmptyGroups: ");
+		result.append(hideEmptyGroups);
 		result.append(')');
 		return result.toString();
 	}

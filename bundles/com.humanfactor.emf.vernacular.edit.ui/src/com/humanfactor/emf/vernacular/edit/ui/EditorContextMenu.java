@@ -15,11 +15,13 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import org.eclipse.emf.common.command.CommandStackListener;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
@@ -48,6 +50,8 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
@@ -245,7 +249,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 					childDescriptors.add(descriptor);
 				}
 			}
-			renameNewObjects(children, childDescriptors);
+			renameNewObjects(children, childDescriptors, feature -> groupLabel(parent, feature));
 			addSubmenu(menu, "&New Child", children);
 		}
 		if (selection.size() == 1) {
@@ -256,7 +260,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 				for (Object descriptor : siblingDescriptors) {
 					siblings.add(withSelector(withImage(createSiblingAction(descriptor), descriptor)));
 				}
-				renameNewObjects(siblings, siblingDescriptors);
+				renameNewObjects(siblings, siblingDescriptors, feature -> null);
 				addSubmenu(menu, "N&ew Sibling", siblings);
 			}
 		}
@@ -287,9 +291,13 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	 * Names New Child and New Sibling entries by the singular display name
 	 * of the class they create, where code or a Vernacular model file names
 	 * the class or the feature; an entry whose class appears more than once
-	 * adds the feature's name. Other entries keep the item provider's text.
+	 * adds the name of the feature's group, or else the feature's. Other entries
+	 * keep the item provider's text.
+	 *
+	 * @param groupLabel the label of a feature's group node, or {@code null} for one without
 	 */
-	static void renameNewObjects(List<IAction> actions, List<?> descriptors) {
+	static void renameNewObjects(List<IAction> actions, List<?> descriptors,
+			Function<EStructuralFeature, String> groupLabel) {
 		Map<EClass, Integer> counts = new HashMap<>();
 		for (Object descriptor : descriptors) {
 			if (descriptor instanceof CommandParameter parameter && parameter.getValue() instanceof EObject child) {
@@ -301,17 +309,29 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 					&& parameter.getValue() instanceof EObject child) {
 				EStructuralFeature feature = parameter.getEStructuralFeature();
 				boolean ambiguous = counts.get(child.eClass()) > 1 && feature != null;
-				if (DisplayNames.explicitName(child.eClass()) == null
+				String group = ambiguous ? groupLabel.apply(feature) : null;
+				if (DisplayNames.explicitName(child.eClass()) == null && group == null
 						&& (!ambiguous || DisplayNames.explicitName(feature) == null)) {
 					continue;
 				}
 				String text = DisplayNames.name(child.eClass());
 				if (ambiguous) {
-					text = text + " (" + DisplayNames.name(feature) + ")";
+					text = text + " (" + (group != null ? group : DisplayNames.name(feature)) + ")";
 				}
 				actions.get(i).setText(text);
 			}
 		}
+	}
+
+	/** The label of the group node that shows a feature's values in an object, or {@code null} if none does. */
+	private String groupLabel(Object parent, EStructuralFeature feature) {
+		if (parent instanceof EObject owner && feature instanceof EReference reference
+				&& domain instanceof AdapterFactoryEditingDomain adapterDomain
+				&& adapterDomain.getAdapterFactory() instanceof PresentationAdapterFactory factory) {
+			Presentation.Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
+			return grouping == null ? null : grouping.groupLabel();
+		}
+		return null;
 	}
 
 	private IAction withImage(IAction action, Object descriptor) {

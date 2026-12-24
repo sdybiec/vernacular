@@ -58,6 +58,7 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 			addHiddenPropertyDescriptor(object);
 			addGroupReferencesPropertyDescriptor(object);
 			addShowRootPropertyDescriptor(object);
+			addHideEmptyGroupsPropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
 	}
@@ -120,6 +121,28 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 				 getString("_UI_ClassNavigation_showRoot_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_ClassNavigation_showRoot_feature", "_UI_ClassNavigation_type"),
 				 VernacularPackage.Literals.CLASS_NAVIGATION__SHOW_ROOT,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Hide Empty Groups feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addHideEmptyGroupsPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_ClassNavigation_hideEmptyGroups_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_ClassNavigation_hideEmptyGroups_feature", "_UI_ClassNavigation_type"),
+				 VernacularPackage.Literals.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS,
 				 true,
 				 false,
 				 false,
@@ -201,6 +224,7 @@ public class ClassNavigationItemProvider extends ClassEntryItemProvider {
 			case VernacularPackage.CLASS_NAVIGATION__HIDDEN:
 			case VernacularPackage.CLASS_NAVIGATION__GROUP_REFERENCES:
 			case VernacularPackage.CLASS_NAVIGATION__SHOW_ROOT:
+			case VernacularPackage.CLASS_NAVIGATION__HIDE_EMPTY_GROUPS:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;
 			case VernacularPackage.CLASS_NAVIGATION__FILTERS:

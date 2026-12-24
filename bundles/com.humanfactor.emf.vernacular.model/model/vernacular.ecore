@@ -249,6 +249,11 @@
         <details key="documentation" value="Whether each navigator tab shows the root object itself at the top, with the tab&apos;s lists below it, so its own menu is at hand. Without it, a tab shows only what is in the root."/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="hideEmptyGroups" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBooleanObject">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Whether the group of a list with nothing to show is left out of the tree until it has something. New Child on the object still offers what the group would. Subclasses inherit it. Without it, empty groups show."/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="FeatureNavigation" eSuperTypes="#//FeatureEntry">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">

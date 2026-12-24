@@ -375,6 +375,7 @@ export class FileSettings {
   /** @internal */ readonly orders = new Map<EStructuralFeature, string>();
   /** @internal */ readonly readOnlyWhen = new Map<EStructuralFeature, string>();
   /** @internal */ readonly groupReferences = new Map<EClass, boolean>();
+  /** @internal */ readonly hideEmptyGroups = new Map<EClass, boolean>();
   /** @internal */ readonly navigators = new Map<EClass, NavigatorTabSettings[]>();
   /** @internal */ readonly showRoots = new Map<EClass, boolean>();
   /** @internal */ readonly columns = new Map<EClass, ColumnSettings[]>();
@@ -478,6 +479,11 @@ export class FileSettings {
 
   groupsReferences(eClass: EClass): boolean | null {
     return this.groupReferences.get(eClass) ?? null;
+  }
+
+  /** Whether a class leaves empty groups out of the tree, or null if the file doesn't say. */
+  hidesEmptyGroups(eClass: EClass): boolean | null {
+    return this.hideEmptyGroups.get(eClass) ?? null;
   }
 
   navigator(eClass: EClass): readonly NavigatorTabSettings[] {
@@ -1036,6 +1042,10 @@ class FileChecker {
     const groupReferences = entry.eGet("groupReferences");
     if (typeof groupReferences === "boolean") {
       this.#setting((result) => result.groupReferences.set(eClass, groupReferences));
+    }
+    const hideEmptyGroups = entry.eGet("hideEmptyGroups");
+    if (typeof hideEmptyGroups === "boolean") {
+      this.#setting((result) => result.hideEmptyGroups.set(eClass, hideEmptyGroups));
     }
     const showRoot = entry.eGet("showRoot");
     if (typeof showRoot === "boolean") {

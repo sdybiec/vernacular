@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import java.util.function.Function;
+
 import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EModelElement;
@@ -50,6 +52,8 @@ import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
  * say so themselves. Without it, they are grouped when the class has more than
  * one containment reference and at least one of them is many-valued (see
  * {@link #isGroupingReferences}).</li>
+ * <li>on an EClass, {@code hideEmptyGroups}: {@code true} to leave a group node
+ * out while its reference has nothing to show. Subclasses inherit it.</li>
  * <li>on a many-valued containment EReference, {@code group}: {@code true} to
  * show its values under a group node named after the reference, the group
  * node's name, or {@code false} for no group node.</li>
@@ -81,6 +85,9 @@ public class Presentation {
 
 	/** Annotation key for whether a class groups its references by default. */
 	public static final String GROUP_REFERENCES = "groupReferences";
+
+	/** Annotation key for whether a class leaves out groups with nothing to show. */
+	public static final String HIDE_EMPTY_GROUPS = "hideEmptyGroups";
 
 	/** The id of the built-in {@link PartitionClassifier#byFirstLetter} classifier. */
 	public static final String FIRST_LETTER = "firstLetter";
@@ -208,6 +215,7 @@ public class Presentation {
 	private final Map<EReference, Object> groupImages = new HashMap<>();
 	private final Map<EReference, Object> partitionImages = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
+	private final Map<EClass, Boolean> hidingEmptyGroups = new HashMap<>();
 	private final Map<String, PartitionClassifier> classifiers = new HashMap<>();
 	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
 	private int revision = VernacularFiles.revision();
@@ -334,6 +342,15 @@ public class Presentation {
 	 */
 	public Presentation groupReferences(EClass eClass, boolean group) {
 		groupingReferences.put(Objects.requireNonNull(eClass), group);
+		return changed();
+	}
+
+	/**
+	 * Sets whether a class's group nodes are left out of the tree while they have
+	 * nothing to show. Subclasses inherit it.
+	 */
+	public Presentation hideEmptyGroups(EClass eClass, boolean hide) {
+		hidingEmptyGroups.put(Objects.requireNonNull(eClass), hide);
 		return changed();
 	}
 
@@ -696,16 +713,40 @@ public class Presentation {
 	 * kinds of children apart, such as a library's writers and books.
 	 */
 	public boolean isGroupingReferences(EClass eClass) {
-		Boolean own = ownGroupingReferences(eClass);
-		List<EClass> superTypes = eClass.getEAllSuperTypes();
-		for (int i = superTypes.size() - 1; own == null && i >= 0; i--) {
-			own = ownGroupingReferences(superTypes.get(i));
-		}
+		Boolean own = nearest(eClass, this::ownGroupingReferences);
 		if (own != null) {
 			return own;
 		}
 		List<EReference> containments = eClass.getEAllContainments();
 		return containments.size() > 1 && containments.stream().anyMatch(EReference::isMany);
+	}
+
+	/**
+	 * Whether a class's group nodes are left out of the tree while they have
+	 * nothing to show: as set in code, a Vernacular model file or an annotation on
+	 * it or its nearest supertype that says, else not.
+	 */
+	public boolean isHidingEmptyGroups(EClass eClass) {
+		return Boolean.TRUE.equals(nearest(eClass, this::ownHidingEmptyGroups));
+	}
+
+	/** What a class or its nearest supertype that says something says. */
+	private static Boolean nearest(EClass eClass, Function<EClass, Boolean> setting) {
+		Boolean own = setting.apply(eClass);
+		List<EClass> superTypes = eClass.getEAllSuperTypes();
+		for (int i = superTypes.size() - 1; own == null && i >= 0; i--) {
+			own = setting.apply(superTypes.get(i));
+		}
+		return own;
+	}
+
+	private Boolean ownHidingEmptyGroups(EClass eClass) {
+		Boolean hide = hidingEmptyGroups.get(eClass);
+		if (hide == null) {
+			hide = fileSettings(eClass, s -> s.getHideEmptyGroups(eClass));
+		}
+		String value = hide == null ? annotation(eClass, HIDE_EMPTY_GROUPS) : null;
+		return value == null ? hide : Boolean.valueOf(value.strip());
 	}
 
 	private Boolean ownGroupingReferences(EClass eClass) {

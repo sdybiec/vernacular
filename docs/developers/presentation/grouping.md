@@ -14,6 +14,16 @@ domain model.
 - When a reference doesn't say, its class decides (`groupReferences` on the EClass). Without
   that setting, references are grouped when the class has more than one containment reference
   and at least one of them is many-valued.
+- An object's New Child menu offers everything its groups do, named by class. Where two references take the
+  same class, the group's name is added: "Entry (Retired)".
+
+**Hide empty groups** (`hideEmptyGroups` on the EClass, or `hideEmptyGroups="true"` on the class's `navigation`
+in a model file) leaves a group out of the tree while it has nothing to show, which helps when a class has many
+lists and most are empty. It is off by default, and subclasses inherit it. In code, it's
+`presentation.hideEmptyGroups(LIBRARY, true)`.
+
+- A group appears with its first object. Create that object from the owner's New Child menu, or drop it on the owner.
+- A group whose objects are all filtered out has nothing to show either.
 
 **List partitioning** (none, fixed size, classifier) splits a many-valued list into
 sub-groups, each under its own intermediary tree node. Use the `partition` annotation on the

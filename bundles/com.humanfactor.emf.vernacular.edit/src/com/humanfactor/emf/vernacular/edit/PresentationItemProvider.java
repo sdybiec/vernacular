@@ -81,7 +81,7 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		if (object instanceof EObject owner) {
 			for (EReference reference : factory.getPresentation().getGroupedReferences(owner.eClass())) {
 				Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
-				if (grouping.isGrouped()) {
+				if (grouping.isGrouped() && !factory.isLeftOut(owner, reference)) {
 					return true;
 				}
 			}
@@ -96,31 +96,17 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 	}
 
 	/**
-	 * New children of grouped references are offered on their group node
-	 * instead. Each new child has its behavior's initial values.
+	 * What can be created in an object, also in its grouped references, whose
+	 * group nodes offer their own too. Each new child has its behavior's initial
+	 * values.
 	 */
 	@Override
 	public Collection<?> getNewChildDescriptors(Object object, EditingDomain editingDomain, Object sibling) {
 		Collection<?> descriptors = super.getNewChildDescriptors(object, editingDomain, sibling);
-		if (!(object instanceof EObject owner)) {
-			return descriptors;
+		if (object instanceof EObject owner) {
+			PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
 		}
-		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
-		List<Object> kept = new ArrayList<>();
-		for (Object descriptor : descriptors) {
-			if (descriptor instanceof CommandParameter parameter
-					&& parameter.getEStructuralFeature() instanceof EReference reference
-					&& isGrouped(owner, reference)) {
-				continue;
-			}
-			kept.add(descriptor);
-		}
-		return kept;
-	}
-
-	private boolean isGrouped(EObject owner, EReference reference) {
-		Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
-		return grouping != null && grouping.isGrouped();
+		return descriptors;
 	}
 
 	@Override

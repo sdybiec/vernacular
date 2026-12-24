@@ -2050,7 +2050,7 @@ concern.
 | **Domain** (read-only) | What there is to present: packages, classes, features, enums | None: the application's Ecore model | |
 | **Language** | What things are called | `ClassLanguage`, `FeatureLanguage`, `EnumLanguage` | `label`, `tooltip`, `displayName`, `pluralName`, `description`, literals |
 | **Icons** | What things look like | `ClassIcons` | `image`, `decorators`; stage 32's designs and palette |
-| **Navigation** | How users find things | `ClassNavigation`, `FeatureNavigation` | `tabs`, `showRoot`, `filters`, `hidden`, `groupReferences`; `grouping`, `partitioning`, `order` |
+| **Navigation** | How users find things | `ClassNavigation`, `FeatureNavigation` | `tabs`, `showRoot`, `filters`, `hidden`, `groupReferences`, `hideEmptyGroups`; `grouping`, `partitioning`, `order` |
 | **Forms** | How things are filled in | `ClassForms`, `FeatureForms` | `wizard`, `form`; `editor`, `readOnlyWhen` |
 | **Tables** | How lists are shown | `ClassTables` | `columns`, `treeColumns` |
 | **Diagrams** | How things are drawn | `ClassDiagrams` | `diagrams` |

@@ -263,6 +263,30 @@ class ModelNavigatorTest {
 	}
 
 	@Test
+	void aLeftOutGroupComesWithItsFirstObject() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().tabs(m.library, "Everything: writers, books").showRoot(m.library, true);
+		show();
+		TreeViewer viewer = navigator.getViewer(tab("Everything"));
+		factory.getPresentation().hideEmptyGroups(m.library, true);
+		document.getEditingDomain().getCommandStack().execute(org.eclipse.emf.edit.command.RemoveCommand
+				.create(document.getEditingDomain(), library, m.libraryBooks, List.of(dune)));
+		settle();
+		assertEquals(1, rowsBelowTheFirst(viewer).size(), "only the writers");
+		viewer.setSelection(new StructuredSelection(library));
+		newChildren(tab("Everything")).stream().filter(each -> each.getText().contains("Novel")).findFirst().orElseThrow()
+				.run();
+		settle();
+		assertEquals(2, rowsBelowTheFirst(viewer).size(), "the books are back");
+		assertEquals(m.books(library), viewer.getStructuredSelection().toList(), "and the new one is selected");
+	}
+
+	private static void settle() {
+		while (org.eclipse.swt.widgets.Display.getCurrent().readAndDispatch()) {
+			// The tree refreshes in the next event.
+		}
+	}
+
+	@Test
 	void selectingTheShownRootStaysOnTheTab() throws Exception {
 		TestNavigator.tabs = NavigatorTabs.empty().showRoot(m.library, true);
 		show();

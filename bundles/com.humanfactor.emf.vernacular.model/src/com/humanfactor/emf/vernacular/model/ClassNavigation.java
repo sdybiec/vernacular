@@ -30,6 +30,7 @@ import org.eclipse.emf.common.util.EList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getTabs <em>Tabs</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getFeatures <em>Features</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getShowRoot <em>Show Root</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getHideEmptyGroups <em>Hide Empty Groups</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassNavigation()
@@ -153,5 +154,30 @@ public interface ClassNavigation extends ClassEntry {
 	 * @generated
 	 */
 	void setShowRoot(Boolean value);
+
+	/**
+	 * Returns the value of the '<em><b>Hide Empty Groups</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Whether the group of a list with nothing to show is left out of the tree until it has something. New Child on the object still offers what the group would. Subclasses inherit it. Without it, empty groups show.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Hide Empty Groups</em>' attribute.
+	 * @see #setHideEmptyGroups(Boolean)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassNavigation_HideEmptyGroups()
+	 * @model
+	 * @generated
+	 */
+	Boolean getHideEmptyGroups();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ClassNavigation#getHideEmptyGroups <em>Hide Empty Groups</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Hide Empty Groups</em>' attribute.
+	 * @see #getHideEmptyGroups()
+	 * @generated
+	 */
+	void setHideEmptyGroups(Boolean value);
 
 } // ClassNavigation
