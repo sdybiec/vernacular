@@ -81,6 +81,23 @@ public class Initialization {
 			this(title, sections, condition, null);
 		}
 
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Page that && Objects.equals(title, that.title) && Objects.equals(sections, that.sections)
+					&& Objects.equals(condition, that.condition);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(title, sections, condition);
+		}
+
+		@Override
+		public String toString() {
+			return "Page[title=" + title + ", sections=" + sections + ", condition=" + condition + "]";
+		}
+
 		/** A page of features, one per row, always shown. */
 		public Page(String title, List<EStructuralFeature> features) {
 			this(title, List.of(Section.of(features)), null);
@@ -114,6 +131,24 @@ public class Initialization {
 		/** A section that isn't from a file. */
 		public Section(String title, int columns, List<FieldLayout> fields, Predicate<EObject> condition) {
 			this(title, columns, fields, condition, null);
+		}
+
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof Section that && Objects.equals(title, that.title) && columns == that.columns
+					&& Objects.equals(fields, that.fields) && Objects.equals(condition, that.condition);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(title, columns, fields, condition);
+		}
+
+		@Override
+		public String toString() {
+			return "Section[title=" + title + ", columns=" + columns + ", fields=" + fields
+					+ ", condition=" + condition + "]";
 		}
 
 		/** An untitled section of features, one per row, always shown. */
@@ -151,6 +186,27 @@ public class Initialization {
 		public FieldLayout(EStructuralFeature feature, ModelPath path, String widget, String label, String help,
 				Predicate<EObject> condition, Predicate<EObject> enabledWhen) {
 			this(feature, path, widget, label, help, condition, enabledWhen, null);
+		}
+
+		/** Equal if it says the same, wherever it was read from. */
+		@Override
+		public boolean equals(Object other) {
+			return other instanceof FieldLayout that && Objects.equals(feature, that.feature) && Objects.equals(path, that.path)
+					&& Objects.equals(widget, that.widget) && Objects.equals(label, that.label)
+					&& Objects.equals(help, that.help) && Objects.equals(condition, that.condition)
+					&& Objects.equals(enabledWhen, that.enabledWhen);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(feature, path, widget, label, help, condition, enabledWhen);
+		}
+
+		@Override
+		public String toString() {
+			return "FieldLayout[feature=" + feature + ", path=" + path + ", widget=" + widget
+					+ ", label=" + label + ", help=" + help + ", condition=" + condition
+					+ ", enabledWhen=" + enabledWhen + "]";
 		}
 
 		public static FieldLayout of(EStructuralFeature feature) {

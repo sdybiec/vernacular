@@ -343,6 +343,7 @@ class FormDesignTest {
 			assertEquals(5, fields.size(), "the mistake is left out");
 			assertSame(customized.setting(), preview.getOriginal(fields.get(2).setting()));
 			assertNotNull(preview.getOriginal(page.sections().get(0).setting()));
+			assertEquals(new Page(page.title(), page.sections(), page.condition()), page, "where it is from isn't what it says");
 		} finally {
 			preview.dispose();
 		}

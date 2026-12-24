@@ -84,7 +84,7 @@ shows at once, saved or not, and so does Undo. What is selected and expanded sta
 
 ## The form designer
 
-The **Vernacular Forms** view arranges the [form of a class, or the wizard](forms.md) for its new objects, in the
+The **Vernacular Forms** view arranges the [form of a class](properties.md), or the [wizard for its new objects](new-objects.md), in the
 model file you edited last.
 
 ![The form designer, with the wizard for Librarian's books](../../guide/images/form-designer.png)
