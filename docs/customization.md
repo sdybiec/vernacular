@@ -2027,8 +2027,8 @@ already offers the application's classes and features for an attribute, so choic
 | No suggestions for a list of names | A tab's references and a page's features are typed as text | Done: references from names, below |
 | Computed values can't be edited | A `Behavior` could compute a class from its name, but not set it | Done, on both platforms: references from names, below |
 | `^` misses some containers | A path from an abstract class that is only contained as its subclasses was refused | Done, on both platforms |
-| A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | [Stage 34](#stage-34-the-navigator-and-labels) |
-| Empty groups are always shown | A class has a dozen groups, most of them empty | [Stage 34](#stage-34-the-navigator-and-labels) |
+| A grouped object offers no New Child | With `groupReferences`, a class's menu has only New Sibling; its children are created from its groups | Done, on both platforms: [stage 34](#stage-34-the-navigator-and-labels) |
+| Empty groups are always shown | A class has a dozen groups, most of them empty | Done, on both platforms: [stage 34](#stage-34-the-navigator-and-labels) |
 | Tabs reach only the root's lists | A tab couldn't collect every class's wizards or diagrams | Done: the model's shape, below |
 | A tree can't be organized by names | The view by class was a view in code, since its classes aren't objects of the file | Done: the application as the domain, below |
 | What a model says can't change could be deleted | Delete, Cut and Move took objects out of a list that isn't changeable | Done, on both platforms |
@@ -2432,10 +2432,12 @@ saves the file, and checks that only what changed is different in it.
 **Fixes in Vernacular**, on both platforms, in this order, since hiding empty groups would otherwise leave no way
 to create the first object:
 
-- **New Child on a grouped object.** The menu of an object whose references are grouped offers what its groups do,
-  named by class. Where two references take the same class, the group's name is added.
-- **Empty groups can be hidden.** `ClassNavigation` gains `hideEmptyGroups`, inherited by subclasses and off by default. A group appears
-  with its first object. While something is dragged that a hidden group would take, dropping it on the owner adds it there.
+- **New Child on a grouped object** (built). The menu of an object whose references are grouped offers what its groups
+  do, named by class. Where two references take the same class, the group's name is added. New Sibling still offers
+  only what isn't in a group, since an object in a group gets its siblings from there.
+- **Empty groups can be hidden** (built). `ClassNavigation` gains `hideEmptyGroups`, inherited by subclasses and off by
+  default. A group appears with its first object, and goes when a filter hides its last one. While something is dragged
+  that a hidden group would take, dropping it on the owner adds it there.
 - **Group labels can say what they hold.** A group's `label` becomes a template on its owner, such as
   `Books ({books#})` or `Books[ ({overdueCount} overdue)]`, where `overdueCount` is a derived value of the
   library. It needs no new syntax, and it refreshes as labels do. A label without braces means what it does now.

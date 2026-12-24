@@ -86,7 +86,8 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 				}
 			}
 		}
-		return super.hasChildren(object);
+		return super.hasChildren(object) && !(object instanceof EObject owner
+				&& factory.getPresentation().isHidingEmptyGroups(owner.eClass()) && getChildren(object).isEmpty());
 	}
 
 	@Override
@@ -97,16 +98,28 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 
 	/**
 	 * What can be created in an object, also in its grouped references, whose
-	 * group nodes offer their own too. Each new child has its behavior's initial
-	 * values.
+	 * group nodes offer their own too. What can be created beside a sibling leaves
+	 * those out, since a sibling in a group is asked for through its group. Each
+	 * new child has its behavior's initial values.
 	 */
 	@Override
 	public Collection<?> getNewChildDescriptors(Object object, EditingDomain editingDomain, Object sibling) {
 		Collection<?> descriptors = super.getNewChildDescriptors(object, editingDomain, sibling);
-		if (object instanceof EObject owner) {
-			PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
+		if (!(object instanceof EObject owner)) {
+			return descriptors;
 		}
+		if (sibling != null) {
+			descriptors = descriptors.stream().filter(each -> !(each instanceof CommandParameter parameter
+					&& parameter.getEStructuralFeature() instanceof EReference reference && isGrouped(owner, reference)))
+					.toList();
+		}
+		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
 		return descriptors;
+	}
+
+	private boolean isGrouped(EObject owner, EReference reference) {
+		Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
+		return grouping != null && grouping.isGrouped();
 	}
 
 	@Override

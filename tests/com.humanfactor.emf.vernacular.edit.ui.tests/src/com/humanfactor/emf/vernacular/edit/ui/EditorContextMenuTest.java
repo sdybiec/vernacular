@@ -207,6 +207,13 @@ class EditorContextMenuTest {
 	}
 
 	@Test
+	void aGroupHasNoSiblings() {
+		MenuManager manager = open(books);
+		assertTrue(submenu(manager, "N&ew Sibling").isEmpty());
+		assertEquals(2, submenu(manager, "&New Child").size());
+	}
+
+	@Test
 	void aClassInTwoGroupsIsNamedWithTheGroup() {
 		EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
 		ePackage.setName("catalog");
