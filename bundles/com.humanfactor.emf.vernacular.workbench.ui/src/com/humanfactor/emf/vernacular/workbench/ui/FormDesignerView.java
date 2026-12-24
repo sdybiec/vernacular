@@ -31,8 +31,13 @@ import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.viewers.ViewerCell;
+import org.eclipse.jface.viewers.ViewerDropAdapter;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
+import org.eclipse.swt.dnd.DND;
+import org.eclipse.swt.dnd.DropTarget;
+import org.eclipse.swt.dnd.TransferData;
 import org.eclipse.swt.events.KeyAdapter;
 import org.eclipse.swt.events.KeyEvent;
 import org.eclipse.swt.graphics.Color;
@@ -95,6 +100,7 @@ public class FormDesignerView extends ModelFileView {
 	private Button customize;
 	private ObjectFormPane settings;
 
+	private final FormDrag drag = new FormDrag(() -> canvas.dragFinished());
 	private final List<EditAction> actions = new ArrayList<>();
 	private ApplicationPreview preview;
 	private List<EClass> shownClasses = List.of();
@@ -147,7 +153,8 @@ public class FormDesignerView extends ModelFileView {
 		SashForm parts = new SashForm(content, SWT.HORIZONTAL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(parts);
 		createOutline(parts, bars);
-		canvas = new FormCanvas(parts, item -> select(item, true));
+		canvas = new FormCanvas(parts, item -> select(item, true), drag,
+				this::dropped);
 		createSettings(parts);
 		parts.setWeights(3, 5, 3);
 		return content;
@@ -210,6 +217,15 @@ public class FormDesignerView extends ModelFileView {
 				run("Add");
 			}
 		});
+
+		drag.from(outline.getControl(), point -> {
+			ViewerCell cell = outline.getCell(outline.getControl().toControl(point));
+			Object at = cell == null ? null : cell.getElement();
+			return at == NOT_PLACED ? null : at;
+		});
+		DropTarget target = new DropTarget(outline.getControl(), DND.DROP_MOVE);
+		target.setTransfer(FormDrag.getTransfer());
+		target.addDropListener(new OutlineDrop());
 
 		EditAction add = new EditAction("Add", "Add a field for the feature, after what is selected on the form",
 				shared -> feature == null ? unexecutable() : design.place(feature, selected, shared));
@@ -369,6 +385,67 @@ public class FormDesignerView extends ModelFileView {
 
 		private static String when(String condition) {
 			return blank(condition) ? "" : " [when " + condition.strip() + "]";
+		}
+	}
+
+	/** Has what is dragged go where it is dropped in the outline; a field dropped on what isn't placed is removed. */
+	private final class OutlineDrop extends ViewerDropAdapter {
+
+		OutlineDrop() {
+			super(outline);
+		}
+
+		private Item target() {
+			return getCurrentTarget() instanceof Item over ? FormDesign.targetOf(drag.getDragged(), over) : null;
+		}
+
+		private boolean isBefore() {
+			return getCurrentLocation() == LOCATION_BEFORE;
+		}
+
+		private boolean takesAway(Object over) {
+			return (over == NOT_PLACED || over instanceof EStructuralFeature) && drag.getDragged() instanceof Item item
+					&& item.isField();
+		}
+
+		@Override
+		public boolean validateDrop(Object over, int operation, TransferData transferType) {
+			if (drag.getDragged() == null || !FormDrag.getTransfer().isSupportedType(transferType)) {
+				return false;
+			}
+			Item to = target();
+			return takesAway(over) || to != null && design.canDrop(drag.getDragged(), to, isBefore());
+		}
+
+		@Override
+		public boolean performDrop(Object data) {
+			if (takesAway(getCurrentTarget())) {
+				Item item = (Item) drag.getDragged();
+				drag.dropped(() -> change(shared -> design.delete(item, shared)));
+			} else {
+				dropped(target(), isBefore());
+			}
+			return true;
+		}
+	}
+
+	/** Has what is being dragged go somewhere, once the drag has finished. */
+	private void dropped(Item target, boolean before) {
+		Object dragged = drag.getDragged();
+		drag.dropped(() -> drop(dragged, target, before));
+	}
+
+	/**
+	 * Does what dropping something does.
+	 *
+	 * @param dragged a page, section or field, or a feature not placed yet
+	 * @param before  whether it goes before the target rather than after it, if it
+	 *                goes beside it
+	 */
+	private void drop(Object dragged, Item target, boolean before) {
+		if (design != null && design.canDrop(dragged, target, before)) {
+			change(shared -> dragged instanceof Item item ? design.move(item, target, before, shared)
+					: design.place((EStructuralFeature) dragged, target, before, shared));
 		}
 	}
 

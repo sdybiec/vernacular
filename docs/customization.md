@@ -2367,7 +2367,7 @@ loose ends come first.
   preview share, so the workbench requires the diagram bundle, and GEF with it. A rule about a value that code
   computes isn't checked, since the preview has only a placeholder for it.
 
-**The designer** (built, but for dragging)
+**The designer** (built)
 
 The Form Designer is a view of the workbench, like the icon designer. It follows the model file editor's
 selection, and shows one class's form or wizard in three parts:
@@ -2389,7 +2389,8 @@ selection, and shows one class's form or wizard in three parts:
 - **Without a window.** `FormDesign`, in the workbench bundle, finds a class's pages and makes the commands
   that change them; the view only shows and runs them.
 - **Dragging.** A feature from the outline becomes a field where it is dropped; fields move within and
-  between sections and pages; sections and pages are reordered. A line shows where the drop goes. A feature
+  between sections and pages, and sections are reordered; pages are, in the outline. A line shows where the drop goes,
+  and staying on a page's tab shows that page. A field dropped on what isn't placed yet is taken off. A feature
   the form or wizard can't take is refused, by the file checker's own rules.
 - **Without a mouse.** The outline does everything that dragging does, with Move Up and Move Down, Cut and
   Paste, New Page, New Section and Delete.
@@ -2412,11 +2413,16 @@ Reset to Default removes a class's pages again.
 designer shows the declared page. A `widget` that names an editor registered in code is drawn as the usual one,
 with its name.
 
-**The risk** is dragging over real text boxes and lists, which take the mouse for themselves, and differently
-on each platform. In Arrange the page is to take no input, and a click or drop is found by the
-controls' bounds. CI runs on Linux only, so the pull request for dragging starts with a small trial, to be run by
-hand on Windows and macOS too. If a platform doesn't allow it, dragging starts from the labels and section titles, and the
-outline is unaffected.
+**Dragging over real text boxes and lists** was the risk, since they take the mouse for themselves, and differently
+on each platform. In Arrange the page is disabled, so the mouse goes to the control it is in, and a click or drop is
+found by the controls' bounds. A trial of this, a small SWT program, showed two things on GTK:
+
+- A text box takes dropped text even while disabled, so what is dragged has a type of its own.
+- A text box also keeps any other drop from the page, so every control on it is a drop target too.
+
+CI runs on Linux only, where a test drags with the display's own mouse. The trial is to be run by hand on Windows
+and macOS. If a platform doesn't allow it, dragging starts from the labels and section titles there, and the outline is
+unaffected.
 
 **Librarian.** `EditedFilesTest` arranges a form of Librarian's in the designer, saves it, and checks that only
 what changed is different in the file.

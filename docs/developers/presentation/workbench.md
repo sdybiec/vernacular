@@ -93,7 +93,10 @@ model file you edited last.
 - **Arrange** shows every page, section and field, those with a condition marked with it. Click one to select
   it, here or in the outline on the left, and change its settings on the right.
 - **Try** has the form work as in the application, on made-up objects, to see what the conditions do.
-- **Move Up**, **Move Down**, **Cut** and **Paste** in the outline arrange. **Paste** puts a field after the selected
+- **Drag** a field or section on the form to where it should go: a line shows where that is. To take a field to another page, stay on
+  the page's tab for a moment. Drag a feature from **Not Placed Yet** onto the form to add it, and a field back there to take it off.
+  You can drag within the outline too, and pages only there.
+- **Move Up**, **Move Down**, **Cut** and **Paste** in the outline do the same without dragging. **Paste** puts a field after the selected
   one, or at the end of the selected section or page. **New Page** and **New Section** add after what is selected.
 - **Not Placed Yet** lists the features the form could show and doesn't. **Add**, or a double click, places one.
 - A field that its page only lists by name has no settings. **Customize** gives it some, by making the
