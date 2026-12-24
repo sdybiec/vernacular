@@ -353,7 +353,7 @@ function feature(spec: string, eClass: EClass, name: string, kind: string): EStr
   }
   if (kind === "Form" ? !shownOnForms(found) : !fillsInPage(found)) {
     throw problem(kind, spec, eClass, kind === "Form"
-      ? `'${name}' cannot be shown on a form: only changeable attributes and non-containment references can`
+      ? `'${name}' cannot be shown on a form: only attributes and non-containment references can`
       : `'${name}' cannot be filled in: only changeable, single-valued attributes and references can`);
   }
   return found;
@@ -518,8 +518,9 @@ export class Field {
     return this.layout.help ?? (this.feature === null ? null : this.form.presentation.descriptionOf(this.feature));
   }
 
+  /** Whether the field needs a value; one that can't be changed never does. */
   get required(): boolean {
-    return this.lowerBound > 0;
+    return this.lowerBound > 0 && (this.feature?.changeable ?? false);
   }
 
   /** How many values the field needs: its feature's, or for a derived one that can be set, what it is stored in. */

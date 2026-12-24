@@ -36,6 +36,11 @@ String error = form.getField(BOOK__TITLE).setText("Dune Messiah"); // null when 
   the field's error says why. Setting the value a feature already has adds nothing to Undo.
 - `dispose()` stops listening to the object and the stack.
 
+A form layout can also name a feature that **can't be changed**, such as one the model computes. Its field shows the
+value and is always disabled, and is never required. A wizard can't name one, since there is nothing to fill in, and a
+form without a layout doesn't show it. The field follows every command and Undo. For a change made any other way, say
+what the value is [computed from](behavior.md#derived-features) with `dependsOn`.
+
 A form shows **many-valued features** too, as long as they can be changed and aren't
 containments: unlike a wizard, which fills in single values only, a form's default page, its
 category pages and its layout may name them. Such a field's `getValues()` lists its values,

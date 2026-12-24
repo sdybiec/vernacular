@@ -30,7 +30,21 @@ test("forms show many-valued features that can be changed; wizards fill in singl
   assert.throws(() => layouts.parse("members", eClass("Team"), "Wizard"),
     { message: "Wizard \"members\" for Team: 'members' cannot be filled in: only changeable, single-valued attributes and references can" });
   assert.throws(() => layouts.parse("people", eClass("Club"), "Form"),
-    { message: "Form \"people\" for Club: 'people' cannot be shown on a form: only changeable attributes and non-containment references can" });
+    { message: "Form \"people\" for Club: 'people' cannot be shown on a form: only attributes and non-containment references can" });
+});
+
+test("a form can name a computed feature, which is shown but not edited, and a wizard can't", async () => {
+  const { eClass, team, document } = await club();
+  const size = eClass("Team").getEStructuralFeature("size")!;
+  const layouts = Layouts.empty();
+  assert.deepEqual(Page.features(layouts.parse("name, size", eClass("Team"), "Form")[0]).map((f) => f.name), ["name", "size"]);
+  assert.throws(() => layouts.parse("size", eClass("Team"), "Wizard"), /cannot be filled in/);
+  document.layouts.form(eClass("Team"), "name, size");
+  const field = document.form(team).field("size")!;
+  assert.equal(field.shown, true);
+  assert.equal(field.editable, false);
+  assert.equal(field.required, false);
+  assert.equal(field.feature, size);
 });
 
 test("a many-valued field shows its values, offers choices without an empty one, and is missing below its lower bound", async () => {

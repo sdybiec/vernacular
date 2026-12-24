@@ -806,7 +806,7 @@ final class FileChecker {
 		if ("form".equals(kind) ? !Initialization.shownOnForms(feature) : !Initialization.fillsInPage(feature)) {
 			error(about, setting, "form".equals(kind)
 					? eClass.getName() + "'s form: " + quote(name)
-							+ " cannot be shown on a form: only changeable attributes and non-containment references can"
+							+ " cannot be shown on a form: only attributes and non-containment references can"
 					: eClass.getName() + "'s " + kind + ": " + quote(name)
 							+ " cannot be filled in: only changeable, single-valued attributes and references can");
 			return false;
