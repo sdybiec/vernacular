@@ -361,7 +361,7 @@ public final class FileRenames {
 				char before = lastNonBlank(out);
 				if (before == '$' || (afterEquals && kind == Kind.CONDITION)) {
 					out.append(name); // a preference, or a value
-				} else if (before == '(' && endsWithCaretParen(out)) {
+				} else if (before == '(' && endsWithClassParen(out)) {
 					out.append(mapClass(where, name));
 				} else if (kind == Kind.CONDITION && CONDITION_WORDS.contains(name)) {
 					out.append(name);
@@ -422,8 +422,8 @@ public final class FileRenames {
 		return ' ';
 	}
 
-	/** Whether {@code out} ends with {@code ^(}, spaces allowed, so the next name is a class. */
-	private static boolean endsWithCaretParen(StringBuilder out) {
+	/** Whether {@code out} ends with {@code ^(} or {@code ~item(}, spaces allowed, so the next name is a class. */
+	private static boolean endsWithClassParen(StringBuilder out) {
 		int i = out.length() - 1;
 		while (i >= 0 && Character.isWhitespace(out.charAt(i))) {
 			i--;
@@ -435,6 +435,12 @@ public final class FileRenames {
 		while (i >= 0 && Character.isWhitespace(out.charAt(i))) {
 			i--;
 		}
-		return i >= 0 && out.charAt(i) == '^';
+		if (i >= 0 && out.charAt(i) == '^') {
+			return true;
+		}
+		while (i >= 0 && (Character.isJavaIdentifierPart(out.charAt(i)) || Character.isWhitespace(out.charAt(i)))) {
+			i--;
+		}
+		return i >= 0 && out.charAt(i) == '~';
 	}
 }

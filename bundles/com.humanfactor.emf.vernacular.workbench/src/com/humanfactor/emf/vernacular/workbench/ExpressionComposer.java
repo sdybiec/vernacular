@@ -333,10 +333,13 @@ public final class ExpressionComposer {
 	}
 
 	private boolean hasParts(String path) {
-		EStructuralFeature last = lastOf(path);
 		// A condition on some of many objects is about those, so it starts again there.
-		return !(last != null && last.isMany())
+		return !isMany(path)
 				&& !ExpressionAssist.path(List.of(eClass), feature -> true, path + ".", path.length() + 1).isEmpty();
+	}
+
+	private boolean isMany(String path) {
+		return !path.startsWith("$") && ModelPath.parse(eClass, path).last().isMany();
 	}
 
 	/** The feature a path ends with, or {@code null} for a container or preference. */
@@ -357,7 +360,7 @@ public final class ExpressionComposer {
 		String inserted;
 		EStructuralFeature feature = lastOf(part.path());
 		if (isTemplate()) {
-			inserted = "{" + part.path() + (feature != null && feature.isMany() ? "#" : "") + "}";
+			inserted = "{" + part.path() + (isMany(part.path()) ? "#" : "") + "}";
 		} else {
 			inserted = part.path();
 			if (feature != null && feature.getEType() instanceof EEnum type && !feature.isMany()

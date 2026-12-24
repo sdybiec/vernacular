@@ -177,11 +177,11 @@ public final class ChangeBatches extends AdapterImpl {
 		}
 	}
 
-	/** Adds the updates of watches whose top object has a container now. */
+	/** Adds the updates of watches whose top object has a container, or is in a model, now. */
 	private void addAttached() {
 		List<Dependencies.Watch> attached = new ArrayList<>();
 		tops.forEach((top, watches) -> {
-			if (top.eContainer() != null) {
+			if (watches.stream().anyMatch(watch -> watch.isPlaced(top))) {
 				attached.addAll(watches);
 			}
 		});

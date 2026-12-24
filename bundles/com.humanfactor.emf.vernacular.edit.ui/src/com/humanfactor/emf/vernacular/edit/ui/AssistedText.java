@@ -35,7 +35,7 @@ import com.humanfactor.emf.vernacular.edit.value.EditedValue;
  */
 public final class AssistedText {
 
-	private static final String STARTS = ".{$<^=";
+	private static final String STARTS = ".{$<^~=";
 	private static final Point SIZE = new Point(320, 200);
 
 	private final EditedValue edited;

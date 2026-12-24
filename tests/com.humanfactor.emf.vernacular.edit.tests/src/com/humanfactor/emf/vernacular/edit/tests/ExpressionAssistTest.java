@@ -146,9 +146,9 @@ class ExpressionAssistTest {
 	@Test
 	void pathsFollowTheModel() {
 		assertEquals(List.of("title|", "pages|", "lost|", "status|", "tags|", "author|", "sequel|", "sequel*|", "^|",
-				"^(Library)|", "^(Box)|", "^*|"), at(this::path, "|"));
-		assertEquals(List.of("author.name|", "author.bookCount|", "author.books|", "author.^|", "author.^*|"),
-				at(this::path, "author.|"));
+				"^(Library)|", "^(Box)|", "^*|", "~sequel|", "~sequel*|"), at(this::path, "|"));
+		assertEquals(List.of("author.name|", "author.bookCount|", "author.books|", "author.^|", "author.^*|",
+				"author.~author|"), at(this::path, "author.|"));
 		assertEquals(List.of("author.bookCount|", "author.books|"), at(this::path, "author.b|"), "what starts so");
 		assertEquals(List.of("title|"), at(this::path, "TI|"), "whatever the case");
 		assertEquals(List.of("^(Library).name|"), at(this::path, "^(Library).n|"));

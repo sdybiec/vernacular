@@ -12,21 +12,26 @@ package com.humanfactor.emf.vernacular.edit.dependency;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import com.humanfactor.emf.vernacular.edit.path.IncomingReferences;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
 
 /**
@@ -85,9 +90,14 @@ public final class Dependencies {
 		private final List<ModelPath> paths;
 		private final Runnable changed;
 		private final Set<Target> watching = new HashSet<>();
+		/** Where the watched references to objects are looked up. */
+		private final Map<Target, IncomingReferences> lookedUp = new HashMap<>();
+		private final Consumer<EObject> referred = this::fire;
 		private boolean stopped;
 		/** The objects with no container that the paths' {@code ^} steps ended at. */
 		private final Set<EObject> tops = Collections.newSetFromMap(new IdentityHashMap<>());
+		/** Those of them that were in no model, so that nothing said what refers to what is in them. */
+		private final Set<EObject> unplaced = Collections.newSetFromMap(new IdentityHashMap<>());
 		/** The batches that look at those objects when they end. */
 		private ChangeBatches waitingIn;
 
@@ -138,7 +148,7 @@ public final class Dependencies {
 		/** Whether an object that a path ended at, for want of a container, has one now. */
 		boolean isOutOfDate() {
 			for (EObject top : tops) {
-				if (top.eContainer() != null) {
+				if (isPlaced(top)) {
 					return true;
 				}
 			}
@@ -153,6 +163,11 @@ public final class Dependencies {
 			if (!stopped && isOutOfDate()) {
 				rewatch(ChangeBatches.of(owner));
 			}
+		}
+
+		/** Whether a top object has a container now, or is in a model where one was missed. */
+		boolean isPlaced(EObject top) {
+			return top.eContainer() != null || unplaced.contains(top) && IncomingReferences.of(top) != null;
 		}
 
 		/** Has batches look at the paths' top objects from now on, instead of at the ones before. */
@@ -172,6 +187,7 @@ public final class Dependencies {
 		void rewatch(ChangeBatches batches) {
 			Set<Target> reached = new HashSet<>();
 			Set<EObject> newTops = Collections.newSetFromMap(new IdentityHashMap<>());
+			unplaced.clear();
 			for (ModelPath path : paths) {
 				walk(path.steps(), 0, owner, reached, newTops, new HashSet<>());
 			}
@@ -185,6 +201,12 @@ public final class Dependencies {
 			}
 			for (Target target : reached) {
 				if (watching.add(target)) {
+					if (target.incoming()) {
+						IncomingReferences references = IncomingReferences.of(target.object());
+						references.addListener(target.object(), (EReference) target.feature(), referred);
+						lookedUp.put(target, references);
+						continue;
+					}
 					watchers.computeIfAbsent(target.object(), object -> {
 						Watcher watcher = new Watcher();
 						object.eAdapters().add(watcher);
@@ -195,6 +217,11 @@ public final class Dependencies {
 		}
 
 		private void unwatch(Target target) {
+			IncomingReferences references = lookedUp.remove(target);
+			if (references != null) {
+				references.removeListener(target.object(), (EReference) target.feature(), referred);
+				return;
+			}
 			Watcher watcher = watchers.get(target.object());
 			if (watcher != null && watcher.remove(target.feature(), this)) {
 				watchers.remove(target.object());
@@ -233,6 +260,25 @@ public final class Dependencies {
 				}
 				return;
 			}
+			if (step instanceof IncomingStep incoming) {
+				if (IncomingReferences.of(object) != null) {
+					reached.add(new Target(object, incoming.reference(), true));
+				} else {
+					// Nothing says what refers to it until it is in a model.
+					EObject root = EcoreUtil.getRootContainer(object);
+					newTops.add(root);
+					unplaced.add(root);
+				}
+				if (step.repeated()) {
+					walk(steps, index + 1, object, reached, newTops, visited);
+				}
+				for (EObject source : IncomingReferences.to(object, incoming.reference())) {
+					if (incoming.accepts(source)) {
+						walk(steps, step.repeated() ? index : index + 1, source, reached, newTops, visited);
+					}
+				}
+				return;
+			}
 			EStructuralFeature feature = ((FeatureStep) step).feature();
 			if (!object.eClass().getEAllStructuralFeatures().contains(feature)) {
 				return; // reached through a subclass's reference, or an object of another class
@@ -267,10 +313,17 @@ public final class Dependencies {
 		return objects;
 	}
 
-	private record Target(EObject object, EStructuralFeature feature) {
+	/** A feature of an object, or, if incoming, that others refer to the object with it. */
+	private record Target(EObject object, EStructuralFeature feature, boolean incoming) {
+
+		Target(EObject object, EStructuralFeature feature) {
+			this(object, feature, false);
+		}
+
 		@Override
 		public boolean equals(Object other) {
-			return other instanceof Target target && target.object == object && target.feature == feature;
+			return other instanceof Target target && target.object == object && target.feature == feature
+					&& target.incoming == incoming;
 		}
 
 		@Override

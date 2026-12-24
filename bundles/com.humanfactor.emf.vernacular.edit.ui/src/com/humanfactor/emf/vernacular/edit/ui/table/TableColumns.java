@@ -23,6 +23,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
@@ -181,7 +182,7 @@ public final class TableColumns {
 
 	/** Whether a column's name is a path, such as {@code author.name} or {@code ^.name}. */
 	static boolean isPath(String name) {
-		return name.indexOf('.') >= 0 || name.startsWith("^");
+		return ModelPath.isPath(name);
 	}
 
 	/**

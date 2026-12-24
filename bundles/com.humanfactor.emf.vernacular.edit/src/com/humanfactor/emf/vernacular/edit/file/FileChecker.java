@@ -669,7 +669,7 @@ final class FileChecker {
 		for (Column column : columns) {
 			if (column instanceof FeatureColumn featureColumn) {
 				String name = featureColumn.getFeature();
-				if (name != null && (name.indexOf('.') >= 0 || name.startsWith("^"))) {
+				if (name != null && ModelPath.isPath(name)) {
 					String problem = pathProblem(rowClasses, name);
 					if (problem != null) {
 						error(column, Literals.FEATURE_COLUMN__FEATURE, eClass.getName() + "'s " + what + ": in '" + name + "', " + problem);
@@ -783,7 +783,7 @@ final class FileChecker {
 		}
 		name = name.strip();
 		boolean ok = true;
-		if (eClass.getEStructuralFeature(name) == null && (name.contains(".") || name.startsWith("^"))) {
+		if (eClass.getEStructuralFeature(name) == null && ModelPath.isPath(name)) {
 			try {
 				ModelPath.parse(eClass, name);
 			} catch (IllegalArgumentException e) {

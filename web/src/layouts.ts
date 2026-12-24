@@ -29,7 +29,7 @@ import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
-import { isEObject, ModelPath } from "./path.ts";
+import { isEObject, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
 
@@ -510,7 +510,11 @@ export class Field {
       return this.form.presentation.nameOf(this.feature);
     }
     return this.path!.steps.map((step) =>
-      step.kind === "feature" ? this.form.presentation.nameOf(step.feature) : String(step)
+      step.kind === "feature"
+        ? this.form.presentation.nameOf(step.feature)
+        : step.kind === "incoming"
+        ? this.form.presentation.nameOf(reachedBy(step)!)
+        : String(step)
     ).join(" ");
   }
 

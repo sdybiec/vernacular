@@ -28,6 +28,7 @@ export * from "./label.ts";
 export * from "./metamodels.ts";
 export * from "./navigator.ts";
 export * from "./packages.ts";
+export { IncomingReferences } from "./incoming.ts";
 export * from "./path.ts";
 export * from "./policies.ts";
 export * from "./preferences.ts";

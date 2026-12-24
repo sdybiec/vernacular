@@ -176,6 +176,7 @@ public final class ExpressionAssist {
 				}
 			}
 			containers(classes, step, true, "");
+			incoming(classes, step, true, "");
 		}
 	}
 
@@ -226,6 +227,35 @@ public final class ExpressionAssist {
 		}
 		if (repeats) {
 			add(step, "^*", "^*", "The object and everything that contains it");
+		}
+	}
+
+	/**
+	 * Offers the steps to the objects that refer to an object.
+	 *
+	 * @param close what to add after them, before which the caret stays
+	 */
+	private void incoming(Set<EClass> classes, int step, boolean repeats, String close) {
+		List<EReference> references = ModelPath.incomingOf(classes);
+		for (EReference reference : references) {
+			EClass owner = reference.getEContainingClass();
+			boolean named = references.stream().anyMatch(each -> each != reference && each.getName().equals(reference.getName()));
+			String inserted = "~" + reference.getName() + (named ? "(" + owner.getName() + ")" : "");
+			try {
+				classes.forEach(eClass -> ModelPath.parse(eClass, inserted));
+			} catch (IllegalArgumentException e) {
+				continue; // such as where another reference of the name can't be followed back
+			}
+			if (close.startsWith("#")) {
+				add(step, inserted + close, inserted + "#", "How many " + owner.getName() + " objects have it as " + reference.getName());
+				continue;
+			}
+			add(step, inserted + close, inserted.length(), inserted + " : " + owner.getName() + " [*]",
+					"Each " + owner.getName() + " whose " + reference.getName() + " is this object");
+			if (repeats && classes.stream().anyMatch(eClass -> eClass.isSuperTypeOf(owner) || owner.isSuperTypeOf(eClass))
+					&& reference.getEReferenceType().isSuperTypeOf(owner)) {
+				add(step, inserted + "*", inserted + "*", "Follows " + inserted + " any number of times, including none");
+			}
 		}
 	}
 
@@ -355,7 +385,12 @@ public final class ExpressionAssist {
 
 	/** The class of the objects a path reaches, or {@code null}. */
 	private static EClass reached(EClass eClass, String path) {
-		return last(eClass, path.strip()) instanceof EReference reference ? reference.getEReferenceType() : null;
+		try {
+			var last = ModelPath.parse(eClass, path.strip()).last();
+			return last instanceof ModelPath.ContainerStep ? null : last.reached();
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
 	}
 
 	/** The feature a path ends with, or {@code null}. */
@@ -487,6 +522,8 @@ public final class ExpressionAssist {
 			}
 		}
 		containers(classes, step, false, close);
+		incoming(classes, step, false, close);
+		incoming(classes, step, false, "#" + close);
 		if (step == start) {
 			preferences(start, close);
 		}

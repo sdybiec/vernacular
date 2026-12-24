@@ -10,7 +10,7 @@
 // `{$currency}`, and style tags `<bold>`, `<italic>`, `<qualifier>`, `<counter>` and `<decorations>`.
 import { EEnum, type EClass, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import { items } from "./annotations.ts";
-import { accepts, isEObject, isMany, ModelPath } from "./path.ts";
+import { accepts, follow, isEObject, isMany, ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences } from "./preferences.ts";
 
 /** The colors a styled label can use, as the desktop's qualifier, counter and decorations stylers. */
@@ -225,12 +225,19 @@ function resolve(part: { path: ModelPath; count: boolean }, object: EObject): un
     if (step.kind === "container") {
       const container = current.eContainer();
       current = accepts(step, container) ? container : null;
+    } else if (step.kind === "incoming") {
+      const sources = new Set<unknown>();
+      follow(step, current, sources, new Set());
+      current = [...sources];
     } else {
       current = current.eGet(step.feature);
     }
   }
   if (part.count) {
     return current === null || current === undefined ? null : items(current).length;
+  }
+  if (Array.isArray(current)) {
+    return current.length === 0 ? null : current;
   }
   if (current !== null && current !== undefined && typeof (current as { toArray?: unknown }).toArray === "function") {
     return items(current).length === 0 ? null : current;

@@ -2466,10 +2466,21 @@ conditions of a model file use the same dialog, without the icons. It works on t
 file changes until it is accepted, and no code of the application runs: it names the values that are made up for that
 reason. The button beside the field is a general value editor, `TextComposer`, which applications can use too.
 
-**Incoming references** ("the loans of this book", when only a loan knows its book) have no path today. A label that
-needs one uses a derived value in code. Whether paths should have them is decided in this stage, from what Librarian
-and Cambium's library need: they cost a cross-referencer over the whole model, and shared models can't
-load everything that refers to an object.
+**Incoming references** ("the loans of this book", when only a loan knows its book) are paths too: `~item` steps from
+a book to the loans whose `item` it is. This stage was to decide whether they are worth their cost. They are:
+
+- **Need.** Librarian has none: each of its references that a label would follow back has an opposite. Cambium's extended
+  library does: `Loan.item` refers to a book that doesn't know its loans.
+- **Cost of doing without.** The value in code depends on `^(Library).loans.item`, so every book watches every loan. With
+  1,500 books and as many loans, setting that up took 1.7 seconds and 231 MB, and changing one loan updated all 1,500
+  books. Both grow with the square of the size.
+- **Cost of an index.** EMF's cross-referencer indexed 20,000 books and loans in 48 ms and 7 MB. Vernacular's own index
+  covers only the references that some path follows back, so an application that uses none pays nothing.
+
+A step is only for a stored reference with no opposite that isn't a containment, so there is one way to write each path.
+The index covers what is loaded: a loan in a file that isn't loaded doesn't count until it is, and a shared model is
+fetched whole to make it, which the documentation says to avoid. Asking a CDO server for the references instead is left
+for when an application needs it.
 
 ### Stage 35: validation rules
 

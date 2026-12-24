@@ -12,12 +12,14 @@ import {
   EventType,
   type Adapter,
   type EObject,
+  type EReference,
   type EStructuralFeature,
   type Notification,
   type ResourceSet,
 } from "@emf-sapwood/core";
 import { hasFeature, items } from "./annotations.ts";
 import { derivedDependencies } from "./behavior.ts";
+import { IncomingReferences, rootOf } from "./incoming.ts";
 import { accepts, isEObject, type ModelPath, type Step } from "./path.ts";
 
 /** How often one update runs in one batch, at most: a cycle stops there. */
@@ -38,6 +40,7 @@ export class ChangeBatches {
   #depth = 0;
   #running = false;
   #installed = false;
+  #resourceSet: ResourceSet | null = null;
 
   /** The resource set's batches, installing them if it has none. */
   static install(resourceSet: ResourceSet): ChangeBatches {
@@ -45,6 +48,7 @@ export class ChangeBatches {
     if (batches === undefined) {
       batches = new ChangeBatches();
       batches.#installed = true;
+      batches.#resourceSet = resourceSet;
       installed.set(resourceSet, batches);
     }
     return batches;
@@ -130,9 +134,13 @@ export class ChangeBatches {
     }
   }
 
-  /** Adds the updates of watches whose top object has a container now. */
+  /** Adds the updates of watches whose top object has a container, or is in a model, now. */
   #addAttached(): void {
-    const attached = [...this.#tops].filter(([top]) => top.eContainer() !== null).flatMap(([, watches]) => [...watches]);
+    if (this.#resourceSet !== null) {
+      IncomingReferences.refresh(this.#resourceSet);
+    }
+    const attached = [...this.#tops].filter(([top, watches]) => [...watches].some((watch) => watch.isPlaced(top)))
+      .flatMap(([, watches]) => [...watches]);
     for (const watch of attached) {
       this.update(watch, () => watch.run(this));
     }
@@ -243,6 +251,11 @@ export class Watch {
   #stopped = false;
   /** The objects with no container that the paths' `^` steps ended at. */
   #tops = new Set<EObject>();
+  /** Those of them that were in no model, so that nothing said what refers to what is in them. */
+  readonly #unplaced = new Set<EObject>();
+  /** Where the references to objects are looked up, by object. */
+  #lookedUp = new Map<EObject, Map<EReference, IncomingReferences>>();
+  readonly #referred = (target: EObject) => this.fire(target);
   /** The batches that look at those objects when they end. */
   #waitingIn: ChangeBatches | null = null;
 
@@ -266,6 +279,7 @@ export class Watch {
       features.forEach((feature) => this.#dependencies.remove({ object, feature }, this));
     }
     this.#watching.clear();
+    this.#lookUp(new Map());
   }
 
   /** @internal A watched value changed: follows the paths again and calls back when the batch ends. */
@@ -286,9 +300,14 @@ export class Watch {
     }
   }
 
+  /** @internal Whether a top object has a container now, or is in a model where one was missed. */
+  isPlaced(top: EObject): boolean {
+    return top.eContainer() !== null || (this.#unplaced.has(top) && IncomingReferences.of(top) !== null);
+  }
+
   /** @internal Whether an object that a path ended at, for want of a container, has one now. */
   get isOutOfDate(): boolean {
-    return [...this.#tops].some((top) => top.eContainer() !== null);
+    return [...this.#tops].some((top) => this.isPlaced(top));
   }
 
   /**
@@ -313,14 +332,36 @@ export class Watch {
     }
   }
 
+  /** Is told of the references to some objects from now on, instead of those before. */
+  #lookUp(next: Map<EObject, Map<EReference, IncomingReferences>>): void {
+    for (const [object, references] of this.#lookedUp) {
+      for (const [reference, incoming] of references) {
+        if (next.get(object)?.get(reference) !== incoming) {
+          incoming.removeListener(object, reference, this.#referred);
+        }
+      }
+    }
+    for (const [object, references] of next) {
+      for (const [reference, incoming] of references) {
+        if (this.#lookedUp.get(object)?.get(reference) !== incoming) {
+          incoming.addListener(object, reference, this.#referred);
+        }
+      }
+    }
+    this.#lookedUp = next;
+  }
+
   /** @internal Follows the paths again, watching what they reach now. */
   rewatch(batches: ChangeBatches): void {
     const tops = new Set<EObject>();
     const reached = new Map<EObject, Set<EStructuralFeature>>();
     const visited = new Map<readonly Step[], Map<EObject, Set<number>>>();
+    const lookedUp = new Map<EObject, Map<EReference, IncomingReferences>>();
+    this.#unplaced.clear();
     for (const path of this.#paths) {
-      this.#walk(path.steps, 0, this.owner, reached, tops, visited);
+      this.#walk(path.steps, 0, this.owner, reached, tops, visited, lookedUp);
     }
+    this.#lookUp(lookedUp);
     // A change to a deleted object finds no batches, but those it was deleted in may put it back.
     this.#waitIn(batches.isInstalled ? batches : this.#waitingIn, tops);
     for (const [object, features] of this.#watching) {
@@ -347,6 +388,7 @@ export class Watch {
     reached: Map<EObject, Set<EStructuralFeature>>,
     tops: Set<EObject>,
     visited: Map<readonly Step[], Map<EObject, Set<number>>>,
+    lookedUp: Map<EObject, Map<EReference, IncomingReferences>>,
   ): void {
     if (index === steps.length) {
       return;
@@ -391,13 +433,34 @@ export class Watch {
       }
       if (step.repeated) {
         if (step.type === null || step.type.isInstance(object)) {
-          this.#walk(steps, index + 1, object, reached, tops, visited);
+          this.#walk(steps, index + 1, object, reached, tops, visited, lookedUp);
         }
         if (parent !== null) {
-          this.#walk(steps, index, parent, reached, tops, visited);
+          this.#walk(steps, index, parent, reached, tops, visited, lookedUp);
         }
       } else if (accepts(step, parent)) {
-        this.#walk(steps, index + 1, parent, reached, tops, visited);
+        this.#walk(steps, index + 1, parent, reached, tops, visited, lookedUp);
+      }
+      return;
+    }
+    if (step.kind === "incoming") {
+      const incoming = IncomingReferences.of(object);
+      if (incoming !== null) {
+        const references = lookedUp.get(object) ?? new Map<EReference, IncomingReferences>();
+        lookedUp.set(object, references.set(step.reference, incoming));
+      } else {
+        // Nothing says what refers to it until it is in a model.
+        const root = rootOf(object);
+        tops.add(root);
+        this.#unplaced.add(root);
+      }
+      if (step.repeated) {
+        this.#walk(steps, index + 1, object, reached, tops, visited, lookedUp);
+      }
+      for (const source of IncomingReferences.to(object, step.reference)) {
+        if (step.type === null || step.type.isInstance(source)) {
+          this.#walk(steps, step.repeated ? index : index + 1, source, reached, tops, visited, lookedUp);
+        }
       }
       return;
     }
@@ -408,14 +471,14 @@ export class Watch {
     if (step.feature.derived) {
       // A derived value changes when what it is computed from does, as the desktop's derived notifications say.
       for (const dependency of derivedDependencies(step.feature)) {
-        this.#walk(dependency.steps, 0, object, reached, tops, visited);
+        this.#walk(dependency.steps, 0, object, reached, tops, visited, lookedUp);
       }
     }
     if (step.repeated) {
-      this.#walk(steps, index + 1, object, reached, tops, visited);
+      this.#walk(steps, index + 1, object, reached, tops, visited, lookedUp);
     }
     for (const next of objectValues(object, step.feature)) {
-      this.#walk(steps, step.repeated ? index : index + 1, next, reached, tops, visited);
+      this.#walk(steps, step.repeated ? index : index + 1, next, reached, tops, visited, lookedUp);
     }
   }
 }

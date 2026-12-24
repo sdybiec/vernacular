@@ -21,10 +21,10 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
 import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
@@ -97,10 +97,11 @@ public final class Condition implements Predicate<EObject> {
 					throw new IllegalArgumentException("'any' needs a path, ':' and a condition, as in 'any books: overdue'");
 				}
 				ModelPath path = ModelPath.parse(eClass, source.substring(4, colon).strip());
-				if (!(path.last() instanceof FeatureStep step && step.feature() instanceof EReference reference)) {
+				EClass type = path.last() instanceof ContainerStep ? null : path.last().reached();
+				if (type == null) {
 					throw new IllegalArgumentException("'" + path + "' must reach objects for 'any'");
 				}
-				Condition inner = parse(reference.getEReferenceType(), source.substring(colon + 1));
+				Condition inner = parse(type, source.substring(colon + 1));
 				List<ModelPath> paths = new ArrayList<>();
 				paths.add(path);
 				for (ModelPath innerPath : inner.paths) {

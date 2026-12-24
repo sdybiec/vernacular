@@ -13,7 +13,7 @@ import { EClass, EcorePackage, EReference, type EObject } from "@emf-sapwood/cor
 import { presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings } from "./file.ts";
-import { ModelPath, isEObject } from "./path.ts";
+import { ModelPath, isEObject, reachedBy } from "./path.ts";
 import { isComputed } from "./feature-maps.ts";
 import { findClass } from "./packages.ts";
 
@@ -175,6 +175,9 @@ export class NodeDefinition {
     const last = path.last;
     if (last.kind === "feature" && last.feature instanceof EReference && last.feature.eReferenceType !== null) {
       return last.feature.eReferenceType;
+    }
+    if (last.kind === "incoming") {
+      return reachedBy(last)!;
     }
     if (last.kind === "container") {
       return last.type ?? (EcorePackage.getEClassifier("EObject") as EClass);
