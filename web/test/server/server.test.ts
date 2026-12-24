@@ -359,15 +359,6 @@ test("the History tab lists a real server's commits, opens one, and compares it 
   const page = await librarian("ana");
   await page.evaluate((u) => (window as unknown as { harness: { share(u: string): Promise<void> } }).harness.share(u), uri);
   await retitle(page, "Emma", "Emma, a novel");
-  // Vellum's browser client records no time with its commits (1.3.0), so this one is given one on its way, as a client
-  // that records it sends it.
-  await page.route(/\/commit\?/, async (route) => {
-    const body = route.request().postDataJSON() as { log?: object; changePackage?: { logMessage?: object } };
-    const timestamp = "2026-12-22T09:30:00Z";
-    Object.assign(body.log ?? {}, { timestamp });
-    Object.assign(body.changePackage?.logMessage ?? {}, { timestamp });
-    await route.continue({ postData: JSON.stringify(body) });
-  });
   await commit(page, "A longer title");
   await file(page, "History");
   const commits = page.getByRole("grid", { name: "Commits" }).locator("tbody tr");
@@ -377,11 +368,15 @@ test("the History tab lists a real server's commits, opens one, and compares it 
   const latest = await commits.nth(0).textContent() ?? "";
   assert.match(latest, /ana/);
   assert.match(latest, /A longer title/);
-  assert.match(latest, /Dec 22, 2026/);
-  assert.equal(await commits.nth(1).textContent(), "anaShared annex", "a commit without a time shows none");
+  // the server records when it got a commit, since Vellum's browser client sends no time
+  const year = String(new Date().getFullYear());
+  assert.ok(latest.includes(year), latest);
+  const first = await commits.nth(1).textContent() ?? "";
+  assert.match(first, /ana.*Shared annex/);
+  assert.ok(first.includes(year), first);
 
   await commits.nth(1).dblclick();
-  const past = page.getByRole("tabpanel", { name: "annex as of Shared annex" });
+  const past = page.getByRole("tabpanel", { name: /^annex as of .*\d{4}/ });
   await past.waitFor({ timeout: 60_000 });
   await past.getByRole("tab", { name: "Holdings" }).click();
   await past.getByRole("treeitem", { name: "E", exact: true }).click();

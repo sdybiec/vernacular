@@ -137,9 +137,11 @@ class LibrarianOfflineTest {
 	 */
 	private void start() {
 		ServerLauncher.Config.Tuning none = ServerLauncher.Config.Tuning.none();
+		// On the JDK's HTTP server: left to itself the launcher takes Jetty when it sees it, and EMFStore's server brings
+		// Jetty here, without the servlet bundles Vellum's Jetty host needs.
 		ServerLauncher.Config.Tuning withEvents = new ServerLauncher.Config.Tuning(none.rateLimitMax(),
 				none.rateLimitWindowMillis(), none.admissionMaxConcurrent(), none.logLevel(), none.tracingSampleRate(),
-				none.httpProvider(), none.requestTimeoutMillis(), true, none.presenceEnabled(), none.presenceRelay(),
+				"jdk", none.requestTimeoutMillis(), true, none.presenceEnabled(), none.presenceRelay(),
 				none.speculationEnabled(), none.allowedOrigins(), none.uiDir(), none.blobDir(), none.region(),
 				none.tenantRegions(), none.projectTenants(), none.operations());
 		server = ServerLauncher.launch(new ServerLauncher.Config(port, 0, -1, null, null, null,

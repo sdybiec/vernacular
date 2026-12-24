@@ -16,7 +16,7 @@ A Vernacular application comes in one or both of two forms:
     | `com.humanfactor.emf.vernacular.cdo.feature` | Shared models on a CDO server | A [CDO server](cdo.md) |
     | `com.humanfactor.emf.vernacular.cdo.offline.feature` | Working offline against a CDO server | A [CDO server](cdo.md) set up for it |
     | `com.humanfactor.emf.vernacular.vellum.feature` | Working offline against a Vellum server | A [Vellum server](vellum.md) |
-    | `com.humanfactor.emf.vernacular.emfstore.feature` | Working offline against an EMFStore server | An [EMFStore 1.9.0 server](emfstore.md) |
+    | `com.humanfactor.emf.vernacular.emfstore.feature` | Working offline against an EMFStore server | An [EMFStore 2.0 server](emfstore.md) |
 
 - **A browser application**, a folder of static files that any web server can serve. See
   [Browser applications](browser.md).

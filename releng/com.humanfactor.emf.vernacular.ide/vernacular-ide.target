@@ -172,7 +172,7 @@
         </dependency>
       </dependencies>
     </location>
-    <!-- EMFStore-NG, for the Vellum engine Bindery's offline models use (com.humanfactor.emf.vernacular.vellum): Vellum 1.3.0 from
+    <!-- EMFStore-NG, for the Vellum engine Bindery's offline models use (com.humanfactor.emf.vernacular.vellum): Vellum 1.5.0 from
          Maven Central, as Bindery takes it. The server and H2 are only for the tests, which start a server in
          process. -->
     <location includeDependencyDepth="none" includeDependencyScopes="compile" includeSource="false" missingManifest="error" type="Maven">
@@ -180,37 +180,37 @@
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-core</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-client</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-clientkit</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-clientkit-emf</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>com.vellum.ui.host</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
           <groupId>com.humanfactor.emf</groupId>
           <artifactId>repository-server</artifactId>
-          <version>1.3.0</version>
+          <version>1.5.0</version>
           <type>jar</type>
         </dependency>
         <dependency>
@@ -221,13 +221,14 @@
         </dependency>
       </dependencies>
     </location>
-    <!-- EMFStore 1.9.0, for Bindery's EMFStore engine (com.humanfactor.emf.vernacular.emfstore): its client, and the server
-         the tests start. Their dependencies come from the Eclipse release. -->
+    <!-- EMFStore 2.0.0, for Bindery's EMFStore engine (com.humanfactor.emf.vernacular.emfstore): its client, and the server
+         the tests start, from the p2 site of the fork Bindery uses. Their dependencies come from the Eclipse release. -->
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://download.eclipse.org/emfstore/releases_19/190"/>
+      <repository location="https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.0.0/"/>
       <repository location="https://download.eclipse.org/releases/2025-09/"/>
       <unit id="org.eclipse.emf.emfstore.client" version="0.0.0"/>
       <unit id="org.eclipse.emf.emfstore.server" version="0.0.0"/>
+      <unit id="org.eclipse.emf.emfstore.migration" version="0.0.0"/>
     </location>
     <!-- Bindery's main, which its GitHub Pages workflow publishes; the command-line build uses the commit
          CI pins (README, Building). -->

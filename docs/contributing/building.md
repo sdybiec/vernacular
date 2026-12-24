@@ -130,7 +130,7 @@ releng/browser-check/check.sh
 | `features/com.humanfactor.emf.vernacular.cdo.feature` | Optional: Bindery's CDO engine and the shared models UI, which bring CDO and Net4j |
 | `features/com.humanfactor.emf.vernacular.vellum.feature` | Optional: Bindery's Vellum engine, EMFStore-NG's client and the Vellum binding |
 | `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
-| `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
+| `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore's client comes from the site of the fork Bindery uses |
 | `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, the checks on model files and their editor, for the Eclipse IDE |
 | `releng/figures` | Makes the icons bundle's letters and pictures from fonts and SVG files (`figures.py`) |
 | `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
@@ -145,7 +145,7 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
 | `tests/com.humanfactor.emf.vernacular.diagram.ui.tests` | Layouts, layout files, and the diagram editor and Open Diagram in a workbench |
-| `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore 1.9.0 server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
+| `tests/com.humanfactor.emf.vernacular.emfstore.tests` | Offline documents against an EMFStore server in process: Commit, Update, Sync, out of date, conflicts, Share and Checkout |
 | `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.file.ui.tests` | Problem markers in a workspace, and Move Presentation |

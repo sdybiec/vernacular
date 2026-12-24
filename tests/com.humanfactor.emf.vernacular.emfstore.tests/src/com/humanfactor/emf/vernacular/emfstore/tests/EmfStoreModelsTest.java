@@ -61,7 +61,7 @@ import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocumentEngine;
 
 /**
- * A model document over a local copy of a project on an EMFStore 1.9.0
+ * A model document over a local copy of a project on an EMFStore
  * server, started in process: the offline actions find Bindery's EMFStore
  * engine through Vernacular's binding, Commit, Update and Sync reach the
  * server, Update brings another user's versions in as one change batch without

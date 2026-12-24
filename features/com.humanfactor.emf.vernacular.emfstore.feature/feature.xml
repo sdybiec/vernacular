@@ -2,15 +2,15 @@
 <!-- Optional: only applications that work offline on models from an EMFStore server install it. It holds
      Bindery's EMFStore engine, its Cambium migrator (which upgrades local copies when the application's
      model is newer), and Vernacular's binding for the engine (com.humanfactor.emf.vernacular.emfstore), which
-     gives it the offline actions of com.humanfactor.emf.vernacular.app.ui. EMFStore 1.9.0's client comes from
-     EMFStore's own site, which the repository references. -->
+     gives it the offline actions of com.humanfactor.emf.vernacular.app.ui. EMFStore's client comes from the
+     site of the EMFStore fork Bindery uses, which the repository references. -->
 <feature
       id="com.humanfactor.emf.vernacular.emfstore.feature"
       label="Vernacular EMFStore Models"
       version="0.1.0.qualifier"
       provider-name="Vernacular">
    <description>
-      Working offline on models from an EMFStore 1.9.0 server, with Bindery's EMFStore engine: Commit, Update, Sync, Share and conflicts in Vernacular applications.
+      Working offline on models from an EMFStore server, with Bindery's EMFStore engine: Commit, Update, Sync, Share and conflicts in Vernacular applications.
    </description>
    <copyright>
       Copyright (c) 2026 Vernacular contributors.

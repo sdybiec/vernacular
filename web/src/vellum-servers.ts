@@ -26,7 +26,6 @@ import {
   VellumDocumentEngine,
   type VellumContent,
   type VellumDocumentEngineOptions,
-  type VellumVersionRow,
   type VellumWorkspace,
 } from "@humanfactor/bindery-web-vellum";
 
@@ -132,12 +131,7 @@ export class VellumServers {
         getBlob: async (hash) => transportBlobs((await this.client(server)).transport).getBlob(hash),
       }),
       history: (server) => ({
-        // The client's own HistoryGateway leaves out each version's time (@emf-vellum/client 1.3.0), so ask as it does.
-        history: async (project, branch) => {
-          const answer = await (await this.client(server)).transport.request<{ versions?: VellumVersionRow[] }>(
-            "GET", `/projects/${encodeURIComponent(project)}/history`, { query: { branch } });
-          return answer.versions ?? [];
-        },
+        history: async (project, branch) => (await this.client(server)).history.history(project, branch),
         getChanges: async (project, from, to) => (await this.client(server)).endpoint.getChanges(project, from, to),
         checkoutVersion: async (project, version) => (await this.client(server)).endpoint.checkoutVersion(project, version),
       }),
