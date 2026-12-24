@@ -20,9 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.eclipse.core.runtime.ILogListener;
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.draw2d.ColorConstants;
 import org.eclipse.draw2d.geometry.Point;
 import org.eclipse.emf.common.command.CommandStack;
@@ -199,6 +202,26 @@ class DiagramEditorTest {
 		document.close();
 		settle();
 		assertEquals(0, page.getEditorReferences().length);
+	}
+
+	/** Closing takes its turn on the display thread before a refresh that a change asked for after it. */
+	@Test
+	void aRefreshThatComesAfterClosingDoesNothing() throws Exception {
+		DiagramEditor editor = open();
+		List<String> logged = new ArrayList<>();
+		ILogListener listener = (status, plugin) -> logged.add(status.toString());
+		Platform.addLogListener(listener);
+		try {
+			page.getWorkbenchWindow().getShell().getDisplay().asyncExec(() -> page.closeEditor(editor, false));
+			document.getEditingDomain().getCommandStack()
+					.execute(SetCommand.create(document.getEditingDomain(), dune, m.bookTitle, "Dune Messiah"));
+			settle();
+			assertEquals(0, page.getEditorReferences().length);
+			editor.refresh();
+		} finally {
+			Platform.removeLogListener(listener);
+		}
+		assertEquals(List.of(), logged);
 	}
 
 	@Test

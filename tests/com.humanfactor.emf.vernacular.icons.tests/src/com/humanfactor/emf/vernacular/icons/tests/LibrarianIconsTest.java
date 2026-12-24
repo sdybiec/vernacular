@@ -39,6 +39,8 @@ class LibrarianIconsTest {
 				.getResource(URI.createFileURI(model.resolve("versions/2.0.0/library.ecore").toString()), true).getContents().getFirst();
 		IconSet icons = IconSet.load(List.of(library), URI.createFileURI(model.resolve("library.vernacular").toString()));
 		assertEquals(List.of(), icons.check());
+		assertEquals(List.of(), icons.findMissing());
+		assertEquals(List.of(), icons.findOutdated());
 		assertEquals(List.of(), icons.findLookalikes().stream().map(Object::toString).toList(), "each is told from the others");
 	}
 }

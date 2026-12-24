@@ -10,6 +10,7 @@ Automatic-Module-Name: com.humanfactor.emf.vernacular.file.ui.tests
 Require-Bundle: com.humanfactor.emf.vernacular.file.ui,
  org.eclipse.emf.common,
  com.humanfactor.emf.vernacular.edit,
+ com.humanfactor.emf.vernacular.icons,
  org.eclipse.core.resources,
  org.eclipse.core.runtime
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)"

@@ -10,9 +10,12 @@
 package com.humanfactor.emf.vernacular.file.ui;
 
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Set;
 
+import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.IResourceChangeEvent;
 import org.eclipse.core.resources.IResourceChangeListener;
 import org.eclipse.core.resources.IResourceDelta;
@@ -26,13 +29,16 @@ import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 
 /**
  * Checks Vernacular model files again as the workspace changes: a file when
- * it changes, and every file when an {@code .ecore} changes, in the
- * background.
+ * it, one beside it or an image below its folder changes, and every file when
+ * an {@code .ecore} changes, in the background.
  */
 public final class FileCheckJob extends WorkspaceJob implements IResourceChangeListener {
 
 	/** The family of this job, to wait for its checks. */
 	public static final Object FAMILY = FileCheckJob.class;
+
+	/** What images can be, as model files name them. */
+	private static final Set<String> IMAGES = Set.of("svg", "png", "gif", "jpg", "jpeg", "ico", "bmp");
 
 	private static FileCheckJob instance;
 
@@ -80,10 +86,18 @@ public final class FileCheckJob extends WorkspaceJob implements IResourceChangeL
 				boolean onlyMarkers = delta.getKind() == IResourceDelta.CHANGED
 						&& (delta.getFlags() & ~IResourceDelta.MARKERS) == 0;
 				if (delta.getResource() instanceof IFile file && !onlyMarkers) {
-					if (VernacularFiles.FILE_EXTENSION.equals(file.getFileExtension())
-							&& delta.getKind() != IResourceDelta.REMOVED) {
-						changed.add(file);
-					} else if ("ecore".equals(file.getFileExtension())) {
+					String extension = file.getFileExtension() == null ? "" : file.getFileExtension().toLowerCase(Locale.ROOT);
+					if (file.isDerived(IResource.CHECK_ANCESTORS)) {
+						return true; // what a build copied isn't checked
+					}
+					if (VernacularFiles.FILE_EXTENSION.equals(extension)) {
+						// The files beside it may use its palette.
+						changed.addAll(FileChecks.filesBeside(file.getParent()));
+					} else if (IMAGES.contains(extension)) {
+						for (IContainer folder = file.getParent(); folder != null; folder = folder.getParent()) {
+							changed.addAll(FileChecks.filesBeside(folder));
+						}
+					} else if ("ecore".equals(extension)) {
 						FileChecks.forget();
 						models[0] = true;
 					}

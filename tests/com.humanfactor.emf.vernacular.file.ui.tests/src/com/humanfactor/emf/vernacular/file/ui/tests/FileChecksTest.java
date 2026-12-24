@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -27,11 +28,15 @@ import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.jobs.Job;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EPackage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
+import com.humanfactor.emf.vernacular.file.ui.WorkspaceModels;
+import com.humanfactor.emf.vernacular.icons.IconSet;
 
 /** Checking Vernacular model files against the workspace's models, as problem markers. */
 class FileChecksTest {
@@ -164,6 +169,112 @@ class FileChecksTest {
 		join();
 		List<String> wrongClass = markers(file);
 		assertTrue(wrongClass.get(0).contains("'Bok'"), wrongClass::toString);
+	}
+
+	@Test
+	void anApplicationWithIconDesignsHasThemChecked() throws Exception {
+		model("1.0.0", "title");
+		String text = new String(vernacularText("1.0.0", "Book", "title"), StandardCharsets.UTF_8);
+		IFile file = file("app/shelf.vernacular", text.getBytes(StandardCharsets.UTF_8));
+		FileChecks.check(file);
+		assertEquals(List.of(), markers(file), "an application without icon designs may go without icons");
+
+		// An action's design is enough: now the book is without.
+		String designed = text.replace("  <forms", """
+				  <palette><colors name="ink" value="#202060"/></palette>
+				  <actions name="Book">
+				    <actions label="Lend" values="title = Lent" image="icons/lend.svg">
+				      <icon><shape kind="circle" fill="ink"/><figure text="L"/></icon>
+				    </actions>
+				  </actions>
+				  <forms""");
+		file.setContents(new ByteArrayInputStream(designed.getBytes(StandardCharsets.UTF_8)), true, false, null);
+		icons(file).saveImages();
+		project.refreshLocal(IResource.DEPTH_INFINITE, null);
+		FileChecks.check(file);
+		assertEquals(List.of("warning, line 6: Book has no icon; generate the icons to give it one"), markers(file));
+	}
+
+	@Test
+	void iconsAreCheckedAgainWhenTheirImagesOrAnotherFilesPaletteChange() throws Exception {
+		model("1.0.0", "title");
+		file("app/shop.ecore", shopText());
+		IFile palette = file("app/shop.vernacular", paletteText("#202060"));
+		IFile file = file("app/shelf.vernacular", new String(vernacularText("1.0.0", "Book", "title"),
+				StandardCharsets.UTF_8).replace("  <forms name", """
+				  <icons name="Book" image="icons/Book.svg">
+				    <icon><shape kind="circle" fill="ink"/><figure text="B"/></icon>
+				  </icons>
+				  <forms name""").getBytes(StandardCharsets.UTF_8));
+		FileCheckJob.install();
+		join();
+		assertTrue(markers(file).get(0).startsWith("error, line 5: Book's image: there is no image at"),
+				() -> String.valueOf(markersOf(file)));
+
+		icons(file, palette).saveImages();
+		project.refreshLocal(IResource.DEPTH_INFINITE, null);
+		join();
+		assertEquals(List.of(), markers(file), "the image is there");
+
+		IFile image = project.getFile("app/icons/Book.svg");
+		String drawn = new String(image.getContents().readAllBytes(), StandardCharsets.UTF_8);
+		image.setContents(new ByteArrayInputStream(drawn.replace("<svg", "<svg id=\"mine\"")
+				.getBytes(StandardCharsets.UTF_8)), true, false, null);
+		join();
+		assertEquals(List.of("warning, line 5: Book's icon isn't as its design says: icons/Book.svg is out of date; "
+				+ "generate the icons to make it again"), markers(file));
+
+		image.setContents(new ByteArrayInputStream(drawn.getBytes(StandardCharsets.UTF_8)), true, false, null);
+		join();
+		assertEquals(List.of(), markers(file));
+
+		palette.setContents(new ByteArrayInputStream(paletteText("#602020")), true, false, null);
+		join();
+		assertEquals(1, markers(file).size(), "its color is another now");
+	}
+
+	private List<String> markersOf(IFile file) {
+		try {
+			return markers(file);
+		} catch (CoreException e) {
+			return List.of(e.getMessage());
+		}
+	}
+
+	/** The icons of model files, to write their images as the workbench does. */
+	private static IconSet icons(IFile... files) throws CoreException {
+		List<EPackage> packages = new ArrayList<>();
+		for (IFile file : files) {
+			packages.add(FileChecks.model("http://www.example.org/" + file.getFullPath().removeFileExtension().lastSegment()));
+		}
+		return IconSet.load(packages, Arrays.stream(files).map(WorkspaceModels::uri).toArray(URI[]::new));
+	}
+
+	/** A shop, which contains the shelf's books. */
+	private static byte[] shopText() {
+		return """
+				<?xml version="1.0" encoding="UTF-8"?>
+				<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+				    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+				    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="shop"
+				    nsURI="http://www.example.org/shop/1.0.0" nsPrefix="shop">
+				  <eClassifiers xsi:type="ecore:EClass" name="Shop">
+				    <eStructuralFeatures xsi:type="ecore:EReference" name="books" upperBound="-1" containment="true"
+				        eType="ecore:EClass ../model/versions/1.0.0/shelf.ecore#//Book"/>
+				  </eClassifiers>
+				</ecore:EPackage>
+				""".getBytes(StandardCharsets.UTF_8);
+	}
+
+	private static byte[] paletteText(String ink) {
+		return """
+				<?xml version="1.0" encoding="UTF-8"?>
+				<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+				    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+				    packageURI="http://www.example.org/shop" modelVersion="1.0.0">
+				  <palette><colors name="ink" value="%s"/></palette>
+				</vernacular:VernacularModel>
+				""".formatted(ink).getBytes(StandardCharsets.UTF_8);
 	}
 
 	private static void join() throws InterruptedException {

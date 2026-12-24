@@ -556,7 +556,8 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 
 	/** Shows the diagram as the model is now; changes refresh it by themselves. */
 	public void refresh() {
-		if (viewer == null || viewer.getControl().isDisposed()) {
+		// A refresh waits its turn, and the editor may have closed by then: its viewer has no control any more.
+		if (viewer == null || viewer.getControl() == null || viewer.getControl().isDisposed()) {
 			return;
 		}
 		if (root.eResource() == null) {
