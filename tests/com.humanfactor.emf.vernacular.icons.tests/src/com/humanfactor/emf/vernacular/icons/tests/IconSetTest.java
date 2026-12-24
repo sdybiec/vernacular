@@ -40,6 +40,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.edit.file.ModelFileResource;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.icons.FigureSet;
+import com.humanfactor.emf.vernacular.icons.IconProblem;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
@@ -113,6 +114,20 @@ class IconSetTest {
 		assertEquals(List.of(), load().check());
 		assertFalse(load().addDesigns(), "generating again changes nothing");
 		assertEquals(List.of(), load().save());
+	}
+
+	@Test
+	void findsIconsThatLookAlike() throws IOException {
+		String icon = "  <icons name=\"%s\" image=\"icons/%s.svg\"><icon><shape fill=\"%s\"/><figure text=\"%s\"/></icon></icons>\n";
+		write(HEAD + icon.formatted("Book", "Book", "#d95f02", "B") + icon.formatted("Shop", "Shop", "#d95f02", "S")
+				+ icon.formatted("BookOnTape", "BookOnTape", "#7570b3", "B")
+				+ icon.formatted("Order", "Order", "#d95f02", "S") + icon.formatted("Customer", "Customer", "#203a80", "B")
+				+ TAIL);
+		assertEquals(
+				List.of("BookOnTape's icon differs only in color, not in grays, from Book's icon",
+						"Order's icon looks the same as Shop's icon"),
+				load().findLookalikes().stream().map(IconProblem::message).toList());
+		assertEquals(List.of(), load().problems(), "it can be meant");
 	}
 
 	@Test

@@ -69,6 +69,51 @@ final class Colors {
 		return 0.2126 * linear(color >> 16 & 0xff) + 0.7152 * linear(color >> 8 & 0xff) + 0.0722 * linear(color & 0xff);
 	}
 
+	/** How much two colors stand out from each other: WCAG 2's contrast, from 1 to 21. */
+	static double contrast(int color, int other) {
+		double one = luminance(color), two = luminance(other);
+		return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
+	}
+
+	/** How different two colors look: ΔE of CIE 1976, where 2 is hardly noticeable. */
+	static double difference(int color, int other) {
+		double[] one = lab(color), two = lab(other);
+		return Math.sqrt(square(one[0] - two[0]) + square(one[1] - two[1]) + square(one[2] - two[2]));
+	}
+
+	private static double square(double value) {
+		return value * value;
+	}
+
+	/** A color in CIE L*a*b*, seen in daylight (D65). The first is its lightness, from 0 to 100. */
+	static double[] lab(int color) {
+		double[] rgb = light(color);
+		double x = curve((0.4124564 * rgb[0] + 0.3575761 * rgb[1] + 0.1804375 * rgb[2]) / 0.95047);
+		double y = curve(0.2126729 * rgb[0] + 0.7151522 * rgb[1] + 0.0721750 * rgb[2]);
+		double z = curve((0.0193339 * rgb[0] + 0.1191920 * rgb[1] + 0.9503041 * rgb[2]) / 1.08883);
+		return new double[] { 116 * y - 16, 500 * (x - y), 200 * (y - z) };
+	}
+
+	private static double curve(double value) {
+		return value > 216.0 / 24389 ? Math.cbrt(value) : (24389.0 / 27 * value + 16) / 116;
+	}
+
+	/** Red, green and blue as amounts of light, from 0 to 1. */
+	static double[] light(int color) {
+		return new double[] { linear(color >> 16 & 0xff), linear(color >> 8 & 0xff), linear(color & 0xff) };
+	}
+
+	/** The color of amounts of light; those that no display can show become the nearest it can. */
+	static int ofLight(double[] light) {
+		int color = 0;
+		for (double each : light) {
+			double value = Math.max(0, Math.min(1, each));
+			double shown = value <= 0.0031308 ? 12.92 * value : 1.055 * Math.pow(value, 1 / 2.4) - 0.055;
+			color = color << 8 | (int) Math.round(shown * 255);
+		}
+		return color;
+	}
+
 	private static double linear(int channel) {
 		double value = channel / 255.0;
 		return value <= 0.04045 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4);

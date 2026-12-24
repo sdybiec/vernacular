@@ -2297,10 +2297,13 @@ color distance).
   the `-disabled` image when there is one, and otherwise grays the icon. Read-only objects aren't
   shown disabled, so they keep their icons.
 - **Palette.** The model file holds the application's palette, which generated designs take
-  their colors from. The palette editor, from Palette-Generator, generates palettes, locks colors,
-  and edits them by hue, saturation and lightness. It warns when two colors are too close to tell
-  apart (by ΔE, including for the common kinds of color blindness), when a color has too little
-  contrast on a light or a dark background, and when two icons would look the same in grays.
+  their colors from. The palette editor, a view after Palette-Generator, generates palettes around the colors
+  to keep, offers ColorBrewer's, and edits colors by hue, saturation and lightness. Designs name colors, so
+  a rename follows into them in the same command, and generated designs stay generated. The view says when
+  two colors are too close to tell apart (by ΔE, including for the common kinds of color blindness),
+  and when a color has too little contrast on a light or a dark background. That is advice and
+  not a problem of the file: even ColorBrewer's Dark2, the default, has some of each. Icons that look the same, or do
+  in grays, are a warning in the editor. None of it fails an application's `IconSet.check()`.
 - **Icon designer.** A view of the workbench, after EMF-IconGen's designer: the whole set as a grid, the
   selected design at 16, 32 and 48 pixels and disabled, on light and dark backgrounds, and forms of its
   shape, figure, badges and margin, each change one undoable command. It has no tree of its own: the model file
@@ -2314,8 +2317,7 @@ color distance).
   library design that records where it came from, and the build lists the licenses of the icons
   an application uses.
 - **Problems.** The model file editor reports a design that can't be drawn, or whose class is gone. An image
-  that saving will write isn't reported as missing. The workbench is to report too, in the Problems view: a target with no icon, two targets
-  whose icons look the same, a palette color that fails the checks above, and committed icons that
+  that saving will write isn't reported as missing. The workbench is to report too, in the Problems view: a target with no icon, and committed icons that
   don't match their designs.
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
   model file: `IconsGenerator` in the application generator's bundle. An application's test fails

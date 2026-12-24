@@ -23,7 +23,6 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.ChangeCommand;
 import org.eclipse.emf.edit.command.SetCommand;
-import org.eclipse.emf.edit.domain.EditingDomain;
 
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
@@ -71,8 +70,8 @@ public final class ApplicationIcons {
 	 * generated design, and makes the generated designs again for the model and
 	 * palette as they are now. Without anything to change it can't be executed.
 	 */
-	public static Command generate(EditingDomain domain, Application application) {
-		return change(domain, application, "Generate Icons", null);
+	public static Command generate(Application application) {
+		return change(application, "Generate Icons", (IconDesign) null);
 	}
 
 	/** Whether generating the icons would make a design again if it hadn't been changed. */
@@ -82,30 +81,41 @@ public final class ApplicationIcons {
 	}
 
 	/** A command that gives up the changes to a design: it is generated again, with the others that are. */
-	public static Command reset(EditingDomain domain, Application application, IconDesign design) {
-		return canReset(design) ? change(domain, application, "Reset Icon", design) : UnexecutableCommand.INSTANCE;
+	public static Command reset(Application application, IconDesign design) {
+		return canReset(design) ? change(application, "Reset Icon", design) : UnexecutableCommand.INSTANCE;
 	}
 
-	private static Command change(EditingDomain domain, Application application, String text, IconDesign reset) {
-		List<Notifier> files = new ArrayList<>();
-		ApplicationDesign.packagesOf(application).stream().map(DomainPackage::getFile).filter(file -> file != null)
-				.forEach(files::add);
-		if (files.isEmpty() || reset == null && !of(application).needsDesigns()) {
+	private static Command change(Application application, String text, IconDesign reset) {
+		if (reset == null && !of(application).needsDesigns()) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		return new ChangeCommand(files) {
+		return change(application, text, () -> {
+			if (reset != null) {
+				reset.setGenerated(true);
+			}
+			of(application).addDesigns();
+		});
+	}
+
+	/** A command that does something to the application's files. */
+	static Command change(Application application, String text, Runnable change) {
+		List<Notifier> files = new ArrayList<>(filesOf(application));
+		return files.isEmpty() ? UnexecutableCommand.INSTANCE : new ChangeCommand(files) {
 			{
 				setLabel(text);
 			}
 
 			@Override
 			protected void doExecute() {
-				if (reset != null) {
-					reset.setGenerated(true);
-				}
-				of(application).addDesigns();
+				change.run();
 			}
 		};
+	}
+
+	/** The application's files, that of its described package first. */
+	static List<VernacularModel> filesOf(Application application) {
+		return ApplicationDesign.packagesOf(application).stream().map(DomainPackage::getFile).filter(file -> file != null)
+				.toList();
 	}
 
 	/**
@@ -131,7 +141,9 @@ public final class ApplicationIcons {
 				return image != null
 						&& (images.containsKey(image) || !icons.problems(holder.getDesign()).isEmpty());
 			});
-			for (IconProblem problem : icons.findProblems()) {
+			List<IconProblem> found = new ArrayList<>(icons.findProblems());
+			found.addAll(icons.findLookalikes());
+			for (IconProblem problem : found) {
 				if (EcoreUtil.getRootContainer(problem.object()) == root) {
 					problems.add(new RuleDiagnostic(Diagnostic.WARNING, RULE_ID, problem.message(), problem.object(), null));
 				}
