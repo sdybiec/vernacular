@@ -16,6 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -39,6 +42,8 @@ import org.eclipse.gef.ConnectionEditPart;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
@@ -83,8 +88,9 @@ class DiagramEditingTest {
 		factory = new PresentationAdapterFactory(itemProviders, Presentation.empty().label(m.writer, "{name}")
 				.label(m.book, "{title}").label(m.library, "{name}"));
 		document = new ModelDocument(m.library, factory, DeletionRules.clearAll());
-		diagram = DiagramDefinition.on(m.library, "Writers and books").node("writers").node("books")
-				.edge(m.book, "author").build();
+		diagram = DiagramDefinition.on(m.library, "Writers and books").node("writers")
+				.node("books", node -> node.toolImage(svg("book.svg", "#ff0000")))
+				.edge(m.book, "author", edge -> edge.toolImage(svg("author.svg", "#0000ff"))).build();
 		document.setDiagrams(Diagrams.none().add(diagram));
 		library = m.newLibrary("City");
 		ann = m.newWriter("Ann");
@@ -153,6 +159,28 @@ class DiagramEditingTest {
 		assertNotNull(author);
 		assertEquals("Connects a Book to its author", author.getDescription());
 		assertEquals("Creates a Writer in a Library's writers", tool("Objects", "Writer").getDescription());
+	}
+
+	@Test
+	void toolsHaveTheirOwnIcons() {
+		assertEquals(new RGB(255, 0, 0), color(tool("Objects", "Book")));
+		assertEquals(new RGB(0, 0, 255), color(tool("Lines", "Author")));
+		assertNotNull(tool("Objects", "Writer").getSmallIcon(), "its class's icon");
+	}
+
+	private URI svg(String name, String color) {
+		try {
+			return URI.createFileURI(Files.writeString(folder.resolve(name),
+					"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"><rect width=\"16\" height=\"16\" fill=\""
+							+ color + "\"/></svg>").toString());
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static RGB color(ToolEntry tool) {
+		ImageData image = tool.getSmallIcon().getImageData(100);
+		return image.palette.getRGB(image.getPixel(8, 8));
 	}
 
 	@Test

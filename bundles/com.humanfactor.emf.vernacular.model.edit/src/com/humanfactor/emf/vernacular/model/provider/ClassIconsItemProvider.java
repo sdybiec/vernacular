@@ -96,6 +96,7 @@ public class ClassIconsItemProvider extends ClassEntryItemProvider {
 			super.getChildrenFeatures(object);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_ICONS__DECORATORS);
 			childrenFeatures.add(VernacularPackage.Literals.CLASS_ICONS__ICON);
+			childrenFeatures.add(VernacularPackage.Literals.CLASS_ICONS__FEATURES);
 		}
 		return childrenFeatures;
 	}
@@ -156,6 +157,7 @@ public class ClassIconsItemProvider extends ClassEntryItemProvider {
 				return;
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 			case VernacularPackage.CLASS_ICONS__ICON:
+			case VernacularPackage.CLASS_ICONS__FEATURES:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
 		}
@@ -182,6 +184,11 @@ public class ClassIconsItemProvider extends ClassEntryItemProvider {
 			(createChildParameter
 				(VernacularPackage.Literals.CLASS_ICONS__ICON,
 				 VernacularFactory.eINSTANCE.createIconDesign()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.CLASS_ICONS__FEATURES,
+				 VernacularFactory.eINSTANCE.createFeatureIcons()));
 	}
 
 }

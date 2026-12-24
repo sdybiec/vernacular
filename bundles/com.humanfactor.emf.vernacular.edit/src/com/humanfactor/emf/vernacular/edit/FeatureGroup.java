@@ -77,6 +77,11 @@ public class FeatureGroup extends ItemProviderAdapter
 		return factory.getPresentation().getGrouping(owner.eClass(), reference);
 	}
 
+	/** The icon its partitions are given, or {@code null} for the usual one. */
+	Object getPartitionImage() {
+		return factory.getPresentation().getPartitionImage(reference);
+	}
+
 	/** Whether this group is shown as a node; if not, it only keeps partitions. */
 	public boolean isShown() {
 		Grouping grouping = getGrouping();
@@ -172,7 +177,8 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	@Override
 	public Object getImage(Object object) {
-		return icon("group.png");
+		Object image = factory.getPresentation().getGroupImage(reference);
+		return image != null ? image : icon("group.png");
 	}
 
 	@Override

@@ -99,6 +99,10 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createClassIconsAdapter();
 			}
 			@Override
+			public Adapter caseFeatureIcons(FeatureIcons object) {
+				return createFeatureIconsAdapter();
+			}
+			@Override
 			public Adapter caseClassNavigation(ClassNavigation object) {
 				return createClassNavigationAdapter();
 			}
@@ -339,6 +343,20 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createClassIconsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeatureIcons <em>Feature Icons</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureIcons
+	 * @generated
+	 */
+	public Adapter createFeatureIconsAdapter() {
 		return null;
 	}
 

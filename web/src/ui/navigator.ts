@@ -16,10 +16,11 @@
 
 import type { EObject } from "@emf-sapwood/core";
 
-import { nodeLabel, type NavigatorTab, type TreeNode } from "../navigator.ts";
+import { nodeLabel, type GroupNode, type NavigatorTab, type PartitionNode, type TreeNode } from "../navigator.ts";
+import type { Presentation } from "../presentation.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { DocumentChange, NewChild } from "../document.ts";
-import { attempt, el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+import { attempt, el, menuItemContent, moveIndex, objectLabel, plainIcon, VernacularElement } from "./base.ts";
 import { cutSelection, deleteSelection } from "./delete.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
@@ -53,6 +54,13 @@ export function nodeKey(node: TreeNode): string {
     case "partition":
       return `p${idOf(node.owner)}.${node.reference.name}.${String(node.key)}`;
   }
+}
+
+/** A group's or partition's label, after its icon if it has one. */
+function arrangedLabel(node: GroupNode | PartitionNode, presentation: Presentation): HTMLElement {
+  const text = el("span", {}, nodeLabel(node, presentation));
+  const image = node.kind === "group" ? presentation.groupImageOf(node.reference) : presentation.partitionImageOf(node.reference);
+  return image === null ? text : el("span", { class: "label" }, plainIcon(image), text);
 }
 
 export class NavigatorElement extends VernacularElement {
@@ -230,7 +238,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         this.#toggle(row);
       });
       item.append(twisty,
-        row.node.kind === "object" ? objectLabel(model, row.node.object) : el("span", {}, nodeLabel(row.node, model.presentation)));
+        row.node.kind === "object" ? objectLabel(model, row.node.object) : arrangedLabel(row.node, model.presentation));
       item.addEventListener("click", () => this.#choose(row));
       item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
       item.addEventListener("keydown", (event) => this.#key(event, row, index));
@@ -596,14 +604,16 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         this.#focusRow(this.#focused);
       }
     };
-    const entries: { label: string; reason: string | null; run: () => void }[] = [
+    const entries: { label: string; image?: string | null; reason: string | null; run: () => void }[] = [
       ...children.map((child) => ({
         label: `New ${child.label}`,
+        image: model.presentation.classImage(child.eClass),
         reason: null,
         run: () => this.#create(parent!, child),
       })),
       ...actions.map((action) => ({
         label: action.label,
+        image: action.image,
         reason: action.whyDisabled(objects),
         run: () => {
           if (action.needsArguments) {
@@ -646,6 +656,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         run: () => this.#delete(node),
       },
     ];
+    const icons = entries.some((entry) => entry.image);
     const items = entries.map((entry) => {
       const reason = entry.reason;
       const item = el("div", {
@@ -653,7 +664,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         tabindex: -1,
         "aria-disabled": reason !== null ? "true" : null,
         title: reason,
-      }, entry.label);
+      }, ...menuItemContent(entry.label, entry.image ?? null, reason, icons));
       const run = () => {
         if (reason !== null) {
           return;

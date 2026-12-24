@@ -152,7 +152,7 @@ public final class FileRenames {
 		for (DecoratorSettings decorator : entry.getDecorators()) {
 			text(entry.getName() + ".decorators", decorator::getCondition, decorator::setCondition, Kind.CONDITION);
 		}
-		names(entry, List.of());
+		names(entry, entry.getFeatures());
 	}
 
 	private void navigation(ClassNavigation entry) {

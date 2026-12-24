@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.model.impl;
 
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
@@ -40,6 +41,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getDecorators <em>Decorators</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getIcon <em>Icon</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.ClassIconsImpl#getFeatures <em>Features</em>}</li>
  * </ul>
  *
  * @generated
@@ -84,6 +86,16 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 	 * @ordered
 	 */
 	protected IconDesign icon;
+
+	/**
+	 * The cached value of the '{@link #getFeatures() <em>Features</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getFeatures()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<FeatureIcons> features;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -191,12 +203,27 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 	 * @generated
 	 */
 	@Override
+	public EList<FeatureIcons> getFeatures() {
+		if (features == null) {
+			features = new EObjectContainmentEList<FeatureIcons>(FeatureIcons.class, this, VernacularPackage.CLASS_ICONS__FEATURES);
+		}
+		return features;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.CLASS_ICONS__DECORATORS:
 				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.CLASS_ICONS__ICON:
 				return basicSetIcon(null, msgs);
+			case VernacularPackage.CLASS_ICONS__FEATURES:
+				return ((InternalEList<?>)getFeatures()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -215,6 +242,8 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 				return getDecorators();
 			case VernacularPackage.CLASS_ICONS__ICON:
 				return getIcon();
+			case VernacularPackage.CLASS_ICONS__FEATURES:
+				return getFeatures();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -238,6 +267,10 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 			case VernacularPackage.CLASS_ICONS__ICON:
 				setIcon((IconDesign)newValue);
 				return;
+			case VernacularPackage.CLASS_ICONS__FEATURES:
+				getFeatures().clear();
+				getFeatures().addAll((Collection<? extends FeatureIcons>)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -259,6 +292,9 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 			case VernacularPackage.CLASS_ICONS__ICON:
 				setIcon((IconDesign)null);
 				return;
+			case VernacularPackage.CLASS_ICONS__FEATURES:
+				getFeatures().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -277,6 +313,8 @@ public class ClassIconsImpl extends ClassEntryImpl implements ClassIcons {
 				return decorators != null && !decorators.isEmpty();
 			case VernacularPackage.CLASS_ICONS__ICON:
 				return icon != null;
+			case VernacularPackage.CLASS_ICONS__FEATURES:
+				return features != null && !features.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

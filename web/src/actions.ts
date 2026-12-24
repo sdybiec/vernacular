@@ -52,6 +52,7 @@ interface Parts {
   readonly group: string | null;
   readonly submenu: string | null;
   readonly order: number;
+  readonly image: string | null;
 }
 
 /** Something a user can do to the objects they selected. Each `with…` method returns a changed copy. */
@@ -108,7 +109,7 @@ export class ObjectAction {
       const reason = `Only when ${condition.source}`;
       action = action.enabledWhen((objects) => (objects.every((object) => condition.test(object)) ? null : reason));
     }
-    return action;
+    return declared.image ? action.withImage(declared.image) : action;
   }
 
   #with(changes: Partial<Parts>): ObjectAction {
@@ -152,6 +153,11 @@ export class ObjectAction {
     return this.#with({ undoLabel: template });
   }
 
+  /** Shows an icon beside the action in menus: a URL, or null for none. */
+  withImage(image: string | null): ObjectAction {
+    return this.#with({ image });
+  }
+
   placed(group: string | null, submenu: string | null, order: number): ObjectAction {
     return this.#with({ group, submenu, order });
   }
@@ -182,6 +188,11 @@ export class ObjectAction {
 
   get order(): number {
     return this.#parts.order;
+  }
+
+  /** The URL of the action's icon, or null if it has none. */
+  get image(): string | null {
+    return this.#parts.image;
   }
 
   /** The operation the action runs, or null. */
@@ -301,6 +312,7 @@ const EMPTY: Omit<Parts, "id" | "label"> = {
   group: null,
   submenu: null,
   order: 0,
+  image: null,
 };
 
 export const ACTIONS = "actions";

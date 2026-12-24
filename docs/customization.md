@@ -2268,9 +2268,9 @@ color distance).
   application's palette. A design is a shape (circle, square, pentagon, hexagon or octagon, with
   its fill, gradient, stroke and corner radius), a figure (one or two letters, or a figure from a
   figure set) with its own color, margins, and badges: small figures in the corners, called so
-  because a decorator, unlike a badge, depends on a condition. Classes and decorators come first,
-  since they have an `image` today. Groups, partitions, object actions and diagram tools get one,
-  on both platforms, with their designs in a pull request of their own. The model file's metamodel gains
+  because a decorator, unlike a badge, depends on a condition. A group's and
+  a partition's are in the Icons section, on the entry of their reference; an action's and a diagram
+  tool's are on the action, node or edge. The model file's metamodel gains
   IconGen's design classes for this (icon, shape, figure, badge, palette and color); IconGen's
   own containers (its icon generator and icon sets) aren't needed, since the model file is the
   container.
@@ -2279,7 +2279,10 @@ color distance).
   letter, or its first two when another target in the set already has that letter, so Book and
   BookOnTape differ. Colors come from the palette, and related classes share a color, in different
   shades: a family is a class's furthest ancestor that not most classes have. A class keeps its
-  letters when others are added, since people know their icons.
+  letters when others are added, since people know their icons. A group's design is its class's figure
+  and color on a square, and a partition's is a lighter one, so a user sees what they hold; a group
+  whose class's figure another group has gets letters from its own name. Actions and diagram tools
+  get none: most need no icon, and a node's tool has its class's.
 - **Kept edits.** Each design is generated until a designer changes it, and then customized.
   Regenerating adds designs for new targets, reports designs whose target is gone without deleting
   them, and changes only generated designs, as EMF's `@generated NOT` does for code.
@@ -2290,9 +2293,9 @@ color distance).
   display needs, 16 or 32 pixels, with its fragment `org.eclipse.swt.svg`, which
   `com.humanfactor.emf.vernacular.edit.ui` requires, so no PNGs are needed. Each file says that it
   was generated, and the generator never writes over one that doesn't.
-- **Disabled icons.** Where the application shows something disabled (a disabled object action, or
-  a read-only object), it uses the `-disabled` image when there is one, and otherwise grays the
-  icon as it does today.
+- **Disabled icons.** Where the application shows something disabled, which is a menu item, it uses
+  the `-disabled` image when there is one, and otherwise grays the icon. Read-only objects aren't
+  shown disabled, so they keep their icons.
 - **Palette.** The model file holds the application's palette, which generated designs take
   their colors from. The palette editor, from Palette-Generator, generates palettes, locks colors,
   and edits them by hue, saturation and lightness. It warns when two colors are too close to tell

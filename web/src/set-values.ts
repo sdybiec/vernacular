@@ -20,6 +20,8 @@ export interface SetValuesAction {
   readonly assignments: ReadonlyMap<EAttribute, unknown>;
   /** When the action can run, or null if always. */
   readonly condition: Condition | null;
+  /** The URL of the icon beside it in menus, or null for none. */
+  readonly image?: string | null;
 }
 
 /** One action's text in parts; `condition` is null if there is none. */

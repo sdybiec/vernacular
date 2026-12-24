@@ -171,6 +171,29 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeatureIcons} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeatureIconsItemProvider featureIconsItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeatureIcons}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFeatureIconsAdapter() {
+		if (featureIconsItemProvider == null) {
+			featureIconsItemProvider = new FeatureIconsItemProvider(this);
+		}
+
+		return featureIconsItemProvider;
+	}
+
+	/**
 	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassNavigation} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1038,6 +1061,7 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (classLanguageItemProvider != null) classLanguageItemProvider.dispose();
 		if (featureLanguageItemProvider != null) featureLanguageItemProvider.dispose();
 		if (classIconsItemProvider != null) classIconsItemProvider.dispose();
+		if (featureIconsItemProvider != null) featureIconsItemProvider.dispose();
 		if (classNavigationItemProvider != null) classNavigationItemProvider.dispose();
 		if (featureNavigationItemProvider != null) featureNavigationItemProvider.dispose();
 		if (classFormsItemProvider != null) classFormsItemProvider.dispose();

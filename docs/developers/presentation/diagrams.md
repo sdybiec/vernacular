@@ -20,6 +20,7 @@ A diagram declares:
   kept per user, outside the model.
 - **Tools:** a node whose path is a single containment reference gets a creation tool, and an
   edge whose reference can be set gets a connection tool; either can be turned off.
+  `toolImage` gives a tool an [icon](icons.md#icons-and-decorators) of its own.
 
 In code:
 

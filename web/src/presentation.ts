@@ -126,6 +126,8 @@ export class Presentation {
   readonly #filters = new Map<EClass, TreeFilter[]>();
   readonly #groupLabels = new Map<EReference, string | typeof UNGROUPED | typeof DEFAULT_LABEL>();
   readonly #partitionings = new Map<EReference, Partitioning>();
+  readonly #groupImages = new Map<EReference, string>();
+  readonly #partitionImages = new Map<EReference, string>();
   readonly #groupingReferences = new Map<EClass, boolean>();
   readonly #classifiers = new Map<string, PartitionClassifier>([[FIRST_LETTER, byFirstLetter(0)]]);
   readonly #rendering = new Set<EObject>();
@@ -371,13 +373,48 @@ export class Presentation {
 
   /** An object's icon URL, or null. */
   imageOf(object: EObject): string | null {
-    const eClass = object.eClass();
+    const found = this.#image(object.eClass());
+    return typeof found === "function" ? found(object) : found;
+  }
+
+  /** A class's icon, or that of its nearest supertype that has one. */
+  #image(eClass: EClass): string | ComputedImage | null {
     let found = this.#ownImage(eClass);
     const superTypes = eClass.eAllSuperTypes;
     for (let i = superTypes.length - 1; found === null && i >= 0; i--) {
       found = this.#ownImage(superTypes[i]);
     }
-    return typeof found === "function" ? found(object) : found;
+    return found;
+  }
+
+  /** A class's icon URL when every object of the class has the same one, or null. */
+  classImage(eClass: EClass): string | null {
+    const image = this.#image(eClass);
+    return typeof image === "string" ? image : null;
+  }
+
+  /** Sets the icon of a many-valued containment reference's group node: a URL. */
+  groupImage(reference: EReference, image: string): this {
+    checkGroupable(reference);
+    this.#groupImages.set(reference, image);
+    return this;
+  }
+
+  /** Sets the icon of the partitions a many-valued containment reference's values are split into: a URL. */
+  partitionImage(reference: EReference, image: string): this {
+    checkGroupable(reference);
+    this.#partitionImages.set(reference, image);
+    return this;
+  }
+
+  /** The icon URL of a reference's group node, from code or a file, or null. */
+  groupImageOf(reference: EReference): string | null {
+    return this.#groupImages.get(reference) ?? this.#file(reference, (s) => s.groupImage(reference));
+  }
+
+  /** The icon URL of a reference's partitions, from code or a file, or null. */
+  partitionImageOf(reference: EReference): string | null {
+    return this.#partitionImages.get(reference) ?? this.#file(reference, (s) => s.partitionImage(reference));
   }
 
   /** A class's decorators, its own first, then its supertypes', nearest first. */

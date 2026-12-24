@@ -15,6 +15,34 @@ Images can be SVG files, which stay sharp on every display, or PNG or GIF files.
 an icon with a decorator or an overlay is drawn at 16 pixels and enlarged on a high-resolution
 display, whatever its files are: EMF puts them together at that size.
 
+A group node, a partition, a declared action and a tool of a diagram's palette have images too:
+
+```xml
+<icons name="Library">
+  <features name="books" image="icons/Library-books.svg" partitionImage="icons/Library-books-partition.svg"/>
+</icons>
+<actions name="Book">
+  <actions label="Mark as Lost" values="lost = true" image="icons/lost.svg"/>
+</actions>
+<diagrams name="Library">
+  <diagrams name="Writers and books">
+    <nodes path="books" toolImage="icons/new-book.svg"/>
+    <edges source="Book" reference="author" toolImage="icons/author.svg"/>
+  </diagrams>
+</diagrams>
+```
+
+| Where | In the model file | In code | Without one |
+|---|---|---|---|
+| Group node | `image` of the reference, in the class that declares it | `Presentation.groupImage` | A folder; no icon in the browser |
+| Partitions | `partitionImage` of the reference | `Presentation.partitionImage` | As for groups |
+| Object action | `image` of the action | `ObjectAction.withImage` | No icon |
+| Diagram tool | `toolImage` of the node or edge | `toolImage` of the node's or edge's builder | The class's icon for a node, none for an edge |
+
+**Disabled icons.** A menu item that is disabled shows the image made for that, if there is one:
+`lost-disabled.svg` beside `lost.svg`. Otherwise its icon is grayed. The browser finds out by asking
+for the file, once for each image.
+
 **Decorators** draw a small image in a corner of an icon while a condition holds. Each has a
 condition, an image, a corner (`topLeft`, `topRight`, `bottomLeft` or `bottomRight`; top right
 unless given) and a priority (0 unless given). In each corner, the decorator with the highest
@@ -55,7 +83,7 @@ and the condition. The file also reports an image that is not there.
 
 ## Icon designs
 
-Vernacular can draw a class's icon from a design in the model file, so an application has a
+Vernacular can draw an icon from a design in the model file, so an application has a
 consistent set of icons before anybody draws one, and a changed palette changes all of them. A
 design is a shape with letters or a picture on it:
 
@@ -88,6 +116,10 @@ design is a shape with letters or a picture on it:
 Colors are names from the `palette`, or `#rrggbb`. Run time reads only `image`: a design does
 nothing until the icons are generated.
 
+Beside `icon`, which goes with `image`, a reference's entry has `partitionIcon` for its
+`partitionImage`, and a diagram's nodes and edges have `toolIcon` for their `toolImage`. Actions
+and decorators have `icon`.
+
 ### Generating the icons
 
 The generator gives every concrete class that has neither an image nor a design a **generated**
@@ -95,6 +127,12 @@ design: the first letter of its name, or two if another class has that letter, o
 color of the palette. Related classes share a color, in different shades. If no file has a palette,
 it adds one. For each design it writes `icons/<name>.svg` beside the model file, and
 `icons/<name>-disabled.svg` in light grays, for showing something disabled.
+
+Each group and partition node gets one as well: its class's letters or picture, in the same color, on
+a square, and lighter for partitions. It follows its class's design when that changes. When two
+groups hold the same class, the second has letters of its own. The generator knows of the groups that
+model files and annotations make, but not of those that code does. Actions and diagram tools get an
+image only from a design that somebody gives them.
 
 To change a design, edit it and remove `generated="true"`. Generating again then leaves it alone.
 The [workbench](workbench.md) removes the mark itself when you change a design.
@@ -123,6 +161,6 @@ Commit the SVG files, and add a test that fails when they are out of date:
 assertEquals(List.of(), IconSet.load(packages, files).check());
 ```
 
-It lists classes without an icon, mistakes in designs, designs whose class is gone, and images that
+It lists classes and groups without an icon, mistakes in designs, designs whose class or reference is gone, and images that
 are missing or don't match their design. Run the test with
 `-Dcom.humanfactor.emf.vernacular.icons.update=true` to write them instead.

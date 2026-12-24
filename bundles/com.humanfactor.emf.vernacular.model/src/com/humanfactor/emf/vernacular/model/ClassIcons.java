@@ -27,6 +27,7 @@ import org.eclipse.emf.common.util.EList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getDecorators <em>Decorators</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getIcon <em>Icon</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getFeatures <em>Features</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassIcons()
@@ -98,5 +99,20 @@ public interface ClassIcons extends ClassEntry {
 	 * @generated
 	 */
 	void setIcon(IconDesign value);
+
+	/**
+	 * Returns the value of the '<em><b>Features</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.FeatureIcons}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What the group and partition nodes of the class's references look like.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Features</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassIcons_Features()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<FeatureIcons> getFeatures();
 
 } // ClassIcons

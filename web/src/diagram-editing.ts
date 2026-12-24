@@ -32,6 +32,8 @@ import type { Presentation } from "./presentation.ts";
 export interface CreationTool {
   readonly label: string;
   readonly description: string;
+  /** The URL of its icon, or null for none. */
+  readonly image: string | null;
   readonly node: NodeDefinition;
 }
 
@@ -39,6 +41,8 @@ export interface CreationTool {
 export interface ConnectionTool {
   readonly label: string;
   readonly description: string;
+  /** The URL of its icon, or null for none. */
+  readonly image: string | null;
   readonly edge: EdgeDefinition;
 }
 
@@ -60,6 +64,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     return {
       label: repeated ? `${name} in ${owner}` : name,
       description: `Creates ${article(name)} in ${article(owner)}'s ${presentation.nameOf(reference).toLowerCase()}`,
+      image: node.toolImage ?? presentation.classImage(eClass),
       node,
     };
   });
@@ -71,6 +76,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     return {
       label: repeated ? `${source} ${reference}` : reference,
       description: `Connects ${article(source)} to its ${reference.toLowerCase()}`,
+      image: edge.toolImage,
       edge,
     };
   });

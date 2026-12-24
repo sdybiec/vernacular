@@ -111,8 +111,14 @@ record SettingsIndex(Map<String, List<EObject>> entries) {
 
 	/** The contexts that can have an entry for a part of the model. */
 	static List<EReference> contextsFor(DomainElement element) {
-		return CONTEXTS.stream().filter(context -> element instanceof DomainFeature ? featuresOf(context) != null
+		return CONTEXTS.stream().filter(context -> element instanceof DomainFeature
+				? featuresOf(context) != null && (context != P.getVernacularModel_Icons() || hasGroups(element))
 				: (context.getEReferenceType() == P.getEnumLanguage()) == element instanceof DomainEnum).toList();
+	}
+
+	/** Whether a feature is one whose values can be in groups and partitions, which have the only icons it can have. */
+	private static boolean hasGroups(DomainElement element) {
+		return element.getElement() instanceof EReference reference && reference.isContainment() && reference.isMany();
 	}
 
 	/** The list of features' entries in a context's class entries, or {@code null} if it has none. */

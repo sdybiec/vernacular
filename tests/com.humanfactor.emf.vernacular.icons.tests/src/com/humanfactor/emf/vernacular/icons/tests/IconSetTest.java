@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -30,6 +31,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -42,6 +44,7 @@ import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.Corner;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.FigureFont;
 import com.humanfactor.emf.vernacular.model.IconDesign;
@@ -240,6 +243,88 @@ class IconSetTest {
 	}
 
 	@Test
+	void givesGroupsAndPartitionsDesignsThatGoWithTheirClasses() throws IOException {
+		reference("Shop", "books", "Book");
+		reference("Shop", "customers", "Customer");
+		reference("Shop", "oldBooks", "Book");
+		reference("Shop", "items", "Item");
+		reference("Customer", "addresses", "Address");
+		write(HEAD + """
+				  <navigation name="Shop">
+				    <features name="books">
+				      <partitioning xsi:type="vernacular:FixedSizePartitions" size="100"/>
+				    </features>
+				    <features name="customers">
+				      <grouping grouped="false"/>
+				    </features>
+				  </navigation>
+				  <icons name="Book" image="icons/Book.svg">
+				    <icon>
+				      <shape kind="hexagon" fill="#336699"/>
+				      <figure figure="fontawesome/book"/>
+				    </icon>
+				  </icons>
+				""" + TAIL);
+		IconSet icons = load();
+		assertTrue(icons.addDesigns());
+		icons.save();
+
+		Map<String, FeatureIcons> shown = entries().get("Shop").getFeatures().stream()
+				.collect(Collectors.toMap(FeatureIcons::getName, each -> each));
+		assertEquals(Set.of("books", "oldBooks", "items"), shown.keySet(), "customers have no group node");
+		assertEquals(List.of(), entries().get("Customer").getFeatures(), "its only children aren't grouped");
+		IconDesign books = shown.get("books").getIcon();
+		assertEquals("icons/Shop-books.svg", shown.get("books").getImage());
+		assertTrue(books.isGenerated());
+		assertEquals(IconShape.SQUARE, books.getShape().getKind());
+		assertEquals("#336699", books.getShape().getFill());
+		assertEquals("fontawesome/book", books.getFigure().getFigure());
+		assertEquals("icons/Shop-books-partition.svg", shown.get("books").getPartitionImage());
+		assertEquals(0.5, shown.get("books").getPartitionIcon().getShape().getTint());
+		assertEquals("O", shown.get("oldBooks").getIcon().getFigure().getText(), "another group shows the book");
+		assertEquals("I", shown.get("items").getIcon().getFigure().getText());
+		assertEquals(null, shown.get("items").getPartitionIcon());
+		assertTrue(images().containsAll(List.of("Shop-books.svg", "Shop-books-disabled.svg", "Shop-books-partition.svg")));
+		assertEquals(List.of(), load().check());
+		assertFalse(load().addDesigns(), "generating again changes nothing");
+
+		// A designer changes Book's icon: its group follows, and so does its partitions' icon.
+		Files.writeString(file(), Files.readString(file()).replaceFirst("(<figure figure=\")fontawesome/book", "$1fontawesome/bookmark"));
+		icons = load();
+		assertTrue(icons.addDesigns());
+		icons.save();
+		shown = entries().get("Shop").getFeatures().stream().collect(Collectors.toMap(FeatureIcons::getName, each -> each));
+		assertEquals("fontawesome/bookmark", shown.get("books").getIcon().getFigure().getFigure());
+		assertEquals("fontawesome/bookmark", shown.get("books").getPartitionIcon().getFigure().getFigure());
+		assertEquals("O", shown.get("oldBooks").getIcon().getFigure().getText());
+	}
+
+	@Test
+	void drawsTheIconsOfActionsAndTools() throws IOException {
+		reference("Shop", "books", "Book");
+		String design = """
+				<icon>
+				        <figure text="A"/>
+				      </icon>""", tool = design.replace("icon>", "toolIcon>");
+		write(HEAD + "  <actions name=\"Book\">\n    <actions label=\"Mark as Lost\" values=\"lost = true\">\n      " + design
+				+ "\n    </actions>\n    <actions label=\"%found\" id=\"find-it\" values=\"lost = false\">\n      " + design
+				+ "\n    </actions>\n  </actions>\n  <diagrams name=\"Shop\">\n    <diagrams name=\"Map\">\n"
+				+ "      <nodes path=\"books\">\n        " + tool + "\n      </nodes>\n"
+				+ "      <edges source=\"Book\" reference=\"sequel\">\n        " + tool + "\n      </edges>\n"
+				+ "    </diagrams>\n  </diagrams>\n  <icons name=\"Shop\" image=\"shop.png\">\n    <features name=\"lost\">\n      "
+				+ design + "\n    </features>\n  </icons>\n" + TAIL);
+		IconSet icons = load();
+		icons.addDesigns();
+		icons.save();
+		assertTrue(images().containsAll(List.of("Book-mark-as-lost.svg", "Book-mark-as-lost-disabled.svg", "Book-find-it.svg",
+				"Shop-books-tool.svg", "Book-sequel-tool.svg")), images().toString());
+		assertEquals("icons/Book-mark-as-lost.svg", read().getActions().getFirst().getActions().getFirst().getImage());
+		assertEquals("icons/Shop-books-tool.svg",
+				read().getDiagrams().getFirst().getDiagrams().getFirst().getNodes().getFirst().getToolImage());
+		assertEquals(List.of("Shop.lost has an icon design, but there is no such feature"), load().problems());
+	}
+
+	@Test
 	void drawsEveryKindOfDesign() throws Exception {
 		VernacularModel model = VernacularFactory.eINSTANCE.createVernacularModel();
 		model.setPackageURI(shop.getNsURI());
@@ -315,6 +400,15 @@ class IconSetTest {
 		eClass.getESuperTypes().addAll(List.of(parents));
 		shop.getEClassifiers().add(eClass);
 		return eClass;
+	}
+
+	private void reference(String owner, String name, String type) {
+		EReference reference = EcoreFactory.eINSTANCE.createEReference();
+		reference.setName(name);
+		reference.setEType(shop.getEClassifier(type));
+		reference.setContainment(true);
+		reference.setUpperBound(-1);
+		((EClass) shop.getEClassifier(owner)).getEStructuralFeatures().add(reference);
 	}
 
 	private Path file() {

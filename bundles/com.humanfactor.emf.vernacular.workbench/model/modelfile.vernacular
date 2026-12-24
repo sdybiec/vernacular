@@ -70,6 +70,7 @@
   </navigation>
   <navigation name="ClassIcons" groupReferences="false"/>
   <navigation name="IconDesign" groupReferences="false"/>
+  <navigation name="EdgeSettings" groupReferences="false"/>
   <navigation name="ClassNavigation" groupReferences="true"/>
   <navigation name="ClassForms" groupReferences="true"/>
   <navigation name="ClassTables" groupReferences="true"/>
@@ -142,6 +143,7 @@
         <fields feature="path"/>
         <fields feature="typeTarget" label="Only of class"/>
         <fields feature="tool"/>
+        <fields feature="toolImage"/>
         <fields feature="shape"/>
         <fields feature="width"/>
         <fields feature="height"/>
@@ -162,6 +164,7 @@
         <fields feature="sourceTarget" label="From"/>
         <fields feature="referenceTarget" label="Reference"/>
         <fields feature="tool"/>
+        <fields feature="toolImage"/>
         <fields feature="lineStyle"/>
         <fields feature="lineWidth"/>
         <fields feature="arrow"/>

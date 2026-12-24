@@ -73,7 +73,8 @@ public class Partition extends ItemProviderAdapter
 
 	@Override
 	public Object getImage(Object object) {
-		return FeatureGroup.icon("partition.png");
+		Object image = group.getPartitionImage();
+		return image != null ? image : FeatureGroup.icon("partition.png");
 	}
 
 	@Override

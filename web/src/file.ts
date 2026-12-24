@@ -384,6 +384,8 @@ export class FileSettings {
   /** @internal */ readonly diagrams = new Map<EClass, DiagramDefinition[]>();
   /** @internal */ readonly groupings = new Map<EStructuralFeature, GroupingSettings>();
   /** @internal */ readonly partitionings = new Map<EStructuralFeature, PartitioningSettings>();
+  /** @internal */ readonly groupImages = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly partitionImages = new Map<EStructuralFeature, string>();
   /** @internal */ readonly editors = new Map<EStructuralFeature, string>();
   /** @internal */ readonly names = new Map<ENamedElement, string>();
   /** @internal */ readonly plurals = new Map<EClass, string>();
@@ -438,6 +440,16 @@ export class FileSettings {
   /** A class's icon, as a URL resolved against the file. */
   image(eClass: EClass): string | null {
     return this.images.get(eClass) ?? null;
+  }
+
+  /** The icon of a many-valued containment reference's group node, as a URL resolved against the file. */
+  groupImage(feature: EStructuralFeature): string | null {
+    return this.groupImages.get(feature) ?? null;
+  }
+
+  /** The icon of a many-valued containment reference's partitions, as a URL resolved against the file. */
+  partitionImage(feature: EStructuralFeature): string | null {
+    return this.partitionImages.get(feature) ?? null;
   }
 
   decoratorsOf(eClass: EClass): readonly Decorator[] {
@@ -972,6 +984,29 @@ class FileChecker {
     if (decorators.length > 0) {
       this.#checkDecorators(decorators, eClass);
     }
+    this.#featureEntries(entry, "icons", eClass, (featureEntry, feature) => this.#addFeatureIcons(featureEntry, feature));
+  }
+
+  #addFeatureIcons(entry: EObject, feature: EStructuralFeature): void {
+    const name = `${feature.eContainingClass!.name}.${feature.name}`;
+    if (!(feature instanceof EReference) || !feature.containment || !feature.many) {
+      this.#error(entry, "name", `${name}: only many-valued containment references have groups and partitions to give an icon`);
+      return;
+    }
+    const group = this.#optionalImage(entry, "image", `${name}'s group image`);
+    if (group !== null) {
+      this.#setting((result) => result.groupImages.set(feature, group));
+    }
+    const partition = this.#optionalImage(entry, "partitionImage", `${name}'s partition image`);
+    if (partition !== null) {
+      this.#setting((result) => result.partitionImages.set(feature, partition));
+    }
+  }
+
+  /** Resolves an entry's image as #image does, or null if it has none. */
+  #optionalImage(entry: EObject, feature: string, where: string): string | null {
+    const path = blankToNull(str(entry, feature));
+    return path === null ? null : this.#image(entry, feature, where, path);
   }
 
   #addNavigation(entry: EObject, eClass: EClass): void {
@@ -1050,7 +1085,10 @@ class FileChecker {
         continue;
       }
       try {
-        checked.push(setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")));
+        checked.push({
+          ...setValues(eClass, str(action, "id"), actionLabel, str(action, "values"), str(action, "condition")),
+          image: this.#optionalImage(action, "image", `${where}'s image`),
+        });
       } catch (e) {
         this.#error(action, null, `${where}: ${(e as Error).message}`);
       }
@@ -1113,6 +1151,7 @@ class FileChecker {
     if (typeof tool === "boolean") {
       node.tool(tool);
     }
+    node.toolImage(this.#optionalImage(entry, "toolImage", `the image of the tool for ${quote(str(entry, "path"))}`));
     this.#reading(entry, null);
     node.style(Style.of({
       shape: oneOf(NODE_SHAPES, literal(entry, "shape")) ?? "rectangle",
@@ -1138,6 +1177,7 @@ class FileChecker {
     if (typeof tool === "boolean") {
       edge.tool(tool);
     }
+    edge.toolImage(this.#optionalImage(entry, "toolImage", `the image of the tool for ${quote(str(entry, "reference"))}`));
     this.#reading(entry, null);
     edge.style(Style.of({
       lineStyle: oneOf(LINE_STYLES, literal(entry, "lineStyle")) ?? "solid",

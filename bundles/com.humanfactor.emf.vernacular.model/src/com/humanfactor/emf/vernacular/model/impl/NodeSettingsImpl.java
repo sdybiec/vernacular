@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.model.impl;
 
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
@@ -50,6 +51,8 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getBackground <em>Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getNodes <em>Nodes</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolImage <em>Tool Image</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
  *
  * @generated
@@ -244,6 +247,36 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @ordered
 	 */
 	protected EList<NodeSettings> nodes;
+
+	/**
+	 * The default value of the '{@link #getToolImage() <em>Tool Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolImage()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String TOOL_IMAGE_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getToolImage() <em>Tool Image</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolImage()
+	 * @generated
+	 * @ordered
+	 */
+	protected String toolImage = TOOL_IMAGE_EDEFAULT;
+
+	/**
+	 * The cached value of the '{@link #getToolIcon() <em>Tool Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolIcon()
+	 * @generated
+	 * @ordered
+	 */
+	protected IconDesign toolIcon;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -500,12 +533,82 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @generated
 	 */
 	@Override
+	public String getToolImage() {
+		return toolImage;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setToolImage(String newToolImage) {
+		String oldToolImage = toolImage;
+		toolImage = newToolImage;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__TOOL_IMAGE, oldToolImage, toolImage));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public IconDesign getToolIcon() {
+		return toolIcon;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetToolIcon(IconDesign newToolIcon, NotificationChain msgs) {
+		IconDesign oldToolIcon = toolIcon;
+		toolIcon = newToolIcon;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__TOOL_ICON, oldToolIcon, newToolIcon);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setToolIcon(IconDesign newToolIcon) {
+		if (newToolIcon != toolIcon) {
+			NotificationChain msgs = null;
+			if (toolIcon != null)
+				msgs = ((InternalEObject)toolIcon).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.NODE_SETTINGS__TOOL_ICON, null, msgs);
+			if (newToolIcon != null)
+				msgs = ((InternalEObject)newToolIcon).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.NODE_SETTINGS__TOOL_ICON, null, msgs);
+			msgs = basicSetToolIcon(newToolIcon, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__TOOL_ICON, newToolIcon, newToolIcon));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 				return ((InternalEList<?>)getStyles()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				return ((InternalEList<?>)getNodes()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
+				return basicSetToolIcon(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -540,6 +643,10 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return getStyles();
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				return getNodes();
+			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
+				return getToolImage();
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
+				return getToolIcon();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -588,6 +695,12 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				getNodes().clear();
 				getNodes().addAll((Collection<? extends NodeSettings>)newValue);
 				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
+				setToolImage((String)newValue);
+				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
+				setToolIcon((IconDesign)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -633,6 +746,12 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				getNodes().clear();
 				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
+				setToolImage(TOOL_IMAGE_EDEFAULT);
+				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
+				setToolIcon((IconDesign)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -667,6 +786,10 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return styles != null && !styles.isEmpty();
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				return nodes != null && !nodes.isEmpty();
+			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
+				return TOOL_IMAGE_EDEFAULT == null ? toolImage != null : !TOOL_IMAGE_EDEFAULT.equals(toolImage);
+			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
+				return toolIcon != null;
 		}
 		return super.eIsSet(featureID);
 	}
@@ -697,6 +820,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 		result.append(foreground);
 		result.append(", background: ");
 		result.append(background);
+		result.append(", toolImage: ");
+		result.append(toolImage);
 		result.append(')');
 		return result.toString();
 	}

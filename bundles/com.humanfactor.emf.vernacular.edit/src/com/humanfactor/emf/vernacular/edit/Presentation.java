@@ -205,6 +205,8 @@ public class Presentation {
 	private final Map<EClass, List<TreeFilter>> compiledFilters = new HashMap<>();
 	private final Map<EReference, String> groupLabels = new HashMap<>();
 	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
+	private final Map<EReference, Object> groupImages = new HashMap<>();
+	private final Map<EReference, Object> partitionImages = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
 	private final Map<String, PartitionClassifier> classifiers = new HashMap<>();
 	private final Map<EClass, Map<EReference, Grouping>> resolvedGroupings = new HashMap<>();
@@ -350,6 +352,37 @@ public class Presentation {
 	/** Splits a many-valued containment reference's values as a classifier decides. */
 	public Presentation partition(EReference reference, PartitionClassifier classifier) {
 		return partition(reference, new Classified(classifier));
+	}
+
+	/**
+	 * Sets the icon of a many-valued containment reference's group node.
+	 *
+	 * @param image anything EMF's image registry accepts, such as a URL or an
+	 *              EMF URI
+	 */
+	public Presentation groupImage(EReference reference, Object image) {
+		checkGroupable(reference);
+		groupImages.put(reference, Objects.requireNonNull(image, "image"));
+		return this;
+	}
+
+	/** Sets the icon of the partitions a many-valued containment reference's values are split into. */
+	public Presentation partitionImage(EReference reference, Object image) {
+		checkGroupable(reference);
+		partitionImages.put(reference, Objects.requireNonNull(image, "image"));
+		return this;
+	}
+
+	/** The icon of a reference's group node, from code or a file, or {@code null} for the usual one. */
+	public Object getGroupImage(EReference reference) {
+		Object image = groupImages.get(reference);
+		return image != null ? image : fileSettings(reference, s -> s.getGroupImage(reference));
+	}
+
+	/** The icon of a reference's partitions, from code or a file, or {@code null} for the usual one. */
+	public Object getPartitionImage(EReference reference) {
+		Object image = partitionImages.get(reference);
+		return image != null ? image : fileSettings(reference, s -> s.getPartitionImage(reference));
 	}
 
 	/**

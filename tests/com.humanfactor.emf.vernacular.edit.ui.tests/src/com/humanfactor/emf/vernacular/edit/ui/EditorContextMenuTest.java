@@ -13,8 +13,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -37,11 +41,14 @@ import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.swt.graphics.ImageData;
+import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Interaction;
@@ -93,6 +100,40 @@ class EditorContextMenuTest {
 		shell.dispose();
 		factory.dispose();
 		itemProviders.dispose();
+	}
+
+	@Test
+	void groupsHaveTheirOwnIcon() {
+		assertTrue(books.getImage(books).toString().endsWith("group.png"), "the usual one");
+		factory.getPresentation().groupImage(m.libraryBooks, "books.svg");
+		assertEquals("books.svg", books.getImage(books));
+	}
+
+	@Test
+	void actionsShowTheirIconAndTheOneMadeForDisabled(@TempDir Path folder) throws IOException {
+		svg(folder.resolve("lose.svg"), "#ff0000");
+		svg(folder.resolve("lose-disabled.svg"), "#0000ff");
+		svg(folder.resolve("plain.svg"), "#ff0000");
+		RGB red = new RGB(255, 0, 0), blue = new RGB(0, 0, 255);
+		ObjectAction lose = ObjectAction.on(m.book, "lose", "Lose").command((d, book) -> null)
+				.withImage(URI.createFileURI(folder.resolve("lose.svg").toString()));
+		assertEquals(red, color(new ObjectActionItem(lose.enabledWhen(chosen -> null), List.of(dune), domain)));
+		ObjectAction disabled = lose.enabledWhen(chosen -> "It is lost.");
+		assertEquals(blue, color(new ObjectActionItem(disabled, List.of(dune), domain)));
+		assertEquals(red, color(new ObjectActionItem(
+				disabled.withImage(URI.createFileURI(folder.resolve("plain.svg").toString())), List.of(dune), domain)),
+				"without one, the platform grays the icon");
+		assertNull(new ObjectActionItem(disabled.withImage(null), List.of(dune), domain).getImageDescriptor());
+	}
+
+	private static void svg(Path file, String color) throws IOException {
+		Files.writeString(file, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\">"
+				+ "<rect width=\"16\" height=\"16\" fill=\"" + color + "\"/></svg>");
+	}
+
+	private static RGB color(ObjectActionItem item) {
+		ImageData image = item.getImageDescriptor().getImageData(100);
+		return image.palette.getRGB(image.getPixel(8, 8));
 	}
 
 	private MenuManager open(Object... selection) {
