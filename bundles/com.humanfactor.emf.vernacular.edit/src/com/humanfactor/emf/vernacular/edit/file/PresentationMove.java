@@ -49,6 +49,7 @@ import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
@@ -91,7 +92,7 @@ public final class PresentationMove {
 			"navigator", "showRoot", "hideEmptyGroups", "columns", "treeColumns", "wizard", "form", Diagrams.KEY);
 
 	/** The presentation keys on a feature that move into the file. */
-	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, "editor",
+	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, Presentation.DECORATORS, "editor",
 			Presentation.ORDER, Presentation.READ_ONLY_WHEN);
 
 	/** The domain keys that move from the presentation source to the domain source. */
@@ -393,12 +394,15 @@ public final class PresentationMove {
 			try {
 				boolean set = switch (key) {
 				case Presentation.GROUP -> {
+					Presentation.groupTemplate(value.strip(), feature.getEContainingClass()); // fail on a bad template
 					boolean free = featureNavigation(eClass, feature).getGrouping() == null;
 					if (free) {
 						featureNavigation(eClass, feature).setGrouping(grouping(value));
 					}
 					yield free;
 				}
+				case Presentation.DECORATORS -> fill(featureIcons(eClass, feature).getDecorators(),
+						decorators(feature.getEContainingClass(), value));
 				case Presentation.PARTITION -> {
 					boolean free = featureNavigation(eClass, feature).getPartitioning() == null;
 					if (free) {
@@ -521,6 +525,10 @@ public final class PresentationMove {
 
 	private FeatureNavigation featureNavigation(EClass eClass, EStructuralFeature feature) {
 		return entry(navigation(eClass).getFeatures(), feature, FILES::createFeatureNavigation);
+	}
+
+	private FeatureIcons featureIcons(EClass eClass, EStructuralFeature feature) {
+		return entry(icons(eClass).getFeatures(), feature, FILES::createFeatureIcons);
 	}
 
 	private FeatureForms featureForms(EClass eClass, EStructuralFeature feature) {

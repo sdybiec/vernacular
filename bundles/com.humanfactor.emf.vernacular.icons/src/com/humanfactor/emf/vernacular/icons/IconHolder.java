@@ -88,6 +88,12 @@ public record IconHolder(String what, String name, EObject settings, EStructural
 			for (FeatureIcons feature : entry.getFeatures()) {
 				holders.add(group(name, feature));
 				holders.add(partition(name, feature));
+				for (DecoratorSettings decorator : feature.getDecorators()) {
+					holders.add(new IconHolder(
+							name + "." + feature.getName() + "'s group decorator when " + decorator.getCondition(),
+							name + "-" + feature.getName() + "-decorator", decorator, Literals.DECORATOR_SETTINGS__IMAGE,
+							Literals.DECORATOR_SETTINGS__ICON));
+				}
 			}
 		}
 		for (ClassActions entry : file.getActions()) {

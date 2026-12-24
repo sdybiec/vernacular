@@ -607,13 +607,22 @@ public interface VernacularPackage extends EPackage {
 	int FEATURE_ICONS__PARTITION_ICON = FEATURE_ENTRY_FEATURE_COUNT + 3;
 
 	/**
+	 * The feature id for the '<em><b>Decorators</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_ICONS__DECORATORS = FEATURE_ENTRY_FEATURE_COUNT + 4;
+
+	/**
 	 * The number of structural features of the '<em>Feature Icons</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int FEATURE_ICONS_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 4;
+	int FEATURE_ICONS_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 5;
 
 	/**
 	 * The number of operations of the '<em>Feature Icons</em>' class.
@@ -3481,6 +3490,17 @@ public interface VernacularPackage extends EPackage {
 	EReference getFeatureIcons_PartitionIcon();
 
 	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.FeatureIcons#getDecorators <em>Decorators</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Decorators</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeatureIcons#getDecorators()
+	 * @see #getFeatureIcons()
+	 * @generated
+	 */
+	EReference getFeatureIcons_Decorators();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassNavigation <em>Class Navigation</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -5753,6 +5773,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference FEATURE_ICONS__PARTITION_ICON = eINSTANCE.getFeatureIcons_PartitionIcon();
+
+		/**
+		 * The meta object literal for the '<em><b>Decorators</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference FEATURE_ICONS__DECORATORS = eINSTANCE.getFeatureIcons_Decorators();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl <em>Class Navigation</em>}' class.

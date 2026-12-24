@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.model;
 
+import org.eclipse.emf.common.util.EList;
+
 
 /**
  * <!-- begin-user-doc -->
@@ -27,6 +29,7 @@ package com.humanfactor.emf.vernacular.model;
  *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureIcons#getIcon <em>Icon</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureIcons#getPartitionImage <em>Partition Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureIcons#getPartitionIcon <em>Partition Icon</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.FeatureIcons#getDecorators <em>Decorators</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getFeatureIcons()
@@ -133,5 +136,20 @@ public interface FeatureIcons extends FeatureEntry {
 	 * @generated
 	 */
 	void setPartitionIcon(IconDesign value);
+
+	/**
+	 * Returns the value of the '<em><b>Decorators</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.DecoratorSettings}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Images drawn in a corner of the reference's group node while a condition on the object that has the reference holds.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Decorators</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getFeatureIcons_Decorators()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<DecoratorSettings> getDecorators();
 
 } // FeatureIcons

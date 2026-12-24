@@ -235,6 +235,9 @@ class EditorContextMenuTest {
 		library.eResource().getContents().add(object);
 		assertEquals(List.of("Entry (On the Shelves)", "Entry (Retired)"),
 				submenu(open(object), "&New Child").stream().map(IAction::getText).toList());
+		factory.getPresentation().group((EReference) catalog.getEStructuralFeature("current"), "Shelves ({current#})");
+		assertEquals(List.of("Entry (Current)", "Entry (Retired)"),
+				submenu(open(object), "&New Child").stream().map(IAction::getText).toList(), "a template is no name");
 	}
 
 	@Test

@@ -149,6 +149,15 @@ class IconSetTest {
 				      </icon>
 				    </decorators>
 				  </icons>
+				  <icons name="Customer">
+				    <features name="orders">
+				      <decorators condition="any orders: late">
+				        <icon>
+				          <figure figure="fontawesome/lock" color="gold"/>
+				        </icon>
+				      </decorators>
+				    </features>
+				  </icons>
 				  <palette>
 				    <colors name="gold" value="#c09020"/>
 				  </palette>
@@ -167,6 +176,10 @@ class IconSetTest {
 		assertEquals("gold", entries.get("Order").getIcon().getShape().getFill());
 		assertEquals("icons/Supplier-decorator.svg", entries.get("Supplier").getDecorators().getFirst().getImage());
 		assertTrue(images().containsAll(List.of("tome.svg", "tome-disabled.svg", "Supplier-decorator.svg")));
+		assertEquals("icons/Customer-orders-decorator.svg",
+				entries.get("Customer").getFeatures().getFirst().getDecorators().getFirst().getImage());
+		assertTrue(Files.readString(folder.resolve("icons/Customer-orders-decorator.svg"))
+				.contains(" width=\"8\" height=\"8\" "));
 		// The desktop draws a decorator over an icon as large as it says it is.
 		assertTrue(Files.readString(folder.resolve("icons/Supplier-decorator.svg")).contains(" width=\"8\" height=\"8\" "));
 		assertTrue(Files.readString(folder.resolve("icons/tome.svg")).contains(" width=\"16\" height=\"16\" "));

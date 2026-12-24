@@ -61,7 +61,7 @@ public interface Grouping extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * The group node's name; the reference's name when unset.
+	 * The group node's name, or a label template on its owner, such as Books ({books#}); the reference's name when unset.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Label</em>' attribute.
 	 * @see #setLabel(String)

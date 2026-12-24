@@ -35,7 +35,7 @@ import {
   type EdgeBuilder,
   type NodeBuilder,
 } from "./diagrams.ts";
-import { LabelTemplate } from "./label.ts";
+import { groupTemplate, LabelTemplate } from "./label.ts";
 import { VERNACULAR_ECORE } from "./metamodel.ts";
 import { loadEcore } from "./metamodels.ts";
 import { ModelPath } from "./path.ts";
@@ -386,6 +386,7 @@ export class FileSettings {
   /** @internal */ readonly groupings = new Map<EStructuralFeature, GroupingSettings>();
   /** @internal */ readonly partitionings = new Map<EStructuralFeature, PartitioningSettings>();
   /** @internal */ readonly groupImages = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly groupDecorators = new Map<EStructuralFeature, Decorator[]>();
   /** @internal */ readonly partitionImages = new Map<EStructuralFeature, string>();
   /** @internal */ readonly editors = new Map<EStructuralFeature, string>();
   /** @internal */ readonly names = new Map<ENamedElement, string>();
@@ -455,6 +456,11 @@ export class FileSettings {
 
   decoratorsOf(eClass: EClass): readonly Decorator[] {
     return this.decorators.get(eClass) ?? [];
+  }
+
+  /** The decorators of a reference's group node, in the order the files give them. */
+  groupDecoratorsOf(feature: EStructuralFeature): readonly Decorator[] {
+    return this.groupDecorators.get(feature) ?? [];
   }
 
   isHidden(eClass: EClass): boolean | null {
@@ -988,7 +994,7 @@ class FileChecker {
     }
     const decorators = list(entry, "decorators");
     if (decorators.length > 0) {
-      this.#checkDecorators(decorators, eClass);
+      this.#checkDecorators(decorators, eClass, eClass.name!, (result, sound) => result.decorators.set(eClass, sound));
     }
     this.#featureEntries(entry, "icons", eClass, (featureEntry, feature) => this.#addFeatureIcons(featureEntry, feature));
   }
@@ -1006,6 +1012,11 @@ class FileChecker {
     const partition = this.#optionalImage(entry, "partitionImage", `${name}'s partition image`);
     if (partition !== null) {
       this.#setting((result) => result.partitionImages.set(feature, partition));
+    }
+    const decorators = list(entry, "decorators");
+    if (decorators.length > 0) {
+      this.#checkDecorators(decorators, feature.eContainingClass!, `${name}'s group`,
+        (result, sound) => result.groupDecorators.set(feature, sound));
     }
   }
 
@@ -1215,11 +1226,12 @@ class FileChecker {
     return eClass;
   }
 
-  #checkDecorators(entries: EObject[], eClass: EClass): void {
+  #checkDecorators(entries: EObject[], eClass: EClass, about: string,
+    set: (result: FileSettings, sound: Decorator[]) => void): void {
     const checked: Decorator[] = [];
     for (const entry of entries) {
       const conditionText = str(entry, "condition");
-      const where = `${eClass.name}'s decorator ${quote(conditionText)}`;
+      const where = `${about}'s decorator ${quote(conditionText)}`;
       let condition: Condition | null = null;
       try {
         condition = Condition.parse(eClass, conditionText ?? "");
@@ -1239,7 +1251,7 @@ class FileChecker {
       const corner = parseCorner((entry.eGet("corner") as EEnumLiteral | null)?.name ?? "topRight");
       checked.push(Decorator.when(condition, image, corner, Number(entry.eGet("priority") ?? 0)));
     }
-    this.#sound(checked, (result, sound) => result.decorators.set(eClass, sound));
+    this.#sound(checked, set);
   }
 
   #checkNavigator(tabs: EObject[], eClass: EClass): void {
@@ -1438,7 +1450,14 @@ class FileChecker {
         this.#error(entry, grouping !== null ? "grouping" : "partitioning", `${name}: only many-valued containment references can be grouped or partitioned`);
       } else {
         if (grouping !== null) {
-          const checked = { grouped: grouping.eGet("grouped") === true, label: str(grouping, "label") };
+          let label = str(grouping, "label");
+          try {
+            groupTemplate(label, feature.eContainingClass!);
+          } catch (e) {
+            this.#error(grouping, "label", `${name}'s group label: ${(e as Error).message}`);
+            label = null;
+          }
+          const checked = { grouped: grouping.eGet("grouped") === true, label };
           this.#setting((result) => result.groupings.set(feature, checked));
         }
         if (partitioning !== null) {

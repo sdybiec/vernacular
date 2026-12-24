@@ -461,6 +461,38 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void groupsHaveLabelTemplatesAndDecorators() throws IOException {
+		Files.createDirectories(folder.resolve("icons"));
+		Files.write(folder.resolve("icons/sale.png"), new byte[] { 1 });
+		VernacularModel model = file("1.2.0");
+		FeatureNavigation navigation = feature(navigation(model, "Store").getFeatures(), "products",
+				FILES::createFeatureNavigation);
+		navigation.setGrouping(FILES.createGrouping());
+		navigation.getGrouping().setLabel("Stock ({products#})");
+		DecoratorSettings sale = FILES.createDecoratorSettings();
+		sale.setCondition("any products: price");
+		sale.setImage("icons/sale.png");
+		FeatureIcons icons = feature(icons(model, "Store").getFeatures(), "products", FILES::createFeatureIcons);
+		icons.getDecorators().add(sale);
+		URI saved = save(model, "shop.vernacular");
+		VernacularFiles.load(shop, saved);
+		Presentation presentation = Presentation.fromAnnotations();
+		assertEquals("Stock ({products#})", presentation.getGroupTemplate(store, products).getSource());
+		assertEquals(1, presentation.getGroupDecorators(products).size());
+		assertEquals(List.of(), presentation.getGroupDecorators(suppliers));
+
+		navigation.getGrouping().setLabel("Stock ({produce#})");
+		sale.setCondition("any products: prise");
+		URI wrong = save(model, "wrong.vernacular");
+		VernacularFileException e = assertThrows(VernacularFileException.class, () -> VernacularFiles.load(shop, wrong));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertEquals(2, messages.size(), messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Store.products's group label: ")), messages.toString());
+		assertTrue(messages.stream().anyMatch(
+				m -> m.startsWith("Store.products's group's decorator 'any products: prise': ")), messages.toString());
+	}
+
+	@Test
 	void imagesOfNoGroupAndMissingOnesAreReported() throws IOException {
 		VernacularModel model = file("1.2.0");
 		feature(icons(model, "Store").getFeatures(), "featured", FILES::createFeatureIcons).setImage("icons/group.png");

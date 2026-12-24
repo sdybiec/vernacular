@@ -78,6 +78,7 @@ public final class FileSettings {
 	final Map<EStructuralFeature, Grouping> groupings = new HashMap<>();
 	final Map<EStructuralFeature, Partitioning> partitionings = new HashMap<>();
 	final Map<EStructuralFeature, Object> groupImages = new HashMap<>();
+	final Map<EStructuralFeature, List<Decorator>> groupDecorators = new HashMap<>();
 	final Map<EStructuralFeature, Object> partitionImages = new HashMap<>();
 	final Map<EStructuralFeature, String> editors = new HashMap<>();
 	final Map<ENamedElement, String> names = new HashMap<>();
@@ -256,6 +257,11 @@ public final class FileSettings {
 	/** The icon of a many-valued containment reference's group node, as a URI resolved against the file. */
 	public Object getGroupImage(EStructuralFeature feature) {
 		return groupImages.get(feature);
+	}
+
+	/** The decorators of a reference's group node, in the order the files give them; never {@code null}. */
+	public List<Decorator> getGroupDecorators(EStructuralFeature feature) {
+		return groupDecorators.getOrDefault(feature, List.of());
 	}
 
 	/** The icon of a many-valued containment reference's partitions, as a URI resolved against the file. */

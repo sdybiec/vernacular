@@ -70,6 +70,7 @@
     <features name="actions" order="name"/>
   </navigation>
   <navigation name="ClassIcons" groupReferences="false"/>
+  <navigation name="FeatureIcons" groupReferences="false"/>
   <navigation name="IconDesign" groupReferences="false"/>
   <navigation name="EdgeSettings" groupReferences="false"/>
   <navigation name="ClassNavigation" groupReferences="true"/>

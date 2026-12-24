@@ -528,7 +528,7 @@ export class VernacularDocument {
       reference,
       eClass,
       label: found.filter((each) => each.eClass === eClass).length > 1
-        ? `${this.presentation.nameOf(eClass)} (${this.presentation.grouping(parent.eClass(), reference)?.label ?? this.presentation.nameOf(reference)})`
+        ? `${this.presentation.nameOf(eClass)} (${this.presentation.groupName(parent.eClass(), reference) ?? this.presentation.nameOf(reference)})`
         : this.presentation.nameOf(eClass),
     }));
   }

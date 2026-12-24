@@ -20,9 +20,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
+import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EAnnotation;
@@ -51,6 +54,9 @@ import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
+import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
+import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.PartitionClassifier;
 import com.humanfactor.emf.vernacular.edit.Partition;
@@ -492,6 +498,101 @@ class PresentationGroupsTest {
 	}
 
 	// --- a dynamic model for annotations
+
+	/** Collects the elements whose labels are refreshed. */
+	private List<Object> labelUpdates() {
+		List<Object> updated = new ArrayList<>();
+		factory.addListener(n -> {
+			if (n instanceof IViewerNotification viewer && viewer.isLabelUpdate()) {
+				updated.add(viewer.getElement());
+			}
+		});
+		return updated;
+	}
+
+	@Test
+	void aGroupsLabelCanSayWhatItsOwnerHolds() {
+		libraries().group(m.libraryBooks, "Books[ <counter>({books#})</counter>][ in {name}]");
+		FeatureGroup books = group(library, 1);
+		assertEquals("Books (0) in City", text(books), "none is a number to show too");
+		List<Object> updated = labelUpdates();
+		addBooks(library, "Dune", "Emma");
+		assertTrue(updated.contains(books), "its values changed");
+		assertEquals("Books (2) in City", text(books));
+		StyledString styled = (StyledString) books.getStyledText(books);
+		assertEquals(StyledString.Style.COUNTER_STYLER, StreamSupport.stream(styled.spliterator(), false)
+				.filter(each -> each.getString().equals("2")).findFirst().orElseThrow().getStyle());
+
+		updated.clear();
+		library.eSet(m.libraryName, "Town");
+		assertEquals(1, updated.stream().filter(each -> each == books).count(), "the owner changed: one refresh");
+		assertEquals("Books (2) in Town", text(books));
+		assertEquals("Writers", text(group(library, 0)), "others keep their names");
+
+		factory.dispose();
+		updated.clear();
+		library.eSet(m.libraryName, "Village");
+		assertEquals(List.of(), updated, "nothing is watched any more");
+	}
+
+	@Test
+	void aGroupsLabelFollowsTheObjectsItNames() {
+		libraries().group(m.libraryBooks, "Books: {books}");
+		EObject dune = addBooks(library, "Dune").get(0);
+		FeatureGroup books = group(library, 1);
+		assertEquals("Books: Dune", text(books));
+		List<Object> updated = labelUpdates();
+		dune.eSet(m.bookTitle, "Dune Messiah");
+		assertTrue(updated.contains(books), "it shows the book's own label");
+		assertEquals("Books: Dune Messiah", text(books));
+	}
+
+	@Test
+	void aGroupsLabelWithoutBracesIsItsNameAndABadTemplateIsRefused() {
+		Presentation presentation = libraries().group(m.libraryBooks, "Books [all] <old>");
+		assertEquals("Books [all] <old>", text(group(library, 1)));
+		assertNull(presentation.getGroupTemplate(m.library, m.libraryBooks));
+		assertEquals("Books [all] <old>", presentation.getGroupName(m.library, m.libraryBooks));
+		IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+				() -> presentation.group(m.libraryBooks, "Books ({boks#})"));
+		assertTrue(e.getMessage().contains("boks"), e.getMessage());
+		assertEquals("Books", presentation.group(m.libraryBooks, "{books#} books").getGroupName(m.library, m.libraryBooks),
+				"where there is no object to ask");
+	}
+
+	@Test
+	void groupsAreDecoratedWhileAConditionOnTheirOwnerHolds() {
+		libraries().decorateGroup(m.libraryBooks, "any books: no author", "alert", Corner.BOTTOM_RIGHT, 0);
+		FeatureGroup books = group(library, 1);
+		Object plain = books.getImage(books);
+		assertFalse(plain instanceof DecoratedImage);
+		List<Object> updated = labelUpdates();
+		EObject dune = addBooks(library, "Dune").get(0);
+		assertTrue(updated.contains(books));
+		assertEquals(Map.of(Corner.BOTTOM_RIGHT, new Decoration("alert", Corner.BOTTOM_RIGHT, 0)),
+				assertInstanceOf(DecoratedImage.class, books.getImage(books)).getDecorations());
+		FeatureGroup writers = group(library, 0);
+		assertFalse(writers.getImage(writers) instanceof DecoratedImage, "only the books' group");
+
+		updated.clear();
+		EObject herbert = m.newWriter("Frank Herbert");
+		dune.eSet(m.bookAuthor, herbert);
+		assertTrue(updated.contains(books), "a book's author is on the condition's path");
+		assertEquals(plain, books.getImage(books));
+	}
+
+	@Test
+	void groupLabelsAndDecoratorsAreReadFromAnnotations() {
+		Dynamic d = new Dynamic();
+		annotate(d.entries, Presentation.GROUP, "Entries ({entries#})");
+		annotate(d.entries, Presentation.DECORATORS, "http://example.org/none.png when no entries at topLeft");
+		use(Presentation.fromAnnotations());
+		EObject catalog = EcoreUtil.create(d.catalog);
+		FeatureGroup entries = group(catalog, 0);
+		assertEquals("Entries (0)", text(entries));
+		assertEquals(Set.of(Corner.TOP_LEFT),
+				assertInstanceOf(DecoratedImage.class, entries.getImage(entries)).getDecorations().keySet());
+	}
 
 	private static final class Dynamic {
 		final EPackage ePackage = EcoreFactory.eINSTANCE.createEPackage();
