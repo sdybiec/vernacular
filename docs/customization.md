@@ -2424,8 +2424,8 @@ CI runs on Linux only, where a test drags with the display's own mouse. The tria
 and macOS. If a platform doesn't allow it, dragging starts from the labels and section titles there, and the outline is
 unaffected.
 
-**Librarian.** `EditedFilesTest` arranges a form of Librarian's in the designer, saves it, and checks that only
-what changed is different in the file.
+**Librarian** (built). `EditedFilesTest` arranges a book's wizard in the designer and gives its form pages of its own,
+saves the file, and checks that only what changed is different in it.
 
 ### Stage 34: the navigator and labels
 
