@@ -23,6 +23,7 @@ import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.ENamedElement;
+import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
@@ -82,6 +83,8 @@ public final class FileSettings {
 	final Map<EClass, String> plurals = new HashMap<>();
 	final List<Preference> preferences = new java.util.ArrayList<>();
 	final Map<ENamedElement, String> descriptions = new HashMap<>();
+	/** What the pages, sections and fields kept here were copied from. */
+	final Map<EObject, EObject> originals = new HashMap<>();
 	final Map<EClass, List<DiagramDefinition>> diagrams = new HashMap<>();
 
 	FileSettings(EPackage ePackage, List<FileProblem> problems) {
@@ -224,6 +227,14 @@ public final class FileSettings {
 	/** The pages of the form for an existing object of a class, where they differ from its wizard's. */
 	public List<WizardPage> getForm(EClass eClass) {
 		return forms.getOrDefault(eClass, List.of());
+	}
+
+	/**
+	 * The page, section or field in the file that one of these settings' own is,
+	 * without its mistakes; the setting itself if it isn't a copy.
+	 */
+	public EObject getOriginal(EObject setting) {
+		return originals.getOrDefault(setting, setting);
 	}
 
 	/** Whether a many-valued containment reference's values are under a group node. */

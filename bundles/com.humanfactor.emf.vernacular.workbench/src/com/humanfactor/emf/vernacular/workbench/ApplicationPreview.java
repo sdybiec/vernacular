@@ -69,7 +69,10 @@ import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconSet;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.workbench.design.Application;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.Rule;
@@ -107,6 +110,8 @@ public final class ApplicationPreview {
 	private final List<String> ruleMistakes = new ArrayList<>();
 	private final List<EOperation> operations = new ArrayList<>();
 	private final List<String> codeRules = new ArrayList<>();
+	/** What the settings applied last were copied from. */
+	private final Map<EObject, EObject> originals = new HashMap<>();
 	private VernacularEditingDomain domain;
 	private EObject root;
 	private URI document;
@@ -277,6 +282,26 @@ public final class ApplicationPreview {
 		return copies.get(original);
 	}
 
+	/** Applies what is right in an application's model files, as {@link #apply(Map)} does. */
+	public List<FileProblem> apply(Application application) {
+		Map<EPackage, VernacularModel> files = new HashMap<>();
+		for (DomainPackage each : ApplicationDesign.packagesOf(application)) {
+			if (each.getFile() != null) {
+				files.put(each.getDescribed(), each.getFile());
+			}
+		}
+		return apply(files);
+	}
+
+	/**
+	 * The setting in the application's model files that a setting applied here is
+	 * a copy of, such as a page's {@link Initialization.Page#setting()}; {@code
+	 * null} if there is none.
+	 */
+	public EObject getOriginal(EObject applied) {
+		return originals.get(applied);
+	}
+
 	/**
 	 * Applies what is right in the application's model files, in place of what
 	 * was applied before.
@@ -287,6 +312,7 @@ public final class ApplicationPreview {
 	 */
 	public List<FileProblem> apply(Map<EPackage, VernacularModel> files) {
 		List<FileProblem> problems = new ArrayList<>();
+		originals.clear();
 		// The file being designed comes first: its palette's names win.
 		List<EPackage> packages = new ArrayList<>(ModelPackages.of(described));
 		packages.remove(described);
@@ -313,7 +339,10 @@ public final class ApplicationPreview {
 	 * whatever has been saved.
 	 */
 	private VernacularModel copyOf(VernacularModel file, IconSet icons, Map<URI, String> images) {
-		VernacularModel copy = EcoreUtil.copy(file);
+		EcoreUtil.Copier copier = new EcoreUtil.Copier();
+		VernacularModel copy = (VernacularModel) copier.copy(file);
+		copier.copyReferences();
+		copier.forEach((original, copied) -> originals.put(copied, original));
 		if (file.eResource() != null && file.eResource().getURI() != null) {
 			URI uri = CommonPlugin.asLocalURI(file.eResource().getURI());
 			VernacularFiles.newResourceSet().createResource(uri).getContents().add(copy);

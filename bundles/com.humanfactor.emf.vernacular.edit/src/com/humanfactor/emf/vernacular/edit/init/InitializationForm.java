@@ -396,6 +396,11 @@ public final class InitializationForm {
 			this.shownWhen = List.copyOf(shownWhen);
 		}
 
+		/** What the field was made from. */
+		public FieldLayout getLayout() {
+			return layout;
+		}
+
 		/** The feature filled in, or {@code null} for a path field. */
 		public EStructuralFeature getFeature() {
 			return feature;
