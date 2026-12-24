@@ -884,6 +884,29 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.LibraryIcon} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected LibraryIconItemProvider libraryIconItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.LibraryIcon}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createLibraryIconAdapter() {
+		if (libraryIconItemProvider == null) {
+			libraryIconItemProvider = new LibraryIconItemProvider(this);
+		}
+
+		return libraryIconItemProvider;
+	}
+
+	/**
 	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ShapeDesign} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1092,6 +1115,7 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (paletteItemProvider != null) paletteItemProvider.dispose();
 		if (paletteColorItemProvider != null) paletteColorItemProvider.dispose();
 		if (iconDesignItemProvider != null) iconDesignItemProvider.dispose();
+		if (libraryIconItemProvider != null) libraryIconItemProvider.dispose();
 		if (shapeDesignItemProvider != null) shapeDesignItemProvider.dispose();
 		if (figureDesignItemProvider != null) figureDesignItemProvider.dispose();
 		if (badgeDesignItemProvider != null) badgeDesignItemProvider.dispose();

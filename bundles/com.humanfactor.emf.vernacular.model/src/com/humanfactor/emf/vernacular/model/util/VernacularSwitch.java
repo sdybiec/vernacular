@@ -323,6 +323,12 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.LIBRARY_ICON: {
+				LibraryIcon libraryIcon = (LibraryIcon)theEObject;
+				T result = caseLibraryIcon(libraryIcon);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case VernacularPackage.SHAPE_DESIGN: {
 				ShapeDesign shapeDesign = (ShapeDesign)theEObject;
 				T result = caseShapeDesign(shapeDesign);
@@ -927,6 +933,21 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseIconDesign(IconDesign object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Library Icon</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Library Icon</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseLibraryIcon(LibraryIcon object) {
 		return null;
 	}
 

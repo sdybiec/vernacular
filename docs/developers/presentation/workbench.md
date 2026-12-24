@@ -131,6 +131,32 @@ It is advice, not a list of mistakes: letters and pictures tell icons apart too,
 some. The editor does warn when two classes, groups or partitions have icons that look the same, or
 that differ only in a color that is as light.
 
+## The icon library
+
+The **Vernacular Icon Library** view shows folders of SVG icons, to use in the application whose model
+file you edited last.
+
+![The icon library, with icons from Font Awesome](../../guide/images/icon-library.png)
+
+1. Choose **Open Library...** and a folder. The view shows the SVG files in it and in its subfolders, and
+   opens the same libraries again next time.
+2. Find an icon by folder, by words in its name, categories or tags, or by checking
+   categories and tags. An icon shows if it has any of the checked categories and any of the checked tags.
+3. Choose **Use for...**, or double-click the icon, and choose the class, group, action or other setting that is to have
+   it. What is selected in the editor is chosen already. You can also drag the icon onto a design in the icon designer.
+
+The icon is copied into the application's `icons` folder, and the model file records its library, source and
+license. Undo takes it back in the model file but leaves the copy. Saving also writes `icons/icon-licenses.txt`,
+which lists the icons from libraries and their licenses. The editor warns when an icon's license isn't
+known.
+
+To go back, choose **Draw Instead** on the **Library** tab of the icon designer, or **Reset to Generated**.
+
+**Describing icons.** Give the selected icon a name, categories, tags, a source and a license beside the grid.
+**Describe Shown Icons...** says the same about every icon shown, such as the license of a whole set.
+Save, or **Save Library**, writes this to `icon-registry.json` in the library's folder, so others who use the folder have it too.
+**Reload** finds icons that were added since. The view says which are no longer there, and saving forgets them.
+
 ## In the running application
 
 An application that you start from the IDE also watches its model files, and the `.properties` files

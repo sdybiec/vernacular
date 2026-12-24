@@ -115,9 +115,9 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generators (JET templates in `templates/`; the browser application's plain templates in `src/.../browser/`) |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
 | `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
-| `bundles/com.humanfactor.emf.vernacular.icons` | Icons without a user interface: default designs, the SVG files made from designs, the check that they are current, and palettes: generating them, and what is hard to see in them |
+| `bundles/com.humanfactor.emf.vernacular.icons` | Icons without a user interface: default designs, the SVG files made from designs, the check that they are current, generating palettes and finding what is hard to see in them, and libraries of SVG icons |
 | `bundles/com.humanfactor.emf.vernacular.workbench` | The Vernacular Workbench without a user interface: an application as a domain, its behavior, and the model files that present it and `.vernacular` files |
-| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview, the icon designer, the palette and the perspective |
+| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview, the icon designer, the palette, the icon library and the perspective |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
@@ -135,7 +135,7 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 | `tests/com.humanfactor.emf.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
 | `tests/com.humanfactor.emf.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
-| `tests/com.humanfactor.emf.vernacular.icons.tests` | Icon designs, the SVG files made from them, and the check that they are current |
+| `tests/com.humanfactor.emf.vernacular.icons.tests` | Icon designs, the SVG files made from them, the check that they are current, and icon libraries |
 | `tests/com.humanfactor.emf.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |
@@ -145,5 +145,5 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.file.ui.tests` | Problem markers in a workspace, and Move Presentation |
 | `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, its icons and palette, and large models |
-| `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read; the preview, the icon designer and the palette |
+| `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read; the preview, the icon designer, the palette and the icon library |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

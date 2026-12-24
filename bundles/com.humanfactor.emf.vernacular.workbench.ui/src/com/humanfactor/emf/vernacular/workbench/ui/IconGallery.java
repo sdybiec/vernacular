@@ -125,6 +125,12 @@ final class IconGallery {
 		return selection < 0 ? null : items.get(selection);
 	}
 
+	/** The icon at a place in the control, or {@code null}. */
+	Item getItem(Point place) {
+		int at = indexAt(place.x, place.y);
+		return at < 0 ? null : items.get(at);
+	}
+
 	/** Shows icons, with none selected. */
 	void setItems(List<Item> newItems) {
 		items = List.copyOf(newItems);
@@ -257,10 +263,9 @@ final class IconGallery {
 				}
 			}
 			gc.setForeground(display.getSystemColor(chosen ? SWT.COLOR_LIST_SELECTION_TEXT : SWT.COLOR_LIST_FOREGROUND));
-			String drawing = item.drawing().get();
+			Image image = images.get(item.drawing().get(), ICON);
 			int left = x + (WIDTH - ICON) / 2;
-			if (drawing != null) {
-				Image image = images.get(drawing, ICON);
+			if (image != null) {
 				gc.drawImage(image, left, y + GAP);
 			} else {
 				Point size = gc.textExtent("?");

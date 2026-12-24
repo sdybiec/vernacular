@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.model.impl;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.IconDesign;
+import com.humanfactor.emf.vernacular.model.LibraryIcon;
 import com.humanfactor.emf.vernacular.model.ShapeDesign;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
@@ -44,6 +45,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl#getShape <em>Shape</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl#getFigure <em>Figure</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl#getBadges <em>Badges</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl#getLibrary <em>Library</em>}</li>
  * </ul>
  *
  * @generated
@@ -118,6 +120,16 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 	 * @ordered
 	 */
 	protected EList<BadgeDesign> badges;
+
+	/**
+	 * The cached value of the '{@link #getLibrary() <em>Library</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getLibrary()
+	 * @generated
+	 * @ordered
+	 */
+	protected LibraryIcon library;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -293,6 +305,51 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 	 * @generated
 	 */
 	@Override
+	public LibraryIcon getLibrary() {
+		return library;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetLibrary(LibraryIcon newLibrary, NotificationChain msgs) {
+		LibraryIcon oldLibrary = library;
+		library = newLibrary;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.ICON_DESIGN__LIBRARY, oldLibrary, newLibrary);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setLibrary(LibraryIcon newLibrary) {
+		if (newLibrary != library) {
+			NotificationChain msgs = null;
+			if (library != null)
+				msgs = ((InternalEObject)library).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.ICON_DESIGN__LIBRARY, null, msgs);
+			if (newLibrary != null)
+				msgs = ((InternalEObject)newLibrary).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.ICON_DESIGN__LIBRARY, null, msgs);
+			msgs = basicSetLibrary(newLibrary, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.ICON_DESIGN__LIBRARY, newLibrary, newLibrary));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.ICON_DESIGN__SHAPE:
@@ -301,6 +358,8 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 				return basicSetFigure(null, msgs);
 			case VernacularPackage.ICON_DESIGN__BADGES:
 				return ((InternalEList<?>)getBadges()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
+				return basicSetLibrary(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -323,6 +382,8 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 				return getFigure();
 			case VernacularPackage.ICON_DESIGN__BADGES:
 				return getBadges();
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
+				return getLibrary();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -352,6 +413,9 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 				getBadges().clear();
 				getBadges().addAll((Collection<? extends BadgeDesign>)newValue);
 				return;
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
+				setLibrary((LibraryIcon)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -379,6 +443,9 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 			case VernacularPackage.ICON_DESIGN__BADGES:
 				getBadges().clear();
 				return;
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
+				setLibrary((LibraryIcon)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -401,6 +468,8 @@ public class IconDesignImpl extends MinimalEObjectImpl.Container implements Icon
 				return figure != null;
 			case VernacularPackage.ICON_DESIGN__BADGES:
 				return badges != null && !badges.isEmpty();
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
+				return library != null;
 		}
 		return super.eIsSet(featureID);
 	}

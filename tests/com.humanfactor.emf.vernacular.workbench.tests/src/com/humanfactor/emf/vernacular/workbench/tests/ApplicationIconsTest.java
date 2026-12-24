@@ -14,8 +14,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -45,7 +47,10 @@ import com.humanfactor.emf.vernacular.edit.behavior.ReactiveCommandStack;
 import com.humanfactor.emf.vernacular.edit.behavior.Reactions;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.icons.IconLibrary;
+import com.humanfactor.emf.vernacular.icons.IconTarget;
 import com.humanfactor.emf.vernacular.icons.KnownPalette;
+import com.humanfactor.emf.vernacular.icons.LibraryEntry;
 import com.humanfactor.emf.vernacular.icons.PaletteGenerator;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.IconDesign;
@@ -106,6 +111,33 @@ class ApplicationIconsTest {
 		eClass.setName(name);
 		shop.getEClassifiers().add(eClass);
 		return eClass;
+	}
+
+	@Test
+	void anIconFromALibraryIsOneChangeThatResettingGivesUp() throws Exception {
+		Path library = Files.createDirectories(folder.resolve("tango"));
+		Files.writeString(library.resolve("find.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 9 9\"/>");
+		Files.writeString(library.resolve("text.svg"), "no drawing");
+		List<LibraryEntry> entries = IconLibrary.open(library).getIcons();
+		generate();
+		IconTarget target = ApplicationIcons.of(application).targets().getFirst();
+		assertEquals("Book's icon", target.what());
+		assertThrows(IOException.class, () -> ApplicationIcons.use(application, target, entries.get(1)));
+		stack.execute(ApplicationIcons.use(application, target, entries.get(0)));
+		assertEquals("icons/find.svg", icons("Book").getImage());
+		assertFalse(icons("Book").getIcon().isGenerated());
+		assertEquals(List.of("Book's icon is tango/find.svg from a library, whose license isn't given"),
+				check().stream().map(RuleDiagnostic::getMessage).toList());
+		stack.undo();
+		assertEquals("icons/Book.svg", icons("Book").getImage());
+		assertTrue(icons("Book").getIcon().isGenerated());
+		stack.redo();
+		assertTrue(ApplicationIcons.canReset(icons("Book").getIcon()));
+		stack.execute(ApplicationIcons.reset(application, icons("Book").getIcon()));
+		assertEquals("icons/Book.svg", icons("Book").getImage());
+		assertNull(icons("Book").getIcon().getLibrary());
+		assertTrue(icons("Book").getIcon().isGenerated());
+		assertEquals(List.of(), check());
 	}
 
 	private void generate() {

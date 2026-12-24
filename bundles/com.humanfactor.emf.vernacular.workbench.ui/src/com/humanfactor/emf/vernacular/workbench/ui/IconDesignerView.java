@@ -16,10 +16,16 @@ import java.util.function.Supplier;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.util.LocalSelectionTransfer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
+import org.eclipse.swt.dnd.DND;
+import org.eclipse.swt.dnd.DropTarget;
+import org.eclipse.swt.dnd.DropTargetAdapter;
+import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.ui.IActionBars;
@@ -27,7 +33,11 @@ import org.eclipse.ui.IActionBars;
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconSet;
+import com.humanfactor.emf.vernacular.icons.IconTarget;
+import com.humanfactor.emf.vernacular.icons.LibraryEntry;
 import com.humanfactor.emf.vernacular.model.IconDesign;
+import com.humanfactor.emf.vernacular.model.LibraryIcon;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DomainElement;
@@ -59,6 +69,9 @@ public class IconDesignerView extends ModelFileView {
 		SashForm content = new SashForm(parent, SWT.HORIZONTAL);
 		gallery = new IconGallery(content, images);
 		gallery.onSelect(() -> show((IconHolder) gallery.getSelection().key(), true));
+		DropTarget drop = new DropTarget(gallery.getControl(), DND.DROP_COPY | DND.DROP_DEFAULT);
+		drop.setTransfer(LocalSelectionTransfer.getTransfer());
+		drop.addDropListener(new LibraryDrop());
 		sizes = new IconSizes(content, images);
 		pane = new IconDesignPane(content, this::execute);
 		content.setWeights(4, 2, 4);
@@ -71,6 +84,46 @@ public class IconDesignerView extends ModelFileView {
 			bars.getMenuManager().add(action);
 		}
 		return content;
+	}
+
+	/** Gives the design that a library's icon is dropped on that icon. */
+	private final class LibraryDrop extends DropTargetAdapter {
+
+		@Override
+		public void dragEnter(DropTargetEvent event) {
+			dragOver(event);
+		}
+
+		@Override
+		public void dragOperationChanged(DropTargetEvent event) {
+			dragOver(event);
+		}
+
+		@Override
+		public void dragOver(DropTargetEvent event) {
+			event.detail = LibraryDrag.getIcon() != null && at(event) != null ? DND.DROP_COPY : DND.DROP_NONE;
+			event.feedback = DND.FEEDBACK_SCROLL;
+		}
+
+		@Override
+		public void drop(DropTargetEvent event) {
+			LibraryEntry icon = LibraryDrag.getIcon();
+			IconHolder holder = at(event);
+			if (icon != null && holder != null) {
+				use(icon, holder);
+			}
+		}
+
+		private IconHolder at(DropTargetEvent event) {
+			IconGallery.Item item = gallery.getItem(gallery.getControl().toControl(event.x, event.y));
+			return item == null ? null : (IconHolder) item.key();
+		}
+	}
+
+	/** Gives something that has a design an icon from a library instead. */
+	public void use(LibraryEntry icon, IconHolder holder) {
+		shown = holder;
+		use(icon, new IconTarget(holder.what(), (VernacularModel) EcoreUtil.getRootContainer(holder.settings()), holder, null));
 	}
 
 	/** Designs what has no icon, and writes the images if there is nothing else to save. */
@@ -134,6 +187,11 @@ public class IconDesignerView extends ModelFileView {
 		List<String> parts = new ArrayList<>();
 		parts.add(shown.what() + (shown.getImage() == null ? "" : ", " + shown.getImage())
 				+ (shown.getDesign().isGenerated() ? ", generated." : "."));
+		LibraryIcon library = shown.getDesign().getLibrary();
+		if (library != null) {
+			parts.add("From a library: " + library.getPath() + ".");
+			parts.add(library.getLicense() == null ? "Nobody has said its license." : "License: " + library.getLicense() + ".");
+		}
 		IconSet icons = ApplicationIcons.of(application);
 		icons.problems(shown.getDesign()).forEach(problem -> parts.add("It " + problem + "."));
 		icons.findLookalikes().stream().filter(problem -> problem.object() == shown.getDesign())

@@ -9,12 +9,15 @@
  */
 package com.humanfactor.emf.vernacular.workbench.ui;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
+import org.eclipse.emf.common.util.BasicDiagnostic;
+import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.layout.GridDataFactory;
@@ -36,8 +39,12 @@ import org.eclipse.ui.part.ViewPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.DocumentHost;
 import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import com.humanfactor.emf.vernacular.app.ui.PartActions;
+import com.humanfactor.emf.vernacular.icons.IconTarget;
+import com.humanfactor.emf.vernacular.icons.LibraryEntry;
+import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 
 /**
@@ -85,6 +92,11 @@ abstract class ModelFileView extends ViewPart {
 
 	// --- for views
 
+	/** Whether there is something to do in the view while no model file is open. */
+	boolean showsWithoutFile() {
+		return false;
+	}
+
 	/** The application shown, or {@code null}. */
 	final Application getApplication() {
 		return file == null ? null : file.getApplication();
@@ -100,6 +112,17 @@ abstract class ModelFileView extends ViewPart {
 			file.getDocument().getEditingDomain().getCommandStack().execute(command);
 		} else if (command != null) {
 			command.dispose();
+		}
+	}
+
+	/** Gives something an icon from a library. */
+	final void use(LibraryEntry icon, IconTarget target) {
+		try {
+			execute(ApplicationIcons.use(getApplication(), target, icon));
+		} catch (IOException e) {
+			DocumentHost.getInteraction(file.getDocument()).showError(getSite().getShell(), "Cannot Use Icon",
+					new BasicDiagnostic(Diagnostic.ERROR, "com.humanfactor.emf.vernacular.workbench.ui", 0,
+							"The icon can't be copied: " + e.getMessage(), new Object[] { e }));
 		}
 	}
 
@@ -196,11 +219,12 @@ abstract class ModelFileView extends ViewPart {
 				: file.getDocument().getEditingDomain().getCommandStack());
 		editActions.update();
 		show(getApplication());
-		content.setVisible(getApplication() != null);
+		content.setVisible(getApplication() != null || showsWithoutFile());
 		updateNote();
 	}
 
-	private String note() {
+	/** What to say above the controls. */
+	String note() {
 		if (file == null) {
 			return getNoFileNote();
 		}

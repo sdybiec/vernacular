@@ -51,6 +51,7 @@ import com.humanfactor.emf.vernacular.model.Grouping;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.IconShape;
 import com.humanfactor.emf.vernacular.model.LabelColumn;
+import com.humanfactor.emf.vernacular.model.LibraryIcon;
 import com.humanfactor.emf.vernacular.model.LineStyle;
 import com.humanfactor.emf.vernacular.model.LiteralLanguage;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
@@ -349,6 +350,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass iconDesignEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass libraryIconEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -2333,6 +2341,56 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getIconDesign_Library() {
+		return (EReference)iconDesignEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getLibraryIcon() {
+		return libraryIconEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLibraryIcon_Path() {
+		return (EAttribute)libraryIconEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLibraryIcon_Source() {
+		return (EAttribute)libraryIconEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getLibraryIcon_License() {
+		return (EAttribute)libraryIconEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getShapeDesign() {
 		return shapeDesignEClass;
 	}
@@ -2858,6 +2916,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(iconDesignEClass, ICON_DESIGN__SHAPE);
 		createEReference(iconDesignEClass, ICON_DESIGN__FIGURE);
 		createEReference(iconDesignEClass, ICON_DESIGN__BADGES);
+		createEReference(iconDesignEClass, ICON_DESIGN__LIBRARY);
+
+		libraryIconEClass = createEClass(LIBRARY_ICON);
+		createEAttribute(libraryIconEClass, LIBRARY_ICON__PATH);
+		createEAttribute(libraryIconEClass, LIBRARY_ICON__SOURCE);
+		createEAttribute(libraryIconEClass, LIBRARY_ICON__LICENSE);
 
 		shapeDesignEClass = createEClass(SHAPE_DESIGN);
 		createEAttribute(shapeDesignEClass, SHAPE_DESIGN__KIND);
@@ -3161,6 +3225,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getIconDesign_Shape(), this.getShapeDesign(), null, "shape", null, 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getIconDesign_Figure(), this.getFigureDesign(), null, "figure", null, 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getIconDesign_Badges(), this.getBadgeDesign(), null, "badges", null, 0, -1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getIconDesign_Library(), this.getLibraryIcon(), null, "library", null, 0, 1, IconDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(libraryIconEClass, LibraryIcon.class, "LibraryIcon", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getLibraryIcon_Path(), ecorePackage.getEString(), "path", null, 0, 1, LibraryIcon.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLibraryIcon_Source(), ecorePackage.getEString(), "source", null, 0, 1, LibraryIcon.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getLibraryIcon_License(), ecorePackage.getEString(), "license", null, 0, 1, LibraryIcon.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(shapeDesignEClass, ShapeDesign.class, "ShapeDesign", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getShapeDesign_Kind(), this.getIconShape(), "kind", null, 0, 1, ShapeDesign.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -4209,6 +4279,36 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Small figures in the corners, which are always there; a decorator depends on a condition."
+		   });
+		addAnnotation
+		  (getIconDesign_Library(),
+		   source,
+		   new String[] {
+			   "documentation", "Where the image comes from, when it is a copy of an icon in a library instead of made from a shape and a figure."
+		   });
+		addAnnotation
+		  (libraryIconEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Where an icon from an icon library comes from."
+		   });
+		addAnnotation
+		  (getLibraryIcon_Path(),
+		   source,
+		   new String[] {
+			   "documentation", "The library and the file in it, such as tango/actions/edit-find.svg."
+		   });
+		addAnnotation
+		  (getLibraryIcon_Source(),
+		   source,
+		   new String[] {
+			   "documentation", "Who made it, or the project or address it was taken from."
+		   });
+		addAnnotation
+		  (getLibraryIcon_License(),
+		   source,
+		   new String[] {
+			   "documentation", "The license it may be used under, such as Apache-2.0."
 		   });
 		addAnnotation
 		  (shapeDesignEClass,

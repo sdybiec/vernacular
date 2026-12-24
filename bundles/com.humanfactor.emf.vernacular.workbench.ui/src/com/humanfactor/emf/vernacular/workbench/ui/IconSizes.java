@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.workbench.ui;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.GC;
+import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.Rectangle;
 import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
@@ -38,7 +39,11 @@ final class IconSizes {
 		canvas.addListener(SWT.Paint, this::paint);
 	}
 
-	/** Shows an icon, or nothing for {@code null}. */
+	Canvas getControl() {
+		return canvas;
+	}
+
+	/** Shows an icon, and how it looks disabled if there is a drawing for that, or nothing for {@code null}. */
 	void show(String newDrawing, String newDisabled) {
 		drawing = newDrawing;
 		disabled = newDisabled;
@@ -61,9 +66,15 @@ final class IconSizes {
 		int x = GAP;
 		int middle = area.y + area.height / 2;
 		for (int size : SIZES) {
-			gc.drawImage(images.get(drawing, size), x, middle - size / 2);
+			draw(gc, images.get(drawing, size), x, middle - size / 2);
 			x += size + GAP;
 		}
-		gc.drawImage(images.get(disabled, SIZES[0]), x, middle - SIZES[0] / 2);
+		draw(gc, images.get(disabled, SIZES[0]), x, middle - SIZES[0] / 2);
+	}
+
+	private static void draw(GC gc, Image image, int x, int y) {
+		if (image != null) {
+			gc.drawImage(image, x, y);
+		}
 	}
 }

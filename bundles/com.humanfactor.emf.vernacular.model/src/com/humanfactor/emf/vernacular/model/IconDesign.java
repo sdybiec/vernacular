@@ -31,6 +31,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.IconDesign#getShape <em>Shape</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.IconDesign#getFigure <em>Figure</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.IconDesign#getBadges <em>Badges</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.IconDesign#getLibrary <em>Library</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getIconDesign()
@@ -154,5 +155,30 @@ public interface IconDesign extends EObject {
 	 * @generated
 	 */
 	EList<BadgeDesign> getBadges();
+
+	/**
+	 * Returns the value of the '<em><b>Library</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * Where the image comes from, when it is a copy of an icon in a library instead of made from a shape and a figure.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Library</em>' containment reference.
+	 * @see #setLibrary(LibraryIcon)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getIconDesign_Library()
+	 * @model containment="true"
+	 * @generated
+	 */
+	LibraryIcon getLibrary();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.IconDesign#getLibrary <em>Library</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Library</em>' containment reference.
+	 * @see #getLibrary()
+	 * @generated
+	 */
+	void setLibrary(LibraryIcon value);
 
 } // IconDesign

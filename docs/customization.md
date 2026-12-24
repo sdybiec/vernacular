@@ -2312,10 +2312,13 @@ color distance).
   command; saving the file writes the images, so undo never leaves an image without its design.
 - **Icon library.** A view of folders of SVG icons, from Icon-Organizer's specification: thumbnails,
   names, categories and tags kept in each folder's `icon-registry.json`, with a source and a
-  license for each icon. The view filters by category, tag and text. Dropping an icon on a design,
-  or choosing Use for…, copies it into the application's `icons/` folder and makes the design a
-  library design that records where it came from, and the build lists the licenses of the icons
-  an application uses.
+  license for each icon, which can be given to many at once. The view filters by folder, category, tag and text. Dropping an
+  icon on a design in the icon designer, or choosing Use for…, copies it into the application's `icons/` folder, sized as the
+  other icons are, and makes the design a library design: it has a `library` with the icon's path, source and license
+  in place of a shape and figure. Saving and generating write `icons/icon-licenses.txt`, which lists
+  the licenses of the icons an application uses, and the editor warns of an icon whose license
+  nobody has said. Unlike a drawn icon, the copy is made at once, as the model file alone couldn't make it later, so undo leaves the file.
+  A library icon has no `-disabled` image; the platform grays it.
 - **Problems.** The model file editor reports a design that can't be drawn, or whose class is gone. An image
   that saving will write isn't reported as missing. The workbench is to report too, in the Problems view: a target with no icon, and committed icons that
   don't match their designs.
