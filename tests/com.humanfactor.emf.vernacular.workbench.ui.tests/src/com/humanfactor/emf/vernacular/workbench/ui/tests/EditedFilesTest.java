@@ -17,6 +17,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
@@ -28,6 +29,7 @@ import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
@@ -48,6 +50,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.ui.FormDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator;
+import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
 
 /**
  * Model files edited as a developer does it, with context menus, buttons and
@@ -196,6 +199,103 @@ class EditedFilesTest extends EditorTestCase {
 	}
 
 	@Test
+	void librariansNavigatorAndLabelsAreDesigned() throws Exception {
+		IFile file = librarian();
+		String expected = text(file);
+		editor = open(file);
+		NavigatorDesignerView designer = (NavigatorDesignerView) page().showView(NavigatorDesignerView.ID);
+		settle();
+		TreeViewer tree = designer.getViewer();
+
+		// The writers go to a new tab after the books, and the tab they were on goes, since it has nothing left.
+		choose(select(designer, tree, "Holdings"), "New Tab");
+		set(designer, "Title", "Authors");
+		choose(select(designer, tree, "People", "Writers"), "Cut");
+		choose(select(designer, tree, "Authors"), "Paste");
+		expected = replace(expected, """
+				    <tabs title="People">
+				      <references>writers</references>
+				    </tabs>
+				""", "");
+		expected = replace(expected, "    <features name=\"books\" order=\"title\">\n", """
+				    <tabs title="Authors">
+				      <references>writers</references>
+				    </tabs>
+				    <features name="books" order="title">
+				""");
+
+		// The books' group says how many it holds, and splits them by number.
+		select(designer, tree, "Holdings", "Books");
+		compose(setting(designer, "Label").getParent(), dialog -> {
+			Text label = all(dialog, Text.class).get(0);
+			label.setText("Books ()");
+			label.setSelection(7);
+			insert(dialog, "books");
+			assertEquals("Books ({books#})", label.getText());
+			assertEquals("Books (0)", results(dialog).getLast(), "the one without values");
+			pressIn(dialog, "OK");
+		});
+		pick(designer, "Partitions", "Of a number");
+		set(designer, "By", "50");
+		set(designer, "Order", "title descending");
+		expected = replace(expected, """
+				    <features name="books" order="title">
+				      <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
+				""", """
+				    <features name="books" order="title descending">
+				      <grouping label="Books ({books#})"/>
+				      <partitioning xsi:type="vernacular:FixedSizePartitions" size="50"/>
+				""");
+
+		// Empty groups are hidden, and there is a second filter.
+		select(designer, tree, "Holdings");
+		pick(designer, "Hide empty groups", "Yes");
+		select(designer, tree, "Holdings", "Books", "Title");
+		press(designer, "New");
+		set(designer, "Name *:", "Hide Books With an ISBN");
+		compose(setting(designer, "Condition *:").getParent(), dialog -> {
+			insert(dialog, "isbn");
+			assertTrue(results(dialog).containsAll(List.of("Yes", "No")), results(dialog).toString());
+			pressIn(dialog, "OK");
+		});
+		expected = replace(expected, "<navigation name=\"Library\">", "<navigation name=\"Library\" hideEmptyGroups=\"true\">");
+		String filter = "    <filters name=\"Hide Books Without an Author\" condition=\"no author\"/>\n";
+		expected = replace(expected, filter, filter + "    <filters name=\"Hide Books With an ISBN\" condition=\"isbn\"/>\n");
+
+		// Undone, so it leaves nothing.
+		choose(select(designer, tree, "Authors"), "Reset to Default");
+		assertFalse(designer.getDesign().isWritten());
+		select(editor, "Library");
+		choose(editor.getViewer(), "Undo");
+		assertTrue(designer.getDesign().isWritten());
+
+		// A label and a decorator's condition, from the editor's form.
+		select(editor, "Writer", "Language");
+		compose(P.getClassLanguage_Label(), dialog -> {
+			Text label = all(dialog, Text.class).get(0);
+			label.setText("{name} ");
+			label.setSelection(7);
+			insert(dialog, "bookCount");
+			label.setSelection(7, label.getCharCount());
+			pressIn(dialog, "Counter");
+			pressIn(dialog, "OK");
+		});
+		expected = replace(expected, "<language name=\"Writer\" label=\"{name}\"/>",
+				"<language name=\"Writer\" label=\"{name} &lt;counter>{bookCount}&lt;/counter>\"/>");
+		select(editor, "Book", "Icons", "icons/no-author.svg");
+		compose(P.getDecoratorSettings_Condition(), dialog -> {
+			Text condition = all(dialog, Text.class).get(0);
+			condition.setText("no author or no ");
+			condition.setSelection(condition.getCharCount());
+			insert(dialog, "isbn");
+			pressIn(dialog, "OK");
+		});
+		expected = replace(expected, "condition=\"no author and $flagUnattributed\"", "condition=\"no author or no isbn\"");
+
+		save(file, expected);
+	}
+
+	@Test
 	void theWorkbenchEditsTheModelFilesThatPresentIt() throws Exception {
 		String model = "/com.humanfactor.emf.vernacular.model/model/vernacular.ecore";
 		String workbench = "/com.humanfactor.emf.vernacular.workbench/model/";
@@ -255,6 +355,29 @@ class EditedFilesTest extends EditorTestCase {
 		text.setText(value);
 		text.notifyListeners(SWT.DefaultSelection, new Event());
 		settle();
+	}
+
+	/** Types one of the Navigator Designer's settings and presses Enter. */
+	private static void set(NavigatorDesignerView designer, String label, String value) {
+		Text text = (Text) setting(designer, label);
+		assertTrue(text.isEnabled(), label);
+		text.setText(value);
+		text.notifyListeners(SWT.DefaultSelection, new Event());
+		settle();
+	}
+
+	/** Picks what one of the Navigator Designer's settings is to be. */
+	private static void pick(NavigatorDesignerView designer, String label, String value) {
+		Combo combo = (Combo) setting(designer, label);
+		assertTrue(combo.isEnabled() && combo.indexOf(value) >= 0, label);
+		combo.select(combo.indexOf(value));
+		combo.notifyListeners(SWT.Selection, new Event());
+		settle();
+	}
+
+	/** Composes a setting of the editor's form. */
+	private void compose(EStructuralFeature setting, Consumer<Shell> steps) {
+		compose(editor.getForm().getFormControl().getValueField(form().getField(setting)).getControl().getParent(), steps);
 	}
 
 	/** Presses a button of a view. */

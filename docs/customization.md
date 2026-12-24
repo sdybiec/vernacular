@@ -2482,6 +2482,11 @@ The index covers what is loaded: a loan in a file that isn't loaded doesn't coun
 fetched whole to make it, which the documentation says to avoid. Asking a CDO server for the references instead is left
 for when an application needs it.
 
+**Librarian** (built). `EditedFilesTest` moves Librarian's writers to a new tab in the designer, composes a
+group's label, changes the books' partitions and order, hides empty groups, adds a filter, and composes a label and a
+decorator's condition, then compares the saved file with what it should be. The agreement report covers the label and
+decorators of a group for each of the library's lists.
+
 ### Stage 35: validation rules
 
 **Rules stay in the `.ecore`.** They are facts about the model that every application of it shares, so the

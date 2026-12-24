@@ -39,6 +39,7 @@ import org.eclipse.emf.edit.command.DragAndDropFeedback;
 import org.eclipse.emf.edit.command.PasteFromClipboardCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TreeItem;
@@ -49,10 +50,14 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.RefreshCheck;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
+import com.humanfactor.emf.vernacular.edit.decorate.Corner;
+import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
@@ -174,6 +179,31 @@ class LibrarianAgreementTest {
 			navigator.getViewer().expandAll();
 			lines.add("# Navigator: " + tab.title());
 			tree(navigator.getViewer().getTree().getItems(), 0, lines);
+		}
+
+		// Librarian's tabs show each list without its group, so the groups' labels and decorators are made up here.
+		lines.add("# Groups");
+		Presentation grouped = Presentation.fromAnnotations()
+				.group(Library.LIBRARY_WRITERS, "Writers of {name}[, with {books#} books]")
+				.group(Library.LIBRARY_BOOKS, "Books[ <counter>({books#})</counter>]")
+				.decorateGroup(Library.LIBRARY_WRITERS, "no writers", "none.svg", Corner.TOP_LEFT, 0)
+				.decorateGroup(Library.LIBRARY_BOOKS, "any books: no author", "no-author.svg", Corner.BOTTOM_RIGHT, 0);
+		ReflectiveItemProviderAdapterFactory reflective = new ReflectiveItemProviderAdapterFactory();
+		PresentationAdapterFactory groups = new PresentationAdapterFactory(reflective, grouped);
+		try {
+			for (EReference reference : List.of(Library.LIBRARY_WRITERS, Library.LIBRARY_BOOKS)) {
+				FeatureGroup group = groups.getGroup(root, reference);
+				String decorations = group.getImage(group) instanceof DecoratedImage decorated
+						? decorated.getDecorations().values().stream()
+								.map(each -> each.corner().id() + " " + imageName(each.image())).sorted()
+								.collect(Collectors.joining(", "))
+						: "-";
+				lines.add(String.join(" | ", reference.getName(), group.getText(group),
+						grouped.getGroupName(root.eClass(), reference), decorations));
+			}
+		} finally {
+			groups.dispose();
+			reflective.dispose();
 		}
 
 		lines.add("# Table: Book");

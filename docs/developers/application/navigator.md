@@ -42,7 +42,7 @@ navigator.setOpener(LibraryPackage.Literals.BOOK, book -> openBookEditor(book));
 ```
 
 In Eclipse, the workbench's [navigator designer](../presentation/workbench.md#the-navigator-designer) arranges the tabs in the model
-file as the navigator will look.
+file as the navigator will look, and sets orders, filters and hidden classes.
 
 ## Several documents in one window
 

@@ -10,14 +10,17 @@
 package com.humanfactor.emf.vernacular.workbench.ui.tests;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Consumer;
 
 import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
@@ -31,8 +34,18 @@ import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.URIConverter;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
@@ -44,6 +57,7 @@ import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 import com.humanfactor.emf.vernacular.app.ui.DocumentHost;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
+import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
 
 /** A project in the workspace, and what opening and changing its files in the IDE takes. */
 abstract class EditorTestCase {
@@ -52,6 +66,8 @@ abstract class EditorTestCase {
 
 	protected IProject project;
 	protected final Answers interaction = new Answers();
+	private Throwable failure;
+	private boolean opened;
 
 	@BeforeEach
 	void createProject() throws CoreException {
@@ -173,6 +189,87 @@ abstract class EditorTestCase {
 				}
 			}
 		}
+	}
+
+	/** Every control of a type inside another, in order. */
+	protected static <T extends Control> List<T> all(Composite parent, Class<T> type) {
+		List<T> found = new ArrayList<>();
+		for (Control child : parent.getChildren()) {
+			if (type.isInstance(child)) {
+				found.add(type.cast(child));
+			}
+			if (child instanceof Composite composite) {
+				found.addAll(all(composite, type));
+			}
+		}
+		return found;
+	}
+
+	/** Presses a button inside something. */
+	protected static void pressIn(Composite parent, String text) {
+		Button button = all(parent, Button.class).stream().filter(each -> each.getText().replace("&", "").equals(text))
+				.findFirst().orElseThrow(() -> new AssertionError(text));
+		assertTrue(button.isEnabled(), text);
+		button.notifyListeners(SWT.Selection, new Event());
+	}
+
+	/** Presses the button that composes an expression, and does something in the dialog, which is closed after. */
+	protected void compose(Composite beside, Consumer<Shell> steps) {
+		opened = false;
+		failure = null;
+		Display display = Display.getCurrent();
+		List<Shell> before = List.of(display.getShells());
+		display.timerExec(300, () -> {
+			Shell dialog = Arrays.stream(display.getShells()).filter(each -> !before.contains(each) && each.getText().startsWith("Compose"))
+					.findFirst().orElse(null);
+			if (dialog == null) {
+				return;
+			}
+			opened = true;
+			try {
+				steps.accept(dialog);
+			} catch (Throwable e) {
+				failure = e;
+			}
+			if (!dialog.isDisposed()) {
+				dialog.close();
+			}
+		});
+		pressIn(beside, "...");
+		settle();
+		if (failure != null) {
+			throw new AssertionError(failure.getMessage(), failure);
+		}
+		assertTrue(opened);
+	}
+
+	/** What the dialog that composes an expression shows for each sample object. */
+	protected static List<String> results(Shell dialog) {
+		return Arrays.stream(all(dialog, Table.class).get(0).getItems()).map(item -> item.getText(1)).toList();
+	}
+
+	/** Double-clicks something to insert. */
+	protected static void insert(Shell dialog, String name) {
+		Tree tree = all(dialog, Tree.class).get(0);
+		TreeItem item = Arrays.stream(tree.getItems()).filter(each -> each.getText().split(" ")[0].equals(name)).findFirst()
+				.orElseThrow(() -> new AssertionError(name));
+		tree.setSelection(item);
+		tree.notifyListeners(SWT.Selection, new Event());
+		tree.notifyListeners(SWT.DefaultSelection, new Event());
+	}
+
+	/** The control after a label among the settings the Navigator Designer shows. */
+	protected static Control setting(NavigatorDesignerView view, String label) {
+		List<Control> all = all((Composite) view.getSettings(), Control.class);
+		for (int i = 0; i < all.size() - 1; i++) {
+			if (all.get(i) instanceof Label each && each.isVisible() && each.getText().equals(label)) {
+				Control found = all.get(i + 1);
+				// A text with a button beside it is in a composite with that.
+				return found instanceof Composite both && both.getChildren().length == 2
+						&& both.getChildren()[0] instanceof Text text ? text : found;
+			}
+		}
+		throw new AssertionError(label + " in " + all.stream().filter(Label.class::isInstance).map(each -> ((Label) each).getText()).toList());
 	}
 
 	/** Answers questions as told, and remembers them. */
