@@ -100,7 +100,7 @@ public final class ApplicationIcons {
 		if (svg == null) {
 			throw new IOException(icon.getPath() + " can't be read, or isn't an SVG drawing");
 		}
-		String image = of(application).addImage(target.file(), icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1,
+		String image = of(application).addImage(target, icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1,
 				icon.getPath().length() - ".svg".length()), svg);
 		return change(application, "Use Library Icon", () -> of(application).use(target, icon.toLibraryIcon(), image));
 	}

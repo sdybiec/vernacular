@@ -127,14 +127,14 @@ class ModelFileEditorTest extends EditorTestCase {
 		TreeViewer viewer = editor.getViewer();
 		DomainElement writer = (DomainElement) viewer.getTree().getItem(1).getData();
 		EditingDomain domain = document.getEditingDomain();
-		ObjectAction icons = document.getInteraction().getActions().stream()
-				.filter(action -> action.getId().equals("vernacular.customize.icons")).findFirst().orElseThrow();
-		assertTrue(icons.appliesTo(List.of(writer)));
-		domain.getCommandStack().execute(icons.createCommand(domain, List.of(writer)));
+		ObjectAction navigation = document.getInteraction().getActions().stream()
+				.filter(action -> action.getId().equals("vernacular.customize.navigation")).findFirst().orElseThrow();
+		assertTrue(navigation.appliesTo(List.of(writer)));
+		domain.getCommandStack().execute(navigation.createCommand(domain, List.of(writer)));
 		settle();
-		assertEquals("Writer  Language, Icons, Forms", roots(viewer).get(1));
+		assertEquals("Writer  Language, Icons, Navigation, Forms", roots(viewer).get(1));
 		viewer.expandAll();
-		assertEquals(List.of("Language", "Icons", "Forms"), texts(viewer.getTree().getItem(1), 3));
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms"), texts(viewer.getTree().getItem(1), 4));
 
 		domain.getCommandStack().execute(SetCommand.create(domain, tables("Book"), P.getClassEntry_Name(), "Bok"));
 		settle();
@@ -143,7 +143,7 @@ class ModelFileEditorTest extends EditorTestCase {
 		domain.getCommandStack().undo();
 		domain.getCommandStack().undo();
 		settle();
-		assertEquals("Writer  Language, Forms", roots(viewer).get(1));
+		assertEquals("Writer  Language, Icons, Forms", roots(viewer).get(1));
 		assertEquals(5, roots(viewer).size(), "four parts of the model, and a preference");
 	}
 

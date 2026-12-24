@@ -44,6 +44,8 @@
     <maven.compiler.release>21</maven.compiler.release>
     <vernacular.updateTemplates>false</vernacular.updateTemplates>
     <vernacular.updateSnapshots>false</vernacular.updateSnapshots>
+    <vernacular.updateSnapshot>false</vernacular.updateSnapshot>
+    <com.humanfactor.emf.vernacular.icons.update>false</com.humanfactor.emf.vernacular.icons.update>
     <!-- Where the application generator test copies a generated application for
          releng/application-check; empty for nowhere. -->
     <vernacular.generatedApplication></vernacular.generatedApplication>
@@ -223,6 +225,8 @@
             <vernacular.root>${maven.multiModuleProjectDirectory}</vernacular.root>
             <vernacular.updateTemplates>${vernacular.updateTemplates}</vernacular.updateTemplates>
             <vernacular.updateSnapshots>${vernacular.updateSnapshots}</vernacular.updateSnapshots>
+            <vernacular.updateSnapshot>${vernacular.updateSnapshot}</vernacular.updateSnapshot>
+            <com.humanfactor.emf.vernacular.icons.update>${com.humanfactor.emf.vernacular.icons.update}</com.humanfactor.emf.vernacular.icons.update>
             <vernacular.generatedApplication>${vernacular.generatedApplication}</vernacular.generatedApplication>
           </systemProperties>
         </configuration>

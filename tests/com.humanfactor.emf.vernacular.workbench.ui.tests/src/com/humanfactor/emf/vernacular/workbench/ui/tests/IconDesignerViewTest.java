@@ -261,7 +261,6 @@ class IconDesignerViewTest extends EditorTestCase {
 	@Test
 	void followsTheEditorAndTheEditorFollowsIt() throws Exception {
 		ModelFileEditor editor = open(librarian());
-		run("Generate Icons");
 		assertTrue(view.getIcons().containsAll(List.of("Library", "Writer", "Book")), view.getIcons().toString());
 		VernacularModel model = (VernacularModel) editor.getDocument().getRoot();
 		ClassIcons writer = model.getIcons().stream().filter(each -> "Writer".equals(each.getName())).findFirst()
@@ -287,10 +286,13 @@ class IconDesignerViewTest extends EditorTestCase {
 	@Test
 	void thePreviewShowsDesignsBeforeTheyAreSaved() throws Exception {
 		PreviewView preview = (PreviewView) page().showView(PreviewView.ID);
-		open(librarian());
+		ModelFileEditor editor = open(librarian());
 		var item = preview.getViewer().getTree().getItem(0);
 		byte[] before = item.getImage().getImageData().data;
-		run("Generate Icons");
+		view.select(((VernacularModel) editor.getDocument().getRoot()).getIcons().stream()
+				.filter(each -> "Writer".equals(each.getName())).findFirst().orElseThrow(), P.getClassIcons_Icon());
+		settle();
+		type("Shape", P.getShapeDesign_Fill(), "plum");
 		byte[] after = preview.getViewer().getTree().getItem(0).getImage().getImageData().data;
 		assertFalse(Arrays.equals(before, after));
 		page().hideView(preview);

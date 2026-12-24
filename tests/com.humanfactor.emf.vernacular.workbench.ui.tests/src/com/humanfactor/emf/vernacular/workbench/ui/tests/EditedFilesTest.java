@@ -90,7 +90,7 @@ class EditedFilesTest extends EditorTestCase {
 		expected = replace(expected, "<tabs title=\"Holdings\">", "<tabs title=\"Shelves\">");
 
 		// A condition.
-		select(editor, "Book", "Icons", "icons/no-author.png");
+		select(editor, "Book", "Icons", "icons/no-author.svg");
 		type(P.getDecoratorSettings_Condition(), "no author");
 		expected = replace(expected, "<decorators condition=\"no author and $flagUnattributed\" image",
 				"<decorators condition=\"no author\" image");
@@ -99,7 +99,7 @@ class EditedFilesTest extends EditorTestCase {
 		choose(select(editor, "Book", "Actions"), "Delete");
 		int from = expected.indexOf("  <actions name=\"Book\">");
 		expected = expected.substring(0, from)
-				+ expected.substring(expected.indexOf("</actions>", from) + "</actions>\n".length());
+				+ expected.substring(expected.indexOf("\n  </actions>\n", from) + "\n  </actions>\n".length());
 		choose(select(editor, "Book", "Tables", "Columns", "pages"), "Delete");
 		expected = replace(expected, "    <columns xsi:type=\"vernacular:FeatureColumn\" feature=\"pages\"/>\n", "");
 

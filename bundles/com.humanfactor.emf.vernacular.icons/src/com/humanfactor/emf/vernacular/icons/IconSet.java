@@ -87,9 +87,6 @@ public final class IconSet {
 
 	private static final String EXTENSION = ".svg";
 
-	/** The width and height that images say they have, in pixels. */
-	private static final int SIZE = 16;
-
 	private static final String DISABLED = "-disabled";
 
 	/** The file that says where the icons from libraries come from, beside them. */
@@ -575,16 +572,19 @@ public final class IconSet {
 
 	/**
 	 * Copies a drawing into the folder of a model file's icons, unless it is
-	 * there already, to be shown as large as other icons. It never replaces
-	 * another.
+	 * there already, to be shown as large as other icons, or as other decorators.
+	 * It never replaces another.
 	 *
+	 * @param target  what is to have it
 	 * @param name    what to call the file, without extension
 	 * @param svg     the drawing
 	 * @return its path, for the {@code image} of a setting
 	 */
-	public String addImage(VernacularModel file, String name, String svg) throws IOException {
+	public String addImage(IconTarget target, String name, String svg) throws IOException {
+		VernacularModel file = target.file();
+		int size = IconRenderer.size(target.holder() == null ? null : target.holder().settings());
 		// One that was made from a design elsewhere isn't made from one here, and mustn't be replaced.
-		byte[] content = SvgFile.sized(svg.replace(IconRenderer.MARK, ""), SIZE).getBytes(StandardCharsets.UTF_8);
+		byte[] content = SvgFile.sized(svg.replace(IconRenderer.MARK, ""), size).getBytes(StandardCharsets.UTF_8);
 		String plain = name.strip().replaceAll("[^A-Za-z0-9_]+", "-").replaceAll("^-|-$", "");
 		if (plain.isEmpty() || plain.endsWith(DISABLED)) {
 			// The name of the image of something disabled would be found as such.

@@ -53,7 +53,7 @@ test("Librarian's model file reads as the desktop reads it", async () => {
     assert.equal(settings.order(feature("Library", "books", ePackage)), "title");
     assert.deepEqual(settings.partitioning(feature("Library", "books", ePackage)), { kind: "classified", classifier: "firstLetter" });
     const [decorator] = settings.decoratorsOf(book);
-    assert.equal(decorator.decoration.image, new URL("icons/no-author.png", LIBRARIAN_FILE).href);
+    assert.equal(decorator.decoration.image, new URL("icons/no-author.svg", LIBRARIAN_FILE).href);
     assert.equal(decorator.decoration.corner, "bottomRight");
     assert.deepEqual(settings.filtersOf(book).map((each) => each.name), ["Hide Books Without an Author"]);
     assert.deepEqual(settings.actionsOf(book).map((each) => each.label), ["File Under Science"]);
@@ -279,20 +279,17 @@ test("each mistake names its setting, and an open file's are its document's prob
 test("groups, partitions, actions and diagram tools have images", async () => {
   const ePackage = await libraryPackage();
   const text = librarianText("model/library.vernacular")
-    .replace('  <icons name="Book">', '  <icons name="Library">\n    <features name="books" image="icons/books.svg" partitionImage="icons/some.svg"/>\n  </icons>\n  <icons name="Book" image="icons/Book.svg">')
-    .replace('<actions label="File Under Science"', '<actions label="File Under Science" image="icons/file.svg"')
-    .replace('<nodes path="writers"', '<nodes path="writers" toolImage="icons/new-writer.svg"')
-    .replace('<edges source="Book"', '<edges toolImage="icons/author.svg" source="Book"');
+    .replace('<nodes path="writers"', '<nodes path="writers" toolImage="icons/new-writer.svg"');
   const settings = await loadVernacularFiles(ePackage, librarian(text));
   const url = (name: string) => new URL(`icons/${name}`, LIBRARIAN_FILE).href;
   try {
     const books = feature("Library", "books", ePackage) as EReference;
     const presentation = Presentation.fromAnnotations();
-    assert.equal(presentation.groupImageOf(books), url("books.svg"));
-    assert.equal(presentation.partitionImageOf(books), url("some.svg"));
-    assert.equal(presentation.groupImageOf(feature("Library", "writers", ePackage) as EReference), null);
+    assert.equal(presentation.groupImageOf(books), url("Library-books.svg"));
+    assert.equal(presentation.partitionImageOf(books), url("Library-books-partition.svg"));
+    assert.equal(presentation.groupImageOf(feature("Writer", "books", ePackage) as EReference), null);
     assert.equal(presentation.groupImage(books, "coded.svg").groupImageOf(books), "coded.svg");
-    assert.equal(ObjectAction.setValues(settings.actionsOf(eClass(ePackage, "Book"))[0]).image, url("file.svg"));
+    assert.equal(ObjectAction.setValues(settings.actionsOf(eClass(ePackage, "Book"))[0]).image, url("file-under-science.svg"));
     const palette = paletteOf(settings.diagramsOf(eClass(ePackage, "Library"))[0], presentation);
     assert.deepEqual(palette.objects.map((tool) => tool.image), [url("new-writer.svg"), url("Book.svg")]);
     assert.deepEqual(palette.lines.map((tool) => tool.image), [url("author.svg")]);
@@ -300,6 +297,6 @@ test("groups, partitions, actions and diagram tools have images", async () => {
     FileSettings.unregister(ePackage);
   }
   await assert.rejects(loadVernacularFiles(ePackage, librarian(librarianText("model/library.vernacular")
-    .replace('  <icons name="Book">', '  <icons name="Book">\n    <features name="author" image="icons/a.svg"/>'))),
+    .replace('  <icons name="Book" image="icons/Book.svg">', '  <icons name="Book">\n    <features name="author" image="icons/a.svg"/>'))),
   /Book\.author: only many-valued containment references have groups and partitions to give an icon/);
 });

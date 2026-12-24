@@ -79,7 +79,7 @@ The preview doesn't show diagrams, wizards, object actions or problems.
 The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you
 edited last.
 
-![The icon designer, with Librarian's generated icons](../../guide/images/icon-designer.png)
+![The icon designer, with Librarian's icons](../../guide/images/icon-designer.png)
 
 - **Generate Icons** designs an icon for every class and group that has none, and designs the
   generated ones again after the model or the palette has changed. It leaves the designs you changed as
@@ -106,7 +106,7 @@ gets a path for its image too.
 The **Vernacular Palette** view shows the colors that the [icon designs](icons.md#icon-designs) of the
 model file you edited last can name, each with how many icons use it.
 
-![The palette, with Librarian's icons in ColorBrewer's Dark2](../../guide/images/palette.png)
+![The palette of Librarian's icons](../../guide/images/palette.png)
 
 - **Generate Palette** makes up new colors that are easy to tell apart, in the **Style** and the number you choose.
   Check the colors to keep. They stay as they are, and the new ones are about as strong and as light.
