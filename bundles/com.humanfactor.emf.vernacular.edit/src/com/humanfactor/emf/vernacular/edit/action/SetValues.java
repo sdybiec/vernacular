@@ -23,7 +23,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
 
 /**
  * Object actions declared without code: each sets some of an object's
@@ -112,7 +113,7 @@ public final class SetValues {
 					return command;
 				});
 		if (condition != null && !condition.isBlank()) {
-			Condition check = Condition.parse(eClass, condition.strip());
+			Condition check = Preferences.condition(eClass, condition.strip());
 			String reason = "Only when " + check.getSource();
 			action = action.enabledWhen(objects -> objects.stream().allMatch(check) ? null : reason);
 		}

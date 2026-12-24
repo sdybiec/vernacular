@@ -69,7 +69,7 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.FileReferences;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 import com.humanfactor.emf.vernacular.file.ui.WorkspaceModels;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -78,8 +78,8 @@ import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
-import com.humanfactor.emf.vernacular.workbench.ModelFileValueEditors;
 import com.humanfactor.emf.vernacular.workbench.DesignItemProviderAdapterFactory;
+import com.humanfactor.emf.vernacular.workbench.ModelFileValueEditors;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 
 /**

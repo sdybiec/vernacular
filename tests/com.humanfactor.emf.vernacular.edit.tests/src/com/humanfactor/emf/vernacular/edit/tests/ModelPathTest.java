@@ -41,7 +41,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatures;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Paths, and {@code ^} in particular, on a model where a person can be in an

@@ -18,8 +18,8 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * A diagram that any object of a class, or of a subclass, can be opened as:
@@ -258,7 +258,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			EClass objectClass = objectClass();
 			List<ConditionalStyle> styles = new ArrayList<>();
 			for (int i = 0; i < conditions.size(); i++) {
-				styles.add(new ConditionalStyle(Condition.parse(objectClass, conditions.get(i)), conditionStyles.get(i)));
+				styles.add(new ConditionalStyle(Preferences.condition(objectClass, conditions.get(i)), conditionStyles.get(i)));
 			}
 			return new NodeDefinition(path, objectClass, tool, toolImage, style, styles, nodes);
 		}
@@ -310,7 +310,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 
 		/** Changes the style while a condition, read on the source object, holds; later ones win. */
 		public EdgeBuilder when(String condition, Style value) {
-			styles.add(new ConditionalStyle(Condition.parse(source, condition), value));
+			styles.add(new ConditionalStyle(Preferences.condition(source, condition), value));
 			return this;
 		}
 

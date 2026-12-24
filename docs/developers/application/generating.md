@@ -144,6 +144,7 @@ A team adds them to its build as a ModelForge execution:
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.validation.jar</element>
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.icons.jar</element>
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.edit.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.expression.jar</element>
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.model.jar</element>
         </generatorClasspath>
         <customProjectTypes> <!-- (3) -->
@@ -191,7 +192,7 @@ A team adds them to its build as a ModelForge execution:
    (`releng/com.humanfactor.emf.vernacular.repository/target/repository`), renamed without their versions here.
    The application generator loads the validation generator's classes, so list all three even
    to run it alone. The icons generator also needs the bundles `com.humanfactor.emf.vernacular.icons`,
-   `com.humanfactor.emf.vernacular.edit` and `com.humanfactor.emf.vernacular.model`.
+   `com.humanfactor.emf.vernacular.edit`, `com.humanfactor.emf.vernacular.expression` and `com.humanfactor.emf.vernacular.model`.
 3. **`customProjectTypes`** sends each generator's plug-in to a folder. `name` is the
    generator's project type; `workspaceDirectory` is the project the GenModel names for it (by
    default the model plug-in's directory followed by `.validation`, `.app` or `.web`, or the

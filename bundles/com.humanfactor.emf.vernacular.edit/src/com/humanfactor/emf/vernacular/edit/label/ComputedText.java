@@ -17,7 +17,7 @@ import java.util.function.Function;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.provider.StyledString;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Text computed from an object, such as a label or a tooltip: either a

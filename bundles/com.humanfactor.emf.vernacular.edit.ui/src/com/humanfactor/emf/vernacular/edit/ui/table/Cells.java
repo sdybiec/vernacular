@@ -31,7 +31,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.viewers.TextCellEditor;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
@@ -61,13 +61,13 @@ import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.swt.widgets.Composite;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
-import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
-import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /**
  * What {@link ModelTable}, {@link ModelGrid} and {@link ModelTreeTable} share:

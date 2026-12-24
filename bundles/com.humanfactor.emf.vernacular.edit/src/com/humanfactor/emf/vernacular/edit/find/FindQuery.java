@@ -18,7 +18,8 @@ import java.util.function.Predicate;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
 
 /**
  * What to search for: text, found case-insensitively in labels and attribute
@@ -118,7 +119,7 @@ public final class FindQuery {
 	String whyNotApplied() {
 		for (EClass eClass : conditions.keySet()) {
 			try {
-				Condition.parse(eClass, conditionText);
+				Preferences.condition(eClass, conditionText);
 			} catch (IllegalArgumentException e) {
 				return e.getMessage();
 			}
@@ -128,7 +129,7 @@ public final class FindQuery {
 
 	private Optional<Condition> parse(EClass eClass) {
 		try {
-			return Optional.of(Condition.parse(eClass, conditionText));
+			return Optional.of(Preferences.condition(eClass, conditionText));
 		} catch (IllegalArgumentException e) {
 			return Optional.empty();
 		}

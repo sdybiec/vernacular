@@ -39,16 +39,16 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.Presentation;
-import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.FieldLayout;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * The values a user fills in for a new object before it is added to the

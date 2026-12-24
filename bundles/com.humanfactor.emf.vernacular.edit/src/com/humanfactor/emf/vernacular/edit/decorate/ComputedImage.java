@@ -16,7 +16,7 @@ import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * An object's undecorated icon: always the same image, or one chosen by code

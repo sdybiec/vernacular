@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.edit.dependency;
+package com.humanfactor.emf.vernacular.expression.dependency;
 
 import java.util.ArrayList;
 import java.util.HashMap;

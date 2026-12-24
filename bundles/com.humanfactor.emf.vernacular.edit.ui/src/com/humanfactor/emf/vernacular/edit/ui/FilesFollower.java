@@ -17,7 +17,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.swt.widgets.Control;
 
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
  * Runs something in a view when Vernacular model files are loaded again or

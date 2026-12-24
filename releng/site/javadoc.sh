@@ -44,7 +44,7 @@ mkdir -p "$out"
   printf -- '-sourcepath\n"%s"\n' "$(IFS=:; echo "${sources[*]}")"
   printf '%s\n' -doctitle "'Vernacular Java API'" -windowtitle "'Vernacular Java API'" \
     -link https://docs.oracle.com/en/java/javase/21/docs/api/ \
-    -group "'Model and presentation'" "'com.humanfactor.emf.vernacular.model*:com.humanfactor.emf.vernacular.edit*'" \
+    -group "'Model and presentation'" "'com.humanfactor.emf.vernacular.model*:com.humanfactor.emf.vernacular.expression*:com.humanfactor.emf.vernacular.edit*'" \
     -group "'Validation'" "'com.humanfactor.emf.vernacular.validation*'" \
     -group "'Applications'" "'com.humanfactor.emf.vernacular.app*:com.humanfactor.emf.vernacular.file*:com.humanfactor.emf.vernacular.transaction*:com.humanfactor.emf.vernacular.diagram*'" \
     -group "'Shared and offline models'" "'com.humanfactor.emf.vernacular.cdo*:com.humanfactor.emf.vernacular.vellum*:com.humanfactor.emf.vernacular.emfstore*'" \

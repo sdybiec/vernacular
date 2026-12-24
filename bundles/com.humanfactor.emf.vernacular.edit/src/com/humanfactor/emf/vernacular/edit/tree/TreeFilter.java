@@ -16,8 +16,9 @@ import java.util.function.Predicate;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * A filter the user can switch on and off in the navigator: while it is on,
@@ -48,7 +49,7 @@ public record TreeFilter(String name, EClass eClass, Predicate<? super EObject> 
 
 	/** A filter whose condition is written without code, such as {@code "status = returned"}. */
 	public static TreeFilter when(String name, EClass eClass, String condition, boolean on) {
-		Condition parsed = Condition.parse(eClass, condition);
+		Condition parsed = Preferences.condition(eClass, condition);
 		return new TreeFilter(name, eClass, parsed, parsed.getPaths(), on);
 	}
 

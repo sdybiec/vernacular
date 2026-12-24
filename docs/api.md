@@ -30,6 +30,9 @@ and the build checks them against the last release.
 
 | Package | Bundle | Status |
 |---|---|---|
+| `com.humanfactor.emf.vernacular.expression` | expression | API |
+| `com.humanfactor.emf.vernacular.expression.dependency` | expression | API |
+| `com.humanfactor.emf.vernacular.expression.path` | expression | API |
 | `com.humanfactor.emf.vernacular.validation` | validation | API |
 | `com.humanfactor.emf.vernacular.validation.fix` | validation | API |
 | `com.humanfactor.emf.vernacular.validation.tracking` | validation | API |

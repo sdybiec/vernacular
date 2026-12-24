@@ -5,6 +5,7 @@
 # engine, not yet on Central), the workbench, an Eclipse tool, and the transaction, diagram, CDO, Vellum and EMFStore bundles.
 com.humanfactor.emf.vernacular.model
 com.humanfactor.emf.vernacular.model.edit
+com.humanfactor.emf.vernacular.expression
 com.humanfactor.emf.vernacular.edit
 com.humanfactor.emf.vernacular.validation
 com.humanfactor.emf.vernacular.validation.edit

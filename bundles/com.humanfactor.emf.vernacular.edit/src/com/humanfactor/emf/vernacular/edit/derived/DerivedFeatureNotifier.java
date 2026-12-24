@@ -23,9 +23,9 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.InternalEObject;
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
 import org.eclipse.emf.ecore.util.EContentAdapter;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Notifies changes to derived features of the objects below what it is attached

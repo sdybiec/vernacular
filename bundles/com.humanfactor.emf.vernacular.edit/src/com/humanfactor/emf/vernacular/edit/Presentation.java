@@ -23,16 +23,17 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.decorate.ComputedImage;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.label.ComputedText;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
  * How a model is shown to its users: label templates, and group and partition
@@ -289,7 +290,7 @@ public class Presentation {
 	 * @param function returns the label: a {@link String}, or an EMF
 	 *                 {@link org.eclipse.emf.edit.provider.StyledString} for a
 	 *                 styled label
-	 * @param paths    the {@link com.humanfactor.emf.vernacular.edit.path.ModelPath paths} the
+	 * @param paths    the {@link com.humanfactor.emf.vernacular.expression.path.ModelPath paths} the
 	 *                 function reads, such as {@code "title"} or
 	 *                 {@code "loans.due"}; when a value on one changes, the
 	 *                 label is refreshed
@@ -410,7 +411,7 @@ public class Presentation {
 	 * {@code "any books: overdue"}.
 	 */
 	public Presentation decorateGroup(EReference reference, String condition, Object image, Corner corner, int priority) {
-		return decorateGroup(reference, Decorator.when(Condition.parse(reference.getEContainingClass(), condition), image,
+		return decorateGroup(reference, Decorator.when(Preferences.condition(reference.getEContainingClass(), condition), image,
 				corner, priority));
 	}
 
@@ -534,7 +535,7 @@ public class Presentation {
 		if (condition == null) {
 			readOnly.remove(feature);
 		} else {
-			readOnly.put(feature, Condition.parse(feature.getEContainingClass(), condition));
+			readOnly.put(feature, Preferences.condition(feature.getEContainingClass(), condition));
 		}
 		compiledReadOnly.clear();
 		return this;
@@ -553,7 +554,7 @@ public class Presentation {
 				if (text == null) {
 					text = annotation(f, READ_ONLY_WHEN);
 				}
-				condition = text == null ? null : Condition.parse(f.getEContainingClass(), text);
+				condition = text == null ? null : Preferences.condition(f.getEContainingClass(), text);
 			}
 			return java.util.Optional.ofNullable(condition);
 		}).orElse(null);
@@ -950,7 +951,7 @@ public class Presentation {
 	 * @see Condition#parse
 	 */
 	public Presentation decorate(EClass eClass, String condition, Object image, Corner corner, int priority) {
-		return decorate(eClass, Decorator.when(Condition.parse(eClass, condition), image, corner, priority));
+		return decorate(eClass, Decorator.when(Preferences.condition(eClass, condition), image, corner, priority));
 	}
 
 	/**

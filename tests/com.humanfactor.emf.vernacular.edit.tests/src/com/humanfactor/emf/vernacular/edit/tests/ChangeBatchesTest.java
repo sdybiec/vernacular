@@ -35,11 +35,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatures;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 /** The dependency engine: updates wait for the end of a batch, and run once. */

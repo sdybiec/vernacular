@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.edit
 Require-Bundle: org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:=reexport,
  org.eclipse.emf.ecore.xmi;bundle-version="[2.20.0,3.0.0)",
+ com.humanfactor.emf.vernacular.expression;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.model;bundle-version="[0.1.0,1.0.0)";visibility:=reexport
 Export-Package: com.humanfactor.emf.vernacular.edit;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.access;version="0.1.0",
@@ -18,7 +19,6 @@ Export-Package: com.humanfactor.emf.vernacular.edit;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.policy;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.preference;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.delete;version="0.1.0",
- com.humanfactor.emf.vernacular.edit.dependency;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.derived;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.file;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.find;version="0.1.0",
@@ -26,6 +26,5 @@ Export-Package: com.humanfactor.emf.vernacular.edit;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.diagram;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.init;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.label;version="0.1.0",
- com.humanfactor.emf.vernacular.edit.path;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.tree;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.value;version="0.1.0"

@@ -243,7 +243,7 @@ people to read belongs to the value's display (see
 ## Once per command
 
 Labels and derived features are kept up to date by one dependency engine, in
-`com.humanfactor.emf.vernacular.edit.dependency`. `Dependencies` watches what a set of paths reaches, and
+`com.humanfactor.emf.vernacular.expression.dependency`. `Dependencies` watches what a set of paths reaches, and
 `ChangeBatches` holds the updates that depend on a change until the change is over, then runs
 each one once.
 

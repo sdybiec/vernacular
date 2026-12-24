@@ -37,7 +37,7 @@ import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.INotifyChangedListener;
 import org.eclipse.emf.edit.provider.IViewerNotification;
 
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
 
 /**
  * Finds labels, icons and decorators that change without being refreshed, for

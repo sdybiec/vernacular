@@ -37,38 +37,38 @@ import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
-import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
-import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
-import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
-import com.humanfactor.emf.vernacular.edit.find.Finder;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.behavior.Reactions;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatures;
+import com.humanfactor.emf.vernacular.edit.find.Finder;
+import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
+import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 
 import com.humanfactor.emf.bindery.core.AdapterFactoryProvider;
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocument.UnsavedChanges;
-import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
 import com.humanfactor.emf.bindery.core.EDocumentBranches;
+import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
-import com.humanfactor.emf.bindery.core.EDocumentHistory;
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.bindery.core.EDocumentHistory;
 import com.humanfactor.emf.bindery.core.EDocumentListener;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
-import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
  * The one model an application opens, shared by every editor and view, stored

@@ -34,12 +34,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 import com.humanfactor.emf.vernacular.edit.action.SetValues;
 import com.humanfactor.emf.vernacular.edit.assist.ExpressionAssist;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * What is offered while typing, on a model where a book can be in a library or
@@ -260,7 +260,7 @@ class ExpressionAssistTest {
 			"not $showLost", "$currency = EUR", "any author.books: lost and status = Lost",
 			"not lost or $showLost and author.name", "lost or any author: books", "^(Library).name and not lost" })
 	void offersEachWordOfACondition(String text) {
-		offersEachWord(text, this::condition, t -> Condition.parse(book, t));
+		offersEachWord(text, this::condition, t -> Preferences.condition(book, t));
 	}
 
 	@ParameterizedTest

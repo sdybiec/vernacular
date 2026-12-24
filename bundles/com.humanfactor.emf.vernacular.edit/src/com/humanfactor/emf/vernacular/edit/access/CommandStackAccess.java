@@ -13,7 +13,7 @@ import java.util.function.Supplier;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.edit.domain.EditingDomain;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
 
 /**
  * Changes the model as an EMF editor does: commands are executed on the

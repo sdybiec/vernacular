@@ -36,21 +36,21 @@ import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ItemPropertyDescriptorDecorator;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
-import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
 import com.humanfactor.emf.vernacular.edit.decorate.ComputedImage;
 import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
 import com.humanfactor.emf.vernacular.edit.decorate.Decoration;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.label.ComputedText;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Applies a {@link Presentation} to any EMF item providers by decorating

@@ -60,6 +60,7 @@
                 <!-- The icon designs are in the Vernacular model file. -->
                 <element>${generators}/com.humanfactor.emf.vernacular.icons.jar</element>
                 <element>${generators}/com.humanfactor.emf.vernacular.edit.jar</element>
+                <element>${generators}/com.humanfactor.emf.vernacular.expression.jar</element>
                 <element>${generators}/com.humanfactor.emf.vernacular.model.jar</element>
                 <!-- The validation generator reads the model's rules with it. -->
                 <element>${generators}/com.humanfactor.emf.vernacular.validation.jar</element>

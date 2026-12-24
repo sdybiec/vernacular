@@ -46,11 +46,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import com.humanfactor.emf.vernacular.edit.assist.ExpressionAssist;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Paths back along references, {@code ~item}, on a library whose loans know

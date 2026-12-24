@@ -2517,11 +2517,10 @@ meet, in the condition language of decorators, filters and forms. For a library 
 
 **Two changes underneath**
 
-- **A bundle for the language.** Conditions, paths and the dependency engine are in
-  `com.humanfactor.emf.vernacular.edit`, which the validation bundle doesn't use, so that a server can validate without
-  EMF.Edit. They move to `com.humanfactor.emf.vernacular.expression`, which needs only EMF's core. What they take from the edit
-  bundle (preferences, and the packages of registered model files) is handed to them. Packages are renamed; there are no users
-  to migrate.
+- **A bundle for the language** (built). Conditions, paths and the dependency engine are in
+  `com.humanfactor.emf.vernacular.expression`, which needs only EMF's core, so that a server can validate without EMF.Edit.
+  They were in `com.humanfactor.emf.vernacular.edit`, which re-exports the new bundle. `Condition.parse` reads a condition that
+  can't use preferences, as rules can't; `Preferences.condition` reads one that can use the application's.
 - **Rechecking what a rule reads.** `ValidationTracker` checks a changed object and its container again. A rule that reads
   `author.name`, or anything further away, would go stale, so the tracker follows a declared rule's paths with the
   dependency engine, as labels do. The browser's `ProblemTracker` does the same. Rules in code can name their paths too.
