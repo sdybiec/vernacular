@@ -19,6 +19,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.eclipse.emf.ecore.EClass;
 
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
+
 /**
  * Holds the {@link ClassValidator}s for a model. Looking up the validators for
  * a class also returns those registered for its supertypes, most general
@@ -32,6 +35,7 @@ public final class ValidatorRegistry {
 	private final Map<EClass, List<ClassValidator<?>>> byClass = new LinkedHashMap<>();
 	private final List<ModelCheck> modelChecks = new java.util.concurrent.CopyOnWriteArrayList<>();
 	private final Map<EClass, List<ClassValidator<?>>> resolved = new ConcurrentHashMap<>();
+	private final Map<EClass, List<ModelPath>> paths = new ConcurrentHashMap<>();
 
 	/**
 	 * Adds a validator. Several validators may be registered for one class; they
@@ -43,6 +47,7 @@ public final class ValidatorRegistry {
 		Objects.requireNonNull(validator, "validator");
 		byClass.computeIfAbsent(validator.getEClass(), k -> new ArrayList<>()).add(validator);
 		resolved.clear();
+		paths.clear();
 		return this;
 	}
 
@@ -79,6 +84,23 @@ public final class ValidatorRegistry {
 	 */
 	public boolean hasValidators(EClass eClass) {
 		return !getValidators(eClass).isEmpty();
+	}
+
+	/**
+	 * Returns the {@linkplain Rule#getPaths() paths} that the rules for a class
+	 * read, without those that go no further than the object's own features.
+	 */
+	public List<ModelPath> getPaths(EClass eClass) {
+		List<ModelPath> found = paths.get(eClass);
+		if (found == null) {
+			found = getValidators(eClass).stream().flatMap(validator -> validator.getRules().stream())
+					.flatMap(rule -> rule.getPaths().stream())
+					.filter(path -> path.steps().size() > 1
+							|| !(path.last() instanceof FeatureStep step) || step.repeated())
+					.distinct().toList();
+			paths.put(eClass, found);
+		}
+		return found;
 	}
 
 	private synchronized List<ClassValidator<?>> resolve(EClass eClass) {

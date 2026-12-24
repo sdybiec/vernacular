@@ -10,8 +10,9 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { create, ResourceSet, type EObject } from "@emf-sapwood/core";
+import { Condition } from "../src/condition.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
-import { formatMessage, ModelRules, ProblemTracker, Validator } from "../src/validation.ts";
+import { formatMessage, ModelRules, ProblemTracker, RuleRegistry, Rules, Validator } from "../src/validation.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
 
 let ePackage: Awaited<ReturnType<typeof libraryPackage>>;
@@ -98,4 +99,26 @@ test("a class reads the rules its own features declare", () => {
   const writer = eClass(ePackage, "Writer");
   assert.deepEqual(ModelRules.read(writer).problems, []);
   assert.equal(ModelRules.read(writer).rules.length, 1);
+});
+
+test("a condition that rules read refuses preferences, however deep", () => {
+  const book = eClass(ePackage, "Book");
+  for (const text of ["$loud", "title and $loud", "not $loud", "any author.books: $loud"]) {
+    assert.doesNotThrow(() => Condition.parse(book, text), text);
+    assert.throws(() => Condition.parse(book, text, false), /preferences can't be read here/, text);
+  }
+});
+
+test("a condition as a rule in code", () => {
+  const { root, book } = library();
+  const rule = Rules.holds("library.Book.known", Condition.parse(eClass(ePackage, "Book"), "author", false), null, "warning",
+    "Who wrote {0}?");
+  const validator = new Validator({ rules: new RuleRegistry().add(eClass(ePackage, "Book"), rule) });
+  const emma = book("Emma");
+  assert.deepEqual(validator.check(emma).map((problem) => [problem.severity, problem.feature, problem.message]),
+    [["warning", null, "Who wrote Emma?"]]);
+  const jane = create(eClass(ePackage, "Writer"));
+  (root.eGet("writers") as { add(o: EObject): void }).add(jane);
+  emma.eSet("author", jane);
+  assert.deepEqual(validator.check(emma), []);
 });

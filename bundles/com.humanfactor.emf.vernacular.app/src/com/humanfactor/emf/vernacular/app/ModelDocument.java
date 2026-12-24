@@ -140,11 +140,12 @@ public class ModelDocument {
 			ChangeBatches started = begun.isEmpty() ? NO_BATCHES : begun.pop();
 			Optional<ValidationTracker> tracker = validating.isEmpty() ? Optional.empty() : validating.pop();
 			try {
-				tracker.ifPresent(ValidationTracker::endChanges);
-			} finally {
 				if (started != NO_BATCHES) {
 					started.end();
 				}
+			} finally {
+				// After the batch, which finds what rules read along their paths.
+				tracker.ifPresent(ValidationTracker::endChanges);
 			}
 		}
 	};

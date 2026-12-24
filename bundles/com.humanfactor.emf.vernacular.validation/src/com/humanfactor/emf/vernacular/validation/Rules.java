@@ -25,6 +25,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+
+import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
 
 /**
@@ -37,7 +39,7 @@ import com.humanfactor.emf.vernacular.validation.fix.Fix;
  * declared in the metamodel, and unique keys among siblings.
  * <p>
  * Messages are {@link MessageFormat} patterns. In each, {@code {0}} is the
- * feature's label; the other arguments are listed per method.
+ * feature's label, unless its method says otherwise; the other arguments are listed per method.
  */
 public final class Rules {
 
@@ -81,12 +83,6 @@ public final class Rules {
 	}
 
 	/**
-	 * Requires each numeric value of an attribute to lie within a closed range.
-	 * Either bound may be {@code null} for an open end. Message arguments:
-	 * {@code {0}} attribute label, {@code {1}} the value, {@code {2}} minimum,
-	 * {@code {3}} maximum.
-	 */
-	/**
 	 * Offers to set a single-valued attribute to the bound it crossed, when the
 	 * bound can be stored in the attribute.
 	 */
@@ -107,6 +103,12 @@ public final class Rules {
 		}
 	}
 
+	/**
+	 * Requires each numeric value of an attribute to lie within a closed range.
+	 * Either bound may be {@code null} for an open end. Message arguments:
+	 * {@code {0}} attribute label, {@code {1}} the value, {@code {2}} minimum,
+	 * {@code {3}} maximum.
+	 */
 	public static <T extends EObject> Rule<T> inRange(String id, EAttribute attribute, Number min, Number max,
 			int severity, String message) {
 		if (min == null && max == null) {
@@ -182,6 +184,28 @@ public final class Rules {
 						? element.eGet(keyAttribute)
 						: null,
 				severity, message);
+	}
+
+	/**
+	 * Requires a condition to hold for an object. The rule is checked again when
+	 * anything the condition reads changes. Message argument {@code {0}} is the
+	 * object's label.
+	 *
+	 * @param condition what must hold; see {@link Condition#parse(EClass, String)}
+	 * @param feature   the feature the problem is shown on, or {@code null} for
+	 *                  the object itself
+	 * @param message   the message pattern, which is required: a condition
+	 *                  doesn't say what to do about it
+	 */
+	public static <T extends EObject> Rule<T> holds(String id, Condition condition, EStructuralFeature feature,
+			int severity, String message) {
+		Objects.requireNonNull(condition, "condition");
+		Objects.requireNonNull(message, "message");
+		return Rule.<T>of(id, "Consistency", "Requires " + condition.getSource() + ".", (object, reporter) -> {
+			if (!condition.test(object)) {
+				reporter.report(severity, format(message, reporter.getLabels().objectLabel(object)), feature);
+			}
+		}).reading(condition.getPaths());
 	}
 
 	/**

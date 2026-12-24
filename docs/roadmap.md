@@ -574,7 +574,7 @@ Goal: rules across features without code, and an editor that runs them on real d
 | | |
 |---|---|
 | ✅ | A bundle for conditions, paths and the dependency engine, which validation can use |
-| ⬜ | Condition rules and each rule's own message and severity, in Java and the browser, rechecked when what they read changes, and in the agreement report |
+| ✅ | Condition rules and each rule's own message and severity, in Java and the browser, rechecked when what they read changes, and in the agreement report |
 | ⬜ | Condition rules in the validation generator |
 | ⬜ | The rules editor for a project's `.ecore` |
 | ⬜ | Running the rules on a sample or a document |

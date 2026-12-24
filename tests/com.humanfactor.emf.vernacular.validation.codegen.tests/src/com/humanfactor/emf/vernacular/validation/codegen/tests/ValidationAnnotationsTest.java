@@ -104,6 +104,20 @@ class ValidationAnnotationsTest {
 		assertEquals(List.of("shelf.Shelf.novels.unique"), result.rules().stream().map(RuleSpec::getRuleId).toList());
 	}
 
+	@Test
+	void conditionsAreReportedAndTheRestGenerated() {
+		ShelfModel model = ShelfModel.annotated("annotations");
+		var annotation = org.eclipse.emf.ecore.EcoreFactory.eINSTANCE.createEAnnotation();
+		annotation.setSource(ValidationAnnotations.SOURCE);
+		annotation.getDetails().put("titled", "title or isbn");
+		annotation.getDetails().put("titled.message", "Name it.");
+		model.book.getEAnnotations().add(annotation);
+		ValidationAnnotations.Result result = ValidationAnnotations.read(genClass(model, model.book));
+		assertEquals(List.of("Book.titled: condition rules aren't generated yet; read the rules with ModelRules to check it."),
+				result.problems());
+		assertEquals(3, result.rules().size());
+	}
+
 	private static GenClass genClass(ShelfModel model, EClass eClass) {
 		return model.genPackage().getGenClasses().stream().filter(g -> g.getEcoreClass() == eClass).findFirst()
 				.orElseThrow();

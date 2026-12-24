@@ -50,6 +50,19 @@ viewer.setLabelProvider(new AdapterFactoryLabelProvider(decorated));
   with a count on each group. Opening a problem selects its element. `ProblemsTable` is the same
   table without the workbench, for dialogs and forms.
 
+### Rules that read other objects
+
+The tracker checks an object again when it, or anything directly in it, changes. If a rule in code reads further, name what it
+reads, and the tracker follows that too:
+
+```java
+Rule.<Book>of("book.authorNamed", (book, problems) -> { … }).reading(LibraryPackage.Literals.BOOK, "author.name")
+```
+
+[Conditions declared in the model](#rules-in-the-model) say this by themselves. A tracker you make yourself also needs
+`tracker.setPaths(validator.getRegistry()::getPaths)` before it tracks anything; `EditorValidation` and
+`document.enableValidation` do that. The browser checks the whole model after each command, so its rules need no paths.
+
 ### Checks of a whole model
 
 A rule sees one object. For a problem that only the whole model shows, or a checker you already have
@@ -119,13 +132,35 @@ Simple rules can be declared on the Ecore model and generated. Add an annotation
 | `severity` | any of the above | `error` (default), `warning` or `info` |
 | `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
 
+A feature with several rules can give each its own severity or message, as `pattern.message` or `min.severity`. `min`
+and `max` are one rule, under either key.
+
+A rule that needs more than one feature goes on the class, as a [condition](presentation/icons.md#icons-and-decorators) that every object must meet:
+
+```xml
+<eClassifiers xsi:type="ecore:EClass" name="Book">
+  <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+    <details key="authorKnown" value="author or anthology"/>
+    <details key="authorKnown.message" value="Choose who wrote {0}."/>
+    <details key="authorKnown.severity" value="warning"/>
+    <details key="authorKnown.feature" value="author"/>
+  </eAnnotations>
+```
+
+`authorKnown` is the rule's name, and its id is `library.Book.authorKnown`. The message is required, and its `{0}` is the
+object's label. `feature` is the field that shows the problem; without it, the problem is the object's. Subclasses
+inherit the rule. A condition can follow references, as in `no author or author.name`, and a book is then checked again
+when its author's name changes. It can't read preferences (`$name`), because whether a model is valid can't depend on
+who looks at it.
+
 `ModelRules` reads these annotations at run time, so a model validates without generated code:
 
 ```java
 VernacularValidator validator = new VernacularValidator(ModelRules.registry(LibraryPackage.eINSTANCE));
 ```
 
-A mistake in an annotation makes `registry` throw, listing every mistake.
+A mistake in an annotation makes `registry` throw, listing every mistake. A tool that shows a model whose rules are still
+being written can use `ModelRules.registry(classes, included, mistakes)`, which leaves out only the rules with a mistake.
 
 To generate the rules instead, choose **Generate Validation Code** on the GenModel (or its `.genmodel` file). The
 generator writes a `<model>.validation` plug-in next to the model plug-in, with a
@@ -137,5 +172,6 @@ VernacularValidator validator = new VernacularValidator(LibraryValidators.create
 
 Add hand-written rules to a generated validator's `createRules` and mark it `@generated NOT`;
 regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in annotations are
-reported as warnings, and the rest is still generated. The generator uses EMF's JET templates
+reported as warnings, and the rest is still generated. The generator doesn't write conditions on classes yet, and
+reports each; use `ModelRules` for a model that has them. The generator uses EMF's JET templates
 and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.

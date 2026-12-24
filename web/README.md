@@ -14,7 +14,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `navigator.ts`, `columns.ts` | The navigator's tree and tabs; table and tree-table columns and cells |
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `initialization.ts` | Initializers that prepare, check and relate new objects, and the form a wizard fills in |
-| `validation.ts` | Rules from the validation annotation and code, Sapwood's structural checks, and a problem tracker |
+| `validation.ts` | Rules from the validation annotation, conditions included, and code, Sapwood's structural checks, and a problem tracker |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
 | `transfer.ts` | Importers and exporters, registered on the document: an import is one undoable command, an export a file's contents |
 | `preferences.ts` | Declared preferences and their values, in a store: in memory, or in local storage between visits |

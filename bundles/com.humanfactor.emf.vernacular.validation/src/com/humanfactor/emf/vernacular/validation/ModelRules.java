@@ -11,10 +11,16 @@ package com.humanfactor.emf.vernacular.validation;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -28,6 +34,9 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Rules declared in an Ecore model, read at run time.
@@ -44,6 +53,19 @@ import org.eclipse.emf.ecore.EStructuralFeature;
  * <tr><td>{@code message}</td><td>any</td><td>a message pattern replacing the default; see {@link Rules}</td></tr>
  * </table>
  * <p>
+ * A feature with several rules can give one its own severity or message, as in
+ * {@code pattern.message} or {@code min.severity}. {@code min} and {@code max}
+ * are one rule, under either key.
+ * <p>
+ * On a class, each key without a dot names a rule, and its value is the
+ * {@linkplain Condition condition} that each object must meet, such as
+ * {@code authorKnown} with {@code author or anthology}. Details that start with
+ * the rule's name say the rest of it: {@code authorKnown.message}, which is
+ * required and whose {@code {0}} is the object's label,
+ * {@code authorKnown.severity}, and {@code authorKnown.feature}, the feature the
+ * problem is shown on. Conditions of rules can't read preferences: whether a
+ * model is valid can't depend on who looks at it.
+ * <p>
  * The validation code generator reads the same annotations; with
  * {@link #registry(EPackage...)}, a model works without generated code.
  */
@@ -54,7 +76,7 @@ public final class ModelRules {
 
 	/** The kinds of rule that can be declared in the model. */
 	public enum Kind {
-		NOT_BLANK("NotBlank"), PATTERN("Pattern"), RANGE("Range"), UNIQUE("Unique");
+		NOT_BLANK("NotBlank"), PATTERN("Pattern"), RANGE("Range"), UNIQUE("Unique"), CONDITION("Condition");
 
 		private final String suffix;
 
@@ -69,24 +91,59 @@ public final class ModelRules {
 	}
 
 	/**
-	 * One rule declared on a feature.
+	 * One rule declared on a feature, or on a class.
 	 *
-	 * @param severity a {@link Diagnostic} severity
-	 * @param message  the message pattern, or {@code null} for the default
-	 * @param pattern  for {@link Kind#PATTERN}
-	 * @param min      for {@link Kind#RANGE}, or {@code null}
-	 * @param max      for {@link Kind#RANGE}, or {@code null}
-	 * @param key      for {@link Kind#UNIQUE}: the attribute that must be unique
+	 * @param eClass    the class whose objects the rule checks
+	 * @param feature   the feature it is declared on; for
+	 *                  {@link Kind#CONDITION} the one its problem is shown on, or
+	 *                  {@code null}
+	 * @param severity  a {@link Diagnostic} severity
+	 * @param message   the message pattern, or {@code null} for the default
+	 * @param pattern   for {@link Kind#PATTERN}
+	 * @param min       for {@link Kind#RANGE}, or {@code null}
+	 * @param max       for {@link Kind#RANGE}, or {@code null}
+	 * @param key       for {@link Kind#UNIQUE}: the attribute that must be unique
+	 * @param name      for {@link Kind#CONDITION}: the rule's name
+	 * @param condition for {@link Kind#CONDITION}: what must hold
 	 */
-	public record Declared(Kind kind, EStructuralFeature feature, int severity, String message, String pattern,
-			String min, String max, EAttribute key) {
+	public record Declared(Kind kind, EClass eClass, EStructuralFeature feature, int severity, String message,
+			String pattern, String min, String max, EAttribute key, String name, Condition condition) {
 
-		/** The rule's id: {@code <nsPrefix>.<Class>.<feature>.<kind>}, such as {@code library.Book.title.notBlank}. */
+		/**
+		 * The rule's id: {@code <nsPrefix>.<Class>.<feature>.<kind>}, such as
+		 * {@code library.Book.title.notBlank}, or for a condition
+		 * {@code <nsPrefix>.<Class>.<name>}.
+		 */
 		public String ruleId() {
-			EClass owner = feature.getEContainingClass();
-			String kindName = Character.toLowerCase(kind.suffix().charAt(0)) + kind.suffix().substring(1);
-			return owner.getEPackage().getNsPrefix() + "." + owner.getName() + "." + feature.getName() + "."
-					+ kindName;
+			String owner = eClass.getEPackage().getNsPrefix() + "." + eClass.getName() + ".";
+			if (kind == Kind.CONDITION) {
+				return owner + name;
+			}
+			return owner + feature.getName() + "." + Character.toLowerCase(kind.suffix().charAt(0))
+					+ kind.suffix().substring(1);
+		}
+
+		/** The features the rule names or reads. */
+		public Set<EStructuralFeature> features() {
+			Set<EStructuralFeature> features = new LinkedHashSet<>();
+			if (feature != null) {
+				features.add(feature);
+			}
+			if (key != null) {
+				features.add(key);
+			}
+			if (condition != null) {
+				for (ModelPath path : condition.getPaths()) {
+					for (ModelPath.Step step : path.steps()) {
+						if (step instanceof ModelPath.FeatureStep on) {
+							features.add(on.feature());
+						} else if (step instanceof ModelPath.IncomingStep back) {
+							features.add(back.reference());
+						}
+					}
+				}
+			}
+			return features;
 		}
 
 		/** The rule itself. */
@@ -97,16 +154,22 @@ public final class ModelRules {
 			case RANGE -> Rules.inRange(ruleId(), (EAttribute) feature, min == null ? null : new BigDecimal(min),
 					max == null ? null : new BigDecimal(max), severity, message);
 			case UNIQUE -> Rules.uniqueBy(ruleId(), (EReference) feature, key, severity, message);
+			case CONDITION -> Rules.holds(ruleId(), condition, feature, severity, message);
 			};
 		}
 	}
 
-	/** The rules declared on a class's own features, and any mistakes found. */
+	/** The rules declared on a class and its own features, and any mistakes found. */
 	public record Result(List<Declared> rules, List<String> problems) {
 	}
 
 	private static final Set<String> KEYS = Set.of("notBlank", "pattern", "min", "max", "uniqueBy", "severity",
 			"message");
+	/** The feature keys that declare a rule, which can have a severity and message of its own. */
+	private static final Set<String> FEATURE_RULES = Set.of("notBlank", "pattern", "min", "max", "uniqueBy");
+	private static final List<String> CLASS_SETTINGS = List.of("message", "severity", "feature");
+	private static final Pattern RULE_NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*");
+	private static final Pattern MESSAGE_ARGUMENT = Pattern.compile("\\{\\s*\\d+\\s*[,}]");
 	private static final Map<String, Integer> SEVERITIES = Map.of("error", Diagnostic.ERROR, "warning",
 			Diagnostic.WARNING, "info", Diagnostic.INFO);
 	private static final Set<Class<?>> NUMBER_TYPES = Set.of(byte.class, short.class, int.class, long.class,
@@ -118,124 +181,307 @@ public final class ModelRules {
 
 	/**
 	 * A registry with a validator for each class of the packages that declares
-	 * rules on its own features. Subclasses get their supertypes' rules from
-	 * the registry, as usual.
+	 * rules on itself or its own features. Subclasses get their supertypes' rules
+	 * from the registry, as usual.
 	 *
 	 * @throws IllegalArgumentException listing every mistake in the annotations
 	 */
 	public static ValidatorRegistry registry(EPackage... packages) {
-		ValidatorRegistry registry = new ValidatorRegistry();
-		List<String> problems = new ArrayList<>();
+		List<EClass> classes = new ArrayList<>();
 		for (EPackage ePackage : packages) {
 			for (EClassifier classifier : ePackage.getEClassifiers()) {
 				if (classifier instanceof EClass eClass) {
-					Result result = read(eClass);
-					problems.addAll(result.problems());
-					if (!result.rules().isEmpty()) {
-						registry.register(ClassValidator.of(eClass,
-								result.rules().stream().map(Declared::toRule).toArray(Rule[]::new)));
-					}
+					classes.add(eClass);
 				}
 			}
 		}
+		List<String> problems = new ArrayList<>();
+		ValidatorRegistry registry = registry(classes, rule -> true, problems::add);
 		if (!problems.isEmpty()) {
 			throw new IllegalArgumentException(String.join("\n", problems));
 		}
 		return registry;
 	}
 
-	/** Reads the rules declared on the features a class defines itself. */
+	/**
+	 * A registry with the rules that some classes declare, for tools that show a
+	 * model whose rules are being written: a rule with a mistake is left out, and
+	 * the others still run.
+	 *
+	 * @param included which rules to run
+	 * @param mistakes is told each mistake in the annotations
+	 */
+	public static ValidatorRegistry registry(Collection<EClass> classes, Predicate<Declared> included,
+			Consumer<String> mistakes) {
+		ValidatorRegistry registry = new ValidatorRegistry();
+		for (EClass eClass : classes) {
+			Result result = read(eClass);
+			result.problems().forEach(mistakes);
+			@SuppressWarnings("unchecked")
+			Rule<EObject>[] rules = result.rules().stream().filter(included).map(Declared::toRule)
+					.toArray(Rule[]::new);
+			if (rules.length > 0) {
+				registry.register(ClassValidator.of(eClass, rules));
+			}
+		}
+		return registry;
+	}
+
+	/**
+	 * Reads the rules declared on the features a class defines itself, then those
+	 * on the class. A rule with a mistake is left out.
+	 */
 	public static Result read(EClass eClass) {
 		List<Declared> rules = new ArrayList<>();
 		List<String> problems = new ArrayList<>();
 		for (EStructuralFeature feature : eClass.getEStructuralFeatures()) {
 			EAnnotation annotation = feature.getEAnnotation(SOURCE);
 			if (annotation != null) {
-				read(feature, annotation.getDetails().map(), rules, problems);
+				readFeature(feature, new Details(eClass.getName() + "." + feature.getName(), annotation, problems), rules);
 			}
+		}
+		EAnnotation annotation = eClass.getEAnnotation(SOURCE);
+		if (annotation != null) {
+			readClass(eClass, new Details(eClass.getName(), annotation, problems), rules);
 		}
 		return new Result(List.copyOf(rules), List.copyOf(problems));
 	}
 
-	private static void read(EStructuralFeature feature, Map<String, String> details, List<Declared> rules,
-			List<String> problems) {
-		String where = feature.getEContainingClass().getName() + "." + feature.getName();
-		for (String key : details.keySet()) {
-			if (!KEYS.contains(key)) {
-				problems.add(where + ": unknown validation key '" + key + "'. Known keys: " + String.join(", ",
-						KEYS.stream().sorted().toList()) + ".");
+	/** What stops one rule from being read. */
+	private static final class Mistake extends RuntimeException {
+		private static final long serialVersionUID = 1L;
+
+		Mistake(String message) {
+			super(message, null, false, false);
+		}
+	}
+
+	/** An annotation's details, in order, and where to report mistakes in them. */
+	private static final class Details {
+		final String where;
+		final Map<String, String> values = new LinkedHashMap<>();
+		private final List<String> problems;
+
+		Details(String where, EAnnotation annotation, List<String> problems) {
+			this.where = where;
+			this.problems = problems;
+			for (Map.Entry<String, String> detail : annotation.getDetails()) {
+				values.put(detail.getKey(), detail.getValue());
 			}
 		}
-		int severity = Diagnostic.ERROR;
-		String severityText = trimmed(details.get("severity"));
-		if (severityText != null) {
-			Integer known = SEVERITIES.get(severityText.toLowerCase(Locale.ROOT));
+
+		String get(String key) {
+			return values.get(key);
+		}
+
+		String trimmed(String key) {
+			String value = values.get(key);
+			return value == null || value.isBlank() ? null : value.trim();
+		}
+
+		/** Reads one rule, reporting the mistake that stops it, if any. */
+		void read(Runnable rule) {
+			try {
+				rule.run();
+			} catch (Mistake e) {
+				String problem = where + e.getMessage();
+				if (!problems.contains(problem)) { // a severity or message that several rules share
+					problems.add(problem);
+				}
+			}
+		}
+
+		/** What one rule says of itself under any of its keys, else what all of them share, or {@code null}. */
+		private String keyOf(String setting, String... rule) {
+			String own = null;
+			for (String key : rule) {
+				String candidate = key + "." + setting;
+				if (trimmed(candidate) == null) {
+					continue;
+				}
+				if (own != null && !get(own).equals(get(candidate))) {
+					throw new Mistake(": " + own + " and " + candidate + " are about one rule, and differ.");
+				}
+				own = candidate;
+			}
+			return own != null ? own : setting;
+		}
+
+		int severity(String... rule) {
+			String key = keyOf("severity", rule);
+			String text = trimmed(key);
+			if (text == null) {
+				return Diagnostic.ERROR;
+			}
+			Integer known = SEVERITIES.get(text.toLowerCase(Locale.ROOT));
 			if (known == null) {
-				problems.add(where + ": severity must be error, warning or info, not '" + severityText + "'.");
-				return;
+				throw new Mistake(": " + key + " must be error, warning or info, not '" + text + "'.");
 			}
-			severity = known;
+			return known;
 		}
-		String message = details.get("message");
 
-		String notBlank = trimmed(details.get("notBlank"));
-		if (notBlank != null) {
-			if (!"true".equalsIgnoreCase(notBlank) && !"false".equalsIgnoreCase(notBlank)) {
-				problems.add(where + ": notBlank must be true or false, not '" + notBlank + "'.");
-			} else if (Boolean.parseBoolean(notBlank)) {
-				if (!(feature instanceof EAttribute) || feature.isMany()) {
-					problems.add(where + ": notBlank applies only to single-valued attributes.");
-				} else {
-					rules.add(new Declared(Kind.NOT_BLANK, feature, severity, message, null, null, null, null));
+		String message(String... rule) {
+			String key = keyOf("message", rule);
+			String text = trimmed(key) == null ? null : get(key);
+			if (text != null && !isMessage(text)) {
+				throw new Mistake(": " + key + " '" + text
+						+ "' has a '{' that no number follows; its arguments are {0} and so on.");
+			}
+			return text;
+		}
+	}
+
+	/** Whether each brace that opens outside quotes starts a numbered argument, and ends. */
+	private static boolean isMessage(String text) {
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c == '\'') {
+				int end = text.indexOf('\'', i + 1);
+				if (end < 0) {
+					return true;
 				}
+				i = end;
+			} else if (c == '{') {
+				Matcher argument = MESSAGE_ARGUMENT.matcher(text).region(i, text.length());
+				int end = text.indexOf('}', i);
+				if (!argument.lookingAt() || end < 0) {
+					return false;
+				}
+				i = end;
 			}
 		}
+		return true;
+	}
 
+	private static void readClass(EClass eClass, Details details, List<Declared> rules) {
+		for (String key : details.values.keySet()) {
+			int dot = key.indexOf('.');
+			if (dot < 0) {
+				details.read(() -> rules.add(condition(eClass, key, details)));
+				continue;
+			}
+			String name = key.substring(0, dot);
+			String setting = key.substring(dot + 1);
+			if (!CLASS_SETTINGS.contains(setting)) {
+				details.problems.add(details.where + "." + name + ": unknown setting '" + setting
+						+ "'. A rule's settings: " + String.join(", ", CLASS_SETTINGS) + ".");
+			} else if (!details.values.containsKey(name)) {
+				details.problems.add(details.where + "." + name + ": there is no rule '" + name + "' for " + key + ".");
+			}
+		}
+	}
+
+	private static Declared condition(EClass eClass, String name, Details details) {
+		if (CLASS_SETTINGS.contains(name)) {
+			throw new Mistake(": '" + name + "' on a class needs its rule's name first, as in 'known." + name + "'.");
+		}
+		if (!RULE_NAME.matcher(name).matches()) {
+			throw new Mistake(": '" + name + "' can't be a rule's name; use letters, digits and '_'.");
+		}
+		Condition condition;
+		try {
+			condition = Condition.parse(eClass, details.get(name) == null ? "" : details.get(name));
+		} catch (IllegalArgumentException e) {
+			throw new Mistake("." + name + ": " + e.getMessage() + ".");
+		}
+		String on = details.trimmed(name + ".feature");
+		EStructuralFeature feature = on == null ? null : eClass.getEStructuralFeature(on);
+		if (on != null && feature == null) {
+			throw new Mistake("." + name + ": " + eClass.getName() + " has no feature '" + on + "' to show the problem on.");
+		}
+		if (details.trimmed(name + ".message") == null) {
+			throw new Mistake("." + name + ": needs " + name + ".message, to say what to do about it.");
+		}
+		return new Declared(Kind.CONDITION, eClass, feature, details.severity(name), details.message(name), null, null,
+				null, null, name, condition);
+	}
+
+	private static void readFeature(EStructuralFeature feature, Details details, List<Declared> rules) {
+		for (String key : details.values.keySet()) {
+			int dot = key.indexOf('.');
+			String rule = dot < 0 ? key : key.substring(0, dot);
+			String setting = dot < 0 ? null : key.substring(dot + 1);
+			if (setting == null ? !KEYS.contains(key)
+					: !FEATURE_RULES.contains(rule) || !setting.equals("severity") && !setting.equals("message")) {
+				details.problems.add(details.where + ": unknown validation key '" + key + "'. Known keys: "
+						+ String.join(", ", KEYS.stream().sorted().toList()) + ".");
+			} else if (setting != null && !details.values.containsKey(rule)) {
+				details.problems.add(details.where + ": there is no " + rule + " for " + key + ".");
+			}
+		}
+		if (details.trimmed("notBlank") != null) {
+			details.read(() -> notBlank(feature, details, rules));
+		}
+		if (details.get("pattern") != null) {
+			details.read(() -> pattern(feature, details, rules));
+		}
+		if (details.trimmed("min") != null || details.trimmed("max") != null) {
+			details.read(() -> range(feature, details, rules));
+		}
+		if (details.trimmed("uniqueBy") != null) {
+			details.read(() -> unique(feature, details, rules));
+		}
+	}
+
+	private static Declared onFeature(Kind kind, EStructuralFeature feature, Details details, String pattern, String min,
+			String max, EAttribute key, String... rule) {
+		return new Declared(kind, feature.getEContainingClass(), feature, details.severity(rule), details.message(rule),
+				pattern, min, max, key, null, null);
+	}
+
+	private static void notBlank(EStructuralFeature feature, Details details, List<Declared> rules) {
+		String notBlank = details.trimmed("notBlank");
+		if (!"true".equalsIgnoreCase(notBlank) && !"false".equalsIgnoreCase(notBlank)) {
+			throw new Mistake(": notBlank must be true or false, not '" + notBlank + "'.");
+		}
+		if (Boolean.parseBoolean(notBlank)) {
+			if (!(feature instanceof EAttribute) || feature.isMany()) {
+				throw new Mistake(": notBlank applies only to single-valued attributes.");
+			}
+			rules.add(onFeature(Kind.NOT_BLANK, feature, details, null, null, null, null, "notBlank"));
+		}
+	}
+
+	private static void pattern(EStructuralFeature feature, Details details, List<Declared> rules) {
 		String pattern = details.get("pattern");
-		if (pattern != null) {
-			if (!(feature instanceof EAttribute)) {
-				problems.add(where + ": pattern applies only to attributes.");
-			} else {
-				try {
-					Pattern.compile(pattern);
-					rules.add(new Declared(Kind.PATTERN, feature, severity, message, pattern, null, null, null));
-				} catch (PatternSyntaxException e) {
-					problems.add(where + ": pattern is not a valid regular expression: " + e.getDescription()
-							+ ".");
-				}
-			}
+		if (!(feature instanceof EAttribute)) {
+			throw new Mistake(": pattern applies only to attributes.");
 		}
+		try {
+			Pattern.compile(pattern);
+		} catch (PatternSyntaxException e) {
+			throw new Mistake(": pattern is not a valid regular expression: " + e.getDescription() + ".");
+		}
+		rules.add(onFeature(Kind.PATTERN, feature, details, pattern, null, null, null, "pattern"));
+	}
 
-		String min = trimmed(details.get("min"));
-		String max = trimmed(details.get("max"));
-		if (min != null || max != null) {
-			if (!(feature instanceof EAttribute attribute) || !isNumeric(attribute.getEAttributeType())) {
-				problems.add(where + ": min and max apply only to numeric attributes.");
-			} else if (!isNumber(min) || !isNumber(max)) {
-				problems.add(where + ": min and max must be numbers.");
-			} else if (min != null && max != null && new BigDecimal(min).compareTo(new BigDecimal(max)) > 0) {
-				problems.add(where + ": min " + min + " is greater than max " + max + ".");
-			} else {
-				rules.add(new Declared(Kind.RANGE, feature, severity, message, null, min, max, null));
-			}
+	private static void range(EStructuralFeature feature, Details details, List<Declared> rules) {
+		String min = details.trimmed("min");
+		String max = details.trimmed("max");
+		if (!(feature instanceof EAttribute attribute) || !isNumeric(attribute.getEAttributeType())) {
+			throw new Mistake(": min and max apply only to numeric attributes.");
 		}
+		if (!isNumber(min) || !isNumber(max)) {
+			throw new Mistake(": min and max must be numbers.");
+		}
+		if (min != null && max != null && new BigDecimal(min).compareTo(new BigDecimal(max)) > 0) {
+			throw new Mistake(": min " + min + " is greater than max " + max + ".");
+		}
+		rules.add(onFeature(Kind.RANGE, feature, details, null, min, max, null, "min", "max"));
+	}
 
-		String uniqueBy = trimmed(details.get("uniqueBy"));
-		if (uniqueBy != null) {
-			if (!(feature instanceof EReference reference) || !feature.isMany()) {
-				problems.add(where + ": uniqueBy applies only to many-valued references.");
-			} else {
-				EClass target = reference.getEReferenceType();
-				EStructuralFeature key = target == null ? null : target.getEStructuralFeature(uniqueBy);
-				if (!(key instanceof EAttribute attribute) || key.isMany()) {
-					problems.add(where + ": uniqueBy must name a single-valued attribute of "
-							+ (target == null ? "the referenced class" : target.getName()) + ", not '" + uniqueBy
-							+ "'.");
-				} else {
-					rules.add(new Declared(Kind.UNIQUE, feature, severity, message, null, null, null, attribute));
-				}
-			}
+	private static void unique(EStructuralFeature feature, Details details, List<Declared> rules) {
+		String uniqueBy = details.trimmed("uniqueBy");
+		if (!(feature instanceof EReference reference) || !feature.isMany()) {
+			throw new Mistake(": uniqueBy applies only to many-valued references.");
 		}
+		EClass target = reference.getEReferenceType();
+		EStructuralFeature key = target == null ? null : target.getEStructuralFeature(uniqueBy);
+		if (!(key instanceof EAttribute attribute) || key.isMany()) {
+			throw new Mistake(": uniqueBy must name a single-valued attribute of "
+					+ (target == null ? "the referenced class" : target.getName()) + ", not '" + uniqueBy + "'.");
+		}
+		rules.add(onFeature(Kind.UNIQUE, feature, details, null, null, null, attribute, "uniqueBy"));
 	}
 
 	private static boolean isNumeric(EDataType type) {
@@ -253,9 +499,5 @@ public final class ModelRules {
 		} catch (NumberFormatException e) {
 			return false;
 		}
-	}
-
-	private static String trimmed(String value) {
-		return value == null || value.isBlank() ? null : value.trim();
 	}
 }

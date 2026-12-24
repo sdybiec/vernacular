@@ -9,7 +9,9 @@
 // What the TypeScript core shows of agreement/City.library: the same report the Java core writes in
 // LibrarianAgreementTest, compared with the same snapshot, librarian.txt, so the two cores can't drift apart.
 import { readFileSync } from "node:fs";
-import { create, EClass, EReference, MemoryURIHandler, type EObject } from "@emf-sapwood/core";
+import {
+  create, type EAnnotation, EClass, EReference, MemoryURIHandler, type EModelElement, type EObject, type EPackage,
+} from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
@@ -21,7 +23,7 @@ import { loadVernacularFiles } from "../../src/file.ts";
 import { Navigator, nodeLabel, type TreeNode } from "../../src/navigator.ts";
 import { isEObject } from "../../src/path.ts";
 import { Presentation } from "../../src/presentation.ts";
-import { Validator, type Problem } from "../../src/validation.ts";
+import { ModelRules, RuleRegistry, VALIDATION_SOURCE, Validator, type Problem } from "../../src/validation.ts";
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import type { DropOperation } from "../../src/policies.ts";
 import { booksCsv } from "../../examples/librarian/books-csv.ts";
@@ -55,6 +57,56 @@ function libraryClass(ePackage: { getEClassifier(name: string): unknown }): ECla
 function styleText(style: Style): string {
   return [style.shape, style.width, style.height, style.foreground, style.background, style.lineStyle, style.lineWidth,
     style.arrow].map((value) => value ?? "-").join(" ");
+}
+
+/** What the rules in rules.txt find, and the mistakes in them. */
+function declaredRules(ePackage: EPackage, objects: EObject[], presentation: Presentation): string[] {
+  const metaclass = (name: string) => ePackage.eClass().ePackage!.getEClassifier(name) as EClass;
+  const annotations = new Map<EModelElement, EAnnotation>();
+  const classes = new Set<EClass>();
+  for (const line of readFileSync(new URL("rules.txt", import.meta.url), "utf8").split("\n")) {
+    if (line === "" || line.startsWith("#")) {
+      continue;
+    }
+    const [, on, key, value] = /^(\S+) (\S+) (.*)$/.exec(line)!;
+    const [className, featureName] = on!.split(".");
+    const eClass = ePackage.getEClassifier(className!) as EClass;
+    classes.add(eClass);
+    const element = featureName === undefined ? eClass : eClass.getEStructuralFeature(featureName)!;
+    if (!annotations.has(element)) {
+      const annotation = create(metaclass("EAnnotation")) as EAnnotation;
+      annotation.eSet("source", VALIDATION_SOURCE);
+      annotations.set(element, annotation);
+    }
+    const detail = create(metaclass("EStringToStringMapEntry"));
+    detail.eSet("key", key);
+    detail.eSet("value", value);
+    (annotations.get(element)!.eGet("details") as { add(entry: EObject): void }).add(detail);
+  }
+  // The package is registered, so it can't be changed: its elements answer with these instead.
+  for (const [element, annotation] of annotations) {
+    element.getEAnnotation = (source) => source === VALIDATION_SOURCE ? annotation : null;
+  }
+  try {
+    const lines: string[] = [];
+    for (const eClass of classes) {
+      const { rules, problems } = ModelRules.read(eClass);
+      for (const rule of rules) {
+        lines.push(rule.id);
+        const validator = new Validator({ rules: new RuleRegistry().add(eClass, rule), presentation });
+        for (const problem of objects.flatMap((object) => validator.check(object))) {
+          lines.push(`- ${[SEVERITIES[problem.severity], presentation.labelText(problem.object), problem.feature?.name ?? "-",
+            problem.message].join(" | ")}`);
+        }
+      }
+      lines.push(...problems.map((problem) => `! ${problem}`));
+    }
+    return lines;
+  } finally {
+    for (const element of annotations.keys()) {
+      delete (element as Partial<EModelElement>).getEAnnotation;
+    }
+  }
 }
 
 export async function typeScriptReport(): Promise<string> {
@@ -181,6 +233,7 @@ export async function typeScriptReport(): Promise<string> {
       lines.push([SEVERITIES[problem.severity], presentation.labelText(problem.object), problem.feature?.name ?? "-",
         problem.message].join(" | "));
     }
+    lines.push("# Declared rules", ...declaredRules(ePackage, objects, presentation));
     lines.push("# Find");
     for (const query of QUERIES) {
       const result = model.find(query);

@@ -69,6 +69,7 @@ public class EditorValidation {
 		validator.setLabels(new ItemProviderLabels(domain.getAdapterFactory()));
 		tracker = new ValidationTracker(validator::validate);
 		tracker.setModelCheck(validator::checkModel);
+		tracker.setPaths(validator.getRegistry()::getPaths);
 		adapterFactory = new ValidationDecoratorAdapterFactory(domain.getAdapterFactory(), tracker);
 		scope = domain.getResourceSet();
 		tracker.track(scope);

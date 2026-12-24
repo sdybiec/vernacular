@@ -34,19 +34,23 @@ export class Condition {
   }
 
   /**
-   * Reads a condition on objects of a class.
+   * Reads a condition on objects of a class. Without `preferences`, it can't read any, as a validation rule can't.
    * @throws Error with a message naming the problem
    */
-  static parse(eClass: EClass, text: string): Condition {
+  static parse(eClass: EClass, text: string, preferences = true): Condition {
     const source = text.trim();
     try {
       if (!source.startsWith("any ")) {
-        const combined = combine(eClass, source, " or ", false) ?? combine(eClass, source, " and ", true);
+        const combined = combine(eClass, source, " or ", false, preferences)
+          ?? combine(eClass, source, " and ", true, preferences);
         if (combined !== null) {
           return combined;
         }
       }
       if (source.startsWith("$") || source.startsWith("not $") || source.startsWith("no $")) {
+        if (!preferences) {
+          throw new Error("preferences can't be read here");
+        }
         return preference(source);
       }
       if (source.startsWith("any ")) {
@@ -59,7 +63,7 @@ export class Condition {
         if (type === null) {
           throw new Error(`'${path}' must reach objects for 'any'`);
         }
-        const inner = Condition.parse(type, source.slice(colon + 1));
+        const inner = Condition.parse(type, source.slice(colon + 1), preferences);
         const paths = [path, ...inner.paths.map((each) => new ModelPath([...path.steps, ...each.steps]))];
         return new Condition(
           source,
@@ -113,7 +117,7 @@ export class Condition {
 }
 
 /** Conditions joined by `or` or `and`, or null if the source has no such word. */
-function combine(eClass: EClass, source: string, word: string, all: boolean): Condition | null {
+function combine(eClass: EClass, source: string, word: string, all: boolean, preferences: boolean): Condition | null {
   const parts = source.split(word);
   if (parts.length < 2) {
     return null;
@@ -122,7 +126,7 @@ function combine(eClass: EClass, source: string, word: string, all: boolean): Co
     if (part.trim() === "") {
       throw new Error(`'${word.trim()}' needs a condition on each side`);
     }
-    return Condition.parse(eClass, part);
+    return Condition.parse(eClass, part, preferences);
   });
   return Condition.make(
     source,

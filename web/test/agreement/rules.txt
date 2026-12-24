@@ -1,0 +1,48 @@
+# Rules that both cores read and run on City.library, in place of the model's own on the same class or feature.
+# Each line is a class or feature, a key and its value. Those from Library on have mistakes.
+Book authorKnown author or category = History
+Book authorKnown.message Choose who wrote ''{0}''.
+Book authorKnown.severity warning
+Book authorKnown.feature author
+Book authorNamed no author or author.name
+Book authorNamed.message The author of {0} needs a name.
+Book shelved ^(Library).name
+Book shelved.message {0} is in no named library.
+Book.pages min 10
+Book.pages max 1000
+Book.pages severity info
+Book.pages min.severity warning
+Book.pages max.message {0}: {1} is not from {2} to {3}.
+Writer published any books: isbn and pages
+Writer published.message {0} has no book with an ISBN and pages.
+Writer published.severity info
+Library quiet not $loud
+Library quiet.message Be quiet.
+Library silent books
+Library popular visitors
+Library popular.message Find visitors.
+Library stocked books
+Library stocked.message {0} needs books.
+Library stocked.colour red
+Library named name
+Library named.message Name the {library}.
+Library named2 name
+Library named2.message Name it.
+Library named2.feature title
+Library named2.severity bad
+Library graded name
+Library graded.message Name it.
+Library graded.severity bad
+Library message Everything is wrong.
+Library two-words name
+Library lost.message Nothing asks for this.
+Library.name notBlank true
+Library.name notBlank.colour red
+Library.name pattern.message Nothing asks for this.
+Library.books uniqueBy title
+Library.books uniqueBy.message {title} is there twice.
+Writer.name min 1
+Writer.bookCount min 0
+Writer.bookCount max 1
+Writer.bookCount min.message One
+Writer.bookCount max.message Another

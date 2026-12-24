@@ -18,6 +18,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -29,7 +32,11 @@ import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -78,6 +85,11 @@ import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
 import com.humanfactor.emf.vernacular.examples.library.BooksCsv;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import com.humanfactor.emf.vernacular.validation.ClassValidator;
+import com.humanfactor.emf.vernacular.validation.ModelRules;
+import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
+import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
+import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 
@@ -145,6 +157,64 @@ class LibrarianAgreementTest {
 	private static final List<FindQuery> QUERIES = List.of(FindQuery.text("austen"), FindQuery.text("nature"),
 			FindQuery.condition("no author"), FindQuery.condition("category = Fiction and no isbn"),
 			FindQuery.condition("overdue"));
+
+	/** What the rules in rules.txt find, and the mistakes in them; the model's own annotations are put back after. */
+	private List<String> declaredRules(List<EObject> objects, AdapterFactory adapterFactory) throws IOException {
+		Map<EModelElement, EAnnotation> annotations = new LinkedHashMap<>();
+		Set<EClass> classes = new LinkedHashSet<>();
+		for (String line : Files.readAllLines(AGREEMENT.resolve("rules.txt"), StandardCharsets.UTF_8)) {
+			if (line.isEmpty() || line.startsWith("#")) {
+				continue;
+			}
+			String[] parts = line.split(" ", 3);
+			String[] on = parts[0].split("\\.");
+			EClass eClass = (EClass) Library.LIBRARY.getEPackage().getEClassifier(on[0]);
+			classes.add(eClass);
+			annotations.computeIfAbsent(on.length == 1 ? eClass : eClass.getEStructuralFeature(on[1]), element -> {
+				EAnnotation annotation = EcoreFactory.eINSTANCE.createEAnnotation();
+				annotation.setSource(ModelRules.SOURCE);
+				return annotation;
+			}).getDetails().put(parts[1], parts[2]);
+		}
+		Map<EModelElement, EAnnotation> own = new HashMap<>();
+		annotations.forEach((element, annotation) -> {
+			EAnnotation before = element.getEAnnotation(ModelRules.SOURCE);
+			if (before != null) {
+				own.put(element, before);
+				element.getEAnnotations().remove(before);
+			}
+			element.getEAnnotations().add(annotation);
+		});
+		try {
+			List<String> lines = new ArrayList<>();
+			for (EClass eClass : classes) {
+				ModelRules.Result result = ModelRules.read(eClass);
+				for (ModelRules.Declared rule : result.rules()) {
+					lines.add(rule.ruleId());
+					VernacularValidator validator = new VernacularValidator(
+							new ValidatorRegistry().register(ClassValidator.of(eClass, rule.toRule())));
+					validator.setStructuralChecks(false);
+					validator.setLabels(document.getValidation().getValidator().getLabels());
+					for (EObject object : objects) {
+						for (RuleDiagnostic problem : RuleDiagnostic.collect(validator.validate(object))) {
+							lines.add("- " + String.join(" | ", SEVERITIES.get(problem.getSeverity()),
+									label(adapterFactory, object),
+									problem.getFeature() == null ? "-" : problem.getFeature().getName(), problem.getMessage()));
+						}
+					}
+				}
+				result.problems().forEach(problem -> lines.add("! " + problem));
+			}
+			return lines;
+		} finally {
+			annotations.forEach((element, annotation) -> {
+				element.getEAnnotations().remove(annotation);
+				if (own.containsKey(element)) {
+					element.getEAnnotations().add(own.get(element));
+				}
+			});
+		}
+	}
 
 	private String report() throws IOException {
 		AdapterFactory adapterFactory = document.getLabelAdapterFactory();
@@ -298,6 +368,9 @@ class LibrarianAgreementTest {
 		} finally {
 			problems.dispose();
 		}
+		lines.add("# Declared rules");
+		lines.addAll(declaredRules(objects, adapterFactory));
+
 		lines.add("# Find");
 		for (FindQuery query : QUERIES) {
 			FindResult result = document.getFinder().find(root, query, adapterFactory);
