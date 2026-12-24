@@ -18,8 +18,9 @@ import { Style } from "../../src/diagrams.ts";
 import { VernacularDocument } from "../../src/document.ts";
 import { FindQuery } from "../../src/find.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
-import { nodeLabel, type TreeNode } from "../../src/navigator.ts";
+import { Navigator, nodeLabel, type TreeNode } from "../../src/navigator.ts";
 import { isEObject } from "../../src/path.ts";
+import { Presentation } from "../../src/presentation.ts";
 import { Validator, type Problem } from "../../src/validation.ts";
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import type { DropOperation } from "../../src/policies.ts";
@@ -102,6 +103,24 @@ export async function typeScriptReport(): Promise<string> {
     }
 
     const books = model.root.eClass().getEStructuralFeature("books") as EReference;
+    const writers = model.root.eClass().getEStructuralFeature("writers") as EReference;
+
+    // Librarian's tabs show each list without its group, so the groups' labels and decorators are made up here.
+    lines.push("# Groups");
+    const grouped = Presentation.fromAnnotations()
+      .group(writers, "Writers of {name}[, with {books#} books]")
+      .group(books, "Books[ <counter>({books#})</counter>]")
+      .decorateGroup(writers, "no writers", "none.svg", "topLeft")
+      .decorateGroup(books, "any books: no author", "no-author.svg", "bottomRight");
+    for (const node of new Navigator(grouped).children({ kind: "object", object: model.root })) {
+      if (node.kind === "group") {
+        const decorations = [...grouped.groupDecorationsOf(model.root, node.reference)]
+          .map(([corner, decoration]) => `${corner} ${imageName(decoration.image)}`).sort();
+        lines.push([node.reference.name, nodeLabel(node, grouped), grouped.groupName(model.root.eClass(), node.reference),
+          decorations.join(", ") || "-"].join(" | "));
+      }
+    }
+
     const book = books.eReferenceType as EClass;
     const columns = model.columns.columnsOf(book);
     lines.push(`# Table: ${presentation.nameOf(book)}`);

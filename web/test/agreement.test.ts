@@ -7,8 +7,8 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // The TypeScript core shows Librarian's agreement library as the snapshot says, which the Java core also checks
-// (LibrarianAgreementTest): one model file, the same labels, decorators, navigator, table, derived values, initial
-// values, choices, problems, Find results, deletion plans, drops and pastes, the books exported as CSV and diagrams.
+// (LibrarianAgreementTest): one model file, the same labels, decorators, navigator, groups, table, derived values,
+// initial values, choices, problems, Find results, deletion plans, drops and pastes, the books exported as CSV and diagrams.
 // UPDATE_SNAPSHOT=1 rewrites the snapshot, for a change both cores make.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";

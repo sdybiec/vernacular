@@ -27,6 +27,9 @@ Book |  |  (Fiction) | bottomRight no-author.svg
   - Pride and Prejudice by Jane Austen
 - #
   - 
+# Groups
+writers | Writers of City Library, with 7 books | Writers | -
+books | Books (7) | Books | bottomRight no-author.svg
 # Table: Book
 Book | ISBN | Pages | Category | Author
 Emma by Jane Austen | 9780141439587 | 474 | Fiction | Jane Austen

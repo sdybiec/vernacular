@@ -449,7 +449,7 @@ against a real server.
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
-object's label, tooltip and decorators, each navigator tab, the books table, each derived value, the initial
+object's label, tooltip and decorators, each navigator tab, the label and decorators of a group for each list, the books table, each derived value, the initial
 values of each kind of object the library can hold, the choices each reference field offers, the problems, the
 results of a few searches by text and by condition, the books exported as CSV, and the nodes and edges of each of
 the library's diagrams, with their styles. The TypeScript core

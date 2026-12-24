@@ -16,15 +16,18 @@ This changes how [Librarian](../librarian.md) shows its writers. It works the sa
 1. Import Librarian's project, and double-click `model/library.vernacular`.
 2. Expand **Writer** and select its **Language**. In the form, change **Label** to
    `{name}[, {bookCount} books]`. **Ctrl+Space** after `{` lists a writer's features. While the name of a
-   feature is wrong, the form says so.
+   feature is wrong, the form says so. **...** beside the field opens the [label composer](#the-label-composer), which
+   shows the label of a few made-up writers while you type.
 3. In the **Vernacular Preview**, choose the **People** tab. Its writers already have the new label. The number
    of books is a placeholder, since the application's code computes it.
 4. Right-click **Writer** and choose **Customize > Tables**. The new entry is selected. Right-click its
    **Columns**, choose **New Child**, and add a column for the label and one for a feature: pick
    `bookCount` in the form. The preview's **Table** tab shows them.
-5. **Undo** takes back each step. **Reset to Default**, in a class's menu, removes all that the file says
+5. Open *Window > Show View > Other > Vernacular > Vernacular Navigator Designer*, select **Writers** and set its **Order** to
+   `name descending`. The preview reverses the writers.
+6. **Undo** takes back each step. **Reset to Default**, in a class's menu, removes all that the file says
    about it.
-6. Save. If Librarian is running from the IDE, its window changes too.
+7. Save. If Librarian is running from the IDE, its window changes too.
 
 ## The editor
 
@@ -127,7 +130,7 @@ with one of several classes, choose which at the top: each has its own tabs.
 
 - **New Tab** adds a tab after the selected one. **Rename**, or F2, changes a tab's title where it is.
 - **Drag** a list onto a tab, or a tab or list to another position. **Move Up**, **Move Down**, **Cut** and **Paste** do the same without
-  dragging.
+  dragging. A tab goes when its last list is moved to another.
 - **Delete** removes a tab, or takes a list off it. A list that no tab shows is under **Not in a Tab**: drag it onto a
   tab to have it back.
 - Select a list, or anything in it, to set its [group, partitions](grouping.md) and order on the right. **...** beside

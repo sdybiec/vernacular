@@ -59,6 +59,8 @@ Conditions without logic are declared:
 - `any loans: overdue`: some object a path reaches meets one of the conditions above, so a
   library can show that one of its books has a problem.
 
+In Eclipse, the workbench's [label composer](workbench.md#the-label-composer) shows which objects meet a condition while you type it.
+
 **A group node** has decorators too, as `decorators` of the reference in the model file or as an annotation on it. Their
 conditions are about the object that has the reference, so this marks a library's Books while one of them has no author:
 

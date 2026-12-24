@@ -51,33 +51,11 @@ class ExpressionDialogTest extends EditorTestCase {
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
 
 	private ModelFileEditor editor;
-	private Throwable failure;
-	private boolean opened;
 
 	private ClassLanguage book() throws Exception {
 		editor = open(librarian());
 		return ((VernacularModel) editor.getDocument().getRoot()).getLanguage().stream()
 				.filter(each -> "Book".equals(each.getName())).findFirst().orElseThrow();
-	}
-
-	private static <T extends Control> List<T> all(Composite parent, Class<T> type) {
-		List<T> found = new ArrayList<>();
-		for (Control child : parent.getChildren()) {
-			if (type.isInstance(child)) {
-				found.add(type.cast(child));
-			}
-			if (child instanceof Composite composite) {
-				found.addAll(all(composite, type));
-			}
-		}
-		return found;
-	}
-
-	private static void press(Composite parent, String text) {
-		Button button = all(parent, Button.class).stream().filter(each -> each.getText().replace("&", "").equals(text))
-				.findFirst().orElseThrow(() -> new AssertionError(text));
-		assertTrue(button.isEnabled(), text);
-		button.notifyListeners(SWT.Selection, new Event());
 	}
 
 	/** Presses the button beside a setting's field, and does something in the dialog, which is closed after. */
@@ -89,39 +67,6 @@ class ExpressionDialogTest extends EditorTestCase {
 		compose(field.getParent(), steps);
 	}
 
-	private void compose(Composite beside, Consumer<Shell> steps) {
-		opened = false;
-		failure = null;
-		Display display = Display.getCurrent();
-		List<Shell> before = List.of(display.getShells());
-		display.timerExec(300, () -> {
-			Shell dialog = Arrays.stream(display.getShells()).filter(each -> !before.contains(each) && each.getText().startsWith("Compose"))
-					.findFirst().orElse(null);
-			if (dialog == null) {
-				return;
-			}
-			opened = true;
-			try {
-				steps.accept(dialog);
-			} catch (Throwable e) {
-				failure = e;
-			}
-			if (!dialog.isDisposed()) {
-				dialog.close();
-			}
-		});
-		press(beside, "...");
-		settle();
-		if (failure != null) {
-			throw new AssertionError(failure.getMessage(), failure);
-		}
-		assertTrue(opened);
-	}
-
-	private static List<String> results(Shell dialog) {
-		return Arrays.stream(all(dialog, Table.class).get(0).getItems()).map(item -> item.getText(1)).toList();
-	}
-
 	private static String message(Shell dialog) {
 		return all(dialog, Label.class).get(1).getText();
 	}
@@ -129,16 +74,6 @@ class ExpressionDialogTest extends EditorTestCase {
 	private static boolean canAccept(Shell dialog) {
 		return all(dialog, Button.class).stream().filter(each -> each.getText().replace("&", "").equals("OK")).findFirst()
 				.orElseThrow().isEnabled();
-	}
-
-	/** Double-clicks something to insert. */
-	private static void insert(Shell dialog, String name) {
-		Tree tree = all(dialog, Tree.class).get(0);
-		TreeItem item = Arrays.stream(tree.getItems()).filter(each -> each.getText().split(" ")[0].equals(name)).findFirst()
-				.orElseThrow(() -> new AssertionError(name));
-		tree.setSelection(item);
-		tree.notifyListeners(SWT.Selection, new Event());
-		tree.notifyListeners(SWT.DefaultSelection, new Event());
 	}
 
 	@Test
@@ -159,7 +94,7 @@ class ExpressionDialogTest extends EditorTestCase {
 			assertEquals("Title 1", results(dialog).get(0));
 			insert(dialog, "author");
 			text.setSelection(7, 15);
-			press(dialog, "Italic");
+			pressIn(dialog, "Italic");
 			assertEquals("{title}<italic>{author}</italic>", text.getText());
 			assertEquals("Title 1Writer 1", results(dialog).get(0));
 			text.setText("{titel}");
@@ -168,7 +103,7 @@ class ExpressionDialogTest extends EditorTestCase {
 			assertEquals("", results(dialog).get(0));
 			text.setText("{title}[ ({pages})]");
 			assertEquals(label, book.getLabel(), "not before OK");
-			press(dialog, "OK");
+			pressIn(dialog, "OK");
 		});
 		assertEquals("{title}[ ({pages})]", book.getLabel());
 		editor.getDocument().getEditingDomain().getCommandStack().undo();
@@ -179,7 +114,7 @@ class ExpressionDialogTest extends EditorTestCase {
 			assertFalse(all(dialog, Button.class).stream().anyMatch(each -> each.getText().equals("Bold")), "tooltips are plain");
 			all(dialog, Text.class).get(0).setText("{author.bookCount}");
 			assertEquals("The application's code computes bookCount, so the values here are made up.", message(dialog));
-			press(dialog, "Cancel");
+			pressIn(dialog, "Cancel");
 		});
 		assertFalse(editor.isDirty());
 	}
@@ -199,7 +134,7 @@ class ExpressionDialogTest extends EditorTestCase {
 			assertFalse(items[0].getImage(0).equals(items[3].getImage(0)), "it is on this one's icon");
 			text.setSelection(text.getCharCount());
 			insert(dialog, "isbn");
-			press(dialog, "OK");
+			pressIn(dialog, "OK");
 		});
 		assertEquals("no author and isbn", decorator.getCondition());
 	}
@@ -220,7 +155,7 @@ class ExpressionDialogTest extends EditorTestCase {
 				insert(dialog, "books");
 				assertEquals("0", results(dialog).get(1));
 				all(dialog, Text.class).get(0).setText("Books ({books#})");
-				press(dialog, "OK");
+				pressIn(dialog, "OK");
 			});
 			assertEquals("Books ({books#})", file.getNavigation().get(0).getFeatures().get(0).getGrouping().getLabel());
 
