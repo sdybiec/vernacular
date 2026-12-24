@@ -9,17 +9,22 @@
  */
 package com.humanfactor.emf.vernacular.model.impl;
 
+import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
+import java.util.Collection;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.NotificationChain;
 
+import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.InternalEObject;
 
 import org.eclipse.emf.ecore.impl.ENotificationImpl;
+import org.eclipse.emf.ecore.util.EObjectContainmentEList;
+import org.eclipse.emf.ecore.util.InternalEList;
 
 /**
  * <!-- begin-user-doc -->
@@ -33,6 +38,7 @@ import org.eclipse.emf.ecore.impl.ENotificationImpl;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureIconsImpl#getIcon <em>Icon</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureIconsImpl#getPartitionImage <em>Partition Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureIconsImpl#getPartitionIcon <em>Partition Icon</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.FeatureIconsImpl#getDecorators <em>Decorators</em>}</li>
  * </ul>
  *
  * @generated
@@ -97,6 +103,16 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 	 * @ordered
 	 */
 	protected IconDesign partitionIcon;
+
+	/**
+	 * The cached value of the '{@link #getDecorators() <em>Decorators</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDecorators()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<DecoratorSettings> decorators;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -259,12 +275,27 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 	 * @generated
 	 */
 	@Override
+	public EList<DecoratorSettings> getDecorators() {
+		if (decorators == null) {
+			decorators = new EObjectContainmentEList<DecoratorSettings>(DecoratorSettings.class, this, VernacularPackage.FEATURE_ICONS__DECORATORS);
+		}
+		return decorators;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.FEATURE_ICONS__ICON:
 				return basicSetIcon(null, msgs);
 			case VernacularPackage.FEATURE_ICONS__PARTITION_ICON:
 				return basicSetPartitionIcon(null, msgs);
+			case VernacularPackage.FEATURE_ICONS__DECORATORS:
+				return ((InternalEList<?>)getDecorators()).basicRemove(otherEnd, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -285,6 +316,8 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 				return getPartitionImage();
 			case VernacularPackage.FEATURE_ICONS__PARTITION_ICON:
 				return getPartitionIcon();
+			case VernacularPackage.FEATURE_ICONS__DECORATORS:
+				return getDecorators();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -294,6 +327,7 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@SuppressWarnings("unchecked")
 	@Override
 	public void eSet(int featureID, Object newValue) {
 		switch (featureID) {
@@ -308,6 +342,10 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 				return;
 			case VernacularPackage.FEATURE_ICONS__PARTITION_ICON:
 				setPartitionIcon((IconDesign)newValue);
+				return;
+			case VernacularPackage.FEATURE_ICONS__DECORATORS:
+				getDecorators().clear();
+				getDecorators().addAll((Collection<? extends DecoratorSettings>)newValue);
 				return;
 		}
 		super.eSet(featureID, newValue);
@@ -333,6 +371,9 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 			case VernacularPackage.FEATURE_ICONS__PARTITION_ICON:
 				setPartitionIcon((IconDesign)null);
 				return;
+			case VernacularPackage.FEATURE_ICONS__DECORATORS:
+				getDecorators().clear();
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -353,6 +394,8 @@ public class FeatureIconsImpl extends FeatureEntryImpl implements FeatureIcons {
 				return PARTITION_IMAGE_EDEFAULT == null ? partitionImage != null : !PARTITION_IMAGE_EDEFAULT.equals(partitionImage);
 			case VernacularPackage.FEATURE_ICONS__PARTITION_ICON:
 				return partitionIcon != null;
+			case VernacularPackage.FEATURE_ICONS__DECORATORS:
+				return decorators != null && !decorators.isEmpty();
 		}
 		return super.eIsSet(featureID);
 	}

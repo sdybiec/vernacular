@@ -215,6 +215,12 @@
         <details key="documentation" value="The design that the partitions&apos; image is made from. An image without one was made elsewhere."/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="decorators" upperBound="-1"
+        eType="#//DecoratorSettings" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Images drawn in a corner of the reference&apos;s group node while a condition on the object that has the reference holds."/>
+      </eAnnotations>
+    </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="ClassNavigation" eSuperTypes="#//ClassEntry">
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -540,7 +546,7 @@
         defaultValueLiteral="true" unsettable="false"/>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="label" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="The group node's name; the reference's name when unset."/>
+        <details key="documentation" value="The group node's name, or a label template on its owner, such as Books ({books#}); the reference's name when unset."/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>

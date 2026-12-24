@@ -50,7 +50,6 @@ import org.eclipse.ui.ISharedImages;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.ActionFactory;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
-import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
@@ -323,13 +322,12 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		}
 	}
 
-	/** The label of the group node that shows a feature's values in an object, or {@code null} if none does. */
+	/** What the group node is called that shows a feature's values in an object, or {@code null} if none does. */
 	private String groupLabel(Object parent, EStructuralFeature feature) {
 		if (parent instanceof EObject owner && feature instanceof EReference reference
 				&& domain instanceof AdapterFactoryEditingDomain adapterDomain
 				&& adapterDomain.getAdapterFactory() instanceof PresentationAdapterFactory factory) {
-			Presentation.Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
-			return grouping == null ? null : grouping.groupLabel();
+			return factory.getPresentation().getGroupName(owner.eClass(), reference);
 		}
 		return null;
 	}

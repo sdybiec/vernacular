@@ -33,6 +33,9 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.Grouping;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.action.SetValues;
 import com.humanfactor.emf.vernacular.edit.decorate.Condition;
@@ -316,10 +319,11 @@ final class FileChecker {
 		}
 	}
 
-	private void checkDecorators(List<DecoratorSettings> entries, EClass eClass) {
+	private void checkDecorators(List<DecoratorSettings> entries, EClass eClass, String about,
+			Consumer<List<Decorator>> set) {
 		List<Decorator> decorators = new ArrayList<>();
 		for (DecoratorSettings entry : entries) {
-			String where = eClass.getName() + "'s decorator " + quote(entry.getCondition());
+			String where = about + "'s decorator " + quote(entry.getCondition());
 			Condition condition = null;
 			try {
 				condition = Condition.parse(eClass, entry.getCondition() == null ? "" : entry.getCondition());
@@ -338,7 +342,7 @@ final class FileChecker {
 			decorators.add(Decorator.when(condition, image, Corner.parse(entry.getCorner().getLiteral()),
 					entry.getPriority()));
 		}
-		settings(decorators, checked -> result.decorators.put(eClass, checked));
+		settings(decorators, set);
 	}
 
 	/**
@@ -402,7 +406,8 @@ final class FileChecker {
 			}
 		}
 		if (!entry.getDecorators().isEmpty()) {
-			checkDecorators(entry.getDecorators(), eClass);
+			checkDecorators(entry.getDecorators(), eClass, eClass.getName(),
+					checked -> result.decorators.put(eClass, checked));
 		}
 		features("icons", entry.getFeatures(), eClass, this::addIcons);
 	}
@@ -422,6 +427,10 @@ final class FileChecker {
 				entry.getPartitionImage());
 		if (partition != null) {
 			setting(() -> result.partitionImages.put(feature, partition));
+		}
+		if (!entry.getDecorators().isEmpty()) {
+			checkDecorators(entry.getDecorators(), feature.getEContainingClass(), name + "'s group",
+					checked -> result.groupDecorators.put(feature, checked));
 		}
 	}
 
@@ -832,6 +841,19 @@ final class FileChecker {
 		}
 	}
 
+	/** Reports a mistake in a group's label, and then returns the grouping without the label. */
+	private Grouping checkLabel(Grouping grouping, EStructuralFeature feature, String name) {
+		try {
+			Presentation.groupTemplate(grouping.getLabel(), feature.getEContainingClass());
+			return grouping;
+		} catch (IllegalArgumentException e) {
+			error(grouping, Literals.GROUPING__LABEL, name + "'s group label: " + e.getMessage());
+			Grouping unnamed = VernacularFactory.eINSTANCE.createGrouping();
+			unnamed.setGrouped(grouping.isGrouped());
+			return unnamed;
+		}
+	}
+
 	private void addNavigation(FeatureNavigation entry, EStructuralFeature feature) {
 		String name = feature.getEContainingClass().getName() + "." + feature.getName();
 		boolean groupable = feature instanceof EReference reference && reference.isContainment() && reference.isMany();
@@ -843,7 +865,8 @@ final class FileChecker {
 			} else {
 				var grouping = entry.getGrouping();
 				if (grouping != null) {
-					setting(() -> result.groupings.put(feature, grouping));
+					var checked = checkLabel(grouping, feature, name);
+					setting(() -> result.groupings.put(feature, checked));
 				}
 				var partitioning = entry.getPartitioning();
 				if (partitioning instanceof FixedSizePartitions fixed && fixed.getSize() < 1) {

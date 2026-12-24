@@ -263,6 +263,23 @@ class ModelNavigatorTest {
 	}
 
 	@Test
+	void aGroupsLabelFollowsItsOwnerWithItsStyles() throws Exception {
+		TestNavigator.tabs = NavigatorTabs.empty().tabs(m.library, "Everything: writers, books");
+		show();
+		TreeViewer viewer = navigator.getViewer(tab("Everything"));
+		factory.getPresentation().group(m.libraryBooks, "Books <bold>({books#})</bold>");
+		viewer.refresh();
+		var row = viewer.getTree().getItem(1);
+		assertEquals("Books (1)", row.getText());
+		assertTrue(((org.eclipse.swt.custom.StyleRange[]) row.getData("org.eclipse.jfacestyled_label_key_0")).length > 0,
+				"the count is bold");
+		document.getEditingDomain().getCommandStack().execute(org.eclipse.emf.edit.command.AddCommand
+				.create(document.getEditingDomain(), library, m.libraryBooks, m.newBook("Emma")));
+		settle();
+		assertEquals("Books (2)", viewer.getTree().getItem(1).getText());
+	}
+
+	@Test
 	void aLeftOutGroupComesWithItsFirstObject() throws Exception {
 		TestNavigator.tabs = NavigatorTabs.empty().tabs(m.library, "Everything: writers, books").showRoot(m.library, true);
 		show();

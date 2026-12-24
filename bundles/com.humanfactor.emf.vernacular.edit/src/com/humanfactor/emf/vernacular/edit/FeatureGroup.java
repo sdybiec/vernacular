@@ -29,6 +29,8 @@ import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.IEditingDomainItemProvider;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.emf.edit.provider.IItemStyledLabelProvider;
+import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.IStructuredItemContentProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.ItemProviderAdapter;
@@ -50,7 +52,7 @@ import com.humanfactor.emf.vernacular.edit.Presentation.Partitioning;
  */
 public class FeatureGroup extends ItemProviderAdapter
 		implements IEditingDomainItemProvider, ITreeItemContentProvider, IStructuredItemContentProvider,
-		IItemLabelProvider {
+		IItemLabelProvider, IItemStyledLabelProvider {
 
 	private final PresentationAdapterFactory factory;
 	private final EObject owner;
@@ -170,15 +172,25 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	@Override
 	public String getText(Object object) {
+		StyledString label = factory.getGroupLabel(this);
+		if (label != null) {
+			return label.getString();
+		}
 		Grouping grouping = getGrouping();
 		return grouping != null && grouping.isGrouped() ? grouping.groupLabel()
 				: DisplayNames.groupLabel(reference);
 	}
 
 	@Override
+	public Object getStyledText(Object object) {
+		StyledString label = factory.getGroupLabel(this);
+		return label != null ? label : new StyledString(getText(object));
+	}
+
+	@Override
 	public Object getImage(Object object) {
 		Object image = factory.getPresentation().getGroupImage(reference);
-		return image != null ? image : icon("group.png");
+		return factory.getGroupImage(this, image != null ? image : icon("group.png"));
 	}
 
 	@Override

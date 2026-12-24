@@ -426,3 +426,17 @@ class Parser {
     return new Error(`Label template "${this.#text}" for ${this.#eClass.name}: ${problem}`);
   }
 }
+
+/** Whether a group's label is a template: whether it has a brace in it. */
+export function isGroupTemplate(groupLabel: string): boolean {
+  return groupLabel.includes("{");
+}
+
+/**
+ * Compiles a group's label if it is a template, for the class that declares the group's reference, else returns null.
+ *
+ * @throws if the template has a mistake
+ */
+export function groupTemplate(groupLabel: string | null, owner: EClass): LabelTemplate | null {
+  return groupLabel !== null && isGroupTemplate(groupLabel) ? LabelTemplate.compile(groupLabel, owner) : null;
+}

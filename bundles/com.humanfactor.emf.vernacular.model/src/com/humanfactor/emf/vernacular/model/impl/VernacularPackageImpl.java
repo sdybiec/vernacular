@@ -891,6 +891,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EReference getFeatureIcons_Decorators() {
+		return (EReference)featureIconsEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getClassNavigation() {
 		return classNavigationEClass;
 	}
@@ -2749,6 +2759,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(featureIconsEClass, FEATURE_ICONS__ICON);
 		createEAttribute(featureIconsEClass, FEATURE_ICONS__PARTITION_IMAGE);
 		createEReference(featureIconsEClass, FEATURE_ICONS__PARTITION_ICON);
+		createEReference(featureIconsEClass, FEATURE_ICONS__DECORATORS);
 
 		classNavigationEClass = createEClass(CLASS_NAVIGATION);
 		createEAttribute(classNavigationEClass, CLASS_NAVIGATION__HIDDEN);
@@ -3059,6 +3070,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getFeatureIcons_Icon(), this.getIconDesign(), null, "icon", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getFeatureIcons_PartitionImage(), ecorePackage.getEString(), "partitionImage", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getFeatureIcons_PartitionIcon(), this.getIconDesign(), null, "partitionIcon", null, 0, 1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getFeatureIcons_Decorators(), this.getDecoratorSettings(), null, "decorators", null, 0, -1, FeatureIcons.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(classNavigationEClass, ClassNavigation.class, "ClassNavigation", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getClassNavigation_Hidden(), ecorePackage.getEBooleanObject(), "hidden", null, 0, 1, ClassNavigation.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -3579,6 +3591,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The design that the partitions\' image is made from. An image without one was made elsewhere."
 		   });
 		addAnnotation
+		  (getFeatureIcons_Decorators(),
+		   source,
+		   new String[] {
+			   "documentation", "Images drawn in a corner of the reference\'s group node while a condition on the object that has the reference holds."
+		   });
+		addAnnotation
 		  (classNavigationEClass,
 		   source,
 		   new String[] {
@@ -3900,7 +3918,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		  (getGrouping_Label(),
 		   source,
 		   new String[] {
-			   "documentation", "The group node\'s name; the reference\'s name when unset."
+			   "documentation", "The group node\'s name, or a label template on its owner, such as Books ({books#}); the reference\'s name when unset."
 		   });
 		addAnnotation
 		  (enumLanguageEClass,

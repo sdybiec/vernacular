@@ -72,10 +72,10 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	/** The packages of the objects shown so far: only their models' files matter here. */
 	private final Set<org.eclipse.emf.ecore.EPackage> shownPackages = java.util.Collections
 			.synchronizedSet(java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>()));
-	/** For each labelled object, what its template's paths reach. */
-	private final Map<EObject, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
-	/** For each object with a computed icon or decorators, what their paths reach. */
-	private final Map<EObject, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
+	/** For each labelled object or group node, what its template's paths reach. */
+	private final Map<Object, Dependencies.Watch> labelWatches = new IdentityHashMap<>();
+	/** For each object with a computed icon or decorators, and each group node with decorators, what their paths reach. */
+	private final Map<Object, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
 	/** For each value whose place in the tree depends on an order or a filter, what they read. */
 	private final Map<EObject, Dependencies.Watch> treeWatches = new IdentityHashMap<>();
 	/** Filters the user switched, by name; the others are as declared. */
@@ -143,9 +143,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		}
 	}
 
-	/** For each object, the objects whose labels show its label. */
-	private final Map<EObject, Set<EObject>> labelDependents = new IdentityHashMap<>();
-	private final Map<EObject, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
+	/** For each object, the objects and group nodes whose labels show its label. */
+	private final Map<EObject, Set<Object>> labelDependents = new IdentityHashMap<>();
+	private final Map<Object, List<EObject>> showsLabelsOf = new IdentityHashMap<>();
 	private final Set<EObject> rendering = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 
 	public PresentationAdapterFactory(AdapterFactory decoratedAdapterFactory, Presentation presentation) {
@@ -170,7 +170,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		if (shownPackages.stream().noneMatch(shown -> ModelPackages.areRelated(shown, ePackage))) {
 			return;
 		}
-		for (Map<EObject, Dependencies.Watch> watches : List.of(labelWatches, imageWatches, treeWatches)) {
+		for (Map<?, Dependencies.Watch> watches : List.<Map<?, Dependencies.Watch>>of(labelWatches, imageWatches, treeWatches)) {
 			watches.values().forEach(Dependencies.Watch::stop);
 			watches.clear();
 		}
@@ -180,18 +180,23 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	};
 
 	private void refreshAll() {
-		Set<EObject> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
+		Set<Object> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 		shown.addAll(labelWatches.keySet());
 		shown.addAll(imageWatches.keySet());
 		shown.addAll(treeWatches.keySet());
 		Set<EObject> roots = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-		for (EObject object : shown) {
-			fireLabelUpdate(object);
-			roots.add(org.eclipse.emf.ecore.util.EcoreUtil.getRootContainer(object));
+		for (Object node : shown) {
+			fireLabelUpdate(node);
+			roots.add(org.eclipse.emf.ecore.util.EcoreUtil.getRootContainer(ownerOf(node)));
 		}
 		for (EObject root : roots) {
 			fireContentRefresh(root);
 		}
+	}
+
+	/** The object a labelled node is about: itself, or for a group node the object that has its reference. */
+	private static EObject ownerOf(Object node) {
+		return node instanceof FeatureGroup group ? group.getOwner() : (EObject) node;
 	}
 
 	public Presentation getPresentation() {
@@ -527,23 +532,52 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		if (object instanceof EObject eObject) {
 			ComputedImage computed = presentation.getImage(eObject.eClass());
 			List<Decorator> decorators = presentation.getDecorators(eObject.eClass());
-			watchImage(eObject, computed, decorators);
+			watchImage(eObject, eObject, computed, decorators);
 			if (computed != null) {
 				image = computed.imageOf(eObject);
 			}
 			if (image == null) {
 				image = providerImage(object);
 			}
-			List<Decoration> decorations = new ArrayList<>();
-			for (Decorator decorator : decorators) {
-				Decoration decoration = decorator.apply(eObject);
-				if (decoration != null) {
-					decorations.add(decoration);
-				}
-			}
-			return DecoratedImage.decorate(image, decorations);
+			return decorated(image, eObject, decorators);
 		}
 		return providerImage(object);
+	}
+
+	/** An image with the decorations drawn in its corners whose conditions hold for an object. */
+	private static Object decorated(Object image, EObject object, List<Decorator> decorators) {
+		List<Decoration> decorations = new ArrayList<>();
+		for (Decorator decorator : decorators) {
+			Decoration decoration = decorator.apply(object);
+			if (decoration != null) {
+				decorations.add(decoration);
+			}
+		}
+		return DecoratedImage.decorate(image, decorations);
+	}
+
+	/** A group node's icon with its decorations. */
+	Object getGroupImage(FeatureGroup group, Object image) {
+		List<Decorator> decorators = presentation.getGroupDecorators(group.getReference());
+		watchImage(group, group.getOwner(), null, decorators);
+		return decorated(image, group.getOwner(), decorators);
+	}
+
+	/** A group node's label with its styles, if it is a template, else {@code null}. */
+	StyledString getGroupLabel(FeatureGroup group) {
+		ComputedText label = labelOf(group);
+		if (label == null) {
+			return null;
+		}
+		watch(group, group.getOwner(), label);
+		return label.renderStyled(group.getOwner(), this::valueText);
+	}
+
+	/** The computed label of an object or a group node, or {@code null} if it has none. */
+	private ComputedText labelOf(Object node) {
+		return node instanceof FeatureGroup group
+				? presentation.getGroupTemplate(group.getOwner().eClass(), group.getReference())
+				: presentation.getLabel(((EObject) node).eClass());
 	}
 
 	private Object providerImage(Object object) {
@@ -551,8 +585,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		return provider instanceof IItemLabelProvider labels ? labels.getImage(object) : null;
 	}
 
-	private void watchImage(EObject owner, ComputedImage computed, List<Decorator> decorators) {
-		Dependencies.Watch watch = imageWatches.get(owner);
+	private void watchImage(Object node, EObject owner, ComputedImage computed, List<Decorator> decorators) {
+		Dependencies.Watch watch = imageWatches.get(node);
 		if (watch != null) {
 			watch.update();
 			return;
@@ -564,8 +598,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		for (Decorator decorator : decorators) {
 			paths.addAll(decorator.paths());
 		}
-		imageWatches.put(owner, dependencies.watch(owner, paths, () -> ChangeBatches.of(owner)
-				.updateOnce(new LabelUpdate(this, owner), () -> fireLabelUpdate(owner))));
+		imageWatches.put(node, dependencies.watch(owner, paths, () -> ChangeBatches.of(owner)
+				.updateOnce(new LabelUpdate(this, node), () -> fireLabelUpdate(node))));
 	}
 
 	private StyledString computedLabel(Object object) {
@@ -575,7 +609,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			if (label != null && rendering.add(eObject)) {
 				// A label that reaches itself through references uses the plain text the second time.
 				try {
-					watch(eObject, label);
+					watch(eObject, eObject, label);
 					return label.renderStyled(eObject, this::valueText);
 				} finally {
 					rendering.remove(eObject);
@@ -614,11 +648,11 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * @param resourceSet the closing model's resource set
 	 */
 	public void forget(org.eclipse.emf.ecore.resource.ResourceSet resourceSet) {
-		java.util.function.Predicate<EObject> in = object -> {
-			org.eclipse.emf.ecore.resource.Resource resource = object.eResource();
+		java.util.function.Predicate<Object> in = node -> {
+			org.eclipse.emf.ecore.resource.Resource resource = ownerOf(node).eResource();
 			return resource != null && resource.getResourceSet() == resourceSet;
 		};
-		for (Map<EObject, Dependencies.Watch> watches : List.of(labelWatches, imageWatches, treeWatches)) {
+		for (Map<?, Dependencies.Watch> watches : List.<Map<?, Dependencies.Watch>>of(labelWatches, imageWatches, treeWatches)) {
 			watches.entrySet().removeIf(entry -> {
 				if (in.test(entry.getKey())) {
 					entry.getValue().stop();
@@ -668,18 +702,18 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		}
 		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
 				&& viewer.getElement() instanceof EObject element) {
-			Set<EObject> dependents = labelDependents.get(element);
+			Set<Object> dependents = labelDependents.get(element);
 			if (dependents != null) {
-				for (EObject dependent : new ArrayList<>(dependents)) {
-					ChangeBatches.of(dependent).updateOnce(new LabelUpdate(this, dependent),
+				for (Object dependent : new ArrayList<>(dependents)) {
+					ChangeBatches.of(ownerOf(dependent)).updateOnce(new LabelUpdate(this, dependent),
 							() -> fireLabelUpdate(dependent));
 				}
 			}
 		}
 	}
 
-	/** The key of a label update in a batch: one per factory and object. */
-	private record LabelUpdate(PresentationAdapterFactory factory, EObject object) {
+	/** The key of a label update in a batch: one per factory and object or group node. */
+	private record LabelUpdate(PresentationAdapterFactory factory, Object object) {
 		@Override
 		public boolean equals(Object other) {
 			return other instanceof LabelUpdate update && update.factory == factory && update.object == object;
@@ -706,29 +740,29 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	// with the dependency engine; the objects whose own labels it shows are
 	// remembered, so that their label updates reach it too.
 
-	private void watch(EObject owner, ComputedText template) {
-		Dependencies.Watch watch = labelWatches.get(owner);
+	private void watch(Object node, EObject owner, ComputedText template) {
+		Dependencies.Watch watch = labelWatches.get(node);
 		if (watch == null) {
-			labelWatches.put(owner, dependencies.watch(owner, template.getPaths(), () -> {
-				ComputedText current = presentation.getLabel(owner.eClass());
+			labelWatches.put(node, dependencies.watch(owner, template.getPaths(), () -> {
+				ComputedText current = labelOf(node);
 				if (current != null) {
-					showLabelsOf(owner, current);
+					showLabelsOf(node, owner, current);
 				}
-				fireLabelUpdate(owner);
+				fireLabelUpdate(node);
 			}));
 		} else {
 			watch.update();
 		}
-		showLabelsOf(owner, template);
+		showLabelsOf(node, owner, template);
 	}
 
-	/** Remembers the objects whose own labels the owner's label shows. */
-	private void showLabelsOf(EObject owner, ComputedText template) {
-		List<EObject> previous = showsLabelsOf.remove(owner);
+	/** Remembers the objects whose own labels a node's label shows. */
+	private void showLabelsOf(Object node, EObject owner, ComputedText template) {
+		List<EObject> previous = showsLabelsOf.remove(node);
 		if (previous != null) {
 			for (EObject object : previous) {
-				Set<EObject> dependents = labelDependents.get(object);
-				if (dependents != null && dependents.remove(owner) && dependents.isEmpty()) {
+				Set<Object> dependents = labelDependents.get(object);
+				if (dependents != null && dependents.remove(node) && dependents.isEmpty()) {
 					labelDependents.remove(object);
 				}
 			}
@@ -742,8 +776,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			}
 		}
 		for (EObject object : shown) {
-			labelDependents.computeIfAbsent(object, o -> new HashSet<>()).add(owner);
+			labelDependents.computeIfAbsent(object, o -> new HashSet<>()).add(node);
 		}
-		showsLabelsOf.put(owner, shown);
+		showsLabelsOf.put(node, shown);
 	}
 }

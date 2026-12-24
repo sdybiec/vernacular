@@ -137,6 +137,30 @@ test("an empty group can be left out until it shows something", () => {
   assert.equal(Presentation.fromAnnotations().isHidingEmptyGroups(root.eClass()), false, "off by default");
 });
 
+test("a group's label can say what its owner holds, and its icon be decorated while a condition on the owner holds", () => {
+  const books = eClass(ePackage, "Library").getEStructuralFeature("books") as EReference;
+  const presentation = Presentation.fromAnnotations().group(books, "Books[ <counter>({books#})</counter>]")
+    .decorateGroup(books, "any books: no author", "alert.svg", "bottomRight");
+  const navigator = new Navigator(presentation);
+  const { root, writer, book } = library();
+  const group = () => navigator.children({ kind: "object", object: root })[1];
+  assert.equal(nodeLabel(group(), presentation), "Books (0)", "none is a number to show too");
+  assert.equal(presentation.groupDecorationsOf(root, books).size, 0);
+  const emma = book("Emma");
+  assert.equal(nodeLabel(group(), presentation), "Books (1)");
+  assert.deepEqual(presentation.groupSegments(root, books).map(({ text, color }) => [text, color]),
+    [["Books ", undefined], ["(1)", "counter"]]);
+  assert.equal(presentation.groupDecorationsOf(root, books).get("bottomRight")!.image, "alert.svg");
+  assert.deepEqual(navigator.parent(emma)!.kind, "partition");
+  emma.eSet("author", writer("Austen"));
+  assert.equal(presentation.groupDecorationsOf(root, books).size, 0);
+
+  assert.equal(presentation.groupName(root.eClass(), books), "Books", "where there is no object to ask");
+  assert.throws(() => presentation.group(books, "Books ({boks#})"), /boks/);
+  presentation.group(books, "Books [all]");
+  assert.equal(nodeLabel(group(), presentation), "Books [all]", "a name without braces is no template");
+});
+
 test("a filter that is on hides what it matches, and books are ordered by title", () => {
   const presentation = Presentation.fromAnnotations().partition(
     eClass(ePackage, "Library").getEStructuralFeature("books") as EReference,

@@ -11,6 +11,13 @@ books. Shown directly under the library, the two kinds are mixed together. Inter
 domain model.
 
 - `group` on a many-valued containment EReference: `true`, `false`, or the node's name.
+- A name with a brace in it is a [label template](labels.md) on the object that has the reference, so a group can say
+  what it holds: `Books ({books#})`, or `Books[ ({overdueCount} overdue)]`, where `overdueCount` is a derived value of
+  the library. A part in square brackets is left out when a value in it is missing, but zero is a value: to say nothing
+  when no book is overdue, let `overdueCount` be null then. The label refreshes when what it shows changes. New Child
+  menus, which name a group without its objects, use the reference's name for one with a template. In code, it's
+  `presentation.group(LIBRARY__BOOKS, "Books ({books#})")`.
+- A group's icon can have [decorators](icons.md#icons-and-decorators), with conditions on the same object.
 - When a reference doesn't say, its class decides (`groupReferences` on the EClass). Without
   that setting, references are grouped when the class has more than one containment reference
   and at least one of them is many-valued.

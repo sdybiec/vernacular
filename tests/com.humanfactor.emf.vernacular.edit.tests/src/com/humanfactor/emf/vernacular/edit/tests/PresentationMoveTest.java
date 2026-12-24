@@ -231,6 +231,7 @@ class PresentationMoveTest {
 		annotate(product, Presentation.SOURCE, Presentation.IMAGE, "icons/product.png");
 		annotate(product, Presentation.SOURCE, Presentation.DECORATORS,
 				"icons/sale.png when code at bottomRight priority 2");
+		annotate(products, Presentation.SOURCE, Presentation.DECORATORS, "icons/sale.png when any products: code");
 		URI ecore = URI.createFileURI(folder.resolve("model/shop.ecore").toString());
 		Resource resource = new ResourceSetImpl().createResource(ecore);
 		resource.getContents().add(shop);
@@ -238,7 +239,7 @@ class PresentationMoveTest {
 		URI vernacular = URI.createFileURI(folder.resolve("presentation/shop.vernacular").toString());
 
 		PresentationMove.Checked moved = PresentationMove.moveFiles(ecore, vernacular);
-		assertTrue(moved.result().moved().containsAll(List.of("Product: image", "Product: decorators")),
+		assertTrue(moved.result().moved().containsAll(List.of("Product: image", "Product: decorators", "Store.products: decorators")),
 				moved.toString());
 		assertEquals(List.of(), moved.problems());
 		VernacularModel file = (VernacularModel) VernacularFiles.newResourceSet().getResource(vernacular, true)
@@ -251,6 +252,11 @@ class PresentationMoveTest {
 		assertEquals("../model/icons/sale.png", decorator.getImage());
 		assertEquals(com.humanfactor.emf.vernacular.model.Corner.BOTTOM_RIGHT, decorator.getCorner());
 		assertEquals(2, decorator.getPriority());
+		var group = file.getIcons().stream().filter(c -> c.getName().equals("Store")).findFirst().orElseThrow()
+				.getFeatures().get(0);
+		assertEquals("products", group.getName());
+		assertEquals("any products: code", group.getDecorators().get(0).getCondition());
+		assertEquals("../model/icons/sale.png", group.getDecorators().get(0).getImage());
 	}
 
 	@Test

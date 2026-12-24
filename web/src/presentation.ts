@@ -26,7 +26,7 @@ import { items, presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { Decorator, type Corner, type Decoration } from "./decorators.ts";
 import { FileSettings, vernacularFilesRevision, type PartitioningSettings } from "./file.ts";
-import { LabelTemplate, PASSWORD_MASK, type LabelSegment } from "./label.ts";
+import { groupTemplate, isGroupTemplate, LabelTemplate, PASSWORD_MASK, type LabelSegment } from "./label.ts";
 import { humanize } from "./preferences.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
 import { modelClasses } from "./packages.ts";
@@ -127,6 +127,7 @@ export class Presentation {
   readonly #groupLabels = new Map<EReference, string | typeof UNGROUPED | typeof DEFAULT_LABEL>();
   readonly #partitionings = new Map<EReference, Partitioning>();
   readonly #groupImages = new Map<EReference, string>();
+  readonly #groupDecorators = new Map<EReference, Decorator[]>();
   readonly #partitionImages = new Map<EReference, string>();
   readonly #groupingReferences = new Map<EClass, boolean>();
   readonly #hidingEmptyGroups = new Map<EClass, boolean>();
@@ -408,6 +409,34 @@ export class Presentation {
     return this;
   }
 
+  /**
+   * Draws an image in a corner of a many-valued containment reference's group node while a condition on the object
+   * that has the reference holds, such as `any books: overdue`.
+   */
+  decorateGroup(reference: EReference, condition: string, image: string, corner: Corner = "topRight", priority = 0): this {
+    checkGroupable(reference);
+    const decorator = Decorator.when(Condition.parse(reference.eContainingClass!, condition), image, corner, priority);
+    this.#groupDecorators.set(reference, [...(this.#groupDecorators.get(reference) ?? []), decorator]);
+    return this;
+  }
+
+  /** The decorators of a reference's group node, from code, files and annotations. */
+  groupDecoratorsOf(reference: EReference): Decorator[] {
+    const eClass = reference.eContainingClass!;
+    const own = [...(this.#groupDecorators.get(reference) ?? []),
+      ...(this.#file(reference, (s) => s.groupDecoratorsOf(reference)) ?? [])];
+    const annotation = this.#annotation(reference, "decorators");
+    if (annotation !== null) {
+      own.push(...Decorator.parseList(eClass, annotation, (path) => resolve(eClass, path)));
+    }
+    return own;
+  }
+
+  /** The decorations drawn on a group node's icon under an object, as {@link decorationsOf} chooses them. */
+  groupDecorationsOf(owner: EObject, reference: EReference): Map<Corner, Decoration> {
+    return decorations(this.groupDecoratorsOf(reference), owner);
+  }
+
   /** The icon URL of a reference's group node, from code or a file, or null. */
   groupImageOf(reference: EReference): string | null {
     return this.#groupImages.get(reference) ?? this.#file(reference, (s) => s.groupImage(reference));
@@ -430,15 +459,7 @@ export class Presentation {
 
   /** The decorations drawn on an object's icon: in each corner, the one with the highest priority that applies. */
   decorationsOf(object: EObject): Map<Corner, Decoration> {
-    const chosen = new Map<Corner, Decoration>();
-    for (const decorator of this.decoratorsOf(object.eClass())) {
-      const decoration = decorator.apply(object);
-      const current = decoration === null ? undefined : chosen.get(decoration.corner);
-      if (decoration !== null && (current === undefined || decoration.priority > current.priority)) {
-        chosen.set(decoration.corner, decoration);
-      }
-    }
-    return chosen;
+    return decorations(this.decoratorsOf(object.eClass()), object);
   }
 
   #ownImage(eClass: EClass): string | ComputedImage | null {
@@ -520,9 +541,13 @@ export class Presentation {
     return own;
   }
 
-  /** Shows a reference's values under a group node; a null label uses the default. */
+  /**
+   * Shows a reference's values under a group node. A label with a brace in it is a template on the object that has the
+   * reference, such as `Books ({books#})`; a null one uses the default.
+   */
   group(reference: EReference, label: string | null = null): this {
     checkGroupable(reference);
+    groupTemplate(label, reference.eContainingClass!);
     this.#groupLabels.set(reference, label ?? DEFAULT_LABEL);
     return this;
   }
@@ -588,6 +613,24 @@ export class Presentation {
   /** How a reference's values are shown under an object of a class, or null if as usual. */
   grouping(eClass: EClass, reference: EReference): Grouping | null {
     return this.groupings(eClass).get(reference) ?? null;
+  }
+
+  /** A group node's label under an object, styled as its template says; empty if the reference isn't grouped. */
+  groupSegments(owner: EObject, reference: EReference): LabelSegment[] {
+    const label = this.grouping(owner.eClass(), reference)?.label ?? null;
+    const template = groupTemplate(label, reference.eContainingClass!);
+    return template !== null
+      ? template.renderStyled(owner, (value) => this.text(value), this.#labelFeatures())
+      : label === null ? [] : [{ text: label }];
+  }
+
+  /**
+   * What to call a reference's group node where there is no room for what its label says of one object: its label, or
+   * for a template the reference's default; null if it isn't grouped.
+   */
+  groupName(eClass: EClass, reference: EReference): string | null {
+    const label = this.grouping(eClass, reference)?.label ?? null;
+    return label !== null && isGroupTemplate(label) ? this.groupLabel(reference) : label;
   }
 
   /** The references arranged other than as usual under an object of a class, in feature order. */
@@ -751,6 +794,19 @@ function cached<K, V>(map: Map<K, V>, key: K, compute: () => V): V {
 
 function mapNull<T, R>(value: T | null, map: (value: T) => R): R | null {
   return value === null ? null : map(value);
+}
+
+/** In each corner, the decoration with the highest priority of those that apply to an object. */
+function decorations(decorators: readonly Decorator[], object: EObject): Map<Corner, Decoration> {
+  const chosen = new Map<Corner, Decoration>();
+  for (const decorator of decorators) {
+    const decoration = decorator.apply(object);
+    const current = decoration === null ? undefined : chosen.get(decoration.corner);
+    if (decoration !== null && (current === undefined || decoration.priority > current.priority)) {
+      chosen.set(decoration.corner, decoration);
+    }
+  }
+  return chosen;
 }
 
 function isGroupable(reference: EReference): boolean {

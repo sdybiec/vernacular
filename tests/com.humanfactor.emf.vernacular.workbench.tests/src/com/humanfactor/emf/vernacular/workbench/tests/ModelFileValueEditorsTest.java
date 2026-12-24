@@ -161,6 +161,12 @@ class ModelFileValueEditorsTest {
 		language.setName("Magazine");
 		assertEquals(List.of(), offered(language, P.getClassLanguage_Label(), "{"), "not a class");
 
+		EObject items = add(entry(P.getVernacularModel_Navigation(), P.getClassNavigation(), "Shop"),
+				P.getClassNavigation_Features(), P.getFeatureNavigation());
+		EObject grouping = VernacularFactory.eINSTANCE.createGrouping();
+		items.eSet(P.getFeatureNavigation_Grouping(), grouping);
+		assertEquals(List.of("{items}", "{items#}"), offered(grouping, P.getGrouping_Label(), "{i"), "a group's label is about its owner");
+
 		ClassEntry icons = entry(P.getVernacularModel_Icons(), P.getClassIcons(), "Book");
 		EObject decorator = add(icons, P.getClassIcons_Decorators(), P.getDecoratorSettings());
 		assertEquals(List.of("no sequel"), offered(decorator, P.getDecoratorSettings_Condition(), "no s").stream()

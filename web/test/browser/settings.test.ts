@@ -129,6 +129,33 @@ test("an empty group comes with its first object, made from its owner's menu", a
   await rows.filter({ hasText: /^.?Books$/ }).waitFor();
 });
 
+test("a group shows its label's styles and decorations, which follow its owner", async () => {
+  const page = await librarianPage();
+  assert.deepEqual(await change(page,
+    ["      <references>writers</references>", "      <references>writers</references>\n      <references>books</references>"],
+    ['<features name="books" order="title">', '<features name="books" order="title">\n      <grouping label="Books &lt;counter>({books#})&lt;/counter>"/>'],
+    ['partitionImage="icons/Library-books-partition.svg">',
+      'partitionImage="icons/Library-books-partition.svg">\n      <decorators condition="any books: category = Science" image="icons/no-author.svg" corner="bottomRight"/>']), []);
+  // The People tab has two references now, so each has its group node.
+  const group = page.locator("vn-navigator").getByRole("treeitem", { name: /^Books/ });
+  const count = Number(/\((\d+)\)/.exec((await group.locator(".counter").textContent())!)![1]);
+  assert.ok(count > 0);
+  assert.equal(await group.locator("img.decoration.bottomRight").count(), 0, "no book is filed under Science");
+  await group.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: /Title/ }).fill("Beowulf");
+  await dialog.getByRole("button", { name: "Finish" }).click();
+  await group.locator(".counter", { hasText: `(${count + 1})` }).waitFor();
+  await group.click();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("treeitem", { name: "Emma by Austen" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "File Under Science" }).click();
+  await group.locator("img.decoration.bottomRight").waitFor();
+});
+
 test("groups, menu items and tools show their icons, and disabled ones the image made for that or grays", async () => {
   const page = await librarianPage();
   const asked: string[] = [];

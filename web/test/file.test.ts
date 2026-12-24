@@ -300,3 +300,25 @@ test("groups, partitions, actions and diagram tools have images", async () => {
     .replace('  <icons name="Book" image="icons/Book.svg">', '  <icons name="Book">\n    <features name="author" image="icons/a.svg"/>'))),
   /Book\.author: only many-valued containment references have groups and partitions to give an icon/);
 });
+
+test("groups have label templates and decorators, and mistakes in them are reported", async () => {
+  const ePackage = await libraryPackage();
+  const file = (label: string, condition: string) => librarian(librarianText("model/library.vernacular")
+    .replace('<features name="books" order="title">', `$&\n      <grouping label="${label}"/>`)
+    .replace(/<features name="books" image="[^>]*>/, `$&\n      <decorators condition="${condition}" image="icons/no-author.svg"/>`));
+  try {
+    await loadVernacularFiles(ePackage, file("Books ({books#})", "any books: no author"));
+    const books = feature("Library", "books", ePackage) as EReference;
+    const presentation = Presentation.fromAnnotations();
+    assert.equal(presentation.grouping(books.eContainingClass!, books)!.label, "Books ({books#})");
+    assert.deepEqual(presentation.groupDecoratorsOf(books).map((each) => each.decoration.image),
+      [new URL("icons/no-author.svg", LIBRARIAN_FILE).href]);
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+  await assert.rejects(loadVernacularFiles(ePackage, file("Books ({boks#})", "any books: no autor")), (e: Error) => {
+    assert.match(e.message, /Library\.books's group label: .*boks/);
+    assert.match(e.message, /Library\.books's group's decorator 'any books: no autor': /);
+    return true;
+  });
+});

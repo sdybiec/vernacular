@@ -20,7 +20,9 @@ import { nodeLabel, type GroupNode, type NavigatorTab, type PartitionNode, type 
 import type { Presentation } from "../presentation.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { DocumentChange, NewChild } from "../document.ts";
-import { attempt, el, menuItemContent, moveIndex, objectLabel, plainIcon, VernacularElement } from "./base.ts";
+import {
+  attempt, decoratedIcon, el, menuItemContent, moveIndex, objectLabel, plainIcon, styledText, VernacularElement,
+} from "./base.ts";
 import { cutSelection, deleteSelection } from "./delete.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
@@ -58,8 +60,15 @@ export function nodeKey(node: TreeNode): string {
 
 /** A group's or partition's label, after its icon if it has one. */
 function arrangedLabel(node: GroupNode | PartitionNode, presentation: Presentation): HTMLElement {
+  if (node.kind === "group") {
+    const text = styledText(presentation.groupSegments(node.owner, node.reference));
+    const image = presentation.groupImageOf(node.reference);
+    const decorations = presentation.groupDecorationsOf(node.owner, node.reference);
+    return image === null && decorations.size === 0 ? text
+      : el("span", { class: "label" }, decorations.size === 0 ? plainIcon(image!) : decoratedIcon(image, decorations), text);
+  }
   const text = el("span", {}, nodeLabel(node, presentation));
-  const image = node.kind === "group" ? presentation.groupImageOf(node.reference) : presentation.partitionImageOf(node.reference);
+  const image = presentation.partitionImageOf(node.reference);
   return image === null ? text : el("span", { class: "label" }, plainIcon(image), text);
 }
 

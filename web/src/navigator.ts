@@ -30,6 +30,7 @@ export interface GroupNode {
   readonly kind: "group";
   readonly owner: EObject;
   readonly reference: EReference;
+  /** Its label as plain text, with what a template shows of the owner. */
   readonly label: string;
 }
 
@@ -166,7 +167,7 @@ export class Navigator {
         return partition;
       }
       if (grouping.label !== null) {
-        return { kind: "group", owner, reference, label: grouping.label };
+        return this.#group(owner, reference);
       }
     }
     return objectNode(owner);
@@ -181,6 +182,11 @@ export class Navigator {
     return this.presentation.isHidingEmptyGroups(owner.eClass()) && this.shownValues(owner, reference).length === 0;
   }
 
+  #group(owner: EObject, reference: EReference): GroupNode {
+    const label = this.presentation.groupSegments(owner, reference).map((segment) => segment.text).join("");
+    return { kind: "group", owner, reference, label };
+  }
+
   #arrange(owner: EObject, references: readonly EReference[]): TreeNode[] {
     const arranged: TreeNode[] = [];
     for (const reference of references) {
@@ -190,7 +196,7 @@ export class Navigator {
       const grouping = this.#grouping(owner, reference);
       if (grouping?.label != null) {
         if (!this.#isLeftOut(owner, reference)) {
-          arranged.push({ kind: "group", owner, reference, label: grouping.label });
+          arranged.push(this.#group(owner, reference));
         }
       } else {
         arranged.push(...this.#nodes(owner, reference, grouping));

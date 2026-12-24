@@ -2049,7 +2049,7 @@ concern.
 |---|---|---|---|
 | **Domain** (read-only) | What there is to present: packages, classes, features, enums | None: the application's Ecore model | |
 | **Language** | What things are called | `ClassLanguage`, `FeatureLanguage`, `EnumLanguage` | `label`, `tooltip`, `displayName`, `pluralName`, `description`, literals |
-| **Icons** | What things look like | `ClassIcons` | `image`, `decorators`; stage 32's designs and palette |
+| **Icons** | What things look like | `ClassIcons` | `image`, `decorators`, also of a reference's group; stage 32's designs and palette |
 | **Navigation** | How users find things | `ClassNavigation`, `FeatureNavigation` | `tabs`, `showRoot`, `filters`, `hidden`, `groupReferences`, `hideEmptyGroups`; `grouping`, `partitioning`, `order` |
 | **Forms** | How things are filled in | `ClassForms`, `FeatureForms` | `wizard`, `form`; `editor`, `readOnlyWhen` |
 | **Tables** | How lists are shown | `ClassTables` | `columns`, `treeColumns` |
@@ -2438,11 +2438,15 @@ to create the first object:
 - **Empty groups can be hidden** (built). `ClassNavigation` gains `hideEmptyGroups`, inherited by subclasses and off by
   default. A group appears with its first object, and goes when a filter hides its last one. While something is dragged
   that a hidden group would take, dropping it on the owner adds it there.
-- **Group labels can say what they hold.** A group's `label` becomes a template on its owner, such as
+- **Group labels can say what they hold** (built). A group's `label` becomes a template on its owner, such as
   `Books ({books#})` or `Books[ ({overdueCount} overdue)]`, where `overdueCount` is a derived value of the
-  library. It needs no new syntax, and it refreshes as labels do. A label without braces means what it does now.
-- **Decorators on groups.** `FeatureNavigation` gains `decorators`, with conditions on the owner, for the group's node:
-  `any books: overdue`. A partition has no object of its own to ask, so partitions get neither.
+  library. It needs no new syntax, and it refreshes as labels do. A label without braces means what it did. Zero is a
+  value, so a derived count that should say nothing when there are none is null then. New Child menus, which name a
+  group apart from any object, use the reference's name instead of a template.
+- **Decorators on groups** (built). `FeatureIcons` gains `decorators`, beside the group's image, with conditions on the
+  owner, for the group's node: `any books: overdue`. They are in the icons context rather than in navigation, since they
+  are what the group looks like, as a class's decorators are. A partition has no object of its own to ask, so partitions
+  get neither.
 
 **The Navigator Designer** shows the application's navigator on the preview's sample or document, live:
 

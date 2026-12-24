@@ -59,6 +59,20 @@ Conditions without logic are declared:
 - `any loans: overdue`: some object a path reaches meets one of the conditions above, so a
   library can show that one of its books has a problem.
 
+**A group node** has decorators too, as `decorators` of the reference in the model file or as an annotation on it. Their
+conditions are about the object that has the reference, so this marks a library's Books while one of them has no author:
+
+```xml
+<icons name="Library">
+  <features name="books" image="icons/Library-books.svg">
+    <decorators condition="any books: no author" image="icons/no-author.svg" corner="bottomRight"/>
+  </features>
+</icons>
+```
+
+In code, it's `presentation.decorateGroup(LIBRARY__BOOKS, "any books: no author", icon, Corner.BOTTOM_RIGHT, 0)`. A
+partition has no object of its own to ask, so partitions have neither decorators nor label templates.
+
 Paths are model paths, so `author.name`, `^.open` and `books*` work too, and icons refresh
 when anything on them changes. In the Vernacular model file:
 

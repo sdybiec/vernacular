@@ -171,6 +171,14 @@ class FileRenamesTest {
 		diagrams(file, "Shelf").getDiagrams().add(diagram);
 		FeatureNavigation books = featureNavigation(file, "Shelf", "books");
 		books.setOrder("pageCount descending");
+		books.setGrouping(FILES.createGrouping());
+		books.getGrouping().setLabel("pageCount ({books.pageCount})");
+		DecoratorSettings lengthy = FILES.createDecoratorSettings();
+		lengthy.setCondition("any books: pageCount");
+		var shown = FILES.createFeatureIcons();
+		shown.setName("books");
+		shown.getDecorators().add(lengthy);
+		icons(file, "Shelf").getFeatures().add(shown);
 
 		FileRenames.apply(file, library, mapping());
 
@@ -179,6 +187,8 @@ class FileRenamesTest {
 		assertEquals("Author", node.getType());
 		assertEquals("Author", edge.getSource());
 		assertEquals("pages descending", books.getOrder());
+		assertEquals("pageCount ({books.pages})", books.getGrouping().getLabel());
+		assertEquals("any books: pages", lengthy.getCondition());
 	}
 
 	@Test

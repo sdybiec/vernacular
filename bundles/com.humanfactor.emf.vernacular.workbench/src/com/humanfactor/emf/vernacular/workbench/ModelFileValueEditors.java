@@ -66,6 +66,7 @@ public final class ModelFileValueEditors {
 		ValueEditors editors = ValueEditors.fromAnnotations();
 		assist(editors, P.getClassLanguage_Label(), ModelFileValueEditors::template);
 		assist(editors, P.getClassLanguage_Tooltip(), ModelFileValueEditors::template);
+		assist(editors, P.getGrouping_Label(), ModelFileValueEditors::template);
 		for (EStructuralFeature condition : List.of(P.getDecoratorSettings_Condition(), P.getFilterSettings_Condition(),
 				P.getActionSettings_Condition(), P.getFeatureForms_ReadOnlyWhen(), P.getWizardPage_Condition(),
 				P.getSection_Condition(), P.getField_Condition(), P.getField_EnabledWhen(),

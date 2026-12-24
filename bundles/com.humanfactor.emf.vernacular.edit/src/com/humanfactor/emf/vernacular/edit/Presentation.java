@@ -56,7 +56,12 @@ import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
  * out while its reference has nothing to show. Subclasses inherit it.</li>
  * <li>on a many-valued containment EReference, {@code group}: {@code true} to
  * show its values under a group node named after the reference, the group
- * node's name, or {@code false} for no group node.</li>
+ * node's name, or {@code false} for no group node. A name with a brace in it is
+ * a {@link LabelTemplate} on the object that has the reference, such as
+ * <code>Books (&#123;books#&#125;)</code>.</li>
+ * <li>on a many-valued containment EReference, {@code decorators}: images drawn
+ * in the corners of its group node, as for a class, with conditions on the
+ * object that has the reference.</li>
  * <li>on a many-valued containment EReference, {@code partition}:
  * {@code none} (the default), {@code size:N} or just {@code N} (runs of at most
  * N values, once there are more than N), or {@code classifier:ID} (a
@@ -95,8 +100,9 @@ public class Presentation {
 	/**
 	 * How a containment reference's values are arranged in a tree.
 	 *
-	 * @param groupLabel   the group node's name, or {@code null} for no group
-	 *                     node
+	 * @param groupLabel   the group node's name, or the source of its {@linkplain
+	 *                     Presentation#getGroupTemplate template}; {@code null}
+	 *                     for no group node
 	 * @param partitioning how to split the values into partition nodes
 	 */
 	public record Grouping(String groupLabel, Partitioning partitioning) {
@@ -213,6 +219,10 @@ public class Presentation {
 	private final Map<EReference, String> groupLabels = new HashMap<>();
 	private final Map<EReference, Partitioning> partitionings = new HashMap<>();
 	private final Map<EReference, Object> groupImages = new HashMap<>();
+	private final Map<EReference, List<Decorator>> groupDecorators = new HashMap<>();
+	private final Map<EReference, List<Decorator>> compiledGroupDecorators = new HashMap<>();
+	/** The templates of the group labels that are one. */
+	private final Map<EClass, Map<EReference, LabelTemplate>> groupTemplates = new HashMap<>();
 	private final Map<EReference, Object> partitionImages = new HashMap<>();
 	private final Map<EClass, Boolean> groupingReferences = new HashMap<>();
 	private final Map<EClass, Boolean> hidingEmptyGroups = new HashMap<>();
@@ -320,11 +330,15 @@ public class Presentation {
 	/**
 	 * Shows a many-valued containment reference's values under a group node.
 	 *
-	 * @param label the group node's name, or {@code null} for
+	 * @param label the group node's name; or, with a brace in it, a
+	 *              {@link LabelTemplate} on the object that has the reference,
+	 *              such as <code>Books (&#123;books#&#125;)</code>; or {@code null} for
 	 *              {@link DisplayNames#groupLabel the reference's default}
+	 * @throws IllegalArgumentException if a template has a mistake
 	 */
 	public Presentation group(EReference reference, String label) {
 		checkGroupable(reference);
+		groupTemplate(label, reference.getEContainingClass());
 		groupLabels.put(reference, label != null ? label : DEFAULT_LABEL);
 		return changed();
 	}
@@ -390,6 +404,84 @@ public class Presentation {
 		return this;
 	}
 
+	/**
+	 * Draws an image in a corner of a many-valued containment reference's group
+	 * node while a condition on the object that has the reference holds, such as
+	 * {@code "any books: overdue"}.
+	 */
+	public Presentation decorateGroup(EReference reference, String condition, Object image, Corner corner, int priority) {
+		return decorateGroup(reference, Decorator.when(Condition.parse(reference.getEContainingClass(), condition), image,
+				corner, priority));
+	}
+
+	/** Adds a decorator to a many-valued containment reference's group node. */
+	public Presentation decorateGroup(EReference reference, Decorator decorator) {
+		checkGroupable(reference);
+		groupDecorators.computeIfAbsent(reference, each -> new java.util.ArrayList<>())
+				.add(Objects.requireNonNull(decorator));
+		compiledGroupDecorators.clear();
+		return this;
+	}
+
+	/** Returns the decorators of a reference's group node, from code, files and annotations. */
+	public List<Decorator> getGroupDecorators(EReference reference) {
+		followFiles();
+		return compiledGroupDecorators.computeIfAbsent(reference, each -> {
+			List<Decorator> all = new java.util.ArrayList<>(groupDecorators.getOrDefault(each, List.of()));
+			List<Decorator> file = fileSettings(each, s -> s.getGroupDecorators(each));
+			if (file != null) {
+				all.addAll(file);
+			}
+			String annotation = annotation(each, DECORATORS);
+			if (annotation != null) {
+				all.addAll(Decorator.parseList(each.getEContainingClass(), annotation, path -> resolve(each, path)));
+			}
+			return List.copyOf(all);
+		});
+	}
+
+	/** Whether a group's label is a template: whether it has a brace in it. */
+	public static boolean isTemplate(String groupLabel) {
+		return groupLabel != null && groupLabel.indexOf('{') >= 0;
+	}
+
+	/**
+	 * Compiles a group's label if it {@linkplain #isTemplate is a template}, else
+	 * returns {@code null}.
+	 *
+	 * @param owner the class that declares the group's reference
+	 * @throws IllegalArgumentException if the template has a mistake
+	 */
+	public static LabelTemplate groupTemplate(String groupLabel, EClass owner) {
+		return isTemplate(groupLabel) ? LabelTemplate.compile(groupLabel, owner) : null;
+	}
+
+	/**
+	 * Returns the template of the label of a reference's group node under an
+	 * object of a class, or {@code null} if its label is a plain name or it has no
+	 * group node.
+	 */
+	public LabelTemplate getGroupTemplate(EClass eClass, EReference reference) {
+		Grouping grouping = getGrouping(eClass, reference);
+		if (grouping == null || !isTemplate(grouping.groupLabel())) {
+			return null;
+		}
+		return groupTemplates.computeIfAbsent(eClass, each -> new HashMap<>()).computeIfAbsent(reference,
+				each -> groupTemplate(grouping.groupLabel(), each.getEContainingClass()));
+	}
+
+	/**
+	 * Returns what to call a reference's group node where there is no room for
+	 * what its label says of one object: its label, or for a template the
+	 * reference's {@linkplain DisplayNames#groupLabel default}; {@code null} if it
+	 * has no group node.
+	 */
+	public String getGroupName(EClass eClass, EReference reference) {
+		Grouping grouping = getGrouping(eClass, reference);
+		return grouping == null ? null
+				: isTemplate(grouping.groupLabel()) ? DisplayNames.groupLabel(reference) : grouping.groupLabel();
+	}
+
 	/** The icon of a reference's group node, from code or a file, or {@code null} for the usual one. */
 	public Object getGroupImage(EReference reference) {
 		Object image = groupImages.get(reference);
@@ -425,6 +517,7 @@ public class Presentation {
 
 	private Presentation changed() {
 		resolvedGroupings.clear();
+		groupTemplates.clear();
 		return this;
 	}
 
@@ -659,7 +752,7 @@ public class Presentation {
 		if (now != revision) {
 			revision = now;
 			for (Map<?, ?> made : List.<Map<?, ?>>of(compiled, compiledTooltips, compiledImages, compiledDecorators, compiledOrders,
-					compiledReadOnly, compiledFilters, resolvedGroupings)) {
+					compiledReadOnly, compiledFilters, resolvedGroupings, compiledGroupDecorators, groupTemplates)) {
 				made.clear();
 			}
 		}
@@ -944,9 +1037,9 @@ public class Presentation {
 	}
 
 	/** Resolves an image path in an annotation against the model's file. */
-	private static Object resolve(EClass eClass, String path) {
+	private static Object resolve(org.eclipse.emf.ecore.EModelElement element, String path) {
 		org.eclipse.emf.common.util.URI uri = org.eclipse.emf.common.util.URI.createURI(path.strip());
-		org.eclipse.emf.ecore.resource.Resource resource = eClass.eResource();
+		org.eclipse.emf.ecore.resource.Resource resource = element.eResource();
 		if (uri.isRelative() && resource != null && resource.getURI() != null && !resource.getURI().isRelative()) {
 			uri = uri.resolve(resource.getURI());
 		}

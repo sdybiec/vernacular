@@ -24,6 +24,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.model.ClassActions;
 import com.humanfactor.emf.vernacular.model.ClassDiagrams;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -39,6 +40,7 @@ import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
@@ -152,6 +154,12 @@ public final class FileRenames {
 		for (DecoratorSettings decorator : entry.getDecorators()) {
 			text(entry.getName() + ".decorators", decorator::getCondition, decorator::setCondition, Kind.CONDITION);
 		}
+		for (FeatureIcons feature : entry.getFeatures()) {
+			for (DecoratorSettings decorator : feature.getDecorators()) {
+				text(entry.getName() + "." + feature.getName() + ".decorators", decorator::getCondition,
+						decorator::setCondition, Kind.CONDITION);
+			}
+		}
 		names(entry, entry.getFeatures());
 	}
 
@@ -166,6 +174,9 @@ public final class FileRenames {
 		for (FeatureNavigation feature : entry.getFeatures()) {
 			String inFeature = where + "." + feature.getName();
 			order(inFeature + ".order", feature);
+			if (feature.getGrouping() != null && Presentation.isTemplate(feature.getGrouping().getLabel())) {
+				text(inFeature + ".grouping", feature.getGrouping()::getLabel, feature.getGrouping()::setLabel, Kind.TEMPLATE);
+			}
 			if (feature.getPartitioning() instanceof ClassifiedPartitions classified) {
 				text(inFeature + ".partitioning", classified::getClassifier, classified::setClassifier, Kind.PATH);
 			}

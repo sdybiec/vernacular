@@ -16,6 +16,8 @@
 import type { EObject } from "@emf-sapwood/core";
 
 import type { DocumentChange, VernacularDocument } from "../document.ts";
+import type { Corner, Decoration } from "../decorators.ts";
+import type { LabelSegment } from "../label.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { Severity } from "../validation.ts";
 import { decorationsOf } from "../offline.ts";
@@ -201,6 +203,29 @@ export function el<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+/** An icon, or the space for one, with decorations in its corners. */
+export function decoratedIcon(image: string | null, decorations: ReadonlyMap<Corner, Decoration>): HTMLElement {
+  const icon = el("span", { class: "icon", "aria-hidden": "true" });
+  if (image !== null) {
+    icon.append(el("img", { src: image, alt: "" }));
+  }
+  for (const [corner, decoration] of decorations) {
+    icon.append(el("img", { class: `decoration ${corner}`, src: decoration.image, alt: "" }));
+  }
+  return icon;
+}
+
+/** A label's text with its styles. */
+export function styledText(segments: readonly LabelSegment[]): HTMLElement {
+  const text = el("span");
+  for (const segment of segments) {
+    const classes = [segment.bold ? "bold" : "", segment.italic ? "italic" : "", segment.color ?? ""]
+      .filter((each) => each !== "").join(" ");
+    text.append(classes === "" ? segment.text : el("span", { class: classes }, segment.text));
+  }
+  return text;
+}
+
 /** An object's icon, decorations and styled label, as the navigator, tables and problems show it. */
 export function objectLabel(model: VernacularDocument, object: EObject): HTMLElement {
   const presentation = model.presentation;
@@ -208,22 +233,9 @@ export function objectLabel(model: VernacularDocument, object: EObject): HTMLEle
   const image = presentation.imageOf(object);
   const decorations = decorationsOf(model, object);
   if (image !== null || decorations.size > 0) {
-    const icon = el("span", { class: "icon", "aria-hidden": "true" });
-    if (image !== null) {
-      icon.append(el("img", { src: image, alt: "" }));
-    }
-    for (const [corner, decoration] of decorations) {
-      icon.append(el("img", { class: `decoration ${corner}`, src: decoration.image, alt: "" }));
-    }
-    label.append(icon);
+    label.append(decoratedIcon(image, decorations));
   }
-  const text = el("span");
-  for (const segment of presentation.labelSegments(object)) {
-    const classes = [segment.bold ? "bold" : "", segment.italic ? "italic" : "", segment.color ?? ""]
-      .filter((each) => each !== "").join(" ");
-    text.append(classes === "" ? segment.text : el("span", { class: classes }, segment.text));
-  }
-  label.append(text);
+  label.append(styledText(presentation.labelSegments(object)));
   const tooltip = presentation.tooltipText(object);
   if (tooltip !== null) {
     label.title = tooltip;
