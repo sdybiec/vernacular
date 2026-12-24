@@ -35,6 +35,12 @@
             category="com.humanfactor.emf.vernacular"
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.PaletteView"/>
+      <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.library"
+            name="Vernacular Icon Library"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.IconLibraryView"/>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective

@@ -25,6 +25,7 @@
   <language name="ShapeDesign" label="{kind}[ &lt;qualifier>{fill}&lt;/qualifier>]"/>
   <language name="FigureDesign" label="[{text}][{figure}]"/>
   <language name="BadgeDesign" label="{figure}[ &lt;qualifier>{corner}&lt;/qualifier>]"/>
+  <language name="LibraryIcon" label="{path}[ &lt;qualifier>{license}&lt;/qualifier>]"/>
   <language name="FilterSettings" label="{name}[ &lt;qualifier>when {condition}&lt;/qualifier>]"/>
   <language name="ActionSettings" label="{label}[ &lt;qualifier>{values}&lt;/qualifier>]"/>
   <language name="PreferenceSettings" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]"/>

@@ -99,6 +99,7 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.PALETTE: return createPalette();
 			case VernacularPackage.PALETTE_COLOR: return createPaletteColor();
 			case VernacularPackage.ICON_DESIGN: return createIconDesign();
+			case VernacularPackage.LIBRARY_ICON: return createLibraryIcon();
 			case VernacularPackage.SHAPE_DESIGN: return createShapeDesign();
 			case VernacularPackage.FIGURE_DESIGN: return createFigureDesign();
 			case VernacularPackage.BADGE_DESIGN: return createBadgeDesign();
@@ -548,6 +549,17 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public IconDesign createIconDesign() {
 		IconDesignImpl iconDesign = new IconDesignImpl();
 		return iconDesign;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public LibraryIcon createLibraryIcon() {
+		LibraryIconImpl libraryIcon = new LibraryIconImpl();
+		return libraryIcon;
 	}
 
 	/**

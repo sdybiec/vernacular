@@ -37,6 +37,7 @@ import org.eclipse.swt.widgets.Composite;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.IconDesign;
@@ -48,6 +49,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
 final class IconDesignPane {
 
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
+	private static final String LIBRARY = "Library";
 	private static final String GRAY = "#808080";
 	private static final String FIRST_BADGE = "fontawesome/star";
 
@@ -56,6 +58,7 @@ final class IconDesignPane {
 	private final List<Part> parts;
 	private ModelDocument document;
 	private IconDesign design;
+	private boolean fromLibrary;
 	private String name = "";
 	private List<String> colors = List.of();
 
@@ -66,7 +69,8 @@ final class IconDesignPane {
 		Part shape = new Part("Shape", P.getIconDesign_Shape(), null, this::newShape);
 		Part figure = new Part("Figure", P.getIconDesign_Figure(), P.getFigureDesign_Figure(), this::newFigure);
 		Part badges = new Part("Badge", P.getIconDesign_Badges(), P.getBadgeDesign_Figure(), this::newBadge);
-		parts = List.of(shape, figure, badges, new Part("Margin", null, null, null));
+		parts = List.of(shape, figure, badges, new Part("Margin", null, null, null),
+				new Part(LIBRARY, P.getIconDesign_Library(), null, null));
 		folder.setSelection(0);
 	}
 
@@ -82,15 +86,32 @@ final class IconDesignPane {
 		name = newName == null ? "" : newName;
 		colors = newColors;
 		parts.forEach(Part::update);
+		boolean library = design != null && design.getLibrary() != null;
+		if (library != fromLibrary) {
+			fromLibrary = library;
+			folder.setSelection(library ? parts.size() - 1 : 0);
+		}
 	}
 
-	private EObject newShape() {
+	/** Has a drawing made here in place of a library's icon, with an image of its own. */
+	private void drawInstead() {
+		IconHolder holder = IconHolder.of(design);
+		IconDesign drawn = VernacularFactory.eINSTANCE.createIconDesign();
+		drawn.setShape(newShape());
+		drawn.setFigure(newFigure());
+		CompoundCommand command = new CompoundCommand("Draw Instead");
+		command.append(SetCommand.create(document.getEditingDomain(), holder.settings(), holder.image(), SetCommand.UNSET_VALUE));
+		command.append(SetCommand.create(document.getEditingDomain(), holder.settings(), holder.design(), drawn));
+		execute.accept(command);
+	}
+
+	private ShapeDesign newShape() {
 		ShapeDesign shape = VernacularFactory.eINSTANCE.createShapeDesign();
 		shape.setFill(colors.isEmpty() ? GRAY : colors.getFirst());
 		return shape;
 	}
 
-	private EObject newFigure() {
+	private FigureDesign newFigure() {
 		FigureDesign figure = VernacularFactory.eINSTANCE.createFigureDesign();
 		String letter = name.replaceAll("[^A-Za-z0-9]", "");
 		figure.setText(letter.isEmpty() ? "A" : letter.substring(0, 1).toUpperCase(Locale.ROOT));
@@ -153,13 +174,14 @@ final class IconDesignPane {
 						update();
 					});
 				}
-				add = button(buttons, "Add " + title, () -> {
+				add = create == null ? null : button(buttons, "Add " + title, () -> {
 					index = parts().size();
 					EObject part = create.get();
 					execute.accept(reference.isMany() ? AddCommand.create(domain(), design, reference, part)
 							: SetCommand.create(domain(), design, reference, part));
 				});
-				remove = button(buttons, "Remove " + title, () -> execute
+				remove = create == null ? button(buttons, "Draw Instead", IconDesignPane.this::drawInstead)
+						: button(buttons, "Remove " + title, () -> execute
 						.accept(reference.isMany() ? RemoveCommand.create(domain(), design, reference, shown())
 								: SetCommand.create(domain(), design, reference, SetCommand.UNSET_VALUE)));
 				choose = picture == null ? null : button(buttons, "Choose Picture...", this::choosePicture);
@@ -168,7 +190,9 @@ final class IconDesignPane {
 			form = new ObjectFormPane(area) {
 				@Override
 				protected String getNothingShown() {
-					return design == null ? "" : "The design has no " + title.toLowerCase(Locale.ROOT) + ".";
+					return design == null ? ""
+							: title.equals(LIBRARY) ? "The icon isn't from a library. The Icon Library view has icons to use instead."
+							: design.getLibrary() != null ? "The icon is from a library." : "The design has no " + title.toLowerCase(Locale.ROOT) + ".";
 				}
 			};
 			GridDataFactory.fillDefaults().grab(true, true).applyTo(form.getControl());
@@ -218,7 +242,9 @@ final class IconDesignPane {
 				several.getParent().layout(true, true);
 			}
 			if (add != null) {
-				add.setEnabled(design != null && (all.isEmpty() || reference.isMany()));
+				add.setEnabled(design != null && design.getLibrary() == null && (all.isEmpty() || reference.isMany()));
+			}
+			if (remove != null) {
 				remove.setEnabled(!all.isEmpty());
 			}
 			if (choose != null) {

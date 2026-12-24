@@ -112,6 +112,7 @@ design is a shape with letters or a picture on it:
 | `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY` |
 | `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too |
 | `margin` | The space around the shape, as a percentage |
+| `library` | In place of all of the above, for an icon from an [icon library](workbench.md#the-icon-library): its `path` in the library, its `source` and its `license`. The image is a copy |
 
 Colors are names from the `palette`, or `#rrggbb`. The workbench's
 [palette view](workbench.md#the-palette) generates palettes and shows which colors are hard to tell apart. Run time reads only `image`: a design does
@@ -155,6 +156,25 @@ over an SVG file that it didn't make.
     icons.addDesigns();
     icons.save();
     ```
+
+### Icons from a library
+
+An icon that somebody else drew can be used too. The workbench's
+[icon library](workbench.md#the-icon-library) copies it into the `icons` folder and records where it comes from:
+
+```xml
+<icons name="Loan" image="icons/calendar.svg">
+  <icon>
+    <library path="font-awesome/objects/calendar.svg" source="Font Awesome 4.6" license="OFL-1.1"/>
+  </icon>
+</icons>
+```
+
+The generator leaves the image alone. It writes `icons/icon-licenses.txt`, which lists each such icon with
+its source and license, so you can ship it with the application.
+
+In code, `IconLibrary` reads a folder of SVG icons and its registry, and `IconSet.addImage` and
+`IconSet.use` give something one of its icons.
 
 ### Keeping them current
 

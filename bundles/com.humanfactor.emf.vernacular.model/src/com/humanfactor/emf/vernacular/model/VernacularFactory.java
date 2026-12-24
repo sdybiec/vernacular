@@ -344,6 +344,15 @@ public interface VernacularFactory extends EFactory {
 	IconDesign createIconDesign();
 
 	/**
+	 * Returns a new object of class '<em>Library Icon</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Library Icon</em>'.
+	 * @generated
+	 */
+	LibraryIcon createLibraryIcon();
+
+	/**
 	 * Returns a new object of class '<em>Shape Design</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

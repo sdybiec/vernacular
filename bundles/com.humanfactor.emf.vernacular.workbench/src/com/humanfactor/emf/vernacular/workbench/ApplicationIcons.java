@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.workbench;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -28,6 +29,8 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconProblem;
 import com.humanfactor.emf.vernacular.icons.IconSet;
+import com.humanfactor.emf.vernacular.icons.IconTarget;
+import com.humanfactor.emf.vernacular.icons.LibraryEntry;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.IconDesign;
@@ -85,13 +88,30 @@ public final class ApplicationIcons {
 		return canReset(design) ? change(application, "Reset Icon", design) : UnexecutableCommand.INSTANCE;
 	}
 
+	/**
+	 * Copies an icon from a library into the folder of the application's icons,
+	 * and returns a command that gives it to something. Undoing the command leaves
+	 * the copy.
+	 *
+	 * @throws IOException if the icon can't be read or copied
+	 */
+	public static Command use(Application application, IconTarget target, LibraryEntry icon) throws IOException {
+		String svg = icon.getSvg();
+		if (svg == null) {
+			throw new IOException(icon.getPath() + " can't be read, or isn't an SVG drawing");
+		}
+		String image = of(application).addImage(target.file(), icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1,
+				icon.getPath().length() - ".svg".length()), svg);
+		return change(application, "Use Library Icon", () -> of(application).use(target, icon.toLibraryIcon(), image));
+	}
+
 	private static Command change(Application application, String text, IconDesign reset) {
 		if (reset == null && !of(application).needsDesigns()) {
 			return UnexecutableCommand.INSTANCE;
 		}
 		return change(application, text, () -> {
 			if (reset != null) {
-				reset.setGenerated(true);
+				of(application).reset(reset);
 			}
 			of(application).addDesigns();
 		});
@@ -121,8 +141,8 @@ public final class ApplicationIcons {
 	/**
 	 * Checks the icon designs of an open model file, and all else in it with
 	 * another check. An image that isn't there yet is no problem when saving will
-	 * make it from its design, nor when the design can't be drawn, which is
-	 * reported itself.
+	 * make it from its design, nor when the design can't be drawn or its library
+	 * icon is missing, which is reported itself.
 	 *
 	 * @param settings the check of model files, which knows nothing of designs
 	 */
@@ -139,10 +159,11 @@ public final class ApplicationIcons {
 				IconHolder holder = holder(icons, problem.getObject(), problem.getFeature());
 				URI image = holder == null ? null : icons.imageOf(holder);
 				return image != null
-						&& (images.containsKey(image) || !icons.problems(holder.getDesign()).isEmpty());
+						&& (images.containsKey(image) || holder.getDesign().getLibrary() != null || !icons.problems(holder.getDesign()).isEmpty());
 			});
 			List<IconProblem> found = new ArrayList<>(icons.findProblems());
 			found.addAll(icons.findLookalikes());
+			found.addAll(icons.findUnlicensed());
 			for (IconProblem problem : found) {
 				if (EcoreUtil.getRootContainer(problem.object()) == root) {
 					problems.add(new RuleDiagnostic(Diagnostic.WARNING, RULE_ID, problem.message(), problem.object(), null));

@@ -273,6 +273,12 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/shape"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/figure"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/badges"/>
+      <genFeatures property="None" children="true" createChild="false" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/library"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//LibraryIcon">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LibraryIcon/path"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LibraryIcon/source"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//LibraryIcon/license"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ShapeDesign">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/kind"/>

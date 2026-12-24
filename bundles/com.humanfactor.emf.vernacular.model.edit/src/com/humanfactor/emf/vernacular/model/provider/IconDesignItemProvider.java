@@ -135,6 +135,7 @@ public class IconDesignItemProvider
 			childrenFeatures.add(VernacularPackage.Literals.ICON_DESIGN__SHAPE);
 			childrenFeatures.add(VernacularPackage.Literals.ICON_DESIGN__FIGURE);
 			childrenFeatures.add(VernacularPackage.Literals.ICON_DESIGN__BADGES);
+			childrenFeatures.add(VernacularPackage.Literals.ICON_DESIGN__LIBRARY);
 		}
 		return childrenFeatures;
 	}
@@ -195,6 +196,7 @@ public class IconDesignItemProvider
 			case VernacularPackage.ICON_DESIGN__SHAPE:
 			case VernacularPackage.ICON_DESIGN__FIGURE:
 			case VernacularPackage.ICON_DESIGN__BADGES:
+			case VernacularPackage.ICON_DESIGN__LIBRARY:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
 				return;
 		}

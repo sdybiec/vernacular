@@ -2647,13 +2647,22 @@ public interface VernacularPackage extends EPackage {
 	int ICON_DESIGN__BADGES = 4;
 
 	/**
+	 * The feature id for the '<em><b>Library</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__LIBRARY = 5;
+
+	/**
 	 * The number of structural features of the '<em>Icon Design</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int ICON_DESIGN_FEATURE_COUNT = 5;
+	int ICON_DESIGN_FEATURE_COUNT = 6;
 
 	/**
 	 * The number of operations of the '<em>Icon Design</em>' class.
@@ -2665,6 +2674,61 @@ public interface VernacularPackage extends EPackage {
 	int ICON_DESIGN_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.LibraryIconImpl <em>Library Icon</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.LibraryIconImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLibraryIcon()
+	 * @generated
+	 */
+	int LIBRARY_ICON = 39;
+
+	/**
+	 * The feature id for the '<em><b>Path</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LIBRARY_ICON__PATH = 0;
+
+	/**
+	 * The feature id for the '<em><b>Source</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LIBRARY_ICON__SOURCE = 1;
+
+	/**
+	 * The feature id for the '<em><b>License</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LIBRARY_ICON__LICENSE = 2;
+
+	/**
+	 * The number of structural features of the '<em>Library Icon</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LIBRARY_ICON_FEATURE_COUNT = 3;
+
+	/**
+	 * The number of operations of the '<em>Library Icon</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LIBRARY_ICON_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl <em>Shape Design</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2672,7 +2736,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getShapeDesign()
 	 * @generated
 	 */
-	int SHAPE_DESIGN = 39;
+	int SHAPE_DESIGN = 40;
 
 	/**
 	 * The feature id for the '<em><b>Kind</b></em>' attribute.
@@ -2763,7 +2827,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureDesign()
 	 * @generated
 	 */
-	int FIGURE_DESIGN = 40;
+	int FIGURE_DESIGN = 41;
 
 	/**
 	 * The feature id for the '<em><b>Text</b></em>' attribute.
@@ -2854,7 +2918,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getBadgeDesign()
 	 * @generated
 	 */
-	int BADGE_DESIGN = 41;
+	int BADGE_DESIGN = 42;
 
 	/**
 	 * The feature id for the '<em><b>Corner</b></em>' attribute.
@@ -2909,7 +2973,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 42;
+	int CORNER = 43;
 
 
 	/**
@@ -2920,7 +2984,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 43;
+	int PREFERENCE_KIND = 44;
 
 
 	/**
@@ -2931,7 +2995,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
 	 * @generated
 	 */
-	int DIAGRAM_LAYOUT = 44;
+	int DIAGRAM_LAYOUT = 45;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
@@ -2941,7 +3005,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
 	 * @generated
 	 */
-	int NODE_SHAPE = 45;
+	int NODE_SHAPE = 46;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.LineStyle <em>Line Style</em>}' enum.
@@ -2951,7 +3015,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
 	 * @generated
 	 */
-	int LINE_STYLE = 46;
+	int LINE_STYLE = 47;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
@@ -2961,7 +3025,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
 	 * @generated
 	 */
-	int ARROW_STYLE = 47;
+	int ARROW_STYLE = 48;
 
 
 	/**
@@ -2972,7 +3036,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconShape()
 	 * @generated
 	 */
-	int ICON_SHAPE = 48;
+	int ICON_SHAPE = 49;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}' enum.
@@ -2982,7 +3046,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureFont()
 	 * @generated
 	 */
-	int FIGURE_FONT = 49;
+	int FIGURE_FONT = 50;
 
 
 	/**
@@ -4971,6 +5035,60 @@ public interface VernacularPackage extends EPackage {
 	EReference getIconDesign_Badges();
 
 	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.IconDesign#getLibrary <em>Library</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Library</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#getLibrary()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EReference getIconDesign_Library();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.LibraryIcon <em>Library Icon</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Library Icon</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LibraryIcon
+	 * @generated
+	 */
+	EClass getLibraryIcon();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LibraryIcon#getPath <em>Path</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Path</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LibraryIcon#getPath()
+	 * @see #getLibraryIcon()
+	 * @generated
+	 */
+	EAttribute getLibraryIcon_Path();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LibraryIcon#getSource <em>Source</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Source</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LibraryIcon#getSource()
+	 * @see #getLibraryIcon()
+	 * @generated
+	 */
+	EAttribute getLibraryIcon_Source();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.LibraryIcon#getLicense <em>License</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>License</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.LibraryIcon#getLicense()
+	 * @see #getLibraryIcon()
+	 * @generated
+	 */
+	EAttribute getLibraryIcon_License();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ShapeDesign <em>Shape Design</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -6839,6 +6957,48 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference ICON_DESIGN__BADGES = eINSTANCE.getIconDesign_Badges();
+
+		/**
+		 * The meta object literal for the '<em><b>Library</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ICON_DESIGN__LIBRARY = eINSTANCE.getIconDesign_Library();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.LibraryIconImpl <em>Library Icon</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.LibraryIconImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLibraryIcon()
+		 * @generated
+		 */
+		EClass LIBRARY_ICON = eINSTANCE.getLibraryIcon();
+
+		/**
+		 * The meta object literal for the '<em><b>Path</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LIBRARY_ICON__PATH = eINSTANCE.getLibraryIcon_Path();
+
+		/**
+		 * The meta object literal for the '<em><b>Source</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LIBRARY_ICON__SOURCE = eINSTANCE.getLibraryIcon_Source();
+
+		/**
+		 * The meta object literal for the '<em><b>License</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute LIBRARY_ICON__LICENSE = eINSTANCE.getLibraryIcon_License();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl <em>Shape Design</em>}' class.

@@ -64,6 +64,12 @@ final class IconColors {
 		List<String> found = new ArrayList<>();
 		ShapeDesign shape = design.getShape();
 		FigureDesign figure = design.getFigure();
+		if (design.getLibrary() != null) {
+			if (shape != null || figure != null || !design.getBadges().isEmpty()) {
+				found.add("is an icon from a library, but has a shape, a figure or badges too");
+			}
+			return found;
+		}
 		if (shape == null && figure == null) {
 			found.add("has neither a shape nor a figure");
 		}

@@ -535,7 +535,7 @@ application's palette, and SVG icons written into the application. The design is
 | ✅ | Images and icon designs for groups, partitions, object actions and diagram tools, on the desktop and in the browser, and the `-disabled` images where something is shown disabled |
 | ✅ | The icon designer, the workbench's editor for a model file's icon designs |
 | ✅ | The palette editor and its checks |
-| | The icon library view, and assigning library icons |
+| ✅ | The icon library view, and assigning library icons |
 | | Librarian with a designed icon set, and the documentation |
 
 ## Decisions

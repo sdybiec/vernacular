@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.workbench.ui.tests
 Require-Bundle: com.humanfactor.emf.vernacular.workbench.ui,
  com.humanfactor.emf.vernacular.workbench,
+ com.humanfactor.emf.vernacular.icons,
  com.humanfactor.emf.vernacular.model.edit,
  com.humanfactor.emf.vernacular.file.ui,
  com.humanfactor.emf.vernacular.app.ui,
@@ -21,4 +22,5 @@ Require-Bundle: com.humanfactor.emf.vernacular.workbench.ui,
  org.eclipse.ui.ide,
  org.eclipse.ui.ide.application;resolution:=optional
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
- org.junit.jupiter.api.function;version="[5.10.0,6.0.0)"
+ org.junit.jupiter.api.function;version="[5.10.0,6.0.0)",
+ org.junit.jupiter.api.io;version="[5.10.0,6.0.0)"
