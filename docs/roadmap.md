@@ -538,7 +538,7 @@ application's palette, and SVG icons written into the application. The design is
 | ✅ | The icon library view, and assigning library icons |
 | ✅ | Librarian with a designed icon set, and the documentation |
 
-## Stage 33: The workbench: forms and wizards
+## Stage 33: The workbench: forms and wizards (done)
 
 Goal: arrange a class's form and new-object wizard on the form itself, and close what stages 31 and 32 left
 open. The design is in [customization.md](customization.md#stage-33-forms-and-wizards).
