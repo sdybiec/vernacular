@@ -2493,7 +2493,7 @@ decorators of a group for each of the library's lists.
 workbench edits the annotations in the project's `.ecore`, not the model file, and the generator and the browser go
 on reading one place.
 
-**Conditions as rules.** Declared rules check one feature. A class can also declare rules that a whole object must
+**Conditions as rules** (built). Declared rules check one feature. A class can also declare rules that a whole object must
 meet, in the condition language of decorators, filters and forms. For a library whose books can be anthologies:
 
 ```xml
@@ -2521,13 +2521,14 @@ meet, in the condition language of decorators, filters and forms. For a library 
   `com.humanfactor.emf.vernacular.expression`, which needs only EMF's core, so that a server can validate without EMF.Edit.
   They were in `com.humanfactor.emf.vernacular.edit`, which re-exports the new bundle. `Condition.parse` reads a condition that
   can't use preferences, as rules can't; `Preferences.condition` reads one that can use the application's.
-- **Rechecking what a rule reads.** `ValidationTracker` checks a changed object and its container again. A rule that reads
+- **Rechecking what a rule reads** (built). `ValidationTracker` checks a changed object and its container again. A rule that reads
   `author.name`, or anything further away, would go stale, so the tracker follows a declared rule's paths with the
-  dependency engine, as labels do. The browser's `ProblemTracker` does the same. Rules in code can name their paths too.
+  dependency engine, as labels do. Rules in code can name their paths too, with `reading`. The browser needs none of this:
+  its documents check the whole model after each command.
 
 **Both platforms, and the generator.** `ModelRules` reads the new rules in Java and TypeScript, and the validation
-generator writes them. The agreement report lists each rule's problems on Librarian's sample, so the platforms can't differ
-unnoticed. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
+generator writes them. The agreement report lists each rule's problems on Librarian's sample, and the mistakes in wrong ones, so
+the platforms can't differ unnoticed. Until the generator writes conditions, it reports them. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
 still refuses any.
 
 **The rules editor**

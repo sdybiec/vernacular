@@ -186,13 +186,14 @@ A team adds them to its build as a ModelForge execution:
    edit code: keep those in an execution of their own, with `projectTypes`. List one factory to
    run only that generator.
 2. **`generatorClasspath`** is where ModelForge loads the generators from: the jars of
-   `com.humanfactor.emf.vernacular.validation.codegen`, `com.humanfactor.emf.vernacular.app.codegen` and
-   `com.humanfactor.emf.vernacular.validation` (the validation generator reads the model's rules with it), taken
+   `com.humanfactor.emf.vernacular.validation.codegen`, `com.humanfactor.emf.vernacular.app.codegen`,
+   `com.humanfactor.emf.vernacular.validation` and `com.humanfactor.emf.vernacular.expression` (the validation
+   generator reads the model's rules with these two), taken
    from the `plugins` folder of a build of Vernacular's p2 repository
    (`releng/com.humanfactor.emf.vernacular.repository/target/repository`), renamed without their versions here.
-   The application generator loads the validation generator's classes, so list all three even
+   The application generator loads the validation generator's classes, so list all four even
    to run it alone. The icons generator also needs the bundles `com.humanfactor.emf.vernacular.icons`,
-   `com.humanfactor.emf.vernacular.edit`, `com.humanfactor.emf.vernacular.expression` and `com.humanfactor.emf.vernacular.model`.
+   `com.humanfactor.emf.vernacular.edit` and `com.humanfactor.emf.vernacular.model`.
 3. **`customProjectTypes`** sends each generator's plug-in to a folder. `name` is the
    generator's project type; `workspaceDirectory` is the project the GenModel names for it (by
    default the model plug-in's directory followed by `.validation`, `.app` or `.web`, or the

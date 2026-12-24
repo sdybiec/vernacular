@@ -41,6 +41,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
+import com.humanfactor.emf.vernacular.validation.Rule;
 import com.humanfactor.emf.vernacular.validation.Rules;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
@@ -109,6 +110,36 @@ class DocumentValidationTest {
 		document.open(file("a.library"));
 		EObject reopened = m.books(document.getRoot()).get(0);
 		assertEquals(Diagnostic.ERROR, tracker.getSeverity(reopened), "the reopened model is validated too");
+	}
+
+	@Test
+	void aCommandRechecksRulesThatReadWhatItChangedOnce() {
+		AtomicInteger checks = new AtomicInteger();
+		document.enableValidation(new VernacularValidator(new ValidatorRegistry().register(ClassValidator.of(m.book,
+				Rule.<EObject>of("book.author", (book, problems) -> {
+					checks.incrementAndGet();
+					EObject author = (EObject) book.eGet(m.bookAuthor);
+					if (author != null && " ".equals(author.eGet(m.writerName))) {
+						problems.error("Name the author.", m.bookAuthor);
+					}
+				}).reading(m.book, "author.name")))));
+		ValidationTracker tracker = document.getValidation().getTracker();
+		document.createNew(file("a.library"));
+		EditingDomain domain = document.getEditingDomain();
+		EObject jane = m.newWriter("Jane");
+		EObject emma = m.newBook("Emma");
+		emma.eSet(m.bookAuthor, jane);
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), m.libraryWriters, jane));
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), m.libraryBooks, emma));
+		checks.set(0);
+		org.eclipse.emf.common.command.CompoundCommand twice = new org.eclipse.emf.common.command.CompoundCommand();
+		twice.append(SetCommand.create(domain, jane, m.writerName, "J"));
+		twice.append(SetCommand.create(domain, jane, m.writerName, " "));
+		domain.getCommandStack().execute(twice);
+		assertEquals(1, checks.get());
+		assertEquals(Diagnostic.ERROR, tracker.getSeverity(emma));
+		domain.getCommandStack().undo();
+		assertEquals(Diagnostic.OK, tracker.getSeverity(emma));
 	}
 
 	@Test

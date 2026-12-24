@@ -64,6 +64,41 @@ Error |  | name | Name must not be blank.
 Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
 Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
 Error |  | title | Title must not be blank.
+# Declared rules
+library.Book.title.notBlank
+- Error |  | title | Title must not be blank.
+library.Book.isbn.pattern
+- Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
+library.Book.pages.range
+- Warning | Persuasion by Jane Austen | pages | Pages: 0 is not from 10 to 1,000.
+- Warning | On the Origin of Species by Charles Darwin | pages | Pages: 20,000 is not from 10 to 1,000.
+- Warning | Pride and Prejudice by Jane Austen | pages | Pages: 0 is not from 10 to 1,000.
+- Warning | Anonymous | pages | Pages: 0 is not from 10 to 1,000.
+- Warning | Anonymous | pages | Pages: 0 is not from 10 to 1,000.
+library.Book.authorKnown
+- Warning | Anonymous | author | Choose who wrote 'Anonymous'.
+- Warning |  | author | Choose who wrote 'Book'.
+library.Book.authorNamed
+library.Book.shelved
+library.Writer.published
+- Info |  | - | Writer has no book with an ISBN and pages.
+! Writer.name: min and max apply only to numeric attributes.
+! Writer.bookCount: min.message and max.message are about one rule, and differ.
+library.Library.name.notBlank
+library.Library.stocked
+! Library.name: unknown validation key 'notBlank.colour'. Known keys: max, message, min, notBlank, pattern, severity, uniqueBy.
+! Library.name: there is no pattern for pattern.message.
+! Library.books: uniqueBy.message '{title} is there twice.' has a '{' that no number follows; its arguments are {0} and so on.
+! Library.quiet: Condition 'not $loud' for Library: preferences can't be read here.
+! Library.silent: needs silent.message, to say what to do about it.
+! Library.popular: Condition 'visitors' for Library: Library has no feature 'visitors'.
+! Library.stocked: unknown setting 'colour'. A rule's settings: message, severity, feature.
+! Library: named.message 'Name the {library}.' has a '{' that no number follows; its arguments are {0} and so on.
+! Library.named2: Library has no feature 'title' to show the problem on.
+! Library: graded.severity must be error, warning or info, not 'bad'.
+! Library: 'message' on a class needs its rule's name first, as in 'known.message'.
+! Library: 'two-words' can't be a rule's name; use letters, digits and '_'.
+! Library.lost: there is no rule 'lost' for lost.message.
 # Find
 4 matches for "austen"
 - Jane Austen | Label

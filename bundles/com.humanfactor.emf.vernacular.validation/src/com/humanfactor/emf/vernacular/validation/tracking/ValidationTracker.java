@@ -25,6 +25,7 @@ import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -33,6 +34,9 @@ import org.eclipse.emf.ecore.util.EContentAdapter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.InternalEList;
 
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 
 /**
@@ -46,13 +50,15 @@ import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
  * <p>
  * After each change the tracker revalidates only what the change can affect:
  * the changed object, its container (whose rules often compare siblings, such
- * as unique names) and any objects added. Severity changes then travel up the
+ * as unique names), any objects added, and the objects whose rules read what
+ * changed along their {@linkplain #setPaths paths}. Severity changes then travel up the
  * containment tree and stop as soon as an ancestor's severity is unchanged.
  * <p>
  * Wrap a compound change in {@link #runDeferred(Runnable)} to validate each
  * affected object once, after the whole change.
  * <p>
- * The tracker never resolves proxies and is not thread-safe: use it from the
+ * The tracker itself resolves no proxies, but rules, and the paths they read,
+ * may. It is not thread-safe: use it from the
  * thread that changes the model, normally the UI thread.
  */
 public final class ValidationTracker {
@@ -64,6 +70,8 @@ public final class ValidationTracker {
 		/** Both. */
 		Diagnostic diagnostic = Diagnostic.OK_INSTANCE;
 		int severity = Diagnostic.OK;
+		/** Watches what the object's rules read beyond it, or {@code null}. */
+		Dependencies.Watch watch;
 
 		Diagnostic combined() {
 			if (fromModel.isEmpty()) {
@@ -93,6 +101,10 @@ public final class ValidationTracker {
 	private final Set<EObject> pending = Collections.newSetFromMap(new java.util.LinkedHashMap<>());
 	private Function<Notification, Collection<EObject>> dependents = ValidationTracker::containerOfNotifier;
 	private Function<EObject, List<RuleDiagnostic>> modelCheck;
+	private Function<EClass, List<ModelPath>> paths = eClass -> List.of();
+	private final Dependencies dependencies = new Dependencies();
+	/** The objects to validate at the end of the batch of changes, for what changed along their paths. */
+	private final Set<EObject> stale = Collections.newSetFromMap(new java.util.LinkedHashMap<>());
 	/** By root, the objects its last whole-model check reported problems on. */
 	private final Map<EObject, List<EObject>> reported = new IdentityHashMap<>();
 	private int deferDepth;
@@ -200,6 +212,17 @@ public final class ValidationTracker {
 	 */
 	public void setModelCheck(Function<EObject, List<RuleDiagnostic>> modelCheck) {
 		this.modelCheck = modelCheck;
+	}
+
+	/**
+	 * Sets the paths that the rules for a class read beyond the object, normally
+	 * {@code vernacularValidator.getRegistry()::getPaths}. An object is
+	 * validated again when anything along them changes, once for each
+	 * {@linkplain ChangeBatches batch} of changes. Set it before tracking
+	 * anything.
+	 */
+	public void setPaths(Function<EClass, List<ModelPath>> paths) {
+		this.paths = Objects.requireNonNull(paths, "paths");
 	}
 
 	/**
@@ -395,7 +418,36 @@ public final class ValidationTracker {
 				}
 			}
 		}
+		for (EObject object : added) {
+			watch(object);
+		}
 		request(added);
+	}
+
+	/** Has an object validated again when what its rules read beyond it changes. */
+	private void watch(EObject object) {
+		Node node = nodes.get(object);
+		if (node == null || node.watch != null) {
+			return;
+		}
+		List<ModelPath> read = paths.apply(object.eClass());
+		if (!read.isEmpty()) {
+			node.watch = dependencies.watch(object, read, () -> changedElsewhere(object));
+		}
+	}
+
+	private void changedElsewhere(EObject object) {
+		if (deferDepth > 0) {
+			pending.add(object);
+			return;
+		}
+		// One change can reach many objects, which are validated together.
+		stale.add(object);
+		ChangeBatches.of(object).update(this, () -> {
+			List<EObject> batch = new ArrayList<>(stale);
+			stale.clear();
+			request(batch);
+		});
 	}
 
 	private void removeSubtree(EObject top) {
@@ -406,6 +458,10 @@ public final class ValidationTracker {
 			Node node = nodes.remove(object);
 			if (node != null) {
 				pending.remove(object);
+				stale.remove(object);
+				if (node.watch != null) {
+					node.watch.stop();
+				}
 				removed.add(object);
 				if (node.diagnostic.getSeverity() != Diagnostic.OK) {
 					fireDiagnosticChanged(object, node.diagnostic, Diagnostic.OK_INSTANCE);

@@ -18,6 +18,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -74,9 +75,7 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
-import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
-import com.humanfactor.emf.vernacular.validation.Rule;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
@@ -265,18 +264,8 @@ public final class ApplicationPreview {
 
 	/** The rules in the model's annotations, without those with mistakes and those about placeholders. */
 	private ValidatorRegistry rules() {
-		ValidatorRegistry registry = new ValidatorRegistry();
-		for (EClass eClass : classes()) {
-			ModelRules.Result result = ModelRules.read(eClass);
-			ruleMistakes.addAll(result.problems());
-			@SuppressWarnings("unchecked")
-			Rule<EObject>[] rules = result.rules().stream().filter(rule -> !placeholders.contains(rule.feature()))
-					.map(ModelRules.Declared::toRule).toArray(Rule[]::new);
-			if (rules.length > 0) {
-				registry.register(ClassValidator.of(eClass, rules));
-			}
-		}
-		return registry;
+		return ModelRules.registry(classes(), rule -> Collections.disjoint(rule.features(), placeholders),
+				ruleMistakes::add);
 	}
 
 	private List<EClass> classes() {

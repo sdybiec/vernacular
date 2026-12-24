@@ -62,7 +62,13 @@ public final class ValidationAnnotations {
 	public static Result read(GenClass genClass) {
 		ModelRules.Result declared = ModelRules.read(genClass.getEcoreClass());
 		List<RuleSpec> rules = new ArrayList<>();
+		List<String> problems = new ArrayList<>(declared.problems());
 		for (ModelRules.Declared rule : declared.rules()) {
+			if (rule.kind() == ModelRules.Kind.CONDITION) {
+				problems.add(genClass.getName() + "." + rule.name()
+						+ ": condition rules aren't generated yet; read the rules with ModelRules to check it.");
+				continue;
+			}
 			GenFeature feature = genFeature(genClass.getGenFeatures(), rule.feature());
 			GenFeature key = null;
 			if (rule.key() != null) {
@@ -71,7 +77,7 @@ public final class ValidationAnnotations {
 			rules.add(new RuleSpec(RuleSpec.Kind.valueOf(rule.kind().name()), feature, SEVERITIES.get(rule.severity()),
 					rule.message(), rule.pattern(), rule.min(), rule.max(), key));
 		}
-		return new Result(List.copyOf(rules), declared.problems());
+		return new Result(List.copyOf(rules), List.copyOf(problems));
 	}
 
 	private static GenFeature genFeature(List<GenFeature> candidates, EStructuralFeature feature) {

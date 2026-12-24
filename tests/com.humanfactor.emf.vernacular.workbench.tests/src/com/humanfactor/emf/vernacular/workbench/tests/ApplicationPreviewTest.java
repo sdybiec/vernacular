@@ -303,6 +303,7 @@ class ApplicationPreviewTest {
 		preview.dispose();
 		rule(item.getEStructuralFeature("name"), "notBlank", "true");
 		rule(item.getEStructuralFeature("title"), "pattern", "never");
+		rule(item, "named", "name", "named.message", "Name it.", "titled", "no title", "titled.message", "Reads a placeholder.");
 		rule(item.getEStructuralFeature("sold"), "min", "1");
 		EcoreUtil.setConstraints(item, List.of("fairPrice"));
 		preview = new ApplicationPreview(shop);

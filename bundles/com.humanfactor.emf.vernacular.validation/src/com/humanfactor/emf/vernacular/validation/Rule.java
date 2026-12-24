@@ -9,10 +9,15 @@
  */
 package com.humanfactor.emf.vernacular.validation;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.function.BiConsumer;
+import java.util.stream.Stream;
 
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * One validation check for objects of type {@code T}.
@@ -43,6 +48,63 @@ public interface Rule<T extends EObject> {
 	 */
 	default String getDescription() {
 		return getId();
+	}
+
+	/**
+	 * Returns the paths the rule reads, each starting at the class it is for. An
+	 * object's rules are checked again when the object or anything in it
+	 * changes; name the paths that lead further, such as {@code author.name}, so
+	 * that they are also checked when what is there changes.
+	 */
+	default List<ModelPath> getPaths() {
+		return List.of();
+	}
+
+	/**
+	 * Returns this rule with the paths it reads, as in
+	 * {@code reading(LibraryPackage.Literals.BOOK, "author.name")}.
+	 *
+	 * @throws IllegalArgumentException if a path is not one from the class
+	 */
+	default Rule<T> reading(EClass eClass, String... paths) {
+		return reading(Stream.of(paths).map(path -> ModelPath.parse(eClass, path)).toList());
+	}
+
+	/** Returns this rule with the {@linkplain #getPaths() paths} it reads. */
+	default Rule<T> reading(List<ModelPath> paths) {
+		Rule<T> rule = this;
+		List<ModelPath> read = List.copyOf(paths);
+		return new Rule<>() {
+			@Override
+			public String getId() {
+				return rule.getId();
+			}
+
+			@Override
+			public String getCategory() {
+				return rule.getCategory();
+			}
+
+			@Override
+			public String getDescription() {
+				return rule.getDescription();
+			}
+
+			@Override
+			public List<ModelPath> getPaths() {
+				return read;
+			}
+
+			@Override
+			public void check(T object, ProblemReporter reporter) {
+				rule.check(object, reporter);
+			}
+
+			@Override
+			public String toString() {
+				return rule.toString();
+			}
+		};
 	}
 
 	/**

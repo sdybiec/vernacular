@@ -10,8 +10,8 @@
 
 /**
  * Validation as the desktop's validation bundle does it: Sapwood's structural checks, rules declared
- * in the validation annotation (notBlank, pattern, min and max, uniqueBy) and rules in code, and a
- * tracker that keeps an object's problems and rolls severities up to its containers.
+ * in the validation annotation (notBlank, pattern, min and max, uniqueBy, and conditions on a class) and
+ * rules in code, and a tracker that keeps an object's problems and rolls severities up to its containers.
  */
 
 import {
@@ -20,16 +20,19 @@ import {
   EDataType,
   EPackage,
   EReference,
+  type EModelElement,
   type EObject,
   type EStructuralFeature,
 } from "@emf-sapwood/core";
 import { Diagnostician, ValidatorRegistry, type Diagnostic } from "@emf-sapwood/validation";
 
-import { annotation, items } from "./annotations.ts";
+import { items } from "./annotations.ts";
+import { Condition } from "./condition.ts";
 import { isEObject } from "./path.ts";
+import { humanize } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 
-/** The source of validation annotations on features. */
+/** The source of validation annotations, on features and classes. */
 export const VALIDATION_SOURCE = "http://www.humanfactor.com/vernacular/validation";
 
 export type Severity = "error" | "warning" | "info";
@@ -218,6 +221,18 @@ export const Rules = {
       });
     });
   },
+
+  /**
+   * Requires a condition to hold for an object. The message, whose `{0}` is the object's label, is required: a
+   * condition doesn't say what to do about it. The problem is shown on `feature`, or on the object if it is null.
+   */
+  holds(id: string, condition: Condition, feature: EStructuralFeature | null, severity: Severity, message: string): Rule {
+    return Rule.of(id, "Consistency", `Requires ${condition.source}.`, (object, reporter) => {
+      if (!condition.test(object)) {
+        reporter.report(severity, formatMessage(message, reporter.objectLabel(object)), feature);
+      }
+    });
+  },
 };
 
 /** Rules for classes; an object is checked by its class's rules and its supertypes'. */
@@ -260,6 +275,10 @@ export class RuleRegistry {
 }
 
 const KEYS = ["notBlank", "pattern", "min", "max", "uniqueBy", "severity", "message"];
+/** The feature keys that declare a rule, which can have a severity and message of its own. */
+const FEATURE_RULES = ["notBlank", "pattern", "min", "max", "uniqueBy"];
+const CLASS_SETTINGS = ["message", "severity", "feature"];
+const RULE_NAME = /^[\p{L}_][\p{L}\p{N}_]*$/u;
 const SEVERITIES: Record<string, Severity> = { error: "error", warning: "warning", info: "info" };
 const NUMERIC = /^(byte|short|int|long|float|double|java\.lang\.(Byte|Short|Integer|Long|Float|Double)|java\.math\.Big(Decimal|Integer))$/;
 
@@ -289,16 +308,20 @@ export const ModelRules = {
     return registry;
   },
 
-  /** The rules a class's own features declare, and what is wrong with any declaration. */
+  /**
+   * The rules a class's own features declare, then the class's own, and what is wrong with any declaration. A rule
+   * with a mistake is left out.
+   */
   read(eClass: EClass): { rules: Rule[]; problems: string[] } {
     const rules: Rule[] = [];
     const problems: string[] = [];
     for (const feature of eClass.eStructuralFeatures) {
-      const found = feature.getEAnnotation(VALIDATION_SOURCE);
-      if (found !== null) {
-        const keys = items(found.eGet("details")).map((entry) => String((entry as EObject).eGet("key")));
-        readFeature(feature, (key) => annotation(feature, VALIDATION_SOURCE, key), keys, rules, problems);
+      if (feature.getEAnnotation(VALIDATION_SOURCE) !== null) {
+        readFeature(feature, new Details(`${eClass.name}.${feature.name}`, feature, problems), rules);
       }
+    }
+    if (eClass.getEAnnotation(VALIDATION_SOURCE) !== null) {
+      readClass(eClass, new Details(eClass.name ?? "", eClass, problems), rules);
     }
     return { rules, problems };
   },
@@ -309,87 +332,237 @@ function ruleId(feature: EStructuralFeature, kind: string): string {
   return `${owner.ePackage?.nsPrefix}.${owner.name}.${feature.name}.${kind}`;
 }
 
-function trimmed(text: string | null): string | null {
-  return text === null || text.trim() === "" ? null : text.trim();
-}
-
 function isNumber(text: string | null): boolean {
   return text === null || /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(text);
 }
 
-function readFeature(feature: EStructuralFeature, get: (key: string) => string | null, keys: string[], rules: Rule[],
-  problems: string[]): void {
-  const where = `${feature.eContainingClass?.name}.${feature.name}`;
-  for (const key of keys) {
-    if (!KEYS.includes(key)) {
-      problems.push(`${where}: unknown validation key '${key}'. Known keys: ${[...KEYS].sort().join(", ")}.`);
+/** What stops one rule from being read. */
+class Mistake extends Error {}
+
+/** An annotation's details, in order, and where to report mistakes in them. */
+class Details {
+  readonly where: string;
+  readonly problems: string[];
+  readonly #values = new Map<string, string | null>();
+
+  constructor(where: string, element: EModelElement, problems: string[]) {
+    this.where = where;
+    this.problems = problems;
+    for (const entry of items(element.getEAnnotation(VALIDATION_SOURCE)!.eGet("details"))) {
+      const value = (entry as EObject).eGet("value");
+      this.#values.set(String((entry as EObject).eGet("key")), typeof value === "string" ? value : null);
     }
   }
-  let severity: Severity = "error";
-  const severityText = trimmed(get("severity"));
-  if (severityText !== null) {
-    const known = SEVERITIES[severityText.toLowerCase()];
-    if (known === undefined) {
-      problems.push(`${where}: severity must be error, warning or info, not '${severityText}'.`);
-      return;
-    }
-    severity = known;
+
+  get keys(): string[] {
+    return [...this.#values.keys()];
   }
-  const message = get("message");
-  const notBlank = trimmed(get("notBlank"));
-  if (notBlank !== null) {
-    if (!/^(true|false)$/i.test(notBlank)) {
-      problems.push(`${where}: notBlank must be true or false, not '${notBlank}'.`);
-    } else if (notBlank.toLowerCase() === "true") {
-      if (!(feature instanceof EAttribute) || feature.many) {
-        problems.push(`${where}: notBlank applies only to single-valued attributes.`);
-      } else {
-        rules.push(Rules.notBlank(ruleId(feature, "notBlank"), feature, severity, message));
+
+  has(key: string): boolean {
+    return this.#values.has(key);
+  }
+
+  get(key: string): string | null {
+    return this.#values.get(key) ?? null;
+  }
+
+  trimmed(key: string): string | null {
+    return this.get(key)?.trim() || null;
+  }
+
+  /** Reads one rule, reporting the mistake that stops it, if any. */
+  read(rule: () => void): void {
+    try {
+      rule();
+    } catch (e) {
+      if (!(e instanceof Mistake)) {
+        throw e;
+      }
+      const problem = this.where + e.message;
+      if (!this.problems.includes(problem)) { // a severity or message that several rules share
+        this.problems.push(problem);
       }
     }
   }
-  const pattern = get("pattern");
+
+  /** The key of what one rule says of itself under any of its keys, else of what all of them share. */
+  #keyOf(setting: string, rule: string[]): string {
+    let own: string | null = null;
+    for (const key of rule) {
+      const candidate = `${key}.${setting}`;
+      if (this.trimmed(candidate) === null) {
+        continue;
+      }
+      if (own !== null && this.get(own) !== this.get(candidate)) {
+        throw new Mistake(`: ${own} and ${candidate} are about one rule, and differ.`);
+      }
+      own = candidate;
+    }
+    return own ?? setting;
+  }
+
+  severity(...rule: string[]): Severity {
+    const key = this.#keyOf("severity", rule);
+    const text = this.trimmed(key);
+    if (text === null) {
+      return "error";
+    }
+    const known = SEVERITIES[text.toLowerCase()];
+    if (known === undefined) {
+      throw new Mistake(`: ${key} must be error, warning or info, not '${text}'.`);
+    }
+    return known;
+  }
+
+  message(...rule: string[]): string | null {
+    const key = this.#keyOf("message", rule);
+    const text = this.trimmed(key) === null ? null : this.get(key);
+    if (text !== null && !isMessage(text)) {
+      throw new Mistake(`: ${key} '${text}' has a '{' that no number follows; its arguments are {0} and so on.`);
+    }
+    return text;
+  }
+}
+
+/** Whether each brace that opens outside quotes starts a numbered argument, and ends. */
+function isMessage(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "'") {
+      const end = text.indexOf("'", i + 1);
+      if (end < 0) {
+        return true;
+      }
+      i = end;
+    } else if (text[i] === "{") {
+      const end = text.indexOf("}", i);
+      if (end < 0 || !/^\{\s*\d+\s*[,}]/.test(text.slice(i))) {
+        return false;
+      }
+      i = end;
+    }
+  }
+  return true;
+}
+
+function readClass(eClass: EClass, details: Details, rules: Rule[]): void {
+  for (const key of details.keys) {
+    const dot = key.indexOf(".");
+    if (dot < 0) {
+      details.read(() => rules.push(conditionRule(eClass, key, details)));
+      continue;
+    }
+    const name = key.slice(0, dot);
+    const setting = key.slice(dot + 1);
+    if (!CLASS_SETTINGS.includes(setting)) {
+      details.problems.push(`${details.where}.${name}: unknown setting '${setting}'. A rule's settings: ${
+        CLASS_SETTINGS.join(", ")}.`);
+    } else if (!details.has(name)) {
+      details.problems.push(`${details.where}.${name}: there is no rule '${name}' for ${key}.`);
+    }
+  }
+}
+
+function conditionRule(eClass: EClass, name: string, details: Details): Rule {
+  if (CLASS_SETTINGS.includes(name)) {
+    throw new Mistake(`: '${name}' on a class needs its rule's name first, as in 'known.${name}'.`);
+  }
+  if (!RULE_NAME.test(name)) {
+    throw new Mistake(`: '${name}' can't be a rule's name; use letters, digits and '_'.`);
+  }
+  let condition: Condition;
+  try {
+    condition = Condition.parse(eClass, details.get(name) ?? "", false);
+  } catch (e) {
+    throw new Mistake(`.${name}: ${(e as Error).message}.`);
+  }
+  const on = details.trimmed(`${name}.feature`);
+  const feature = on === null ? null : eClass.getEStructuralFeature(on);
+  if (on !== null && feature === null) {
+    throw new Mistake(`.${name}: ${eClass.name} has no feature '${on}' to show the problem on.`);
+  }
+  if (details.trimmed(`${name}.message`) === null) {
+    throw new Mistake(`.${name}: needs ${name}.message, to say what to do about it.`);
+  }
+  return Rules.holds(`${eClass.ePackage?.nsPrefix}.${eClass.name}.${name}`, condition, feature, details.severity(name),
+    details.message(name)!);
+}
+
+function readFeature(feature: EStructuralFeature, details: Details, rules: Rule[]): void {
+  for (const key of details.keys) {
+    const dot = key.indexOf(".");
+    const rule = dot < 0 ? key : key.slice(0, dot);
+    const setting = dot < 0 ? null : key.slice(dot + 1);
+    if (setting === null ? !KEYS.includes(key)
+      : !FEATURE_RULES.includes(rule) || (setting !== "severity" && setting !== "message")) {
+      details.problems.push(`${details.where}: unknown validation key '${key}'. Known keys: ${[...KEYS].sort().join(", ")}.`);
+    } else if (setting !== null && !details.has(rule)) {
+      details.problems.push(`${details.where}: there is no ${rule} for ${key}.`);
+    }
+  }
+  const notBlank = details.trimmed("notBlank");
+  if (notBlank !== null) {
+    details.read(() => {
+      if (!/^(true|false)$/i.test(notBlank)) {
+        throw new Mistake(`: notBlank must be true or false, not '${notBlank}'.`);
+      }
+      if (notBlank.toLowerCase() === "true") {
+        if (!(feature instanceof EAttribute) || feature.many) {
+          throw new Mistake(": notBlank applies only to single-valued attributes.");
+        }
+        rules.push(Rules.notBlank(ruleId(feature, "notBlank"), feature, details.severity("notBlank"),
+          details.message("notBlank")));
+      }
+    });
+  }
+  const pattern = details.get("pattern");
   if (pattern !== null) {
-    if (!(feature instanceof EAttribute)) {
-      problems.push(`${where}: pattern applies only to attributes.`);
-    } else {
+    details.read(() => {
+      if (!(feature instanceof EAttribute)) {
+        throw new Mistake(": pattern applies only to attributes.");
+      }
+      const severity = details.severity("pattern");
+      const message = details.message("pattern");
       try {
         rules.push(Rules.matches(ruleId(feature, "pattern"), feature, pattern, severity, message));
       } catch (e) {
-        problems.push(`${where}: pattern is not a valid regular expression: ${(e as Error).message}.`);
+        throw new Mistake(`: pattern is not a valid regular expression: ${(e as Error).message}.`);
       }
-    }
+    });
   }
-  const min = trimmed(get("min"));
-  const max = trimmed(get("max"));
+  const min = details.trimmed("min");
+  const max = details.trimmed("max");
   if (min !== null || max !== null) {
-    const type = feature instanceof EAttribute ? feature.eAttributeType : null;
-    if (!(type instanceof EDataType) || !NUMERIC.test(type.instanceClassName ?? "")) {
-      problems.push(`${where}: min and max apply only to numeric attributes.`);
-    } else if (!isNumber(min) || !isNumber(max)) {
-      problems.push(`${where}: min and max must be numbers.`);
-    } else if (min !== null && max !== null && Number(min) > Number(max)) {
-      problems.push(`${where}: min ${min} is greater than max ${max}.`);
-    } else {
-      rules.push(Rules.inRange(ruleId(feature, "range"), feature as EAttribute,
-        min === null ? null : Number(min), max === null ? null : Number(max), severity, message));
-    }
+    details.read(() => {
+      const type = feature instanceof EAttribute ? feature.eAttributeType : null;
+      if (!(type instanceof EDataType) || !NUMERIC.test(type.instanceClassName ?? "")) {
+        throw new Mistake(": min and max apply only to numeric attributes.");
+      }
+      if (!isNumber(min) || !isNumber(max)) {
+        throw new Mistake(": min and max must be numbers.");
+      }
+      if (min !== null && max !== null && Number(min) > Number(max)) {
+        throw new Mistake(`: min ${min} is greater than max ${max}.`);
+      }
+      rules.push(Rules.inRange(ruleId(feature, "range"), feature as EAttribute, min === null ? null : Number(min),
+        max === null ? null : Number(max), details.severity("min", "max"), details.message("min", "max")));
+    });
   }
-  const uniqueBy = trimmed(get("uniqueBy"));
+  const uniqueBy = details.trimmed("uniqueBy");
   if (uniqueBy !== null) {
-    if (!(feature instanceof EReference) || !feature.many) {
-      problems.push(`${where}: uniqueBy applies only to many-valued references.`);
-    } else {
+    details.read(() => {
+      if (!(feature instanceof EReference) || !feature.many) {
+        throw new Mistake(": uniqueBy applies only to many-valued references.");
+      }
       const target = feature.eReferenceType;
       const key = target === null ? null : target.getEStructuralFeature(uniqueBy);
       if (!(key instanceof EAttribute) || key.many) {
-        problems.push(`${where}: uniqueBy must name a single-valued attribute of ${
+        throw new Mistake(`: uniqueBy must name a single-valued attribute of ${
           target === null ? "the referenced class" : target.name
         }, not '${uniqueBy}'.`);
-      } else {
-        rules.push(Rules.uniqueBy(ruleId(feature, "unique"), feature, key, severity, message));
       }
-    }
+      rules.push(Rules.uniqueBy(ruleId(feature, "unique"), feature, key, details.severity("uniqueBy"),
+        details.message("uniqueBy")));
+    });
   }
 }
 
@@ -442,7 +615,10 @@ export class Validator {
         report: (severity, message, feature = null) =>
           problems.push({ severity, message, object, feature: feature ?? null, rule: rule.id }),
         label: (feature) => this.presentation.nameOf(feature),
-        objectLabel: (other) => this.presentation.labelText(other),
+        objectLabel: (other) => {
+          const label = this.presentation.labelText(other);
+          return label.trim() === "" ? humanize(other.eClass().name ?? "") : label; // as the desktop's messages
+        },
       };
       try {
         rule.check(object, reporter);
@@ -478,7 +654,8 @@ function collectDiagnostics(diagnostic: Diagnostic, into: Problem[]): void {
 
 /**
  * The problems of a model, kept by object, with each object's severity rolled up from what it
- * contains, as the navigator shows it. Validate again after a change; listeners hear each result.
+ * contains, as the navigator shows it. Validate again after a change, as a document does after each command:
+ * that checks the whole model, so a rule that reads other objects is never out of date. Listeners hear each result.
  */
 export class ProblemTracker {
   readonly validator: Validator;
