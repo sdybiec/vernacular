@@ -11,16 +11,24 @@ package com.humanfactor.emf.vernacular.workbench.ui.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.eclipse.core.resources.IFile;
+import org.eclipse.core.runtime.ILogListener;
+import org.eclipse.core.runtime.IStatus;
+import org.eclipse.core.runtime.Platform;
+import org.eclipse.draw2d.geometry.Point;
 import org.eclipse.emf.common.util.EList;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -28,9 +36,21 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.jface.action.ActionContributionItem;
+import org.eclipse.jface.action.IAction;
+import org.eclipse.jface.action.IContributionItem;
+import org.eclipse.jface.action.IMenuManager;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.PlatformUI;
@@ -54,9 +74,12 @@ class PreviewViewTest extends EditorTestCase {
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
 
 	private PreviewView view;
+	private final List<IStatus> logged = new ArrayList<>();
+	private final ILogListener log = (status, plugin) -> logged.add(status);
 
 	@BeforeEach
 	void showPreview() throws Exception {
+		Platform.addLogListener(log);
 		view = (PreviewView) page().showView(PreviewView.ID);
 		settle();
 	}
@@ -64,6 +87,9 @@ class PreviewViewTest extends EditorTestCase {
 	@AfterEach
 	void hidePreview() {
 		page().hideView(view);
+		settle();
+		Platform.removeLogListener(log);
+		assertEquals(List.of(), logged.stream().filter(status -> status.getException() != null).toList());
 	}
 
 	private static VernacularModel model(ModelFileEditor editor) {
@@ -255,6 +281,191 @@ class PreviewViewTest extends EditorTestCase {
 		settle();
 		assertEquals("Author Writer 1", texts(view.getViewer()).get(0));
 		assertTrue(canType(), "made-up objects can be tried out");
+	}
+
+	private void showHoldings() {
+		((org.eclipse.swt.custom.CTabFolder) view.getViewer().getControl().getParent()).setSelection(1);
+	}
+
+	/** The items the context menu offers now, submenus' as {@code New Child/Book}. */
+	private Map<String, IAction> menu() {
+		MenuManager manager = new MenuManager();
+		view.getMenu().menuAboutToShow(manager);
+		Map<String, IAction> items = new LinkedHashMap<>();
+		collect(manager, "", items);
+		return items;
+	}
+
+	private static void collect(IMenuManager menu, String path, Map<String, IAction> items) {
+		for (IContributionItem item : menu.getItems()) {
+			if (item instanceof IMenuManager submenu) {
+				collect(submenu, path + ((MenuManager) submenu).getMenuText().replace("&", "") + "/", items);
+			} else if (item instanceof ActionContributionItem action) {
+				items.put(path + action.getAction().getText().replace("&", ""), action.getAction());
+			}
+		}
+	}
+
+	@Test
+	void newOpensTheClasssWizardOnTheSample() throws Exception {
+		open(librarian());
+		showHoldings();
+		select("Book");
+		EObject library = view.getPreview().getRoot();
+		List<EObject> before = List.copyOf(library.eContents());
+		IAction book = menu().entrySet().stream().filter(each -> each.getKey().startsWith("New Sibling/"))
+				.filter(each -> each.getKey().contains("Book")).findFirst().orElseThrow().getValue();
+		assertEquals(List.of("Cancel"), runWizard(book, "Cancel"));
+		assertEquals(before, library.eContents());
+		assertEquals(List.of("Finish"), runWizard(book, "Finish"));
+		List<EObject> added = new ArrayList<>(library.eContents());
+		added.removeAll(before);
+		assertEquals(1, added.size());
+		assertSame(added.get(0), view.getForm().getForm().getObject(), "the new object is selected");
+	}
+
+	/** Runs an action that opens a wizard, and presses a button in it; gives the buttons pressed. */
+	private List<String> runWizard(IAction action, String button) {
+		List<String> pressed = new ArrayList<>();
+		Display display = Display.getCurrent();
+		display.timerExec(200, () -> {
+			for (Shell shell : display.getShells()) {
+				if (shell.getData() instanceof WizardDialog dialog) {
+					if (press(shell, button)) {
+						pressed.add(button);
+					} else {
+						dialog.close();
+					}
+				}
+			}
+		});
+		action.run();
+		settle();
+		return pressed;
+	}
+
+	private static boolean press(Composite parent, String text) {
+		for (Control child : parent.getChildren()) {
+			if (child instanceof Button button && button.getText().replace("&", "").equals(text) && button.isEnabled()) {
+				button.notifyListeners(SWT.Selection, null);
+				return true;
+			}
+			if (child instanceof Composite composite && press(composite, text)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@Test
+	void runsActionsThatSetValuesAndListsThoseThatNeedCode() throws Exception {
+		open(librarian());
+		showHoldings();
+		EObject book = null;
+		for (EObject each : view.getPreview().getRoot().eContents()) {
+			if (each.eClass().getName().equals("Book")
+					&& "Fiction".equals(String.valueOf(each.eGet(each.eClass().getEStructuralFeature("category"))))) {
+				book = each;
+			}
+		}
+		view.getViewer().setSelection(new StructuredSelection(book), true);
+		settle();
+		menu().get("File Under Science").run();
+		settle();
+		assertEquals("Science", String.valueOf(book.eGet(book.eClass().getEStructuralFeature("category"))));
+		menu().entrySet().stream().filter(each -> each.getKey().startsWith("Undo")).findFirst().orElseThrow().getValue()
+				.run();
+		settle();
+		assertEquals("Fiction", String.valueOf(book.eGet(book.eClass().getEStructuralFeature("category"))));
+
+		((org.eclipse.swt.custom.CTabFolder) view.getViewer().getControl().getParent()).setSelection(0);
+		select("Writer");
+		IAction addBook = menu().entrySet().stream().filter(each -> each.getKey().startsWith("Not Run in the Preview/"))
+				.findFirst().orElseThrow().getValue();
+		assertFalse(addBook.isEnabled());
+		assertTrue(addBook.getToolTipText().contains("code"), addBook.getToolTipText());
+	}
+
+	@Test
+	void showsTheProblemsOfTheModelsRules() throws Exception {
+		open(librarian());
+		EObject writer = view.getForm().getForm().getObject();
+		EStructuralFeature name = writer.eClass().getEStructuralFeature("name");
+		assertNull(view.getForm().getForm().getProblem(view.getForm().getForm().getField(name)));
+		var before = view.getViewer().getTree().getItem(0).getImage();
+		EditingDomain domain = view.getPreview().getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, writer, name, ""));
+		settle();
+		assertNotNull(view.getForm().getForm().getProblem(view.getForm().getForm().getField(name)));
+		assertNotEquals(before, view.getViewer().getTree().getItem(0).getImage(), "the problem's overlay");
+		domain.getCommandStack().undo();
+		settle();
+		assertNull(view.getForm().getForm().getProblem(view.getForm().getForm().getField(name)));
+		assertEquals(before, view.getViewer().getTree().getItem(0).getImage());
+	}
+
+	@Test
+	void showsTheDiagramOfWhatIsSelectedOrContainsIt() throws Exception {
+		ModelFileEditor editor = open(librarian());
+		assertNull(view.getDiagram(), "it isn't made until its tab shows");
+		view.showDetail(PreviewView.DIAGRAM);
+		settle();
+		assertEquals("Writers and books", view.getDiagram().getDiagram().name());
+		assertSame(view.getPreview().getRoot(), view.getDiagram().getRoot());
+		EObject writer = view.getForm().getForm().getObject();
+		assertEquals(List.of(writer), ((IStructuredSelection) view.getDiagram().getSelectionProvider().getSelection()).toList());
+
+		EObject book = view.getPreview().getRoot().eContents().stream().filter(each -> each.eClass().getName().equals("Book"))
+				.findFirst().orElseThrow();
+		view.getDiagram().getSelectionProvider().setSelection(new StructuredSelection(book));
+		settle();
+		assertSame(book, view.getForm().getForm().getObject(), "the form follows the diagram");
+
+		Point moved = new Point(400, 300);
+		view.getDiagram().move(book, moved);
+		var pane = view.getDiagram();
+		var diagram = model(editor).getDiagrams().get(0).getDiagrams().get(0);
+		var books = diagram.getNodes().get(1);
+		set(editor, books, P.getNodeSettings_Background(), "#102030");
+		assertSame(pane, view.getDiagram(), "it follows the settings");
+		assertEquals(moved, view.getDiagram().getLocation(book));
+		assertEquals(0x10, view.getDiagram().getFigure(book).getBackgroundColor().getRed());
+
+		set(editor, diagram, P.getDiagramSettings_Name(), "Everything");
+		assertEquals("Everything", view.getDiagram().getDiagram().name());
+		EditingDomain domain = editor.getEditingDomain();
+		domain.getCommandStack().execute(RemoveCommand.create(domain, diagram));
+		settle();
+		assertNull(view.getDiagram());
+	}
+
+	@Test
+	void closesWithItsFileWhateverItShows() throws Exception {
+		ModelFileEditor editor = open(librarian());
+		view.showDetail(PreviewView.DIAGRAM);
+		settle();
+		showHoldings();
+		select("Book");
+		((org.eclipse.swt.custom.CTabFolder) view.getViewer().getControl().getParent()).setSelection(0);
+		// As this tab goes, the next one shows the book, whose made-up ISBN is a problem that goes away with the model.
+		page().closeEditor(editor, false);
+		settle();
+		assertNull(view.getPreview());
+		assertNull(view.getForm());
+		assertNull(view.getDiagram());
+	}
+
+	@Test
+	void showsWhatIsLeftAfterADelete() throws Exception {
+		open(librarian());
+		view.showDetail(PreviewView.DIAGRAM);
+		settle();
+		EObject writer = view.getForm().getForm().getObject();
+		EditingDomain domain = view.getPreview().getEditingDomain();
+		domain.getCommandStack().execute(RemoveCommand.create(domain, writer));
+		settle();
+		assertNotSame(writer, view.getForm().getForm().getObject());
+		assertNull(view.getDiagram().getFigure(writer));
 	}
 
 	@Test

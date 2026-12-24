@@ -11,6 +11,7 @@ Bundle-ActivationPolicy: lazy
 Require-Bundle: com.humanfactor.emf.vernacular.workbench;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.model.edit;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.app.ui;bundle-version="[0.1.0,1.0.0)",
+ com.humanfactor.emf.vernacular.diagram.ui;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.validation.ui;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.file.ui;bundle-version="[0.1.0,1.0.0)",
  org.eclipse.core.resources,

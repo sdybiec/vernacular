@@ -2360,10 +2360,12 @@ loose ends come first.
   when an image below their folder changes, or a file beside them, whose palette they may use.
 - **A diagram that closes while it refreshes** (built). A refresh of the diagram editor waits its turn on the
   display thread, and logged a `NullPointerException` when its document had closed by then. It does nothing now.
-- **The preview shows the rest of the application.** New opens a class's wizard on the sample; diagrams and
+- **The preview shows the rest of the application** (built). New opens a class's wizard on the sample; diagrams and
   object actions show; and the rules in the model's annotations run, with their problems on the tree and
   the form. Actions that call an operation, and rules in code, need the application's code, so the preview
-  lists them as not run.
+  lists them as not run. The diagram and its palette are now a `DiagramPane`, which the diagram editor and the
+  preview share, so the workbench requires the diagram bundle, and GEF with it. A rule about a value that code
+  computes isn't checked, since the preview has only a placeholder for it.
 
 **The designer**
 

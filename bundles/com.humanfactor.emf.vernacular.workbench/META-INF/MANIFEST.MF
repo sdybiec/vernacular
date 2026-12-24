@@ -17,6 +17,7 @@ Require-Bundle: com.humanfactor.emf.vernacular.edit;bundle-version="[0.1.0,1.0.0
  com.humanfactor.emf.vernacular.model;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.icons;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.validation;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ com.humanfactor.emf.vernacular.validation.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:=reexport,
  org.eclipse.emf.ecore.xmi;bundle-version="[2.20.0,3.0.0)"
 Bundle-ActivationPolicy: lazy

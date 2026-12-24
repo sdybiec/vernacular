@@ -25,7 +25,6 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
-import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
 import org.eclipse.emf.edit.ui.dnd.EditingDomainViewerDropAdapter;
@@ -461,33 +460,11 @@ public abstract class ModelNavigator extends ViewPart
 	private void hookMenu(TreeViewer viewer, Tab tab) {
 		EditorContextMenu menu = new EditorContextMenu(getEditingDomain(), getInitialization());
 		menu.setInteraction(interaction());
-		menu.setEmptySelectionTarget(() -> newChildTarget(tab, viewer));
-		// The root offers New Child for the tab's list too, whose group node a tab of one list doesn't show.
-		menu.setNewChildTarget(selected -> tab.showsRoot() && selected == TabContentProvider.rootOf(viewer.getInput())
-				? newChildTarget(tab, viewer) : selected);
-		// The root's references that other tabs show are not offered here.
-		menu.setChildFilter(descriptor -> {
-			EStructuralFeature feature = descriptor.getEStructuralFeature();
-			return !(feature instanceof EReference reference)
-					|| !getNavigatedClass().getEAllContainments().contains(reference)
-					|| tab.references().contains(reference);
-		});
+		TabMenus.configure(menu, tab, viewer, this::getNavigatedClass, this::adapterFactory);
 		configureMenu(menu, tab);
 		MenuManager manager = menu.hook(viewer);
 		getSite().registerContextMenu(manager, viewer);
 		menus.add(menu);
-	}
-
-	/** New Child with nothing or the root selected adds to the tab's list: its group node, or the root. */
-	private Object newChildTarget(Tab tab, TreeViewer viewer) {
-		if (!(TabContentProvider.rootOf(viewer.getInput()) instanceof EObject root)) {
-			return null;
-		}
-		if (tab.references().size() == 1 && adapterFactory() instanceof PresentationAdapterFactory presentation
-				&& presentation.getPresentation().getGrouping(root.eClass(), tab.references().get(0)) != null) {
-			return presentation.getGroup(root, tab.references().get(0));
-		}
-		return root;
 	}
 
 	private void hookDragAndDrop(TreeViewer viewer) {

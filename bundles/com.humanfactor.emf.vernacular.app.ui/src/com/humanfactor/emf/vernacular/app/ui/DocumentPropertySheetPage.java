@@ -150,7 +150,14 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 
 	/** The worst warning or error with a feature of an object, from the document's validation, or {@code null}. */
 	static Diagnostic problem(ModelDocument document, EObject object, EStructuralFeature feature) {
-		EditorValidation validation = document.getValidation();
+		return problem(document.getValidation(), object, feature);
+	}
+
+	/**
+	 * The worst error or warning about a feature of an object, or {@code null} if
+	 * there is none, or no validation.
+	 */
+	public static Diagnostic problem(EditorValidation validation, EObject object, EStructuralFeature feature) {
 		if (validation == null) {
 			return null;
 		}

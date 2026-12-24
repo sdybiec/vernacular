@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.workbench.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -27,17 +28,21 @@ import java.util.Map;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EEnumLiteral;
+import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.junit.jupiter.api.AfterEach;
@@ -46,10 +51,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 
 /** An application shown with the settings being designed, over made-up objects or a document. */
@@ -280,6 +287,53 @@ class ApplicationPreviewTest {
 		assertFalse(preview.getEditingDomain().isReadOnly(book.eResource()));
 		assertTrue(SetCommand.create(preview.getEditingDomain(), book, book.eClass().getEStructuralFeature("name"), "x")
 				.canExecute());
+	}
+
+	private static void rule(EModelElement element, String... details) {
+		EAnnotation annotation = ECORE.createEAnnotation();
+		annotation.setSource(ModelRules.SOURCE);
+		for (int i = 0; i < details.length; i += 2) {
+			annotation.getDetails().put(details[i], details[i + 1]);
+		}
+		element.getEAnnotations().add(annotation);
+	}
+
+	@Test
+	void checksTheRulesInTheModelWithoutItsCode() {
+		preview.dispose();
+		rule(item.getEStructuralFeature("name"), "notBlank", "true");
+		rule(item.getEStructuralFeature("title"), "pattern", "never");
+		rule(item.getEStructuralFeature("sold"), "min", "1");
+		EcoreUtil.setConstraints(item, List.of("fairPrice"));
+		preview = new ApplicationPreview(shop);
+		showSample();
+		assertEquals(List.of(), preview.getValidation().getTracker().getObjectsWithProblems(),
+				"made-up objects are right, and placeholders aren't checked");
+		assertEquals(List.of("Item.sold: min and max apply only to numeric attributes."), preview.getRuleMistakes());
+		assertEquals(List.of("Item's fairPrice"), preview.getCodeRules());
+
+		EObject first = (EObject) ((List<?>) preview.getRoot()
+				.eGet(preview.getRoot().eClass().getEStructuralFeature("items"))).get(0);
+		first.eSet(first.eClass().getEStructuralFeature("name"), " ");
+		assertEquals(List.of(first), preview.getValidation().getTracker().getObjectsWithProblems());
+		showSample();
+		assertEquals(List.of(), preview.getValidation().getTracker().getObjectsWithProblems(), "of the objects shown now");
+	}
+
+	@Test
+	void offersOperationsButDoesNotRunThem() {
+		preview.dispose();
+		EOperation restock = ECORE.createEOperation();
+		restock.setName("restock");
+		item.getEOperations().add(restock);
+		preview = new ApplicationPreview(shop);
+		showSample();
+		EObject first = (EObject) ((List<?>) preview.getRoot()
+				.eGet(preview.getRoot().eClass().getEStructuralFeature("items"))).get(0);
+		List<ObjectAction> actions = preview.getInteraction().getActions(List.of(first));
+		assertEquals(List.of("Restock"), actions.stream().map(ObjectAction::getLabel).toList());
+		assertEquals(ApplicationPreview.NOT_RUN, actions.get(0).getSubmenu());
+		assertNotNull(actions.get(0).whyDisabled(List.of(first)));
 	}
 
 	@Test
