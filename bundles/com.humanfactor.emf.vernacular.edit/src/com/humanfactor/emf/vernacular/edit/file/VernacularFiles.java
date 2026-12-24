@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
+import com.humanfactor.emf.vernacular.expression.path.ModelVersions;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
@@ -197,7 +198,7 @@ public final class VernacularFiles {
 	 * without the model version segment that model versions add.
 	 */
 	public static String packageURI(EPackage ePackage) {
-		return FileChecker.packageBase(ePackage);
+		return ModelVersions.baseURI(ePackage);
 	}
 
 	/**
@@ -205,7 +206,7 @@ public final class VernacularFiles {
 	 * {@code null} if it has none.
 	 */
 	public static String modelVersion(EPackage ePackage) {
-		return FileChecker.packageVersion(ePackage);
+		return ModelVersions.of(ePackage);
 	}
 
 	/**
@@ -216,7 +217,7 @@ public final class VernacularFiles {
 	 *         as, or newer than {@code b}
 	 */
 	public static int compareVersions(String a, String b) {
-		return FileChecker.compareVersions(a, b);
+		return ModelVersions.compare(a, b);
 	}
 
 	/** Removes the files registered on a package, so only code and annotations are used. */

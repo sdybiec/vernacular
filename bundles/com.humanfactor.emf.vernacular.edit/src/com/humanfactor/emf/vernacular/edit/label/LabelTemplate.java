@@ -25,13 +25,13 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemFontProvider;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.StyledString.Style;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.ContainerStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.IncomingStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
 
 /**
  * A label made of text and model values, such as

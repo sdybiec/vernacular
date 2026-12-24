@@ -66,6 +66,7 @@
 
   <modules>
     <module>releng/com.humanfactor.emf.vernacular.target</module>
+    <module>bundles/com.humanfactor.emf.vernacular.expression</module>
     <module>bundles/com.humanfactor.emf.vernacular.validation</module>
     <module>bundles/com.humanfactor.emf.vernacular.validation.edit</module>
     <module>bundles/com.humanfactor.emf.vernacular.validation.codegen</module>

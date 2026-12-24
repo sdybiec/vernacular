@@ -29,10 +29,11 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.model.WizardPage;
 
 /**
@@ -606,7 +607,7 @@ public class Initialization {
 	}
 
 	private static Condition condition(EClass eClass, String text) {
-		return text == null || text.isBlank() ? null : Condition.parse(eClass, text);
+		return text == null || text.isBlank() ? null : Preferences.condition(eClass, text);
 	}
 
 	private static String blankToNull(String text) {

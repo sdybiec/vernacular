@@ -40,7 +40,7 @@ import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 class ObjectFormTest {

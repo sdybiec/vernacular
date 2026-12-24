@@ -46,9 +46,9 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.RefreshCheck;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
-import com.humanfactor.emf.vernacular.edit.dependency.Dependencies;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 /** Paths through ancestors, when objects leave their containers and come back, and the check for forgotten paths. */

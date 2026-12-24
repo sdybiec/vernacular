@@ -22,7 +22,7 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * What derived features are computed from, so that a change to those values

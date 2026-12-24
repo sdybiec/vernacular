@@ -18,6 +18,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
+import org.eclipse.emf.ecore.EClass;
+
+import com.humanfactor.emf.vernacular.expression.Condition;
+
 /**
  * The application's preferences: their declarations, from Vernacular model
  * files or code, and their values, kept in a {@link Store}.
@@ -54,6 +58,16 @@ public final class Preferences {
 	/** The application's preferences. */
 	public static Preferences getDefault() {
 		return DEFAULT;
+	}
+
+	/**
+	 * Reads a condition on objects of a class, which can read the
+	 * {@linkplain #getDefault() application's preferences} as {@code $name}.
+	 *
+	 * @throws IllegalArgumentException with a message naming the problem
+	 */
+	public static Condition condition(EClass eClass, String text) {
+		return Condition.parse(eClass, text, DEFAULT::get);
 	}
 
 	/** A store that keeps values in memory only. */

@@ -8,10 +8,10 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 /**
- * The dependency engine: {@link com.humanfactor.emf.vernacular.edit.dependency.Dependencies}
- * watches the objects a {@link com.humanfactor.emf.vernacular.edit.path.ModelPath} reaches, and
- * {@link com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches} holds what depends on a
+ * The dependency engine: {@link com.humanfactor.emf.vernacular.expression.dependency.Dependencies}
+ * watches the objects a {@link com.humanfactor.emf.vernacular.expression.path.ModelPath} reaches, and
+ * {@link com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches} holds what depends on a
  * change until the command that made it has finished, so each dependent is
  * updated once per command.
  */
-package com.humanfactor.emf.vernacular.edit.dependency;
+package com.humanfactor.emf.vernacular.expression.dependency;

@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.edit.dependency;
+package com.humanfactor.emf.vernacular.expression.dependency;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,12 +27,12 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
-import com.humanfactor.emf.vernacular.edit.path.IncomingReferences;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
+import com.humanfactor.emf.vernacular.expression.path.IncomingReferences;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.ContainerStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.IncomingStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
 
 /**
  * Watches what an object's value depends on, as {@link ModelPath}s from the

@@ -30,7 +30,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
  * Objects made up from a model, to preview an application with before it has

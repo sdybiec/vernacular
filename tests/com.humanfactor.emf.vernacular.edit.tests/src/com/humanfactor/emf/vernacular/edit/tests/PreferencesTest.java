@@ -27,11 +27,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 /** Preferences: declared values, stores, and their use in conditions, templates and refreshes. */
@@ -100,12 +100,16 @@ class PreferencesTest {
 	@Test
 	void conditionsReadPreferences() {
 		EObject dune = m.newBook("Dune");
-		Condition show = Condition.parse(m.book, "$showPages");
+		for (String text : List.of("$showPages", "title and not $showPages")) {
+			IllegalArgumentException e = assertThrows(IllegalArgumentException.class, () -> Condition.parse(m.book, text));
+			assertTrue(e.getMessage().endsWith("preferences can't be read here"), "without being given them: " + e.getMessage());
+		}
+		Condition show = Preferences.condition(m.book, "$showPages");
 		assertEquals(Set.of("showPages"), show.getPreferences());
 		assertTrue(show.test(dune));
-		Condition fiction = Condition.parse(m.book, "title and $shelf = fiction");
+		Condition fiction = Preferences.condition(m.book, "title and $shelf = fiction");
 		assertTrue(fiction.test(dune));
-		Condition hidden = Condition.parse(m.book, "not $showPages or no title");
+		Condition hidden = Preferences.condition(m.book, "not $showPages or no title");
 		assertFalse(hidden.test(dune));
 
 		preferences.set("showPages", false);

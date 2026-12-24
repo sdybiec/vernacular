@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.edit.path;
+package com.humanfactor.emf.vernacular.expression.path;
 
 import java.util.ArrayList;
 import java.util.Collection;

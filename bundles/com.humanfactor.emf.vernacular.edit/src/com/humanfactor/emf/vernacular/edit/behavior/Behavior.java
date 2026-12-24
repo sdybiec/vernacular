@@ -36,8 +36,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Behavior that EMF runs, written in code: derived values, operations and

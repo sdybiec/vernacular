@@ -36,8 +36,8 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /** A model of more than one package, both ways: nested in one {@code .ecore}, and in files of their own. */
 class SeveralPackagesTest {

@@ -7,9 +7,8 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.edit.path;
+package com.humanfactor.emf.vernacular.expression.path;
 
-import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -240,15 +239,15 @@ public final class ModelPackages {
 			for (EPackage each : used) {
 				Users users = Users.of(each, false);
 				for (EPackage user : users == null ? List.<EPackage>of() : users.get()) {
-					connected.add(VernacularFiles.packageURI(user));
+					connected.add(ModelVersions.baseURI(user));
 					add(user);
 				}
 			}
 			Map<String, EPackage> newest = new LinkedHashMap<>();
 			for (EPackage each : known(used)) {
-				if (!packages.contains(each) && !connected.contains(VernacularFiles.packageURI(each))
+				if (!packages.contains(each) && !connected.contains(ModelVersions.baseURI(each))
 						&& of(each).stream().anyMatch(used::contains)) {
-					newest.merge(VernacularFiles.packageURI(each), each,
+					newest.merge(ModelVersions.baseURI(each), each,
 							(one, other) -> version(one).compareTo(version(other)) >= 0 ? one : other);
 				}
 			}
@@ -257,7 +256,7 @@ public final class ModelPackages {
 		}
 
 		private static Version version(EPackage ePackage) {
-			String version = VernacularFiles.modelVersion(ePackage);
+			String version = ModelVersions.of(ePackage);
 			return new Version(version == null ? "0" : version);
 		}
 
@@ -292,7 +291,7 @@ public final class ModelPackages {
 	private record Version(String text) implements Comparable<Version> {
 		@Override
 		public int compareTo(Version other) {
-			return VernacularFiles.compareVersions(text, other.text);
+			return ModelVersions.compare(text, other.text);
 		}
 	}
 

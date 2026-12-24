@@ -37,8 +37,11 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.expression.path.ModelVersions;
+import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassActions;
 import com.humanfactor.emf.vernacular.model.ClassDiagrams;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -47,17 +50,16 @@ import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
+import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
+import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.DecoratorSettings;
+import com.humanfactor.emf.vernacular.model.DiagramSettings;
+import com.humanfactor.emf.vernacular.model.EdgeSettings;
+import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.FeatureForms;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
-import com.humanfactor.emf.vernacular.model.ActionSettings;
-import com.humanfactor.emf.vernacular.model.DecoratorSettings;
-import com.humanfactor.emf.vernacular.model.DiagramSettings;
-import com.humanfactor.emf.vernacular.model.EdgeSettings;
-import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
-import com.humanfactor.emf.vernacular.model.Column;
-import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
 import com.humanfactor.emf.vernacular.model.Grouping;
@@ -135,14 +137,14 @@ public final class PresentationMove {
 	public static Result move(EPackage ePackage, VernacularModel file) {
 		Objects.requireNonNull(ePackage);
 		Objects.requireNonNull(file);
-		String base = FileChecker.packageBase(ePackage);
+		String base = ModelVersions.baseURI(ePackage);
 		if (file.getPackageURI() == null || file.getPackageURI().isBlank()) {
 			file.setPackageURI(base);
 		} else if (!file.getPackageURI().equals(base)) {
 			throw new IllegalArgumentException(
 					"The file describes package " + file.getPackageURI() + ", not " + base);
 		}
-		String version = FileChecker.packageVersion(ePackage);
+		String version = ModelVersions.of(ePackage);
 		if (version != null) {
 			file.setModelVersion(version);
 		}
@@ -348,7 +350,7 @@ public final class PresentationMove {
 		for (TreeFilter filter : TreeFilter.parseList(eClass, value)) {
 			FilterSettings setting = FILES.createFilterSettings();
 			setting.setName(filter.name());
-			setting.setCondition(((com.humanfactor.emf.vernacular.edit.decorate.Condition) filter.condition()).getSource());
+			setting.setCondition(((com.humanfactor.emf.vernacular.expression.Condition) filter.condition()).getSource());
 			setting.setOn(filter.on());
 			settings.add(setting);
 		}
@@ -411,7 +413,7 @@ public final class PresentationMove {
 					yield free;
 				}
 				case Presentation.READ_ONLY_WHEN -> {
-					com.humanfactor.emf.vernacular.edit.decorate.Condition.parse(feature.getEContainingClass(), value); // fail early
+					Preferences.condition(feature.getEContainingClass(), value); // fail early
 					boolean free = featureForms(eClass, feature).getReadOnlyWhen() == null;
 					if (free) {
 						featureForms(eClass, feature).setReadOnlyWhen(value.strip());

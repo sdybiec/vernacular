@@ -46,17 +46,17 @@ import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.FieldLayout;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
-import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormSection;
-import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 class InitializationTest {

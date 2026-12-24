@@ -32,11 +32,11 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.assist.ExpressionAssist;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -257,7 +257,7 @@ public final class ExpressionComposer {
 
 	private List<ModelPath> pathsOf(String text) {
 		if (!isTemplate()) {
-			return Condition.parse(eClass, text).getPaths();
+			return Preferences.condition(eClass, text).getPaths();
 		}
 		LabelTemplate template = template(text);
 		return template == null ? List.of() : template.getPaths();
@@ -281,7 +281,7 @@ public final class ExpressionComposer {
 
 	/** Whether an object meets the condition that a text without mistakes is. */
 	public boolean isMet(String text, Sample sample) {
-		return Condition.parse(eClass, text).test(sample.object());
+		return Preferences.condition(eClass, text).test(sample.object());
 	}
 
 	/** Shows a decorator on the samples' icons where a text without mistakes says; does nothing for other settings. */

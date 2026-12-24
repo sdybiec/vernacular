@@ -19,7 +19,6 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
-import java.util.regex.Pattern;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
@@ -34,11 +33,8 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import com.humanfactor.emf.vernacular.edit.Presentation;
-import com.humanfactor.emf.vernacular.model.VernacularFactory;
-import com.humanfactor.emf.vernacular.model.Grouping;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.action.SetValues;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.diagram.Arrow;
@@ -49,42 +45,47 @@ import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelVersions;
+import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
 import com.humanfactor.emf.vernacular.model.ClassForms;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
-import com.humanfactor.emf.vernacular.model.EnumLanguage;
-import com.humanfactor.emf.vernacular.model.FeatureEntry;
-import com.humanfactor.emf.vernacular.model.FeatureForms;
-import com.humanfactor.emf.vernacular.model.FeatureNavigation;
-import com.humanfactor.emf.vernacular.model.LiteralLanguage;
-import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
+import com.humanfactor.emf.vernacular.model.Column;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
-import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.EnumLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
+import com.humanfactor.emf.vernacular.model.FeatureEntry;
+import com.humanfactor.emf.vernacular.model.FeatureForms;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
+import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.FixedSizePartitions;
+import com.humanfactor.emf.vernacular.model.Grouping;
+import com.humanfactor.emf.vernacular.model.LiteralLanguage;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
-import com.humanfactor.emf.vernacular.model.VernacularModel;
-import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.model.Section;
 import com.humanfactor.emf.vernacular.model.StyleSettings;
+import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.model.WizardPage;
 
 /**
@@ -93,7 +94,6 @@ import com.humanfactor.emf.vernacular.model.WizardPage;
  */
 final class FileChecker {
 
-	private static final Pattern VERSION = Pattern.compile("\\d+(\\.\\d+)*");
 
 	private final EPackage ePackage;
 	private final String packageBase;
@@ -110,21 +110,8 @@ final class FileChecker {
 
 	FileChecker(EPackage ePackage) {
 		this.ePackage = ePackage;
-		packageBase = packageBase(ePackage);
-		packageVersion = packageVersion(ePackage);
-	}
-
-	/** A package's nsURI without its model version segment, as files name it. */
-	static String packageBase(EPackage ePackage) {
-		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
-		return packageVersion(ePackage) == null ? nsURI : nsURI.substring(0, nsURI.lastIndexOf('/'));
-	}
-
-	/** A package's model version, the last segment of its nsURI, or {@code null} if it has none. */
-	static String packageVersion(EPackage ePackage) {
-		String nsURI = ePackage.getNsURI() == null ? "" : ePackage.getNsURI();
-		int slash = nsURI.lastIndexOf('/');
-		return slash > 0 && VERSION.matcher(nsURI.substring(slash + 1)).matches() ? nsURI.substring(slash + 1) : null;
+		packageBase = ModelVersions.baseURI(ePackage);
+		packageVersion = ModelVersions.of(ePackage);
 	}
 
 	void add(VernacularModel model) {
@@ -310,7 +297,7 @@ final class FileChecker {
 		if (packageVersion == null || fileVersion == null || fileVersion.isBlank()) {
 			return;
 		}
-		int order = compareVersions(fileVersion.strip(), packageVersion);
+		int order = ModelVersions.compare(fileVersion.strip(), packageVersion);
 		if (order < 0) {
 			warning(model, Literals.VERNACULAR_MODEL__MODEL_VERSION, "was checked against model version " + fileVersion.strip() + ", but the model is at "
 					+ packageVersion + "; update it with ModelEvolution.updateFile, which renames what the model renamed");
@@ -326,7 +313,7 @@ final class FileChecker {
 			String where = about + "'s decorator " + quote(entry.getCondition());
 			Condition condition = null;
 			try {
-				condition = Condition.parse(eClass, entry.getCondition() == null ? "" : entry.getCondition());
+				condition = Preferences.condition(eClass, entry.getCondition() == null ? "" : entry.getCondition());
 			} catch (IllegalArgumentException e) {
 				error(entry, Literals.DECORATOR_SETTINGS__CONDITION, where + ": " + e.getMessage());
 			}
@@ -833,7 +820,7 @@ final class FileChecker {
 			return true;
 		}
 		try {
-			Condition.parse(eClass, condition);
+			Preferences.condition(eClass, condition);
 			return true;
 		} catch (IllegalArgumentException e) {
 			error(about, feature, where + "'s condition " + quote(condition) + ": " + e.getMessage());
@@ -904,7 +891,7 @@ final class FileChecker {
 		String readOnlyWhen = blankToNull(entry.getReadOnlyWhen());
 		if (readOnlyWhen != null) {
 			try {
-				Condition.parse(feature.getEContainingClass(), readOnlyWhen);
+				Preferences.condition(feature.getEContainingClass(), readOnlyWhen);
 				setting(() -> result.readOnlyWhen.put(feature, readOnlyWhen.strip()));
 			} catch (IllegalArgumentException e) {
 				error(entry, Literals.FEATURE_FORMS__READ_ONLY_WHEN, feature.getEContainingClass().getName() + "." + feature.getName() + "'s readOnlyWhen: "
@@ -1019,27 +1006,5 @@ final class FileChecker {
 			current = swap;
 		}
 		return previous[b.length()];
-	}
-
-	/** Compares dotted version numbers, such as 1.10.0 and 1.9.2. */
-	static int compareVersions(String a, String b) {
-		String[] left = a.split("\\.");
-		String[] right = b.split("\\.");
-		for (int i = 0; i < Math.max(left.length, right.length); i++) {
-			int l = i < left.length ? number(left[i]) : 0;
-			int r = i < right.length ? number(right[i]) : 0;
-			if (l != r) {
-				return Integer.compare(l, r);
-			}
-		}
-		return 0;
-	}
-
-	private static int number(String text) {
-		try {
-			return Integer.parseInt(text.strip());
-		} catch (NumberFormatException e) {
-			return 0;
-		}
 	}
 }

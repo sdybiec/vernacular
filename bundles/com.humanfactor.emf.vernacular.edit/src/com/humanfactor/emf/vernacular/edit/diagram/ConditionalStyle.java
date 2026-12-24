@@ -11,7 +11,7 @@ package com.humanfactor.emf.vernacular.edit.diagram;
 
 import java.util.Objects;
 
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
+import com.humanfactor.emf.vernacular.expression.Condition;
 
 /**
  * A change to a node's or an edge's style while a condition, read on the

@@ -17,11 +17,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EcorePackage;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.ContainerStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.ContainerStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.IncomingStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
 
 /**
  * Objects a diagram shows as boxes: those a path reaches, from the diagram's

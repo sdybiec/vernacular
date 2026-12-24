@@ -103,6 +103,7 @@ releng/browser-check/check.sh
 
 | Bundle | Contents |
 |---|---|
+| `bundles/com.humanfactor.emf.vernacular.expression` | Conditions, paths and the dependency engine. Depends only on EMF Ecore. |
 | `bundles/com.humanfactor.emf.vernacular.validation` | Rules, validator and tracker. Depends only on EMF Ecore. |
 | `bundles/com.humanfactor.emf.vernacular.validation.edit` | Overlay icons and item-provider labels for EMF.Edit |
 | `bundles/com.humanfactor.emf.vernacular.validation.ui` | Model Problems view and `ProblemsTable` |

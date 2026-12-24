@@ -19,7 +19,9 @@ import java.util.regex.Pattern;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
  * Draws an image in a corner of an object's icon while a condition holds.
@@ -119,7 +121,7 @@ public record Decorator(Predicate<? super EObject> condition, List<ModelPath> pa
 		for (Entry entry : parseEntries(spec)) {
 			Condition condition;
 			try {
-				condition = Condition.parse(eClass, entry.condition());
+				condition = Preferences.condition(eClass, entry.condition());
 			} catch (IllegalArgumentException e) {
 				throw new IllegalArgumentException("In decorator '" + entry.condition() + "', " + e.getMessage(), e);
 			}

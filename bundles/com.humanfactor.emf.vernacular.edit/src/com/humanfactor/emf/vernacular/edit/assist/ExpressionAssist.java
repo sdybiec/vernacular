@@ -28,13 +28,14 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 
 import com.humanfactor.emf.vernacular.edit.action.SetValues;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
 
 /**
  * Completes the texts that refer to a model: {@linkplain ModelPath paths},
@@ -376,7 +377,7 @@ public final class ExpressionAssist {
 
 	private static boolean isCondition(EClass eClass, String text) {
 		try {
-			Condition.parse(eClass, text);
+			Preferences.condition(eClass, text);
 			return true;
 		} catch (IllegalArgumentException e) {
 			return false;

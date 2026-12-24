@@ -29,10 +29,11 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
-import com.humanfactor.emf.vernacular.edit.decorate.Condition;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.FeatureStep;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.Step;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
 
 /**
  * A search written as an OCL query for a shared model's server, which runs it
@@ -109,7 +110,7 @@ public record OclSearch(String expression, Map<String, Object> parameters, boole
 			}
 			kinds.add("o.oclIsTypeOf(" + type + ")");
 			try {
-				Condition.parse(eClass, text);
+				Preferences.condition(eClass, text);
 			} catch (IllegalArgumentException e) {
 				continue;
 			}
@@ -210,7 +211,7 @@ public record OclSearch(String expression, Map<String, Object> parameters, boole
 					}
 				}
 				if (source.startsWith("$") || source.startsWith("not $") || source.startsWith("no $")) {
-					return new Ocl(String.valueOf(Condition.parse(eClass, source).test(null)), true);
+					return new Ocl(String.valueOf(Preferences.condition(eClass, source).test(null)), true);
 				}
 				if (source.startsWith("any ")) {
 					int colon = source.indexOf(':');

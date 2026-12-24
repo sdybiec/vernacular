@@ -21,7 +21,7 @@ import org.eclipse.emf.transaction.TransactionalEditingDomain;
 import org.eclipse.emf.transaction.impl.InternalTransaction;
 import org.eclipse.emf.transaction.impl.InternalTransactionalEditingDomain;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
-import com.humanfactor.emf.vernacular.edit.dependency.ChangeBatches;
+import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
 
 /**
  * {@link ModelAccess} in EMF Transaction's transactions, usable from any

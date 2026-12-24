@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.edit.preference;
 import java.util.List;
 import java.util.Objects;
 
+import com.humanfactor.emf.vernacular.expression.Condition;
+
 /**
  * A typed setting the user can change on the application's preference page,
  * and that conditions and label templates can read as {@code $name}.
@@ -78,9 +80,6 @@ public record Preference(String name, PreferenceType type, String defaultValue, 
 
 	/** Whether a name can name a preference: a Java identifier. */
 	public static boolean isName(String name) {
-		if (name == null || name.isEmpty() || !Character.isJavaIdentifierStart(name.charAt(0))) {
-			return false;
-		}
-		return name.chars().allMatch(Character::isJavaIdentifierPart);
+		return Condition.isPreferenceName(name);
 	}
 }

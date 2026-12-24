@@ -36,7 +36,7 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatureNotifier;
 import com.humanfactor.emf.vernacular.edit.derived.DerivedFeatures;
-import com.humanfactor.emf.vernacular.edit.path.ModelPath;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 class DerivedFeaturesTest {

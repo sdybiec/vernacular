@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.edit.path;
+package com.humanfactor.emf.vernacular.expression.path;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -22,7 +22,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 
-import com.humanfactor.emf.vernacular.edit.path.ModelPath.IncomingStep;
+import com.humanfactor.emf.vernacular.expression.path.ModelPath.IncomingStep;
 
 /** Works out what a {@code ~} step means: the references of a model that can refer to objects of a class. */
 final class Incoming {
