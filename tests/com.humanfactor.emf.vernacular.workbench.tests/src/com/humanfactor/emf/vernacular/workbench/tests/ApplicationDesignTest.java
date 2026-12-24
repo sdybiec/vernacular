@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.impl.AdapterImpl;
@@ -42,6 +43,9 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.humanfactor.emf.vernacular.model.ClassIcons;
+import com.humanfactor.emf.vernacular.edit.behavior.ReactiveCommandStack;
+import com.humanfactor.emf.vernacular.edit.behavior.Reactions;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -180,6 +184,36 @@ class ApplicationDesignTest {
 
 	private String text(Object object) {
 		return ((IItemLabelProvider) itemProviders.adapt(object, IItemLabelProvider.class)).getText(object);
+	}
+
+	@Test
+	void aGeneratedIconDesignIsItsDesignersOnceChanged() {
+		Behavior behavior = ApplicationDesign.addTo(Behavior.create());
+		ReactiveCommandStack stack = new ReactiveCommandStack();
+		AdapterFactoryEditingDomain editing = new AdapterFactoryEditingDomain(new VernacularItemProviderAdapterFactory(),
+				stack);
+		Reactions reactions = Reactions.attach(editing, behavior);
+		stack.setReactions(reactions);
+		try {
+			ClassIcons icons = VernacularFactory.eINSTANCE.createClassIcons();
+			icons.setIcon(VernacularFactory.eINSTANCE.createIconDesign());
+			icons.getIcon().setShape(VernacularFactory.eINSTANCE.createShapeDesign());
+			icons.getIcon().setGenerated(true);
+			file.getIcons().add(icons);
+			editing.getResourceSet().getResources().add(new ResourceImpl());
+			editing.getResourceSet().getResources().get(0).getContents().add(file);
+
+			editing.getCommandStack().execute(SetCommand.create(editing, icons, P.getClassIcons_Image(), "icons/Item.svg"));
+			assertTrue(icons.getIcon().isGenerated(), "its image isn't its design");
+			editing.getCommandStack().execute(
+					SetCommand.create(editing, icons.getIcon().getShape(), P.getShapeDesign_Fill(), "orange"));
+			assertFalse(icons.getIcon().isGenerated());
+			editing.getCommandStack().undo();
+			assertTrue(icons.getIcon().isGenerated(), "undone with the change");
+			assertEquals(null, icons.getIcon().getShape().getFill());
+		} finally {
+			reactions.detach();
+		}
 	}
 
 	@Test

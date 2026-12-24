@@ -19,6 +19,12 @@
   <language name="Field" label="{feature}[ &lt;qualifier>{label}&lt;/qualifier>]"/>
   <language name="NavigatorTab" label="{title}[ &lt;qualifier>{references}&lt;/qualifier>]"/>
   <language name="DecoratorSettings" label="{image} when {condition}"/>
+  <language name="Palette" label="Palette"/>
+  <language name="PaletteColor" label="{name}[ &lt;qualifier>{value}&lt;/qualifier>]"/>
+  <language name="IconDesign" label="Design"/>
+  <language name="ShapeDesign" label="{kind}[ &lt;qualifier>{fill}&lt;/qualifier>]"/>
+  <language name="FigureDesign" label="[{text}][{figure}]"/>
+  <language name="BadgeDesign" label="{figure}[ &lt;qualifier>{corner}&lt;/qualifier>]"/>
   <language name="FilterSettings" label="{name}[ &lt;qualifier>when {condition}&lt;/qualifier>]"/>
   <language name="ActionSettings" label="{label}[ &lt;qualifier>{values}&lt;/qualifier>]"/>
   <language name="PreferenceSettings" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{label}&lt;/qualifier>]"/>
@@ -33,6 +39,7 @@
     </tabs>
     <tabs title="Icons">
       <references>icons</references>
+      <references>palette</references>
     </tabs>
     <tabs title="Navigation">
       <references>navigation</references>
@@ -61,6 +68,8 @@
     <features name="diagrams" order="name"/>
     <features name="actions" order="name"/>
   </navigation>
+  <navigation name="ClassIcons" groupReferences="false"/>
+  <navigation name="IconDesign" groupReferences="false"/>
   <navigation name="ClassNavigation" groupReferences="true"/>
   <navigation name="ClassForms" groupReferences="true"/>
   <navigation name="ClassTables" groupReferences="true"/>

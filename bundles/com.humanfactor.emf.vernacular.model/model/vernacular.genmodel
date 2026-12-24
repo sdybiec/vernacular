@@ -44,6 +44,17 @@
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/diamond"/>
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ArrowStyle/none"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//IconShape">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//IconShape/circle"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//IconShape/square"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//IconShape/pentagon"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//IconShape/hexagon"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//IconShape/octagon"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//FigureFont">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//FigureFont/jost"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//FigureFont/inter"/>
+    </genEnums>
     <genClasses ecoreClass="vernacular.ecore#//VernacularModel">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/packageURI"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//VernacularModel/modelVersion"/>
@@ -56,6 +67,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/diagrams"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/actions"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/preferences"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/palette"/>
     </genClasses>
     <genClasses image="false" ecoreClass="vernacular.ecore#//ClassEntry">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassEntry/name"/>
@@ -80,6 +92,7 @@
     <genClasses ecoreClass="vernacular.ecore#//ClassIcons">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassIcons/image"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassIcons/decorators"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassIcons/icon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ClassNavigation">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ClassNavigation/hidden"/>
@@ -118,6 +131,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/image"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/corner"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/priority"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//DecoratorSettings/icon"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ActionSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ActionSettings/id"/>
@@ -232,6 +246,43 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/background"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/lineStyle"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//StyleSettings/lineWidth"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//Palette">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//Palette/colors"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//PaletteColor">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PaletteColor/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//PaletteColor/value"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//IconDesign">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//IconDesign/generated"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//IconDesign/margin"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/shape"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/figure"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//IconDesign/badges"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//ShapeDesign">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/kind"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/fill"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/tint"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/gradient"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/stroke"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/strokeWidth"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//ShapeDesign/cornerRadius"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//FigureDesign">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/text"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/font"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/figure"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/color"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/scale"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/offsetX"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FigureDesign/offsetY"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//BadgeDesign">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//BadgeDesign/corner"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//BadgeDesign/figure"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//BadgeDesign/color"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>

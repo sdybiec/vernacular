@@ -25,6 +25,9 @@
       <unit id="org.eclipse.ui.ide.application" version="0.0.0"/>
       <unit id="org.eclipse.emf.edit.ui" version="0.0.0"/>
       <unit id="org.eclipse.emf.common.ui" version="0.0.0"/>
+      <!-- Lets SWT draw SVG images, such as the icons Vernacular generates; it uses JSVG. -->
+      <unit id="org.eclipse.swt.svg" version="0.0.0"/>
+      <unit id="com.github.weisj.jsvg" version="0.0.0"/>
       <!-- Transactions (optional): only com.humanfactor.emf.vernacular.transaction uses them. -->
       <unit id="org.eclipse.emf.transaction" version="0.0.0"/>
       <unit id="org.eclipse.emf.validation" version="0.0.0"/>

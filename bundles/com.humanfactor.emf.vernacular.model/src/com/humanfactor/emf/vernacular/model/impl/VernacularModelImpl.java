@@ -33,6 +33,7 @@ import org.eclipse.emf.ecore.util.InternalEList;
 
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.EnumLanguage;
+import com.humanfactor.emf.vernacular.model.Palette;
 import com.humanfactor.emf.vernacular.model.PreferenceSettings;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -56,6 +57,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getActions <em>Actions</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getPreferences <em>Preferences</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getPalette <em>Palette</em>}</li>
  * </ul>
  *
  * @generated
@@ -190,6 +192,16 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected EList<PreferenceSettings> preferences;
+
+	/**
+	 * The cached value of the '{@link #getPalette() <em>Palette</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPalette()
+	 * @generated
+	 * @ordered
+	 */
+	protected Palette palette;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -379,6 +391,51 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public Palette getPalette() {
+		return palette;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public NotificationChain basicSetPalette(Palette newPalette, NotificationChain msgs) {
+		Palette oldPalette = palette;
+		palette = newPalette;
+		if (eNotificationRequired()) {
+			ENotificationImpl notification = new ENotificationImpl(this, Notification.SET, VernacularPackage.VERNACULAR_MODEL__PALETTE, oldPalette, newPalette);
+			if (msgs == null) msgs = notification; else msgs.add(notification);
+		}
+		return msgs;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setPalette(Palette newPalette) {
+		if (newPalette != palette) {
+			NotificationChain msgs = null;
+			if (palette != null)
+				msgs = ((InternalEObject)palette).eInverseRemove(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.VERNACULAR_MODEL__PALETTE, null, msgs);
+			if (newPalette != null)
+				msgs = ((InternalEObject)newPalette).eInverseAdd(this, EOPPOSITE_FEATURE_BASE - VernacularPackage.VERNACULAR_MODEL__PALETTE, null, msgs);
+			msgs = basicSetPalette(newPalette, msgs);
+			if (msgs != null) msgs.dispatch();
+		}
+		else if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.VERNACULAR_MODEL__PALETTE, newPalette, newPalette));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public NotificationChain eInverseRemove(InternalEObject otherEnd, int featureID, NotificationChain msgs) {
 		switch (featureID) {
 			case VernacularPackage.VERNACULAR_MODEL__LANGUAGE:
@@ -399,6 +456,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return ((InternalEList<?>)getActions()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return ((InternalEList<?>)getPreferences()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
+				return basicSetPalette(null, msgs);
 		}
 		return super.eInverseRemove(otherEnd, featureID, msgs);
 	}
@@ -433,6 +492,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return getActions();
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return getPreferences();
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
+				return getPalette();
 		}
 		return super.eGet(featureID, resolve, coreType);
 	}
@@ -488,6 +549,9 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				getPreferences().clear();
 				getPreferences().addAll((Collection<? extends PreferenceSettings>)newValue);
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
+				setPalette((Palette)newValue);
+				return;
 		}
 		super.eSet(featureID, newValue);
 	}
@@ -533,6 +597,9 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				getPreferences().clear();
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
+				setPalette((Palette)null);
+				return;
 		}
 		super.eUnset(featureID);
 	}
@@ -567,6 +634,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return actions != null && !actions.isEmpty();
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return preferences != null && !preferences.isEmpty();
+			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
+				return palette != null;
 		}
 		return super.eIsSet(featureID);
 	}

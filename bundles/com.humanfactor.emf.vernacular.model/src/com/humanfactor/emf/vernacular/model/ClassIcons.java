@@ -26,6 +26,7 @@ import org.eclipse.emf.common.util.EList;
  * <ul>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getDecorators <em>Decorators</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.ClassIcons#getIcon <em>Icon</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassIcons()
@@ -72,5 +73,30 @@ public interface ClassIcons extends ClassEntry {
 	 * @generated
 	 */
 	EList<DecoratorSettings> getDecorators();
+
+	/**
+	 * Returns the value of the '<em><b>Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The design that the image is made from. An image without one was made elsewhere.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Icon</em>' containment reference.
+	 * @see #setIcon(IconDesign)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getClassIcons_Icon()
+	 * @model containment="true"
+	 * @generated
+	 */
+	IconDesign getIcon();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.ClassIcons#getIcon <em>Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Icon</em>' containment reference.
+	 * @see #getIcon()
+	 * @generated
+	 */
+	void setIcon(IconDesign value);
 
 } // ClassIcons

@@ -55,6 +55,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.codegen.ApplicationGenerator;
 import com.humanfactor.emf.vernacular.app.codegen.ApplicationNames;
+import com.humanfactor.emf.vernacular.app.codegen.IconsGenerator;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.model.WizardPage;
@@ -194,7 +195,9 @@ class ApplicationGeneratorTest {
 		generate(model.genModel, GenBaseGeneratorAdapter.EDIT_PROJECT_TYPE);
 		Diagnostic diagnostic = ApplicationGenerator.generate(model.genModel, new BasicMonitor());
 		assertEquals(Diagnostic.OK, diagnostic.getSeverity(), diagnostic::toString);
-		// Also exported, so CI can compare ModelForge's output for both generators with Eclipse's.
+		Diagnostic icons = IconsGenerator.generate(model.genModel, new BasicMonitor());
+		assertEquals(Diagnostic.OK, icons.getSeverity(), icons::toString);
+		// Also exported, so CI can compare ModelForge's output for each generator with Eclipse's.
 		Diagnostic validation = ValidationGenerator.generate(model.genModel, new BasicMonitor());
 		assertEquals(Diagnostic.OK, validation.getSeverity(), validation::toString);
 

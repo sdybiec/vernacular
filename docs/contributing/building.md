@@ -115,6 +115,7 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.app.codegen` | Application generators (JET templates in `templates/`; the browser application's plain templates in `src/.../browser/`) |
 | `bundles/com.humanfactor.emf.vernacular.app.codegen.ui` | Generate Application and Generate Browser Application commands |
 | `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
+| `bundles/com.humanfactor.emf.vernacular.icons` | Icons without a user interface: default designs, the SVG files made from designs, and the check that they are current |
 | `bundles/com.humanfactor.emf.vernacular.workbench` | The Vernacular Workbench without a user interface: an application as a domain, its behavior, and the model files that present it and `.vernacular` files |
 | `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview and the perspective |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
@@ -126,6 +127,7 @@ releng/browser-check/check.sh
 | `features/com.humanfactor.emf.vernacular.cdo.offline.feature` | Optional: Bindery's offline mode of the CDO engine, with CDO's workspaces, DB store and H2 |
 | `features/com.humanfactor.emf.vernacular.emfstore.feature` | Optional: Bindery's EMFStore engine and its Cambium migrator, and the EMFStore binding; EMFStore 1.9.0's client comes from EMFStore's site |
 | `features/com.humanfactor.emf.vernacular.tools.feature` | Tools feature: the generators and their commands, the checks on model files and their editor, for the Eclipse IDE |
+| `releng/figures` | Makes the icons bundle's letters and pictures from fonts and SVG files (`figures.py`) |
 | `releng/com.humanfactor.emf.vernacular.repository` | p2 repository of the features and their source features |
 | `releng/com.humanfactor.emf.vernacular.ide` | For the Eclipse IDE: its target platform, the Oomph setup and `eclipse.py` (Working in Eclipse) |
 | `tests/com.humanfactor.emf.vernacular.validation.tests` | Runtime tests |
@@ -133,6 +135,7 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.validation.ui.tests` | Problems table in SWT, and the view with an editor in a workbench |
 | `tests/com.humanfactor.emf.vernacular.edit.tests` | Label templates, grouping, partitioning, commands through group nodes, safe deletion, initialization forms, validation overlays on presentation |
 | `tests/com.humanfactor.emf.vernacular.edit.ui.tests` | Context menu, Safe Delete, deletion dialog and initialization wizard in a workbench |
+| `tests/com.humanfactor.emf.vernacular.icons.tests` | Icon designs, the SVG files made from them, and the check that they are current |
 | `tests/com.humanfactor.emf.vernacular.app.tests` | Documents, saving, validation, upgrades and navigator tabs |
 | `tests/com.humanfactor.emf.vernacular.app.ui.tests` | Navigator, table editors, document actions and problems in a workbench |
 | `tests/com.humanfactor.emf.vernacular.transaction.tests` | Documents in transactional domains: editing, saving, partitioned models, reactions, jobs, workbench undo |

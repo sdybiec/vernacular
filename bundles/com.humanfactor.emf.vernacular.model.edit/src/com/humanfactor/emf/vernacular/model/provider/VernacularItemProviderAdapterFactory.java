@@ -792,6 +792,144 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.Palette} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected PaletteItemProvider paletteItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.Palette}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createPaletteAdapter() {
+		if (paletteItemProvider == null) {
+			paletteItemProvider = new PaletteItemProvider(this);
+		}
+
+		return paletteItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.PaletteColor} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected PaletteColorItemProvider paletteColorItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.PaletteColor}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createPaletteColorAdapter() {
+		if (paletteColorItemProvider == null) {
+			paletteColorItemProvider = new PaletteColorItemProvider(this);
+		}
+
+		return paletteColorItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.IconDesign} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected IconDesignItemProvider iconDesignItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.IconDesign}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createIconDesignAdapter() {
+		if (iconDesignItemProvider == null) {
+			iconDesignItemProvider = new IconDesignItemProvider(this);
+		}
+
+		return iconDesignItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ShapeDesign} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ShapeDesignItemProvider shapeDesignItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ShapeDesign}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createShapeDesignAdapter() {
+		if (shapeDesignItemProvider == null) {
+			shapeDesignItemProvider = new ShapeDesignItemProvider(this);
+		}
+
+		return shapeDesignItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FigureDesign} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FigureDesignItemProvider figureDesignItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FigureDesign}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFigureDesignAdapter() {
+		if (figureDesignItemProvider == null) {
+			figureDesignItemProvider = new FigureDesignItemProvider(this);
+		}
+
+		return figureDesignItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.BadgeDesign} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected BadgeDesignItemProvider badgeDesignItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.BadgeDesign}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createBadgeDesignAdapter() {
+		if (badgeDesignItemProvider == null) {
+			badgeDesignItemProvider = new BadgeDesignItemProvider(this);
+		}
+
+		return badgeDesignItemProvider;
+	}
+
+	/**
 	 * This returns the root adapter factory that contains this factory.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -927,6 +1065,12 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (nodeSettingsItemProvider != null) nodeSettingsItemProvider.dispose();
 		if (edgeSettingsItemProvider != null) edgeSettingsItemProvider.dispose();
 		if (styleSettingsItemProvider != null) styleSettingsItemProvider.dispose();
+		if (paletteItemProvider != null) paletteItemProvider.dispose();
+		if (paletteColorItemProvider != null) paletteColorItemProvider.dispose();
+		if (iconDesignItemProvider != null) iconDesignItemProvider.dispose();
+		if (shapeDesignItemProvider != null) shapeDesignItemProvider.dispose();
+		if (figureDesignItemProvider != null) figureDesignItemProvider.dispose();
+		if (badgeDesignItemProvider != null) badgeDesignItemProvider.dispose();
 	}
 
 }

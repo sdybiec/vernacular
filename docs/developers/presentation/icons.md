@@ -11,6 +11,10 @@ presentation.image(LOAN, loan -> loan.isRenewal() ? renewalIcon : null, "renewal
 
 A function that returns `null` leaves the item provider's icon.
 
+Images can be SVG files, which stay sharp on every display, or PNG or GIF files. On the desktop,
+an icon with a decorator or an overlay is drawn at 16 pixels and enlarged on a high-resolution
+display, whatever its files are: EMF puts them together at that size.
+
 **Decorators** draw a small image in a corner of an icon while a condition holds. Each has a
 condition, an image, a corner (`topLeft`, `topRight`, `bottomLeft` or `bottomRight`; top right
 unless given) and a priority (0 unless given). In each corner, the decorator with the highest
@@ -48,3 +52,77 @@ presentation.decorate(LOAN, loan -> due(loan).isBefore(today()), lateIcon, Corne
 
 Mistakes are reported when the file is loaded or the condition is declared, naming the class
 and the condition. The file also reports an image that is not there.
+
+## Icon designs
+
+Vernacular can draw a class's icon from a design in the model file, so an application has a
+consistent set of icons before anybody draws one, and a changed palette changes all of them. A
+design is a shape with letters or a picture on it:
+
+```xml
+<icons name="Book" image="icons/Book.svg">
+  <icon>
+    <shape kind="hexagon" fill="teal"/>
+    <figure figure="fontawesome/book"/>
+  </icon>
+</icons>
+<icons name="Member" image="icons/Member.svg">
+  <icon generated="true">
+    <shape fill="orange"/>
+    <figure text="M"/>
+  </icon>
+</icons>
+<palette>
+  <colors name="teal" value="#1b9e77"/>
+  <colors name="orange" value="#d95f02"/>
+</palette>
+```
+
+| Part | What it says |
+|---|---|
+| `shape` | `kind` (`circle`, `square`, `pentagon`, `hexagon` or `octagon`), `fill`, `tint` (a lighter or darker shade of the fill, from -1 to 1), `gradient`, `stroke`, `strokeWidth`, `cornerRadius` |
+| `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY` |
+| `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too |
+| `margin` | The space around the shape, as a percentage |
+
+Colors are names from the `palette`, or `#rrggbb`. Run time reads only `image`: a design does
+nothing until the icons are generated.
+
+### Generating the icons
+
+The generator gives every concrete class that has neither an image nor a design a **generated**
+design: the first letter of its name, or two if another class has that letter, on a circle in a
+color of the palette. Related classes share a color, in different shades. If no file has a palette,
+it adds one. For each design it writes `icons/<name>.svg` beside the model file, and
+`icons/<name>-disabled.svg` in light grays, for showing something disabled.
+
+To change a design, edit it and remove `generated="true"`. Generating again then leaves it alone.
+The [workbench](workbench.md) removes the mark itself when you change a design.
+Designs still marked as generated follow the model and the palette, but a class keeps its letters
+when others are added. The generator never touches an `image` that has no design, and never writes
+over an SVG file that it didn't make.
+
+- **From Maven**, with [ModelForge](../application/generating.md): add the factory
+  `com.humanfactor.emf.vernacular.app.codegen.IconsGeneratorAdapterFactory` and the project type
+  `com.humanfactor.emf.vernacular.app.codegen.IconsProject`, as Librarian's
+  [example](https://github.com/sdybiec/vernacular/tree/main/examples/modelforge-librarian) does. It
+  uses the model files in the `model` folder of the generated application.
+- **From code**, with the bundle `com.humanfactor.emf.vernacular.icons`, which needs no Eclipse:
+
+    ```java
+    IconSet icons = IconSet.load(List.of(LibraryPackage.eINSTANCE), URI.createFileURI("model/library.vernacular"));
+    icons.addDesigns();
+    icons.save();
+    ```
+
+### Keeping them current
+
+Commit the SVG files, and add a test that fails when they are out of date:
+
+```java
+assertEquals(List.of(), IconSet.load(packages, files).check());
+```
+
+It lists classes without an icon, mistakes in designs, designs whose class is gone, and images that
+are missing or don't match their design. Run the test with
+`-Dcom.humanfactor.emf.vernacular.icons.update=true` to write them instead.

@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getImage <em>Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getCorner <em>Corner</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getPriority <em>Priority</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getIcon <em>Icon</em>}</li>
  * </ul>
  *
  * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getDecoratorSettings()
@@ -132,5 +133,30 @@ public interface DecoratorSettings extends EObject {
 	 * @generated
 	 */
 	void setPriority(int value);
+
+	/**
+	 * Returns the value of the '<em><b>Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The design that the image is made from. An image without one was made elsewhere.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Icon</em>' containment reference.
+	 * @see #setIcon(IconDesign)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getDecoratorSettings_Icon()
+	 * @model containment="true"
+	 * @generated
+	 */
+	IconDesign getIcon();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getIcon <em>Icon</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Icon</em>' containment reference.
+	 * @see #getIcon()
+	 * @generated
+	 */
+	void setIcon(IconDesign value);
 
 } // DecoratorSettings

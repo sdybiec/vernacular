@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.workbench.ui;
+package com.humanfactor.emf.vernacular.edit.file;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -48,7 +48,7 @@ public final class ModelFileResource extends XMIResourceImpl {
 		}
 	}
 
-	ModelFileResource(URI uri) {
+	public ModelFileResource(URI uri) {
 		super(uri);
 	}
 

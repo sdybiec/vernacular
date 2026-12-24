@@ -34,7 +34,7 @@ entry says only what its context decides, and entries share nothing but the clas
 |---|---|---|---|
 | `language` | What things are called | `label`, `tooltip`, `displayName`, `pluralName`, `description` | `displayName`, `description` |
 | `enums` | What an enumeration's values are called | `literals` | |
-| `icons` | What objects look like | `image`, `decorators` | |
+| `icons` | What objects look like | `image`, `icon` (the [design](icons.md#icon-designs) it is made from), `decorators` | |
 | `navigation` | How users find objects | `tabs`, `showRoot`, `filters`, `hidden`, `groupReferences` | `grouping`, `partitioning`, `order` |
 | `forms` | How objects are filled in | `wizard`, `form` | `editor`, `readOnlyWhen` |
 | `tables` | How lists are shown | `columns`, `treeColumns` | |

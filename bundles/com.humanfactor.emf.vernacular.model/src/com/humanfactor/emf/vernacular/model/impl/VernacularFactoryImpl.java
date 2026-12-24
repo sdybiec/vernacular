@@ -95,6 +95,12 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.NODE_SETTINGS: return createNodeSettings();
 			case VernacularPackage.EDGE_SETTINGS: return createEdgeSettings();
 			case VernacularPackage.STYLE_SETTINGS: return createStyleSettings();
+			case VernacularPackage.PALETTE: return createPalette();
+			case VernacularPackage.PALETTE_COLOR: return createPaletteColor();
+			case VernacularPackage.ICON_DESIGN: return createIconDesign();
+			case VernacularPackage.SHAPE_DESIGN: return createShapeDesign();
+			case VernacularPackage.FIGURE_DESIGN: return createFigureDesign();
+			case VernacularPackage.BADGE_DESIGN: return createBadgeDesign();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
 		}
@@ -120,6 +126,10 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 				return createLineStyleFromString(eDataType, initialValue);
 			case VernacularPackage.ARROW_STYLE:
 				return createArrowStyleFromString(eDataType, initialValue);
+			case VernacularPackage.ICON_SHAPE:
+				return createIconShapeFromString(eDataType, initialValue);
+			case VernacularPackage.FIGURE_FONT:
+				return createFigureFontFromString(eDataType, initialValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -145,6 +155,10 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 				return convertLineStyleToString(eDataType, instanceValue);
 			case VernacularPackage.ARROW_STYLE:
 				return convertArrowStyleToString(eDataType, instanceValue);
+			case VernacularPackage.ICON_SHAPE:
+				return convertIconShapeToString(eDataType, instanceValue);
+			case VernacularPackage.FIGURE_FONT:
+				return convertFigureFontToString(eDataType, instanceValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -496,6 +510,72 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	@Override
+	public Palette createPalette() {
+		PaletteImpl palette = new PaletteImpl();
+		return palette;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public PaletteColor createPaletteColor() {
+		PaletteColorImpl paletteColor = new PaletteColorImpl();
+		return paletteColor;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public IconDesign createIconDesign() {
+		IconDesignImpl iconDesign = new IconDesignImpl();
+		return iconDesign;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ShapeDesign createShapeDesign() {
+		ShapeDesignImpl shapeDesign = new ShapeDesignImpl();
+		return shapeDesign;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FigureDesign createFigureDesign() {
+		FigureDesignImpl figureDesign = new FigureDesignImpl();
+		return figureDesign;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public BadgeDesign createBadgeDesign() {
+		BadgeDesignImpl badgeDesign = new BadgeDesignImpl();
+		return badgeDesign;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	public Corner createCornerFromString(EDataType eDataType, String initialValue) {
 		Corner result = Corner.get(initialValue);
 		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
@@ -608,6 +688,46 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	public String convertArrowStyleToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public IconShape createIconShapeFromString(EDataType eDataType, String initialValue) {
+		IconShape result = IconShape.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertIconShapeToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public FigureFont createFigureFontFromString(EDataType eDataType, String initialValue) {
+		FigureFont result = FigureFont.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertFigureFontToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 

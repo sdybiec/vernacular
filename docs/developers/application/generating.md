@@ -116,7 +116,7 @@ from their snapshots; `RendererInputsTest` in the codegen tests keeps those GenM
 
 ## Generating without Eclipse
 
-The generators, the applications' and the validation code's, also run in plain Maven with
+The generators, those of the applications, the icons and the validation code, also run in plain Maven with
 [ModelForge](https://github.com/sdybiec/ModelForge) 1.0.6 or later, with no Eclipse workspace.
 A team adds them to its build as a ModelForge execution:
 
@@ -136,11 +136,15 @@ A team adds them to its build as a ModelForge execution:
           <factory>com.humanfactor.emf.vernacular.validation.codegen.ValidationGeneratorAdapterFactory</factory>
           <factory>com.humanfactor.emf.vernacular.app.codegen.ApplicationGeneratorAdapterFactory</factory>
           <factory>com.humanfactor.emf.vernacular.app.codegen.BrowserApplicationGeneratorAdapterFactory</factory>
+          <factory>com.humanfactor.emf.vernacular.app.codegen.IconsGeneratorAdapterFactory</factory>
         </generatorAdapterFactories>
         <generatorClasspath> <!-- (2) -->
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.validation.codegen.jar</element>
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.app.codegen.jar</element>
           <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.validation.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.icons.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.edit.jar</element>
+          <element>${vernacular.plugins}/com.humanfactor.emf.vernacular.model.jar</element>
         </generatorClasspath>
         <customProjectTypes> <!-- (3) -->
           <customProjectType>
@@ -158,6 +162,11 @@ A team adds them to its build as a ModelForge execution:
             <workspaceDirectory>/library.web</workspaceDirectory>
             <outputDirectory>${project.basedir}/../library.web</outputDirectory>
           </customProjectType>
+          <customProjectType>
+            <name>com.humanfactor.emf.vernacular.app.codegen.IconsProject</name>
+            <workspaceDirectory>/library.app</workspaceDirectory>
+            <outputDirectory>${project.basedir}/../library.app</outputDirectory>
+          </customProjectType>
         </customProjectTypes>
         <uriMappings> <!-- (4) -->
           <property>
@@ -171,7 +180,7 @@ A team adds them to its build as a ModelForge execution:
 </plugin>
 ```
 
-1. **`generatorAdapterFactories`** names Vernacular's three generators. ModelForge creates each
+1. **`generatorAdapterFactories`** names Vernacular's four generators. ModelForge creates each
    from its `DESCRIPTOR`. Listed factories replace EMF's own, so this execution writes no model or
    edit code: keep those in an execution of their own, with `projectTypes`. List one factory to
    run only that generator.
@@ -181,12 +190,15 @@ A team adds them to its build as a ModelForge execution:
    from the `plugins` folder of a build of Vernacular's p2 repository
    (`releng/com.humanfactor.emf.vernacular.repository/target/repository`), renamed without their versions here.
    The application generator loads the validation generator's classes, so list all three even
-   to run it alone.
+   to run it alone. The icons generator also needs the bundles `com.humanfactor.emf.vernacular.icons`,
+   `com.humanfactor.emf.vernacular.edit` and `com.humanfactor.emf.vernacular.model`.
 3. **`customProjectTypes`** sends each generator's plug-in to a folder. `name` is the
    generator's project type; `workspaceDirectory` is the project the GenModel names for it (by
    default the model plug-in's directory followed by `.validation`, `.app` or `.web`, or the
    `projectDirectory` or `webProjectDirectory` key of the GenModel's annotations); `outputDirectory` is where it
-   goes. List the browser application after the application, so it reads the application's model file.
+   goes. List the browser application after the application, so it reads the application's model file,
+   and the [icons](../presentation/icons.md#generating-the-icons) last, with the application's folders: they are
+   made from its model file and go beside it.
 4. **`uriMappings`** is needed only when the GenModel refers to its `.ecore` or to other models
    through `platform:/resource/...` or `platform:/plugin/...` URIs, as one saved in an Eclipse
    workspace usually does. Map each such prefix to the folder that holds it; both name and value

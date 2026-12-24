@@ -20,6 +20,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 
+import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.command.UnexecutableCommand;
@@ -46,6 +47,8 @@ import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignFactory;
@@ -100,7 +103,25 @@ public final class ApplicationDesign {
 		return behavior;
 	}
 
+	/** A generated icon design that somebody changes is theirs: generating the icons again leaves it as it is. */
+	private static void keepChangedIcons(Behavior behavior) {
+		VernacularPackage p = VernacularPackage.eINSTANCE;
+		for (EClass part : List.of(p.getIconDesign(), p.getShapeDesign(), p.getFigureDesign(), p.getBadgeDesign())) {
+			for (EStructuralFeature feature : part.getEStructuralFeatures()) {
+				if (feature != p.getIconDesign_Generated()) {
+					behavior.react(feature, (domain, object, change) -> {
+						EObject design = object instanceof IconDesign ? object : object.eContainer();
+						return design instanceof IconDesign icon && icon.isGenerated()
+								? SetCommand.create(domain, icon, p.getIconDesign_Generated(), false)
+								: null;
+					});
+				}
+			}
+		}
+	}
+
 	private static void register(Behavior behavior) {
+		keepChangedIcons(behavior);
 		behavior
 				.derived(D.getDomainPackage_Name(), p -> nameOf(((DomainPackage) p).getDescribed()), "described")
 				.derived(D.getDomainPackage_FileName(), p -> fileName(((DomainPackage) p).getFile()), "file")

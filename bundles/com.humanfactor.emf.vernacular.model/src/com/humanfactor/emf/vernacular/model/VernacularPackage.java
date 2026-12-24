@@ -178,13 +178,22 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__PREFERENCES = 10;
 
 	/**
+	 * The feature id for the '<em><b>Palette</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__PALETTE = 11;
+
+	/**
 	 * The number of structural features of the '<em>Model</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL_FEATURE_COUNT = 11;
+	int VERNACULAR_MODEL_FEATURE_COUNT = 12;
 
 	/**
 	 * The number of operations of the '<em>Model</em>' class.
@@ -498,13 +507,22 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_ICONS__DECORATORS = CLASS_ENTRY_FEATURE_COUNT + 1;
 
 	/**
+	 * The feature id for the '<em><b>Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_ICONS__ICON = CLASS_ENTRY_FEATURE_COUNT + 2;
+
+	/**
 	 * The number of structural features of the '<em>Class Icons</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int CLASS_ICONS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 2;
+	int CLASS_ICONS_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 3;
 
 	/**
 	 * The number of operations of the '<em>Class Icons</em>' class.
@@ -1046,13 +1064,22 @@ public interface VernacularPackage extends EPackage {
 	int DECORATOR_SETTINGS__PRIORITY = 3;
 
 	/**
+	 * The feature id for the '<em><b>Icon</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int DECORATOR_SETTINGS__ICON = 4;
+
+	/**
 	 * The number of structural features of the '<em>Decorator Settings</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int DECORATOR_SETTINGS_FEATURE_COUNT = 4;
+	int DECORATOR_SETTINGS_FEATURE_COUNT = 5;
 
 	/**
 	 * The number of operations of the '<em>Decorator Settings</em>' class.
@@ -2337,6 +2364,399 @@ public interface VernacularPackage extends EPackage {
 	int STYLE_SETTINGS_OPERATION_COUNT = 0;
 
 	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.PaletteImpl <em>Palette</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.PaletteImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPalette()
+	 * @generated
+	 */
+	int PALETTE = 35;
+
+	/**
+	 * The feature id for the '<em><b>Colors</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE__COLORS = 0;
+
+	/**
+	 * The number of structural features of the '<em>Palette</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_FEATURE_COUNT = 1;
+
+	/**
+	 * The number of operations of the '<em>Palette</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.PaletteColorImpl <em>Palette Color</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.PaletteColorImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPaletteColor()
+	 * @generated
+	 */
+	int PALETTE_COLOR = 36;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_COLOR__NAME = 0;
+
+	/**
+	 * The feature id for the '<em><b>Value</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_COLOR__VALUE = 1;
+
+	/**
+	 * The number of structural features of the '<em>Palette Color</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_COLOR_FEATURE_COUNT = 2;
+
+	/**
+	 * The number of operations of the '<em>Palette Color</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int PALETTE_COLOR_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl <em>Icon Design</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.IconDesignImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconDesign()
+	 * @generated
+	 */
+	int ICON_DESIGN = 37;
+
+	/**
+	 * The feature id for the '<em><b>Generated</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__GENERATED = 0;
+
+	/**
+	 * The feature id for the '<em><b>Margin</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__MARGIN = 1;
+
+	/**
+	 * The feature id for the '<em><b>Shape</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__SHAPE = 2;
+
+	/**
+	 * The feature id for the '<em><b>Figure</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__FIGURE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Badges</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN__BADGES = 4;
+
+	/**
+	 * The number of structural features of the '<em>Icon Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN_FEATURE_COUNT = 5;
+
+	/**
+	 * The number of operations of the '<em>Icon Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int ICON_DESIGN_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl <em>Shape Design</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getShapeDesign()
+	 * @generated
+	 */
+	int SHAPE_DESIGN = 38;
+
+	/**
+	 * The feature id for the '<em><b>Kind</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__KIND = 0;
+
+	/**
+	 * The feature id for the '<em><b>Fill</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__FILL = 1;
+
+	/**
+	 * The feature id for the '<em><b>Tint</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__TINT = 2;
+
+	/**
+	 * The feature id for the '<em><b>Gradient</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__GRADIENT = 3;
+
+	/**
+	 * The feature id for the '<em><b>Stroke</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__STROKE = 4;
+
+	/**
+	 * The feature id for the '<em><b>Stroke Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__STROKE_WIDTH = 5;
+
+	/**
+	 * The feature id for the '<em><b>Corner Radius</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN__CORNER_RADIUS = 6;
+
+	/**
+	 * The number of structural features of the '<em>Shape Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN_FEATURE_COUNT = 7;
+
+	/**
+	 * The number of operations of the '<em>Shape Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int SHAPE_DESIGN_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FigureDesignImpl <em>Figure Design</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FigureDesignImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureDesign()
+	 * @generated
+	 */
+	int FIGURE_DESIGN = 39;
+
+	/**
+	 * The feature id for the '<em><b>Text</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__TEXT = 0;
+
+	/**
+	 * The feature id for the '<em><b>Font</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__FONT = 1;
+
+	/**
+	 * The feature id for the '<em><b>Figure</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__FIGURE = 2;
+
+	/**
+	 * The feature id for the '<em><b>Color</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__COLOR = 3;
+
+	/**
+	 * The feature id for the '<em><b>Scale</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__SCALE = 4;
+
+	/**
+	 * The feature id for the '<em><b>Offset X</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__OFFSET_X = 5;
+
+	/**
+	 * The feature id for the '<em><b>Offset Y</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN__OFFSET_Y = 6;
+
+	/**
+	 * The number of structural features of the '<em>Figure Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN_FEATURE_COUNT = 7;
+
+	/**
+	 * The number of operations of the '<em>Figure Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FIGURE_DESIGN_OPERATION_COUNT = 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.BadgeDesignImpl <em>Badge Design</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.BadgeDesignImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getBadgeDesign()
+	 * @generated
+	 */
+	int BADGE_DESIGN = 40;
+
+	/**
+	 * The feature id for the '<em><b>Corner</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int BADGE_DESIGN__CORNER = 0;
+
+	/**
+	 * The feature id for the '<em><b>Figure</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int BADGE_DESIGN__FIGURE = 1;
+
+	/**
+	 * The feature id for the '<em><b>Color</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int BADGE_DESIGN__COLOR = 2;
+
+	/**
+	 * The number of structural features of the '<em>Badge Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int BADGE_DESIGN_FEATURE_COUNT = 3;
+
+	/**
+	 * The number of operations of the '<em>Badge Design</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int BADGE_DESIGN_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.Corner <em>Corner</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -2344,7 +2764,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 35;
+	int CORNER = 41;
 
 
 	/**
@@ -2355,7 +2775,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 36;
+	int PREFERENCE_KIND = 42;
 
 
 	/**
@@ -2366,7 +2786,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
 	 * @generated
 	 */
-	int DIAGRAM_LAYOUT = 37;
+	int DIAGRAM_LAYOUT = 43;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
@@ -2376,7 +2796,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
 	 * @generated
 	 */
-	int NODE_SHAPE = 38;
+	int NODE_SHAPE = 44;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.LineStyle <em>Line Style</em>}' enum.
@@ -2386,7 +2806,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
 	 * @generated
 	 */
-	int LINE_STYLE = 39;
+	int LINE_STYLE = 45;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
@@ -2396,7 +2816,28 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
 	 * @generated
 	 */
-	int ARROW_STYLE = 40;
+	int ARROW_STYLE = 46;
+
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.IconShape <em>Icon Shape</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.IconShape
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconShape()
+	 * @generated
+	 */
+	int ICON_SHAPE = 47;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.FigureFont
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureFont()
+	 * @generated
+	 */
+	int FIGURE_FONT = 48;
 
 
 	/**
@@ -2529,6 +2970,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getVernacularModel_Preferences();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPalette <em>Palette</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Palette</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getPalette()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Palette();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassEntry <em>Class Entry</em>}'.
@@ -2733,6 +3185,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getClassIcons_Decorators();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.ClassIcons#getIcon <em>Icon</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Icon</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassIcons#getIcon()
+	 * @see #getClassIcons()
+	 * @generated
+	 */
+	EReference getClassIcons_Icon();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassNavigation <em>Class Navigation</em>}'.
@@ -3055,6 +3518,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getDecoratorSettings_Priority();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.DecoratorSettings#getIcon <em>Icon</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Icon</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.DecoratorSettings#getIcon()
+	 * @see #getDecoratorSettings()
+	 * @generated
+	 */
+	EReference getDecoratorSettings_Icon();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ActionSettings <em>Action Settings</em>}'.
@@ -4103,6 +4577,341 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getStyleSettings_LineWidth();
 
 	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.Palette <em>Palette</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Palette</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.Palette
+	 * @generated
+	 */
+	EClass getPalette();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.Palette#getColors <em>Colors</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Colors</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.Palette#getColors()
+	 * @see #getPalette()
+	 * @generated
+	 */
+	EReference getPalette_Colors();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.PaletteColor <em>Palette Color</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Palette Color</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.PaletteColor
+	 * @generated
+	 */
+	EClass getPaletteColor();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.PaletteColor#getName <em>Name</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Name</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.PaletteColor#getName()
+	 * @see #getPaletteColor()
+	 * @generated
+	 */
+	EAttribute getPaletteColor_Name();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.PaletteColor#getValue <em>Value</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Value</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.PaletteColor#getValue()
+	 * @see #getPaletteColor()
+	 * @generated
+	 */
+	EAttribute getPaletteColor_Value();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.IconDesign <em>Icon Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Icon Design</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign
+	 * @generated
+	 */
+	EClass getIconDesign();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.IconDesign#isGenerated <em>Generated</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Generated</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#isGenerated()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EAttribute getIconDesign_Generated();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.IconDesign#getMargin <em>Margin</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Margin</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#getMargin()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EAttribute getIconDesign_Margin();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.IconDesign#getShape <em>Shape</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Shape</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#getShape()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EReference getIconDesign_Shape();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.model.IconDesign#getFigure <em>Figure</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Figure</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#getFigure()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EReference getIconDesign_Figure();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.IconDesign#getBadges <em>Badges</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Badges</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconDesign#getBadges()
+	 * @see #getIconDesign()
+	 * @generated
+	 */
+	EReference getIconDesign_Badges();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ShapeDesign <em>Shape Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Shape Design</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign
+	 * @generated
+	 */
+	EClass getShapeDesign();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getKind <em>Kind</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Kind</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getKind()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_Kind();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getFill <em>Fill</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Fill</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getFill()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_Fill();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getTint <em>Tint</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tint</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getTint()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_Tint();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getGradient <em>Gradient</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Gradient</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getGradient()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_Gradient();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getStroke <em>Stroke</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Stroke</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getStroke()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_Stroke();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getStrokeWidth <em>Stroke Width</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Stroke Width</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getStrokeWidth()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_StrokeWidth();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.ShapeDesign#getCornerRadius <em>Corner Radius</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Corner Radius</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ShapeDesign#getCornerRadius()
+	 * @see #getShapeDesign()
+	 * @generated
+	 */
+	EAttribute getShapeDesign_CornerRadius();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FigureDesign <em>Figure Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Figure Design</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign
+	 * @generated
+	 */
+	EClass getFigureDesign();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getText <em>Text</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Text</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getText()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_Text();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getFont <em>Font</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Font</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getFont()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_Font();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getFigure <em>Figure</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Figure</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getFigure()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_Figure();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getColor <em>Color</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Color</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getColor()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_Color();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getScale <em>Scale</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Scale</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getScale()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_Scale();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getOffsetX <em>Offset X</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Offset X</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getOffsetX()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_OffsetX();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FigureDesign#getOffsetY <em>Offset Y</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Offset Y</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureDesign#getOffsetY()
+	 * @see #getFigureDesign()
+	 * @generated
+	 */
+	EAttribute getFigureDesign_OffsetY();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.BadgeDesign <em>Badge Design</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Badge Design</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.BadgeDesign
+	 * @generated
+	 */
+	EClass getBadgeDesign();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.BadgeDesign#getCorner <em>Corner</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Corner</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.BadgeDesign#getCorner()
+	 * @see #getBadgeDesign()
+	 * @generated
+	 */
+	EAttribute getBadgeDesign_Corner();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.BadgeDesign#getFigure <em>Figure</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Figure</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.BadgeDesign#getFigure()
+	 * @see #getBadgeDesign()
+	 * @generated
+	 */
+	EAttribute getBadgeDesign_Figure();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.BadgeDesign#getColor <em>Color</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Color</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.BadgeDesign#getColor()
+	 * @see #getBadgeDesign()
+	 * @generated
+	 */
+	EAttribute getBadgeDesign_Color();
+
+	/**
 	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.model.Corner <em>Corner</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -4161,6 +4970,26 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EEnum getArrowStyle();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.model.IconShape <em>Icon Shape</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Icon Shape</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.IconShape
+	 * @generated
+	 */
+	EEnum getIconShape();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Figure Font</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FigureFont
+	 * @generated
+	 */
+	EEnum getFigureFont();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -4282,6 +5111,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference VERNACULAR_MODEL__PREFERENCES = eINSTANCE.getVernacularModel_Preferences();
+
+		/**
+		 * The meta object literal for the '<em><b>Palette</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__PALETTE = eINSTANCE.getVernacularModel_Palette();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassEntryImpl <em>Class Entry</em>}' class.
@@ -4444,6 +5281,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_ICONS__DECORATORS = eINSTANCE.getClassIcons_Decorators();
+
+		/**
+		 * The meta object literal for the '<em><b>Icon</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_ICONS__ICON = eINSTANCE.getClassIcons_Icon();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassNavigationImpl <em>Class Navigation</em>}' class.
@@ -4700,6 +5545,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EAttribute DECORATOR_SETTINGS__PRIORITY = eINSTANCE.getDecoratorSettings_Priority();
+
+		/**
+		 * The meta object literal for the '<em><b>Icon</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference DECORATOR_SETTINGS__ICON = eINSTANCE.getDecoratorSettings_Icon();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ActionSettingsImpl <em>Action Settings</em>}' class.
@@ -5520,6 +6373,266 @@ public interface VernacularPackage extends EPackage {
 		EAttribute STYLE_SETTINGS__LINE_WIDTH = eINSTANCE.getStyleSettings_LineWidth();
 
 		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.PaletteImpl <em>Palette</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.PaletteImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPalette()
+		 * @generated
+		 */
+		EClass PALETTE = eINSTANCE.getPalette();
+
+		/**
+		 * The meta object literal for the '<em><b>Colors</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference PALETTE__COLORS = eINSTANCE.getPalette_Colors();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.PaletteColorImpl <em>Palette Color</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.PaletteColorImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPaletteColor()
+		 * @generated
+		 */
+		EClass PALETTE_COLOR = eINSTANCE.getPaletteColor();
+
+		/**
+		 * The meta object literal for the '<em><b>Name</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PALETTE_COLOR__NAME = eINSTANCE.getPaletteColor_Name();
+
+		/**
+		 * The meta object literal for the '<em><b>Value</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute PALETTE_COLOR__VALUE = eINSTANCE.getPaletteColor_Value();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.IconDesignImpl <em>Icon Design</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.IconDesignImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconDesign()
+		 * @generated
+		 */
+		EClass ICON_DESIGN = eINSTANCE.getIconDesign();
+
+		/**
+		 * The meta object literal for the '<em><b>Generated</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute ICON_DESIGN__GENERATED = eINSTANCE.getIconDesign_Generated();
+
+		/**
+		 * The meta object literal for the '<em><b>Margin</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute ICON_DESIGN__MARGIN = eINSTANCE.getIconDesign_Margin();
+
+		/**
+		 * The meta object literal for the '<em><b>Shape</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ICON_DESIGN__SHAPE = eINSTANCE.getIconDesign_Shape();
+
+		/**
+		 * The meta object literal for the '<em><b>Figure</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ICON_DESIGN__FIGURE = eINSTANCE.getIconDesign_Figure();
+
+		/**
+		 * The meta object literal for the '<em><b>Badges</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference ICON_DESIGN__BADGES = eINSTANCE.getIconDesign_Badges();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl <em>Shape Design</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ShapeDesignImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getShapeDesign()
+		 * @generated
+		 */
+		EClass SHAPE_DESIGN = eINSTANCE.getShapeDesign();
+
+		/**
+		 * The meta object literal for the '<em><b>Kind</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__KIND = eINSTANCE.getShapeDesign_Kind();
+
+		/**
+		 * The meta object literal for the '<em><b>Fill</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__FILL = eINSTANCE.getShapeDesign_Fill();
+
+		/**
+		 * The meta object literal for the '<em><b>Tint</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__TINT = eINSTANCE.getShapeDesign_Tint();
+
+		/**
+		 * The meta object literal for the '<em><b>Gradient</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__GRADIENT = eINSTANCE.getShapeDesign_Gradient();
+
+		/**
+		 * The meta object literal for the '<em><b>Stroke</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__STROKE = eINSTANCE.getShapeDesign_Stroke();
+
+		/**
+		 * The meta object literal for the '<em><b>Stroke Width</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__STROKE_WIDTH = eINSTANCE.getShapeDesign_StrokeWidth();
+
+		/**
+		 * The meta object literal for the '<em><b>Corner Radius</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute SHAPE_DESIGN__CORNER_RADIUS = eINSTANCE.getShapeDesign_CornerRadius();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FigureDesignImpl <em>Figure Design</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FigureDesignImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureDesign()
+		 * @generated
+		 */
+		EClass FIGURE_DESIGN = eINSTANCE.getFigureDesign();
+
+		/**
+		 * The meta object literal for the '<em><b>Text</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__TEXT = eINSTANCE.getFigureDesign_Text();
+
+		/**
+		 * The meta object literal for the '<em><b>Font</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__FONT = eINSTANCE.getFigureDesign_Font();
+
+		/**
+		 * The meta object literal for the '<em><b>Figure</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__FIGURE = eINSTANCE.getFigureDesign_Figure();
+
+		/**
+		 * The meta object literal for the '<em><b>Color</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__COLOR = eINSTANCE.getFigureDesign_Color();
+
+		/**
+		 * The meta object literal for the '<em><b>Scale</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__SCALE = eINSTANCE.getFigureDesign_Scale();
+
+		/**
+		 * The meta object literal for the '<em><b>Offset X</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__OFFSET_X = eINSTANCE.getFigureDesign_OffsetX();
+
+		/**
+		 * The meta object literal for the '<em><b>Offset Y</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FIGURE_DESIGN__OFFSET_Y = eINSTANCE.getFigureDesign_OffsetY();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.BadgeDesignImpl <em>Badge Design</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.BadgeDesignImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getBadgeDesign()
+		 * @generated
+		 */
+		EClass BADGE_DESIGN = eINSTANCE.getBadgeDesign();
+
+		/**
+		 * The meta object literal for the '<em><b>Corner</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute BADGE_DESIGN__CORNER = eINSTANCE.getBadgeDesign_Corner();
+
+		/**
+		 * The meta object literal for the '<em><b>Figure</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute BADGE_DESIGN__FIGURE = eINSTANCE.getBadgeDesign_Figure();
+
+		/**
+		 * The meta object literal for the '<em><b>Color</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute BADGE_DESIGN__COLOR = eINSTANCE.getBadgeDesign_Color();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.Corner <em>Corner</em>}' enum.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -5578,6 +6691,26 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EEnum ARROW_STYLE = eINSTANCE.getArrowStyle();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.IconShape <em>Icon Shape</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.IconShape
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconShape()
+		 * @generated
+		 */
+		EEnum ICON_SHAPE = eINSTANCE.getIconShape();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.FigureFont
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureFont()
+		 * @generated
+		 */
+		EEnum FIGURE_FONT = eINSTANCE.getFigureFont();
 
 	}
 

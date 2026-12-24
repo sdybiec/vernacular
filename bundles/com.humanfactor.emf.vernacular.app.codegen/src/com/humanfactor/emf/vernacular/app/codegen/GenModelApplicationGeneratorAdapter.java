@@ -122,7 +122,7 @@ class GenModelApplicationGeneratorAdapter extends GenBaseGeneratorAdapter {
 		super.addBaseTemplatePathEntries(templatePath);
 	}
 
-	private static Diagnostic diagnostic(int severity, String message, List<String> problems) {
+	static Diagnostic diagnostic(int severity, String message, List<String> problems) {
 		if (problems.isEmpty()) {
 			return Diagnostic.OK_INSTANCE;
 		}
