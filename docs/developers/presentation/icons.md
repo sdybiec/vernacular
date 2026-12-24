@@ -193,6 +193,11 @@ are missing or don't match their design. Run the test with
 - Don't run it inside the application. A model file with an image that is missing is a mistake, and the application
   may not start to have it written. The check needs only the model and the `icons` bundle.
 
+In the IDE, the Problems view warns of the same two things while you work, in an application that has at least one
+icon design: a class or group that shows no icon, and an image that isn't as its design says, such as after
+the file was edited as text. **Generate Icons** in the [icon designer](workbench.md#the-icon-designer) puts both right.
+A class that shows its superclass's icon isn't reported, though the test above lists it.
+
 ### An example: Librarian's icons
 
 [Librarian](../librarian.md) has a set of its own. To make one like it in the

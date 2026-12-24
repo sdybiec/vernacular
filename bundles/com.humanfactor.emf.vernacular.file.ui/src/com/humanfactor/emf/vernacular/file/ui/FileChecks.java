@@ -13,10 +13,13 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.eclipse.core.resources.IContainer;
 import org.eclipse.core.resources.IFile;
 import org.eclipse.core.resources.IMarker;
 import org.eclipse.core.resources.IResource;
@@ -25,11 +28,17 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EValidator;
 import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFileException;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.icons.IconProblem;
+import com.humanfactor.emf.vernacular.icons.IconSet;
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 
 /**
@@ -42,6 +51,10 @@ import com.humanfactor.emf.vernacular.model.VernacularModel;
  * it is about where that can be found, with the closest existing name as a
  * suggestion. A file whose model isn't in the workspace gets an information
  * marker, since its model may come from elsewhere.
+ * <p>
+ * In an application that has icon designs, warnings also mark what has no icon
+ * and designs whose images are out of date. An application is a file and the
+ * files beside it for the other packages of its model.
  */
 public final class FileChecks {
 
@@ -107,6 +120,69 @@ public final class FileChecks {
 					sentence(problem.message()), location(text, problem.message(), ePackage),
 					problem.object());
 		}
+		checkIcons(file, text, model, ePackage);
+	}
+
+	/** Marks what has no icon, and images that aren't as their designs say, if the application has designs. */
+	private static void checkIcons(IFile file, String text, VernacularModel model, EPackage ePackage)
+			throws CoreException {
+		IconSet icons = icons(file, model, ePackage);
+		if (icons.designed().isEmpty()) {
+			return;
+		}
+		for (IconProblem problem : icons.findMissing()) {
+			if (EcoreUtil.getRootContainer(problem.object()) == model) {
+				mark(file, IMarker.SEVERITY_WARNING, problem.message(), location(text, problem.message(), ePackage),
+						problem.object());
+			}
+		}
+		for (IconProblem problem : icons.findOutdated()) {
+			if (EcoreUtil.getRootContainer(problem.object()) == model) {
+				mark(file, IMarker.SEVERITY_WARNING, problem.message(),
+						line(text, IconHolder.of((IconDesign) problem.object()).getImage(), 0), problem.object());
+			}
+		}
+	}
+
+	/** The icons of a file's application: those of packages that use the file's come first, as when they are edited. */
+	private static IconSet icons(IFile file, VernacularModel model, EPackage ePackage) throws CoreException {
+		List<EPackage> packages = new ArrayList<>(List.of(ePackage));
+		List<VernacularModel> models = new ArrayList<>(List.of(model));
+		int first = 0;
+		for (IFile beside : filesBeside(file.getParent())) {
+			VernacularModel other = beside.equals(file) ? null : read(model.eResource().getResourceSet(), beside);
+			EPackage described = other == null ? null : model(other.getPackageURI());
+			if (described == null || packages.contains(described) || !ModelPackages.areRelated(described, ePackage)) {
+				continue;
+			}
+			int at = ModelPackages.of(described).contains(ePackage) ? first++ : packages.size();
+			packages.add(at, described);
+			models.add(at, other);
+		}
+		return new IconSet(packages, models);
+	}
+
+	private static VernacularModel read(ResourceSet resourceSet, IFile file) {
+		try {
+			Resource resource = resourceSet.getResource(WorkspaceModels.uri(file), true);
+			return !resource.getContents().isEmpty() && resource.getContents().get(0) instanceof VernacularModel model
+					? model
+					: null;
+		} catch (RuntimeException e) {
+			return null; // its own check says why it can't be read
+		}
+	}
+
+	/** The model files in a folder, by name. */
+	static List<IFile> filesBeside(IContainer folder) throws CoreException {
+		List<IFile> files = new ArrayList<>();
+		for (IResource member : folder.isAccessible() ? folder.members() : new IResource[0]) {
+			if (member instanceof IFile file && VernacularFiles.FILE_EXTENSION.equals(file.getFileExtension())) {
+				files.add(file);
+			}
+		}
+		files.sort(Comparator.comparing(IFile::getName));
+		return files;
 	}
 
 	/** Forgets what was read from the {@code .ecore} files, so they are read again. */

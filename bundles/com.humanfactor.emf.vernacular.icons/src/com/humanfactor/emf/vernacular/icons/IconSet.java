@@ -40,6 +40,7 @@ import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
+import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.ModelFileResource;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -424,6 +425,77 @@ public final class IconSet {
 		List<IconProblem> problems = new ArrayList<>();
 		render(problems);
 		return problems;
+	}
+
+	/**
+	 * Concrete classes, and groups and partitions that the navigator shows, for
+	 * which {@link #addDesigns} would make an icon because they show none: they
+	 * have neither an image nor a design, and a class doesn't have its
+	 * superclass's. Each is about its entry in the file, or about the file if it
+	 * has none.
+	 */
+	public List<IconProblem> findMissing() {
+		IconSet generated = copy();
+		generated.addDesigns();
+		Map<String, EClass> classes = new HashMap<>();
+		classes().keySet().forEach(each -> classes.put(each.getName() + "'s icon", each));
+		List<IconProblem> found = new ArrayList<>();
+		for (int i = 0; i < files.size(); i++) {
+			VernacularModel file = files.get(i);
+			Map<String, IconHolder> now = new HashMap<>();
+			IconHolder.of(file).forEach(each -> now.putIfAbsent(each.what(), each));
+			for (IconHolder holder : IconHolder.of(generated.files.get(i))) {
+				IconHolder before = now.get(holder.what());
+				EClass eClass = holder.settings() instanceof ClassIcons ? classes.get(holder.what()) : null;
+				if (holder.getDesign() != null && !hasIcon(before) && (eClass == null || !inheritsIcon(eClass))) {
+					found.add(new IconProblem(before == null ? file : before.settings(),
+							holder.what().replace("'s ", " has no ") + "; generate the icons to give it one"));
+				}
+			}
+		}
+		return found;
+	}
+
+	private static boolean hasIcon(IconHolder holder) {
+		return holder != null && (holder.getDesign() != null || !blank(holder.getImage()));
+	}
+
+	/** Whether a class shows an icon that a superclass has in the files, or that an annotation gives it. */
+	private boolean inheritsIcon(EClass eClass) {
+		return Presentation.fromAnnotations().getImage(eClass) != null || eClass.getEAllSuperTypes().stream()
+				.anyMatch(superType -> files.stream().filter(file -> packageOf(file) == superType.getEPackage())
+						.map(file -> entry(file, superType))
+						.anyMatch(entry -> entry != null && (entry.getIcon() != null || !blank(entry.getImage()))));
+	}
+
+	/**
+	 * Designs whose image isn't drawn as they say now: it is there, but is out of
+	 * date, or the one for showing it disabled is or is missing. An image that is
+	 * itself missing is a mistake in the model file, which its own check reports.
+	 */
+	public List<IconProblem> findOutdated() {
+		Map<URI, String> images = images();
+		Set<URI> seen = new HashSet<>();
+		List<IconProblem> found = new ArrayList<>();
+		for (IconHolder holder : designed()) {
+			URI image = imageOf(holder);
+			String now = image == null || !images.containsKey(image) || !seen.add(image) ? null : read(image);
+			if (now == null) {
+				continue;
+			}
+			String path = holder.getImage();
+			String disabled = read(disabled(image));
+			String how = !now.equals(images.get(image)) ? path + " is out of date"
+					: disabled == null ? disabled(URI.createURI(path)) + " is missing"
+							: !disabled.equals(images.get(disabled(image)))
+									? disabled(URI.createURI(path)) + " is out of date"
+									: null;
+			if (how != null) {
+				found.add(new IconProblem(holder.getDesign(), holder.what() + " isn't as its design says: " + how
+						+ "; generate the icons to make it again"));
+			}
+		}
+		return found;
 	}
 
 	/** Icons from libraries of which nobody has said the license. */

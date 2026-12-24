@@ -40,6 +40,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.edit.file.ModelFileResource;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.icons.FigureSet;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconProblem;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.icons.IconTarget;
@@ -217,6 +218,53 @@ class IconSetTest {
 			System.clearProperty(IconSet.UPDATE_PROPERTY);
 		}
 		assertEquals(List.of(), load().check());
+	}
+
+	@Test
+	void findsWhatHasNoIcon() throws IOException {
+		write(HEAD + TAIL);
+		assertEquals(7, load().findMissing().size(), "every concrete class");
+
+		reference("Shop", "books", "Book");
+		write(HEAD + """
+				  <navigation name="Shop" groupReferences="true"/>
+				  <icons name="Item" image="icons/item.svg"/>
+				  <icons name="Shop" image="icons/shop.svg"/>
+				  <icons name="Customer"/>
+				""" + TAIL);
+		assertEquals(List.of("Shop.books has no group icon; generate the icons to give it one",
+				"Customer has no icon; generate the icons to give it one",
+				"Order has no icon; generate the icons to give it one",
+				"Address has no icon; generate the icons to give it one",
+				"Supplier has no icon; generate the icons to give it one"),
+				load().findMissing().stream().map(IconProblem::message).toList(),
+				"a book has the icon of its superclass");
+		IconSet icons = load();
+		assertTrue(icons.findMissing().get(1).object() instanceof ClassIcons entry && "Customer".equals(entry.getName()));
+		assertTrue(icons.findMissing().get(2).object() instanceof VernacularModel, "nothing in the file is about it");
+
+		icons.addDesigns();
+		assertEquals(List.of(), icons.findMissing());
+	}
+
+	@Test
+	void saysWhichDesignAnImageDoesNotMatch() throws IOException {
+		write(HEAD + TAIL);
+		IconSet icons = load();
+		icons.addDesigns();
+		icons.save();
+		assertEquals(List.of(), load().findOutdated());
+
+		Files.writeString(folder.resolve("icons/Order.svg"),
+				Files.readString(folder.resolve("icons/Order.svg")).replace("#", "#f"));
+		Files.delete(folder.resolve("icons/Customer-disabled.svg"));
+		Files.delete(folder.resolve("icons/Shop.svg"));
+		List<IconProblem> found = load().findOutdated();
+		assertEquals(List.of(
+				"Customer's icon isn't as its design says: icons/Customer-disabled.svg is missing; generate the icons to make it again",
+				"Order's icon isn't as its design says: icons/Order.svg is out of date; generate the icons to make it again"),
+				found.stream().map(IconProblem::message).toList(), "a missing image is a mistake in the file itself");
+		assertEquals("Order's icon", IconHolder.of((IconDesign) found.get(1).object()).what());
 	}
 
 	@Test

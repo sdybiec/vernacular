@@ -2326,7 +2326,7 @@ color distance).
   A library icon has no `-disabled` image; the platform grays it.
 - **Problems.** The model file editor reports a design that can't be drawn, or whose class is gone. An image
   that saving will write isn't reported as missing. A target with no icon, and committed icons that don't
-  match their designs, come to the Problems view in [stage 33](#stage-33-forms-and-wizards).
+  match their designs, are in the Problems view since [stage 33](#stage-33-forms-and-wizards).
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
   model file: `IconsGenerator` in the application generator's bundle. An application's test fails
   when its committed icons are out of date (`IconSet.check()`), with a property to rewrite them, as
@@ -2353,11 +2353,13 @@ loose ends come first.
 
 **Loose ends**
 
-- **Icons in the Problems view.** The workspace's problem markers gain a target with no icon, and committed
+- **Icons in the Problems view** (built). The workspace's problem markers have a target with no icon, and committed
   icons that don't match their designs, for applications that have icon designs. An application without any gets
-  neither. `IconSet.check()` finds both today, for tests.
-- **A diagram that closes while it refreshes.** A refresh of the diagram editor waits its turn on the display
-  thread, and logs a `NullPointerException` when its document has closed by then. It is to do nothing.
+  neither. A class that shows its superclass's icon has one. `IconSet.findMissing()` and `findOutdated()` find
+  them, each with the setting it is about; `IconSet.check()`, for tests, is stricter. Files are checked again
+  when an image below their folder changes, or a file beside them, whose palette they may use.
+- **A diagram that closes while it refreshes** (built). A refresh of the diagram editor waits its turn on the
+  display thread, and logged a `NullPointerException` when its document had closed by then. It does nothing now.
 - **The preview shows the rest of the application.** New opens a class's wizard on the sample; diagrams and
   object actions show; and the rules in the model's annotations run, with their problems on the tree and
   the form. Actions that call an operation, and rules in code, need the application's code, so the preview

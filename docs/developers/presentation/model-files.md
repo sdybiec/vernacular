@@ -131,10 +131,13 @@ In the browser, `registerVernacularFiles` and `registerValidVernacularFiles` do 
 
 With the tools feature installed, the IDE checks every `.vernacular` file in the workspace
 against the `.ecore` whose package it names, at the newest model version in the workspace. It
-checks a file again when it changes, and every file when an `.ecore` changes. Each mistake that
+checks a file again when it, a model file beside it or an image below its folder changes, and
+every file when an `.ecore` changes. Each mistake that
 loading would report is a problem marker on the line of the class or feature it is about, with
 the closest existing name as a suggestion. A file older than the model gets a warning. A file
-whose model isn't in the workspace gets an information marker and isn't checked.
+whose model isn't in the workspace gets an information marker and isn't checked. If the
+application has [icon designs](icons.md#keeping-them-current), classes and groups without an icon
+and images that are out of date get warnings.
 
 ## Editing files in the IDE
 
