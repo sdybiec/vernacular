@@ -228,7 +228,7 @@ public final class ModelFileValueEditors {
 	}
 
 	/** The preferences the application's files declare, less those not yet complete. */
-	private static List<Preference> preferences(EObject setting) {
+	public static List<Preference> preferences(EObject setting) {
 		EObject root = setting;
 		for (EObject o = setting; o != null; o = Behavior.parentOf(o)) {
 			root = o;

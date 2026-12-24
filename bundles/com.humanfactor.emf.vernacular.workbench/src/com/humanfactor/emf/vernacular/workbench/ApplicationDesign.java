@@ -20,7 +20,6 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.StringJoiner;
 
-import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandWrapper;
 import org.eclipse.emf.common.command.UnexecutableCommand;
@@ -39,6 +38,8 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
@@ -47,9 +48,9 @@ import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
-import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DesignFactory;
 import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
@@ -284,6 +285,21 @@ public final class ApplicationDesign {
 	public static DomainPackage packageOf(Application application, EObject part) {
 		EObject root = EcoreUtil.getRootContainer(part);
 		return packagesOf(application).stream().filter(each -> each.getFile() == root).findFirst().orElse(null);
+	}
+
+	/** The file of one of an application's packages, or {@code null}. */
+	static VernacularModel fileOf(Application application, EPackage described) {
+		return packagesOf(application).stream().filter(each -> each.getDescribed() == described)
+				.map(DomainPackage::getFile).filter(Objects::nonNull).findFirst().orElse(null);
+	}
+
+	/** Whether there is a file, and it can be changed. */
+	static boolean isEditable(VernacularModel file) {
+		if (file == null) {
+			return false;
+		}
+		EditingDomain domain = AdapterFactoryEditingDomain.getEditingDomainFor(file);
+		return domain == null || file.eResource() == null || !domain.isReadOnly(file.eResource());
 	}
 
 	/**

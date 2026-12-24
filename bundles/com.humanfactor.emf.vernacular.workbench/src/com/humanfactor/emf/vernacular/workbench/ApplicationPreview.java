@@ -35,6 +35,7 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EEnum;
+import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EPackage;
@@ -56,6 +57,7 @@ import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.Presentation;
@@ -66,18 +68,19 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.icons.IconSet;
-import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
-import com.humanfactor.emf.vernacular.workbench.design.Application;
-import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.Rule;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
+import com.humanfactor.emf.vernacular.workbench.design.Application;
+import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
 /**
  * An application being designed, as its users will see it: its packages with
@@ -113,6 +116,8 @@ public final class ApplicationPreview {
 	/** What the settings applied last were copied from. */
 	private final Map<EObject, EObject> originals = new HashMap<>();
 	private VernacularEditingDomain domain;
+	/** What the settings say, also while the views are shown what those hide; {@code null} if they aren't. */
+	private final Presentation hiding;
 	private EObject root;
 	private URI document;
 	/** The folder of the icons as designed, or {@code null} while there are none. */
@@ -120,14 +125,105 @@ public final class ApplicationPreview {
 
 	/** @param described the package the application's model file describes, which isn't changed */
 	public ApplicationPreview(EPackage described) {
+		this(described, false);
+	}
+
+	/**
+	 * @param described  the package the application's model file describes, which
+	 *                   isn't changed
+	 * @param showHidden whether to show what hidden classes, filters and empty
+	 *                   groups leave out of the navigator, for a designer:
+	 *                   {@link #whyHidden} says what that is
+	 */
+	public ApplicationPreview(EPackage described, boolean showHidden) {
 		this.described = described;
+		hiding = showHidden ? new PreviewPresentation(false) : null;
 		copyPackages();
 		adapterFactory = new PresentationAdapterFactory(
 				new ComposedAdapterFactory(List.of(new ReflectiveItemProviderAdapterFactory())),
-				Presentation.fromAnnotations());
+				new PreviewPresentation(showHidden));
 		domain = newDomain(newResourceSet());
 		validation = new EditorValidation(domain, rules());
 		findCode();
+	}
+
+	/** Leaves out the partitions that only the application's code can make, and shows what is hidden if it is to. */
+	private static final class PreviewPresentation extends Presentation {
+
+		private final boolean showHidden;
+
+		PreviewPresentation(boolean showHidden) {
+			super(true);
+			this.showHidden = showHidden;
+		}
+
+		@Override
+		public Partitioning parsePartitioning(String text) {
+			try {
+				return super.parsePartitioning(text);
+			} catch (IllegalArgumentException e) {
+				return Partitioning.NONE;
+			}
+		}
+
+		@Override
+		public boolean isHidden(EClass eClass) {
+			return !showHidden && super.isHidden(eClass);
+		}
+
+		@Override
+		public boolean isHidingEmptyGroups(EClass eClass) {
+			return !showHidden && super.isHidingEmptyGroups(eClass);
+		}
+
+		@Override
+		public List<TreeFilter> getFilters(EClass eClass) {
+			return showHidden ? List.of() : super.getFilters(eClass);
+		}
+	}
+
+	/**
+	 * Why the navigator leaves an object out as the application starts, or
+	 * {@code null} if it shows it. Only for a preview that shows what is hidden.
+	 */
+	public String whyHidden(EObject object) {
+		EClass eClass = object.eClass();
+		if (hiding.isHidden(eClass)) {
+			EClass by = eClass.getEAllSuperTypes().stream().filter(hiding::isHidden).findFirst().orElse(eClass);
+			return by.getName() + " is hidden.";
+		}
+		return hiding.getFilters(eClass).stream().filter(filter -> filter.on() && filter.hides(object)).findFirst()
+				.map(filter -> "The filter " + filter.name() + " is on.").orElse(null);
+	}
+
+	/** Why the navigator leaves the node of a list out, or {@code null}. Only for a preview that shows what is hidden. */
+	public String whyHidden(FeatureGroup group) {
+		EClass owner = group.getOwner().eClass();
+		return group.isShown() && hiding.isHidingEmptyGroups(owner)
+				&& group.getValues().stream().allMatch(value -> whyHidden(value) != null)
+						? owner.getName() + " hides its groups while they are empty."
+						: null;
+	}
+
+	/** The class or feature of the model that one shown here is a copy of. */
+	@SuppressWarnings("unchecked")
+	public <T extends ENamedElement> T getDescribed(T copied) {
+		if (copied instanceof EStructuralFeature feature) {
+			return (T) getDescribed(feature.getEContainingClass()).getEStructuralFeature(feature.getName());
+		}
+		EPackage of = ((EClassifier) copied).getEPackage();
+		return copies.entrySet().stream().filter(each -> each.getValue() == of)
+				.map(each -> (T) each.getKey().getEClassifier(copied.getName())).findFirst().orElse(copied);
+	}
+
+	/** The copy shown here of a class or feature of the model. */
+	@SuppressWarnings("unchecked")
+	public <T extends ENamedElement> T getCopy(T original) {
+		if (original instanceof EStructuralFeature feature) {
+			return (T) getCopy(feature.getEContainingClass()).getEStructuralFeature(feature.getName());
+		}
+		EPackage copy = copies.get(((EClassifier) original).getEPackage());
+		return copy == null ? original : (T) copy.getEClassifier(original.getName());
 	}
 
 	private void copyPackages() {

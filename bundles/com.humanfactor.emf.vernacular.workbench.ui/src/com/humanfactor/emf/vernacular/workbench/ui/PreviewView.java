@@ -41,6 +41,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TabItem;
 import org.eclipse.ui.part.ViewPart;
 
@@ -194,11 +195,9 @@ public class PreviewView extends ViewPart {
 		openDocument = new Action("Open Document...") {
 			@Override
 			public void run() {
-				FileDialog dialog = new FileDialog(getSite().getShell(), SWT.OPEN);
-				dialog.setText("Preview with a Document");
-				String chosen = dialog.open();
+				URI chosen = chooseDocument(getSite().getShell());
 				if (chosen != null) {
-					showDocument(URI.createFileURI(new File(chosen).getAbsolutePath()));
+					showDocument(chosen);
 				}
 			}
 		};
@@ -362,7 +361,15 @@ public class PreviewView extends ViewPart {
 		showNote();
 	}
 
-	private static String failed(URI document, IOException e) {
+	/** Asks for one of the application's documents; {@code null} for none. */
+	static URI chooseDocument(Shell shell) {
+		FileDialog dialog = new FileDialog(shell, SWT.OPEN);
+		dialog.setText("Preview with a Document");
+		String chosen = dialog.open();
+		return chosen == null ? null : URI.createFileURI(new File(chosen).getAbsolutePath());
+	}
+
+	static String failed(URI document, IOException e) {
 		return URI.decode(document.lastSegment()) + " can't be shown. " + e.getMessage();
 	}
 

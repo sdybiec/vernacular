@@ -12,7 +12,6 @@ package com.humanfactor.emf.vernacular.workbench.ui;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
-import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.swt.dnd.ByteArrayTransfer;
 import org.eclipse.swt.dnd.DND;
 import org.eclipse.swt.dnd.DragSource;
@@ -26,14 +25,12 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 
-import com.humanfactor.emf.vernacular.workbench.FormDesign.Item;
-
 /**
- * Dragging a part of a form, or a feature that isn't placed yet, within one
- * Form Designer. What a drop does is done when the drag has finished, since it
+ * Dragging something within one designer view, such as a part of a form or a tab
+ * of the navigator. What a drop does is done when the drag has finished, since it
  * draws the form afresh, and so disposes the control that the drag started from.
  */
-final class FormDrag {
+final class DesignDrag {
 
 	/**
 	 * A type of its own, which nothing else takes. It must not be text, or anything
@@ -43,7 +40,7 @@ final class FormDrag {
 
 		static final Transfer INSTANCE = new PartTransfer();
 
-		private static final String TYPE = "vernacular-form-part";
+		private static final String TYPE = "vernacular-design-part";
 		private static final int ID = registerType(TYPE);
 
 		@Override
@@ -68,11 +65,11 @@ final class FormDrag {
 	private Runnable drop;
 
 	/** @param finished run when a drag has ended, wherever */
-	FormDrag(Runnable finished) {
+	DesignDrag(Runnable finished) {
 		this.finished = finished;
 	}
 
-	/** The {@link Item} or {@link EStructuralFeature} being dragged, or {@code null}. */
+	/** What is being dragged, as the view gave it, or {@code null}. */
 	Object getDragged() {
 		return dragged;
 	}
