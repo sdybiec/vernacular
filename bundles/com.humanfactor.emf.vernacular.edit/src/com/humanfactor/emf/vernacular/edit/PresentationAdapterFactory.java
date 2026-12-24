@@ -406,7 +406,16 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	private List<Object> nodes(EObject owner, EReference reference) {
 		FeatureGroup group = getGroup(owner, reference);
-		return group.isShown() ? List.of(group) : group.getNodes();
+		if (!group.isShown()) {
+			return group.getNodes();
+		}
+		return isLeftOut(owner, reference) ? List.of() : List.of(group);
+	}
+
+	/** Whether a reference's group node isn't in the tree now, since it is empty and its owner's class hides those. */
+	boolean isLeftOut(EObject owner, EReference reference) {
+		return presentation.isHidingEmptyGroups(owner.eClass())
+				&& shownValues(owner, reference, getGroup(owner, reference).getValues()).isEmpty();
 	}
 
 	/** Returns the tree parent of an object: its partition or group, if it has one. */

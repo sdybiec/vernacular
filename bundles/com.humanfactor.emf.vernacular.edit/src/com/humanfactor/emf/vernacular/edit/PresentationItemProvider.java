@@ -81,12 +81,13 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		if (object instanceof EObject owner) {
 			for (EReference reference : factory.getPresentation().getGroupedReferences(owner.eClass())) {
 				Grouping grouping = factory.getPresentation().getGrouping(owner.eClass(), reference);
-				if (grouping.isGrouped()) {
+				if (grouping.isGrouped() && !factory.isLeftOut(owner, reference)) {
 					return true;
 				}
 			}
 		}
-		return super.hasChildren(object);
+		return super.hasChildren(object) && !(object instanceof EObject owner
+				&& factory.getPresentation().isHidingEmptyGroups(owner.eClass()) && getChildren(object).isEmpty());
 	}
 
 	@Override
@@ -96,8 +97,10 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 	}
 
 	/**
-	 * New children of grouped references are offered on their group node
-	 * instead. Each new child has its behavior's initial values.
+	 * What can be created in an object, also in its grouped references, whose
+	 * group nodes offer their own too. What can be created beside a sibling leaves
+	 * those out, since a sibling in a group is asked for through its group. Each
+	 * new child has its behavior's initial values.
 	 */
 	@Override
 	public Collection<?> getNewChildDescriptors(Object object, EditingDomain editingDomain, Object sibling) {
@@ -105,17 +108,13 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		if (!(object instanceof EObject owner)) {
 			return descriptors;
 		}
-		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
-		List<Object> kept = new ArrayList<>();
-		for (Object descriptor : descriptors) {
-			if (descriptor instanceof CommandParameter parameter
-					&& parameter.getEStructuralFeature() instanceof EReference reference
-					&& isGrouped(owner, reference)) {
-				continue;
-			}
-			kept.add(descriptor);
+		if (sibling != null) {
+			descriptors = descriptors.stream().filter(each -> !(each instanceof CommandParameter parameter
+					&& parameter.getEStructuralFeature() instanceof EReference reference && isGrouped(owner, reference)))
+					.toList();
 		}
-		return kept;
+		PresentationAdapterFactory.initializeNewChildren(owner, descriptors);
+		return descriptors;
 	}
 
 	private boolean isGrouped(EObject owner, EReference reference) {

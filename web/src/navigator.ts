@@ -133,7 +133,7 @@ export class Navigator {
     }
     const owner = node.object;
     for (const reference of references ?? owner.eClass().eAllContainments) {
-      if (this.#grouping(owner, reference)?.label != null) {
+      if (this.#grouping(owner, reference)?.label != null && !this.#isLeftOut(owner, reference)) {
         return true;
       }
       if (items(owner.eGet(reference)).some((value) => this.isShown(value as EObject))) {
@@ -176,6 +176,11 @@ export class Navigator {
     return this.presentation.grouping(owner.eClass(), reference);
   }
 
+  /** Whether a reference's group isn't in the tree now, since it is empty and its owner's class hides those. */
+  #isLeftOut(owner: EObject, reference: EReference): boolean {
+    return this.presentation.isHidingEmptyGroups(owner.eClass()) && this.shownValues(owner, reference).length === 0;
+  }
+
   #arrange(owner: EObject, references: readonly EReference[]): TreeNode[] {
     const arranged: TreeNode[] = [];
     for (const reference of references) {
@@ -184,7 +189,9 @@ export class Navigator {
       }
       const grouping = this.#grouping(owner, reference);
       if (grouping?.label != null) {
-        arranged.push({ kind: "group", owner, reference, label: grouping.label });
+        if (!this.#isLeftOut(owner, reference)) {
+          arranged.push({ kind: "group", owner, reference, label: grouping.label });
+        }
       } else {
         arranged.push(...this.#nodes(owner, reference, grouping));
       }

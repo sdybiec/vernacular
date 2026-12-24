@@ -80,6 +80,7 @@ class PresentationMoveTest {
 		annotate(store, Presentation.SOURCE, "groupReferences", "true");
 		annotate(store, Presentation.SOURCE, "navigator", "Stock: products | staff");
 		annotate(store, Presentation.SOURCE, "showRoot", "true");
+		annotate(store, Presentation.SOURCE, "hideEmptyGroups", "true");
 		annotate(store, Presentation.SOURCE, "treeColumns", "code, label");
 		annotate(products, Presentation.SOURCE, "group", "Stock");
 		annotate(products, Presentation.SOURCE, "partition", "size:25");
@@ -132,7 +133,7 @@ class PresentationMoveTest {
 		Presentation presentation = Presentation.fromAnnotations();
 		return presentation.getLabelTemplate(product).getSource() + " "
 				+ ((com.humanfactor.emf.vernacular.edit.label.LabelTemplate) presentation.getTooltip(product)).getSource() + " "
-				+ presentation.isGroupingReferences(store)
+				+ presentation.isGroupingReferences(store) + presentation.isHidingEmptyGroups(store)
 				+ " " + presentation.getGrouping(store, products) + " "
 				+ Initialization.fromAnnotations().getPages(product) + " "
 				+ Initialization.fromAnnotations().getFormPages(EcoreUtil.create(product), null);
@@ -146,7 +147,7 @@ class PresentationMoveTest {
 
 		assertEquals(List.of("Product: label", "Product: tooltip", "Product: columns", "Product: wizard", "Product: form",
 				"Product.code: editor",
-				"Store: groupReferences", "Store: navigator", "Store: showRoot", "Store: treeColumns",
+				"Store: groupReferences", "Store: navigator", "Store: showRoot", "Store: hideEmptyGroups", "Store: treeColumns",
 				"Store.products: group",
 				"Store.products: partition"), result.moved());
 		assertEquals(List.of("Store.featured: onDelete"), result.domain());
@@ -209,7 +210,7 @@ class PresentationMoveTest {
 		URI vernacular = URI.createFileURI(folder.resolve("shop.vernacular").toString());
 
 		PresentationMove.Checked first = PresentationMove.moveFiles(ecore, vernacular);
-		assertEquals(12, first.result().moved().size());
+		assertEquals(13, first.result().moved().size());
 		assertEquals(List.of(), first.problems());
 		String text = Files.readString(folder.resolve("shop.vernacular"));
 		assertTrue(text.startsWith("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"), text);

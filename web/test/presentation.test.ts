@@ -119,6 +119,24 @@ test("the navigator has the file's tabs, groups the library's references and par
   assert.deepEqual(navigator.parent(anonymous), partitions[0]);
 });
 
+test("an empty group can be left out until it shows something", () => {
+  const presentation = Presentation.fromAnnotations().hideEmptyGroups(eClass(ePackage, "Library"), true);
+  const navigator = new Navigator(presentation);
+  const { root, writer, book } = library();
+  const node = { kind: "object", object: root } as const;
+  const [, holdings] = navigator.tabs(root.eClass());
+  assert.equal(navigator.hasChildren(node), false);
+  assert.deepEqual(navigator.children(node), []);
+  assert.deepEqual(navigator.tabChildren(root, holdings), []);
+  book("Anonymous");
+  assert.deepEqual(labels(navigator.children(node), presentation), ["Books"]);
+  navigator.setFilterOn("Hide Books Without an Author", true);
+  assert.equal(navigator.hasChildren(node), false, "its objects are all filtered out");
+  book("Emma", writer("Austen"));
+  assert.deepEqual(labels(navigator.children(node), presentation), ["Writers", "Books"]);
+  assert.equal(Presentation.fromAnnotations().isHidingEmptyGroups(root.eClass()), false, "off by default");
+});
+
 test("a filter that is on hides what it matches, and books are ordered by title", () => {
   const presentation = Presentation.fromAnnotations().partition(
     eClass(ePackage, "Library").getEStructuralFeature("books") as EReference,

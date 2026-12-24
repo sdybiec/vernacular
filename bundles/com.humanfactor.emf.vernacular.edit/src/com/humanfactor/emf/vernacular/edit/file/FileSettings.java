@@ -68,6 +68,7 @@ public final class FileSettings {
 	final Map<EStructuralFeature, String> orders = new HashMap<>();
 	final Map<EStructuralFeature, String> readOnlyWhen = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
+	final Map<EClass, Boolean> hideEmptyGroups = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
 	final Map<EClass, Boolean> showRoots = new HashMap<>();
 	final Map<EClass, List<Column>> columns = new HashMap<>();
@@ -192,6 +193,11 @@ public final class FileSettings {
 	/** Whether a class groups its containment references, as its own setting. */
 	public Boolean getGroupReferences(EClass eClass) {
 		return groupReferences.get(eClass);
+	}
+
+	/** Whether a class leaves empty groups out of the tree, or {@code null} if the file doesn't say. */
+	public Boolean getHideEmptyGroups(EClass eClass) {
+		return hideEmptyGroups.get(eClass);
 	}
 
 	/** A root class's navigator tabs. */

@@ -105,6 +105,30 @@ test("the root shows above each tab's lists when the model file says so", async 
   assert.equal(await rows.count(), 1, "and it stays closed");
 });
 
+test("an empty group comes with its first object, made from its owner's menu", async () => {
+  const page = await librarianPage();
+  const rows = page.locator("vn-navigator").getByRole("treeitem");
+  const file = librarianText("model/library.vernacular");
+  const navigation = /<navigation name="Library".*?<\/navigation>/s.exec(file)![0];
+  assert.deepEqual(await change(page, [navigation, '<navigation name="Library" hideEmptyGroups="true"/>']), []);
+  const root = rows.first();
+  await rows.filter({ hasText: "City Library" }).waitFor();
+  await root.focus();
+  if (await root.getAttribute("aria-expanded") !== "true") {
+    await page.keyboard.press("ArrowRight");
+  }
+  assert.equal(await rows.filter({ hasText: /^.?Books$/ }).count(), 1);
+  await rows.filter({ hasText: /^.?Books$/ }).click();
+  await page.keyboard.press("Delete");
+  await rows.filter({ hasText: /^.?Books$/ }).waitFor({ state: "detached" });
+  await root.click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("textbox", { name: /Title/ }).fill("Persuasion");
+  await dialog.getByRole("button", { name: "Finish" }).click();
+  await rows.filter({ hasText: /^.?Books$/ }).waitFor();
+});
+
 test("groups, menu items and tools show their icons, and disabled ones the image made for that or grays", async () => {
   const page = await librarianPage();
   const asked: string[] = [];
