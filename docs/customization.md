@@ -2301,17 +2301,20 @@ color distance).
   and edits them by hue, saturation and lightness. It warns when two colors are too close to tell
   apart (by ΔE, including for the common kinds of color blindness), when a color has too little
   contrast on a light or a dark background, and when two icons would look the same in grays.
-- **Icon designer.** The value editor for an `icon` design in the workbench, from EMF-IconGen's designer:
-  the designs as a tree by package, a preview of the selected design at 16, 32 and 48 pixels on light and dark
-  backgrounds, the whole set as a grid, and a preview of the navigator as it will look. Its
-  properties edit the shape, figure, colors and decorators, each change one undoable command.
+- **Icon designer.** A view of the workbench, after EMF-IconGen's designer: the whole set as a grid, the
+  selected design at 16, 32 and 48 pixels and disabled, on light and dark backgrounds, and forms of its
+  shape, figure, badges and margin, each change one undoable command. It has no tree of its own: the model file
+  editor's tree has every class and its settings, and the two follow each other's selection. The Vernacular Preview is
+  its preview of the navigator, and draws designs that aren't saved yet. Generating changes only the model file, as one
+  command; saving the file writes the images, so undo never leaves an image without its design.
 - **Icon library.** A view of folders of SVG icons, from Icon-Organizer's specification: thumbnails,
   names, categories and tags kept in each folder's `icon-registry.json`, with a source and a
   license for each icon. The view filters by category, tag and text. Dropping an icon on a design,
   or choosing Use for…, copies it into the application's `icons/` folder and makes the design a
   library design that records where it came from, and the build lists the licenses of the icons
   an application uses.
-- **Problems.** The workbench reports, in the Problems view: a target with no icon, two targets
+- **Problems.** The model file editor reports a design that can't be drawn, or whose class is gone. An image
+  that saving will write isn't reported as missing. The workbench is to report too, in the Problems view: a target with no icon, two targets
   whose icons look the same, a palette color that fails the checks above, and committed icons that
   don't match their designs.
 - **Headless generation.** A ModelForge and Maven goal generates the icons from the GenModel, the
@@ -2320,8 +2323,9 @@ color distance).
   the JET templates' test has.
 - **Bundles.** The icon design classes are in the model file's metamodel, in
   `com.humanfactor.emf.vernacular.model`. `com.humanfactor.emf.vernacular.icons` holds the
-  generator and the palette checks, with no user interface. `com.humanfactor.emf.vernacular.icons.ui` holds
-  the icon designer, the palette editor and the icon library. Both are in the workbench feature.
+  generator and the palette checks, with no user interface. The icon designer is a view of
+  `com.humanfactor.emf.vernacular.workbench.ui`, since it edits the file that the model file editor has open, and
+  the palette editor and the icon library join it there.
 - **Figures and licenses.** The letters are drawn from Jost and Inter (SIL Open Font License), as
   paths. The figure sets include Font Awesome 4.6's icons without its brands (SIL Open Font License; the CC BY 4.0 that later
   versions have isn't theirs), and the palettes include

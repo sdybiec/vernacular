@@ -41,9 +41,6 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.TabItem;
-import org.eclipse.ui.IPartListener2;
-import org.eclipse.ui.IWorkbenchPart;
-import org.eclipse.ui.IWorkbenchPartReference;
 import org.eclipse.ui.part.ViewPart;
 
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
@@ -111,26 +108,7 @@ public class PreviewView extends ViewPart {
 	private final CommandStackListener stackListener = event -> scheduleUpdate();
 	private final Runnable follower = this::scheduleUpdate;
 
-	private final IPartListener2 partListener = new IPartListener2() {
-		@Override
-		public void partActivated(IWorkbenchPartReference reference) {
-			follow(reference.getPart(false));
-		}
-
-		@Override
-		public void partBroughtToTop(IWorkbenchPartReference reference) {
-			follow(reference.getPart(false));
-		}
-
-		@Override
-		public void partClosed(IWorkbenchPartReference reference) {
-			if (reference.getPart(false) instanceof ModelFileEditor) {
-				// Another editor of the file, or of another, may be there to follow.
-				ModelFileDocument still = editedFile(reference.getPart(false));
-				show(still);
-			}
-		}
-	};
+	private EditedModelFile edited;
 
 	@Override
 	public void createPartControl(Composite parent) {
@@ -153,8 +131,8 @@ public class PreviewView extends ViewPart {
 		details.setSelection(0);
 		content.setWeights(2, 3);
 		createActions();
-		getSite().getPage().addPartListener(partListener);
-		show(editedFile(null));
+		edited = new EditedModelFile(getSite().getPage(), this::show);
+		edited.start();
 		update();
 	}
 
@@ -194,24 +172,6 @@ public class PreviewView extends ViewPart {
 	}
 
 	// --- the file
-
-	private void follow(IWorkbenchPart part) {
-		if (part instanceof ModelFileEditor editor && editor.getFile() != null) {
-			show(editor.getFile());
-		}
-	}
-
-	/** The file of the active editor or else of another one, leaving out an editor that is closing. */
-	private ModelFileDocument editedFile(IWorkbenchPart closing) {
-		List<IWorkbenchPart> editors = new ArrayList<>();
-		editors.add(getSite().getPage().getActiveEditor());
-		for (var reference : getSite().getPage().getEditorReferences()) {
-			editors.add(reference.getPart(false));
-		}
-		return editors.stream().filter(part -> part != closing).filter(ModelFileEditor.class::isInstance)
-				.map(part -> ((ModelFileEditor) part).getFile()).filter(java.util.Objects::nonNull).findFirst()
-				.orElse(null);
-	}
 
 	private void show(ModelFileDocument newFile) {
 		if (newFile == file) {
@@ -627,7 +587,9 @@ public class PreviewView extends ViewPart {
 
 	@Override
 	public void dispose() {
-		getSite().getPage().removePartListener(partListener);
+		if (edited != null) {
+			edited.stop();
+		}
 		listenTo(null);
 		if (file != null) {
 			file.removeFollower(follower);

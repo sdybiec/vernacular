@@ -117,7 +117,7 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.file.ui` | For the Eclipse IDE: problem markers on `.vernacular` files, and Move Presentation to Vernacular Model File |
 | `bundles/com.humanfactor.emf.vernacular.icons` | Icons without a user interface: default designs, the SVG files made from designs, and the check that they are current |
 | `bundles/com.humanfactor.emf.vernacular.workbench` | The Vernacular Workbench without a user interface: an application as a domain, its behavior, and the model files that present it and `.vernacular` files |
-| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview and the perspective |
+| `bundles/com.humanfactor.emf.vernacular.workbench.ui` | The Vernacular Workbench in the Eclipse IDE: the `.vernacular` file editor, the Vernacular Navigator, the preview, the icon designer and the perspective |
 | `features/com.humanfactor.emf.vernacular.feature` | Runtime feature: validation, edit and application bundles with their UIs |
 | `features/com.humanfactor.emf.vernacular.bindery.feature` | Bindery, Cambium and Tessera, required by the runtime feature |
 | `features/com.humanfactor.emf.vernacular.transaction.feature` | Optional: the transaction bundle, which brings EMF Transaction, EMF Validation and EMF Workspace |
@@ -144,6 +144,6 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.cdo.tests` | Shared documents against an in-memory CDO server: other users' commits, conflicts, deletions, overlays, Commit, Rollback, Open Shared..., the conflict dialog, Lock and Unlock, history, past commits, Compare and commit comments, the History view, and branches |
 | `tests/com.humanfactor.emf.vernacular.app.codegen.tests` | Generator tests: template sync, snapshots, generate-compile-open |
 | `tests/com.humanfactor.emf.vernacular.file.ui.tests` | Problem markers in a workspace, and Move Presentation |
-| `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, and large models |
-| `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read |
+| `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, its icons, and large models |
+| `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read; the preview and the icon designer |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |

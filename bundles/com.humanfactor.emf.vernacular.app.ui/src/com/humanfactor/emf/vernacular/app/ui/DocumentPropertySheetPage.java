@@ -161,6 +161,7 @@ public class DocumentPropertySheetPage extends ModelPropertySheetPage {
 		// A derived value that can be set has the problems of what holds it, such as a name that isn't found.
 		List<EStructuralFeature> held = Behavior.storedIn(object, feature);
 		return ProblemList.problems(object, diagnostic).stream()
+				.filter(problem -> problem.feature() != null)
 				.filter(problem -> problem.feature() == feature || held.contains(problem.feature()))
 				.max(Comparator.comparingInt(Problem::severity))
 				.map(problem -> (Diagnostic) new BasicDiagnostic(problem.severity(),

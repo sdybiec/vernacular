@@ -74,6 +74,33 @@ shows at once, saved or not, and so does Undo. What is selected and expanded sta
 
 The preview doesn't show diagrams, wizards, object actions or problems.
 
+## The icon designer
+
+The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you
+edited last.
+
+![The icon designer, with Librarian's generated icons](../../guide/images/icon-designer.png)
+
+- **Generate Icons** designs an icon for every class and group that has none, and designs the
+  generated ones again after the model or the palette has changed. It leaves the designs you changed as
+  they are.
+- Select an icon to see it at 16, 32 and 48 pixels, and disabled, on a light and a dark background. The
+  tabs on the right hold its **shape**, its **figure** (letters or a picture), its **badges** and its
+  **margin**. Color fields complete the names of the palette's colors, and **Choose Picture...** shows the
+  pictures there are.
+- A design is yours once you change it. **Reset to Generated** gives up the changes.
+- Selecting an icon shows its design in the editor's form, and selecting a class or an icon setting in the editor
+  shows its icon here.
+- Each change can be undone, and the preview shows it at once.
+
+**Saving the model file writes the images**: `icons/<name>.svg` and `icons/<name>-disabled.svg` beside it,
+for those that are missing or look different now. It never replaces an image that wasn't made from a design.
+A design that can't be drawn, such as one with a color the palette doesn't have, is a warning in the editor, and
+its image stays as it was.
+
+To give an icon to an object action, a diagram tool or a decorator, add an **Icon** to it with **New Child** in the editor. It
+gets a path for its image too.
+
 ## In the running application
 
 An application that you start from the IDE also watches its model files, and the `.properties` files

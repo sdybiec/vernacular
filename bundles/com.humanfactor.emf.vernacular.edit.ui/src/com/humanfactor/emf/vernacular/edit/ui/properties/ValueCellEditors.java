@@ -75,7 +75,9 @@ public final class ValueCellEditors {
 				? factory.createEditor(parent, object, descriptor)
 				: text(parent, edited, descriptor.getDisplayName(object));
 		case VALUES -> new FeatureValuesCellEditor(parent, object, descriptor);
-		case COLOR -> feature.getEType() == EcorePackage.Literals.ESTRING ? new HexColorCellEditor(parent)
+		// A color that can also be a name is typed; the dialog would show none for it.
+		case COLOR -> edited.hasAssist() ? new AssistedCellEditor(parent, edited, descriptor.getDisplayName(object))
+				: feature.getEType() == EcorePackage.Literals.ESTRING ? new HexColorCellEditor(parent)
 				: new ColorCellEditor(parent);
 		case SUGGEST -> new SuggestionCellEditor(parent, edited.getSuggestions());
 		// A slider is typed in its display format in a cell.

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 import java.util.function.Function;
 
 import org.eclipse.emf.common.util.URI;
@@ -401,9 +402,62 @@ public final class IconSet {
 	 * shows, or whose class is gone.
 	 */
 	public List<String> problems() {
-		List<String> problems = new ArrayList<>();
+		return findProblems().stream().map(IconProblem::message).toList();
+	}
+
+	/** The {@linkplain #problems problems}, each with what it is about. */
+	public List<IconProblem> findProblems() {
+		List<IconProblem> problems = new ArrayList<>();
 		render(problems);
 		return problems;
+	}
+
+	/** Everything in the files that has a design, in their order. */
+	public List<IconHolder> designed() {
+		return files.stream().flatMap(file -> IconHolder.of(file).stream()).filter(each -> each.getDesign() != null)
+				.toList();
+	}
+
+	/** The names of the palette's colors, with their values as {@code #rrggbb}. */
+	public Map<String, String> colors() {
+		IconColors colors = new IconColors(palettes());
+		Map<String, String> found = new LinkedHashMap<>();
+		colors.names().forEach(name -> found.put(name, Colors.format(colors.get(name))));
+		return found;
+	}
+
+	/** What keeps a design from being drawn, such as {@code has a shape with no color}. */
+	public List<String> problems(IconDesign design) {
+		return new IconColors(palettes()).problems(design);
+	}
+
+	/**
+	 * Draws a design, which needn't be in a file, with the palette's colors.
+	 *
+	 * @param disabled whether to draw it for something disabled, in light grays
+	 * @return the SVG, or {@code null} if the design has {@linkplain #problems(IconDesign) problems}
+	 */
+	public String draw(IconDesign design, boolean disabled) {
+		IconColors colors = new IconColors(palettes());
+		return colors.problems(design).isEmpty() ? IconRenderer.render(design, colors, disabled) : null;
+	}
+
+	/** Where the image of something with an icon is, or {@code null} if it has none. */
+	public URI imageOf(IconHolder holder) {
+		return resolve((VernacularModel) EcoreUtil.getRootContainer(holder.settings()), holder.getImage());
+	}
+
+	/** Where the image is that shows the same as another, disabled. */
+	public static URI disabledOf(URI image) {
+		return disabled(image);
+	}
+
+	/** A path for the image of a design that has none yet, which no other image has. */
+	public String newImage(IconHolder holder) {
+		VernacularModel file = (VernacularModel) EcoreUtil.getRootContainer(holder.settings());
+		Set<String> used = new HashSet<>();
+		IconHolder.of(file).forEach(each -> used.add(each.getImage()));
+		return unused(file, holder.name(), used);
 	}
 
 	/**
@@ -415,7 +469,7 @@ public final class IconSet {
 		return render(new ArrayList<>());
 	}
 
-	private Map<URI, String> render(List<String> problems) {
+	private Map<URI, String> render(List<IconProblem> problems) {
 		IconColors colors = new IconColors(palettes());
 		problems.addAll(colors.paletteProblems());
 		Map<URI, String> images = new LinkedHashMap<>();
@@ -425,9 +479,9 @@ public final class IconSet {
 			for (IconHolder holder : IconHolder.of(file)) {
 				String target = holder.getDesign() == null || ePackage == null ? null : gone(holder.settings(), ePackage);
 				if (target != null && gone.add(target)) {
-					problems.add(target);
+					problems.add(new IconProblem(holder.settings(), target));
 				}
-				render(file, holder.what(), holder.getDesign(), holder.getImage(), colors, images, problems);
+				render(file, holder, colors, images, problems);
 			}
 		}
 		return images;
@@ -448,19 +502,22 @@ public final class IconSet {
 				: null;
 	}
 
-	private void render(VernacularModel file, String what, IconDesign design, String image, IconColors colors,
-			Map<URI, String> images, List<String> problems) {
+	private void render(VernacularModel file, IconHolder holder, IconColors colors, Map<URI, String> images,
+			List<IconProblem> found) {
+		IconDesign design = holder.getDesign();
+		String image = holder.getImage();
+		Consumer<String> problems = message -> found.add(new IconProblem(design, holder.what() + " " + message));
 		if (design == null) {
 			return;
 		}
 		List<String> mistakes = colors.problems(design);
-		mistakes.forEach(each -> problems.add(what + " " + each));
+		mistakes.forEach(problems);
 		if (blank(image)) {
-			problems.add(what + " has a design but no image; generate the icons to give it one");
+			problems.accept("has a design but no image; generate the icons to give it one");
 			return;
 		}
 		if (!image.endsWith(EXTENSION) || image.endsWith(DISABLED + EXTENSION) || !URI.createURI(image).isRelative()) {
-			problems.add(what + " has a design, but its image, " + image + ", isn't an SVG file made from it");
+			problems.accept("has a design, but its image, " + image + ", isn't an SVG file made from it");
 			return;
 		}
 		if (!mistakes.isEmpty()) {
@@ -468,13 +525,13 @@ public final class IconSet {
 		}
 		URI uri = resolve(file, image);
 		if (made(uri)) {
-			problems.add(what + " has a design, but " + image + " wasn't made from it; remove the file or the design");
+			problems.accept("has a design, but " + image + " wasn't made from it; remove the file or the design");
 			return;
 		}
 		String text = IconRenderer.render(design, colors, false);
 		String before = images.putIfAbsent(uri, text);
 		if (before != null && !before.equals(text)) {
-			problems.add(what + " has the same image as another design, " + image);
+			problems.accept("has the same image as another design, " + image);
 		} else {
 			images.put(disabled(uri), IconRenderer.render(design, colors, true));
 		}
@@ -498,6 +555,18 @@ public final class IconSet {
 			written.add(file.eResource().getURI());
 		}
 		changed.clear();
+		written.addAll(saveImages());
+		return written;
+	}
+
+	/**
+	 * Writes only the images that are missing or out of date, for a tool that
+	 * saves the model files itself.
+	 *
+	 * @return the files written
+	 */
+	public List<URI> saveImages() throws IOException {
+		List<URI> written = new ArrayList<>();
 		for (Map.Entry<URI, String> image : images().entrySet()) {
 			if (!image.getValue().equals(read(image.getKey()))) {
 				try (OutputStream out = converter.createOutputStream(image.getKey())) {
@@ -536,6 +605,11 @@ public final class IconSet {
 			}
 		});
 		return found;
+	}
+
+	/** Whether {@link #addDesigns} would change a model. */
+	public boolean needsDesigns() {
+		return copy().addDesigns();
 	}
 
 	/** The same set in models of its own, to see what would change. */

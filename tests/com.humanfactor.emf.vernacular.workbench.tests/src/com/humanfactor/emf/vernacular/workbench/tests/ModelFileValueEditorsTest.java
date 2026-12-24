@@ -126,6 +126,27 @@ class ModelFileValueEditorsTest {
 		return entry;
 	}
 
+	@Test
+	void colorsAndPictures() {
+		var palette = add(file, P.getVernacularModel_Palette(), P.getPalette());
+		for (String name : List.of("teal", "tan", "orange")) {
+			var color = VernacularFactory.eINSTANCE.createPaletteColor();
+			color.setName(name);
+			color.setValue("#1b9e77");
+			((com.humanfactor.emf.vernacular.model.Palette) palette).getColors().add(color);
+		}
+		ClassEntry icons = entry(P.getVernacularModel_Icons(), P.getClassIcons(), "Item");
+		EObject design = add(icons, P.getClassIcons_Icon(), P.getIconDesign());
+		EObject shape = add(design, P.getIconDesign_Shape(), P.getShapeDesign());
+		assertEquals(List.of("teal", "tan", "orange"), offered(shape, P.getShapeDesign_Fill(), ""));
+		assertEquals(List.of("teal", "tan"), offered(shape, P.getShapeDesign_Fill(), "T"));
+		assertEquals(List.of("teal", "tan", "orange"), offered(shape, P.getShapeDesign_Stroke(), "teal"), "to change it");
+		EObject figure = add(design, P.getIconDesign_Figure(), P.getFigureDesign());
+		List<String> books = offered(figure, P.getFigureDesign_Figure(), "book");
+		assertTrue(books.contains("fontawesome/book") && books.stream().allMatch(name -> name.contains("book")),
+				books.toString());
+	}
+
 	private List<String> offered(EObject setting, EStructuralFeature feature, String text) {
 		return editors.edit(setting, feature).propose(text, text.length()).stream().map(Proposal::text).toList();
 	}

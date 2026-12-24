@@ -196,7 +196,8 @@ public final class ValueEditor {
 
 	/**
 	 * The same editor, completing text as it is typed. It is for
-	 * {@link Widget#TEXT} and {@link Widget#MULTI_LINE}; others don't use it.
+	 * {@link Widget#TEXT}, {@link Widget#MULTI_LINE} and, for colors with names,
+	 * {@link Widget#COLOR}; others don't use it.
 	 */
 	public ValueEditor withAssist(TextAssist assist) {
 		return new ValueEditor(widget, format, suggestions, custom, patterns, Objects.requireNonNull(assist));

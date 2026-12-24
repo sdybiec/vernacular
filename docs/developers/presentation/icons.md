@@ -140,6 +140,8 @@ Designs still marked as generated follow the model and the palette, but a class 
 when others are added. The generator never touches an `image` that has no design, and never writes
 over an SVG file that it didn't make.
 
+- **In Eclipse**, with the workbench's [icon designer](workbench.md#the-icon-designer), which also shows and
+  edits the designs.
 - **From Maven**, with [ModelForge](../application/generating.md): add the factory
   `com.humanfactor.emf.vernacular.app.codegen.IconsGeneratorAdapterFactory` and the project type
   `com.humanfactor.emf.vernacular.app.codegen.IconsProject`, as Librarian's

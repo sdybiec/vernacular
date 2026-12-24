@@ -12,6 +12,10 @@ package com.humanfactor.emf.vernacular.workbench;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -20,6 +24,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import org.eclipse.emf.common.CommonPlugin;
 import org.eclipse.emf.common.command.BasicCommandStack;
@@ -58,6 +63,8 @@ import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.path.ModelPackages;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 
 /**
@@ -86,6 +93,8 @@ public final class ApplicationPreview {
 	private EditingDomain domain;
 	private EObject root;
 	private URI document;
+	/** The folder of the icons as designed, or {@code null} while there are none. */
+	private Path drawings;
 
 	/** @param described the package the application's model file describes, which isn't changed */
 	public ApplicationPreview(EPackage described) {
@@ -223,11 +232,18 @@ public final class ApplicationPreview {
 	 */
 	public List<FileProblem> apply(Map<EPackage, VernacularModel> files) {
 		List<FileProblem> problems = new ArrayList<>();
+		// The file being designed comes first: its palette's names win.
+		List<EPackage> packages = new ArrayList<>(ModelPackages.of(described));
+		packages.remove(described);
+		packages.addFirst(described);
+		packages.removeIf(each -> files.get(each) == null || files.get(each).eResource() == null);
+		IconSet icons = new IconSet(packages, packages.stream().map(files::get).toList());
+		Map<URI, String> images = icons.images();
 		copies.forEach((original, copy) -> {
 			VernacularModel file = files.get(original);
 			if (file != null) {
 				applied.add(copy);
-				problems.addAll(VernacularFiles.registerValid(copy, List.of(copyOf(file))).getProblems());
+				problems.addAll(VernacularFiles.registerValid(copy, List.of(copyOf(file, icons, images))).getProblems());
 			} else if (applied.remove(copy)) {
 				VernacularFiles.unregister(copy);
 			}
@@ -238,15 +254,63 @@ public final class ApplicationPreview {
 	/**
 	 * A copy of a file as it is now, read as though from disk: images and
 	 * translations are found beside it there, outside the workspace's own URIs,
-	 * which not every image loader reads.
+	 * which not every image loader reads. Icons are as their designs are now,
+	 * whatever has been saved.
 	 */
-	private static VernacularModel copyOf(VernacularModel file) {
+	private VernacularModel copyOf(VernacularModel file, IconSet icons, Map<URI, String> images) {
 		VernacularModel copy = EcoreUtil.copy(file);
 		if (file.eResource() != null && file.eResource().getURI() != null) {
 			URI uri = CommonPlugin.asLocalURI(file.eResource().getURI());
 			VernacularFiles.newResourceSet().createResource(uri).getContents().add(copy);
+			List<IconHolder> copied = IconHolder.of(copy);
+			List<IconHolder> holders = IconHolder.of(file);
+			for (int i = 0; i < holders.size(); i++) {
+				URI image = holders.get(i).getDesign() == null ? null : icons.imageOf(holders.get(i));
+				if (images.containsKey(image)) {
+					URI drawn = write(images.get(image), images.get(IconSet.disabledOf(image)));
+					if (drawn != null) {
+						copied.get(i).settings().eSet(copied.get(i).image(), drawn.toString());
+					}
+				}
+			}
 		}
 		return copy;
+	}
+
+	/** Writes an icon to a file of this preview's own; one that looks different has another name, as images are cached. */
+	private URI write(String image, String disabled) {
+		try {
+			if (drawings == null) {
+				drawings = Files.createTempDirectory("vernacular-preview");
+			}
+			String name = UUID.nameUUIDFromBytes(image.getBytes(StandardCharsets.UTF_8)).toString();
+			Path file = drawings.resolve(name + ".svg");
+			if (!Files.exists(file)) {
+				if (disabled != null) {
+					Files.writeString(drawings.resolve(name + "-disabled.svg"), disabled);
+				}
+				Files.writeString(file, image);
+			}
+			return URI.createFileURI(file.toString());
+		} catch (IOException e) {
+			// What was saved last shows instead.
+			return null;
+		}
+	}
+
+	private void deleteDrawings() {
+		if (drawings == null) {
+			return;
+		}
+		try (DirectoryStream<Path> files = Files.newDirectoryStream(drawings)) {
+			for (Path file : files) {
+				Files.delete(file);
+			}
+			Files.delete(drawings);
+		} catch (IOException e) {
+			// They are temporary files.
+		}
+		drawings = null;
 	}
 
 	/**
@@ -371,5 +435,6 @@ public final class ApplicationPreview {
 		adapterFactory.dispose();
 		applied.forEach(VernacularFiles::unregister);
 		applied.clear();
+		deleteDrawings();
 	}
 }
