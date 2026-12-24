@@ -41,6 +41,8 @@ Librarian lays out a book's details:
 </wizard>
 ```
 
+In Eclipse, the workbench's [form designer](workbench.md#the-form-designer) arranges these pages as they will look.
+
 The same layout can be set in code:
 
 ```java

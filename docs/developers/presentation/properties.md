@@ -57,6 +57,8 @@ key among the presentation annotations, in the `wizard` key's syntax; or in code
 initialization.form(BOOK, "Book: title, author | Details: isbn, pages");
 ```
 
+In Eclipse, the workbench's [form designer](workbench.md#the-form-designer) arranges a form as it will look.
+
 Subclasses inherit it as they do wizard pages. Going from an object's class up through its
 superclasses, the first class with a form layout or wizard pages of its own gives the form's
 pages, its form layout before its wizard pages. Without either, the form has one page per

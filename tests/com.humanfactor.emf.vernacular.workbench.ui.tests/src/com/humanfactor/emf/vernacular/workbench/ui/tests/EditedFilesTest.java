@@ -27,24 +27,31 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IWorkbenchPart;
 import org.junit.jupiter.api.Test;
 
+import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.workbench.ui.FormDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator;
 
 /**
- * Model files edited as a developer does it, with context menus and typing
- * alone, and what is in them afterwards: the changes, and nothing else.
+ * Model files edited as a developer does it, with context menus, buttons and
+ * typing alone, and what is in them afterwards: the changes, and nothing else.
  */
 class EditedFilesTest extends EditorTestCase {
 
@@ -117,6 +124,78 @@ class EditedFilesTest extends EditorTestCase {
 	}
 
 	@Test
+	void librariansFormsAreArrangedInTheFormDesigner() throws Exception {
+		IFile file = librarian();
+		String expected = text(file);
+		editor = open(file);
+		FormDesignerView designer = (FormDesignerView) page().showView(FormDesignerView.ID);
+		settle();
+
+		// The wizard for a book: a field moved, one with a label, and a section's title.
+		select(editor, "Book", "Forms");
+		press(designer, "Wizard");
+		choose(select(designer, designer.getOutline(), "Details", "Catalog", "pages"), "Move Down");
+		type(designer.getSettings(), P.getField_Label(), "Length");
+		select(designer, designer.getOutline(), "Details", "Catalog");
+		type(designer.getSettings(), P.getSection_Title(), "In the Catalog");
+		expected = replace(expected, """
+				      <sections title="Catalog" columns="2">
+				        <fields feature="pages"/>
+				        <fields feature="category"/>
+				""", """
+				      <sections title="In the Catalog" columns="2">
+				        <fields feature="category"/>
+				        <fields feature="pages" label="Length"/>
+				""");
+
+		// The form gets pages of its own: the wizard's, without what is taken off and with what is added.
+		press(designer, "Form");
+		select(designer, designer.getOutline(), "Details", "Author", "author.bookCount,");
+		answer("Give the Form Its Own");
+		choose(designer.getOutline(), "Delete");
+		choose(select(designer, designer.getOutline(), "Details", "Author"), "Delete");
+		choose(select(designer, designer.getOutline(), "Book", "isbn"), "Delete");
+		select(designer, designer.getOutline(), "Book", "title");
+		choose(select(designer, designer.getOutline(), "Not", "author"), "Add");
+		choose(select(designer, designer.getOutline(), "Book", "title"), "Move Down");
+		expected = replace(expected, """
+				    </wizard>
+				  </forms>
+				  <tables name="Book">
+				""", """
+				    </wizard>
+				    <form title="Book">
+				      <features>author</features>
+				      <features>title</features>
+				    </form>
+				    <form title="Details">
+				      <sections title="In the Catalog" columns="2">
+				        <fields feature="category"/>
+				        <fields feature="pages" label="Length"/>
+				      </sections>
+				    </form>
+				  </forms>
+				  <tables name="Book">
+				""");
+
+		// Pages for a class that had none, undone, so they leave nothing.
+		select(editor, "Library");
+		assertEquals("Library", designer.getDesign().getEClass().getName());
+		assertFalse(designer.getDesign().isWritten());
+		TreeViewer outline = designer.getOutline();
+		page().activate(designer);
+		outline.getTree().setSelection(outline.getTree().getItem(0));
+		outline.getTree().notifyListeners(SWT.Selection, new Event());
+		choose(outline, "New Section");
+		assertTrue(designer.getDesign().isWritten());
+		select(editor, "Library");
+		choose(editor.getViewer(), "Undo");
+		assertFalse(designer.getDesign().isWritten());
+
+		save(file, expected);
+	}
+
+	@Test
 	void theWorkbenchEditsTheModelFilesThatPresentIt() throws Exception {
 		String model = "/com.humanfactor.emf.vernacular.model/model/vernacular.ecore";
 		String workbench = "/com.humanfactor.emf.vernacular.workbench/model/";
@@ -168,10 +247,47 @@ class EditedFilesTest extends EditorTestCase {
 
 	/** Types a value in the form and presses Enter. */
 	private void type(EStructuralFeature feature, String value) {
-		Text text = (Text) editor.getForm().getFormControl().getValueField(form().getField(feature)).getControl();
+		type(editor.getForm(), feature, value);
+	}
+
+	private static void type(ObjectFormPane form, EStructuralFeature feature, String value) {
+		Text text = (Text) form.getFormControl().getValueField(form.getForm().getField(feature)).getControl();
 		text.setText(value);
 		text.notifyListeners(SWT.DefaultSelection, new Event());
 		settle();
+	}
+
+	/** Presses a button of a view. */
+	private static void press(IWorkbenchPart part, String text) {
+		Button button = buttons(part.getSite().getShell()).stream().filter(each -> each.isVisible() && each.getText().equals(text))
+				.findFirst().orElseThrow(() -> new AssertionError(text));
+		for (Control each : button.getParent().getChildren()) {
+			if (each instanceof Button other) {
+				other.setSelection(other == button);
+			}
+		}
+		button.notifyListeners(SWT.Selection, new Event());
+		settle();
+	}
+
+	/** Has the next question answered with a button. */
+	private static void answer(String text) {
+		Shell window = Display.getCurrent().getActiveShell();
+		Display.getCurrent().timerExec(200, () -> Arrays.stream(Display.getCurrent().getShells()).filter(each -> each != window)
+				.flatMap(each -> buttons(each).stream()).filter(each -> each.getText().replace("&", "").equals(text))
+				.findFirst().ifPresent(each -> each.notifyListeners(SWT.Selection, new Event())));
+	}
+
+	private static List<Button> buttons(Composite parent) {
+		List<Button> found = new ArrayList<>();
+		for (Control child : parent.getChildren()) {
+			if (child instanceof Button button) {
+				found.add(button);
+			} else if (child instanceof Composite composite) {
+				found.addAll(buttons(composite));
+			}
+		}
+		return found;
 	}
 
 	private TreeViewer select(ModelFileEditor part, String... path) {
