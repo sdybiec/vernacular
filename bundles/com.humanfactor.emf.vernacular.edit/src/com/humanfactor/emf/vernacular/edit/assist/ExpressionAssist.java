@@ -321,6 +321,7 @@ public final class ExpressionAssist {
 
 	private void simple(EClass eClass, int start, String before) {
 		boolean negated = before.startsWith("not ") || before.startsWith("no ");
+		boolean compares = !before.startsWith("no ");
 		int term = negated ? skipSpace(start + before.indexOf(' ') + 1) : start;
 		int word = wordStart();
 		int equals = text.indexOf('=', term);
@@ -330,7 +331,7 @@ public final class ExpressionAssist {
 				if (isCondition(eClass, text.substring(start, word))) {
 					joiners(word);
 				}
-			} else if (!negated) {
+			} else if (compares) {
 				String left = text.substring(term, equals).strip();
 				if (left.startsWith("$")) {
 					preferenceValues(left.substring(1).strip(), literal);
@@ -343,7 +344,7 @@ public final class ExpressionAssist {
 		if (word > term) {
 			if (isCondition(eClass, text.substring(start, word))) {
 				String left = text.substring(term, word).strip();
-				if (!negated && (left.startsWith("$") || isCompared(last(eClass, left)))) {
+				if (compares && (left.startsWith("$") || isCompared(last(eClass, left)))) {
 					add(word, "= ", "=", "Has a value");
 				}
 				joiners(word);
@@ -354,7 +355,7 @@ public final class ExpressionAssist {
 			path(List.of(eClass), term, feature -> true);
 		}
 		if (!negated) {
-			add(term, "not ", "not", "A boolean is false, or something has no value");
+			add(term, "not ", "not", "A boolean is false, something has no value, or a comparison doesn't hold");
 			add(term, "no ", "no", "There is none, as in no author");
 			add(term, "any ", "any", "Some object a path reaches meets a condition, as in any books: overdue");
 		}

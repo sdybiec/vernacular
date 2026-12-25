@@ -75,14 +75,17 @@ test("Librarian starts with a sample library, saved in the browser's private fil
   await assert.doesNotReject(page.getByRole("gridcell", { name: "Emma by Jane Austen" }).waitFor());
   // A book without an author is decorated with the desktop example's icon, from the model folder beside the page.
   await page.getByRole("treeitem", { name: "B", exact: true }).click();
-  const decoration = page.getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration");
+  const decoration = page.getByRole("grid", { name: "B", exact: true }).getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration");
   const src = (await decoration.getAttribute("src")) ?? "";
   assert.match(src, /\/model\/icons\/no-author\.svg$/);
   assert.equal(await page.evaluate((url) => fetch(url).then((response) => response.ok), src), true);
+  // It counts as fiction until it is filed elsewhere, which the model's own rule about two features reports.
+  await page.getByRole("grid", { name: "Problems" })
+    .getByRole("gridcell", { name: "Choose who wrote Beowulf, or file it under another category." }).waitFor();
   // So are the icons that the model file designs for its classes and for the books' partitions.
   const loaded = (icon: ReturnType<Page["locator"]>) => icon.evaluate((image: HTMLImageElement) =>
     image.decode().then(() => new URL(image.src).pathname.split("/").at(-1)));
-  assert.equal(await loaded(page.getByRole("gridcell", { name: "Beowulf" }).locator(".icon img").first()), "Book.svg");
+  assert.equal(await loaded(page.getByRole("grid", { name: "B", exact: true }).getByRole("gridcell", { name: "Beowulf" }).locator(".icon img").first()), "Book.svg");
   assert.equal(await loaded(page.getByRole("treeitem", { name: "B", exact: true }).locator(".icon img").first()),
     "Library-books-partition.svg");
 });
@@ -123,8 +126,8 @@ test("Librarian's preference is kept between visits, Find searches, and books ex
   const page = await open(shared);
   await page.getByRole("tab", { name: "Holdings" }).click();
   await page.getByRole("treeitem", { name: "B", exact: true }).click();
-  await page.getByRole("gridcell", { name: "Beowulf" }).waitFor();
-  assert.equal(await page.getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration").count(), 0,
+  await page.getByRole("grid", { name: "B", exact: true }).getByRole("gridcell", { name: "Beowulf" }).waitFor();
+  assert.equal(await page.getByRole("grid", { name: "B", exact: true }).getByRole("gridcell", { name: "Beowulf" }).locator("img.decoration").count(), 0,
     "the preference turned off on the first visit is still off");
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("librarian") ?? "null")), { flagUnattributed: "false" });
 

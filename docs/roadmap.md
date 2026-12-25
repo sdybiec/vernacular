@@ -578,7 +578,7 @@ Goal: rules across features without code, and an editor that runs them on real d
 | ✅ | Condition rules in the validation generator |
 | ✅ | The rules editor for a project's `.ecore` |
 | ✅ | Running the rules on a sample or a document |
-| ⬜ | Librarian's rules, and the documentation |
+| ✅ | Librarian's rules, and the documentation |
 
 ## Decisions
 

@@ -47,10 +47,14 @@ import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
+import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
 import com.humanfactor.emf.vernacular.workbench.ui.FormDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator;
+import com.humanfactor.emf.vernacular.workbench.ui.ModelRulesEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
+import com.humanfactor.emf.vernacular.workbench.ui.PreviewView;
+import com.humanfactor.emf.vernacular.workbench.ui.RuleResultsView;
 
 /**
  * Model files edited as a developer does it, with context menus, buttons and
@@ -59,6 +63,8 @@ import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
 class EditedFilesTest extends EditorTestCase {
 
 	private static final VernacularPackage P = VernacularPackage.eINSTANCE;
+
+	private static final RulesPackage R = RulesPackage.eINSTANCE;
 
 	private ModelFileEditor editor;
 
@@ -293,6 +299,73 @@ class EditedFilesTest extends EditorTestCase {
 		expected = replace(expected, "condition=\"no author and $flagUnattributed\"", "condition=\"no author or no isbn\"");
 
 		save(file, expected);
+	}
+
+	@Test
+	void librariansRulesAreEditedAndRun() throws Exception {
+		librarian();
+		IFile file = project.getFile("model/versions/2.0.0/library.ecore");
+		String expected = text(file);
+		ModelRulesEditor rules = ModelRulesEditor.open(page(), file, "//Book");
+		settle();
+		TreeViewer tree = rules.getViewer();
+
+		// Its own rule about two features, made stricter.
+		select(rules, tree, "Book", "fictionHasAuthor:");
+		type(rules.getForm(), R.getConditionRule_Condition(), "author or category = History");
+		expected = replace(expected, "value=\"author or not category = Fiction\"", "value=\"author or category = History\"");
+
+		// A new one that reads another object, with a mistake on the way.
+		choose(select(rules, tree, "Book"), "New Child", "Condition Rule");
+		type(rules.getForm(), R.getConditionRule_Name(), "writerNamed");
+		type(rules.getForm(), R.getConditionRule_Condition(), "no author or author.nam");
+		String problem = rules.getForm().getForm().getProblem(rules.getForm().getForm().getField(R.getConditionRule_Condition()));
+		assertTrue(problem != null && problem.contains("no feature 'nam'"), problem);
+		type(rules.getForm(), R.getConditionRule_Condition(), "no author or author.name");
+		type(rules.getForm(), R.getRule_Message(), "Name the author of {0}.");
+		String feature = "      <details key=\"fictionHasAuthor.feature\" value=\"author\"/>\n";
+		expected = replace(expected, feature, feature + """
+				      <details key="writerNamed" value="no author or author.name"/>
+				      <details key="writerNamed.message" value="Name the author of {0}."/>
+				""");
+
+		// One taken away.
+		choose(select(rules, tree, "Book", "pages", "from"), "Delete");
+		int from = expected.indexOf("      <eAnnotations", expected.indexOf("name=\"pages\""));
+		String end = "      </eAnnotations>\n    </eStructuralFeatures>\n";
+		int to = expected.indexOf(end, from) + end.length();
+		expected = expected.substring(0, from).replaceFirst(">\n$", "/>\n") + expected.substring(to);
+
+		// What they find in a library, before they are saved.
+		IFile library = file("City.library", """
+				<?xml version="1.0" encoding="UTF-8"?>
+				<library:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" name="City"
+				    xmlns:library="http://www.humanfactor.com/vernacular/library/2.0.0">
+				  <writers/>
+				  <books title="Emma" author="//@writers.0"/>
+				  <books title="Beowulf" pages="20000"/>
+				  <books title="Domesday Book" category="History"/>
+				</library:Library>
+				""");
+		choose(select(rules, tree, "Book"), "Run Validation Rules");
+		PreviewView preview = (PreviewView) page().findView(PreviewView.ID);
+		preview.showDocument(URI.createPlatformResourceURI(library.getFullPath().toString(), true));
+		settle();
+		RuleResultsView results = (RuleResultsView) page().findView(RuleResultsView.ID);
+		assertEquals(List.of(), results.getOutcomes().stream().filter(each -> each.notRun() != null).toList());
+		assertEquals(List.of("Name must not be blank.", "Choose who wrote Book Beowulf, or file it under another category.",
+				"Name the author of Book Emma."), results.getOutcomes().stream().flatMap(each -> each.problems().stream())
+						.map(each -> each.getMessage()).toList());
+
+		assertTrue(page().saveEditor(rules, false));
+		settle();
+		assertEquals(expected, text(file));
+		page().hideView(results);
+		page().hideView(preview);
+		page().closeEditor(rules, false);
+		rules = ModelRulesEditor.open(page(), file, null);
+		settle();
+		assertFalse(rules.isDirty());
 	}
 
 	@Test

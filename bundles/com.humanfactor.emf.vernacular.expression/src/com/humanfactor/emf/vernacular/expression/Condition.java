@@ -37,7 +37,8 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
  * (not null, not blank, not zero, not an empty list).</li>
  * <li>{@code no loans}, or {@code not lost}: the opposite: false, or no value.</li>
  * <li>{@code category = science}: an enumeration has a value, named by its name
- * or literal; or a boolean is {@code true} or {@code false}.</li>
+ * or literal; or a boolean is {@code true} or {@code false}. With {@code not}
+ * before it, the opposite: any other value, or none.</li>
  * <li>{@code any books: overdue}: some object a path reaches meets one of the
  * conditions above. The path may be many-valued, and {@code books*} follows
  * any depth.</li>
@@ -130,21 +131,22 @@ public final class Condition implements Predicate<EObject> {
 					return false;
 				}, paths, inner.preferences);
 			}
-			if (source.startsWith("no ") || source.startsWith("not ")) {
+			int equals = source.indexOf('=');
+			if (equals < 0 && (source.startsWith("no ") || source.startsWith("not "))) {
 				ModelPath path = ModelPath.parse(eClass, source.substring(source.indexOf(' ') + 1).strip());
 				return new Condition(source, object -> !holds(path.reach(object)), List.of(path));
 			}
-			int equals = source.indexOf('=');
 			if (equals >= 0) {
-				ModelPath path = ModelPath.parse(eClass, source.substring(0, equals).strip());
+				boolean negated = source.startsWith("not ");
+				ModelPath path = ModelPath.parse(eClass, source.substring(negated ? 4 : 0, equals).strip());
 				Object expected = expected(path, source.substring(equals + 1).strip());
 				return new Condition(source, object -> {
 					for (Object value : path.reach(object)) {
 						if (matches(value, expected)) {
-							return true;
+							return !negated;
 						}
 					}
-					return false;
+					return negated;
 				}, List.of(path));
 			}
 			if (source.isEmpty()) {
@@ -187,7 +189,7 @@ public final class Condition implements Predicate<EObject> {
 		return new Condition(source, test, paths, preferences);
 	}
 
-	/** {@code $name}, {@code not $name} or {@code $name = value}. */
+	/** {@code $name} or {@code $name = value}, or either with {@code not} before it. */
 	private static Condition preference(String source, Function<String, Object> preferences) {
 		if (preferences == null) {
 			throw new IllegalArgumentException("preferences can't be read here");
@@ -200,12 +202,12 @@ public final class Condition implements Predicate<EObject> {
 			throw new IllegalArgumentException("'$" + name + "' is not a preference name");
 		}
 		if (equals >= 0) {
-			if (negated) {
-				throw new IllegalArgumentException("'not' can't be used with '=' on a preference");
+			if (source.startsWith("no ")) {
+				throw new IllegalArgumentException("a comparison needs 'not' before it, rather than 'no'");
 			}
 			String expected = term.substring(equals + 1).strip();
 			return new Condition(source,
-					object -> expected.equals(text(preferences.apply(name))), List.of(), Set.of(name));
+					object -> expected.equals(text(preferences.apply(name))) != negated, List.of(), Set.of(name));
 		}
 		return new Condition(source, object -> isSet(preferences.apply(name)) != negated, List.of(),
 				Set.of(name));

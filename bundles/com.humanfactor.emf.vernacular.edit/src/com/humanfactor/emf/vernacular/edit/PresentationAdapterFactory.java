@@ -24,6 +24,8 @@ import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -78,6 +80,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Map<Object, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
 	/** For each value whose place in the tree depends on an order or a filter, what they read. */
 	private final Map<EObject, Dependencies.Watch> treeWatches = new IdentityHashMap<>();
+	/** The resource sets of closed models, whose objects aren't followed again. */
+	private final Set<ResourceSet> forgotten = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/** Filters the user switched, by name; the others are as declared. */
 	private final Map<String, Boolean> switchedFilters = new java.util.concurrent.ConcurrentHashMap<>();
 	/**
@@ -350,6 +354,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			watch.update();
 			return;
 		}
+		if (isForgotten(value)) {
+			return;
+		}
 		List<ModelPath> paths = new ArrayList<>();
 		for (TreeFilter filter : presentation.getFilters(value.eClass())) {
 			paths.addAll(filter.paths());
@@ -591,7 +598,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			watch.update();
 			return;
 		}
-		if (computed == null && decorators.isEmpty()) {
+		if (computed == null && decorators.isEmpty() || isForgotten(owner)) {
 			return;
 		}
 		List<ModelPath> paths = new ArrayList<>(computed == null ? List.of() : computed.paths());
@@ -643,13 +650,15 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	/**
 	 * Stops following the objects of a model about to close, so nothing refreshes
 	 * them afterward: a closed shared model's objects can't be read. Call it
-	 * while they still can, before the model closes.
+	 * while they still can, before the model closes. What is still shown of them
+	 * while it closes, as when their problems are cleared, isn't followed again.
 	 *
 	 * @param resourceSet the closing model's resource set
 	 */
-	public void forget(org.eclipse.emf.ecore.resource.ResourceSet resourceSet) {
+	public void forget(ResourceSet resourceSet) {
+		forgotten.add(resourceSet);
 		java.util.function.Predicate<Object> in = node -> {
-			org.eclipse.emf.ecore.resource.Resource resource = ownerOf(node).eResource();
+			Resource resource = ownerOf(node).eResource();
 			return resource != null && resource.getResourceSet() == resourceSet;
 		};
 		for (Map<?, Dependencies.Watch> watches : List.<Map<?, Dependencies.Watch>>of(labelWatches, imageWatches, treeWatches)) {
@@ -666,6 +675,14 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		showsLabelsOf.keySet().removeIf(in);
 		showsLabelsOf.values().forEach(shown -> shown.removeIf(in));
 		rendering.removeIf(in);
+	}
+
+	private boolean isForgotten(EObject object) {
+		if (forgotten.isEmpty()) {
+			return false;
+		}
+		Resource resource = object.eResource();
+		return resource != null && forgotten.contains(resource.getResourceSet());
 	}
 
 	@Override
@@ -743,6 +760,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private void watch(Object node, EObject owner, ComputedText template) {
 		Dependencies.Watch watch = labelWatches.get(node);
 		if (watch == null) {
+			if (isForgotten(owner)) {
+				return;
+			}
 			labelWatches.put(node, dependencies.watch(owner, template.getPaths(), () -> {
 				ComputedText current = labelOf(node);
 				if (current != null) {

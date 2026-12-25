@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.workbench.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -320,6 +321,50 @@ class RulesResourceTest {
 		UniqueRule unique = F.createUniqueRule();
 		at("Book/related").getRules().add(unique);
 		assertEquals(List.of("Book.related: the unique rule needs an attribute."), RulesDesign.incomplete(resource.getRules()));
+	}
+
+	/** So that a form shows it beside that field. */
+	@Test
+	void namesTheSettingAMistakeIsIn() {
+		at("Item/title").getOthers().clear();
+		ConditionRule rule = F.createConditionRule();
+		rule.setName("prized");
+		rule.setCondition("prize");
+		at("Book").getRules().add(rule);
+		assertSame(R.getConditionRule_Condition(), setting(), "a message is needed too, but this comes first");
+		rule.setCondition("price");
+		assertSame(R.getRule_Message(), setting());
+		rule.setMessage("Price {the} book.");
+		assertSame(R.getRule_Message(), setting());
+		rule.setMessage("Price {0}.");
+		rule.setFeature("prize");
+		assertSame(R.getConditionRule_Feature(), setting());
+		rule.setFeature(null);
+		rule.setName("two words");
+		assertSame(R.getConditionRule_Name(), setting());
+		rule.setName("priced");
+		assertSame(R.getConditionRule_Name(), setting(), "taken");
+		rule.setName(null);
+		assertSame(R.getConditionRule_Name(), setting());
+		at("Book").getRules().remove(rule);
+
+		var range = F.createRangeRule();
+		at("Item/price").getRules().removeIf(range.eClass()::isInstance);
+		at("Item/price").getRules().add(range);
+		assertSame(R.getRangeRule_Min(), setting());
+		range.setMin("1");
+		range.setMax("ten");
+		assertSame(R.getRangeRule_Max(), setting());
+		range.setMin("one");
+		range.setMax("10");
+		assertSame(R.getRangeRule_Min(), setting());
+	}
+
+	/** The setting that the only mistake is in. */
+	private org.eclipse.emf.ecore.EStructuralFeature setting() {
+		var found = RulesDesign.check().check(resource.getRules());
+		assertEquals(1, found.size(), problems().toString());
+		return found.get(0).getFeature();
 	}
 
 	@Test

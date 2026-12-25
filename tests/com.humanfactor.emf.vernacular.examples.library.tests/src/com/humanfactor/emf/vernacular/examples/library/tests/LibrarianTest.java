@@ -23,7 +23,9 @@ import java.util.List;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
@@ -233,7 +235,8 @@ class LibrarianTest {
 
 		settle();
 		List<String> messages = problems.getTable().getShownProblems().stream().map(p -> p.message()).sorted().toList();
-		assertEquals(List.of("ISBN should be 13 digits.", "Title must not be blank."), messages,
+		assertEquals(List.of("Choose who wrote Book, or file it under another category.", "ISBN should be 13 digits.",
+				"Title must not be blank."), messages,
 				"the file names the ISBN");
 
 		TreeViewer table = problems.getTable().getViewer();
@@ -246,6 +249,31 @@ class LibrarianTest {
 		settle();
 		assertTrue(problems.getTable().getShownProblems().isEmpty());
 	}
+	@Test
+	void fictionNeedsAnAuthorUntilItIsFiledElsewhere() throws Exception {
+		document.createNew(URI.createFileURI(folder.resolve("fiction.library").toString()));
+		ProblemsView problems = (ProblemsView) page().findView(ProblemsView.ID);
+		page().activate(page().findView(LibraryNavigator.ID));
+		EditingDomain domain = document.getEditingDomain();
+		EObject beowulf = EcoreUtil.create(Library.BOOK);
+		beowulf.eSet(Library.BOOK.getEStructuralFeature("title"), "Beowulf");
+		domain.getCommandStack().execute(AddCommand.create(domain, document.getRoot(), Library.LIBRARY_BOOKS, beowulf));
+		settle();
+		var problem = problems.getTable().getShownProblems().get(0);
+		assertEquals("Choose who wrote Beowulf, or file it under another category.", problem.message());
+		assertEquals("author", problem.feature().getName());
+		assertEquals(1, problems.getTable().getShownProblems().size());
+
+		EStructuralFeature category = Library.BOOK.getEStructuralFeature("category");
+		domain.getCommandStack().execute(SetCommand.create(domain, beowulf, category,
+				((EEnum) category.getEType()).getEEnumLiteral("History").getInstance()));
+		settle();
+		assertEquals(List.of(), problems.getTable().getShownProblems());
+		domain.getCommandStack().undo();
+		settle();
+		assertEquals(1, problems.getTable().getShownProblems().size());
+	}
+
 	@Test
 	void opensALibrarySavedWithTheFirstVersionUpgraded() throws Exception {
 		Path file = folder.resolve("old.library");

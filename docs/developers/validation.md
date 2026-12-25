@@ -155,6 +155,9 @@ inherit the rule. A condition can follow references, as in `no author or author.
 when its author's name changes. It can't read preferences (`$name`), because whether a model is valid can't depend on
 who looks at it.
 
+[Librarian](librarian.md) has such a rule: `author or not category = Fiction`, so fiction needs an author, and other
+books don't.
+
 `ModelRules` reads these annotations at run time, so a model validates without generated code:
 
 ```java

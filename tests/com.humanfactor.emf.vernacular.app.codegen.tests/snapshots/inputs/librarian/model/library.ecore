@@ -30,6 +30,12 @@
     </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Book">
+    <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+      <details key="fictionHasAuthor" value="author or not category = Fiction"/>
+      <details key="fictionHasAuthor.message" value="Choose who wrote {0}, or file it under another category."/>
+      <details key="fictionHasAuthor.severity" value="warning"/>
+      <details key="fictionHasAuthor.feature" value="author"/>
+    </eAnnotations>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="title">
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="notBlank" value="true"/>
