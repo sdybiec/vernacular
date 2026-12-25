@@ -36,6 +36,7 @@ model="$root/bundles/com.humanfactor.emf.vernacular.model/model"
 python3 -I "$check/genmodel-in-step.py" "$model/vernacular.genmodel" "$model/vernacular.ecore"
 workbench="$root/bundles/com.humanfactor.emf.vernacular.workbench/model"
 python3 -I "$check/genmodel-in-step.py" "$workbench/workbench.genmodel" "$workbench/workbench.ecore"
+python3 -I "$check/genmodel-in-step.py" "$workbench/workbench.genmodel" "$workbench/rules.ecore"
 
 rm -rf "$check/target"
 for bundle in "${bundles[@]}"; do

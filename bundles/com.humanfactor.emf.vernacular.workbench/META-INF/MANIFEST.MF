@@ -12,7 +12,10 @@ Bundle-ClassPath: .
 Export-Package: com.humanfactor.emf.vernacular.workbench;version="0.1.0",
  com.humanfactor.emf.vernacular.workbench.design;version="0.1.0",
  com.humanfactor.emf.vernacular.workbench.design.impl;version="0.1.0";x-internal:=true,
- com.humanfactor.emf.vernacular.workbench.design.util;version="0.1.0"
+ com.humanfactor.emf.vernacular.workbench.design.util;version="0.1.0",
+ com.humanfactor.emf.vernacular.workbench.rules;version="0.1.0",
+ com.humanfactor.emf.vernacular.workbench.rules.impl;version="0.1.0";x-internal:=true,
+ com.humanfactor.emf.vernacular.workbench.rules.util;version="0.1.0"
 Require-Bundle: com.humanfactor.emf.vernacular.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.app;bundle-version="[0.1.0,1.0.0)",
  com.humanfactor.emf.vernacular.model;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,

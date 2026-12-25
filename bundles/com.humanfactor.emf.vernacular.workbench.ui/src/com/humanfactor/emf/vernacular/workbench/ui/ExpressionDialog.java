@@ -47,6 +47,7 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.workbench.ExpressionComposer;
 import com.humanfactor.emf.vernacular.workbench.ExpressionComposer.Part;
 import com.humanfactor.emf.vernacular.workbench.ExpressionComposer.Sample;
+import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
 
 /**
  * Composes a label template or condition of a model file: the text, what can be
@@ -100,6 +101,14 @@ final class ExpressionDialog extends Dialog {
 			editors.feature(setting, ValueEditor.custom(dialog).withAssist(editors.find(setting).getAssist()));
 		}
 		return editors;
+	}
+
+	/** The editors for a document of validation rules, with this dialog for their conditions. */
+	static ValueEditors addToRules(ValueEditors editors) {
+		EStructuralFeature condition = RulesPackage.eINSTANCE.getConditionRule_Condition();
+		com.humanfactor.emf.vernacular.edit.ui.TextComposer dialog = (shell, edited, text) -> compose(shell,
+				ExpressionComposer.ofRule(edited.getObject()), text);
+		return editors.feature(condition, ValueEditor.custom(dialog).withAssist(editors.find(condition).getAssist()));
 	}
 
 	@Override

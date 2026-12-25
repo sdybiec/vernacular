@@ -147,6 +147,8 @@ A rule that needs more than one feature goes on the class, as a [condition](pres
   </eAnnotations>
 ```
 
+The workbench's [rules editor](presentation/workbench.md#the-rules-editor) edits these annotations in a form.
+
 `authorKnown` is the rule's name, and its id is `library.Book.authorKnown`. The message is required, and its `{0}` is the
 object's label. `feature` is the field that shows the problem; without it, the problem is the object's. Subclasses
 inherit the rule. A condition can follow references, as in `no author or author.name`, and a book is then checked again

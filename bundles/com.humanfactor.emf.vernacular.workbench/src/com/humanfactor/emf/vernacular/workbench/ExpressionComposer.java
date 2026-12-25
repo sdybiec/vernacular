@@ -35,6 +35,7 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -43,9 +44,10 @@ import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
+import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
 
 /**
- * A label template or condition of a model file as it is being written, with
+ * A label template or condition of a model file, or a validation rule's, as it is being written, with
  * what it comes to for some made-up objects of the class it is about. One of
  * them has no values, since that is what a label is easily wrong for. Nothing in
  * the file changes. Dispose of it when done.
@@ -128,6 +130,38 @@ public final class ExpressionComposer {
 	/** Composes the label of a list's group, which need not have settings yet. */
 	public static ExpressionComposer ofGroupLabel(Application application, EReference list) {
 		return new ExpressionComposer(application, list.getEContainingClass(), list, P.getGrouping_Label(), null);
+	}
+
+	/**
+	 * Composes the condition of a validation rule, which can't read preferences.
+	 *
+	 * @return {@code null} while the rule isn't on a class
+	 */
+	public static ExpressionComposer ofRule(EObject rule) {
+		EClass eClass = RulesDesign.classOf(rule);
+		return eClass == null ? null : new ExpressionComposer(eClass);
+	}
+
+	private ExpressionComposer(EClass described) {
+		setting = RulesPackage.eINSTANCE.getConditionRule_Condition();
+		preferences = List.of();
+		EPackage top = described.getEPackage();
+		while (top.getESuperPackage() != null) {
+			top = top.getESuperPackage();
+		}
+		preview = new ApplicationPreview(top);
+		eClass = preview.getCopy(described);
+		group = null;
+		preview.apply(Map.of());
+		findSamples();
+	}
+
+	private boolean isRule() {
+		return setting == RulesPackage.eINSTANCE.getConditionRule_Condition();
+	}
+
+	private Condition condition(String text) {
+		return isRule() ? Condition.parse(eClass, text) : Preferences.condition(eClass, text);
 	}
 
 	private ExpressionComposer(Application application, EClass described, EReference list, EStructuralFeature setting,
@@ -242,10 +276,10 @@ public final class ExpressionComposer {
 
 	// --- what the text comes to
 
-	/** What is wrong with a text, or {@code null}. No text is right, and leaves the setting out. */
+	/** What is wrong with a text, or {@code null}. No text is right, except for a rule, and leaves the setting out. */
 	public String check(String text) {
 		if (text.isBlank()) {
-			return null;
+			return isRule() ? "The rule needs a condition." : null;
 		}
 		try {
 			pathsOf(text);
@@ -257,7 +291,7 @@ public final class ExpressionComposer {
 
 	private List<ModelPath> pathsOf(String text) {
 		if (!isTemplate()) {
-			return Preferences.condition(eClass, text).getPaths();
+			return condition(text).getPaths();
 		}
 		LabelTemplate template = template(text);
 		return template == null ? List.of() : template.getPaths();
@@ -281,7 +315,7 @@ public final class ExpressionComposer {
 
 	/** Whether an object meets the condition that a text without mistakes is. */
 	public boolean isMet(String text, Sample sample) {
-		return Preferences.condition(eClass, text).test(sample.object());
+		return condition(text).test(sample.object());
 	}
 
 	/** Shows a decorator on the samples' icons where a text without mistakes says; does nothing for other settings. */

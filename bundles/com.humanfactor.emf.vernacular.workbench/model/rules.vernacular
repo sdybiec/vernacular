@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/rules" modelVersion="1.0">
+  <language name="RuledPackage" displayName="Package" label="{described.name}" tooltip="{described.name}"/>
+  <language name="RuledElement" label="{element.name}" tooltip="{element.name}"/>
+  <language name="RuledClass" displayName="Class" pluralName="Classes" label="{element.name}[  &lt;qualifier>{summary}&lt;/qualifier>]">
+    <features name="inherited" displayName="Inherited rules"/>
+  </language>
+  <language name="RuledFeature" displayName="Feature" label="{element.name}[  &lt;qualifier>{summary}&lt;/qualifier>]"/>
+  <language name="Rule" label="{description}" tooltip="{description}"/>
+  <language name="NotBlankRule" displayName="Not Blank Rule"/>
+  <language name="PatternRule" displayName="Pattern Rule">
+    <features name="pattern" displayName="Regular expression"/>
+  </language>
+  <language name="RangeRule" displayName="Range Rule">
+    <features name="min" displayName="At least"/>
+    <features name="max" displayName="At most"/>
+  </language>
+  <language name="UniqueRule" displayName="Unique Rule">
+    <features name="key" displayName="Attribute"/>
+  </language>
+  <language name="ConditionRule" displayName="Condition Rule">
+    <features name="condition" displayName="Must hold"/>
+    <features name="feature" displayName="Show problem on"/>
+  </language>
+  <language name="OtherDetail" displayName="Other Detail" label="{key} = {value}  &lt;qualifier>not a rule&lt;/qualifier>" tooltip="{key}"/>
+  <navigation name="RuledPackage" groupReferences="false"/>
+  <navigation name="RuledElement" groupReferences="false"/>
+  <forms name="RuledPackage">
+    <form title="Package">
+      <sections>
+        <fields feature="described.name" label="Name"/>
+        <fields feature="described.nsURI" label="Namespace URI"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="RuledClass">
+    <form title="Class">
+      <sections>
+        <fields feature="element.name" label="Name"/>
+        <fields feature="inherited"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="RuledFeature">
+    <form title="Feature">
+      <sections>
+        <fields feature="element.name" label="Name"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="NotBlankRule">
+    <form title="Not Blank Rule">
+      <features>severity</features>
+      <features>message</features>
+    </form>
+  </forms>
+  <forms name="PatternRule">
+    <form title="Pattern Rule">
+      <features>pattern</features>
+      <features>severity</features>
+      <features>message</features>
+    </form>
+  </forms>
+  <forms name="RangeRule">
+    <form title="Range Rule">
+      <features>min</features>
+      <features>max</features>
+      <features>severity</features>
+      <features>message</features>
+    </form>
+  </forms>
+  <forms name="UniqueRule">
+    <form title="Unique Rule">
+      <features>key</features>
+      <features>severity</features>
+      <features>message</features>
+    </form>
+  </forms>
+  <forms name="ConditionRule">
+    <form title="Condition Rule">
+      <features>name</features>
+      <features>condition</features>
+      <features>message</features>
+      <features>severity</features>
+      <features>feature</features>
+    </form>
+  </forms>
+  <forms name="OtherDetail">
+    <form title="Other Detail">
+      <features>key</features>
+      <features>value</features>
+    </form>
+  </forms>
+</vernacular:VernacularModel>

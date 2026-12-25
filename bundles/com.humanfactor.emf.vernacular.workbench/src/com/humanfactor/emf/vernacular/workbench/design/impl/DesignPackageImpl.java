@@ -21,6 +21,8 @@ import com.humanfactor.emf.vernacular.workbench.design.DomainFeature;
 import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 import com.humanfactor.emf.vernacular.workbench.design.DomainType;
 
+import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
+import com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EOperation;
@@ -134,11 +136,17 @@ public class DesignPackageImpl extends EPackageImpl implements DesignPackage {
 		// Initialize simple dependencies
 		VernacularPackage.eINSTANCE.eClass();
 
+		// Obtain or create and register interdependencies
+		Object registeredPackage = EPackage.Registry.INSTANCE.getEPackage(RulesPackage.eNS_URI);
+		RulesPackageImpl theRulesPackage = (RulesPackageImpl)(registeredPackage instanceof RulesPackageImpl ? registeredPackage : RulesPackage.eINSTANCE);
+
 		// Create package meta-data objects
 		theDesignPackage.createPackageContents();
+		theRulesPackage.createPackageContents();
 
 		// Initialize created meta-data
 		theDesignPackage.initializePackageContents();
+		theRulesPackage.initializePackageContents();
 
 		// Mark meta-data to indicate it can't be changed
 		theDesignPackage.freeze();

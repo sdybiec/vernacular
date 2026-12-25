@@ -42,6 +42,8 @@ final class TagLayout {
 	private static final Pattern TAG = Pattern.compile("<([\\w.:-]++)((?:\\s++" + ATTRIBUTE + ")*+)\\s*+(/?)>");
 	private static final Pattern EACH = Pattern.compile("([\\w.:-]+)\\s*=\\s*(?:\"([^\"]*+)\"|'([^']*+)')");
 
+	private static final Pattern REFERENCE = Pattern.compile("&(apos|quot|gt|lt|amp|#\\d{1,7}|#x[0-9a-fA-F]{1,6});");
+
 	/** The tags of each meaning, in the order they were in. */
 	private final Map<List<String>, Deque<String>> tags = new HashMap<>();
 
@@ -108,11 +110,34 @@ final class TagLayout {
 				.collect(Collectors.toSet());
 	}
 
-	/** A tag's name and attributes, whatever the order, white space and quotes. */
+	/**
+	 * An attribute's value as XML reads it: a character can be written as itself
+	 * or as a reference, but a line break only as a reference. Those past ASCII
+	 * stay as they are, since the text has a character for each byte.
+	 */
+	private static String value(String written) {
+		return REFERENCE.matcher(written.replaceAll("\\r\\n|[\\r\\n\\t]", " ")).replaceAll(reference -> {
+			String name = reference.group(1);
+			String known = switch (name) {
+			case "apos" -> "'";
+			case "quot" -> "\"";
+			case "gt" -> ">";
+			case "lt" -> "<";
+			case "amp" -> "&";
+			default -> {
+				int code = name.charAt(1) == 'x' ? Integer.parseInt(name.substring(2), 16) : Integer.parseInt(name.substring(1));
+				yield code < 128 ? String.valueOf((char) code) : reference.group();
+			}
+			};
+			return Matcher.quoteReplacement(known);
+		});
+	}
+
+	/** A tag's name and attributes, whatever the order, white space, quotes and references. */
 	private List<String> meaning(MatchResult tag) {
 		List<String> attributes = new ArrayList<>();
 		for (Matcher each = EACH.matcher(tag.group(2)); each.find();) {
-			String attribute = each.group(1) + "=" + (each.group(2) != null ? each.group(2) : each.group(3));
+			String attribute = each.group(1) + "=" + value(each.group(2) != null ? each.group(2) : each.group(3));
 			if (!attribute.startsWith("xmlns:") && !defaults.contains(tag.group(1) + " " + attribute)) {
 				attributes.add(attribute);
 			}

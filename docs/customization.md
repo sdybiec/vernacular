@@ -2533,16 +2533,19 @@ generator writes them. The agreement report lists each rule's problems on Librar
 the platforms can't differ unnoticed. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
 still refuses any.
 
-**The rules editor**
+**The rules editor** (built)
 
 - **A document of its own.** Edit Validation Rules, on a class, a feature or the `.ecore`, opens an editor for the
   `.ecore`'s rules, with its own Undo and Save, because it changes another file than the model file editor does.
-- **Rules as objects.** It shows a rule as an object with a form for its kind (not blank, pattern, range, unique, condition),
-  computed from the annotations as the [application's domain](#the-application-as-the-domain) is from the model file. It changes
-  nothing else in the `.ecore`, and writes tags that didn't change as they were, as the IDE editor does. Comments are lost, with
-  the same warning.
+- **Rules as objects.** It shows a rule as an object with a form for its kind (not blank, pattern, range, unique, condition).
+  They have a metamodel of their own, `rules.ecore`, and `RulesResource` reads an `.ecore` as such objects and writes them back,
+  so undo, Save and the checks are those of any document. It changes nothing else in the `.ecore`, and writes tags that
+  didn't change as they were, as the IDE editor does. Comments are lost, with the same warning.
+- **Nothing is dropped.** What an annotation says that isn't part of a rule, such as a misspelled key, is an object too, and is written
+  back until it is deleted. An annotation whose rules didn't change is written as it was, whichever way it says them.
 - **The `.ecore` open elsewhere.** A change on disk is read again, and asked about first when there are unsaved changes, as
-  for model files.
+  for model files. Keeping them doesn't undo the other change: saving starts from what is on disk and changes only the edited
+  annotations. If a class or feature with edited rules is gone, saving is refused.
 - **Models without an `.ecore` in the workspace** show their rules and can't be changed.
 - **Generated models.** Generated package code has a copy of the annotations, so a running application sees a changed
   rule only after its model code is generated again. The editor says so when the `.ecore` has a GenModel.
