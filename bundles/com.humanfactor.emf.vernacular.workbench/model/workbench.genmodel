@@ -7,6 +7,7 @@
     complianceLevel="21.0" copyrightFields="false" bundleManifest="true" updateClasspath="false"
     operationReflection="true" importerID="org.eclipse.emf.importer.ecore" suppressGenModelAnnotations="false">
   <foreignModel>workbench.ecore</foreignModel>
+  <foreignModel>rules.ecore</foreignModel>
   <genPackages prefix="Design" basePackage="com.humanfactor.emf.vernacular.workbench" disposableProviderFactory="true"
       ecorePackage="workbench.ecore#/">
     <genClasses ecoreClass="workbench.ecore#//DomainPackage">
@@ -43,6 +44,59 @@
     </genClasses>
     <genClasses ecoreClass="workbench.ecore#//DomainEnum">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute workbench.ecore#//DomainEnum/values"/>
+    </genClasses>
+  </genPackages>
+  <genPackages prefix="Rules" basePackage="com.humanfactor.emf.vernacular.workbench" disposableProviderFactory="true"
+      ecorePackage="rules.ecore#/">
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="rules.ecore#//Severity">
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//Severity/error"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//Severity/warning"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//Severity/info"/>
+    </genEnums>
+    <genClasses ecoreClass="rules.ecore#//RuledElement">
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledElement/element"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledElement/rules"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledElement/others"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//RuledPackage">
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledPackage/described"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledPackage/types"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledPackage/packages"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//RuledClass">
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledClass/features"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledClass/superTypes"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RuledClass/inherited"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RuledClass/summary"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//RuledFeature">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RuledFeature/summary"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//Rule">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//Rule/severity"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//Rule/message"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//Rule/description"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//NotBlankRule">
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//PatternRule">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//PatternRule/pattern"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//RangeRule">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RangeRule/min"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RangeRule/max"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//UniqueRule">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//UniqueRule/key"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//ConditionRule">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/name"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/condition"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/feature"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//OtherDetail">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//OtherDetail/key"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//OtherDetail/value"/>
     </genClasses>
   </genPackages>
 </genmodel:GenModel>

@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EDataType;
+import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
@@ -247,6 +248,22 @@ public final class ModelRules {
 		return new Result(List.copyOf(rules), List.copyOf(problems));
 	}
 
+	/**
+	 * Reads the rules that an annotation with some details would declare on a
+	 * class or a feature, whatever it declares now, for tools that edit them.
+	 */
+	public static Result read(ENamedElement element, Map<String, String> details) {
+		List<Declared> rules = new ArrayList<>();
+		List<String> problems = new ArrayList<>();
+		if (element instanceof EClass eClass) {
+			readClass(eClass, new Details(eClass.getName(), details, problems), rules);
+		} else if (element instanceof EStructuralFeature feature) {
+			readFeature(feature,
+					new Details(feature.getEContainingClass().getName() + "." + feature.getName(), details, problems), rules);
+		}
+		return new Result(List.copyOf(rules), List.copyOf(problems));
+	}
+
 	/** What stops one rule from being read. */
 	private static final class Mistake extends RuntimeException {
 		private static final long serialVersionUID = 1L;
@@ -263,11 +280,15 @@ public final class ModelRules {
 		private final List<String> problems;
 
 		Details(String where, EAnnotation annotation, List<String> problems) {
+			this(where, Map.of(), problems);
+			// The list, since its map isn't in order.
+			annotation.getDetails().forEach(detail -> values.put(detail.getKey(), detail.getValue()));
+		}
+
+		Details(String where, Map<String, String> details, List<String> problems) {
 			this.where = where;
 			this.problems = problems;
-			for (Map.Entry<String, String> detail : annotation.getDetails()) {
-				values.put(detail.getKey(), detail.getValue());
-			}
+			values.putAll(details);
 		}
 
 		String get(String key) {

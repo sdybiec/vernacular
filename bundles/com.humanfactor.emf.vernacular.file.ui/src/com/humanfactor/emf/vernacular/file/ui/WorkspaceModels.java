@@ -104,7 +104,7 @@ public final class WorkspaceModels {
 	}
 
 	/** The workspace's files with an extension, except those a build derives. */
-	static List<IFile> files(String extension) throws CoreException {
+	public static List<IFile> files(String extension) throws CoreException {
 		List<IFile> files = new ArrayList<>();
 		IWorkspaceRoot root = ResourcesPlugin.getWorkspace().getRoot();
 		root.accept(resource -> {

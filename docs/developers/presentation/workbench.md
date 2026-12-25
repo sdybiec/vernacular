@@ -167,6 +167,28 @@ says which objects meet the condition, and a [decorator](icons.md) shows on the 
 No code of the application runs, so a value that code computes is made up here. The dialog says which ones are.
 **OK** makes one change, which can be undone.
 
+## The rules editor
+
+**Edit Validation Rules**, on an `.ecore` file, or on a class or feature in the model file editor, opens the
+[rules that the model declares](../validation.md#rules-in-the-model).
+
+![The rules editor, with a condition on Librarian's books](../../guide/images/rules-editor.png)
+
+- The tree has the model's classes and features, each with its rules below it. **New Child** offers the kinds of rule that
+  it can have: a condition for a class, and for a feature those that suit its type. **Delete** removes a rule.
+- The form shows the rule's settings. Conditions, attributes and features are completed as you type, and **...** beside a condition
+  tries it on made-up objects. A rule with a mistake is marked, here and in the form.
+- A class's form lists the rules it inherits.
+- What an annotation says that isn't a rule, such as a misspelled key, is shown as **not a rule**, and stays until you delete it.
+
+The rules are in the `.ecore`, so this editor has its own Undo and Save. Saving changes only the annotations of the rules you changed, in
+the file as it is then. You can have the `.ecore` open in another editor too, but save there before you save here: an editor that has
+the file open with changes of its own may write over these. As with a model file, XML comments are removed, after a warning.
+A rule that isn't complete, such as a pattern without a regular expression, can't be saved.
+
+If the model has a GenModel, the editor says so: its generated code has a copy of the annotations, so generate the model code
+again for the application to have the changed rules. An `.ecore` from outside the workspace shows its rules, but can't be changed.
+
 ## The icon designer
 
 The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you

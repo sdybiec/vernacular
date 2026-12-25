@@ -20,4 +20,11 @@
             class="com.humanfactor.emf.vernacular.workbench.design.DesignPackage"/>
    </extension>
 
+   <extension point="org.eclipse.emf.ecore.generated_package">
+      <!-- @generated workbench -->
+      <package
+            uri="http://www.humanfactor.com/vernacular/rules/1.0"
+            class="com.humanfactor.emf.vernacular.workbench.rules.RulesPackage"/>
+   </extension>
+
 </plugin>

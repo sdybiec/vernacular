@@ -9,6 +9,13 @@
             extensions="vernacular"
             default="true"
             class="com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor"/>
+      <editor
+            id="com.humanfactor.emf.vernacular.workbench.ui.ruleseditor"
+            name="Vernacular Validation Rules Editor"
+            icon="icons/obj16/model-file.png"
+            extensions="ecore"
+            default="false"
+            class="com.humanfactor.emf.vernacular.workbench.ui.ModelRulesEditor"/>
    </extension>
    <extension point="org.eclipse.ui.views">
       <view
@@ -60,6 +67,36 @@
             name="Vernacular"
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.VernacularPerspective"/>
+   </extension>
+   <extension point="org.eclipse.ui.commands">
+      <command
+            id="com.humanfactor.emf.vernacular.workbench.ui.editRules"
+            name="Edit Validation Rules"
+            description="Edits the validation rules that an Ecore model declares"
+            defaultHandler="com.humanfactor.emf.vernacular.workbench.ui.EditRulesHandler"/>
+   </extension>
+   <extension point="org.eclipse.ui.menus">
+      <menuContribution locationURI="popup:org.eclipse.ui.popup.any?after=additions">
+         <command
+               commandId="com.humanfactor.emf.vernacular.workbench.ui.editRules"
+               style="push">
+            <visibleWhen checkEnabled="false">
+               <with variable="activeMenuSelection">
+                  <count value="1"/>
+                  <iterate>
+                     <or>
+                        <adapt type="org.eclipse.core.resources.IFile">
+                           <test property="org.eclipse.core.resources.extension" value="ecore"/>
+                        </adapt>
+                        <instanceof value="com.humanfactor.emf.vernacular.workbench.design.DomainPackage"/>
+                        <instanceof value="com.humanfactor.emf.vernacular.workbench.design.DomainClass"/>
+                        <instanceof value="com.humanfactor.emf.vernacular.workbench.design.DomainFeature"/>
+                     </or>
+                  </iterate>
+               </with>
+            </visibleWhen>
+         </command>
+      </menuContribution>
    </extension>
    <!-- Saves a file opened with another only if it was changed. -->
    <extension point="org.eclipse.emf.ecore.extension_parser">

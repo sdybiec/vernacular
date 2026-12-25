@@ -11,9 +11,7 @@ package com.humanfactor.emf.vernacular.edit.file;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -52,8 +50,8 @@ public final class ModelFileResource extends XMIResourceImpl {
 		super(uri);
 	}
 
-	/** What is in the file now, a character for each byte, while it is being written; {@code null} for a new file. */
-	private String before;
+	/** What is in the file now, while it is being written; {@code null} for a new file. */
+	private WrittenBefore before;
 
 	@Override
 	public void save(Map<?, ?> options) throws IOException {
@@ -62,10 +60,9 @@ public final class ModelFileResource extends XMIResourceImpl {
 		}
 		Map<Object, Object> asBefore = options == null ? new HashMap<>() : new HashMap<>(options);
 		asBefore.putIfAbsent(OPTION_LINE_WIDTH, LINE_WIDTH);
-		before = read();
-		int end = before == null ? -1 : before.indexOf('\n');
-		if (end >= 0) {
-			asBefore.put(OPTION_LINE_DELIMITER, end > 0 && before.charAt(end - 1) == '\r' ? "\r\n" : "\n");
+		before = WrittenBefore.read(getURIConverter(), getURI());
+		if (before != null) {
+			before.addOptions(asBefore);
 		}
 		try {
 			super.save(asBefore);
@@ -82,20 +79,7 @@ public final class ModelFileResource extends XMIResourceImpl {
 		}
 		ByteArrayOutputStream written = new ByteArrayOutputStream();
 		super.doSave(written, options);
-		out.write(TagLayout.of(before, TagLayout.defaults(VernacularPackage.eINSTANCE))
-				.apply(written.toString(StandardCharsets.ISO_8859_1))
-				.getBytes(StandardCharsets.ISO_8859_1));
-	}
-
-	private String read() {
-		if (!exists()) {
-			return null;
-		}
-		try (InputStream in = getURIConverter().createInputStream(getURI())) {
-			return new String(in.readAllBytes(), StandardCharsets.ISO_8859_1);
-		} catch (IOException e) {
-			return null;
-		}
+		out.write(before.keepIn(written.toByteArray(), VernacularPackage.eINSTANCE));
 	}
 
 	private boolean exists() {
