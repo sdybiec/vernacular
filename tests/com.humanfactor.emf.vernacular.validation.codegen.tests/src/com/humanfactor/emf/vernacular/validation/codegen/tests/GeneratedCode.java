@@ -33,7 +33,8 @@ import org.osgi.framework.Bundle;
 final class GeneratedCode {
 
 	private static final List<String> CLASSPATH_BUNDLES = List.of("org.eclipse.emf.common",
-			"org.eclipse.emf.ecore", "com.humanfactor.emf.vernacular.validation");
+			"org.eclipse.emf.ecore", "com.humanfactor.emf.vernacular.expression",
+			"com.humanfactor.emf.vernacular.validation");
 
 	private GeneratedCode() {
 	}

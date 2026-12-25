@@ -17,8 +17,10 @@ import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
 import org.eclipse.emf.codegen.ecore.genmodel.GenModelFactory;
 import org.eclipse.emf.codegen.ecore.genmodel.GenPackage;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -111,16 +113,35 @@ final class ShelfModel {
 		model.annotate(model.book, "pages", Map.of("min", "1", "max", "5000"));
 		model.annotate(model.shelf, "books", Map.of("uniqueBy", "title"));
 		model.annotate(model.novel, "genre", Map.of("notBlank", "true", "severity", "info"));
+		model.annotate(model.book, "identified", "title or isbn", "message", "Give {0} a title or an ISBN.");
+		model.annotate(model.novel, "placed", "genre or ^(Shelf).label", "message",
+				"Say what \"kind\" of novel {0} is, or label its shelf.", "severity", "warning", "feature", "title");
 		model.genModel.reconcile();
 		return model;
 	}
 
 	void annotate(EClass eClass, String feature, Map<String, String> details) {
 		EStructuralFeature structuralFeature = eClass.getEStructuralFeature(feature);
-		var annotation = EcoreFactory.eINSTANCE.createEAnnotation();
-		annotation.setSource(ValidationAnnotations.SOURCE);
-		annotation.getDetails().putAll(details);
-		structuralFeature.getEAnnotations().add(annotation);
+		annotation(structuralFeature).getDetails().putAll(details);
+	}
+
+	/** Declares a condition on a class, with settings as pairs, such as {@code "severity", "warning"}. */
+	void annotate(EClass eClass, String rule, String condition, String... settings) {
+		var details = annotation(eClass).getDetails();
+		details.put(rule, condition);
+		for (int i = 0; i < settings.length; i += 2) {
+			details.put(rule + "." + settings[i], settings[i + 1]);
+		}
+	}
+
+	private static EAnnotation annotation(EModelElement element) {
+		EAnnotation annotation = element.getEAnnotation(ValidationAnnotations.SOURCE);
+		if (annotation == null) {
+			annotation = EcoreFactory.eINSTANCE.createEAnnotation();
+			annotation.setSource(ValidationAnnotations.SOURCE);
+			element.getEAnnotations().add(annotation);
+		}
+		return annotation;
 	}
 
 	GenPackage genPackage() {

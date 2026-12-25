@@ -3,6 +3,8 @@
  */
 package test.snapshot_shelf.shelf.validation;
 
+import com.humanfactor.emf.vernacular.expression.Condition;
+
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.Rule;
 import com.humanfactor.emf.vernacular.validation.Rules;
@@ -47,6 +49,7 @@ public class BookValidator extends ClassValidator<Book> {
 		rules.add(createTitleNotBlankRule());
 		rules.add(createIsbnPatternRule());
 		rules.add(createPagesRangeRule());
+		rules.add(createIdentifiedConditionRule());
 	}
 
 	/**
@@ -77,6 +80,16 @@ public class BookValidator extends ClassValidator<Book> {
 	 */
 	protected Rule<Book> createPagesRangeRule() {
 		return Rules.inRange("shelf.Book.pages.range", ShelfPackage.Literals.BOOK__PAGES, new BigDecimal("1"), new BigDecimal("5000"), Diagnostic.ERROR, null);
+	}
+
+	/**
+	 * Requires <code>title or isbn</code>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected Rule<Book> createIdentifiedConditionRule() {
+		return Rules.holds("shelf.Book.identified", Condition.parse(ShelfPackage.Literals.BOOK, "title or isbn"), null, Diagnostic.ERROR, "Give {0} a title or an ISBN.");
 	}
 
 }

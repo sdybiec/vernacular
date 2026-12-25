@@ -30,10 +30,10 @@ class ValidationAnnotationsTest {
 	void readsEachKindOfRule() {
 		ShelfModel model = ShelfModel.annotated("annotations");
 		List<RuleSpec> book = ValidationAnnotations.rules(genClass(model, model.book));
-		assertEquals(List.of("shelf.Book.title.notBlank", "shelf.Book.isbn.pattern", "shelf.Book.pages.range"),
-				book.stream().map(RuleSpec::getRuleId).toList());
-		assertEquals(List.of("createTitleNotBlankRule", "createIsbnPatternRule", "createPagesRangeRule"),
-				book.stream().map(RuleSpec::getMethodName).toList());
+		assertEquals(List.of("shelf.Book.title.notBlank", "shelf.Book.isbn.pattern", "shelf.Book.pages.range",
+				"shelf.Book.identified"), book.stream().map(RuleSpec::getRuleId).toList());
+		assertEquals(List.of("createTitleNotBlankRule", "createIsbnPatternRule", "createPagesRangeRule",
+				"createIdentifiedConditionRule"), book.stream().map(RuleSpec::getMethodName).toList());
 		assertEquals(List.of("shelf.Shelf.books.unique"),
 				ValidationAnnotations.rules(genClass(model, model.shelf)).stream().map(RuleSpec::getRuleId).toList());
 	}
@@ -41,7 +41,7 @@ class ValidationAnnotationsTest {
 	@Test
 	void inheritedFeaturesBelongToTheSupertype() {
 		ShelfModel model = ShelfModel.annotated("annotations");
-		assertEquals(List.of("shelf.Novel.genre.notBlank"),
+		assertEquals(List.of("shelf.Novel.genre.notBlank", "shelf.Novel.placed"),
 				ValidationAnnotations.rules(genClass(model, model.novel)).stream().map(RuleSpec::getRuleId).toList());
 	}
 
@@ -105,17 +105,28 @@ class ValidationAnnotationsTest {
 	}
 
 	@Test
-	void conditionsAreReportedAndTheRestGenerated() {
-		ShelfModel model = ShelfModel.annotated("annotations");
-		var annotation = org.eclipse.emf.ecore.EcoreFactory.eINSTANCE.createEAnnotation();
-		annotation.setSource(ValidationAnnotations.SOURCE);
-		annotation.getDetails().put("titled", "title or isbn");
-		annotation.getDetails().put("titled.message", "Name it.");
-		model.book.getEAnnotations().add(annotation);
+	void eachConditionHasAMethodOfItsOwn() {
+		ShelfModel model = ShelfModel.plain("annotations");
+		model.annotate(model.book, "known", "title", "message", "Name it.");
+		model.annotate(model.book, "Known", "isbn", "message", "Number it.");
+		model.annotate(model.book, "area²", "pages", "message", "Count its pages.");
+		model.genModel.reconcile();
 		ValidationAnnotations.Result result = ValidationAnnotations.read(genClass(model, model.book));
-		assertEquals(List.of("Book.titled: condition rules aren't generated yet; read the rules with ModelRules to check it."),
-				result.problems());
-		assertEquals(3, result.rules().size());
+		assertEquals(List.of(), result.problems());
+		assertEquals(List.of("shelf.Book.known", "shelf.Book.Known", "shelf.Book.area²"),
+				result.rules().stream().map(RuleSpec::getRuleId).toList());
+		assertEquals(List.of("createKnownConditionRule", "createKnownConditionRule2", "createArea_ConditionRule"),
+				result.rules().stream().map(RuleSpec::getMethodName).toList());
+	}
+
+	@Test
+	void aConditionWithAMistakeIsLeftOut() {
+		ShelfModel model = ShelfModel.annotated("annotations");
+		model.annotate(model.book, "written", "author", "message", "Choose who wrote it.");
+		ValidationAnnotations.Result result = ValidationAnnotations.read(genClass(model, model.book));
+		assertEquals(1, result.problems().size(), result.problems()::toString);
+		assertTrue(result.problems().get(0).startsWith("Book.written: "), result.problems().get(0));
+		assertEquals(4, result.rules().size());
 	}
 
 	private static GenClass genClass(ShelfModel model, EClass eClass) {
