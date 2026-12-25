@@ -57,7 +57,7 @@
    <!-- The Eclipse release Vernacular is built against: EMF, CDO, GEF Classic, the workbench, and SLF4J for Cambium. -->
    <repository-reference location="https://download.eclipse.org/releases/2025-09/" enabled="true"/>
    <!-- EMFStore's client, from the fork Bindery uses, for the EMFStore feature (com.humanfactor.emf.vernacular.emfstore.feature). -->
-   <repository-reference location="https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.0.0/" enabled="true"/>
+   <repository-reference location="https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.1.0/" enabled="true"/>
    <!-- Nebula's Grid, which the edit UI bundle requires optionally, for ModelGrid. -->
    <repository-reference location="https://download.eclipse.org/nebula/updates/release/3.4.0" enabled="true"/>
 </site>

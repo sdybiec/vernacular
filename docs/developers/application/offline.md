@@ -71,7 +71,7 @@ online; Open from Server... resumes the local copy.
 
 **Offline against an EMFStore server.** Add the optional
 `com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
-documents as projects on [EMFStore 2.0](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
+documents as projects on [EMFStore 2.1](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
 Cambium migrator, which upgrades local copies when the application's model is newer, and
 `com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from the
 site of the EMFStore fork Bindery uses, which Vernacular's repository references. EMFStore trusts a server only through its

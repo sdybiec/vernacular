@@ -25,7 +25,7 @@ built and tested with:
 | Bundles | Project | Provider | License |
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
-| `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.1.1 | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.3.2 | Human Factor | EPL-2.0 |
 | `com.humanfactor.emf.partitioning` | Tessera 2.6.0 | Human Factor | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.cdo.feature`, which only applications with shared models install, ships one more:
@@ -49,13 +49,13 @@ ships these:
 | `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.5.0 (EMFStore-NG) | Human Factor | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
-ships these. EMFStore's client isn't shipped: it installs from the site of the EMFStore fork Bindery uses
-(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.0.0/`), which the repository references, under its
+ships these. EMFStore's client and its Cambium migrator aren't shipped: they install from the site of the EMFStore fork Bindery uses
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.1.0/`), which the repository references, under their
 own licenses.
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.emf.bindery.engine.emfstore`, `com.humanfactor.emf.bindery.engine.emfstore.migration` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.engine.emfstore` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.icons`, in the tools feature, holds shapes from these projects, as SVG paths in
 `figures/*.figures` that `releng/figures/figures.py` makes, and palettes. The icons generated from them, which

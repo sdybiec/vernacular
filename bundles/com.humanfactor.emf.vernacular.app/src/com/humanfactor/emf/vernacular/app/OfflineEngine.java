@@ -13,6 +13,7 @@ import java.util.Map;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.upgrade.IModelUpgrader;
 
 /**
  * What {@link OfflineModels} needs from one Bindery engine whose documents
@@ -70,6 +71,13 @@ public interface OfflineEngine {
 	 * for {@link OfflineModels#checkout}.
 	 */
 	Map<String, Object> getCheckoutOptions();
+
+	/**
+	 * Tells the engine of an upgrader registered in code, as by {@link ModelEvolution#register}. Bindery upgrades models
+	 * as they open; this is for an engine whose server or client also upgrades what it stores, and has a registry of its own.
+	 */
+	default void registerUpgrader(IModelUpgrader upgrader) {
+	}
 
 	/**
 	 * The bundle whose {@code icons/<name>.png} draw the actions (checkout,
