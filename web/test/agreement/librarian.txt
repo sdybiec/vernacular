@@ -63,6 +63,7 @@ Error | City Library | books | 2 books are titled 'Anonymous'.
 Error |  | name | Name must not be blank.
 Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
 Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
+Warning |  | author | Choose who wrote Book, or file it under another category.
 Error |  | title | Title must not be blank.
 # Declared rules
 library.Book.title.notBlank

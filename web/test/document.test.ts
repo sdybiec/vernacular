@@ -82,6 +82,10 @@ test("the file's action runs under its label and undoes", async () => {
 test("problems follow changes", async () => {
   const { document } = await librarian();
   const book = firstBook(document);
+  assert.equal(document.problems.problemsOf(book)[0].message, "Choose who wrote Emma, or file it under another category.");
+  document.run(document.actionsFor([book])[0], [book]);
+  await document.save();
+  await document.validate();
   assert.equal(document.problems.severityOf(document.root), null);
   const heard: string[] = [];
   document.onChange((change) => heard.push(change));

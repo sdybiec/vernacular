@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
@@ -260,7 +261,7 @@ public final class RulesDesign {
 
 	// --- checking
 
-	/** The mistakes that would stop rules from running, each on the rule that has it. */
+	/** The mistakes that would stop rules from running, each on the rule that has it, and its setting to change. */
 	public static ModelCheck check() {
 		return root -> {
 			List<RuleDiagnostic> problems = new ArrayList<>();
@@ -300,19 +301,19 @@ public final class RulesDesign {
 		for (Rule rule : element.getRules()) {
 			String missing = missing(rule);
 			if (missing != null) {
-				found.add(problem(missing, where, rule));
+				found.add(problem(missing, where, rule, main(rule)));
 				continue;
 			}
 			Object same = rule instanceof ConditionRule condition ? condition.getName() : rule.eClass();
 			if (!taken.add(same)) {
 				found.add(problem(onClass ? "there is already a rule '" + same + "'." : "there is already such a rule.",
-						where, rule));
+						where, rule, onClass ? R.getConditionRule_Name() : null));
 				continue;
 			}
 			Map<String, String> alone = RuleDetails.write(onClass, new Content(List.of(rule), List.of()), Map.of());
 			for (String text : ModelRules.read(on, alone).problems()) {
 				reported.add(text);
-				found.add(problem(text, where, rule));
+				found.add(problem(text, where, rule, cause(text, on, where, rule)));
 			}
 		}
 		Map<String, String> all = RuleDetails.write(onClass, Content.of(element), RulesResource.detailsOf(on));
@@ -320,9 +321,43 @@ public final class RulesDesign {
 			if (reported.add(text)) {
 				EObject cause = element.getOthers().stream()
 						.filter(other -> mentions(text, other)).findFirst().map(EObject.class::cast).orElse(element);
-				found.add(problem(text, where, cause));
+				found.add(problem(text, where, cause, null));
 			}
 		}
+	}
+
+	/** The setting without which a kind of rule says nothing. */
+	private static EStructuralFeature main(Rule rule) {
+		return rule instanceof PatternRule ? R.getPatternRule_Pattern()
+				: rule instanceof RangeRule range ? isThere(range.getMin()) || !isThere(range.getMax()) ? R.getRangeRule_Min()
+						: R.getRangeRule_Max()
+						: rule instanceof UniqueRule ? R.getUniqueRule_Key()
+								: rule instanceof ConditionRule ? R.getConditionRule_Name() : null;
+	}
+
+	/** The setting of a rule that a mistake is in: the one without which, or with another value, it isn't made. */
+	private static EStructuralFeature cause(String text, ENamedElement on, String where, Rule rule) {
+		if (!isMade(text, on, rule, R.getRule_Message(), "-")) {
+			return R.getRule_Message();
+		}
+		if (rule instanceof ConditionRule) {
+			return text.startsWith(where + ": ") ? R.getConditionRule_Name()
+					: isMade(text, on, rule, R.getConditionRule_Feature(), null) ? R.getConditionRule_Condition()
+							: R.getConditionRule_Feature();
+		}
+		if (rule instanceof RangeRule range && isThere(range.getMin()) && isThere(range.getMax())
+				&& !isMade(text, on, rule, R.getRangeRule_Max(), null)) {
+			return R.getRangeRule_Max();
+		}
+		return main(rule);
+	}
+
+	/** Whether a rule would still have a mistake if one of its settings were another. */
+	private static boolean isMade(String text, ENamedElement on, Rule rule, EStructuralFeature setting, String value) {
+		Rule other = EcoreUtil.copy(rule);
+		other.eSet(setting, value);
+		return ModelRules.read(on, RuleDetails.write(on instanceof EClass, new Content(List.of(other), List.of()), Map.of()))
+				.problems().contains(text);
 	}
 
 	private static boolean mentions(String problem, OtherDetail other) {
@@ -338,9 +373,9 @@ public final class RulesDesign {
 	}
 
 	/** A problem as a sentence about the object it is shown on. */
-	private static RuleDiagnostic problem(String text, String where, EObject on) {
+	private static RuleDiagnostic problem(String text, String where, EObject on, EStructuralFeature setting) {
 		String about = about(text, where, on);
 		return new RuleDiagnostic(Diagnostic.ERROR, RULE_ID,
-				Character.toUpperCase(about.charAt(0)) + about.substring(1), on, null);
+				Character.toUpperCase(about.charAt(0)) + about.substring(1), on, setting);
 	}
 }

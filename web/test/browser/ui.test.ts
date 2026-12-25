@@ -138,14 +138,15 @@ test("problems list the declared rules, and choosing one reveals its book", asyn
   const page = await librarianPage();
   const problems = page.getByRole("grid", { name: "Problems" });
   await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).waitFor();
-  assert.match(await problems.locator("caption").textContent() ?? "", /1 warning/);
+  assert.match(await problems.locator("caption").textContent() ?? "", /2 warnings/);
   await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).click();
   const selected = page.getByRole("tree").locator('[aria-selected="true"]');
   assert.match(await selected.textContent() ?? "", /Persuasion/);
   assert.equal(await page.getByLabel("ISBN").inputValue(), "123");
   await page.getByLabel("ISBN").fill("9780141439686");
   await page.getByLabel("ISBN").press("Tab");
-  await page.getByRole("status").filter({ hasText: "No problems" }).waitFor();
+  await page.getByRole("status").filter({ hasText: "1 warning" }).waitFor();
+  assert.equal(await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).count(), 0);
 });
 
 test("the context menu runs the file's action, and Save clears the dirty mark", async () => {

@@ -185,7 +185,9 @@ class ExpressionAssistTest {
 		assertEquals(List.of("not lost|"), at(this::condition, "not l|"));
 		assertEquals(List.of("status = |", "status and |", "status or |"), at(this::condition, "status |"));
 		assertEquals(List.of("title and |", "title or |"), at(this::condition, "title |"), "= compares no text");
-		assertEquals(List.of("not lost and |", "not lost or |"), at(this::condition, "not lost |"));
+		assertEquals(List.of("not lost = |", "not lost and |", "not lost or |"), at(this::condition, "not lost |"));
+		assertEquals(List.of("no author and |", "no author or |"), at(this::condition, "no author |"));
+		assertEquals(List.of("not status = Lent|", "not status = Lost|"), at(this::condition, "not status = l|"));
 		assertEquals(List.of("status = Lent|", "status = Lost|"), at(this::condition, "status = l|"));
 		assertEquals(List.of("lost = true|", "lost = false|"), at(this::condition, "lost = |"));
 		assertEquals(List.of("lost or title and status = Lent|", "lost or title and status = Lost|"),
@@ -256,8 +258,8 @@ class ExpressionAssistTest {
 	}
 
 	@ParameterizedTest
-	@ValueSource(strings = { "lost", "not lost", "no author", "status = Lent", "lost = false", "$showLost",
-			"not $showLost", "$currency = EUR", "any author.books: lost and status = Lost",
+	@ValueSource(strings = { "lost", "not lost", "no author", "status = Lent", "not status = Lent", "lost = false", "$showLost",
+			"not $showLost", "$currency = EUR", "not $currency = EUR", "any author.books: lost and status = Lost",
 			"not lost or $showLost and author.name", "lost or any author: books", "^(Library).name and not lost" })
 	void offersEachWordOfACondition(String text) {
 		offersEachWord(text, this::condition, t -> Preferences.condition(book, t));

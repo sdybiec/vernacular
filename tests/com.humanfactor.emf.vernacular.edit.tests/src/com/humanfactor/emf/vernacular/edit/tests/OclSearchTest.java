@@ -94,6 +94,17 @@ class OclSearchTest {
 	}
 
 	@Test
+	void aComparisonCanBeNegated() {
+		OclSearch equal = OclSearch.of(scope(), FindQuery.condition("lost = true"));
+		OclSearch other = OclSearch.of(scope(), FindQuery.condition("not lost = true"));
+
+		assertTrue(other.exact());
+		assertTrue(equal.expression().contains(" in Set{x}"), equal.expression());
+		assertTrue(other.expression().contains(" in not (Set{x}"), other.expression());
+		assertTrue(other.expression().contains("->exists(v2 | v2 = true)))"), other.expression());
+	}
+
+	@Test
 	void whatTheServerCantFollowIsLeftForTheFinder() {
 		OclSearch derived = OclSearch.of(scope(), FindQuery.condition("summary"));
 		OclSearch negated = OclSearch.of(scope(), FindQuery.condition("no summary"));

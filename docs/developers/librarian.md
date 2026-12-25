@@ -13,8 +13,9 @@ reflective item providers, and four small classes. Its file and annotations set 
 - the table's columns and the New Book wizard;
 - names translated from `model/library.properties`, such as "ISBN" for `isbn`;
 - the rule that a writer can't be deleted while a book names them;
-- validation rules: titles and names are required, ISBNs should be 13 digits, and no two books
-  share a title. A Problems view lists the problems.
+- validation rules: titles and names are required, ISBNs should be 13 digits, no two books share a title, and
+  fiction should have an author, which is a [condition on the book](validation.md#rules-in-the-model). A Problems
+  view lists the problems.
 - a preference, "Mark books without an author", that turns the decorator off
   (`no author and $flagUnattributed`), under Window > Preferences.
 - a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with

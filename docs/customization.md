@@ -2513,6 +2513,8 @@ meet, in the condition language of decorators, filters and forms. For a library 
   `severity` is `error` unless it says otherwise. `feature` is where a form shows the problem; without it,
   the problem is the object's.
 - Preferences (`$name`) are refused: whether a model is valid can't depend on who looks at it.
+- `not` can stand before a comparison, wherever there are conditions. Librarian's first rule needed it: fiction has an author,
+  `author or not category = Fiction`, and before that a condition could only list every other category.
 - On a feature, `pattern.message`, `min.severity` and the like may now say a rule's own message or severity, since a feature
   with two rules has had to share one of each. `min` and `max` are one rule, under either key.
 - Quick fixes, and anything a condition can't say, stay in code.
@@ -2561,6 +2563,9 @@ it in the preview. Rules in code don't run there, and it says so.
   shows the model without settings.
 - **Every rule is listed**, also one that can't run: it has a mistake, or it reads a value that code computes, which is
   only a placeholder in the preview.
+
+**Librarian** (built) declares that rule. CI changes it in the rules editor, adds one that reads another object, takes one away and
+runs them on a library, with menus and typing alone, and compares the saved `.ecore` with what it should be.
 
 **Not in this stage.** Keys from `eKeys`, their scope and what happens on a clash are proposed in Bindery's
 specification, for all engines together. Once that is agreed, `uniqueBy` can default to a reference's `eKeys`, and the

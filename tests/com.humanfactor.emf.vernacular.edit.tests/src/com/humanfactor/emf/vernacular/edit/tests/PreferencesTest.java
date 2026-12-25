@@ -112,8 +112,12 @@ class PreferencesTest {
 		Condition hidden = Preferences.condition(m.book, "not $showPages or no title");
 		assertFalse(hidden.test(dune));
 
+		Condition other = Preferences.condition(m.book, "not $shelf = fiction");
+		assertFalse(other.test(dune));
+
 		preferences.set("showPages", false);
 		preferences.set("shelf", "reference");
+		assertTrue(other.test(dune));
 		assertFalse(show.test(dune));
 		assertFalse(fiction.test(dune));
 		assertTrue(hidden.test(dune));

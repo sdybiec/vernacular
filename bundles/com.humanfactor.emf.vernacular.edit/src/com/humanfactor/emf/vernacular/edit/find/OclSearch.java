@@ -225,21 +225,23 @@ public record OclSearch(String expression, Map<String, Object> parameters, boole
 					}
 					return new Ocl(values + "->exists(" + each + " | " + inner.expression + ")", inner.exact);
 				}
-				if (source.startsWith("no ") || source.startsWith("not ")) {
+				int equals = source.indexOf('=');
+				if (equals < 0 && (source.startsWith("no ") || source.startsWith("not "))) {
 					ModelPath path = ModelPath.parse(eClass, source.substring(source.indexOf(' ') + 1).strip());
 					Ocl holds = holds(path, self);
 					return holds.exact ? new Ocl("not (" + holds.expression + ")", true) : Ocl.ANY;
 				}
-				int equals = source.indexOf('=');
 				if (equals >= 0) {
-					ModelPath path = ModelPath.parse(eClass, source.substring(0, equals).strip());
+					boolean negated = source.startsWith("not ");
+					ModelPath path = ModelPath.parse(eClass, source.substring(negated ? 4 : 0, equals).strip());
 					String literal = literal(((FeatureStep) path.last()).feature(), source.substring(equals + 1).strip());
 					String values = values(path, self);
 					if (values == null || literal == null) {
 						return Ocl.ANY;
 					}
 					String each = variable();
-					return new Ocl(values + "->exists(" + each + " | " + each + " = " + literal + ")", true);
+					String equal = values + "->exists(" + each + " | " + each + " = " + literal + ")";
+					return new Ocl(negated ? "not (" + equal + ")" : equal, true);
 				}
 				return holds(ModelPath.parse(eClass, source), self);
 			} catch (RuntimeException e) {

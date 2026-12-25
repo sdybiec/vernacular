@@ -55,7 +55,7 @@ Conditions without logic are declared:
   not an empty list.
 - `no author`, or `not lost`: the opposite.
 - `category = Science`: an enumeration has a value, by name or literal; or a boolean is `true`
-  or `false`.
+  or `false`. `not category = Science` is the opposite: any other category, or none.
 - `any loans: overdue`: some object a path reaches meets one of the conditions above, so a
   library can show that one of its books has a problem.
 

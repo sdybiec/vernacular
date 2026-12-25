@@ -9,7 +9,7 @@
 // Librarian's validation in the browser: its declared rules, with the desktop's messages.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { create, ResourceSet, type EObject } from "@emf-sapwood/core";
+import { create, type EEnum, ResourceSet, type EObject } from "@emf-sapwood/core";
 import { Condition } from "../src/condition.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
 import { formatMessage, ModelRules, ProblemTracker, RuleRegistry, Rules, Validator } from "../src/validation.ts";
@@ -65,6 +65,9 @@ test("Librarian's declared rules find what the desktop finds", async () => {
     "error library.Book.pages.range: Pages must be between 0 and 10,000; it is 20,000.",
     "error library.Book.title.notBlank: Title must not be blank.",
     "error library.Library.books.unique: 2 books are titled 'Emma'.",
+    "warning library.Book.fictionHasAuthor: Choose who wrote Book, or file it under another category.",
+    "warning library.Book.fictionHasAuthor: Choose who wrote Emma, or file it under another category.",
+    "warning library.Book.fictionHasAuthor: Choose who wrote Emma, or file it under another category.",
     "warning library.Book.isbn.pattern: ISBN should be 13 digits.",
   ].map((m) => m.replace(/^(\w+) library\./, `$1 ${ePackage.nsPrefix}.`)).sort());
   assert.equal(problems.find((p) => p.rule?.endsWith("notBlank"))!.object, untitled);
@@ -74,6 +77,7 @@ test("the tracker keeps problems by object and rolls severities up", async () =>
   const { root, book } = library();
   const emma = book("Emma");
   emma.eSet("isbn", "123");
+  emma.eSet("category", (ePackage.getEClassifier("Category") as EEnum).getEEnumLiteral("History"));
   const tracker = new ProblemTracker(Validator.fromAnnotations([ePackage]));
   let heard = 0;
   tracker.onChange(() => heard++);

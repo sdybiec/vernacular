@@ -6,7 +6,7 @@
 //
 // SPDX-License-Identifier: EPL-2.0
 
-// Conditions on objects, as the desktop's Condition: `overdue`, `no author`, `category = Fiction`,
+// Conditions on objects, as the desktop's Condition: `overdue`, `no author`, `category = Fiction`, `not category = Fiction`,
 // `any books: overdue`, `$showLost`, joined by `and` and `or`.
 import { EEnum, EEnumLiteral, type EClass, type EObject } from "@emf-sapwood/core";
 import { isEObject, ModelPath, reachedBy } from "./path.ts";
@@ -72,15 +72,16 @@ export class Condition {
           inner.preferences,
         );
       }
-      if (source.startsWith("no ") || source.startsWith("not ")) {
+      const equals = source.indexOf("=");
+      if (equals < 0 && (source.startsWith("no ") || source.startsWith("not "))) {
         const path = ModelPath.parse(eClass, source.slice(source.indexOf(" ") + 1).trim());
         return new Condition(source, (object) => !holds(path.reach(object)), [path]);
       }
-      const equals = source.indexOf("=");
       if (equals >= 0) {
-        const path = ModelPath.parse(eClass, source.slice(0, equals).trim());
+        const negated = source.startsWith("not ");
+        const path = ModelPath.parse(eClass, source.slice(negated ? 4 : 0, equals).trim());
         const wanted = expected(path, source.slice(equals + 1).trim());
-        return new Condition(source, (object) => path.reach(object).some((value) => value === wanted), [path]);
+        return new Condition(source, (object) => path.reach(object).some((value) => value === wanted) !== negated, [path]);
       }
       if (source === "") {
         throw new Error("the condition is empty");
@@ -138,7 +139,7 @@ function combine(eClass: EClass, source: string, word: string, all: boolean, pre
   );
 }
 
-/** `$name`, `not $name` or `$name = value`. */
+/** `$name` or `$name = value`, or either with `not` before it. */
 function preference(source: string): Condition {
   const negated = !source.startsWith("$");
   const term = negated ? source.slice(source.indexOf("$")) : source;
@@ -148,11 +149,11 @@ function preference(source: string): Condition {
     throw new Error(`'$${name}' is not a preference name`);
   }
   if (equals >= 0) {
-    if (negated) {
-      throw new Error("'not' can't be used with '=' on a preference");
+    if (source.startsWith("no ")) {
+      throw new Error("a comparison needs 'not' before it, rather than 'no'");
     }
     const wanted = term.slice(equals + 1).trim();
-    return Condition.make(source, () => Preferences.default.getString(name) === wanted, [], [name]);
+    return Condition.make(source, () => Preferences.default.getString(name) === wanted !== negated, [], [name]);
   }
   return Condition.make(source, () => isSet(Preferences.default.get(name)) !== negated, [], [name]);
 }

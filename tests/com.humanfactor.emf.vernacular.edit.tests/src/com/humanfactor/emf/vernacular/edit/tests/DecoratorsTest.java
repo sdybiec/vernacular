@@ -164,6 +164,11 @@ class DecoratorsTest {
 		assertTrue(Condition.parse(loan, "overdue").test(dune));
 		assertTrue(Condition.parse(loan, "overdue = true").test(dune));
 		assertTrue(Condition.parse(loan, "status = closed").test(dune));
+		assertFalse(Condition.parse(loan, "not status = closed").test(dune));
+		assertTrue(Condition.parse(loan, "title and not status = open").test(dune));
+		assertFalse(Condition.parse(loan, "not overdue = true").test(dune));
+		assertEquals(List.of("status"), Condition.parse(loan, "not status = open").getPaths().stream().map(Object::toString)
+				.toList());
 
 		EObject alice = EcoreUtil.create(member);
 		Condition anyOverdue = Condition.parse(member, "any loans: overdue");
@@ -185,6 +190,7 @@ class DecoratorsTest {
 		assertProblem(loan, "overdu", "overdu");
 		assertProblem(loan, "status = lost", "LoanStatus has no value 'lost'");
 		assertProblem(loan, "overdue = maybe", "'overdue' is true or false, not 'maybe'");
+		assertProblem(loan, "not status = lost", "LoanStatus has no value 'lost'");
 		assertProblem(loan, "title = Dune", "'=' compares enumerations and booleans");
 		assertProblem(member, "any loans", "'any' needs a path, ':' and a condition");
 		assertProblem(loan, "any title: overdue", "'title' must reach objects for 'any'");

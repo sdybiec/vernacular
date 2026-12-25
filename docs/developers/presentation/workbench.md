@@ -177,9 +177,19 @@ No code of the application runs, so a value that code computes is made up here. 
 - The tree has the model's classes and features, each with its rules below it. **New Child** offers the kinds of rule that
   it can have: a condition for a class, and for a feature those that suit its type. **Delete** removes a rule.
 - The form shows the rule's settings. Conditions, attributes and features are completed as you type, and **...** beside a condition
-  tries it on made-up objects. A rule with a mistake is marked, here and in the form.
+  tries it on made-up objects. A rule with a mistake is marked, here and beside the setting in the form.
 - A class's form lists the rules it inherits.
 - What an annotation says that isn't a rule, such as a misspelled key, is shown as **not a rule**, and stays until you delete it.
+
+To try it on [Librarian](../librarian.md):
+
+1. Right-click `model/versions/2.0.0/library.ecore` and choose **Edit Validation Rules**. Expand **Book** and select
+   **fictionHasAuthor**: a warning for fiction without an author.
+2. Right-click **Book** and choose **New Child > Condition Rule**. Give it the name `writerNamed`, the condition
+   `no author or author.name` and the message `Name the author of {0}.`
+3. Right-click **Book** and choose **Run Validation Rules**. The results list the books that each rule finds. Clear
+   the name of a writer in the preview, and their books show under the new rule.
+4. **Undo** takes back each step. After you save, Librarian has the new rule when you next start it.
 
 The rules are in the `.ecore`, so this editor has its own Undo and Save. Saving changes only the annotations of the rules you changed, in
 the file as it is then. You can have the `.ecore` open in another editor too, but save there before you save here: an editor that has
@@ -191,7 +201,7 @@ again for the application to have the changed rules. An `.ecore` from outside th
 
 ### Running the rules
 
-![What Librarian's rules find in made-up books, beside the preview](../../guide/images/rule-results.png)
+![What Librarian's rules find in a library, beside the preview](../../guide/images/rule-results.png)
 
 **Run Validation Rules**, on the menu of the editor's tree, opens the **Vernacular Rule Results** view. It runs the
 rules as they are in the editor, saved or not, on what the [preview](#the-preview) shows, and runs them again after each change to

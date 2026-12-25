@@ -62,8 +62,12 @@ test("conditions test values, references, enumerations and preferences", async (
   assert.equal(Condition.parse(bookClass, "no author").test(emma), false);
   assert.equal(Condition.parse(bookClass, "category = Fiction").test(emma), true);
   assert.equal(Condition.parse(bookClass, "author and category = Science").test(emma), false);
+  assert.equal(Condition.parse(bookClass, "not category = Fiction").test(emma), false);
+  assert.equal(Condition.parse(bookClass, "author and not category = Science").test(emma), true);
+  assert.throws(() => Condition.parse(bookClass, "no category = Fiction"), /no feature|'no'/);
   Preferences.default.declare(preference("testFlag", "boolean", "false"));
   try {
+    assert.equal(Condition.parse(bookClass, "not $testFlag = false").test(orphan), false);
     const flagged = Condition.parse(bookClass, "no author and $testFlag");
     assert.deepEqual([...flagged.preferences], ["testFlag"]);
     assert.equal(flagged.test(orphan), false);
