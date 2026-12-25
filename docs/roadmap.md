@@ -566,7 +566,7 @@ Goal: design the navigator on a live tree, and compose labels with the result in
 | ✅ | Paths along incoming references, `~item`, on both platforms |
 | ✅ | Librarian's navigator and labels edited in CI, and the documentation |
 
-## Stage 35: The workbench: validation rules
+## Stage 35: The workbench: validation rules (done)
 
 Goal: rules across features without code, and an editor that runs them on real data. The design is in
 [customization.md](customization.md#stage-35-validation-rules).
