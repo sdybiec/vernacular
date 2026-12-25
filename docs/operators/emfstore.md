@@ -2,14 +2,14 @@
 
 Applications with `com.humanfactor.emf.vernacular.emfstore.feature` keep documents as projects on an
 EMFStore server, through Bindery's EMFStore engine, and work on local copies offline. They need **EMFStore
-2.0.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
+2.1.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
 on Java 21. An EMFStore 1.9.0 server doesn't understand its client: see [Moving from EMFStore
 1.9.0](#moving-from-emfstore-190).
 
 Download the server for Linux, Windows or macOS from the fork's
-[release 2.0.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.0.0), and run it
+[release 2.1.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.1.0), and run it
 with the fork's documentation; this page lists what Vernacular applications need from it. The client installs
-from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.0.0/`, which Vernacular's p2
+from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.1.0/`, which Vernacular's p2
 repository references.
 
 ## Certificates
@@ -45,29 +45,40 @@ again.
 
 ## Upgrading projects
 
-When the model changes, the server's stored projects are upgraded by Bindery's Cambium migrator,
-`com.humanfactor.emf.bindery.engine.emfstore.migration`, which `emfstore.feature` also installs on
-clients:
+When the model changes, the server's stored projects are upgraded by the fork's Cambium migrator,
+`org.eclipse.emf.emfstore.migration.cambium`, which `emfstore.feature` also installs on clients:
 
-1. Install the migrator bundle on the server, with the application's model bundles and their Cambium
-   upgraders.
-2. Start the server once in EMFStore's migration mode, `-Demfstore.migration=true`. It upgrades every
-   stored project, history included, and stops without serving.
-3. Start the server as usual.
+1. Install the fork's feature *EMFStore Cambium Migration* on the server, with the application's model
+   bundles and their Cambium upgraders. The server finds upgraders that are declared with Cambium's
+   extension points; an application that builds its versions in code, with `ModelEvolution`, needs a bundle on
+   the server that registers them with `CambiumUpgraders.getDefault()`.
+2. Try it with `-Demfstore.migration=dry-run`, which changes nothing and reports what would fail.
+3. Start the server once in EMFStore's migration mode, `-Demfstore.migration=true`. It makes a backup, upgrades
+   every stored project, history included, and stops without serving.
+4. Start the server as usual.
 
-Elements keep their IDs, so history still applies. A value that an upgrade step changes in code shows
-its old value in history from before the upgrade. A project the migrator can't read or upgrade is left
-as it was, and EMFStore logs why. The migrator works with change packages kept in memory, EMFStore's
-default; a server that keeps them in files (`emfstore.server.fileBasedChangePackage`) is refused.
+Elements keep their IDs, so history still applies. If a project can't be read or upgraded, the run ends with
+an error and the projects are as they were. If an upgrade step computes values, the log names the versions whose
+history no longer leads to the upgraded state: users with a copy of an older version have to check the
+project out again. EMFStore's
+[Upgrading stored models](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.1.0/docs/administration.md#upgrading-stored-models)
+has the details.
 
 Clients with the migrator upgrade their local copies, uncommitted changes included, when the
 application starts, so they go on working against the upgraded server. Until the server is upgraded, a
 newer client opens its projects read-only, upgraded in memory, after asking (EDOC-202).
 
+## Moving from EMFStore 2.0.0
+
+A 2.0.0 server stored some clients' commits as links that are empty after a restart, though not the commits of
+Vernacular applications, whose pending changes are kept in memory. If other clients commit to your server, read
+[Versions that 2.0.0 damaged](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.1.0/docs/administration.md#versions-that-200-damaged)
+before you upgrade it.
+
 ## Moving from EMFStore 1.9.0
 
-EMFStore 2.0 reads the server folders and client workspaces of 1.9.0, but the two can't talk to each other, and
-there is no way back once 2.0 has written its data. Copy the server's folder first, then upgrade the server and
+EMFStore 2 reads the server folders and client workspaces of 1.9.0, but the two can't talk to each other, and
+there is no way back once 2.x has written its data. Copy the server's folder first, then upgrade the server and
 every client together, as EMFStore's
 [migration guide](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/HEAD/docs/migrating-from-1.x.md)
 describes. Give the server a new key if it still uses the one EMFStore 1.x came with, which everybody has.

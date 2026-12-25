@@ -142,7 +142,8 @@ public final class ModelEvolution {
 	/**
 	 * Makes every version known to EMF, each with an XMI resource factory for
 	 * its content type, and has Bindery upgrade models of older versions as
-	 * they open.
+	 * they open. Offline engines that upgrade their local copies themselves are
+	 * told of the versions too ({@link OfflineEngine#registerUpgrader}).
 	 */
 	public void register() {
 		for (EModel model : evolution.getModels()) {
@@ -154,7 +155,9 @@ public final class ModelEvolution {
 						new XMIResourceFactoryImpl());
 			}
 		}
-		XmiUpgrading.getDefault().register(new EModelEvolutionModelUpgrader(evolution));
+		EModelEvolutionModelUpgrader upgrader = new EModelEvolutionModelUpgrader(evolution);
+		XmiUpgrading.getDefault().register(upgrader);
+		OfflineModels.registerUpgrader(upgrader);
 	}
 
 	/**

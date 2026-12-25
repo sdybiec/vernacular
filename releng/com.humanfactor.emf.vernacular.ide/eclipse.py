@@ -59,7 +59,6 @@ BINDERY_UNITS = [
     "com.humanfactor.emf.bindery.feature.feature.group",
     "com.humanfactor.emf.bindery.engine.cdo.offline",
     "com.humanfactor.emf.bindery.engine.emfstore",
-    "com.humanfactor.emf.bindery.engine.emfstore.migration",
 ]
 
 CORE_TEST_APPLICATION = "org.eclipse.pde.junit.runtime.coretestapplication"

@@ -11,12 +11,15 @@ package com.humanfactor.emf.vernacular.emfstore;
 
 import java.util.Map;
 
+import org.eclipse.emf.emfstore.migration.cambium.CambiumUpgraders;
+
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocument;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocumentEngine;
+import com.humanfactor.emf.upgrade.IModelUpgrader;
 
 /**
  * Vernacular's offline actions ({@link com.humanfactor.emf.vernacular.app.OfflineModels}) for
@@ -77,6 +80,12 @@ public final class EmfStoreOffline implements OfflineEngine {
 	@Override
 	public void share(EDocument document, Map<String, Object> options) throws EDocumentException {
 		((EmfStoreDocument) document).share(options, null);
+	}
+
+	/** EMFStore's migrator upgrades the local copies before the engine first reads them, with upgraders of its own. */
+	@Override
+	public void registerUpgrader(IModelUpgrader upgrader) {
+		CambiumUpgraders.getDefault().register(upgrader);
 	}
 
 	/** Checks out on Open even when the engine's checking out on Open is off. */
