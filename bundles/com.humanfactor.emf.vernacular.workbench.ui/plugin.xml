@@ -60,6 +60,12 @@
             category="com.humanfactor.emf.vernacular"
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.IconLibraryView"/>
+      <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.ruleresults"
+            name="Vernacular Rule Results"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.RuleResultsView"/>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective
@@ -74,6 +80,11 @@
             name="Edit Validation Rules"
             description="Edits the validation rules that an Ecore model declares"
             defaultHandler="com.humanfactor.emf.vernacular.workbench.ui.EditRulesHandler"/>
+      <command
+            id="com.humanfactor.emf.vernacular.workbench.ui.runRules"
+            name="Run Validation Rules"
+            description="Runs the validation rules being edited on the objects in the Vernacular Preview"
+            defaultHandler="com.humanfactor.emf.vernacular.workbench.ui.RunRulesHandler"/>
    </extension>
    <extension point="org.eclipse.ui.menus">
       <menuContribution locationURI="popup:org.eclipse.ui.popup.any?after=additions">
@@ -94,6 +105,25 @@
                      </or>
                   </iterate>
                </with>
+            </visibleWhen>
+         </command>
+         <command
+               commandId="com.humanfactor.emf.vernacular.workbench.ui.runRules"
+               style="push">
+            <visibleWhen checkEnabled="false">
+               <and>
+                  <with variable="activePartId">
+                     <equals value="com.humanfactor.emf.vernacular.workbench.ui.ruleseditor"/>
+                  </with>
+                  <with variable="activeMenuSelection">
+                     <iterate>
+                        <or>
+                           <instanceof value="com.humanfactor.emf.vernacular.workbench.rules.RuledElement"/>
+                           <instanceof value="com.humanfactor.emf.vernacular.workbench.rules.Rule"/>
+                        </or>
+                     </iterate>
+                  </with>
+               </and>
             </visibleWhen>
          </command>
       </menuContribution>

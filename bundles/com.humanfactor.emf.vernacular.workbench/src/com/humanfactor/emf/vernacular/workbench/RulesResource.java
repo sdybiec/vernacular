@@ -110,6 +110,22 @@ public final class RulesResource extends ResourceImpl {
 		remember(ecore);
 	}
 
+	/**
+	 * The model as the file has it now, with the annotations that were saved.
+	 *
+	 * @throws IOException if it can't be read
+	 */
+	public EPackage readModel() throws IOException {
+		try (InputStream in = getURIConverter().createInputStream(getURI())) {
+			for (EObject root : readEcore(in).getContents()) {
+				if (root instanceof EPackage ePackage) {
+					return ePackage;
+				}
+			}
+		}
+		throw new IOException(getURI().lastSegment() + " holds no package.");
+	}
+
 	private Resource readEcore(InputStream in) throws IOException {
 		ResourceSet resources = new ResourceSetImpl();
 		resources.getResourceFactoryRegistry().getExtensionToFactoryMap().put("ecore", new EcoreResourceFactoryImpl());

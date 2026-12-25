@@ -189,6 +189,26 @@ A rule that isn't complete, such as a pattern without a regular expression, can'
 If the model has a GenModel, the editor says so: its generated code has a copy of the annotations, so generate the model code
 again for the application to have the changed rules. An `.ecore` from outside the workspace shows its rules, but can't be changed.
 
+### Running the rules
+
+![What Librarian's rules find in made-up books, beside the preview](../../guide/images/rule-results.png)
+
+**Run Validation Rules**, on the menu of the editor's tree, opens the **Vernacular Rule Results** view. It runs the
+rules as they are in the editor, saved or not, on what the [preview](#the-preview) shows, and runs them again after each change to
+the rules or to the objects.
+
+- Each rule has the number of objects it finds, and below it those objects with its message. A rule that couldn't run says
+  why: it has a mistake, or it reads a value that the application's code computes.
+- Double-click an object to see it in the preview, or a rule to see it in the editor.
+- **Open Document...** runs the rules on one of the application's documents, and **Made-up Objects** on objects made up from
+  the model. The preview shows them too. Documents are read-only there, but you can change made-up objects and see which
+  rules mind.
+- If the preview shows another model, or none, **Run Rules** makes it show the rules' own. No model file is needed: without one the
+  preview has no settings.
+
+Only the rules of this `.ecore` run: not rules in code, those that the model inherits from other files, or EMF's own
+checks, such as a missing required value. The preview's form and tree show the problems of the saved rules, and of EMF's checks.
+
 ## The icon designer
 
 The **Vernacular Icons** view shows every [icon design](icons.md#icon-designs) of the model file you

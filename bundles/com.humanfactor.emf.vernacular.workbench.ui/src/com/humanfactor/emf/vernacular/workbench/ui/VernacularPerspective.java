@@ -36,6 +36,9 @@ public class VernacularPerspective extends ModelPerspective {
 		layout.addView(IPageLayout.ID_PROJECT_EXPLORER, IPageLayout.TOP, 0.4f, getNavigatorId());
 		layout.addShowViewShortcut(IPageLayout.ID_PROJECT_EXPLORER);
 		layout.addShowViewShortcut(getNavigatorId());
+		// Beside the preview, which shows what a result is about.
+		layout.addPlaceholder(RuleResultsView.ID, IPageLayout.RIGHT, 0.6f, "bottom");
+		layout.addShowViewShortcut(RuleResultsView.ID);
 	}
 
 	@Override

@@ -24,6 +24,7 @@ import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -223,6 +224,31 @@ public final class ApplicationPreview {
 		}
 		EPackage copy = copies.get(((EClassifier) original).getEPackage());
 		return copy == null ? original : (T) copy.getEClassifier(original.getName());
+	}
+
+	/**
+	 * The copy shown here of the class or feature that has the same place in the
+	 * model as another, such as one read from the same file apart from this;
+	 * {@code null} if there is none.
+	 */
+	@SuppressWarnings("unchecked")
+	public <T extends ENamedElement> T find(T other) {
+		if (other instanceof EStructuralFeature feature) {
+			EClass owner = find(feature.getEContainingClass());
+			return owner == null ? null : (T) owner.getEStructuralFeature(feature.getName());
+		}
+		EClassifier classifier = (EClassifier) other;
+		return (T) copies.values().stream().filter(copy -> isSame(copy, classifier.getEPackage()))
+				.map(copy -> copy.getEClassifier(classifier.getName())).filter(Objects::nonNull).findFirst().orElse(null);
+	}
+
+	/** Whether a package, perhaps read apart from this, is one of the model shown here. */
+	public boolean shows(EPackage other) {
+		return copies.keySet().stream().anyMatch(each -> isSame(each, other));
+	}
+
+	private static boolean isSame(EPackage some, EPackage other) {
+		return Objects.equals(some.getNsURI(), other.getNsURI()) && Objects.equals(some.getName(), other.getName());
 	}
 
 	private void copyPackages() {
