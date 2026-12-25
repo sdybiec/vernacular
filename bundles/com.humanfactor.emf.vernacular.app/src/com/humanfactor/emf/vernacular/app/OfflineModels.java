@@ -29,6 +29,7 @@ import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentConflict;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
 import com.humanfactor.emf.bindery.core.EDocumentException;
+import com.humanfactor.emf.upgrade.IModelUpgrader;
 
 /**
  * Models worked on offline: local copies of models on a server, opened in a
@@ -60,6 +61,7 @@ public final class OfflineModels {
 
 	private static final List<OfflineEngine> registered = new CopyOnWriteArrayList<>();
 	private static volatile List<OfflineEngine> contributed;
+	private static final List<IModelUpgrader> upgraders = new ArrayList<>();
 
 	private OfflineModels() {
 	}
@@ -67,8 +69,19 @@ public final class OfflineModels {
 	/** Adds a binding in code, such as outside OSGi or in tests. A binding already there isn't added again. */
 	public static void register(OfflineEngine engine) {
 		Objects.requireNonNull(engine, "engine");
-		if (!registered.contains(engine)) {
-			registered.add(engine);
+		synchronized (upgraders) {
+			if (!registered.contains(engine)) {
+				registered.add(engine);
+				upgraders.forEach(engine::registerUpgrader);
+			}
+		}
+	}
+
+	/** Tells every binding of an upgrader, and those registered later. */
+	static void registerUpgrader(IModelUpgrader upgrader) {
+		synchronized (upgraders) {
+			upgraders.add(upgrader);
+			getEngines().forEach(engine -> engine.registerUpgrader(upgrader));
 		}
 	}
 

@@ -14,6 +14,7 @@ Require-Bundle: com.humanfactor.emf.vernacular.emfstore,
  org.eclipse.core.runtime,
  org.eclipse.emf.edit,
  org.eclipse.emf.emfstore.client,
+ org.eclipse.emf.emfstore.migration.cambium,
  org.eclipse.emf.emfstore.server
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.function;version="[5.10.0,6.0.0)",
