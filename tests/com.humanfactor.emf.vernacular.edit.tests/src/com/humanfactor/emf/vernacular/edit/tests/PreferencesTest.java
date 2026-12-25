@@ -18,7 +18,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.resource.Resource;
+import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
+import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -152,6 +157,40 @@ class PreferencesTest {
 			preferences.set("currency", "GBP");
 			assertTrue(updated.contains(dune), updated.toString());
 			assertEquals("Dune (GBP)", labels.getText(dune));
+		} finally {
+			factory.dispose();
+			itemProviders.dispose();
+		}
+	}
+
+	/** While a model closes, clearing its problems still shows its objects, which must not start following them again. */
+	@Test
+	void aClosedModelIsNotRefreshedEvenIfItIsShownWhileItCloses() {
+		ReflectiveItemProviderAdapterFactory itemProviders = new ReflectiveItemProviderAdapterFactory();
+		PresentationAdapterFactory factory = new PresentationAdapterFactory(itemProviders,
+				Presentation.empty().label(m.book, "{title} ({$currency})"));
+		List<Object> updated = new ArrayList<>();
+		factory.addListener(notification -> {
+			if (notification instanceof IViewerNotification viewer) {
+				updated.add(viewer.getElement());
+			}
+		});
+		try {
+			EObject dune = m.newBook("Dune");
+			EObject emma = m.newBook("Emma");
+			for (EObject book : List.of(dune, emma)) {
+				ResourceSet resources = new ResourceSetImpl();
+				Resource resource = new ResourceImpl(URI.createURI("mem:/library"));
+				resources.getResources().add(resource);
+				resource.getContents().add(book);
+				((IItemLabelProvider) factory.adapt(book, IItemLabelProvider.class)).getText(book);
+			}
+			factory.forget(dune.eResource().getResourceSet());
+			assertEquals("Dune (EUR)", ((IItemLabelProvider) factory.adapt(dune, IItemLabelProvider.class)).getText(dune));
+			updated.clear();
+			preferences.set("currency", "GBP");
+			assertTrue(updated.contains(emma), "the open model is still refreshed");
+			assertFalse(updated.contains(dune), "the closed one isn't");
 		} finally {
 			factory.dispose();
 			itemProviders.dispose();
