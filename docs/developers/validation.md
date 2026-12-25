@@ -172,6 +172,6 @@ VernacularValidator validator = new VernacularValidator(LibraryValidators.create
 
 Add hand-written rules to a generated validator's `createRules` and mark it `@generated NOT`;
 regeneration keeps it, and leaves an edited `MANIFEST.MF` alone. Mistakes in annotations are
-reported as warnings, and the rest is still generated. The generator doesn't write conditions on classes yet, and
-reports each; use `ModelRules` for a model that has them. The generator uses EMF's JET templates
-and JMerge, and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.
+reported as warnings, and the rest is still generated. A condition on a class becomes a method too, such as
+`createAuthorKnownConditionRule`. The generator uses EMF's JET templates and JMerge,
+and also runs from code: `ValidationGenerator.generate(genModel, monitor)`.

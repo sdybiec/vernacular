@@ -2528,9 +2528,9 @@ meet, in the condition language of decorators, filters and forms. For a library 
   dependency engine, as labels do. Rules in code can name their paths too, with `reading`. The browser needs none of this:
   its documents check the whole model after each command.
 
-**Both platforms, and the generator.** `ModelRules` reads the new rules in Java and TypeScript, and the validation
+**Both platforms, and the generator** (built). `ModelRules` reads the new rules in Java and TypeScript, and the validation
 generator writes them. The agreement report lists each rule's problems on Librarian's sample, and the mistakes in wrong ones, so
-the platforms can't differ unnoticed. Until the generator writes conditions, it reports them. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
+the platforms can't differ unnoticed. As for model files, `ModelRules` gains a way to leave out only a rule with a mistake; an application
 still refuses any.
 
 **The rules editor**

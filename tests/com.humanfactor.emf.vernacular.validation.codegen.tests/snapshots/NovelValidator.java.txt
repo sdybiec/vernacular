@@ -3,6 +3,8 @@
  */
 package test.snapshot_shelf.shelf.validation;
 
+import com.humanfactor.emf.vernacular.expression.Condition;
+
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.Rule;
 import com.humanfactor.emf.vernacular.validation.Rules;
@@ -41,6 +43,7 @@ public class NovelValidator extends ClassValidator<Novel> {
 	@Override
 	protected void createRules(List<Rule<? super Novel>> rules) {
 		rules.add(createGenreNotBlankRule());
+		rules.add(createPlacedConditionRule());
 	}
 
 	/**
@@ -51,6 +54,16 @@ public class NovelValidator extends ClassValidator<Novel> {
 	 */
 	protected Rule<Novel> createGenreNotBlankRule() {
 		return Rules.notBlank("shelf.Novel.genre.notBlank", ShelfPackage.Literals.NOVEL__GENRE, Diagnostic.INFO, null);
+	}
+
+	/**
+	 * Requires <code>genre or ^(Shelf).label</code>.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected Rule<Novel> createPlacedConditionRule() {
+		return Rules.holds("shelf.Novel.placed", Condition.parse(ShelfPackage.Literals.NOVEL, "genre or ^(Shelf).label"), ShelfPackage.Literals.BOOK__TITLE, Diagnostic.WARNING, "Say what \"kind\" of novel {0} is, or label its shelf.");
 	}
 
 }

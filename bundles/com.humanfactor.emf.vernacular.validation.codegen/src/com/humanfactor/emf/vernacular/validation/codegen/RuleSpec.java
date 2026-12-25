@@ -9,10 +9,15 @@
  */
 package com.humanfactor.emf.vernacular.validation.codegen;
 
+import java.util.Map;
 import java.util.Objects;
 
+import org.eclipse.emf.codegen.ecore.genmodel.GenClass;
 import org.eclipse.emf.codegen.ecore.genmodel.GenFeature;
 import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
+import org.eclipse.emf.common.util.Diagnostic;
+
+import com.humanfactor.emf.vernacular.validation.ModelRules;
 
 /**
  * One rule to generate from a model annotation: a factory method on the class's
@@ -20,79 +25,56 @@ import org.eclipse.emf.codegen.ecore.genmodel.GenModel;
  */
 public final class RuleSpec {
 
-	/** The kinds of rule that can be declared in the model. */
-	public enum Kind {
-		NOT_BLANK("NotBlank"), PATTERN("Pattern"), RANGE("Range"), UNIQUE("Unique");
+	private static final Map<Integer, String> SEVERITIES = Map.of(Diagnostic.ERROR, "ERROR", Diagnostic.WARNING,
+			"WARNING", Diagnostic.INFO, "INFO");
 
-		private final String suffix;
-
-		Kind(String suffix) {
-			this.suffix = suffix;
-		}
-
-		/** Returns the name part used in rule ids and method names. */
-		public String suffix() {
-			return suffix;
-		}
-	}
-
-	private final Kind kind;
+	private final GenClass genClass;
+	private final ModelRules.Declared declared;
 	private final GenFeature feature;
-	private final String severity;
-	private final String message;
-	private final String pattern;
-	private final String min;
-	private final String max;
 	private final GenFeature key;
+	private final String methodName;
 
-	RuleSpec(Kind kind, GenFeature feature, String severity, String message, String pattern, String min,
-			String max, GenFeature key) {
-		this.kind = Objects.requireNonNull(kind);
-		this.feature = Objects.requireNonNull(feature);
-		this.severity = Objects.requireNonNull(severity);
-		this.message = message;
-		this.pattern = pattern;
-		this.min = min;
-		this.max = max;
+	/**
+	 * @param feature the rule's feature; {@code null} for a condition on the whole object
+	 * @param key     for a unique rule: the attribute that must be unique
+	 */
+	RuleSpec(GenClass genClass, ModelRules.Declared declared, GenFeature feature, GenFeature key, String methodName) {
+		this.genClass = Objects.requireNonNull(genClass);
+		this.declared = Objects.requireNonNull(declared);
+		this.feature = feature;
 		this.key = key;
-	}
-
-	public Kind getKind() {
-		return kind;
-	}
-
-	public GenFeature getFeature() {
-		return feature;
+		this.methodName = Objects.requireNonNull(methodName);
 	}
 
 	/**
 	 * Returns the rule id: {@code <nsPrefix>.<Class>.<feature>.<kind>}, for example
-	 * {@code library.Book.title.notBlank}.
+	 * {@code library.Book.title.notBlank}, or {@code <nsPrefix>.<Class>.<name>} for a condition.
 	 */
 	public String getRuleId() {
-		String kindName = Character.toLowerCase(kind.suffix().charAt(0)) + kind.suffix().substring(1);
-		return feature.getGenPackage().getNSName() + "." + feature.getGenClass().getName() + "."
-				+ feature.getName() + "." + kindName;
+		return declared.ruleId();
 	}
 
 	/**
 	 * Returns the name of the factory method, for example
-	 * {@code createTitleNotBlankRule}.
+	 * {@code createTitleNotBlankRule}, or {@code createAuthorKnownConditionRule} for
+	 * the condition {@code authorKnown}.
 	 */
 	public String getMethodName() {
-		return "create" + feature.getCapName() + kind.suffix() + "Rule";
+		return methodName;
 	}
 
 	/**
 	 * Returns a sentence for the method's Javadoc.
 	 */
 	public String getDescription() {
-		String name = feature.getFormattedName();
-		return switch (kind) {
-		case NOT_BLANK -> "Requires " + name + " to have a value.";
-		case PATTERN -> "Requires " + name + " to match <code>" + html(pattern) + "</code>.";
-		case RANGE -> "Requires " + name + " to be " + rangeText() + ".";
-		case UNIQUE -> "Requires each " + key.getFormattedName() + " in " + name + " to be unique.";
+		return switch (declared.kind()) {
+		case NOT_BLANK -> "Requires " + feature.getFormattedName() + " to have a value.";
+		case PATTERN -> "Requires " + feature.getFormattedName() + " to match <code>" + html(declared.pattern())
+				+ "</code>.";
+		case RANGE -> "Requires " + feature.getFormattedName() + " to be " + rangeText() + ".";
+		case UNIQUE -> "Requires each " + key.getFormattedName() + " in " + feature.getFormattedName()
+				+ " to be unique.";
+		case CONDITION -> "Requires <code>" + html(declared.condition().getSource()) + "</code>.";
 		};
 	}
 
@@ -102,25 +84,31 @@ public final class RuleSpec {
 	 */
 	public String getExpression(GenModel genModel) {
 		String rules = genModel.getImportedName("com.humanfactor.emf.vernacular.validation.Rules");
-		String severityExpression = genModel.getImportedName("org.eclipse.emf.common.util.Diagnostic") + "."
-				+ severity;
-		String messageExpression = message == null ? "null" : JavaLiterals.string(message);
+		String severity = genModel.getImportedName("org.eclipse.emf.common.util.Diagnostic") + "."
+				+ SEVERITIES.get(declared.severity());
+		String message = declared.message() == null ? "null" : JavaLiterals.string(declared.message());
 		String id = JavaLiterals.string(getRuleId());
-		String accessor = feature.getQualifiedFeatureAccessor();
-		return switch (kind) {
-		case NOT_BLANK -> rules + ".notBlank(" + id + ", " + accessor + ", " + severityExpression + ", "
-				+ messageExpression + ")";
+		String accessor = feature == null ? "null" : feature.getQualifiedFeatureAccessor();
+		return switch (declared.kind()) {
+		case NOT_BLANK -> rules + ".notBlank(" + id + ", " + accessor + ", " + severity + ", " + message + ")";
 		case PATTERN -> rules + ".matches(" + id + ", " + accessor + ", "
-				+ genModel.getImportedName("java.util.regex.Pattern") + ".compile(" + JavaLiterals.string(pattern)
-				+ "), " + severityExpression + ", " + messageExpression + ")";
-		case RANGE -> rules + ".inRange(" + id + ", " + accessor + ", " + number(genModel, min) + ", "
-				+ number(genModel, max) + ", " + severityExpression + ", " + messageExpression + ")";
-		case UNIQUE -> rules + ".uniqueBy(" + id + ", " + accessor + ", " + key.getQualifiedFeatureAccessor()
-				+ ", " + severityExpression + ", " + messageExpression + ")";
+				+ genModel.getImportedName("java.util.regex.Pattern") + ".compile("
+				+ JavaLiterals.string(declared.pattern()) + "), " + severity + ", " + message + ")";
+		case RANGE -> rules + ".inRange(" + id + ", " + accessor + ", " + number(genModel, declared.min()) + ", "
+				+ number(genModel, declared.max()) + ", " + severity + ", " + message + ")";
+		case UNIQUE -> rules + ".uniqueBy(" + id + ", " + accessor + ", " + key.getQualifiedFeatureAccessor() + ", "
+				+ severity + ", " + message + ")";
+		case CONDITION -> rules + ".holds(" + id + ", "
+				+ genModel.getImportedName("com.humanfactor.emf.vernacular.expression.Condition") + ".parse("
+				+ genClass.getQualifiedClassifierAccessor() + ", "
+				+ JavaLiterals.string(declared.condition().getSource()) + "), " + accessor + ", " + severity + ", "
+				+ message + ")";
 		};
 	}
 
 	private String rangeText() {
+		String min = declared.min();
+		String max = declared.max();
 		if (min != null && max != null) {
 			return "between " + min + " and " + max;
 		}
@@ -134,7 +122,9 @@ public final class RuleSpec {
 		return "new " + genModel.getImportedName("java.math.BigDecimal") + "(" + JavaLiterals.string(value) + ")";
 	}
 
+	/** Text for a comment: on one line, with nothing that ends it, starts a tag or is a Unicode escape to Java. */
 	private static String html(String text) {
-		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "*&#47;");
+		return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("*/", "*&#47;")
+				.replace("@", "&#64;").replace("\\u", "&#92;u").replaceAll("\\s*\\R\\s*", " ");
 	}
 }

@@ -18,8 +18,11 @@ import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IWorkspaceRoot;
@@ -38,6 +41,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
@@ -92,21 +96,15 @@ class ValidationGeneratorTest {
 		generateModel(model);
 		assertTrue(ValidationGenerator.generate(model.genModel, new BasicMonitor()).getSeverity() < Diagnostic.WARNING);
 
-		ClassLoader loader = GeneratedCode.compile(classes, location("shelf.run").resolve("src"),
-				location("shelf.run.validation").resolve("src"));
-		String base = model.basePackage();
-		EPackage ePackage = (EPackage) loader.loadClass(base + ".ShelfPackage").getField("eINSTANCE").get(null);
-		Method createRegistry = loader.loadClass(base + ".validation.ShelfValidators").getMethod("createRegistry");
-		ValidatorRegistry registry = (ValidatorRegistry) createRegistry.invoke(null);
-		VernacularValidator validator = new VernacularValidator(registry);
+		Generated generated = compile(model, classes);
+		EPackage ePackage = generated.ePackage();
+		VernacularValidator validator = new VernacularValidator(generated.registry());
 
 		EObject shelf = create(ePackage, "Shelf", Map.of());
 		EObject first = create(ePackage, "Novel", Map.of("title", "Dune", "isbn", "978-0441013593", "pages", 412));
 		EObject second = create(ePackage, "Book", Map.of("title", "Dune", "isbn", "not an isbn", "pages", 0));
 		EObject third = create(ePackage, "Book", Map.of("title", "  ", "pages", 10));
-		@SuppressWarnings("unchecked")
-		List<EObject> books = (List<EObject>) shelf.eGet(shelf.eClass().getEStructuralFeature("books"));
-		books.addAll(List.of(first, second, third));
+		List.of(first, second, third).forEach(book -> add(shelf, book));
 
 		Map<String, Integer> found = new java.util.TreeMap<>();
 		collect(validator.validateTree(shelf), found);
@@ -115,7 +113,43 @@ class ValidationGeneratorTest {
 				nsName + ".Book.isbn.pattern", Diagnostic.WARNING, //
 				nsName + ".Book.pages.range", Diagnostic.ERROR, //
 				nsName + ".Shelf.books.unique", Diagnostic.ERROR, //
+				nsName + ".Book.identified", Diagnostic.ERROR, //
+				nsName + ".Novel.placed", Diagnostic.WARNING, //
 				nsName + ".Novel.genre.notBlank", Diagnostic.INFO), found);
+	}
+
+	@Test
+	void generatedValidatorsReportWhatModelRulesDoes(@TempDir Path classes) throws Exception {
+		ShelfModel model = ShelfModel.annotated("shelf.same");
+		// text that would end the comment it is quoted in, or be read as something else there
+		model.annotate(model.shelf, "label", Map.of("pattern", "[^\\u002a/]*|\\*/ @x <b>"));
+		model.annotate(model.shelf, "stocked", "label or any books:\n  title and pages", "message",
+				"Label the shelf \"A\\B\",\nor put a book on it.", "severity", "info", "feature", "books");
+		model.annotate(model.shelf, "Stocked", "no label or books", "message", "It''s an empty shelf: {0}");
+		model.genModel.reconcile();
+		generateModel(model);
+		Diagnostic diagnostic = ValidationGenerator.generate(model.genModel, new BasicMonitor());
+		assertTrue(diagnostic.getSeverity() < Diagnostic.WARNING, () -> messages(diagnostic));
+		Generated generated = compile(model, classes);
+		EPackage ePackage = generated.ePackage();
+
+		VernacularValidator generatedRules = new VernacularValidator(generated.registry());
+		VernacularValidator modelRules = new VernacularValidator(ModelRules.registry(ePackage));
+		EObject bare = create(ePackage, "Shelf", Map.of());
+		EObject labeled = create(ePackage, "Shelf", Map.of("label", "*"));
+		EObject novel = create(ePackage, "Novel", Map.of("pages", 9000));
+		add(bare, novel);
+		Set<String> ids = new TreeSet<>();
+		for (EObject root : List.of(bare, labeled)) {
+			List<String> expected = problems(modelRules.validateTree(root), ids);
+			assertEquals(expected, problems(generatedRules.validateTree(root), ids));
+		}
+		add(labeled, novel); // moves it: its shelf now has a label
+		assertEquals(problems(modelRules.validateTree(labeled), ids), problems(generatedRules.validateTree(labeled), ids));
+		assertFalse(problems(generatedRules.validateTree(labeled), ids).toString().contains("placed"));
+		assertEquals(Set.of("shelf.Book.title.notBlank", "shelf.Book.pages.range", "shelf.Book.identified",
+				"shelf.Novel.genre.notBlank", "shelf.Novel.placed", "shelf.Shelf.label.pattern", "shelf.Shelf.stocked",
+				"shelf.Shelf.Stocked"), ids);
 	}
 
 	@Test
@@ -163,6 +197,39 @@ class ValidationGeneratorTest {
 		assertTrue(text.contains("Book.title: unknown validation key 'notblank'"), text);
 		assertTrue(Files.exists(location("shelf.mistakes.validation").resolve(
 				"src/" + model.basePackage().replace('.', '/') + "/validation/BookValidator.java")));
+	}
+
+	/** A generated model, compiled and loaded. */
+	private record Generated(EPackage ePackage, ValidatorRegistry registry) {
+	}
+
+	private Generated compile(ShelfModel model, Path classes) throws Exception {
+		String project = model.genModel.getModelPluginID();
+		ClassLoader loader = GeneratedCode.compile(classes, location(project).resolve("src"),
+				location(project + ".validation").resolve("src"));
+		String base = model.basePackage();
+		EPackage ePackage = (EPackage) loader.loadClass(base + ".ShelfPackage").getField("eINSTANCE").get(null);
+		Method createRegistry = loader.loadClass(base + ".validation.ShelfValidators").getMethod("createRegistry");
+		return new Generated(ePackage, (ValidatorRegistry) createRegistry.invoke(null));
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void add(EObject shelf, EObject book) {
+		((List<EObject>) shelf.eGet(shelf.eClass().getEStructuralFeature("books"))).add(book);
+	}
+
+	/** Each problem's rule, severity, message and what it is about, in order; adds the rules to {@code ids}. */
+	private static List<String> problems(Diagnostic diagnostic, Set<String> ids) {
+		List<String> found = new ArrayList<>();
+		if (diagnostic instanceof RuleDiagnostic rule) {
+			ids.add(rule.getRuleId());
+			found.add(rule.getRuleId() + " " + rule.getSeverity() + " " + rule.getMessage() + " "
+					+ rule.getData().stream().skip(1).map(String::valueOf).toList());
+		}
+		for (Diagnostic child : diagnostic.getChildren()) {
+			found.addAll(problems(child, ids));
+		}
+		return found;
 	}
 
 	private void generateModel(ShelfModel model) {

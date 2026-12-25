@@ -11,12 +11,12 @@ package com.humanfactor.emf.vernacular.validation.codegen;
 
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 import org.eclipse.emf.codegen.ecore.genmodel.GenClass;
 import org.eclipse.emf.codegen.ecore.genmodel.GenFeature;
-import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 
@@ -35,6 +35,9 @@ import com.humanfactor.emf.vernacular.validation.ModelRules;
  * <tr><td>{@code message}</td><td>any</td><td>a message pattern replacing the default; see {@code Rules}</td></tr>
  * </table>
  * <p>
+ * On a class, each detail without a dot is a rule across features: its name, and the condition every object must meet,
+ * with {@code <name>.message}, {@code <name>.severity} and {@code <name>.feature}. See {@link ModelRules}.
+ * <p>
  * Mistakes in annotations are reported as problems rather than generated.
  */
 public final class ValidationAnnotations {
@@ -42,42 +45,53 @@ public final class ValidationAnnotations {
 	/** The annotation source for Vernacular validation constraints. */
 	public static final String SOURCE = ModelRules.SOURCE;
 
-	private static final Map<Integer, String> SEVERITIES = Map.of(Diagnostic.ERROR, "ERROR", Diagnostic.WARNING,
-			"WARNING", Diagnostic.INFO, "INFO");
-
 	private ValidationAnnotations() {
 	}
 
 	/**
-	 * The rules declared for a class's own features, and any mistakes found.
+	 * The rules declared for a class and its own features, and any mistakes found.
 	 */
 	public record Result(List<RuleSpec> rules, List<String> problems) {
 	}
 
 	/**
-	 * Reads the rules declared on the features a class defines itself. Rules on
-	 * inherited features belong to the supertype's validator. The annotations
+	 * Reads the rules declared on a class and the features it defines itself.
+	 * Inherited rules belong to the supertype's validator. The annotations
 	 * are read by {@link ModelRules}, as at run time.
 	 */
 	public static Result read(GenClass genClass) {
 		ModelRules.Result declared = ModelRules.read(genClass.getEcoreClass());
 		List<RuleSpec> rules = new ArrayList<>();
 		List<String> problems = new ArrayList<>(declared.problems());
+		Set<String> methods = new HashSet<>();
 		for (ModelRules.Declared rule : declared.rules()) {
-			if (rule.kind() == ModelRules.Kind.CONDITION) {
-				problems.add(genClass.getName() + "." + rule.name()
-						+ ": condition rules aren't generated yet; read the rules with ModelRules to check it.");
-				continue;
-			}
-			GenFeature feature = genFeature(genClass.getGenFeatures(), rule.feature());
-			GenFeature key = null;
-			if (rule.key() != null) {
-				key = genFeature(feature.getTypeGenClass().getAllGenFeatures(), rule.key());
-			}
-			rules.add(new RuleSpec(RuleSpec.Kind.valueOf(rule.kind().name()), feature, SEVERITIES.get(rule.severity()),
-					rule.message(), rule.pattern(), rule.min(), rule.max(), key));
+			GenFeature feature = rule.feature() == null ? null
+					: genFeature(genClass.getAllGenFeatures(), rule.feature());
+			GenFeature key = rule.key() == null ? null
+					: genFeature(feature.getTypeGenClass().getAllGenFeatures(), rule.key());
+			rules.add(new RuleSpec(genClass, rule, feature, key, methodName(rule, feature, methods)));
 		}
 		return new Result(List.copyOf(rules), List.copyOf(problems));
+	}
+
+	/** A name for the rule's method that no earlier rule of the class has, as {@code known} and {@code Known} would. */
+	private static String methodName(ModelRules.Declared rule, GenFeature feature, Set<String> taken) {
+		String subject = rule.kind() == ModelRules.Kind.CONDITION ? identifier(rule.name()) : feature.getCapName();
+		String name = "create" + subject + rule.kind().suffix() + "Rule";
+		String unique = name;
+		for (int i = 2; !taken.add(unique); i++) {
+			unique = name + i;
+		}
+		return unique;
+	}
+
+	/** A condition's name as part of a Java name: some of its digits, such as a superscript, can't be. */
+	private static String identifier(String name) {
+		StringBuilder result = new StringBuilder();
+		name.codePoints().map(c -> Character.isJavaIdentifierPart(c) ? c : '_').forEach(result::appendCodePoint);
+		int first = result.codePointAt(0);
+		return new StringBuilder().appendCodePoint(Character.toUpperCase(first))
+				.append(result.substring(Character.charCount(first))).toString();
 	}
 
 	private static GenFeature genFeature(List<GenFeature> candidates, EStructuralFeature feature) {
