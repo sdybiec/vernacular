@@ -279,7 +279,7 @@ public final class RulesDesign {
 		return lines;
 	}
 
-	private static String missing(Rule rule) {
+	static String missing(Rule rule) {
 		if (!RuleDetails.keysOf(rule).isEmpty()) {
 			return null;
 		}
@@ -330,11 +330,16 @@ public final class RulesDesign {
 				.anyMatch(word -> word.equals(other.getKey()) || word.endsWith("." + other.getKey()));
 	}
 
-	/** A problem as a sentence about the object it is shown on, which needn't be named again. */
-	private static RuleDiagnostic problem(String text, String where, EObject on) {
+	/** What a problem says about the object it is shown on, which needn't be named again. */
+	static String about(String text, String where, EObject on) {
 		String named = on instanceof ConditionRule rule ? where + "." + rule.getName() + ": " : where + ": ";
-		String about = text.startsWith(named) ? text.substring(named.length())
+		return text.startsWith(named) ? text.substring(named.length())
 				: text.startsWith(where + ": ") ? text.substring(where.length() + 2) : text;
+	}
+
+	/** A problem as a sentence about the object it is shown on. */
+	private static RuleDiagnostic problem(String text, String where, EObject on) {
+		String about = about(text, where, on);
 		return new RuleDiagnostic(Diagnostic.ERROR, RULE_ID,
 				Character.toUpperCase(about.charAt(0)) + about.substring(1), on, null);
 	}

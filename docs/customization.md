@@ -2550,9 +2550,17 @@ still refuses any.
 - **Generated models.** Generated package code has a copy of the annotations, so a running application sees a changed
   rule only after its model code is generated again. The editor says so when the `.ecore` has a GenModel.
 
-**Running rules on a document.** The editor runs the rules, saved or not, against the preview's sample or a document that
+**Running rules on a document** (built). The editor runs the rules, saved or not, against the preview's sample or a document that
 the developer chooses, and lists how many objects each rule finds, and which, with their messages. Opening one shows
 it in the preview. Rules in code don't run there, and it says so.
+
+- **The preview's own objects.** `RuleRun` reads each rule for the preview's copy of its class or feature, so what it finds is what the
+  preview shows, and opening it is exact. The Vernacular Rule Results view runs the rules again after each change to them or to
+  the objects.
+- **Without a model file.** Rules belong to the model, so they can be run before any application of it exists: the preview then
+  shows the model without settings.
+- **Every rule is listed**, also one that can't run: it has a mistake, or it reads a value that code computes, which is
+  only a placeholder in the preview.
 
 **Not in this stage.** Keys from `eKeys`, their scope and what happens on a clash are proposed in Bindery's
 specification, for all engines together. Once that is agreed, `uniqueBy` can default to a reference's `eKeys`, and the

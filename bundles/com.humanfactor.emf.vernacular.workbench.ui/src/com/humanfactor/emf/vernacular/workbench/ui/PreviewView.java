@@ -12,7 +12,9 @@ package com.humanfactor.emf.vernacular.workbench.ui;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.emf.common.command.CommandStack;
 import org.eclipse.emf.common.command.CommandStackListener;
@@ -20,6 +22,8 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.gef.EditDomain;
 import org.eclipse.jface.action.Action;
@@ -141,6 +145,12 @@ public class PreviewView extends ViewPart {
 	};
 
 	private EditedModelFile edited;
+	/** A model shown while no model file is, without settings, or {@code null}. */
+	private EPackage unset;
+	/** Told when other objects are shown, or those shown or the settings change. */
+	private final Set<Runnable> followers = new LinkedHashSet<>();
+	private CommandStack objects;
+	private final CommandStackListener objectsListener = event -> changed();
 
 	@Override
 	public void createPartControl(Composite parent) {
@@ -221,6 +231,7 @@ public class PreviewView extends ViewPart {
 		if (newFile == file) {
 			return;
 		}
+		unset = null;
 		if (file != null) {
 			file.removeFollower(follower);
 		}
@@ -231,6 +242,48 @@ public class PreviewView extends ViewPart {
 		listenTo(null);
 		clear();
 		scheduleUpdate();
+	}
+
+	/** Shows a model that has no model file open, without settings. A model file edited next shows instead. */
+	void showModelAlone(EPackage model) {
+		boolean again = file == null && unset != null;
+		if (!again) {
+			show(null);
+			clear();
+		}
+		unset = model;
+		update();
+	}
+
+	/** Whether what is shown is a model alone, without a model file. */
+	boolean isModelAlone() {
+		return unset != null;
+	}
+
+	void addFollower(Runnable follower) {
+		followers.add(follower);
+	}
+
+	void removeFollower(Runnable follower) {
+		followers.remove(follower);
+	}
+
+	private void changed() {
+		List.copyOf(followers).forEach(Runnable::run);
+	}
+
+	private void listenToObjects() {
+		CommandStack now = preview == null ? null : preview.getEditingDomain().getCommandStack();
+		if (now != objects) {
+			if (objects != null) {
+				objects.removeCommandStackListener(objectsListener);
+			}
+			objects = now;
+			if (objects != null) {
+				objects.addCommandStackListener(objectsListener);
+			}
+		}
+		changed();
 	}
 
 	private void listenTo(CommandStack newStack) {
@@ -268,17 +321,18 @@ public class PreviewView extends ViewPart {
 		listenTo(file == null || file.getModel() == null ? null
 				: file.getDocument().getEditingDomain().getCommandStack());
 		Application application = file == null ? null : file.getApplication();
-		if (application == null) {
+		EPackage described = application == null ? unset : application.getDescribed();
+		if (described == null) {
 			clear();
 			showNote();
 			return;
 		}
-		if (preview == null || preview.getDescribed() != application.getDescribed()) {
+		if (preview == null || preview.getDescribed() != described) {
 			String shownRoot = preview == null || preview.getRoot() == null ? null
 					: preview.getRoot().eClass().getName();
 			URI document = preview == null ? null : preview.getDocument();
 			clear();
-			preview = new ApplicationPreview(application.getDescribed());
+			preview = new ApplicationPreview(described);
 			preview.getValidation().getTracker().addListener(problemListener);
 			apply(application);
 			showAgain(shownRoot, document);
@@ -290,7 +344,7 @@ public class PreviewView extends ViewPart {
 	}
 
 	private void apply(Application application) {
-		mistakes = (int) preview.apply(application).stream().filter(FileProblem::isError).count();
+		mistakes = application == null ? 0 : (int) preview.apply(application).stream().filter(FileProblem::isError).count();
 	}
 
 	/** Shows the changed model with what was shown before, if that is still possible. */
@@ -685,6 +739,7 @@ public class PreviewView extends ViewPart {
 	/** Says what the preview shows, and what of it isn't as the application will have it. */
 	private void showNote() {
 		note.setText(describe());
+		listenToObjects();
 		roots.setVisible(!rootClasses.isEmpty());
 		content.setVisible(preview != null);
 		openDocument.setEnabled(preview != null);
@@ -693,11 +748,8 @@ public class PreviewView extends ViewPart {
 	}
 
 	private String describe() {
-		if (file == null) {
-			return NO_FILE;
-		}
 		if (preview == null) {
-			return file.getFailure() != null ? file.getFile().getName() + " can't be read: " + file.getFailure()
+			return file == null ? NO_FILE : file.getFailure() != null ? file.getFile().getName() + " can't be read: " + file.getFailure()
 					: file.getNotice() == null ? "" : file.getNotice();
 		}
 		List<String> parts = new ArrayList<>();
@@ -709,6 +761,9 @@ public class PreviewView extends ViewPart {
 		} else {
 			parts.add(preview.getDocument() == null ? "Objects made up from the model. Changes to them aren't saved."
 					: URI.decode(preview.getDocument().lastSegment()) + ", read-only.");
+		}
+		if (unset != null) {
+			parts.add("Without settings: no model file of " + unset.getName() + " is being edited.");
 		}
 		if (mistakes > 0) {
 			parts.add(mistakes == 1 ? "1 setting with a mistake is left out." : mistakes + " settings with mistakes are left out.");
@@ -724,6 +779,26 @@ public class PreviewView extends ViewPart {
 			parts.add("Rules left out, for their mistakes: " + String.join(" ", preview.getRuleMistakes()));
 		}
 		return String.join(" ", parts);
+	}
+
+	/** Selects an object in the first tab that has it, from the one that shows; if none does, only the form shows it. */
+	public void reveal(EObject object) {
+		if (preview == null || !EcoreUtil.isAncestor(preview.getRoot(), object)) {
+			return;
+		}
+		int first = Math.max(0, folder.getSelectionIndex());
+		for (int i = 0; i < tabs.size(); i++) {
+			int index = (first + i) % tabs.size();
+			TreeViewer viewer = (TreeViewer) folder.getItem(index).getData();
+			viewer.setSelection(new StructuredSelection(object), true);
+			if (viewer.getStructuredSelection().getFirstElement() == object) {
+				folder.setSelection(index);
+				showSelected();
+				return;
+			}
+		}
+		showObject(object);
+		showDiagramOf(object);
 	}
 
 	/** What the view says about what it shows. */
@@ -796,12 +871,18 @@ public class PreviewView extends ViewPart {
 			file.removeFollower(follower);
 			file = null;
 		}
+		if (objects != null) {
+			objects.removeCommandStackListener(objectsListener);
+			objects = null;
+		}
 		// Nothing that waits its turn may find the form or the diagram without a model.
 		clearDetails();
 		if (preview != null) {
 			preview.dispose();
 			preview = null;
 		}
+		changed();
+		followers.clear();
 		super.dispose();
 	}
 }
