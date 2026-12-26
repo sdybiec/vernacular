@@ -580,6 +580,47 @@ Goal: rules across features without code, and an editor that runs them on real d
 | ✅ | Running the rules on a sample or a document |
 | ✅ | Librarian's rules, and the documentation |
 
+## Stage 36: Business keys
+
+Goal: find two objects with the same business key when people work at once, and let the user decide. The design is in
+[customization.md](customization.md#stage-36-business-keys).
+
+| | |
+|---|---|
+| ⬜ | Loose ends: the navigator when model files reload, and a waiting dialog with Cancel for Sync |
+| ⬜ | Access to a stored document, on Vellum and EMFStore, with the Bindery pin move it needs |
+| ⬜ | Vellum: a merge lets its caller say which keyed lists it asks about |
+| ⬜ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
+| ⬜ | Bindery: a prototype of CDO's server check, then the check if it is free of races |
+| ⬜ | Validation by the key policy, in place of EMF's error, and keys checked in forms and wizards |
+| ⬜ | Key conflicts in the conflict dialog |
+| ⬜ | Key policies in the rules editor, Librarian's keys, and the documentation |
+
+## Stage 37: The workbench: tables and diagrams
+
+Goal: arrange tables and diagrams where they are shown. The design is in
+[customization.md](customization.md#stage-37-tables-and-diagrams).
+
+| | |
+|---|---|
+| ⬜ | The Table Designer, for tables and tree-tables |
+| ⬜ | The Diagram Designer: nodes, edges, shapes, styles and layout |
+| ⬜ | The diagram's palette, and new diagrams |
+| ⬜ | Librarian's tables and diagram edited in CI, and the documentation |
+
+## Stage 38: The browser catches up
+
+Goal: tree-tables, pasting between documents and business keys in the browser. The design is in
+[customization.md](customization.md#stage-38-the-browser-catches-up).
+
+| | |
+|---|---|
+| ⬜ | Tree-tables |
+| ⬜ | Copy and paste between documents and tabs |
+| ⬜ | Bindery: business keys in its browser packages, on a Sapwood version that has keyed paths |
+| ⬜ | Business keys in forms, wizards and the conflict dialog, and in the agreement report |
+| ⬜ | Librarian in the browser, and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and

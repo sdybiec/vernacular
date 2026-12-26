@@ -1867,7 +1867,8 @@ something to compare.
 - **Cut, Copy and Paste**, in the Edit menu, the context menus and with the usual keys, within one
   document: Copy keeps copies made by the copy policy, Cut does so and deletes the originals through
   safe deletion (stage 26), and Paste adds copies into the selected object through the paste
-  policy. Pasting between documents or tabs is left for later.
+  policy. Pasting between documents or tabs comes in
+  [stage 38](#stage-38-the-browser-catches-up).
 
   Built: `web/src/policies.ts`, `clipboard.ts` and `drag-and-drop.ts` give the policies, an
   EMF-style copier, the clipboard and drop plans; `VernacularDocument` gains `planDrop`, `drop`,
@@ -1943,8 +1944,8 @@ The rules for every workbench tool:
 The foundation comes first (stage 31): the model file as naked objects, and an IDE editor for it.
 Icons come next (stage 32), because EMF's generated icons are the same for every class, so they
 can't tell entities apart. Visual editors for the other points of variability follow: forms and
-wizards (stage 33); navigator tabs, grouping, labels, tooltips and decorators (stage 34); and validation
-rules (stage 35). Until then, the foundation edits them in its forms, and validation rules are edited in the `.ecore`.
+wizards (stage 33); navigator tabs, grouping, labels, tooltips and decorators (stage 34); validation
+rules (stage 35); and tables and diagrams (stage 37). Until then, the foundation edits them in its forms, and validation rules are edited in the `.ecore`.
 
 ### Stage 31: the workbench foundation
 
@@ -2569,9 +2570,112 @@ it in the preview. Rules in code don't run there, and it says so.
 **Librarian** (built) declares that rule. CI changes it in the rules editor, adds one that reads another object, takes one away and
 runs them on a library, with menus and typing alone, and compares the saved `.ecore` with what it should be.
 
-**Not in this stage.** Keys from `eKeys`, their scope and what happens on a clash are proposed in Bindery's
-specification, for all engines together. Once that is agreed, `uniqueBy` can default to a reference's `eKeys`, and the
-rules editor gets their settings.
+**Not in this stage.** Keys from `eKeys`, their scope and what happens on a clash are designed in Bindery's
+specification, for all engines together, and come to Vernacular in [stage 36](#stage-36-business-keys).
+
+## Keys, designers and the browser
+
+Three stages. The first finds two objects with the same business key when people work at once, after some loose
+ends. The second gives the workbench's last two plain forms, tables and diagrams, a visual editor. The third brings
+to the browser what it still lacks, business keys included.
+
+### Stage 36: business keys
+
+**Loose ends** come first:
+
+- **The navigator when model files reload.** For a document with no root yet, the navigator puts null among the nodes to
+  expand again, and logs an error. It leaves the root out then.
+- **Waiting for Sync.** Sync waits while another user syncs, for 30 seconds by default, and nothing says so. It shows
+  Bindery's waiting dialog, `EDocumentWaitMonitor`, after half a second, with Cancel. `OfflineEngine` gains a monitor for
+  it. A canceled Sync changes nothing.
+- **Who may use a document.** File > Access... lists who may read, change or administer a stored document, and lets an
+  administrator change it, through Bindery's `EDocumentAdministration` (ADM-03). Vellum and EMFStore have it. Bindery
+  doesn't on CDO, so the menu item isn't there. The server decides who may; a refusal is shown as it says it.
+
+**Business keys** are what people tell objects apart by, such as an ISBN. Ecore declares them with a reference's `eKeys`.
+Bindery finds and settles duplicates, for all its engines, as its
+[specification](https://github.com/sdybiec/Bindery/blob/main/docs/spec/06-keys.md) says: keys, scope, how they are compared, what
+an empty key means, and whether a duplicate is allowed, a warning, for the user to decide, or refused. A warning is the default.
+Vernacular reads the same policy rather than one of its own:
+
+- **Validation.** A reference with a key policy is checked by it, without a rule being declared. The problem replaces EMF's
+  own for `eKeys`, which is always an error and counts empty keys, so there is one problem and the policy's severity: a
+  warning for `warn`, an error for `conflict` and `reject`, none for `allow`. Generated validators report EMF's too, so
+  `VernacularValidator` takes it out of what they report. It is off when structural checks are, as EMF's is.
+- **`uniqueBy`** still declares a rule of its own, with its message and severity. On a reference with `eKeys` it can be left
+  out. One that names the same attribute as the policy takes the place of the policy's problem, so nothing is reported
+  twice.
+- **Which bundle.** `com.humanfactor.emf.vernacular.validation` needs only EMF's core, so the policy and its check are in a small
+  Bindery bundle that does too, `com.humanfactor.emf.bindery.keys`. An open document gives validation its project's settings, which
+  can loosen or tighten the model's.
+- **As it is typed.** A form and a new-object wizard check a key against the other objects of the list, and show the
+  problem on the field, before there is a conflict. Only `reject` keeps Finish disabled.
+- **The conflict dialog** gains a second list, for elements that share a key: which list they are in, the key, and mine and theirs
+  side by side, with Keep All, Keep Mine or Keep Theirs for each. It says that references to a removed object will point to
+  the one kept, and that those in documents that aren't open can't follow. The same dialog opens before a Commit that the
+  policy stops.
+- **The rules editor** gets a reference's key policy: its `eKeys`, and the annotation's settings. It writes both to the `.ecore`, and
+  shows what a setting is when nothing is written. Running the rules finds duplicates too. A project's own settings are the
+  server's, so they aren't edited here.
+- **Keys without `eKeys`.** Declaring `eKeys` also changes saved files: EMF then writes references to objects without an ID by their
+  keys, which break when a key changes, and which Sapwood 0.5.2 can't read. The annotation's `key` gives the same check and leaves
+  files alone. The rules editor offers both and says what differs.
+- **Librarian** declares a library's books to be keyed by ISBN, with the annotation for that reason, and its test on a Vellum
+  server has two people add the same book.
+
+**Order.** Vellum's merge has to let its caller turn its own question off first, then Bindery's bundle and the Vellum engine, then EMFStore.
+Vernacular follows by moving its pin. CDO's server check waits for a prototype, and nothing here depends on it.
+
+**Not in this stage.** Combining two objects into one. Bindery leaves it for later, because each value that differs has to be
+asked about.
+
+### Stage 37: tables and diagrams
+
+Two more designers for the workbench, built as the Form Designer and Navigator Designer are: on the preview's sample or a document,
+following the model file editor's selection, each change one undoable command in the model file, and everything that a drag does
+also possible with the keyboard.
+
+**The Table Designer** shows a class's table with its own columns, live:
+
+- **On the table.** Drag a header to reorder a column, and its edge to set its width. Drag a feature from the list of what isn't
+  shown to add one, and a header off the table to remove it.
+- **Width and alignment** are new in the model file. A column there says only what it shows, so `Column` gains `width` and `alignment`,
+  read on both platforms. A width that the user has set, which `saveState` keeps, comes first.
+- **Columns that aren't a feature.** A path (`author.name`) and the label column are added and changed in the settings, with content
+  assist. A computed column is made in the application's code, which the workbench doesn't run and the file doesn't name, so the designer says
+  that it can't show any.
+- **Tables and tree-tables.** A switch shows `treeColumns` for a root's class, on the tree, where the first column holds the tree.
+- **The first edit** of a class that has no columns in the file writes those it shows, and Reset to Default removes them, as in the Form
+  Designer. Columns inherited from a superclass are changed there or copied, asked once.
+
+**The Diagram Designer** shows a declared diagram, drawn by the `DiagramPane` that applications use:
+
+- **On the diagram.** Selecting a figure selects its node or edge declaration, not the object. Its shape, size, colors, line and
+  arrow are set beside it, and every figure of that kind changes.
+- **What is on it.** The outline lists nodes, nested nodes and edges, and what could be added: the containment lists that can
+  be reached, and the references between the classes shown. Adding an edge asks for no more than its reference when
+  that is enough.
+- **Conditions.** Styles by condition open the label composer's condition dialog, which shows the objects that meet it.
+- **The palette** is shown as users will see it, and each tool's name and icon are set there.
+- **Positions aren't designed.** They belong to each user, so moving a figure in the designer changes nothing in the file. The layout is a setting.
+- **A new diagram** starts from a class: its containment lists as nodes, and the references between them as edges.
+
+**Both are headless underneath.** `TableDesign` and `DiagramDesign`, in the workbench bundle, make the commands, as `FormDesign` does, and
+refuse what the file checker would. Librarian's columns and diagram are changed in CI with menus and typing, and the saved file compared.
+
+### Stage 38: the browser catches up
+
+- **Tree-tables.** `vn-tree-table` shows a containment tree with columns, from `treeColumns`, which the browser already reads. It is a
+  WAI-ARIA tree grid. Its tree is the navigator's and its cells are `vn-table`'s, with the same editors, so neither is written twice.
+- **Pasting between documents and tabs.** Copy also puts the objects on the system clipboard, as XMI, and Paste reads them back in another
+  document or tab whose model has their package. The paste policy decides, as it does within a document. A reference to an object that
+  wasn't copied can't be kept in another document, so it is left out, and the status line says how many were. Where the browser
+  refuses to read the clipboard, Paste works within the page as now. What is read is data from outside: it is parsed as a
+  document would be, never run, and refused if it isn't objects of that model.
+- **Business keys.** Bindery's browser packages get the same policy, check and conflicts in TypeScript, then `vn-conflicts`, forms and the new-object wizard show
+  them. Example models with expected results test both implementations, and the agreement report lists Librarian's duplicates.
+- **Sapwood.** Files with references into a keyed list need the fix that reads and writes their paths as EMF does. It is on Sapwood's main
+  branch but not in 0.5.2, so the keys part waits for a version on npm. The rest of the stage doesn't.
 
 ## Decisions
 
@@ -2651,6 +2755,9 @@ rules editor gets their settings.
 - **EMF-IconGen, Icon-Organizer and Palette-Generator are EPL-2.0.** Their author released their
   code and models under EPL-2.0 for use in Vernacular. EMF-IconGen's list of a paint maker's named
   colors (`sherwin-williams-colors.txt`) is left out.
+
+- **Business keys are Bindery's.** Vernacular reads Bindery's key policy, from `eKeys` and its annotation, instead of declaring
+  keys of its own, so validation, forms and merges agree. A duplicate is a warning unless the model or project says otherwise.
 
 ## Open questions
 
