@@ -24,6 +24,11 @@ import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
+import org.eclipse.emf.emfstore.internal.client.model.impl.api.ESServerImpl;
+import org.eclipse.emf.emfstore.internal.client.model.ESWorkspaceProviderImpl;
+import org.eclipse.emf.emfstore.internal.client.model.connectionmanager.AdminConnectionManager;
+import org.eclipse.emf.emfstore.internal.client.model.impl.api.ESUsersessionImpl;
+import org.eclipse.emf.emfstore.internal.server.model.SessionId;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.emfstore.client.ESServer;
 import org.eclipse.emf.emfstore.client.ESUsersession;
@@ -137,6 +142,14 @@ final class EmfStoreTestServer {
 			superUser = server().login(SUPER_USER, SUPER_PASSWORD);
 		}
 		return superUser;
+	}
+
+	/** Adds a user, whose password is the name. */
+	void createUser(String name) throws Exception {
+		SessionId session = ((ESUsersessionImpl) superUser()).toInternalAPI().getSessionId();
+		AdminConnectionManager users = ESWorkspaceProviderImpl.getInstance().getAdminConnectionManager();
+		users.initConnection(((ESServerImpl) server()).toInternalAPI(), session);
+		users.changeUser(session, users.createUser(session, name), name, name);
 	}
 
 	private static void awaitListening(int port) throws InterruptedException {

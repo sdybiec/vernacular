@@ -1275,7 +1275,7 @@ Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfa
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
 1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
-moved to EMFStore 2.1.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+moved to EMFStore 2.2.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
 on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
 too. The migrator is now the fork's as well, `org.eclipse.emf.emfstore.migration.cambium`. It keeps upgraders of its own, so
 `ModelEvolution.register` tells the offline bindings of the model's versions (`OfflineEngine.registerUpgrader`), and the EMFStore
@@ -2588,9 +2588,11 @@ to the browser what it still lacks, business keys included.
 - **Waiting for Sync** (built). Sync waits while another user syncs, for 30 seconds by default, and nothing said so. It shows
   Bindery's waiting dialog, `EDocumentWaitMonitor`, after half a second, with Cancel. `OfflineEngine.sync` takes a monitor for
   it. After Cancel, the user's changes are still to be committed. Other users' may have come in already, as when Sync fails.
-- **Who may use a document.** File > Access... lists who may read, change or administer a stored document, and lets an
+- **Who may use a document** (built). File > Access... lists who may read, change or administer a stored document, and lets an
   administrator change it, through Bindery's `EDocumentAdministration` (ADM-03). Vellum and EMFStore have it. Bindery
   doesn't on CDO, so the menu item isn't there. The server decides who may; a refusal is shown as it says it.
+  `OfflineModels` has the same without a dialog: `getAccess`, `grant` and `revoke`. An engine's binding gives the dialog what is
+  particular to its server (`getAccessNote`), such as that Vellum doesn't check user names. The browser has no dialog yet.
 
 **Business keys** are what people tell objects apart by, such as an ISBN. Ecore declares them with a reference's `eKeys`.
 Bindery finds and settles duplicates, for all its engines, as its

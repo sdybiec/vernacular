@@ -27,6 +27,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 
 import com.humanfactor.emf.bindery.core.EDocument;
+import com.humanfactor.emf.bindery.core.EDocumentAdministration;
 import com.humanfactor.emf.bindery.core.EDocumentConflict;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
 import com.humanfactor.emf.bindery.core.EDocumentException;
@@ -59,6 +60,8 @@ public final class OfflineModels {
 
 	/** The extension point that offline engine bindings are contributed to, with an {@code engine} element. */
 	public static final String EXTENSION_POINT = "com.humanfactor.emf.vernacular.app.offlineEngines";
+
+	private static final String NO_ACCESS = "The open model isn't on a server that keeps who may use it.";
 
 	private static final List<OfflineEngine> registered = new CopyOnWriteArrayList<>();
 	private static volatile List<OfflineEngine> contributed;
@@ -243,6 +246,73 @@ public final class OfflineModels {
 			return e.getDiagnostic();
 		}
 		return saved;
+	}
+
+	/**
+	 * Whether the open model is on a server that keeps users' roles on it,
+	 * which {@link #getAccess}, {@link #grant} and {@link #revoke} need.
+	 * Vellum and EMFStore do; CDO doesn't.
+	 */
+	public static boolean hasAccess(ModelDocument document) {
+		return isShared(document) && administration(document) != null;
+	}
+
+	/**
+	 * The role of each user who was given one on the open model, by user
+	 * name. Others may have access too, as {@link OfflineEngine#getAccessNote}
+	 * says.
+	 *
+	 * @throws EDocumentException    EDOC-502 if this user isn't one of the
+	 *                               model's administrators, or another of
+	 *                               Bindery's errors, such as EDOC-601
+	 *                               without the server
+	 * @throws IllegalStateException if the model has no roles
+	 *                               ({@link #hasAccess})
+	 */
+	public static Map<String, EDocumentAdministration.Role> getAccess(ModelDocument document) throws EDocumentException {
+		if (!hasAccess(document)) {
+			throw new IllegalStateException(NO_ACCESS);
+		}
+		return administration(document).getAccess(open(document).getURI(), options(document), null);
+	}
+
+	/** Gives a user a role on the open model, in place of any they had. */
+	public static Diagnostic grant(ModelDocument document, String user, EDocumentAdministration.Role role) {
+		Objects.requireNonNull(role, "role");
+		return changeAccess(document, user,
+				(administration, uri, options) -> administration.grant(uri, user, role, options, null));
+	}
+
+	/** Takes a user's role on the open model away. */
+	public static Diagnostic revoke(ModelDocument document, String user) {
+		return changeAccess(document, user,
+				(administration, uri, options) -> administration.revoke(uri, user, options, null));
+	}
+
+	private static Diagnostic changeAccess(ModelDocument document, String user, AccessChange change) {
+		if (!hasAccess(document)) {
+			return error(NO_ACCESS);
+		}
+		if (user == null || user.isBlank()) {
+			return error("Enter a user name.");
+		}
+		try {
+			change.make(administration(document), open(document).getURI(), options(document));
+		} catch (EDocumentException e) {
+			return e.getDiagnostic();
+		}
+		return Diagnostic.OK_INSTANCE;
+	}
+
+	private interface AccessChange {
+		void make(EDocumentAdministration administration, URI uri, Map<String, Object> options) throws EDocumentException;
+	}
+
+	/** The administration of the open model's engine if its models have roles, else {@code null}. */
+	private static EDocumentAdministration administration(ModelDocument document) {
+		EDocument open = open(document);
+		EDocumentAdministration administration = open == null ? null : open.getEngine().getAdministration();
+		return administration != null && administration.hasAccess() ? administration : null;
 	}
 
 	/**

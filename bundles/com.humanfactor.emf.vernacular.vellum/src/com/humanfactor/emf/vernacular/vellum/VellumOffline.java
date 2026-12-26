@@ -81,6 +81,11 @@ public final class VellumOffline implements OfflineEngine {
 		((VellumDocument) document).share(options, null);
 	}
 
+	@Override
+	public String getAccessNote() {
+		return "The server doesn't check user names: a misspelled one gets a role nobody can use.";
+	}
+
 	/** Checks out on Open even when the engine's checking out on Open is off. */
 	@Override
 	public Map<String, Object> getCheckoutOptions() {

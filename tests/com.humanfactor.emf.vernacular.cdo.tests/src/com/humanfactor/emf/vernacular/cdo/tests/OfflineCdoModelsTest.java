@@ -246,6 +246,8 @@ class OfflineCdoModelsTest {
 	@Test
 	void saveKeepsChangesLocalAndCommitSendsThem() throws Exception {
 		EObject ann = checkOutAnn();
+		assertFalse(OfflineModels.hasAccess(document), "CDO keeps no roles on a document");
+		assertFalse(actions.getSaveActions().contains(offline.getAccessAction()), "so the File menu has no Access...");
 		assertFalse(offline.getCommitAction().isEnabled(), "nothing to commit");
 		assertTrue(offline.getUpdateAction().isEnabled());
 

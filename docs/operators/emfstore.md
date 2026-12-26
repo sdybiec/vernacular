@@ -2,14 +2,14 @@
 
 Applications with `com.humanfactor.emf.vernacular.emfstore.feature` keep documents as projects on an
 EMFStore server, through Bindery's EMFStore engine, and work on local copies offline. They need **EMFStore
-2.1.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
+2.2.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
 on Java 21. An EMFStore 1.9.0 server doesn't understand its client: see [Moving from EMFStore
 1.9.0](#moving-from-emfstore-190).
 
 Download the server for Linux, Windows or macOS from the fork's
-[release 2.1.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.1.0), and run it
+[release 2.2.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.2.0), and run it
 with the fork's documentation; this page lists what Vernacular applications need from it. The client installs
-from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.1.0/`, which Vernacular's p2
+from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.2.0/`, which Vernacular's p2
 repository references.
 
 ## Certificates
@@ -42,6 +42,21 @@ again.
   attachments, set `emfstore.serialization.allow` in `conf/es.properties` to
   `com.humanfactor.emf.bindery.core.EDocumentAttachment;com.humanfactor.emf.bindery.core.EDocumentAttachment$SerializedForm`;
   a Commit that sets an attachment fails without it.
+- A server in maintenance, or whose disk is almost full, refuses changes and still answers reads: Commit and
+  Sync fail with EDOC-604 and the server's reason, and the changes stay in the local copy.
+
+## Who may use a project
+
+A project's administrators decide in the application, with File > Access..., who may read it (Reader), also
+commit (Writer), or also delete it and change access (Administrator). A server administrator can do so for
+every project.
+
+- The user must exist on the server (EDOC-505): add accounts there first.
+- Only a server administrator can take the role of administrator away again, and the last one stays (EDOC-504).
+- The dialog lists only roles given to a user directly. Members of a group and the server's administrators can
+  have access too.
+- A server without `AssignRoleToOrgUnit` in `emfstore.accesscontrol.projectadmin` keeps every role change to
+  its own administrators (EDOC-502).
 
 ## Upgrading projects
 
@@ -61,18 +76,20 @@ Elements keep their IDs, so history still applies. If a project can't be read or
 an error and the projects are as they were. If an upgrade step computes values, the log names the versions whose
 history no longer leads to the upgraded state: users with a copy of an older version have to check the
 project out again. EMFStore's
-[Upgrading stored models](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.1.0/docs/administration.md#upgrading-stored-models)
+[Upgrading stored models](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.2.0/docs/administration.md#upgrading-stored-models)
 has the details.
 
-Clients with the migrator upgrade their local copies, uncommitted changes included, when the
-application starts, so they go on working against the upgraded server. Until the server is upgraded, a
+Clients with the migrator upgrade their local copies, uncommitted changes included, when EMFStore's client
+starts, so they go on working against the upgraded server. Each copy is first kept as it was, in the folder
+`before-upgrade` of the client's workspace. If one copy can't be upgraded, no EMFStore model opens until it can:
+EDOC-301 names the copy and the reason. Until the server is upgraded, a
 newer client opens its projects read-only, upgraded in memory, after asking (EDOC-202).
 
 ## Moving from EMFStore 2.0.0
 
 A 2.0.0 server stored some clients' commits as links that are empty after a restart, though not the commits of
 Vernacular applications, whose pending changes are kept in memory. If other clients commit to your server, read
-[Versions that 2.0.0 damaged](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.1.0/docs/administration.md#versions-that-200-damaged)
+[Versions that 2.0.0 damaged](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.2.0/docs/administration.md#versions-that-200-damaged)
 before you upgrade it.
 
 ## Moving from EMFStore 1.9.0

@@ -80,6 +80,15 @@ public interface OfflineEngine {
 	Map<String, Object> getCheckoutOptions();
 
 	/**
+	 * What users should know when they change who may use a document, in the
+	 * engine's own terms, or {@code null} for nothing. Only asked of an
+	 * engine whose documents have users with roles.
+	 */
+	default String getAccessNote() {
+		return null;
+	}
+
+	/**
 	 * Tells the engine of an upgrader registered in code, as by {@link ModelEvolution#register}. Bindery upgrades models
 	 * as they open; this is for an engine whose server or client also upgrades what it stores, and has a registry of its own.
 	 */
