@@ -77,11 +77,11 @@
   <navigation name="ClassForms" groupReferences="true"/>
   <navigation name="ClassTables" groupReferences="true"/>
   <forms name="FeatureColumn">
-    <wizard title="Column">
+    <form title="Column">
       <features>feature</features>
       <features>width</features>
       <features>alignment</features>
-    </wizard>
+    </form>
   </forms>
   <forms name="ClassEntry">
     <wizard title="Class">
