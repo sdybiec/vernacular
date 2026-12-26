@@ -23,6 +23,7 @@ package com.humanfactor.emf.vernacular.workbench.rules;
  * The following features are supported:
  * </p>
  * <ul>
+ *   <li>{@link com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getKeyPolicy <em>Key Policy</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getSummary <em>Summary</em>}</li>
  * </ul>
  *
@@ -31,6 +32,31 @@ package com.humanfactor.emf.vernacular.workbench.rules;
  * @generated
  */
 public interface RuledFeature extends RuledElement {
+
+	/**
+	 * Returns the value of the '<em><b>Key Policy</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What tells the objects in this list apart, and what to do about two that are the same, or none.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Key Policy</em>' containment reference.
+	 * @see #setKeyPolicy(KeyPolicy)
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.RulesPackage#getRuledFeature_KeyPolicy()
+	 * @model containment="true"
+	 * @generated
+	 */
+	KeyPolicy getKeyPolicy();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getKeyPolicy <em>Key Policy</em>}' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Key Policy</em>' containment reference.
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	void setKeyPolicy(KeyPolicy value);
 
 	/**
 	 * Returns the value of the '<em><b>Summary</b></em>' attribute.

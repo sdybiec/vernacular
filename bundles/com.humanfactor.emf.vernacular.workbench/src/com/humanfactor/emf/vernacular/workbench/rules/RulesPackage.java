@@ -307,13 +307,22 @@ public interface RulesPackage extends EPackage {
 	int RULED_FEATURE__OTHERS = RULED_ELEMENT__OTHERS;
 
 	/**
+	 * The feature id for the '<em><b>Key Policy</b></em>' containment reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int RULED_FEATURE__KEY_POLICY = RULED_ELEMENT_FEATURE_COUNT + 0;
+
+	/**
 	 * The feature id for the '<em><b>Summary</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int RULED_FEATURE__SUMMARY = RULED_ELEMENT_FEATURE_COUNT + 0;
+	int RULED_FEATURE__SUMMARY = RULED_ELEMENT_FEATURE_COUNT + 1;
 
 	/**
 	 * The number of structural features of the '<em>Ruled Feature</em>' class.
@@ -322,7 +331,7 @@ public interface RulesPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int RULED_FEATURE_FEATURE_COUNT = RULED_ELEMENT_FEATURE_COUNT + 1;
+	int RULED_FEATURE_FEATURE_COUNT = RULED_ELEMENT_FEATURE_COUNT + 2;
 
 	/**
 	 * The number of operations of the '<em>Ruled Feature</em>' class.
@@ -727,6 +736,115 @@ public interface RulesPackage extends EPackage {
 	int CONDITION_RULE_OPERATION_COUNT = RULE_OPERATION_COUNT + 0;
 
 	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.impl.KeyPolicyImpl <em>Key Policy</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.KeyPolicyImpl
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyPolicy()
+	 * @generated
+	 */
+	int KEY_POLICY = 10;
+
+	/**
+	 * The feature id for the '<em><b>Key</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__KEY = 0;
+
+	/**
+	 * The feature id for the '<em><b>EKeys</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__EKEYS = 1;
+
+	/**
+	 * The feature id for the '<em><b>Saved References</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__SAVED_REFERENCES = 2;
+
+	/**
+	 * The feature id for the '<em><b>On Duplicate</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__ON_DUPLICATE = 3;
+
+	/**
+	 * The feature id for the '<em><b>Scope</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__SCOPE = 4;
+
+	/**
+	 * The feature id for the '<em><b>Comparison</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__COMPARISON = 5;
+
+	/**
+	 * The feature id for the '<em><b>Empty Keys</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__EMPTY_KEYS = 6;
+
+	/**
+	 * The feature id for the '<em><b>Others</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__OTHERS = 7;
+
+	/**
+	 * The feature id for the '<em><b>Description</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY__DESCRIPTION = 8;
+
+	/**
+	 * The number of structural features of the '<em>Key Policy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY_FEATURE_COUNT = 9;
+
+	/**
+	 * The number of operations of the '<em>Key Policy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int KEY_POLICY_OPERATION_COUNT = 0;
+
+	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.impl.OtherDetailImpl <em>Other Detail</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -734,7 +852,7 @@ public interface RulesPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getOtherDetail()
 	 * @generated
 	 */
-	int OTHER_DETAIL = 10;
+	int OTHER_DETAIL = 11;
 
 	/**
 	 * The feature id for the '<em><b>Key</b></em>' attribute.
@@ -780,7 +898,48 @@ public interface RulesPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getSeverity()
 	 * @generated
 	 */
-	int SEVERITY = 11;
+	int SEVERITY = 12;
+
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate <em>On Duplicate</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getOnDuplicate()
+	 * @generated
+	 */
+	int ON_DUPLICATE = 13;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyScope <em>Key Scope</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyScope
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyScope()
+	 * @generated
+	 */
+	int KEY_SCOPE = 14;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyComparison <em>Key Comparison</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyComparison
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyComparison()
+	 * @generated
+	 */
+	int KEY_COMPARISON = 15;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys <em>Empty Keys</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getEmptyKeys()
+	 * @generated
+	 */
+	int EMPTY_KEYS = 16;
 
 
 	/**
@@ -932,6 +1091,17 @@ public interface RulesPackage extends EPackage {
 	 * @generated
 	 */
 	EClass getRuledFeature();
+
+	/**
+	 * Returns the meta object for the containment reference '{@link com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getKeyPolicy <em>Key Policy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference '<em>Key Policy</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getKeyPolicy()
+	 * @see #getRuledFeature()
+	 * @generated
+	 */
+	EReference getRuledFeature_KeyPolicy();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.RuledFeature#getSummary <em>Summary</em>}'.
@@ -1115,6 +1285,115 @@ public interface RulesPackage extends EPackage {
 	EAttribute getConditionRule_Feature();
 
 	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy <em>Key Policy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Key Policy</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy
+	 * @generated
+	 */
+	EClass getKeyPolicy();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getKey <em>Key</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Key</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getKey()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_Key();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getEKeys <em>EKeys</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>EKeys</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getEKeys()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_EKeys();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getSavedReferences <em>Saved References</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Saved References</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getSavedReferences()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_SavedReferences();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getOnDuplicate <em>On Duplicate</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>On Duplicate</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getOnDuplicate()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_OnDuplicate();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getScope <em>Scope</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Scope</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getScope()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_Scope();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getComparison <em>Comparison</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Comparison</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getComparison()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_Comparison();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getEmptyKeys <em>Empty Keys</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Empty Keys</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getEmptyKeys()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_EmptyKeys();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getOthers <em>Others</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Others</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getOthers()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EReference getKeyPolicy_Others();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getDescription <em>Description</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Description</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy#getDescription()
+	 * @see #getKeyPolicy()
+	 * @generated
+	 */
+	EAttribute getKeyPolicy_Description();
+
+	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.workbench.rules.OtherDetail <em>Other Detail</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1155,6 +1434,46 @@ public interface RulesPackage extends EPackage {
 	 * @generated
 	 */
 	EEnum getSeverity();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate <em>On Duplicate</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>On Duplicate</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate
+	 * @generated
+	 */
+	EEnum getOnDuplicate();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyScope <em>Key Scope</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Key Scope</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyScope
+	 * @generated
+	 */
+	EEnum getKeyScope();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyComparison <em>Key Comparison</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Key Comparison</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyComparison
+	 * @generated
+	 */
+	EEnum getKeyComparison();
+
+	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys <em>Empty Keys</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Empty Keys</em>'.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys
+	 * @generated
+	 */
+	EEnum getEmptyKeys();
 
 	/**
 	 * Returns the factory that creates the instances of the model.
@@ -1298,6 +1617,14 @@ public interface RulesPackage extends EPackage {
 		 * @generated
 		 */
 		EClass RULED_FEATURE = eINSTANCE.getRuledFeature();
+
+		/**
+		 * The meta object literal for the '<em><b>Key Policy</b></em>' containment reference feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference RULED_FEATURE__KEY_POLICY = eINSTANCE.getRuledFeature_KeyPolicy();
 
 		/**
 		 * The meta object literal for the '<em><b>Summary</b></em>' attribute feature.
@@ -1448,6 +1775,88 @@ public interface RulesPackage extends EPackage {
 		EAttribute CONDITION_RULE__FEATURE = eINSTANCE.getConditionRule_Feature();
 
 		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.impl.KeyPolicyImpl <em>Key Policy</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.KeyPolicyImpl
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyPolicy()
+		 * @generated
+		 */
+		EClass KEY_POLICY = eINSTANCE.getKeyPolicy();
+
+		/**
+		 * The meta object literal for the '<em><b>Key</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__KEY = eINSTANCE.getKeyPolicy_Key();
+
+		/**
+		 * The meta object literal for the '<em><b>EKeys</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__EKEYS = eINSTANCE.getKeyPolicy_EKeys();
+
+		/**
+		 * The meta object literal for the '<em><b>Saved References</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__SAVED_REFERENCES = eINSTANCE.getKeyPolicy_SavedReferences();
+
+		/**
+		 * The meta object literal for the '<em><b>On Duplicate</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__ON_DUPLICATE = eINSTANCE.getKeyPolicy_OnDuplicate();
+
+		/**
+		 * The meta object literal for the '<em><b>Scope</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__SCOPE = eINSTANCE.getKeyPolicy_Scope();
+
+		/**
+		 * The meta object literal for the '<em><b>Comparison</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__COMPARISON = eINSTANCE.getKeyPolicy_Comparison();
+
+		/**
+		 * The meta object literal for the '<em><b>Empty Keys</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__EMPTY_KEYS = eINSTANCE.getKeyPolicy_EmptyKeys();
+
+		/**
+		 * The meta object literal for the '<em><b>Others</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference KEY_POLICY__OTHERS = eINSTANCE.getKeyPolicy_Others();
+
+		/**
+		 * The meta object literal for the '<em><b>Description</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute KEY_POLICY__DESCRIPTION = eINSTANCE.getKeyPolicy_Description();
+
+		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.impl.OtherDetailImpl <em>Other Detail</em>}' class.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -1482,6 +1891,46 @@ public interface RulesPackage extends EPackage {
 		 * @generated
 		 */
 		EEnum SEVERITY = eINSTANCE.getSeverity();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate <em>On Duplicate</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getOnDuplicate()
+		 * @generated
+		 */
+		EEnum ON_DUPLICATE = eINSTANCE.getOnDuplicate();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyScope <em>Key Scope</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyScope
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyScope()
+		 * @generated
+		 */
+		EEnum KEY_SCOPE = eINSTANCE.getKeyScope();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyComparison <em>Key Comparison</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyComparison
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getKeyComparison()
+		 * @generated
+		 */
+		EEnum KEY_COMPARISON = eINSTANCE.getKeyComparison();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys <em>Empty Keys</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys
+		 * @see com.humanfactor.emf.vernacular.workbench.rules.impl.RulesPackageImpl#getEmptyKeys()
+		 * @generated
+		 */
+		EEnum EMPTY_KEYS = eINSTANCE.getEmptyKeys();
 
 	}
 

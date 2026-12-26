@@ -72,6 +72,7 @@ public class RulesFactoryImpl extends EFactoryImpl implements RulesFactory {
 			case RulesPackage.RANGE_RULE: return createRangeRule();
 			case RulesPackage.UNIQUE_RULE: return createUniqueRule();
 			case RulesPackage.CONDITION_RULE: return createConditionRule();
+			case RulesPackage.KEY_POLICY: return createKeyPolicy();
 			case RulesPackage.OTHER_DETAIL: return createOtherDetail();
 			default:
 				throw new IllegalArgumentException("The class '" + eClass.getName() + "' is not a valid classifier");
@@ -88,6 +89,14 @@ public class RulesFactoryImpl extends EFactoryImpl implements RulesFactory {
 		switch (eDataType.getClassifierID()) {
 			case RulesPackage.SEVERITY:
 				return createSeverityFromString(eDataType, initialValue);
+			case RulesPackage.ON_DUPLICATE:
+				return createOnDuplicateFromString(eDataType, initialValue);
+			case RulesPackage.KEY_SCOPE:
+				return createKeyScopeFromString(eDataType, initialValue);
+			case RulesPackage.KEY_COMPARISON:
+				return createKeyComparisonFromString(eDataType, initialValue);
+			case RulesPackage.EMPTY_KEYS:
+				return createEmptyKeysFromString(eDataType, initialValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -103,6 +112,14 @@ public class RulesFactoryImpl extends EFactoryImpl implements RulesFactory {
 		switch (eDataType.getClassifierID()) {
 			case RulesPackage.SEVERITY:
 				return convertSeverityToString(eDataType, instanceValue);
+			case RulesPackage.ON_DUPLICATE:
+				return convertOnDuplicateToString(eDataType, instanceValue);
+			case RulesPackage.KEY_SCOPE:
+				return convertKeyScopeToString(eDataType, instanceValue);
+			case RulesPackage.KEY_COMPARISON:
+				return convertKeyComparisonToString(eDataType, instanceValue);
+			case RulesPackage.EMPTY_KEYS:
+				return convertEmptyKeysToString(eDataType, instanceValue);
 			default:
 				throw new IllegalArgumentException("The datatype '" + eDataType.getName() + "' is not a valid classifier");
 		}
@@ -202,6 +219,17 @@ public class RulesFactoryImpl extends EFactoryImpl implements RulesFactory {
 	 * @generated
 	 */
 	@Override
+	public KeyPolicy createKeyPolicy() {
+		KeyPolicyImpl keyPolicy = new KeyPolicyImpl();
+		return keyPolicy;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public OtherDetail createOtherDetail() {
 		OtherDetailImpl otherDetail = new OtherDetailImpl();
 		return otherDetail;
@@ -224,6 +252,86 @@ public class RulesFactoryImpl extends EFactoryImpl implements RulesFactory {
 	 * @generated
 	 */
 	public String convertSeverityToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public OnDuplicate createOnDuplicateFromString(EDataType eDataType, String initialValue) {
+		OnDuplicate result = OnDuplicate.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertOnDuplicateToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public KeyScope createKeyScopeFromString(EDataType eDataType, String initialValue) {
+		KeyScope result = KeyScope.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertKeyScopeToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public KeyComparison createKeyComparisonFromString(EDataType eDataType, String initialValue) {
+		KeyComparison result = KeyComparison.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertKeyComparisonToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public EmptyKeys createEmptyKeysFromString(EDataType eDataType, String initialValue) {
+		EmptyKeys result = EmptyKeys.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertEmptyKeysToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 

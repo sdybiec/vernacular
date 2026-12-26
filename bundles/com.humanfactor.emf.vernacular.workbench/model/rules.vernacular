@@ -25,6 +25,15 @@
     <features name="condition" displayName="Must hold"/>
     <features name="feature" displayName="Show problem on"/>
   </language>
+  <language name="KeyPolicy" displayName="Key Policy" label="{description}" tooltip="{description}">
+    <features name="key" displayName="Attributes"/>
+    <features name="eKeys" displayName="Attributes as eKeys"/>
+    <features name="savedReferences" displayName="Saved references"/>
+    <features name="onDuplicate" displayName="Two with one key"/>
+    <features name="scope" displayName="Compared in"/>
+    <features name="comparison" displayName="Texts compared"/>
+    <features name="emptyKeys" displayName="Empty keys"/>
+  </language>
   <language name="OtherDetail" displayName="Other Detail" label="{key} = {value}  &lt;qualifier>not a rule&lt;/qualifier>" tooltip="{key}"/>
   <navigation name="RuledPackage" groupReferences="false"/>
   <navigation name="RuledElement" groupReferences="false"/>
@@ -86,6 +95,17 @@
       <features>message</features>
       <features>severity</features>
       <features>feature</features>
+    </form>
+  </forms>
+  <forms name="KeyPolicy">
+    <form title="Key Policy">
+      <features>key</features>
+      <features>eKeys</features>
+      <features>savedReferences</features>
+      <features>onDuplicate</features>
+      <features>scope</features>
+      <features>comparison</features>
+      <features>emptyKeys</features>
     </form>
   </forms>
   <forms name="OtherDetail">

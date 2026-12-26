@@ -2624,13 +2624,15 @@ Vernacular reads the same policy rather than one of its own:
   removed object will point to the one kept, and that those in documents that aren't open will break. Nothing is chosen for the
   user. The same dialog opens after a Commit that the policy stops, and after Save on an online CDO model, which commits too.
   Keep All isn't offered under `reject`. Undo and Redo stay on, since the choice is a command and changing a key settles it.
-- **The rules editor** gets a reference's key policy: its `eKeys`, and the annotation's settings. It writes both to the `.ecore`, and
-  shows what a setting is when nothing is written. Running the rules finds duplicates too. A project's own settings are the
+- **The rules editor** (built) gets a reference's key policy: its `eKeys`, and the annotation's settings. It writes both to the `.ecore`, and
+  shows what a setting is when nothing is written. A policy is an object of its own below the reference, not a kind of rule, since it has
+  no message, and its severity follows from what a duplicate means. Details of the annotation that aren't about keys
+  stay as they are. Running the rules finds duplicates too, also where a `uniqueBy` reports them. A project's own settings are the
   server's, so they aren't edited here.
-- **Keys without `eKeys`.** Declaring `eKeys` also changes saved files: EMF then writes references to objects without an ID by their
+- **Keys without `eKeys`** (built). Declaring `eKeys` also changes saved files: EMF then writes references to objects without an ID by their
   keys, which break when a key changes, and which Sapwood 0.5.2 can't read. The annotation's `key` gives the same check and leaves
-  files alone. The rules editor offers both and says what differs.
-- **Librarian** declares a library's books to be keyed by ISBN, with the annotation for that reason, and its test on a Vellum
+  files alone. The rules editor offers both and shows how saved references are written.
+- **Librarian** (built) declares a library's books to be keyed by ISBN, with the annotation for that reason, and its test on a Vellum
   server has two people add the same book.
 
 **Order.** Vellum's merge has to let its caller turn its own question off first, then Bindery's bundle and the Vellum engine, then EMFStore.

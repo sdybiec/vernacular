@@ -27,10 +27,13 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.MenuItem;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.PlatformUI;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
@@ -44,10 +47,14 @@ import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.transaction.TransactionalDomains;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentCredentialProvider;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Resolution;
 import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
 import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
 import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
@@ -111,6 +118,7 @@ class LibrarianOfflineTest {
 
 	@AfterEach
 	void tearDown() {
+		OfflineActions.of(document).setConflictResolver(ConflictResolver.dialog());
 		document.removeListener(listener);
 		document.close();
 		document.getOptions().remove(EDocument.OPTION_CREDENTIAL_PROVIDER);
@@ -265,6 +273,56 @@ class LibrarianOfflineTest {
 		((VellumDocument) other).update(signedIn(), null);
 		assertEquals(List.of("Dune Messiah", "Persuasion"),
 				books(other.getRoot()).stream().map(b -> b.eGet(title())).toList(), "Dana has Sam's title");
+	}
+
+	/** Neither sees the other's until Sync, which asks which to keep. */
+	@Test
+	void asksWhichToKeepWhenTwoLibrariansAddTheSameBook() throws Exception {
+		start();
+		URI uri = URI.createURI("vellum://localhost:" + port + "/twice/twice");
+		other = theirs.create(uri, EcoreUtil.create(Library.LIBRARY), signedIn(), null);
+		ok(OfflineModels.checkout(document, uri));
+		settle();
+		add(other.getEditingDomain(), other.getRoot(), "Dune (Dana's)", "978 0441013593");
+		((VellumDocument) other).commit(signedIn(), null);
+		add(document.getEditingDomain(), document.getRoot(), "Dune", "978  0441013593");
+		ok(document.save());
+
+		OfflineActions offline = OfflineActions.of(document);
+		List<String> asked = new ArrayList<>();
+		offline.setConflictResolver(new ConflictResolver() {
+			@Override
+			public ConflictChoices.Outcome resolve(Shell shell, ConflictChoices choices, String documentName) {
+				throw new AssertionError("no object was changed twice");
+			}
+
+			@Override
+			public boolean resolveKeys(Shell shell, KeyConflictChoices choices, String documentName) {
+				for (KeyConflictChoices.Row row : choices.getRows()) {
+					asked.add(row.key() + " in " + row.in() + ": " + row.mine() + " or " + row.theirs());
+					choices.choose(row, Resolution.KEEP_MINE);
+				}
+				return true;
+			}
+		});
+		offline.getSyncAction().run();
+		settle();
+
+		assertEquals(1, asked.size(), asked::toString);
+		assertTrue(asked.get(0).contains("Dune or Dune (Dana's)"), asked.get(0));
+		assertEquals(List.of("Dune"), books(document.getRoot()).stream().map(b -> b.eGet(title())).toList());
+		offline.getCommitAction().run();
+		settle();
+		assertEquals(1, asked.size(), "decided");
+		assertFalse(OfflineModels.isCommitNeeded(document));
+		((VellumDocument) other).update(signedIn(), null);
+		assertEquals(List.of("Dune"), books(other.getRoot()).stream().map(b -> b.eGet(title())).toList(), "Dana has Sam's");
+	}
+
+	private static void add(EditingDomain domain, EObject library, String title, String isbn) {
+		EObject book = book(title);
+		book.eSet(Library.BOOK.getEStructuralFeature("isbn"), isbn);
+		domain.getCommandStack().execute(AddCommand.create(domain, library, Library.LIBRARY_BOOKS, book));
 	}
 
 	@Test

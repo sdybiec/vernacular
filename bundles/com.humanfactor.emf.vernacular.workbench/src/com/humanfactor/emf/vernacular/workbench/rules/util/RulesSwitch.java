@@ -140,6 +140,12 @@ public class RulesSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case RulesPackage.KEY_POLICY: {
+				KeyPolicy keyPolicy = (KeyPolicy)theEObject;
+				T result = caseKeyPolicy(keyPolicy);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case RulesPackage.OTHER_DETAIL: {
 				OtherDetail otherDetail = (OtherDetail)theEObject;
 				T result = caseOtherDetail(otherDetail);
@@ -297,6 +303,21 @@ public class RulesSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseConditionRule(ConditionRule object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Key Policy</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Key Policy</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseKeyPolicy(KeyPolicy object) {
 		return null;
 	}
 

@@ -53,6 +53,25 @@
       <genEnumLiterals ecoreEnumLiteral="rules.ecore#//Severity/warning"/>
       <genEnumLiterals ecoreEnumLiteral="rules.ecore#//Severity/info"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="rules.ecore#//OnDuplicate">
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//OnDuplicate/warn"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//OnDuplicate/allow"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//OnDuplicate/conflict"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//OnDuplicate/reject"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="rules.ecore#//KeyScope">
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//KeyScope/owner"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//KeyScope/document"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="rules.ecore#//KeyComparison">
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//KeyComparison/exact"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//KeyComparison/ignoreCase"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//KeyComparison/normalized"/>
+    </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="rules.ecore#//EmptyKeys">
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//EmptyKeys/ignore"/>
+      <genEnumLiterals ecoreEnumLiteral="rules.ecore#//EmptyKeys/compare"/>
+    </genEnums>
     <genClasses ecoreClass="rules.ecore#//RuledElement">
       <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledElement/element"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledElement/rules"/>
@@ -70,6 +89,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RuledClass/summary"/>
     </genClasses>
     <genClasses ecoreClass="rules.ecore#//RuledFeature">
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//RuledFeature/keyPolicy"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//RuledFeature/summary"/>
     </genClasses>
     <genClasses ecoreClass="rules.ecore#//Rule">
@@ -93,6 +113,17 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/name"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/condition"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//ConditionRule/feature"/>
+    </genClasses>
+    <genClasses ecoreClass="rules.ecore#//KeyPolicy">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/key"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/eKeys"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/savedReferences"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/onDuplicate"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/scope"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/comparison"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/emptyKeys"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EReference rules.ecore#//KeyPolicy/others"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//KeyPolicy/description"/>
     </genClasses>
     <genClasses ecoreClass="rules.ecore#//OtherDetail">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute rules.ecore#//OtherDetail/key"/>

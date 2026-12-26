@@ -112,7 +112,8 @@ A business key is what people tell objects apart by, such as an ISBN. A many-val
   </eAnnotations>
 ```
 
-`VernacularValidator` reports two objects in the list with the same key. No rule is needed.
+`VernacularValidator` reports two objects in the list with the same key. No rule is needed. The workbench's
+[rules editor](presentation/workbench.md#key-policies) edits both, and says how they differ.
 
 | Setting | Values, the default first | Meaning |
 |---|---|---|

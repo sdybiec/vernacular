@@ -35,8 +35,8 @@ public class RulesItemProviderAdapterFactory extends ReflectiveItemProviderAdapt
 	private static final RulesPackage R = RulesPackage.eINSTANCE;
 
 	private static final List<EStructuralFeature> CHILDREN = List.of(R.getRuledPackage_Types(),
-			R.getRuledPackage_Packages(), R.getRuledElement_Rules(), R.getRuledElement_Others(),
-			R.getRuledClass_Features());
+			R.getRuledPackage_Packages(), R.getRuledElement_Rules(), R.getRuledFeature_KeyPolicy(),
+			R.getRuledElement_Others(), R.getKeyPolicy_Others(), R.getRuledClass_Features());
 
 	public RulesItemProviderAdapterFactory() {
 		reflectiveItemProviderAdapter = new Provider(this);
@@ -74,7 +74,9 @@ public class RulesItemProviderAdapterFactory extends ReflectiveItemProviderAdapt
 		protected void collectNewChildDescriptors(Collection<Object> newChildDescriptors, Object object) {
 			if (object instanceof RuledElement element) {
 				RulesDesign.newKinds(element).forEach(kind -> newChildDescriptors
-						.add(createChildParameter(R.getRuledElement_Rules(), EcoreUtil.create(kind))));
+						.add(createChildParameter(
+								kind == R.getKeyPolicy() ? R.getRuledFeature_KeyPolicy() : R.getRuledElement_Rules(),
+								EcoreUtil.create(kind))));
 			}
 		}
 

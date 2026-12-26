@@ -38,7 +38,11 @@ import com.humanfactor.emf.vernacular.workbench.RuleRun.Outcome;
 import com.humanfactor.emf.vernacular.workbench.RulesDesign;
 import com.humanfactor.emf.vernacular.workbench.RulesResource;
 import com.humanfactor.emf.vernacular.workbench.rules.ConditionRule;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyScope;
+import com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate;
 import com.humanfactor.emf.vernacular.workbench.rules.RangeRule;
+import com.humanfactor.emf.vernacular.workbench.rules.RuledFeature;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesFactory;
 import com.humanfactor.emf.vernacular.workbench.rules.Severity;
 
@@ -174,6 +178,39 @@ class RuleRunTest {
 		resource.find("//Item/title").getRules().add(F.createNotBlankRule());
 		assertEquals(java.util.Arrays.asList(null, "There is already such a rule."), run().stream()
 				.filter(each -> each.name().equals("Item.title not blank")).map(Outcome::notRun).toList());
+	}
+
+	/** As the preview's own checks would once the file is saved. */
+	@Test
+	void findsObjectsWithTheSameKey() {
+		RuledFeature items = (RuledFeature) resource.find("//Shop/items");
+		items.setKeyPolicy(RulesFactory.eINSTANCE.createKeyPolicy());
+		KeyPolicy key = items.getKeyPolicy();
+		assertEquals("The key policy needs an attribute.", outcome("Shop.items keyed by ...").notRun());
+		key.setKey("title");
+		Outcome found = outcome("Shop.items keyed by title");
+		assertSame(key, found.rule());
+		assertNull(found.notRun());
+		assertEquals(List.of(preview.getRoot()), objects(found), "though the unique rule finds them too");
+		assertTrue(found.problems().get(0).getMessage().contains("'Pen' is used 2 times"), found.problems().toString());
+		assertEquals(Diagnostic.WARNING, found.problems().get(0).getSeverity());
+		key.setOnDuplicate(OnDuplicate.CONFLICT);
+		key.setScope(KeyScope.DOCUMENT);
+		found = outcome("Shop.items keyed by title in the whole document");
+		assertEquals(Diagnostic.ERROR, found.problems().get(0).getSeverity());
+		assertEquals(1, outcome("Shop.items unique by title").objects(), "still");
+		key.setScope(KeyScope.OWNER);
+		key.setKey("title price");
+		assertTrue(outcome("Shop.items keyed by title and price").problems().isEmpty());
+		key.setKey("sold");
+		assertEquals("Code computes Item's sold, which it reads.", outcome("Shop.items keyed by sold").notRun());
+		key.setKey("titel");
+		assertEquals("Item has no attribute \"titel\".", outcome("Shop.items keyed by titel").notRun());
+		key.setKey(null);
+		key.setEKeys("title");
+		assertEquals(1, outcome("Shop.items keyed by title").objects(), "from its eKeys");
+		key.setOnDuplicate(OnDuplicate.ALLOW);
+		assertEquals("It allows several with the same key.", outcome("Shop.items keyed by title").notRun());
 	}
 
 	@Test

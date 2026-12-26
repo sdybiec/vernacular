@@ -115,6 +115,10 @@ public class RulesAdapterFactory extends AdapterFactoryImpl {
 				return createConditionRuleAdapter();
 			}
 			@Override
+			public Adapter caseKeyPolicy(KeyPolicy object) {
+				return createKeyPolicyAdapter();
+			}
+			@Override
 			public Adapter caseOtherDetail(OtherDetail object) {
 				return createOtherDetailAdapter();
 			}
@@ -275,6 +279,20 @@ public class RulesAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createConditionRuleAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy <em>Key Policy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy
+	 * @generated
+	 */
+	public Adapter createKeyPolicyAdapter() {
 		return null;
 	}
 

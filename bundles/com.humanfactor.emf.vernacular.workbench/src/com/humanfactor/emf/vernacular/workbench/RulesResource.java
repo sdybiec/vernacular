@@ -18,17 +18,20 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -39,8 +42,10 @@ import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.xmi.impl.EcoreResourceFactoryImpl;
 
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.edit.file.WrittenBefore;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
+import com.humanfactor.emf.vernacular.workbench.KeyDetails.Declared;
 import com.humanfactor.emf.vernacular.workbench.RuleDetails.Content;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledClass;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledElement;
@@ -49,9 +54,9 @@ import com.humanfactor.emf.vernacular.workbench.rules.RuledPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesFactory;
 
 /**
- * An {@code .ecore} file as the validation rules it declares. Its content is a
- * {@link RuledPackage}, read from the file's annotations, and saving writes
- * only those that changed.
+ * An {@code .ecore} file as the validation rules and key policies it declares. Its content is a
+ * {@link RuledPackage}, read from the file's annotations and its references'
+ * {@code eKeys}, and saving writes only those that changed.
  * <p>
  * It saves into the file as it is then. What another editor changed in the
  * model since this was read stays, and so do the rules of classes and features
@@ -65,6 +70,9 @@ public final class RulesResource extends ResourceImpl {
 
 	/** What each class and feature declared when it was last read or saved, by where it is. */
 	private final Map<String, Map<String, String>> base = new HashMap<>();
+
+	/** What each reference declared about its key, likewise. */
+	private final Map<String, Declared> baseKeys = new HashMap<>();
 
 	/** What was in the file when it was last read or saved. */
 	private byte[] known;
@@ -145,6 +153,7 @@ public final class RulesResource extends ResourceImpl {
 				for (EStructuralFeature declared : eClass.getEStructuralFeatures()) {
 					RuledFeature feature = RulesFactory.eINSTANCE.createRuledFeature();
 					fill(feature, declared);
+					feature.setKeyPolicy(KeyDetails.read(KeyDetails.of(declared)));
 					type.getFeatures().add(feature);
 				}
 				created.getTypes().add(type);
@@ -193,9 +202,13 @@ public final class RulesResource extends ResourceImpl {
 
 	private void remember(Resource ecore) {
 		base.clear();
+		baseKeys.clear();
 		ecore.getAllContents().forEachRemaining(object -> {
 			if (object instanceof EClass || object instanceof EStructuralFeature) {
 				base.put(ecore.getURIFragment(object), detailsOf((ENamedElement) object));
+			}
+			if (object instanceof EReference reference) {
+				baseKeys.put(ecore.getURIFragment(reference), KeyDetails.of(reference));
 			}
 		});
 	}
@@ -239,8 +252,9 @@ public final class RulesResource extends ResourceImpl {
 		noteWritten(written);
 	}
 
-	/** What to write, over what is there, and the details that differ from when they were last read or saved. */
-	private record Written(byte[] content, byte[] over, Map<String, Map<String, String>> changes) {
+	/** What to write, over what is there, and the details and keys that differ from when they were last read or saved. */
+	private record Written(byte[] content, byte[] over, Map<String, Map<String, String>> changes,
+			Map<String, Declared> keys) {
 	}
 
 	/**
@@ -249,6 +263,7 @@ public final class RulesResource extends ResourceImpl {
 	 */
 	private void noteWritten(Written written) {
 		base.putAll(written.changes());
+		baseKeys.putAll(written.keys());
 		merged |= !Arrays.equals(written.over(), known);
 		known = written.content();
 	}
@@ -264,8 +279,12 @@ public final class RulesResource extends ResourceImpl {
 		Resource ecore = readEcore(new ByteArrayInputStream(now));
 		List<String> gone = new ArrayList<>();
 		Map<String, Map<String, String>> changes = new HashMap<>();
+		Map<String, Declared> keys = new HashMap<>();
 		boolean[] changed = new boolean[1];
 		each(getRules(), ruled -> {
+			if (ruled instanceof RuledFeature feature) {
+				changed[0] |= writeKeys(feature, ecore, keys, gone);
+			}
 			String place = place(ruled);
 			boolean onClass = RuleDetails.isOnClass(ruled);
 			Content content = Content.of(ruled);
@@ -278,7 +297,7 @@ public final class RulesResource extends ResourceImpl {
 				Map<String, String> after = RuleDetails.write(onClass, content, before);
 				changes.put(place, after);
 				if (after != before) {
-					set(element, after);
+					set(element, ModelRules.SOURCE, after);
 					changed[0] = true;
 				}
 			} else {
@@ -286,7 +305,7 @@ public final class RulesResource extends ResourceImpl {
 			}
 		});
 		if (!gone.isEmpty()) {
-			throw new IOException(getURI().lastSegment() + " no longer has " + String.join(" and ", gone)
+			throw new IOException(getURI().lastSegment() + " no longer has " + String.join(" and ", new LinkedHashSet<>(gone))
 					+ ", whose rules were changed here.");
 		}
 		byte[] written = now;
@@ -298,7 +317,34 @@ public final class RulesResource extends ResourceImpl {
 			ecore.save(out, options);
 			written = before.keepIn(out.toByteArray(), EcorePackage.eINSTANCE);
 		}
-		return new Written(written, now, changes);
+		return new Written(written, now, changes, keys);
+	}
+
+	/** Writes a changed key policy into the model as it is in the file now, and says whether that changed the model. */
+	private boolean writeKeys(RuledFeature ruled, Resource ecore, Map<String, Declared> changes, List<String> gone) {
+		String place = place(ruled);
+		Declared known = baseKeys.getOrDefault(place, Declared.NOTHING);
+		if (KeyDetails.write(ruled.getKeyPolicy(), known).equals(known)) {
+			return false;
+		}
+		if (!(ecore.getEObject(place) instanceof EReference reference)) {
+			gone.add(nameOf(ruled.getElement()));
+			return false;
+		}
+		Declared before = KeyDetails.of(reference);
+		Declared after = KeyDetails.write(ruled.getKeyPolicy(), before);
+		if (!after.eKeys().equals(before.eKeys())) {
+			List<EAttribute> eKeys = KeyDetails.attributes(after.eKeys(), reference);
+			if (eKeys == null) {
+				gone.add("an attribute " + String.join(" or ", after.eKeys()) + " for " + nameOf(reference));
+				return false;
+			}
+			reference.getEKeys().clear();
+			reference.getEKeys().addAll(eKeys);
+		}
+		set(reference, EDocumentKeyPolicies.ANNOTATION, after.details());
+		changes.put(place, after);
+		return !after.equals(before);
 	}
 
 	static String nameOf(ENamedElement element) {
@@ -307,11 +353,14 @@ public final class RulesResource extends ResourceImpl {
 				: element.getName();
 	}
 
-	private static void set(ENamedElement element, Map<String, String> details) {
-		EAnnotation annotation = element.getEAnnotation(ModelRules.SOURCE);
+	private static void set(ENamedElement element, String source, Map<String, String> details) {
+		EAnnotation annotation = element.getEAnnotation(source);
 		if (annotation == null) {
+			if (details.isEmpty()) {
+				return;
+			}
 			annotation = EcoreFactory.eINSTANCE.createEAnnotation();
-			annotation.setSource(ModelRules.SOURCE);
+			annotation.setSource(source);
 			element.getEAnnotations().add(annotation);
 		}
 		annotation.getDetails().clear();
