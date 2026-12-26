@@ -12,6 +12,8 @@ Require-Bundle: com.humanfactor.emf.vernacular.vellum,
  org.eclipse.ui,
  com.humanfactor.emf.vernacular.validation.tests,
  com.humanfactor.emf.bindery.engine.xmi,
+ com.humanfactor.emf.repository-core,
+ com.humanfactor.emf.repository-client,
  com.humanfactor.emf.repository-server,
  org.eclipse.emf.edit
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",

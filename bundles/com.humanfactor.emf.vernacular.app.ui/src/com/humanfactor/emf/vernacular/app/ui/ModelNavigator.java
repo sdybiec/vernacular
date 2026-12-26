@@ -425,9 +425,10 @@ public abstract class ModelNavigator extends ViewPart
 			Tab showing = state == null ? null : state.tab();
 			if (state != null) {
 				List<Object> expanded = new ArrayList<>(state.expanded());
-				if (document != null && showing != null && !showing.showsRoot()) {
+				EObject root = document == null ? null : getNavigatedRoot();
+				if (root != null && showing != null && !showing.showsRoot()) {
 					// If the tabs show the root now, it opens on what they showed before.
-					expanded.add(getNavigatedRoot());
+					expanded.add(root);
 				}
 				for (TreeViewer viewer : viewers) {
 					viewer.setExpandedElements(expanded.toArray());

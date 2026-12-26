@@ -22,6 +22,7 @@ import org.eclipse.core.runtime.IExtensionRegistry;
 import org.eclipse.core.runtime.RegistryFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.Monitor;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
 
@@ -181,6 +182,16 @@ public final class OfflineModels {
 	 * commits.
 	 */
 	public static Diagnostic sync(ModelDocument document) {
+		return sync(document, null);
+	}
+
+	/**
+	 * Sync, as {@link #sync(ModelDocument)}, asking {@code monitor} whether to
+	 * give up while another user is syncing. Given up, it fails with the
+	 * error it was waiting on, such as EDOC-707, and this user's changes stay
+	 * to be committed.
+	 */
+	public static Diagnostic sync(ModelDocument document, Monitor monitor) {
 		OfflineEngine engine = engine(document);
 		if (engine == null) {
 			return notOffline();
@@ -189,7 +200,7 @@ public final class OfflineModels {
 		if (saved.getSeverity() >= Diagnostic.ERROR) {
 			return saved;
 		}
-		Diagnostic synced = document.bringIn(open -> engine.sync(open, options(document)));
+		Diagnostic synced = document.bringIn(open -> engine.sync(open, options(document), monitor));
 		return synced.getSeverity() >= Diagnostic.ERROR ? synced : saved;
 	}
 

@@ -587,7 +587,7 @@ Goal: find two objects with the same business key when people work at once, and 
 
 | | |
 |---|---|
-| ⬜ | Loose ends: the navigator when model files reload, and a waiting dialog with Cancel for Sync |
+| ✅ | Loose ends: the navigator when model files reload, and a waiting dialog with Cancel for Sync |
 | ⬜ | Access to a stored document, on Vellum and EMFStore, with the Bindery pin move it needs |
 | ⬜ | Vellum: a merge lets its caller say which keyed lists it asks about |
 | ⬜ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
