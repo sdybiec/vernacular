@@ -9,5 +9,5 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.emfstore
 Require-Bundle: com.humanfactor.emf.vernacular.app;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.bindery.engine.emfstore;visibility:=reexport,
- org.eclipse.emf.emfstore.migration.cambium;bundle-version="[2.2.0,3.0.0)"
+ org.eclipse.emf.emfstore.migration.cambium;bundle-version="[2.3.0,3.0.0)"
 Export-Package: com.humanfactor.emf.vernacular.emfstore;version="0.1.0"

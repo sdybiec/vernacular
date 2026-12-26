@@ -24,7 +24,7 @@ built and tested with:
 
 | Bundles | Project | Provider | License |
 |---|---|---|---|
-| `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
+| `com.humanfactor.emf.bindery.core`, `com.humanfactor.emf.bindery.keys`, `com.humanfactor.emf.bindery.engine.xmi`, `com.humanfactor.emf.bindery.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
 | `com.humanfactor.emf.emodel`, `com.humanfactor.emf.emodel.partitioning`, `com.humanfactor.emf.emodel.evolutionbuilder` | Cambium 2.3.2 | Human Factor | EPL-2.0 |
 | `com.humanfactor.emf.partitioning` | Tessera 2.6.0 | Human Factor | EPL-2.0 |
 
@@ -46,11 +46,11 @@ ships these:
 | Bundles | Project | Provider | License |
 |---|---|---|---|
 | `com.humanfactor.emf.bindery.engine.vellum`, `com.humanfactor.emf.bindery.engine.vellum.ui` | Bindery 0.1.0 | Bindery contributors | EPL-2.0 |
-| `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.6.0 (EMFStore-NG) | Human Factor | EPL-2.0 |
+| `com.humanfactor.emf.repository-core`, `com.humanfactor.emf.repository-client`, `com.humanfactor.emf.repository-clientkit`, `com.humanfactor.emf.repository-clientkit-emf`, `com.vellum.ui.host` | Vellum 1.7.0 (EMFStore-NG) | Human Factor | EPL-2.0 |
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
 ships these. EMFStore's client and its Cambium migrator aren't shipped: they install from the site of the EMFStore fork Bindery uses
-(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.2.0/`), which the repository references, under their
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.3.0/`), which the repository references, under their
 own licenses.
 
 | Bundles | Project | Provider | License |
