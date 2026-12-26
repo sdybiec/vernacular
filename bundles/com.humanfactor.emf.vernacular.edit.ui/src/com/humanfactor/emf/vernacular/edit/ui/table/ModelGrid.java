@@ -286,7 +286,7 @@ public class ModelGrid {
 	private void createColumn(Column column, GridColumnGroup gridGroup, ColumnGroup group) {
 		GridColumn gridColumn = gridGroup == null ? new GridColumn(viewer.getGrid(), SWT.NONE)
 				: new GridColumn(gridGroup, SWT.NONE);
-		gridColumn.setWidth(column.isLabel() ? 200 : 120);
+		gridColumn.setWidth(column.width() > 0 ? column.width() : column.isLabel() ? 200 : 120);
 		gridColumn.setMoveable(true);
 		gridColumn.setAlignment(column.alignment());
 		if (group != null) {
@@ -412,8 +412,8 @@ public class ModelGrid {
 	// Fitting the columns
 
 	/**
-	 * Fits every column to its header and cells, including those the user
-	 * resized, and goes on fitting them as the model changes.
+	 * Fits every column to its header and cells, or gives it the width it declares,
+	 * including those the user resized, and goes on fitting them as the model changes.
 	 */
 	public void packColumns() {
 		sized.clear();
@@ -421,7 +421,8 @@ public class ModelGrid {
 	}
 
 	/**
-	 * Fits the columns the user hasn't resized to their headers and cells, and
+	 * Fits the columns the user hasn't resized to their headers and cells, or gives
+	 * them the widths they declare, and
 	 * widens a group's last shown column if its header needs more room.
 	 */
 	private void autoPack() {
@@ -430,8 +431,13 @@ public class ModelGrid {
 			return;
 		}
 		for (int i = 0; i < columns.size(); i++) {
-			if (!sized.contains(columns.get(i))) {
-				gridColumns.get(i).pack();
+			Column column = columns.get(i);
+			if (!sized.contains(column)) {
+				if (column.width() > 0) {
+					gridColumns.get(i).setWidth(column.width());
+				} else {
+					gridColumns.get(i).pack();
+				}
 			}
 		}
 		GC gc = new GC(grid);

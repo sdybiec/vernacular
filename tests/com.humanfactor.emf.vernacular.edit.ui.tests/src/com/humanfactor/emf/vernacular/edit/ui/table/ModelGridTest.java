@@ -442,6 +442,20 @@ class ModelGridTest {
 	}
 
 	@Test
+	void aColumnWithAWidthIsNotFitted() {
+		ModelGrid grid = new ModelGrid(shell, domain, factory, List.of(Column.label(), Column.of(m.bookPages).withWidth(222)));
+		grid.setInput(library, m.libraryBooks);
+		Column pages = grid.getColumns().get(1);
+		assertEquals(222, grid.getGridColumn(pages).getWidth());
+		grid.getGridColumn(pages).setWidth(50);
+		grid.packColumns();
+		assertEquals(222, grid.getGridColumn(pages).getWidth());
+		DialogSettings settings = new DialogSettings("grid");
+		grid.saveState(settings);
+		assertEquals(0, settings.getArray("widths").length, "the user gave it none");
+	}
+
+	@Test
 	void selectingARowSelectsItsObject() {
 		ModelGrid grid = grid();
 		shell.open();

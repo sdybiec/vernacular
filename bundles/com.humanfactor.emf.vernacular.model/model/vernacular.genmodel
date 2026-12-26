@@ -15,6 +15,12 @@
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomLeft"/>
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//Corner/bottomRight"/>
     </genEnums>
+    <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//ColumnAlignment">
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ColumnAlignment/auto"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ColumnAlignment/left"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ColumnAlignment/center"/>
+      <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//ColumnAlignment/right"/>
+    </genEnums>
     <genEnums typeSafeEnumCompatible="false" ecoreEnum="vernacular.ecore#//PreferenceKind">
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/boolean"/>
       <genEnumLiterals ecoreEnumLiteral="vernacular.ecore#//PreferenceKind/string"/>
@@ -160,7 +166,10 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NavigatorTab/references"/>
       <genFeatures notify="false" createChild="false" propertySortChoices="true" ecoreFeature="ecore:EReference vernacular.ecore#//NavigatorTab/targets"/>
     </genClasses>
-    <genClasses image="false" ecoreClass="vernacular.ecore#//Column"/>
+    <genClasses image="false" ecoreClass="vernacular.ecore#//Column">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Column/width"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//Column/alignment"/>
+    </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//LabelColumn"/>
     <genClasses ecoreClass="vernacular.ecore#//FeatureColumn">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeatureColumn/feature"/>

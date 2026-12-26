@@ -254,6 +254,28 @@ class ModelTreeTableTest {
 	}
 
 	@Test
+	void aDeclaredWidthHoldsUntilTheUserGivesTheColumnAnother() {
+		ModelTreeTable table = new ModelTreeTable(shell, domain, factory, List.of(Column.label(), Column.of(m.bookPages).withWidth(60).withAlignment(SWT.RIGHT)));
+		assertEquals(60, table.getTreeColumn(table.getColumns().get(1)).getWidth());
+		assertEquals(SWT.RIGHT, table.getTreeColumn(table.getColumns().get(1)).getAlignment());
+		DialogSettings untouched = new DialogSettings("table");
+		table.saveState(untouched);
+		assertEquals(0, untouched.getArray("widths").length, "nothing the user did");
+
+		List<Column> wider = List.of(Column.label().withWidth(300), Column.of(m.bookPages).withWidth(90));
+		table.setColumns(wider);
+		assertEquals(90, table.getTreeColumn(wider.get(1)).getWidth(), "the file changed");
+		table.getTreeColumn(wider.get(1)).setWidth(77);
+		DialogSettings settings = new DialogSettings("table");
+		table.saveState(settings);
+		assertEquals(List.of("pages:77"), List.of(settings.getArray("widths")));
+		List<Column> again = List.of(Column.label().withWidth(320), Column.of(m.bookPages).withWidth(100));
+		table.setColumns(again);
+		assertEquals(320, table.getTreeColumn(again.get(0)).getWidth());
+		assertEquals(77, table.getTreeColumn(again.get(1)).getWidth(), "the user's comes first");
+	}
+
+	@Test
 	void savesAndRestoresTheLayout() {
 		ModelTreeTable tree = tree();
 		Column pages = column(tree.getColumns(), "pages");

@@ -1402,13 +1402,31 @@ public interface VernacularPackage extends EPackage {
 	int COLUMN = 18;
 
 	/**
+	 * The feature id for the '<em><b>Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int COLUMN__WIDTH = 0;
+
+	/**
+	 * The feature id for the '<em><b>Alignment</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int COLUMN__ALIGNMENT = 1;
+
+	/**
 	 * The number of structural features of the '<em>Column</em>' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int COLUMN_FEATURE_COUNT = 0;
+	int COLUMN_FEATURE_COUNT = 2;
 
 	/**
 	 * The number of operations of the '<em>Column</em>' class.
@@ -1428,6 +1446,24 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	int LABEL_COLUMN = 19;
+
+	/**
+	 * The feature id for the '<em><b>Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LABEL_COLUMN__WIDTH = COLUMN__WIDTH;
+
+	/**
+	 * The feature id for the '<em><b>Alignment</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int LABEL_COLUMN__ALIGNMENT = COLUMN__ALIGNMENT;
 
 	/**
 	 * The number of structural features of the '<em>Label Column</em>' class.
@@ -1456,6 +1492,24 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	int FEATURE_COLUMN = 20;
+
+	/**
+	 * The feature id for the '<em><b>Width</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN__WIDTH = COLUMN__WIDTH;
+
+	/**
+	 * The feature id for the '<em><b>Alignment</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_COLUMN__ALIGNMENT = COLUMN__ALIGNMENT;
 
 	/**
 	 * The feature id for the '<em><b>Feature</b></em>' attribute.
@@ -2995,6 +3049,16 @@ public interface VernacularPackage extends EPackage {
 
 
 	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ColumnAlignment <em>Column Alignment</em>}' enum.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.ColumnAlignment
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getColumnAlignment()
+	 * @generated
+	 */
+	int COLUMN_ALIGNMENT = 44;
+
+	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.PreferenceKind <em>Preference Kind</em>}' enum.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -3002,7 +3066,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 44;
+	int PREFERENCE_KIND = 45;
 
 
 	/**
@@ -3013,7 +3077,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
 	 * @generated
 	 */
-	int DIAGRAM_LAYOUT = 45;
+	int DIAGRAM_LAYOUT = 46;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
@@ -3023,7 +3087,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
 	 * @generated
 	 */
-	int NODE_SHAPE = 46;
+	int NODE_SHAPE = 47;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.LineStyle <em>Line Style</em>}' enum.
@@ -3033,7 +3097,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
 	 * @generated
 	 */
-	int LINE_STYLE = 47;
+	int LINE_STYLE = 48;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
@@ -3043,7 +3107,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
 	 * @generated
 	 */
-	int ARROW_STYLE = 48;
+	int ARROW_STYLE = 49;
 
 
 	/**
@@ -3054,7 +3118,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconShape()
 	 * @generated
 	 */
-	int ICON_SHAPE = 49;
+	int ICON_SHAPE = 50;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}' enum.
@@ -3064,7 +3128,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureFont()
 	 * @generated
 	 */
-	int FIGURE_FONT = 50;
+	int FIGURE_FONT = 51;
 
 
 	/**
@@ -4015,6 +4079,28 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EClass getColumn();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.Column#getWidth <em>Width</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Width</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.Column#getWidth()
+	 * @see #getColumn()
+	 * @generated
+	 */
+	EAttribute getColumn_Width();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.Column#getAlignment <em>Alignment</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Alignment</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.Column#getAlignment()
+	 * @see #getColumn()
+	 * @generated
+	 */
+	EAttribute getColumn_Alignment();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.LabelColumn <em>Label Column</em>}'.
@@ -5356,6 +5442,16 @@ public interface VernacularPackage extends EPackage {
 	EEnum getCorner();
 
 	/**
+	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.model.ColumnAlignment <em>Column Alignment</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for enum '<em>Column Alignment</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ColumnAlignment
+	 * @generated
+	 */
+	EEnum getColumnAlignment();
+
+	/**
 	 * Returns the meta object for enum '{@link com.humanfactor.emf.vernacular.model.PreferenceKind <em>Preference Kind</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -6189,6 +6285,22 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EClass COLUMN = eINSTANCE.getColumn();
+
+		/**
+		 * The meta object literal for the '<em><b>Width</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute COLUMN__WIDTH = eINSTANCE.getColumn_Width();
+
+		/**
+		 * The meta object literal for the '<em><b>Alignment</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute COLUMN__ALIGNMENT = eINSTANCE.getColumn_Alignment();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.LabelColumnImpl <em>Label Column</em>}' class.
@@ -7231,6 +7343,16 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EEnum CORNER = eINSTANCE.getCorner();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.ColumnAlignment <em>Column Alignment</em>}' enum.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.ColumnAlignment
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getColumnAlignment()
+		 * @generated
+		 */
+		EEnum COLUMN_ALIGNMENT = eINSTANCE.getColumnAlignment();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.PreferenceKind <em>Preference Kind</em>}' enum.

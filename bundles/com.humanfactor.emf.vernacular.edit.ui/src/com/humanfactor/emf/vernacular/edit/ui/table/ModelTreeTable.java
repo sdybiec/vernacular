@@ -152,7 +152,8 @@ public class ModelTreeTable {
 	private void createColumn(Column column) {
 		TreeViewerColumn viewerColumn = new TreeViewerColumn(viewer, SWT.NONE);
 		TreeColumn treeColumn = viewerColumn.getColumn();
-		treeColumn.setWidth(column.isLabel() ? 240 : 120);
+		treeColumn.setWidth(column.width() > 0 ? column.width() : column.isLabel() ? 240 : 120);
+		treeColumn.setData(WIDTHS, treeColumn.getWidth());
 		treeColumn.setMoveable(true);
 		if (!treeColumns.isEmpty()) {
 			// The first column holds the tree, which stays left-aligned.
@@ -188,8 +189,8 @@ public class ModelTreeTable {
 
 	/**
 	 * Shows other columns from now on, such as after the model's files changed.
-	 * Columns with the same ids keep their widths and the sort order, and any
-	 * order the user moved them into.
+	 * Columns with the same ids keep the sort order, and any widths and order that
+	 * the user gave them.
 	 */
 	public void setColumns(List<Column> newColumns) {
 		if (newColumns.isEmpty()) {
@@ -349,13 +350,20 @@ public class ModelTreeTable {
 
 	// Saving the layout
 
-	/** Saves the column widths, their order and the sort order. */
+	/**
+	 * Saves the widths that the user gave columns, the columns' order and the sort
+	 * order. A column whose width is as declared goes on having the declared one.
+	 */
 	public void saveState(IDialogSettings settings) {
-		String[] widths = new String[columns.size()];
+		List<String> widths = new ArrayList<>();
 		for (int i = 0; i < columns.size(); i++) {
-			widths[i] = columns.get(i).id() + ":" + treeColumns.get(i).getWidth();
+			int width = treeColumns.get(i).getWidth();
+			if (!Integer.valueOf(width).equals(treeColumns.get(i).getData(WIDTHS))
+					&& !StretchedColumn.is(viewer.getTree(), i)) {
+				widths.add(columns.get(i).id() + ":" + width);
+			}
 		}
-		settings.put(WIDTHS, widths);
+		settings.put(WIDTHS, widths.toArray(String[]::new));
 		int[] order = viewer.getTree().getColumnOrder();
 		String[] ids = new String[order.length];
 		for (int i = 0; i < order.length; i++) {

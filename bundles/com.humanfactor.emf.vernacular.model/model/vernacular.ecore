@@ -439,7 +439,27 @@
       <eAnnotations source="http://www.humanfactor.com/vernacular/behavior"/>
     </eStructuralFeatures>
   </eClassifiers>
-  <eClassifiers xsi:type="ecore:EClass" name="Column" abstract="true"/>
+  <eClassifiers xsi:type="ecore:EClass" name="Column" abstract="true">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="width" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="How wide the column is at first, in pixels, or 0 for the usual width. A width that the user gives it comes first."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="alignment" eType="#//ColumnAlignment">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="How the column&apos;s header and cells are aligned. The first column of a tree-table holds the tree and stays left-aligned."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EEnum" name="ColumnAlignment">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="How a column&apos;s cells are aligned: auto is left, except that browsers align numbers right."/>
+    </eAnnotations>
+    <eLiterals name="auto"/>
+    <eLiterals name="left" value="1"/>
+    <eLiterals name="center" value="2"/>
+    <eLiterals name="right" value="3"/>
+  </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="LabelColumn" eSuperTypes="#//Column"/>
   <eClassifiers xsi:type="ecore:EClass" name="FeatureColumn" eSuperTypes="#//Column">
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="feature" lowerBound="1"

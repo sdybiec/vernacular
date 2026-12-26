@@ -118,7 +118,15 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
       table.append(el("caption", {}, this.#caption));
     }
     const head = el("tr", { role: "row" });
-    columns.forEach((column) => head.append(el("th", { role: "columnheader", scope: "col" }, columnHeader(column, type, model.presentation))));
+    columns.forEach((column) => {
+      const th = el("th", { role: "columnheader", scope: "col" }, columnHeader(column, type, model.presentation));
+      shape(th, column);
+      head.append(th);
+    });
+    if (columns.every((column) => column.width !== undefined)) {
+      // Filling the page would make the columns wider than they say.
+      table.style.width = "auto";
+    }
     table.append(el("thead", {}, head));
     const body = el("tbody");
     this.#rows.forEach((row, r) => {
@@ -128,6 +136,7 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
       columns.forEach((column, c) => {
         const focusable = r === this.#row && c === this.#column;
         const td = el("td", { role: "gridcell", tabindex: focusable ? 0 : -1, "data-column": c });
+        shape(td, column);
         const editing = this.#editing;
         if (editing !== null && editing.row === r && editing.column === c) {
           td.classList.add("editing");
@@ -153,7 +162,7 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
         } else {
           const text = cellText(column, row, model.presentation);
           td.textContent = text;
-          if (text !== "" && /^-?[\d.,]+$/.test(text)) {
+          if (column.alignment === undefined && text !== "" && /^-?[\d.,]+$/.test(text)) {
             td.classList.add("number");
           }
         }
@@ -390,6 +399,17 @@ td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
     event.preventDefault();
     this.render();
     this.#focusCell();
+  }
+}
+
+/** Gives a header or cell its column's width and alignment, cutting off what doesn't fit. */
+function shape(cell: HTMLElement, column: Column): void {
+  if (column.alignment !== undefined) {
+    cell.style.textAlign = column.alignment;
+  }
+  if (column.width !== undefined) {
+    const width = `${column.width}px`;
+    Object.assign(cell.style, { boxSizing: "border-box", width, minWidth: width, maxWidth: width, overflow: "hidden", textOverflow: "ellipsis" });
   }
 }
 

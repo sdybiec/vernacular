@@ -218,5 +218,6 @@ test("columns come from the file, else the defaults, with headers and cell texts
   const [, path] = parseColumns(book, "label, author.name");
   assert.equal(columnHeader(path, book, presentation), "Author Name");
   assert.equal(cellText(path, emma, presentation), "Austen");
+  assert.equal(path.width, undefined);
   assert.throws(() => parseColumns(book, "titel"), /Book has no feature 'titel' for a column/);
 });

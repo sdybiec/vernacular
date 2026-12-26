@@ -30,6 +30,7 @@ import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
+import com.humanfactor.emf.vernacular.model.ColumnAlignment;
 import com.humanfactor.emf.vernacular.model.Corner;
 import com.humanfactor.emf.vernacular.model.DecoratorSettings;
 import com.humanfactor.emf.vernacular.model.DiagramLayout;
@@ -385,6 +386,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EEnum cornerEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum columnAlignmentEEnum = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -1373,6 +1381,26 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EClass getColumn() {
 		return columnEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getColumn_Width() {
+		return (EAttribute)columnEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getColumn_Alignment() {
+		return (EAttribute)columnEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -2621,6 +2649,16 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EEnum getColumnAlignment() {
+		return columnAlignmentEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EEnum getPreferenceKind() {
 		return preferenceKindEEnum;
 	}
@@ -2820,6 +2858,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(navigatorTabEClass, NAVIGATOR_TAB__TARGETS);
 
 		columnEClass = createEClass(COLUMN);
+		createEAttribute(columnEClass, COLUMN__WIDTH);
+		createEAttribute(columnEClass, COLUMN__ALIGNMENT);
 
 		labelColumnEClass = createEClass(LABEL_COLUMN);
 
@@ -2970,6 +3010,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		// Create enums
 		cornerEEnum = createEEnum(CORNER);
+		columnAlignmentEEnum = createEEnum(COLUMN_ALIGNMENT);
 		preferenceKindEEnum = createEEnum(PREFERENCE_KIND);
 		diagramLayoutEEnum = createEEnum(DIAGRAM_LAYOUT);
 		nodeShapeEEnum = createEEnum(NODE_SHAPE);
@@ -3131,6 +3172,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getNavigatorTab_Targets(), ecorePackage.getEReference(), null, "targets", null, 0, -1, NavigatorTab.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(columnEClass, Column.class, "Column", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getColumn_Width(), ecorePackage.getEInt(), "width", null, 0, 1, Column.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getColumn_Alignment(), this.getColumnAlignment(), "alignment", null, 0, 1, Column.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(labelColumnEClass, LabelColumn.class, "LabelColumn", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 
@@ -3285,6 +3328,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		addEEnumLiteral(cornerEEnum, Corner.TOP_RIGHT);
 		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_LEFT);
 		addEEnumLiteral(cornerEEnum, Corner.BOTTOM_RIGHT);
+
+		initEEnum(columnAlignmentEEnum, ColumnAlignment.class, "ColumnAlignment");
+		addEEnumLiteral(columnAlignmentEEnum, ColumnAlignment.AUTO);
+		addEEnumLiteral(columnAlignmentEEnum, ColumnAlignment.LEFT);
+		addEEnumLiteral(columnAlignmentEEnum, ColumnAlignment.CENTER);
+		addEEnumLiteral(columnAlignmentEEnum, ColumnAlignment.RIGHT);
 
 		initEEnum(preferenceKindEEnum, PreferenceKind.class, "PreferenceKind");
 		addEEnumLiteral(preferenceKindEEnum, PreferenceKind.BOOLEAN);
@@ -3811,6 +3860,24 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "The references the tab names, found by their names and set by writing them. Names that aren\'t found are left out, and kept when this is set."
+		   });
+		addAnnotation
+		  (getColumn_Width(),
+		   source,
+		   new String[] {
+			   "documentation", "How wide the column is at first, in pixels, or 0 for the usual width. A width that the user gives it comes first."
+		   });
+		addAnnotation
+		  (getColumn_Alignment(),
+		   source,
+		   new String[] {
+			   "documentation", "How the column\'s header and cells are aligned. The first column of a tree-table holds the tree and stays left-aligned."
+		   });
+		addAnnotation
+		  (columnAlignmentEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "How a column\'s cells are aligned: auto is left, except that browsers align numbers right."
 		   });
 		addAnnotation
 		  (getFeatureColumn_Target(),

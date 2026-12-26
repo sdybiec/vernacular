@@ -51,6 +51,24 @@ test("labels, columns, tabs and the form follow the model file", async () => {
   assert.equal(await pages.nth(2).getAttribute("aria-selected"), "true", "the page that was showing");
 });
 
+test("columns have the widths and alignments the file gives them", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  const headers = page.locator("vn-table").getByRole("columnheader");
+  await headers.first().waitFor();
+  const look = (index: number) => headers.nth(index).evaluate((th) => {
+    const cell = th.closest("table")!.querySelector(`tbody [data-column="${(th as HTMLTableCellElement).cellIndex}"]`)!;
+    return [th.getBoundingClientRect().width, getComputedStyle(cell).textAlign];
+  });
+  assert.equal((await look(2))[1], "right", "numbers, unless the file says otherwise");
+  assert.deepEqual(await change(page, ['<columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="isbn" width="222" alignment="center"/>'],
+    ['<columns xsi:type="vernacular:FeatureColumn" feature="pages"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="pages" alignment="left"/>']), []);
+  await page.locator('vn-table th[style*="222px"]').waitFor();
+  assert.deepEqual(await look(1), [222, "center"]);
+  assert.equal((await look(2))[1], "left");
+});
+
 test("a mistake costs only the setting it is in", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();

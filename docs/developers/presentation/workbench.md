@@ -146,6 +146,28 @@ a list you add to the model is under **Not in a Tab**. **Reset to Default** remo
 
 Filters and partitions that the application's code provides aren't shown, since no code runs.
 
+## The table designer
+
+The **Vernacular Tables** view arranges the columns of a class's [tables](tables.md) in the model file you edited last.
+
+![The table designer, with Librarian's books](../../guide/images/table-designer.png)
+
+Choose a class at the top, or select it in the editor. **Table** shows a table that lists its objects, and **Tree-table** shows what
+is below one of them. The rows are made up. **Open Document...** in the view's menu shows one of the application's documents instead.
+
+- **Drag** a header to move its column, and a header's edge to set its width. **Usual Width** takes the width away again.
+- Drag a feature from **Not Shown** onto the table to give it a column. Drag a column onto **Not Shown** to remove it.
+- **Add**, **Move Left**, **Move Right** and **Delete** do the same without dragging.
+- Click a header to select its column, and set its feature, width and alignment on the right. A feature can be a path, such as
+  `author.name`, which is completed as you type.
+- **New Column** adds a column whose path you then type. **New Label Column** adds the objects' labels and icons.
+
+Each change can be undone, and the preview shows it at once. The first change to a class without columns writes those it shows to the
+file, and **Reset to Default** removes them again. If the columns are a superclass's, the view asks whether to change them there or in a
+copy.
+
+A column with a mistake is only in the list. Columns that the application's code adds or computes aren't shown, since no code runs.
+
 ## The label composer
 
 **...** beside a [label, tooltip](labels.md) or [group label](grouping.md) opens a dialog that shows the text as the application will,

@@ -124,7 +124,8 @@ public class ModelTable {
 	private void createColumn(Column column) {
 		TableViewerColumn viewerColumn = new TableViewerColumn(viewer, SWT.NONE);
 		TableColumn tableColumn = viewerColumn.getColumn();
-		tableColumn.setWidth(column.isLabel() ? 200 : 120);
+		tableColumn.setWidth(column.width() > 0 ? column.width() : column.isLabel() ? 200 : 120);
+		tableColumn.setData(WIDTHS, tableColumn.getWidth());
 		tableColumn.setMoveable(true);
 		tableColumn.setAlignment(column.alignment());
 		tableColumn.addListener(SWT.Selection, e -> sortBy(column));
@@ -178,8 +179,8 @@ public class ModelTable {
 
 	/**
 	 * Shows other columns from now on, such as after the model's files changed.
-	 * Columns with the same ids keep their widths and the sort order, and any
-	 * order the user moved them into.
+	 * Columns with the same ids keep the sort order, and any widths and order that
+	 * the user gave them.
 	 */
 	public void setColumns(List<Column> newColumns) {
 		DialogSettings state = new DialogSettings("columns");
@@ -324,14 +325,20 @@ public class ModelTable {
 
 	// Saving the layout
 
-	/** Saves the column widths, their order and the sort order. */
+	/**
+	 * Saves the widths that the user gave columns, the columns' order and the sort
+	 * order. A column whose width is as declared goes on having the declared one.
+	 */
 	public void saveState(IDialogSettings settings) {
 		Table table = viewer.getTable();
-		String[] widths = new String[columns.size()];
+		List<String> widths = new ArrayList<>();
 		for (int i = 0; i < columns.size(); i++) {
-			widths[i] = columns.get(i).id() + ":" + tableColumns.get(i).getWidth();
+			int width = tableColumns.get(i).getWidth();
+			if (!Integer.valueOf(width).equals(tableColumns.get(i).getData(WIDTHS)) && !StretchedColumn.is(table, i)) {
+				widths.add(columns.get(i).id() + ":" + width);
+			}
 		}
-		settings.put(WIDTHS, widths);
+		settings.put(WIDTHS, widths.toArray(String[]::new));
 		int[] order = table.getColumnOrder();
 		String[] ids = new String[order.length];
 		for (int i = 0; i < order.length; i++) {

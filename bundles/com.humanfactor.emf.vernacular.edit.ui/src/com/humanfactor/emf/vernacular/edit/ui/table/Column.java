@@ -28,7 +28,8 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath;
  *
  * <p>
  * Any column can have a tooltip of its own, with {@link #withToolTip}, and
- * its cells can be centered or right-aligned, with {@link #withAlignment}.
+ * its cells can be centered or right-aligned, with {@link #withAlignment}, and
+ * it can have a width, with {@link #withWidth}.
  *
  * @param id       how the column is saved and named in a spec: {@code label},
  *                 the feature's name, or the path
@@ -40,9 +41,11 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath;
  *                 column then shows the rows' tooltips, and other columns none
  * @param alignment how the column's cells and header are aligned:
  *                  {@link SWT#LEFT}, {@link SWT#CENTER} or {@link SWT#RIGHT}
+ * @param width     the column's width until the user changes it, in points, or
+ *                  0 for the table's usual width
  */
 public record Column(String id, EStructuralFeature feature, ModelPath path, Computed computed,
-		Function<? super EObject, String> toolTip, int alignment) {
+		Function<? super EObject, String> toolTip, int alignment, int width) {
 
 	/** The label column's id. */
 	public static final String LABEL = "label";
@@ -78,6 +81,15 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 		if (alignment != SWT.LEFT && alignment != SWT.CENTER && alignment != SWT.RIGHT) {
 			throw new IllegalArgumentException("Not SWT.LEFT, SWT.CENTER or SWT.RIGHT: " + alignment);
 		}
+		if (width < 0) {
+			throw new IllegalArgumentException("A column's width can't be negative: " + width);
+		}
+	}
+
+	/** A column of the table's usual width. */
+	public Column(String id, EStructuralFeature feature, ModelPath path, Computed computed,
+			Function<? super EObject, String> toolTip, int alignment) {
+		this(id, feature, path, computed, toolTip, alignment, 0);
 	}
 
 	/** A left-aligned column. */
@@ -139,14 +151,14 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 	public Column withText(Function<Object, String> text) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), text, c.image(), c.edit(), c.paths()),
-				toolTip, alignment);
+				toolTip, alignment, width);
 	}
 
 	/** This computed column, with an icon in each cell. */
 	public Column withImage(Function<? super EObject, ?> image) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), c.text(), image, c.edit(), c.paths()),
-				toolTip, alignment);
+				toolTip, alignment, width);
 	}
 
 	/**
@@ -157,12 +169,12 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 	public Column withEdit(BiFunction<? super EObject, String, ? extends Command> edit) {
 		Computed c = requireComputed();
 		return new Column(id, null, null, new Computed(c.header(), c.value(), c.text(), c.image(), edit, c.paths()),
-				toolTip, alignment);
+				toolTip, alignment, width);
 	}
 
 	/** This column, with tooltips of its own; {@code null} from the function shows none. */
 	public Column withToolTip(Function<? super EObject, String> toolTip) {
-		return new Column(id, feature, path, computed, toolTip, alignment);
+		return new Column(id, feature, path, computed, toolTip, alignment, width);
 	}
 
 	/**
@@ -171,7 +183,16 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 	 * column, which holds the tree, stays left-aligned.
 	 */
 	public Column withAlignment(int alignment) {
-		return new Column(id, feature, path, computed, toolTip, alignment);
+		return new Column(id, feature, path, computed, toolTip, alignment, width);
+	}
+
+	/**
+	 * This column, with a width in points until the user changes it, or 0 for the
+	 * table's usual width. A {@link ModelGrid} doesn't fit a column with a width
+	 * to its cells.
+	 */
+	public Column withWidth(int width) {
+		return new Column(id, feature, path, computed, toolTip, alignment, width);
 	}
 
 	/** Whether this is the label column. */

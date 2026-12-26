@@ -19,7 +19,7 @@ import {
   type EStructuralFeature,
 } from "@emf-sapwood/core";
 import { items, presentationAnnotation } from "./annotations.ts";
-import { FileSettings, type ColumnSettings } from "./file.ts";
+import { type ColumnAlignment, FileSettings, type ColumnSettings } from "./file.ts";
 import { isEObject, isPath, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { descendants } from "./packages.ts";
@@ -44,6 +44,10 @@ export interface Column {
   readonly feature: EStructuralFeature | null;
   readonly path: ModelPath | null;
   readonly computed: ComputedColumn | null;
+  /** Its width in pixels, or none for what its cells need. */
+  readonly width?: number;
+  /** How its header and cells are aligned; by default left, but right for numbers. */
+  readonly alignment?: ColumnAlignment;
 }
 
 export const Column = {
@@ -258,15 +262,21 @@ export function parseTreeColumns(rootType: EClass, spec: string): Column[] {
 function fromFile(columns: readonly ColumnSettings[], rowClasses: readonly EClass[]): Column[] {
   const result: Column[] = [];
   for (const column of columns) {
+    let found: Column | undefined;
     if (column.kind === "label") {
-      result.push(Column.label());
+      found = Column.label();
     } else if (isPath(column.feature)) {
-      result.push(pathAmong(rowClasses, column.feature));
+      found = pathAmong(rowClasses, column.feature);
     } else {
       const feature = rowClasses.map((each) => each.getEStructuralFeature(column.feature)).find((each) => each !== null);
-      if (feature !== undefined) {
-        result.push(Column.of(feature));
-      }
+      found = feature === undefined ? undefined : Column.of(feature);
+    }
+    if (found !== undefined) {
+      result.push({
+        ...found,
+        ...(column.width > 0 ? { width: column.width } : {}),
+        ...(column.alignment !== "auto" ? { alignment: column.alignment } : {}),
+      });
     }
   }
   return result;

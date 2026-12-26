@@ -76,6 +76,13 @@
   <navigation name="ClassNavigation" groupReferences="true"/>
   <navigation name="ClassForms" groupReferences="true"/>
   <navigation name="ClassTables" groupReferences="true"/>
+  <forms name="FeatureColumn">
+    <form title="Column">
+      <features>feature</features>
+      <features>width</features>
+      <features>alignment</features>
+    </form>
+  </forms>
   <forms name="ClassEntry">
     <wizard title="Class">
       <features>target</features>
