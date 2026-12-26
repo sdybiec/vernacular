@@ -11,6 +11,8 @@ package com.humanfactor.emf.vernacular.cdo.ui;
 
 import java.util.Map;
 
+import org.eclipse.emf.common.util.Monitor;
+
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
 
 import com.humanfactor.emf.bindery.core.EDocument;
@@ -61,8 +63,8 @@ public final class CdoOffline implements OfflineEngine {
 	}
 
 	@Override
-	public void sync(EDocument document, Map<String, Object> options) throws EDocumentException {
-		((CdoDocument) document).sync(options, null);
+	public void sync(EDocument document, Map<String, Object> options, Monitor monitor) throws EDocumentException {
+		((CdoDocument) document).sync(options, monitor);
 	}
 
 	/** Opens in offline mode, checking the repository out into a local copy if there is none yet. */

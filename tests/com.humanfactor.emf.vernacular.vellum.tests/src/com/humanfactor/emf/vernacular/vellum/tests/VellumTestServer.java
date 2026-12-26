@@ -9,14 +9,20 @@
  */
 package com.humanfactor.emf.vernacular.vellum.tests;
 
+import java.net.http.HttpClient;
 import java.util.Map;
 import java.util.Set;
 
+import org.eclipse.emf.common.util.URI;
+
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentCredentialProvider;
+import com.humanfactor.emf.repository.api.LockToken;
+import com.humanfactor.emf.repository.security.Role;
 import com.humanfactor.emf.repository.launch.ServerLauncher;
+import com.humanfactor.emf.repository.transport.http.client.RepositoryHttpClient;
 
-/** EMFStore-NG's server, started in process with version events, signed in to as admin. */
+/** EMFStore-NG's server, started in process with version events, signed in to as admin. Lee is another user. */
 final class VellumTestServer {
 
 	private VellumTestServer() {
@@ -30,9 +36,25 @@ final class VellumTestServer {
 				none.httpProvider(), none.requestTimeoutMillis(), true, none.presenceEnabled(), none.presenceRelay(),
 				none.speculationEnabled(), none.allowedOrigins(), none.uiDir(), none.blobDir(), none.region(),
 				none.tenantRegions(), none.projectTenants(), none.operations());
-		return ServerLauncher.launch(new ServerLauncher.Config(0, 0, -1, null, null, null, Map.of("admin", "admin"),
-				Set.of("admin"), ServerLauncher.Config.Auth.memory(), null, null, 5, 4, null, null, null, null, null,
+		return ServerLauncher.launch(new ServerLauncher.Config(0, 0, -1, null, null, null,
+				Map.of("admin", "admin", "lee", "lee"), Set.of("admin"), ServerLauncher.Config.Auth.memory(), null, null, 5, 4, null, null, null, null, null,
 				null, 10, withEvents));
+	}
+
+	/** Holds a model's project as another user who is syncing does, until closed. */
+	static AutoCloseable hold(ServerLauncher.Node server, URI uri) {
+		String project = uri.segment(0);
+		signIn(server, "admin").grantRole(project, "lee", Role.WRITER);
+		RepositoryHttpClient other = signIn(server, "lee");
+		LockToken lock = other.acquireLock(project, "lee");
+		return () -> other.releaseLock(project, lock);
+	}
+
+	private static RepositoryHttpClient signIn(ServerLauncher.Node server, String account) {
+		RepositoryHttpClient client = new RepositoryHttpClient(
+				java.net.URI.create("http://localhost:" + server.repositoryPort()), HttpClient.newHttpClient());
+		client.login(account, account);
+		return client;
 	}
 
 	static EDocumentCredentialProvider admin() {

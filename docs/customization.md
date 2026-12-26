@@ -2583,11 +2583,11 @@ to the browser what it still lacks, business keys included.
 
 **Loose ends** come first:
 
-- **The navigator when model files reload.** For a document with no root yet, the navigator puts null among the nodes to
-  expand again, and logs an error. It leaves the root out then.
-- **Waiting for Sync.** Sync waits while another user syncs, for 30 seconds by default, and nothing says so. It shows
-  Bindery's waiting dialog, `EDocumentWaitMonitor`, after half a second, with Cancel. `OfflineEngine` gains a monitor for
-  it. A canceled Sync changes nothing.
+- **The navigator when model files reload** (built). For a document with no root yet, the navigator put null among the nodes to
+  expand again, logged an error and went back to its first tab. It leaves the root out now.
+- **Waiting for Sync** (built). Sync waits while another user syncs, for 30 seconds by default, and nothing said so. It shows
+  Bindery's waiting dialog, `EDocumentWaitMonitor`, after half a second, with Cancel. `OfflineEngine.sync` takes a monitor for
+  it. After Cancel, the user's changes are still to be committed. Other users' may have come in already, as when Sync fails.
 - **Who may use a document.** File > Access... lists who may read, change or administer a stored document, and lets an
   administrator change it, through Bindery's `EDocumentAdministration` (ADM-03). Vellum and EMFStore have it. Bindery
   doesn't on CDO, so the menu item isn't there. The server decides who may; a refusal is shown as it says it.

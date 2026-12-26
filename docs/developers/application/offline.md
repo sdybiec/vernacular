@@ -44,7 +44,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   Bindery's Vellum icons when its Vellum UI is installed, then **Resolve Conflicts...**. Each is enabled from the local copy's
   state: Commit while it has changes the server hasn't received, none of them while objects are
   in conflict. Update saves unsaved changes first, as Commit and Sync do. A Commit behind the
-  server (EDOC-703) says so; Sync brings their versions in and commits.
+  server (EDOC-703) says so; Sync brings their versions in and commits. While another user is syncing,
+  Sync waits its turn, and after half a second a dialog says so and offers Cancel, which leaves your
+  changes to be committed. `OfflineModels.sync(document, monitor)` asks a monitor of your own.
 - **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
   model on a server of any installed offline engine, which it checks out. `getShareAction()` and `getCheckoutAction()`
   are in no menu, for applications that turn off sharing on New or checking out on Open.

@@ -214,6 +214,15 @@ class LiveSettingsTest {
 	}
 
 	@Test
+	void theNavigatorsTabsFollowWithoutAModel() {
+		document.close();
+		navigation("Library").getTabs().get(0).setTitle("Authors");
+		apply();
+		assertEquals(List.of("Authors", "Holdings"), navigator.getTabs().stream().map(Tab::title).toList());
+		assertEquals("Holdings", navigator.getShowingTab().title(), "the tab that was showing");
+	}
+
+	@Test
 	void anOpenTableFollows() throws Exception {
 		ModelTableEditor editor = ModelTableEditor.open(page(), document, library, Library.LIBRARY_BOOKS);
 		var table = editor.getTable();

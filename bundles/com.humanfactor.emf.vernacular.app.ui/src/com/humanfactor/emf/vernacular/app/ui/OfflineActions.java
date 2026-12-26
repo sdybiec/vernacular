@@ -40,6 +40,7 @@ import com.humanfactor.emf.bindery.core.EDocumentConflicts;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
 
 /**
  * Shows local copies of models on a server in a Vernacular application,
@@ -79,6 +80,9 @@ public final class OfflineActions {
 
 	/** What the window title and status line say while the local copy is out of date. */
 	public static final String OUT_OF_DATE = "out of date";
+
+	/** What the dialog says while Sync waits for another user. */
+	static final String WAITING = "Waiting for another user to finish syncing...";
 
 	/** Each document's, while installed. */
 	private static final java.util.Map<ModelDocument, OfflineActions> installed = java.util.Collections
@@ -244,7 +248,7 @@ public final class OfflineActions {
 		return updateAction;
 	}
 
-	/** Sync: saves, updates, then commits. */
+	/** Sync: saves, updates, then commits. While another user is syncing, a dialog says so and offers Cancel. */
 	public IAction getSyncAction() {
 		return syncAction;
 	}
@@ -391,7 +395,20 @@ public final class OfflineActions {
 
 	private void sync() {
 		int before = asks;
-		incoming("Sync Failed", OfflineModels.sync(document), before);
+		Diagnostic synced;
+		boolean canceled;
+		// Closed before a conflict is asked about.
+		try (EDocumentWaitMonitor monitor = new EDocumentWaitMonitor(actions.getShellProvider().getShell(), WAITING)) {
+			synced = OfflineModels.sync(document, monitor);
+			canceled = monitor.wasCanceled();
+		}
+		if (canceled && (synced.getCode() == EDocumentError.BUSY.getNumber()
+				|| synced.getCode() == EDocumentError.OUT_OF_DATE.getNumber())) {
+			// The user gave up waiting: the changes stay to be committed, and there is nothing to tell.
+			refresh();
+			return;
+		}
+		incoming("Sync Failed", synced, before);
 	}
 
 	/** After Update or Sync: conflicts (EDOC-702) go to the conflict dialog, other failures are shown. */

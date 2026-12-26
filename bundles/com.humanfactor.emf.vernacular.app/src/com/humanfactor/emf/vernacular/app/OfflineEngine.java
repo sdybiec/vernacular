@@ -11,6 +11,8 @@ package com.humanfactor.emf.vernacular.app;
 
 import java.util.Map;
 
+import org.eclipse.emf.common.util.Monitor;
+
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.upgrade.IModelUpgrader;
@@ -52,8 +54,13 @@ public interface OfflineEngine {
 	/** Update: brings the server's newer versions into the local copy. */
 	void update(EDocument document, Map<String, Object> options) throws EDocumentException;
 
-	/** Sync: Update, then Commit. */
-	void sync(EDocument document, Map<String, Object> options) throws EDocumentException;
+	/**
+	 * Sync: Update, then Commit.
+	 *
+	 * @param monitor asked whether to give up while Sync waits for another user, or {@code null} to wait as long as
+	 *            Bindery's {@code EDocument.OPTION_SYNC_TIMEOUT} says
+	 */
+	void sync(EDocument document, Map<String, Object> options, Monitor monitor) throws EDocumentException;
 
 	/** Whether the engine can make models that aren't on the server yet, which {@link #share} then publishes. */
 	default boolean canShare() {

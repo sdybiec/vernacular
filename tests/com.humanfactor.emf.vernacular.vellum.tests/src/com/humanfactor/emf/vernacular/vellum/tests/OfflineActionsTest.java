@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
@@ -30,6 +31,14 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.dialogs.IDialogLabelKeys;
+import org.eclipse.jface.resource.JFaceResources;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -293,6 +302,60 @@ class OfflineActionsTest {
 		assertEquals("Amy", ann.eGet(M.personFirst));
 		assertEquals(31, ann.eGet(M.personAge));
 		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	@Test
+	void aSyncThatWaitsForAnotherUserCanBeCanceled() throws Exception {
+		EObject ann = shareAnn();
+		set(ann, M.personAge, 31);
+		drain();
+		Display display = Display.getDefault();
+		int shells = display.getShells().length;
+		List<Button> cancels = new ArrayList<>();
+		try (AutoCloseable held = VellumTestServer.hold(server, uri)) {
+			Runnable cancel = new Runnable() {
+				@Override
+				public void run() {
+					for (Shell shell : display.getShells()) {
+						if (find(shell, Label.class, "Waiting for another user to finish syncing...") != null) {
+							cancels.add(find(shell, Button.class, JFaceResources.getString(IDialogLabelKeys.CANCEL_LABEL_KEY)));
+						}
+					}
+					if (cancels.isEmpty()) {
+						display.timerExec(50, this);
+					} else {
+						cancels.get(0).notifyListeners(SWT.Selection, null);
+					}
+				}
+			};
+			display.timerExec(50, cancel);
+			offline.getSyncAction().run();
+		}
+		assertEquals(1, cancels.size(), "a dialog said so and offered Cancel");
+		assertEquals(shells, display.getShells().length, "the dialog closed");
+		assertEquals(List.of(), asked, "the user knows");
+		assertTrue(OfflineModels.isCommitNeeded(document), "the change is still to be sent");
+		assertTrue(offline.getSyncAction().isEnabled());
+
+		// Once the other user is done, it goes through without a dialog.
+		offline.getSyncAction().run();
+		assertEquals(List.of(), asked);
+		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	/** The label or button with a text in a dialog, or {@code null}. */
+	private static <C extends Control> C find(Composite parent, Class<C> type, String text) {
+		for (Control child : parent.getChildren()) {
+			String shown = child instanceof Label label ? label.getText() : child instanceof Button button ? button.getText() : null;
+			if (type.isInstance(child) && text.equals(shown)) {
+				return type.cast(child);
+			}
+			C nested = child instanceof Composite composite ? find(composite, type, text) : null;
+			if (nested != null) {
+				return nested;
+			}
+		}
+		return null;
 	}
 
 	@Test

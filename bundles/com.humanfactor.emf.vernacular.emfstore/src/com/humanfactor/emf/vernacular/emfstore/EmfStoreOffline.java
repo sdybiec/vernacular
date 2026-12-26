@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.emfstore;
 
 import java.util.Map;
 
+import org.eclipse.emf.common.util.Monitor;
 import org.eclipse.emf.emfstore.migration.cambium.CambiumUpgraders;
 
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
@@ -68,8 +69,8 @@ public final class EmfStoreOffline implements OfflineEngine {
 	}
 
 	@Override
-	public void sync(EDocument document, Map<String, Object> options) throws EDocumentException {
-		((EmfStoreDocument) document).sync(options, null);
+	public void sync(EDocument document, Map<String, Object> options, Monitor monitor) throws EDocumentException {
+		((EmfStoreDocument) document).sync(options, monitor);
 	}
 
 	@Override
