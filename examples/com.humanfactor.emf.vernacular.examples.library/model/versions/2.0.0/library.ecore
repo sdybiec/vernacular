@@ -11,6 +11,11 @@
         <details key="uniqueBy" value="title"/>
         <details key="message" value="{2} books are titled ''{1}''."/>
       </eAnnotations>
+      <eAnnotations source="http://humanfactor.com/emf/conflict">
+        <details key="key" value="isbn"/>
+        <details key="key.onDuplicate" value="conflict"/>
+        <details key="key.compare" value="normalized"/>
+      </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>
   <eClassifiers xsi:type="ecore:EClass" name="Writer">

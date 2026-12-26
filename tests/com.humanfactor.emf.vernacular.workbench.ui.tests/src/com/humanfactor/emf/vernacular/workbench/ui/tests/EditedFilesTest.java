@@ -336,12 +336,32 @@ class EditedFilesTest extends EditorTestCase {
 		int to = expected.indexOf(end, from) + end.length();
 		expected = expected.substring(0, from).replaceFirst(">\n$", "/>\n") + expected.substring(to);
 
+		// Books' key, by their title too, and compared as it is written.
+		select(rules, tree, "Library", "books", "keyed");
+		type(rules.getForm(), R.getKeyPolicy_Key(), "isbn title");
+		choose(rules.getForm(), R.getKeyPolicy_Comparison(), "exact");
+		expected = replace(expected, "<details key=\"key\" value=\"isbn\"/>", "<details key=\"key\" value=\"isbn title\"/>");
+		expected = replace(expected, "        <details key=\"key.compare\" value=\"normalized\"/>\n", "");
+
+		// A new one, for writers.
+		choose(select(rules, tree, "Library", "writers"), "New Child", "Key Policy");
+		type(rules.getForm(), R.getKeyPolicy_Key(), "name");
+		expected = replace(expected, "        eType=\"#//Writer\" containment=\"true\"/>\n", """
+				        eType="#//Writer" containment="true">
+				      <eAnnotations source="http://humanfactor.com/emf/conflict">
+				        <details key="key" value="name"/>
+				      </eAnnotations>
+				    </eStructuralFeatures>
+				""");
+
 		// What they find in a library, before they are saved.
 		IFile library = file("City.library", """
 				<?xml version="1.0" encoding="UTF-8"?>
 				<library:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" name="City"
 				    xmlns:library="http://www.humanfactor.com/vernacular/library/2.0.0">
 				  <writers/>
+				  <writers name="Woolf"/>
+				  <writers name="Woolf"/>
 				  <books title="Emma" author="//@writers.0"/>
 				  <books title="Beowulf" pages="20000"/>
 				  <books title="Domesday Book" category="History"/>
@@ -353,7 +373,7 @@ class EditedFilesTest extends EditorTestCase {
 		settle();
 		RuleResultsView results = (RuleResultsView) page().findView(RuleResultsView.ID);
 		assertEquals(List.of(), results.getOutcomes().stream().filter(each -> each.notRun() != null).toList());
-		assertEquals(List.of("Name must not be blank.", "Choose who wrote Book Beowulf, or file it under another category.",
+		assertEquals(List.of("Writers: 'Woolf' is used 2 times; it should be unique.", "Name must not be blank.", "Choose who wrote Book Beowulf, or file it under another category.",
 				"Name the author of Book Emma."), results.getOutcomes().stream().flatMap(each -> each.problems().stream())
 						.map(each -> each.getMessage()).toList());
 
@@ -427,6 +447,16 @@ class EditedFilesTest extends EditorTestCase {
 		Text text = (Text) form.getFormControl().getValueField(form.getForm().getField(feature)).getControl();
 		text.setText(value);
 		text.notifyListeners(SWT.DefaultSelection, new Event());
+		settle();
+	}
+
+	/** Chooses a value from a form's list. */
+	private static void choose(ObjectFormPane form, EStructuralFeature feature, String value) {
+		Combo combo = (Combo) form.getFormControl().getValueField(form.getForm().getField(feature)).getControl();
+		int index = Arrays.stream(combo.getItems()).map(String::toLowerCase).toList().indexOf(value);
+		assertTrue(index >= 0, () -> value + " in " + Arrays.toString(combo.getItems()));
+		combo.select(index);
+		combo.notifyListeners(SWT.Selection, new Event());
 		settle();
 	}
 

@@ -175,7 +175,8 @@ No code of the application runs, so a value that code computes is made up here. 
 ![The rules editor, with a condition on Librarian's books](../../guide/images/rules-editor.png)
 
 - The tree has the model's classes and features, each with its rules below it. **New Child** offers the kinds of rule that
-  it can have: a condition for a class, and for a feature those that suit its type. **Delete** removes a rule.
+  it can have: a condition for a class, and for a feature those that suit its type. A list can also have a
+  [key policy](#key-policies). **Delete** removes a rule or a policy.
 - The form shows the rule's settings. Conditions, attributes and features are completed as you type, and **...** beside a condition
   tries it on made-up objects. A rule with a mistake is marked, here and beside the setting in the form.
 - A class's form lists the rules it inherits.
@@ -191,8 +192,28 @@ To try it on [Librarian](../librarian.md):
    the name of a writer in the preview, and their books show under the new rule.
 4. **Undo** takes back each step. After you save, Librarian has the new rule when you next start it.
 
+### Key policies
+
+A key policy says what tells the objects in a list apart, such as a book's ISBN, and what two with the same key mean. It applies when
+[documents are checked](../validation.md#business-keys) and when people [share them](../application/offline.md). To add one,
+right-click a many-valued reference and choose **New Child > Key Policy**.
+
+The attributes can be given in either of two places, which find the same duplicates:
+
+| | Written as | Saved documents |
+|---|---|---|
+| **Attributes** | an annotation that EMF doesn't read | stay as they are |
+| **Attributes as eKeys** | the reference's `eKeys`, which other EMF tools know | EMF writes references to the list's objects by these attributes, unless the objects have IDs. References from other documents break when a key changes, and browser applications can't read them yet. |
+
+If both are filled in, **Attributes** counts. **Saved references** shows what the policy means for saved documents. If you aren't sure, use
+**Attributes**, as Librarian does for its books.
+
+The other settings show their defaults until you change them, and a default isn't written to the file. Their meanings are in the table of
+[business keys](../validation.md#business-keys). A project on a shared server can have settings of its own, which come before
+the model's. They are stored on the server, so they aren't shown or edited here.
+
 The rules are in the `.ecore`, so this editor has its own Undo and Save. Saving changes only the annotations of the rules you changed, in
-the file as it is then. You can have the `.ecore` open in another editor too, but save there before you save here: an editor that has
+the file as it is then, and the `eKeys` you changed. You can have the `.ecore` open in another editor too, but save there before you save here: an editor that has
 the file open with changes of its own may write over these. As with a model file, XML comments are removed, after a warning.
 A rule that isn't complete, such as a pattern without a regular expression, can't be saved.
 
@@ -204,7 +225,7 @@ again for the application to have the changed rules. An `.ecore` from outside th
 ![What Librarian's rules find in a library, beside the preview](../../guide/images/rule-results.png)
 
 **Run Validation Rules**, on the menu of the editor's tree, opens the **Vernacular Rule Results** view. It runs the
-rules as they are in the editor, saved or not, on what the [preview](#the-preview) shows, and runs them again after each change to
+rules and key policies as they are in the editor, saved or not, on what the [preview](#the-preview) shows, and runs them again after each change to
 the rules or to the objects.
 
 - Each rule has the number of objects it finds, and below it those objects with its message. A rule that couldn't run says

@@ -47,7 +47,6 @@ import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.RuleRun;
 import com.humanfactor.emf.vernacular.workbench.RuleRun.Outcome;
-import com.humanfactor.emf.vernacular.workbench.rules.Rule;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledPackage;
 
 /**
@@ -296,7 +295,7 @@ public class RuleResultsView extends ViewPart {
 
 	/** Shows the outcomes with the same rules expanded, and the same rule or object selected. */
 	private void showOutcomes() {
-		List<Rule> expanded = Arrays.stream(viewer.getExpandedElements()).filter(Outcome.class::isInstance)
+		List<EObject> expanded = Arrays.stream(viewer.getExpandedElements()).filter(Outcome.class::isInstance)
 				.map(each -> ((Outcome) each).rule()).toList();
 		Object selected = viewer.getStructuredSelection().getFirstElement();
 		viewer.getControl().setRedraw(false);

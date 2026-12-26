@@ -46,8 +46,11 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.validation.ModelCheck;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
+import com.humanfactor.emf.vernacular.workbench.KeyDetails.Declared;
 import com.humanfactor.emf.vernacular.workbench.RuleDetails.Content;
 import com.humanfactor.emf.vernacular.workbench.rules.ConditionRule;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyScope;
 import com.humanfactor.emf.vernacular.workbench.rules.NotBlankRule;
 import com.humanfactor.emf.vernacular.workbench.rules.OtherDetail;
 import com.humanfactor.emf.vernacular.workbench.rules.PatternRule;
@@ -55,6 +58,7 @@ import com.humanfactor.emf.vernacular.workbench.rules.RangeRule;
 import com.humanfactor.emf.vernacular.workbench.rules.Rule;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledClass;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledElement;
+import com.humanfactor.emf.vernacular.workbench.rules.RuledFeature;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.UniqueRule;
@@ -81,9 +85,14 @@ public final class RulesDesign {
 	public static Behavior addTo(Behavior behavior) {
 		behavior.derived(R.getRule_Description(), rule -> describe((Rule) rule), "")
 				.derived(R.getRuledClass_Inherited(), type -> inherited((RuledClass) type),
-						"superTypes.rules.description, superTypes.features.rules.description")
-				.derived(R.getRuledClass_Summary(), type -> count((RuledClass) type), "rules, features.rules")
-				.derived(R.getRuledFeature_Summary(), feature -> summary((RuledElement) feature), "rules.description")
+						"superTypes.rules.description, superTypes.features.rules.description, "
+								+ "superTypes.features.keyPolicy.description")
+				.derived(R.getRuledClass_Summary(), type -> count((RuledClass) type),
+						"rules, features.rules, features.keyPolicy")
+				.derived(R.getRuledFeature_Summary(), feature -> summary((RuledFeature) feature),
+						"rules.description, keyPolicy.description")
+				.derived(R.getKeyPolicy_Description(), policy -> describe((KeyPolicy) policy), "key, eKeys, scope")
+				.derived(R.getKeyPolicy_SavedReferences(), policy -> savedReferences((KeyPolicy) policy), "eKeys")
 				.editable(R.getOtherDetail_Key(), detail -> false)
 				.editable(R.getOtherDetail_Value(), detail -> false)
 				.initial(R.getConditionRule_Name(), RulesDesign::newName);
@@ -148,14 +157,39 @@ public final class RulesDesign {
 		return text(condition.getName()) + ": " + text(condition.getCondition());
 	}
 
+	private static String describe(KeyPolicy policy) {
+		List<String> keys = KeyDetails.keys(policy);
+		return "keyed by " + (keys.isEmpty() ? "..." : String.join(" and ", keys))
+				+ (policy.getScope() == KeyScope.DOCUMENT ? " in the whole document" : "");
+	}
+
+	/** How EMF writes references to the objects of a list, which its {@code eKeys} change. */
+	private static String savedReferences(KeyPolicy policy) {
+		if (!(Behavior.parentOf(policy) instanceof RuledFeature feature)
+				|| !(feature.getElement() instanceof EReference reference) || reference.getEReferenceType() == null) {
+			return null;
+		}
+		List<String> eKeys = KeyDetails.names(policy.getEKeys());
+		EAttribute id = reference.getEReferenceType().getEIDAttribute();
+		return !reference.isContainment() ? "not affected, since this list doesn't contain its objects"
+				: id != null ? "by " + id.getName() + ", which is their ID"
+						: eKeys.isEmpty() ? "by the object's place in the list"
+								: "by " + String.join(" and ", eKeys) + "; those in other documents break when it changes";
+	}
+
 	private static String count(RuledClass type) {
-		int count = type.getRules().size() + type.getFeatures().stream().mapToInt(each -> each.getRules().size()).sum();
+		int count = type.getRules().size() + type.getFeatures().stream()
+				.mapToInt(each -> each.getRules().size() + (each.getKeyPolicy() == null ? 0 : 1)).sum();
 		return count == 0 ? null : count == 1 ? "1 rule" : count + " rules";
 	}
 
-	private static String summary(RuledElement element) {
-		return element.getRules().isEmpty() ? null
-				: element.getRules().stream().map(RulesDesign::describe).collect(Collectors.joining(", "));
+	private static String summary(RuledFeature feature) {
+		String summary = describe(feature.getRules(), feature.getKeyPolicy()).collect(Collectors.joining(", "));
+		return summary.isEmpty() ? null : summary;
+	}
+
+	private static Stream<String> describe(List<Rule> rules, KeyPolicy policy) {
+		return Stream.concat(rules.stream().map(RulesDesign::describe), Stream.ofNullable(policy).map(RulesDesign::describe));
 	}
 
 	private static String text(String value) {
@@ -176,10 +210,12 @@ public final class RulesDesign {
 			RuledClass here = type.getSuperTypes().stream().filter(each -> each.getElement() == superType).findFirst()
 					.orElse(null);
 			for (EStructuralFeature feature : superType.getEStructuralFeatures()) {
-				List<Rule> rules = here == null ? RuleDetails.read(false, RulesResource.detailsOf(feature)).rules()
+				(here == null
+						? describe(RuleDetails.read(false, RulesResource.detailsOf(feature)).rules(),
+								KeyDetails.read(KeyDetails.of(feature)))
 						: here.getFeatures().stream().filter(each -> each.getElement() == feature)
-								.flatMap(each -> each.getRules().stream()).toList();
-				rules.forEach(rule -> lines.add(superType.getName() + "." + feature.getName() + " " + describe(rule)));
+								.flatMap(each -> describe(each.getRules(), each.getKeyPolicy())))
+						.forEach(rule -> lines.add(superType.getName() + "." + feature.getName() + " " + rule));
 			}
 			(here == null ? RuleDetails.read(true, RulesResource.detailsOf(superType)).rules() : here.getRules())
 					.forEach(rule -> lines.add(superType.getName() + "." + describe(rule)));
@@ -189,7 +225,7 @@ public final class RulesDesign {
 
 	// --- what can be added
 
-	/** The kinds of rule that an element can have besides those it has. */
+	/** The kinds of rule that an element can have besides those it has, and a key policy if it can have one. */
 	public static List<EClass> newKinds(RuledElement element) {
 		if (element.getElement() instanceof EClass) {
 			return List.of(R.getConditionRule());
@@ -206,6 +242,9 @@ public final class RulesDesign {
 		add(kinds, element, R.getRangeRule(), Map.of("min", "0"));
 		if (feature instanceof EReference reference && reference.isMany() && !keys(reference).isEmpty()) {
 			add(kinds, element, R.getUniqueRule(), Map.of("uniqueBy", keys(reference).get(0)));
+			if (((RuledFeature) element).getKeyPolicy() == null) {
+				kinds.add(R.getKeyPolicy());
+			}
 		}
 		return kinds;
 	}
@@ -244,7 +283,25 @@ public final class RulesDesign {
 					RuledElement owner = ownerOf(rule);
 					return owner != null && owner.getElement() instanceof EReference reference
 							? names(keys(reference).stream(), text, caret) : List.of();
-				}));
+				}))
+				.feature(R.getKeyPolicy_Key(), ValueEditor.text().withAssist(RulesDesign::nextKey))
+				.feature(R.getKeyPolicy_EKeys(), ValueEditor.text().withAssist(RulesDesign::nextKey));
+	}
+
+	/** Completes the name at the caret, among others that spaces separate. */
+	private static List<Proposal> nextKey(EObject policy, String text, int caret) {
+		if (!(Behavior.parentOf(policy) instanceof RuledFeature owner)
+				|| !(owner.getElement() instanceof EReference reference)) {
+			return List.of();
+		}
+		int from = text.lastIndexOf(' ', caret - 1) + 1;
+		int to = text.indexOf(' ', caret) < 0 ? text.length() : text.indexOf(' ', caret);
+		String before = text.substring(0, from);
+		String after = text.substring(to);
+		List<String> used = KeyDetails.names(before + after);
+		return names(keys(reference).stream().filter(name -> !used.contains(name)), text.substring(from, caret), caret - from)
+				.stream().map(each -> new Proposal(before + each.text() + after, from + each.caret(), each.label(),
+						each.description())).toList();
 	}
 
 	/** The class a condition is on, or {@code null} before it is on one. */
@@ -277,6 +334,12 @@ public final class RulesDesign {
 		List<String> lines = new ArrayList<>();
 		RulesResource.each(root, element -> element.getRules().stream().filter(rule -> missing(rule) != null)
 				.forEach(rule -> lines.add(RulesResource.nameOf(element.getElement()) + ": " + missing(rule))));
+		RulesResource.each(root, element -> {
+			String missing = element instanceof RuledFeature feature ? missing(feature) : null;
+			if (missing != null) {
+				lines.add(RulesResource.nameOf(element.getElement()) + ": " + missing);
+			}
+		});
 		return lines;
 	}
 
@@ -289,7 +352,57 @@ public final class RulesDesign {
 						: rule instanceof UniqueRule ? "the unique rule needs an attribute." : "a condition needs a name.";
 	}
 
+	/** What keeps a feature's key policy from being written. */
+	static String missing(RuledFeature feature) {
+		KeyPolicy policy = feature.getKeyPolicy();
+		if (policy == null) {
+			return null;
+		}
+		Declared before = KeyDetails.of(feature.getElement());
+		Declared after = KeyDetails.write(policy, before);
+		if (!after.hasKeys()) {
+			return "the key policy needs an attribute.";
+		}
+		return after.eKeys().equals(before.eKeys()) || !(feature.getElement() instanceof EReference reference)
+				|| KeyDetails.attributes(after.eKeys(), reference) != null ? null
+						: unnamed(KeyDetails.problemWith(policy.getEKeys(), reference), reference);
+	}
+
+	/** The first mistake that stops a key policy from being followed, on what it is in, or nothing. */
+	static void checkKeys(EReference on, KeyPolicy policy, List<RuleDiagnostic> found) {
+		String where = RulesResource.nameOf(on);
+		for (EStructuralFeature setting : List.of(R.getKeyPolicy_Key(), R.getKeyPolicy_EKeys())) {
+			String problem = KeyDetails.problemWith((String) policy.eGet(setting), on);
+			if (problem != null) {
+				found.add(problem(problem, where, policy, setting));
+			}
+		}
+		for (OtherDetail other : policy.getOthers()) {
+			String problem = KeyDetails.problemWith(other);
+			if (problem != null) {
+				found.add(problem(problem, where, other, null));
+			}
+		}
+	}
+
+	private static String unnamed(String problem, EReference reference) {
+		return problem == null ? "its eKeys name an attribute that isn't there."
+				: about(problem, RulesResource.nameOf(reference), null);
+	}
+
 	private static void check(RuledElement element, List<RuleDiagnostic> found) {
+		if (element instanceof RuledFeature feature && feature.getKeyPolicy() != null
+				&& feature.getElement() instanceof EReference reference) {
+			KeyPolicy policy = feature.getKeyPolicy();
+			if (missing(feature) != null && KeyDetails.names(policy.getEKeys()).isEmpty()) {
+				found.add(problem(missing(feature), RulesResource.nameOf(reference), policy, R.getKeyPolicy_Key()));
+			} else if (KeyDetails.keys(policy).isEmpty()) {
+				found.add(new RuleDiagnostic(Diagnostic.WARNING, RULE_ID,
+						"No attributes are named, so it says nothing unless a shared project's settings name them.", policy,
+						R.getKeyPolicy_Key()));
+			}
+			checkKeys(reference, policy, found);
+		}
 		if (element.getRules().isEmpty() && element.getOthers().isEmpty()) {
 			return;
 		}

@@ -16,6 +16,8 @@ reflective item providers, and four small classes. Its file and annotations set 
 - validation rules: titles and names are required, ISBNs should be 13 digits, no two books share a title, and
   fiction should have an author, which is a [condition on the book](validation.md#rules-in-the-model). A Problems
   view lists the problems.
+- a [business key](validation.md#business-keys): a library's books are told apart by ISBN, whatever its case and extra spaces. If two
+  librarians add the same book to a library on a Vellum or CDO server, the second is asked which to keep
 - a preference, "Mark books without an author", that turns the decorator off
   (`no author and $flagUnattributed`), under Window > Preferences.
 - a "Writers and books" diagram, under Window > Open Diagram: writers as ellipses, books with
@@ -49,7 +51,7 @@ application `com.humanfactor.emf.vernacular.examples.library.application`.
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,
 the preference, importing and exporting, and the diagram. `LibrarianOfflineTest` starts a
 Vellum server in process: it checks a library out, changes it while the server is down, then
-updates and syncs once it is back. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
+updates and syncs once it is back. It also has two librarians add the same book. `LibrarianCdoOfflineTest` and `LibrarianEmfStoreOfflineTest` do
 the same against a CDO and an EMFStore server, with another librarian's changes coming in by
 Update and Sam's going out by Sync.
 

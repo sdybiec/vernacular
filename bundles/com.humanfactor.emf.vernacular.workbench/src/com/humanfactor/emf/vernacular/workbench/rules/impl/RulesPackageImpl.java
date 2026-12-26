@@ -16,7 +16,12 @@ import com.humanfactor.emf.vernacular.workbench.design.DesignPackage;
 import com.humanfactor.emf.vernacular.workbench.design.impl.DesignPackageImpl;
 
 import com.humanfactor.emf.vernacular.workbench.rules.ConditionRule;
+import com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyComparison;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyScope;
 import com.humanfactor.emf.vernacular.workbench.rules.NotBlankRule;
+import com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate;
 import com.humanfactor.emf.vernacular.workbench.rules.OtherDetail;
 import com.humanfactor.emf.vernacular.workbench.rules.PatternRule;
 import com.humanfactor.emf.vernacular.workbench.rules.RangeRule;
@@ -120,6 +125,13 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 	 * <!-- end-user-doc -->
 	 * @generated
 	 */
+	private EClass keyPolicyEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
 	private EClass otherDetailEClass = null;
 
 	/**
@@ -128,6 +140,34 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 	 * @generated
 	 */
 	private EEnum severityEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum onDuplicateEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum keyScopeEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum keyComparisonEEnum = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EEnum emptyKeysEEnum = null;
 
 	/**
 	 * Creates an instance of the model <b>Package</b>, registered with
@@ -344,8 +384,18 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 	 * @generated
 	 */
 	@Override
+	public EReference getRuledFeature_KeyPolicy() {
+		return (EReference)ruledFeatureEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EAttribute getRuledFeature_Summary() {
-		return (EAttribute)ruledFeatureEClass.getEStructuralFeatures().get(0);
+		return (EAttribute)ruledFeatureEClass.getEStructuralFeatures().get(1);
 	}
 
 	/**
@@ -514,6 +564,106 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 	 * @generated
 	 */
 	@Override
+	public EClass getKeyPolicy() {
+		return keyPolicyEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_Key() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_EKeys() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(1);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_SavedReferences() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(2);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_OnDuplicate() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(3);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_Scope() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(4);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_Comparison() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_EmptyKeys() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getKeyPolicy_Others() {
+		return (EReference)keyPolicyEClass.getEStructuralFeatures().get(7);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getKeyPolicy_Description() {
+		return (EAttribute)keyPolicyEClass.getEStructuralFeatures().get(8);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EClass getOtherDetail() {
 		return otherDetailEClass;
 	}
@@ -546,6 +696,46 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 	@Override
 	public EEnum getSeverity() {
 		return severityEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getOnDuplicate() {
+		return onDuplicateEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getKeyScope() {
+		return keyScopeEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getKeyComparison() {
+		return keyComparisonEEnum;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EEnum getEmptyKeys() {
+		return emptyKeysEEnum;
 	}
 
 	/**
@@ -594,6 +784,7 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		createEAttribute(ruledClassEClass, RULED_CLASS__SUMMARY);
 
 		ruledFeatureEClass = createEClass(RULED_FEATURE);
+		createEReference(ruledFeatureEClass, RULED_FEATURE__KEY_POLICY);
 		createEAttribute(ruledFeatureEClass, RULED_FEATURE__SUMMARY);
 
 		ruleEClass = createEClass(RULE);
@@ -618,12 +809,27 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		createEAttribute(conditionRuleEClass, CONDITION_RULE__CONDITION);
 		createEAttribute(conditionRuleEClass, CONDITION_RULE__FEATURE);
 
+		keyPolicyEClass = createEClass(KEY_POLICY);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__KEY);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__EKEYS);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__SAVED_REFERENCES);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__ON_DUPLICATE);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__SCOPE);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__COMPARISON);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__EMPTY_KEYS);
+		createEReference(keyPolicyEClass, KEY_POLICY__OTHERS);
+		createEAttribute(keyPolicyEClass, KEY_POLICY__DESCRIPTION);
+
 		otherDetailEClass = createEClass(OTHER_DETAIL);
 		createEAttribute(otherDetailEClass, OTHER_DETAIL__KEY);
 		createEAttribute(otherDetailEClass, OTHER_DETAIL__VALUE);
 
 		// Create enums
 		severityEEnum = createEEnum(SEVERITY);
+		onDuplicateEEnum = createEEnum(ON_DUPLICATE);
+		keyScopeEEnum = createEEnum(KEY_SCOPE);
+		keyComparisonEEnum = createEEnum(KEY_COMPARISON);
+		emptyKeysEEnum = createEEnum(EMPTY_KEYS);
 	}
 
 	/**
@@ -680,6 +886,7 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		initEAttribute(getRuledClass_Summary(), ecorePackage.getEString(), "summary", null, 0, 1, RuledClass.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(ruledFeatureEClass, RuledFeature.class, "RuledFeature", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getRuledFeature_KeyPolicy(), this.getKeyPolicy(), null, "keyPolicy", null, 0, 1, RuledFeature.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getRuledFeature_Summary(), ecorePackage.getEString(), "summary", null, 0, 1, RuledFeature.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
 		initEClass(ruleEClass, Rule.class, "Rule", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
@@ -704,6 +911,17 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		initEAttribute(getConditionRule_Condition(), ecorePackage.getEString(), "condition", null, 0, 1, ConditionRule.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getConditionRule_Feature(), ecorePackage.getEString(), "feature", null, 0, 1, ConditionRule.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
+		initEClass(keyPolicyEClass, KeyPolicy.class, "KeyPolicy", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getKeyPolicy_Key(), ecorePackage.getEString(), "key", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_EKeys(), ecorePackage.getEString(), "eKeys", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_SavedReferences(), ecorePackage.getEString(), "savedReferences", null, 0, 1, KeyPolicy.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_OnDuplicate(), this.getOnDuplicate(), "onDuplicate", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_Scope(), this.getKeyScope(), "scope", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_Comparison(), this.getKeyComparison(), "comparison", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_EmptyKeys(), this.getEmptyKeys(), "emptyKeys", null, 0, 1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getKeyPolicy_Others(), this.getOtherDetail(), null, "others", null, 0, -1, KeyPolicy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getKeyPolicy_Description(), ecorePackage.getEString(), "description", null, 0, 1, KeyPolicy.class, IS_TRANSIENT, IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
+
 		initEClass(otherDetailEClass, OtherDetail.class, "OtherDetail", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getOtherDetail_Key(), ecorePackage.getEString(), "key", null, 0, 1, OtherDetail.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getOtherDetail_Value(), ecorePackage.getEString(), "value", null, 0, 1, OtherDetail.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -713,6 +931,25 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		addEEnumLiteral(severityEEnum, Severity.ERROR);
 		addEEnumLiteral(severityEEnum, Severity.WARNING);
 		addEEnumLiteral(severityEEnum, Severity.INFO);
+
+		initEEnum(onDuplicateEEnum, OnDuplicate.class, "OnDuplicate");
+		addEEnumLiteral(onDuplicateEEnum, OnDuplicate.WARN);
+		addEEnumLiteral(onDuplicateEEnum, OnDuplicate.ALLOW);
+		addEEnumLiteral(onDuplicateEEnum, OnDuplicate.CONFLICT);
+		addEEnumLiteral(onDuplicateEEnum, OnDuplicate.REJECT);
+
+		initEEnum(keyScopeEEnum, KeyScope.class, "KeyScope");
+		addEEnumLiteral(keyScopeEEnum, KeyScope.OWNER);
+		addEEnumLiteral(keyScopeEEnum, KeyScope.DOCUMENT);
+
+		initEEnum(keyComparisonEEnum, KeyComparison.class, "KeyComparison");
+		addEEnumLiteral(keyComparisonEEnum, KeyComparison.EXACT);
+		addEEnumLiteral(keyComparisonEEnum, KeyComparison.IGNORE_CASE);
+		addEEnumLiteral(keyComparisonEEnum, KeyComparison.NORMALIZED);
+
+		initEEnum(emptyKeysEEnum, EmptyKeys.class, "EmptyKeys");
+		addEEnumLiteral(emptyKeysEEnum, EmptyKeys.IGNORE);
+		addEEnumLiteral(emptyKeysEEnum, EmptyKeys.COMPARE);
 
 		// Create resource
 		createResource(eNS_URI);
@@ -841,6 +1078,12 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 			   "documentation", "A feature that a class of the model declares."
 		   });
 		addAnnotation
+		  (getRuledFeature_KeyPolicy(),
+		   source,
+		   new String[] {
+			   "documentation", "What tells the objects in this list apart, and what to do about two that are the same, or none."
+		   });
+		addAnnotation
 		  (getRuledFeature_Summary(),
 		   source,
 		   new String[] {
@@ -943,6 +1186,66 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 			   "documentation", "The feature whose field shows the problem. Without one, it is the object\'s."
 		   });
 		addAnnotation
+		  (keyPolicyEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What tells the objects in a list apart, such as a book\'s ISBN. When two people work on a shared document, it finds what both added."
+		   });
+		addAnnotation
+		  (getKeyPolicy_Key(),
+		   source,
+		   new String[] {
+			   "documentation", "The attributes that tell two objects of the list apart, together, separated by spaces, such as isbn. They are written in an annotation, and saved documents stay as they are."
+		   });
+		addAnnotation
+		  (getKeyPolicy_EKeys(),
+		   source,
+		   new String[] {
+			   "documentation", "Ecore\'s own keys (eKeys), separated by spaces, which count where no key is given above. EMF also writes references in saved documents by them."
+		   });
+		addAnnotation
+		  (getKeyPolicy_SavedReferences(),
+		   source,
+		   new String[] {
+			   "documentation", "What EMF writes in a saved document to refer to an object of the list."
+		   });
+		addAnnotation
+		  (getKeyPolicy_OnDuplicate(),
+		   source,
+		   new String[] {
+			   "documentation", "What two objects with the same key mean."
+		   });
+		addAnnotation
+		  (getKeyPolicy_Scope(),
+		   source,
+		   new String[] {
+			   "documentation", "Which objects are compared with each other."
+		   });
+		addAnnotation
+		  (getKeyPolicy_Comparison(),
+		   source,
+		   new String[] {
+			   "documentation", "When two texts are the same. Other values are always compared exactly."
+		   });
+		addAnnotation
+		  (getKeyPolicy_EmptyKeys(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether objects with none of the key filled in are compared."
+		   });
+		addAnnotation
+		  (getKeyPolicy_Others(),
+		   source,
+		   new String[] {
+			   "documentation", "What the annotation says about keys besides, such as a misspelled setting. It is kept as it is until it is deleted."
+		   });
+		addAnnotation
+		  (getKeyPolicy_Description(),
+		   source,
+		   new String[] {
+			   "documentation", "What the key is, in short."
+		   });
+		addAnnotation
 		  (otherDetailEClass,
 		   source,
 		   new String[] {
@@ -965,6 +1268,96 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		   source,
 		   new String[] {
 			   "documentation", "How serious a problem is."
+		   });
+		addAnnotation
+		  (onDuplicateEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "What two objects with the same key mean."
+		   });
+		addAnnotation
+		  (onDuplicateEEnum.getELiterals().get(0),
+		   source,
+		   new String[] {
+			   "documentation", "A warning. The document can be saved and committed."
+		   });
+		addAnnotation
+		  (onDuplicateEEnum.getELiterals().get(1),
+		   source,
+		   new String[] {
+			   "documentation", "Nothing."
+		   });
+		addAnnotation
+		  (onDuplicateEEnum.getELiterals().get(2),
+		   source,
+		   new String[] {
+			   "documentation", "An error. In a shared document, the user decides which to keep before it can be committed."
+		   });
+		addAnnotation
+		  (onDuplicateEEnum.getELiterals().get(3),
+		   source,
+		   new String[] {
+			   "documentation", "An error. A shared document with one can\'t be committed."
+		   });
+		addAnnotation
+		  (keyScopeEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "Which objects are compared by their keys."
+		   });
+		addAnnotation
+		  (keyScopeEEnum.getELiterals().get(0),
+		   source,
+		   new String[] {
+			   "documentation", "Those in the list of one object."
+		   });
+		addAnnotation
+		  (keyScopeEEnum.getELiterals().get(1),
+		   source,
+		   new String[] {
+			   "documentation", "Those in every such list of the document."
+		   });
+		addAnnotation
+		  (keyComparisonEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "When two texts in a key are the same."
+		   });
+		addAnnotation
+		  (keyComparisonEEnum.getELiterals().get(0),
+		   source,
+		   new String[] {
+			   "documentation", "When they are exactly the same."
+		   });
+		addAnnotation
+		  (keyComparisonEEnum.getELiterals().get(1),
+		   source,
+		   new String[] {
+			   "documentation", "Whatever their case."
+		   });
+		addAnnotation
+		  (keyComparisonEEnum.getELiterals().get(2),
+		   source,
+		   new String[] {
+			   "documentation", "Whatever their case and extra spaces."
+		   });
+		addAnnotation
+		  (emptyKeysEEnum,
+		   source,
+		   new String[] {
+			   "documentation", "Whether objects with none of their key filled in are compared."
+		   });
+		addAnnotation
+		  (emptyKeysEEnum.getELiterals().get(0),
+		   source,
+		   new String[] {
+			   "documentation", "They are left out."
+		   });
+		addAnnotation
+		  (emptyKeysEEnum.getELiterals().get(1),
+		   source,
+		   new String[] {
+			   "documentation", "They are all the same."
 		   });
 	}
 
@@ -993,6 +1386,16 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		   });
 		addAnnotation
 		  (getRule_Description(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getKeyPolicy_SavedReferences(),
+		   source,
+		   new String[] {
+		   });
+		addAnnotation
+		  (getKeyPolicy_Description(),
 		   source,
 		   new String[] {
 		   });

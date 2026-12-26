@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.workbench.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -47,10 +48,16 @@ import com.humanfactor.emf.vernacular.workbench.RulesDesign;
 import com.humanfactor.emf.vernacular.workbench.RulesItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.workbench.RulesResource;
 import com.humanfactor.emf.vernacular.workbench.rules.ConditionRule;
+import com.humanfactor.emf.vernacular.workbench.rules.EmptyKeys;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyComparison;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyPolicy;
+import com.humanfactor.emf.vernacular.workbench.rules.KeyScope;
+import com.humanfactor.emf.vernacular.workbench.rules.OnDuplicate;
 import com.humanfactor.emf.vernacular.workbench.rules.PatternRule;
 import com.humanfactor.emf.vernacular.workbench.rules.RangeRule;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledClass;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledElement;
+import com.humanfactor.emf.vernacular.workbench.rules.RuledFeature;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesFactory;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.Severity;
@@ -371,7 +378,9 @@ class RulesResourceTest {
 	void offersTheRulesAFeatureCanHave() {
 		assertEquals(List.of(), RulesDesign.newKinds(at("Item/title")));
 		assertEquals(List.of(R.getRangeRule()), RulesDesign.newKinds(at("Item/price")));
-		assertEquals(List.of(R.getUniqueRule()), RulesDesign.newKinds(at("Book/related")));
+		assertEquals(List.of(R.getUniqueRule(), R.getKeyPolicy()), RulesDesign.newKinds(at("Book/related")));
+		addKey();
+		assertEquals(List.of(R.getUniqueRule()), RulesDesign.newKinds(at("Book/related")), "one is enough");
 		assertEquals(List.of(R.getConditionRule()), RulesDesign.newKinds(at("Book")));
 		var domain = new VernacularEditingDomain(new ComposedAdapterFactory(List.of(new RulesItemProviderAdapterFactory())),
 				new org.eclipse.emf.common.command.BasicCommandStack(), DeletionRules.fromAnnotations());
@@ -387,6 +396,141 @@ class RulesResourceTest {
 				.map(each -> each.text()).toList());
 		assertTrue(editors.edit(priced, R.getConditionRule_Condition()).propose("pr", 2).stream()
 				.anyMatch(each -> each.text().startsWith("price")));
+	}
+
+	private static final String RELATED = "<eStructuralFeatures xsi:type=\"ecore:EReference\" name=\"related\" upperBound=\"-1\" eType=\"#//Book\"";
+
+	/** The shop, whose related books have this annotation, and these attributes on their tag. */
+	private void openKeyed(String attributes, String... details) throws IOException {
+		StringBuilder annotation = new StringBuilder(RELATED + attributes + ">\n      <eAnnotations source=\"http://humanfactor.com/emf/conflict\">\n");
+		for (String detail : details) {
+			annotation.append("        <details key=\"" + detail.replace("=", "\" value=\"") + "\"/>\n");
+		}
+		open(SHOP.replace(RELATED + "/>", annotation + "      </eAnnotations>\n    </eStructuralFeatures>"));
+	}
+
+	private KeyPolicy key() {
+		return ((RuledFeature) at("Book/related")).getKeyPolicy();
+	}
+
+	private KeyPolicy addKey() {
+		((RuledFeature) at("Book/related")).setKeyPolicy(F.createKeyPolicy());
+		return key();
+	}
+
+	@Test
+	void readsAKeyPolicy() throws IOException {
+		assertNull(key());
+		openKeyed(" eKeys=\"#//Item/title\"", "order=x", "key= price ", "key.onDuplicate=conflict", "key.scope=document",
+				"key.compare=ignoreCase", "key.empty=compare");
+		assertEquals("price, title", key().getKey() + ", " + key().getEKeys());
+		assertEquals(List.of(OnDuplicate.CONFLICT, KeyScope.DOCUMENT, KeyComparison.IGNORE_CASE, EmptyKeys.COMPARE),
+				List.of(key().getOnDuplicate(), key().getScope(), key().getComparison(), key().getEmptyKeys()));
+		assertEquals(List.of(), key().getOthers(), "the order isn't about keys");
+		assertEquals("keyed by price in the whole document", labels(key()));
+		assertEquals("related  keyed by price in the whole document", labels(at("Book/related")));
+		assertEquals("Book  2 rules", labels(at("Book")));
+		key().setKey(null);
+		assertEquals("keyed by title in the whole document", labels(key()), "the eKeys count then");
+		openKeyed("", "key.scope=owner");
+		assertEquals(OnDuplicate.WARN + ", keyed by ...", key().getOnDuplicate() + ", " + labels(key()));
+	}
+
+	@Test
+	void changesOnlyTheKeySettingThatChanged() throws IOException {
+		openKeyed("", "order=x", "key=title", "key.scope=owner", "key.compare=normalized");
+		String before = Files.readString(file);
+		key().setOnDuplicate(OnDuplicate.REJECT);
+		assertEquals(List.of("+<details key=\"key.onDuplicate\" value=\"reject\"/>"), changes(before, saved()));
+		key().setOnDuplicate(OnDuplicate.WARN);
+		key().setComparison(KeyComparison.EXACT);
+		assertEquals(List.of("-<details key=\"key.compare\" value=\"normalized\"/>"), changes(before, saved()),
+				"defaults aren't written, but one that was stays");
+		((RuledFeature) at("Book/related")).setKeyPolicy(null);
+		assertEquals(List.of("order"), detailKeys(saved()), "what isn't about keys stays");
+		assertNull(((RuledFeature) reread().find("//Book/related")).getKeyPolicy());
+	}
+
+	private static List<String> detailKeys(String text) {
+		String annotation = text.substring(text.indexOf("humanfactor.com/emf/conflict"));
+		return java.util.regex.Pattern.compile("key=\"([^\"]*)\"").matcher(annotation).results().map(each -> each.group(1)).toList();
+	}
+
+	@Test
+	void writesEKeysToTheReference() throws IOException {
+		KeyPolicy key = addKey();
+		key.setEKeys(" price  title ");
+		// EMF breaks the line of a long tag.
+		assertEquals(SHOP.replace(RELATED, RELATED + " eKeys=\"#//Item/price #//Item/title\"").replaceAll("\\s+", " "),
+				saved().replaceAll("\\s+", " "), "and no annotation");
+		reread();
+		assertEquals("price title", key().getEKeys());
+		((RuledFeature) at("Book/related")).setKeyPolicy(null);
+		assertFalse(saved().contains("eKeys"));
+	}
+
+	@Test
+	void keepsWhatAnotherEditorChangedAboutAKey() throws IOException {
+		openKeyed("", "key=title");
+		String before = Files.readString(file);
+		key().setScope(KeyScope.DOCUMENT);
+		Files.writeString(file, before.replace("upperBound=\"-1\"", "upperBound=\"-1\" ordered=\"false\""));
+		String text = saved();
+		assertTrue(text.contains("ordered=\"false\"") && text.contains("key.scope"), text);
+		key().setEKeys("price");
+		Files.writeString(file, text.replace("name=\"price\"", "name=\"cost\""));
+		IOException refused = assertThrows(IOException.class, () -> resource.save(null));
+		assertTrue(refused.getMessage().contains("no longer has an attribute price for Book.related"), refused.getMessage());
+		Files.writeString(file, SHOP.replace("related", "similar"));
+		assertTrue(assertThrows(IOException.class, () -> resource.save(null)).getMessage().contains("no longer has Book.related"));
+	}
+
+	@Test
+	void showsMistakesInAKeyPolicy() throws IOException {
+		openKeyed("", "key=titel", "key.scpoe=owner", "key.empty=never", "key.scope=");
+		String before = Files.readString(file);
+		assertEquals(List.of(), RulesDesign.incomplete(resource.getRules()), "it can be saved as it is");
+		assertEquals(before, saved());
+		at("Item/title").getOthers().clear();
+		assertEquals(List.of("keyed by titel| Book has no attribute \"titel\".",
+				"key.scpoe = owner  not a rule| \"key.scpoe\" isn't a key setting.",
+				"key.empty = never  not a rule| \"never\" isn't a value of key.empty, which can be ignore, compare."), problems());
+		key().getOthers().clear();
+		assertSame(R.getKeyPolicy_Key(), setting());
+		key().setKey("title");
+		assertEquals(List.of(), problems());
+		key().setEKeys("titel");
+		assertSame(R.getKeyPolicy_EKeys(), setting());
+		assertEquals(List.of("Book.related: Book has no attribute \"titel\"."), RulesDesign.incomplete(resource.getRules()));
+		KeyPolicy added = addKey();
+		assertEquals(List.of("Book.related: the key policy needs an attribute."), RulesDesign.incomplete(resource.getRules()));
+		assertSame(R.getKeyPolicy_Key(), setting());
+		added.setOnDuplicate(OnDuplicate.REJECT);
+		assertEquals(List.of(), RulesDesign.incomplete(resource.getRules()));
+		assertTrue(problems().get(0).contains("a shared project's settings"), "a warning: " + problems());
+	}
+
+	/** Which is what sets {@code eKeys} apart from the annotation's. */
+	@Test
+	void saysWhatEKeysDoToSavedDocuments() throws IOException {
+		assertTrue(addKey().getSavedReferences().startsWith("not affected"));
+		open(SHOP.replace(RELATED, RELATED + " containment=\"true\""));
+		KeyPolicy key = addKey();
+		key.setKey("title");
+		assertEquals("by the object's place in the list", key.getSavedReferences());
+		key.setEKeys("title");
+		assertEquals("by title; those in other documents break when it changes", key.getSavedReferences());
+		open(SHOP.replace(RELATED, RELATED + " containment=\"true\"").replace("name=\"title\"", "name=\"title\" iD=\"true\""));
+		assertEquals("by title, which is their ID", addKey().getSavedReferences());
+	}
+
+	@Test
+	void completesTheNamesOfAKey() {
+		var editor = RulesDesign.editors().edit(addKey(), R.getKeyPolicy_Key());
+		assertEquals(List.of("title", "price"), editor.propose("", 0).stream().map(each -> each.text()).toList());
+		var next = editor.propose("title p", 7);
+		assertEquals(List.of("title price 11"), next.stream().map(each -> each.text() + " " + each.caret()).toList());
+		assertEquals(List.of("price"), editor.propose("title ", 6).stream().map(each -> each.label()).toList(), "not one twice");
 	}
 
 	@Test

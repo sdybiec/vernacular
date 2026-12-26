@@ -101,6 +101,15 @@ public interface RulesFactory extends EFactory {
 	ConditionRule createConditionRule();
 
 	/**
+	 * Returns a new object of class '<em>Key Policy</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Key Policy</em>'.
+	 * @generated
+	 */
+	KeyPolicy createKeyPolicy();
+
+	/**
 	 * Returns a new object of class '<em>Other Detail</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
