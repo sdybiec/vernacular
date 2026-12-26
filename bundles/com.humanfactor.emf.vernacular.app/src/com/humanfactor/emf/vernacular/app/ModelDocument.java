@@ -65,6 +65,7 @@ import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentHistory;
 import com.humanfactor.emf.bindery.core.EDocumentListener;
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
@@ -424,6 +425,43 @@ public class ModelDocument {
 	 */
 	public boolean hasConflicts() {
 		return conflicts;
+	}
+
+	/**
+	 * The keys that several objects of the shared model have and that the user
+	 * has to decide before the next Commit (SH-10): what a Commit refused with
+	 * EDOC-708, an Update or Sync that failed with EDOC-702, or resolving
+	 * conflicts found. Unlike {@linkplain #hasConflicts() conflicts} they
+	 * leave Undo and Redo on, and changing a key settles its duplicate.
+	 *
+	 * @return the duplicates as the model is now; empty when there are none,
+	 *         and on engines that don't check keys
+	 */
+	public List<EDocumentKeyConflict> getKeyConflicts() {
+		return isOpen() && isShared() ? edocument.getConflicts().getKeyConflicts() : List.of();
+	}
+
+	/**
+	 * Decides duplicates of {@link #getKeyConflicts()}: keeps all of the
+	 * objects, or mine or theirs, with references to the others then pointing
+	 * to the one kept. One command that Undo takes back; the change stays to
+	 * be committed. A duplicate that {@code choices} doesn't name stays.
+	 *
+	 * @return OK, or an error if a choice isn't possible; nothing is changed then
+	 */
+	public Diagnostic resolveKeys(Map<EDocumentKeyConflict, EDocumentKeyConflict.Resolution> choices) {
+		Objects.requireNonNull(choices, "choices");
+		if (!isOpen() || !isShared()) {
+			return error("No shared model is open.");
+		}
+		if (!choices.isEmpty()) {
+			try {
+				edocument.getConflicts().resolveKeys(choices);
+			} catch (IllegalArgumentException e) {
+				return error("Another change made that choice impossible. Resolve the conflicts again.");
+			}
+		}
+		return Diagnostic.OK_INSTANCE;
 	}
 
 	/** Checks the shared model's conflicts again and tells the listeners if that changed. */

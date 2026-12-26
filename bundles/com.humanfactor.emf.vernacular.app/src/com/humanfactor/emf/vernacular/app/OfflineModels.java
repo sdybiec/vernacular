@@ -53,7 +53,8 @@ import com.humanfactor.emf.upgrade.IModelUpgrader;
  * Each action returns a diagnostic: OK, or Bindery's error, such as EDOC-702
  * when an Update or Sync conflicts with changes not yet committed (the
  * document's {@linkplain ModelDocument#hasConflicts() conflicts} then list
- * them), EDOC-703 when a Commit is behind the server, EDOC-706 before the
+ * them) or leaves objects that share a key, EDOC-708 when a Commit would send
+ * such objects ({@link ModelDocument#getKeyConflicts()} lists them), EDOC-703 when a Commit is behind the server, EDOC-706 before the
  * model is shared, or EDOC-601 when the server can't be reached.
  */
 public final class OfflineModels {

@@ -593,7 +593,7 @@ Goal: find two objects with the same business key when people work at once, and 
 | ⬜ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
 | ✅ | Bindery: key conflicts on CDO, and a check in the server for the policy `reject` |
 | ✅ | Validation by the key policy, in place of EMF's error, and keys checked in forms and wizards |
-| ⬜ | Key conflicts in the conflict dialog |
+| ✅ | Key conflicts in the conflict dialog |
 | ⬜ | Key policies in the rules editor, Librarian's keys, and the documentation |
 
 ## Stage 37: The workbench: tables and diagrams

@@ -123,7 +123,8 @@ A business key is what people tell objects apart by, such as an ISBN. A many-val
 | `key.empty` | `ignore`, `compare` | whether objects with none of the key filled in are compared |
 
 This takes the place of EMF's own check of `eKeys`, which is always an error and counts empty keys. Bindery's engines follow the
-same settings when documents are committed, so a problem seen here is one that Commit would find. `key` is about sharing as
+same settings when documents are committed, so a problem seen here is one that Commit would find.
+Under `conflict` and `reject`, Commit then asks the user [which to keep](application/offline.md). `key` is about sharing as
 well as validation; for a plain check, [`uniqueBy`](#rules-in-the-model) is enough. If a list has both, for the same
 attribute, only the rule's problem is shown.
 

@@ -9,6 +9,21 @@
  */
 package com.humanfactor.emf.vernacular.vellum.tests;
 
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
+import com.humanfactor.emf.bindery.keys.EDocumentKeySettings;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictDialog;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.TreeItem;
+import java.util.function.Predicate;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -113,6 +128,8 @@ class OfflineActionsTest {
 	private final List<Map<String, Role>> accessShown = new CopyOnWriteArrayList<>();
 	private final List<ConflictChoices> resolverAsked = new CopyOnWriteArrayList<>();
 	private Function<ConflictChoices, Outcome> resolverAnswer = choices -> Outcome.CANCEL;
+	private final List<KeyConflictChoices> keysAsked = new CopyOnWriteArrayList<>();
+	private Predicate<KeyConflictChoices> keysAnswer = choices -> false;
 	private final CountDownLatch outOfDate = new CountDownLatch(1);
 
 	@BeforeAll
@@ -149,9 +166,18 @@ class OfflineActionsTest {
 		});
 		actions = new DocumentActions(document, () -> null, List.of("team"), null).setInteraction(new Answers());
 		offline = OfflineActions.install(document, actions, displayQueue::add)
-				.setConflictResolver((shell, choices, name) -> {
-					resolverAsked.add(choices);
-					return resolverAnswer.apply(choices);
+				.setConflictResolver(new ConflictResolver() {
+					@Override
+					public Outcome resolve(Shell shell, ConflictChoices choices, String name) {
+						resolverAsked.add(choices);
+						return resolverAnswer.apply(choices);
+					}
+
+					@Override
+					public boolean resolveKeys(Shell shell, KeyConflictChoices choices, String name) {
+						keysAsked.add(choices);
+						return keysAnswer.test(choices);
+					}
 				});
 	}
 
@@ -546,6 +572,202 @@ class OfflineActionsTest {
 		assertFalse(document.hasConflicts());
 		assertEquals("Mine", ann.eGet(M.personFirst), "mine is kept by default");
 		assertTrue(offline.getCommitAction().isEnabled(), "to be committed");
+	}
+
+	/** Keys the members by first and last name, as the application's own setting. */
+	private void keyMembers(OnDuplicate onDuplicate) {
+		document.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS,
+				(Function<EReference, EDocumentKeySettings>) reference -> reference == M.teamMembers
+						? new EDocumentKeySettings(List.of("first", "last"), null, null, null, onDuplicate)
+						: null);
+	}
+
+	private EObject add(String first, String last, int age) {
+		EObject person = M.newPerson(first, last, age);
+		document.getEditingDomain().getCommandStack().execute(
+				AddCommand.create(document.getEditingDomain(), document.getRoot(), M.teamMembers, person));
+		return person;
+	}
+
+	private int members() {
+		return M.members(document.getRoot()).size();
+	}
+
+	/** Dana and Sam each add an Eve Fox; hers is committed. */
+	private EObject bothAddEve() throws Exception {
+		EObject theirEve = M.newPerson("Eve", "Fox", 40);
+		other.getCommandStack().execute(
+				AddCommand.create(other.getEditingDomain(), other.getRoot(), M.teamMembers, theirEve));
+		((VellumDocument) other).commit(VellumTestServer.signedIn(), null);
+		return add("Eve", "Fox", 41);
+	}
+
+	@Test
+	void anUpdateThatLeavesADuplicateKeyAsksWhichToKeep() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		EObject ann = shareAnn();
+		EObject eve = bothAddEve();
+		set(ann, M.personBuddy, eve);
+
+		offline.getUpdateAction().run();
+		drain();
+
+		assertEquals(1, keysAsked.size(), "asked once");
+		assertEquals(List.of(), resolverAsked, "nothing is in conflict by itself");
+		assertEquals(List.of(), asked, "and no error");
+		KeyConflictChoices.Row row = keysAsked.get(0).getRows().get(0);
+		assertEquals("Eve, Fox", row.key());
+		assertTrue(row.in().endsWith(", Members"), row.in());
+		assertEquals(List.of("Age 41 40"),
+				row.features().stream().map(f -> f.name() + " " + f.mine() + " " + f.theirs()).toList());
+		assertNull(keysAsked.get(0).getChoice(row), "nothing is chosen for the user");
+		assertEquals(Set.of(Overlay.CONFLICT), layer().getOverlays(eve));
+		assertFalse(document.hasConflicts());
+		assertTrue(offline.getResolveConflictsAction().isEnabled(), "for asking again later");
+
+		keysAnswer = choices -> {
+			choices.choose(choices.getRows().get(0), EDocumentKeyConflict.Resolution.KEEP_THEIRS);
+			return true;
+		};
+		offline.getResolveConflictsAction().run();
+
+		assertEquals(List.of(), document.getKeyConflicts());
+		assertFalse(offline.getResolveConflictsAction().isEnabled());
+		assertEquals(2, members());
+		EObject kept = M.members(document.getRoot()).get(1);
+		assertEquals(40, kept.eGet(M.personAge));
+		assertSame(kept, ann.eGet(M.personBuddy), "what referred to mine refers to the one kept");
+		document.getEditingDomain().getCommandStack().undo();
+		assertEquals(3, members(), "one command");
+		assertSame(eve, ann.eGet(M.personBuddy));
+		document.getEditingDomain().getCommandStack().redo();
+		offline.getCommitAction().run();
+		assertEquals(List.of(), asked);
+		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	@Test
+	void aCommitWithADuplicateKeyAsksUntilItIsDecided() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		add("Ann", "Lee", 31);
+
+		offline.getCommitAction().run();
+		assertEquals(1, keysAsked.size());
+		assertEquals(List.of(), asked);
+		assertTrue(offline.getCommitAction().isEnabled(), "nothing was sent");
+		offline.getCommitAction().run();
+		assertEquals(2, keysAsked.size(), "asked again after Cancel");
+		offline.getSyncAction().run();
+		drain();
+		assertEquals(3, keysAsked.size(), "and by Sync");
+
+		keysAnswer = choices -> {
+			choices.choose(choices.getRows().get(0), EDocumentKeyConflict.Resolution.KEEP_ALL);
+			return true;
+		};
+		offline.getCommitAction().run();
+		assertEquals(4, keysAsked.size());
+		assertFalse(offline.getResolveConflictsAction().isEnabled());
+		offline.getCommitAction().run();
+		assertEquals(4, keysAsked.size(), "decided");
+		assertFalse(OfflineModels.isCommitNeeded(document));
+		assertEquals(2, members());
+	}
+
+	@Test
+	void changingTheKeySettlesADuplicate() throws Exception {
+		keyMembers(OnDuplicate.REJECT);
+		shareAnn();
+		EObject second = add("Ann", "Lee", 31);
+		offline.getCommitAction().run();
+		KeyConflictChoices choices = keysAsked.get(0);
+		KeyConflictChoices.Row row = choices.getRows().get(0);
+		assertFalse(choices.canChoose(row, EDocumentKeyConflict.Resolution.KEEP_ALL), "the policy rejects it");
+		assertThrows(IllegalArgumentException.class,
+				() -> choices.choose(row, EDocumentKeyConflict.Resolution.KEEP_ALL));
+
+		set(second, M.personFirst, "Anne");
+		assertFalse(offline.getResolveConflictsAction().isEnabled());
+		offline.getCommitAction().run();
+		assertEquals(1, keysAsked.size());
+		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	@Test
+	void duplicatesAreAskedAboutAfterConflicts() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		EObject ann = shareAnn();
+		theyCommit(M.personAge, 50);
+		bothAddEve();
+		set(ann, M.personAge, 51);
+
+		offline.getUpdateAction().run();
+		drain();
+		assertEquals(1, resolverAsked.size());
+		assertEquals(0, keysAsked.size(), "not while conflicts are left for later");
+
+		resolverAnswer = choices -> Outcome.RESOLVE;
+		offline.getResolveConflictsAction().run();
+		drain();
+		assertEquals(2, resolverAsked.size());
+		assertEquals(1, keysAsked.size(), "resolving brought their Eve in");
+		assertEquals(List.of(), asked);
+	}
+
+	@Test
+	void theDuplicateKeysDialogResolvesWhatIsChosen() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		bothAddEve();
+		add("Bo", "Ray", 20);
+		add("Bo", "Ray", 21);
+		offline.getUpdateAction().run();
+		KeyConflictChoices choices = keysAsked.get(0);
+		assertEquals(List.of("Eve, Fox", "Bo, Ray"), choices.getRows().stream().map(KeyConflictChoices.Row::key).toList());
+
+		KeyConflictDialog dialog = new KeyConflictDialog(null, choices, "Crew");
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			Shell shell = dialog.getShell();
+			Tree tree = first(shell, Tree.class);
+			Button all = find(shell, Button.class, "Keep &All");
+			Button mine = find(shell, Button.class, "Keep &Mine");
+			Button theirs = find(shell, Button.class, "Keep &Theirs");
+			Button resolve = find(shell, Button.class, "Resolve");
+			assertEquals("Undecided", tree.getItem(0).getText(4));
+			TreeItem age = tree.getItem(0).getItem(0);
+			assertEquals(List.of("Age", "41", "40"), List.of(age.getText(0), age.getText(2), age.getText(3)));
+			assertFalse(resolve.isEnabled(), "nothing chosen");
+			assertTrue(all.isEnabled() && mine.isEnabled() && theirs.isEnabled(), "the first is selected");
+			assertTrue(says(shell, "those in documents that aren't open will break"));
+
+			mine.notifyListeners(SWT.Selection, null);
+			assertEquals("Mine", tree.getItem(0).getText(4));
+			assertTrue(resolve.isEnabled());
+
+			tree.setSelection(tree.getItem(1).getItem(0));
+			tree.notifyListeners(SWT.Selection, new Event());
+			assertTrue(all.isEnabled(), "a feature selects its duplicate");
+			assertFalse(mine.isEnabled() || theirs.isEnabled(), "both are mine");
+			assertTrue(says(shell, "All of them are yours."));
+			assertEquals("20 / 21", tree.getItem(1).getItem(0).getText(2));
+			resolve.notifyListeners(SWT.Selection, null);
+			assertEquals(IDialogConstants.OK_ID, dialog.getReturnCode());
+		} finally {
+			dialog.close();
+		}
+		assertEquals(Map.of(choices.getRows().get(0).conflict(), EDocumentKeyConflict.Resolution.KEEP_MINE),
+				choices.getChoices());
+		ok(document.resolveKeys(choices.getChoices()));
+		assertEquals(List.of(List.of("Bo", "Ray")),
+				document.getKeyConflicts().stream().map(EDocumentKeyConflict::values).toList(), "the other is left");
+	}
+
+	private static boolean says(Composite parent, String text) {
+		return Arrays.stream(parent.getChildren()).anyMatch(child -> child instanceof Label label
+				&& label.getText().contains(text) || child instanceof Composite composite && says(composite, text));
 	}
 
 	@Test

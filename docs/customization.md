@@ -2618,10 +2618,12 @@ Vernacular reads the same policy rather than one of its own:
   problem on the field, before there is a conflict. Only `reject` keeps Finish disabled. A wizard checks at each keystroke. A
   form does when the field is left, since that is when it changes the model, and it leaves a key that is unique in the
   whole document to validation, which already compares it after each change.
-- **The conflict dialog** gains a second list, for elements that share a key: which list they are in, the key, and mine and theirs
-  side by side, with Keep All, Keep Mine or Keep Theirs for each. It says that references to a removed object will point to
-  the one kept, and that those in documents that aren't open can't follow. The same dialog opens before a Commit that the
-  policy stops.
+- **The conflict dialog** (built) is followed by a second one, for objects that share a key: which list they are in, the key,
+  and mine and theirs side by side, with Keep All, Keep Mine or Keep Theirs for each. It is a dialog of its own, not a second
+  list, because resolving conflicts brings other users' changes in, and those can make duplicates. It says that references to a
+  removed object will point to the one kept, and that those in documents that aren't open will break. Nothing is chosen for the
+  user. The same dialog opens after a Commit that the policy stops, and after Save on an online CDO model, which commits too.
+  Keep All isn't offered under `reject`. Undo and Redo stay on, since the choice is a command and changing a key settles it.
 - **The rules editor** gets a reference's key policy: its `eKeys`, and the annotation's settings. It writes both to the `.ecore`, and
   shows what a setting is when nothing is written. Running the rules finds duplicates too. A project's own settings are the
   server's, so they aren't edited here.

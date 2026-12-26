@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.app.ui;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -57,6 +59,7 @@ public class DocumentActions {
 	private final IAction findAction = action("&Find...", this::find);
 	private final IAction importAction = action("&Import...", this::importFile);
 	private final IAction exportAction = action("&Export...", this::exportFile);
+	private final List<Predicate<Diagnostic>> saveFailureHandlers = new CopyOnWriteArrayList<>();
 	private final List<IAction> openActions = new ArrayList<>();
 	private final List<IAction> saveActions = new ArrayList<>();
 	private final List<IAction> menuActions = new ArrayList<>();
@@ -173,7 +176,27 @@ public class DocumentActions {
 	 * @return whether it was saved
 	 */
 	public boolean saveDocument() {
-		return report("Save Failed", document.save());
+		Diagnostic saved = document.save();
+		for (Predicate<Diagnostic> handler : saveFailureHandlers) {
+			if (saved.getSeverity() >= Diagnostic.ERROR && handler.test(saved)) {
+				return false;
+			}
+		}
+		return report("Save Failed", saved);
+	}
+
+	/**
+	 * Adds a handler of failed saves, such as one that asks the user what to
+	 * do about objects that share a key. One that returns {@code true} has
+	 * dealt with the failure, which then isn't shown.
+	 */
+	public void addSaveFailureHandler(Predicate<Diagnostic> handler) {
+		saveFailureHandlers.add(Objects.requireNonNull(handler, "handler"));
+	}
+
+	/** Removes a handler that {@link #addSaveFailureHandler} added. */
+	public void removeSaveFailureHandler(Predicate<Diagnostic> handler) {
+		saveFailureHandlers.remove(handler);
 	}
 
 	/** Runs an action for a workbench command, so the command's key binding runs it. */
