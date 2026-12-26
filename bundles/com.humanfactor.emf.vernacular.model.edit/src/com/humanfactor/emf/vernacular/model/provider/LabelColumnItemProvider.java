@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.model.provider;
 
 
+import com.humanfactor.emf.vernacular.model.LabelColumn;
 import java.util.Collection;
 import java.util.List;
 
@@ -69,7 +70,8 @@ public class LabelColumnItemProvider extends ColumnItemProvider {
 	 */
 	@Override
 	public String getText(Object object) {
-		return getString("_UI_LabelColumn_type");
+		LabelColumn labelColumn = (LabelColumn)object;
+		return getString("_UI_LabelColumn_type") + " " + labelColumn.getWidth();
 	}
 
 

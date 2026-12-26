@@ -654,6 +654,9 @@ final class FileChecker {
 			Consumer<List<Column>> put) {
 		List<Column> checked = new ArrayList<>();
 		for (Column column : columns) {
+			if (column.getWidth() < 0) {
+				error(column, Literals.COLUMN__WIDTH, eClass.getName() + "'s " + what + ": a width can't be negative: " + column.getWidth());
+			}
 			if (column instanceof FeatureColumn featureColumn) {
 				String name = featureColumn.getFeature();
 				if (name != null && ModelPath.isPath(name)) {

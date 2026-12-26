@@ -121,10 +121,8 @@ public class FeatureColumnItemProvider extends ColumnItemProvider {
 	 */
 	@Override
 	public String getText(Object object) {
-		String label = ((FeatureColumn)object).getFeature();
-		return label == null || label.length() == 0 ?
-			getString("_UI_FeatureColumn_type") :
-			getString("_UI_FeatureColumn_type") + " " + label;
+		FeatureColumn featureColumn = (FeatureColumn)object;
+		return getString("_UI_FeatureColumn_type") + " " + featureColumn.getWidth();
 	}
 
 

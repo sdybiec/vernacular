@@ -2647,12 +2647,14 @@ Two more designers for the workbench, built as the Form Designer and Navigator D
 following the model file editor's selection, each change one undoable command in the model file, and everything that a drag does
 also possible with the keyboard.
 
-**The Table Designer** shows a class's table with its own columns, live:
+**The Table Designer** (built) shows a class's table with its own columns, live:
 
 - **On the table.** Drag a header to reorder a column, and its edge to set its width. Drag a feature from the list of what isn't
-  shown to add one, and a header off the table to remove it.
+  shown to add one, and a column onto that list to remove it. A header can't be dragged off the table, as was first planned: the
+  platforms move headers themselves, and only within the table.
 - **Width and alignment** are new in the model file. A column there says only what it shows, so `Column` gains `width` and `alignment`,
-  read on both platforms. A width that the user has set, which `saveState` keeps, comes first.
+  read on both platforms. A width that the user has set, which `saveState` keeps, comes first. GTK stretches a last column to the
+  table's edge, which isn't the user's doing, so neither the tables nor the designer keep that.
 - **Columns that aren't a feature.** A path (`author.name`) and the label column are added and changed in the settings, with content
   assist. A computed column is made in the application's code, which the workbench doesn't run and the file doesn't name, so the designer says
   that it can't show any.

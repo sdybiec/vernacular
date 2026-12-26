@@ -696,6 +696,7 @@ class VernacularFilesTest {
 		featureNavigation(model, "Store", "featured").setPartitioning(FILES.createNoPartitions());
 		com.humanfactor.emf.vernacular.model.FeatureColumn column = FILES.createFeatureColumn();
 		column.setFeature("prise");
+		column.setWidth(-5);
 		tables(model, "Store").getTreeColumns().add(column);
 		ClassForms second = FILES.createClassForms();
 		second.setName("Store");
@@ -704,10 +705,10 @@ class VernacularFilesTest {
 		VernacularFileException e = assertThrows(VernacularFileException.class,
 				() -> VernacularFiles.register(shop, model));
 		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
-		assertEquals(8, messages.size(), String.join("\n", messages));
+		assertEquals(9, messages.size(), String.join("\n", messages));
 		assertEquals(List.of("ClassLanguage.name", "ClassLanguage.label", "NavigatorTab.references",
 				"FeatureNavigation.partitioning", "FeatureForms.name", "WizardPage.features", "ClassForms.name",
-				"FeatureColumn.feature"), e.getProblems().stream().map(VernacularFilesTest::about).toList());
+				"FeatureColumn.width", "FeatureColumn.feature"), e.getProblems().stream().map(VernacularFilesTest::about).toList());
 		assertTrue(messages.get(0).contains("'Prodcut'") && messages.get(0).endsWith("did you mean 'Product'?"),
 				messages.get(0));
 		assertTrue(messages.stream().anyMatch(m -> m.startsWith("Product's label")), e.getMessage());

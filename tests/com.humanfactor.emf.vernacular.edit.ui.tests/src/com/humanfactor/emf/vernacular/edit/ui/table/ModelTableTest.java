@@ -47,6 +47,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
@@ -294,6 +295,43 @@ class ModelTableTest {
 		ModelTable table = table();
 		table.getViewer().editElement(dune, 0);
 		assertFalse(table.getViewer().isCellEditorActive());
+	}
+
+	@Test
+	void aDeclaredWidthHoldsUntilTheUserGivesTheColumnAnother() {
+		ModelTable table = table(List.of(Column.label(), Column.of(m.bookPages).withWidth(60).withAlignment(SWT.RIGHT)));
+		assertEquals(60, table.getTableColumn(table.getColumns().get(1)).getWidth());
+		assertEquals(SWT.RIGHT, table.getTableColumn(table.getColumns().get(1)).getAlignment());
+		DialogSettings untouched = new DialogSettings("table");
+		table.saveState(untouched);
+		assertEquals(0, untouched.getArray("widths").length, "nothing the user did");
+
+		List<Column> wider = List.of(Column.label().withWidth(300), Column.of(m.bookPages).withWidth(90));
+		table.setColumns(wider);
+		assertEquals(90, table.getTableColumn(wider.get(1)).getWidth(), "the file changed");
+		table.getTableColumn(wider.get(1)).setWidth(77);
+		DialogSettings settings = new DialogSettings("table");
+		table.saveState(settings);
+		assertEquals(List.of("pages:77"), List.of(settings.getArray("widths")));
+		List<Column> again = List.of(Column.label().withWidth(320), Column.of(m.bookPages).withWidth(100));
+		table.setColumns(again);
+		assertEquals(320, table.getTableColumn(again.get(0)).getWidth());
+		assertEquals(77, table.getTableColumn(again.get(1)).getWidth(), "the user's comes first");
+	}
+
+	@Test
+	void aLastColumnThatFillsTheTableHasNoWidthOfItsOwn() {
+		ModelTable table = table(List.of(Column.label(), Column.of(m.bookPages)));
+		TableColumn pages = table.getTableColumn(table.getColumns().get(1));
+		table.getViewer().getTable().setSize(500, 200);
+		int available = table.getViewer().getTable().getClientArea().width;
+		pages.setWidth(available - 200);
+		DialogSettings settings = new DialogSettings("table");
+		table.saveState(settings);
+		assertEquals(0, settings.getArray("widths").length, "as GTK makes it");
+		pages.setWidth(available - 220);
+		table.saveState(settings);
+		assertEquals(1, settings.getArray("widths").length);
 	}
 
 	@Test

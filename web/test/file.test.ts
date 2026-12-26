@@ -58,11 +58,8 @@ test("Librarian's model file reads as the desktop reads it", async () => {
     assert.deepEqual(settings.filtersOf(book).map((each) => each.name), ["Hide Books Without an Author"]);
     assert.deepEqual(settings.actionsOf(book).map((each) => each.label), ["File Under Science"]);
     assert.deepEqual(settings.columnsOf(book), [
-      { kind: "label" },
-      { kind: "feature", feature: "isbn" },
-      { kind: "feature", feature: "pages" },
-      { kind: "feature", feature: "category" },
-      { kind: "feature", feature: "author" },
+      { kind: "label", width: 0, alignment: "auto" },
+      ...["isbn", "pages", "category", "author"].map((feature) => ({ kind: "feature", feature, width: 0, alignment: "auto" })),
     ]);
     const wizard = settings.wizard(book);
     assert.deepEqual(wizard.map((page) => page.title), ["Book", "Details"]);
@@ -224,16 +221,19 @@ test("what is right in a file applies beside its mistakes, and open readers foll
   <tables name="Book">
     <columns xsi:type="vernacular:LabelColumn"/>
     <columns xsi:type="vernacular:FeatureColumn" feature="pagez"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="isbn" width="-5" alignment="right"/>
   </tables>`);
     assert.throws(() => registerVernacularFiles(ePackage, wrong), VernacularFileError);
     const settings = registerValidVernacularFiles(ePackage, wrong);
-    assert.equal(settings.problems.length, 6, settings.problems.map((each) => each.message).join("\n"));
+    assert.equal(settings.problems.length, 7, settings.problems.map((each) => each.message).join("\n"));
     assert.deepEqual(settings.warnings, []);
     assert.equal(presentation.labelOf(book), null, "the wrong label is left out, and the old one forgotten");
     assert.equal(settings.tooltip(book), "{pages}");
     assert.deepEqual(settings.navigator(eClass(ePackage, "Library")).map((tab) => tab.references.map((each) => each.name)), [["books"]]);
-    assert.deepEqual(settings.columnsOf(book), [{ kind: "label" }, { kind: "feature", feature: "isbn" }]);
+    assert.deepEqual(settings.columnsOf(book), [
+      { kind: "label", width: 0, alignment: "auto" },
+      { kind: "feature", feature: "isbn", width: 0, alignment: "right" },
+    ]);
     assert.deepEqual(settings.wizard(book), [{ title: "Book", features: ["title"], sections: [], condition: null }]);
   } finally {
     FileSettings.unregister(ePackage);

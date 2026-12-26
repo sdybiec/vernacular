@@ -12,17 +12,16 @@ package com.humanfactor.emf.vernacular.edit.ui.table;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.swt.SWT;
+import com.humanfactor.emf.vernacular.edit.DefaultColumns;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
@@ -128,19 +127,36 @@ public final class TableColumns {
 	private static List<Column> fromFile(List<com.humanfactor.emf.vernacular.model.Column> fileColumns, List<EClass> rowClasses) {
 		List<Column> columns = new ArrayList<>();
 		for (com.humanfactor.emf.vernacular.model.Column column : fileColumns) {
-			if (column instanceof com.humanfactor.emf.vernacular.model.FeatureColumn featureColumn) {
-				String name = featureColumn.getFeature();
-				if (isPath(name)) {
-					columns.add(pathAmong(rowClasses, name));
-					continue;
-				}
-				rowClasses.stream().map(c -> c.getEStructuralFeature(name)).filter(Objects::nonNull)
-						.findFirst().map(Column::of).ifPresent(columns::add);
-			} else {
-				columns.add(Column.label());
+			Column found = fromFile(column, rowClasses);
+			if (found != null) {
+				columns.add(found);
 			}
 		}
 		return List.copyOf(columns);
+	}
+
+	/**
+	 * The column that a Vernacular model file declares, for rows of some classes, or
+	 * {@code null} if none of them has its feature.
+	 *
+	 * @throws IllegalArgumentException if it has a path that applies to none of them
+	 */
+	public static Column fromFile(com.humanfactor.emf.vernacular.model.Column column, List<EClass> rowClasses) {
+		Column found = Column.label();
+		if (column instanceof com.humanfactor.emf.vernacular.model.FeatureColumn featureColumn) {
+			String name = featureColumn.getFeature();
+			if (name == null) {
+				return null;
+			}
+			found = isPath(name) ? pathAmong(rowClasses, name)
+					: rowClasses.stream().map(c -> c.getEStructuralFeature(name)).filter(Objects::nonNull).findFirst()
+							.map(Column::of).orElse(null);
+		}
+		return found == null ? null : found.withWidth(Math.max(0, column.getWidth())).withAlignment(switch (column.getAlignment()) {
+		case CENTER -> SWT.CENTER;
+		case RIGHT -> SWT.RIGHT;
+		default -> SWT.LEFT;
+		});
 	}
 
 	/**
@@ -208,20 +224,7 @@ public final class TableColumns {
 
 	/** The label, then every stored, changeable attribute and single non-containment reference. */
 	public static List<Column> defaults(EClass eClass) {
-		List<Column> columns = new ArrayList<>();
-		columns.add(Column.label());
-		for (EStructuralFeature feature : eClass.getEAllStructuralFeatures()) {
-			if (feature.isDerived() || feature.isTransient() || !feature.isChangeable()
-					|| feature.getEContainingClass() == EcorePackage.Literals.EOBJECT) {
-				continue;
-			}
-			if (feature instanceof EAttribute attribute && !attribute.isMany()
-					|| feature instanceof EReference reference && !reference.isMany()
-							&& !reference.isContainment() && !reference.isContainer()) {
-				columns.add(Column.of(feature));
-			}
-		}
-		return List.copyOf(columns);
+		return withLabel(DefaultColumns.of(eClass));
 	}
 
 	/**
@@ -315,13 +318,10 @@ public final class TableColumns {
 
 	/** The label, then the default columns of the classes below a root, once per name. */
 	public static List<Column> treeDefaults(EClass rootType) {
-		Map<String, Column> columns = new LinkedHashMap<>();
-		columns.put(Column.LABEL, Column.label());
-		for (EClass eClass : ModelPackages.descendants(rootType)) {
-			for (Column column : defaults(eClass)) {
-				columns.putIfAbsent(column.id(), column);
-			}
-		}
-		return List.copyOf(columns.values());
+		return withLabel(DefaultColumns.below(rootType));
+	}
+
+	private static List<Column> withLabel(List<EStructuralFeature> features) {
+		return Stream.concat(Stream.of(Column.label()), features.stream().map(Column::of)).toList();
 	}
 }

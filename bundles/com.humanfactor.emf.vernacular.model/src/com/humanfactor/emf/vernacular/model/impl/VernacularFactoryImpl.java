@@ -118,6 +118,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 		switch (eDataType.getClassifierID()) {
 			case VernacularPackage.CORNER:
 				return createCornerFromString(eDataType, initialValue);
+			case VernacularPackage.COLUMN_ALIGNMENT:
+				return createColumnAlignmentFromString(eDataType, initialValue);
 			case VernacularPackage.PREFERENCE_KIND:
 				return createPreferenceKindFromString(eDataType, initialValue);
 			case VernacularPackage.DIAGRAM_LAYOUT:
@@ -147,6 +149,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 		switch (eDataType.getClassifierID()) {
 			case VernacularPackage.CORNER:
 				return convertCornerToString(eDataType, instanceValue);
+			case VernacularPackage.COLUMN_ALIGNMENT:
+				return convertColumnAlignmentToString(eDataType, instanceValue);
 			case VernacularPackage.PREFERENCE_KIND:
 				return convertPreferenceKindToString(eDataType, instanceValue);
 			case VernacularPackage.DIAGRAM_LAYOUT:
@@ -612,6 +616,26 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	 * @generated
 	 */
 	public String convertCornerToString(EDataType eDataType, Object instanceValue) {
+		return instanceValue == null ? null : instanceValue.toString();
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public ColumnAlignment createColumnAlignmentFromString(EDataType eDataType, String initialValue) {
+		ColumnAlignment result = ColumnAlignment.get(initialValue);
+		if (result == null) throw new IllegalArgumentException("The value '" + initialValue + "' is not a valid enumerator of '" + eDataType.getName() + "'");
+		return result;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	public String convertColumnAlignmentToString(EDataType eDataType, Object instanceValue) {
 		return instanceValue == null ? null : instanceValue.toString();
 	}
 

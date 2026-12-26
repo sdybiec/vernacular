@@ -305,8 +305,15 @@ function unescape(text: string): string {
   });
 }
 
-/** A column in a table: the row's label, or a feature or path of the row. */
-export type ColumnSettings = { readonly kind: "label" } | { readonly kind: "feature"; readonly feature: string };
+const COLUMN_ALIGNMENTS = ["auto", "left", "center", "right"] as const;
+
+/** How a column's cells are aligned; `auto` is left, but right for numbers. */
+export type ColumnAlignment = (typeof COLUMN_ALIGNMENTS)[number];
+
+/** A column in a table: the row's label, or a feature or path of the row, with its width in pixels, or 0. */
+export type ColumnSettings =
+  & ({ readonly kind: "label" } | { readonly kind: "feature"; readonly feature: string })
+  & { readonly width: number; readonly alignment: ColumnAlignment };
 
 /** A tab of the navigator under an object of a class, showing some of its containment references. */
 export interface NavigatorTabSettings {
@@ -1290,8 +1297,13 @@ class FileChecker {
   ): void {
     const checked: ColumnSettings[] = [];
     for (const column of columns) {
+      const width = number(column, "width") ?? 0;
+      if (width < 0) {
+        this.#error(column, "width", `${eClass.name}'s ${what}: a width can't be negative: ${width}`);
+      }
+      const look = { width: Math.max(0, width), alignment: oneOf(COLUMN_ALIGNMENTS, literal(column, "alignment")) ?? "auto" };
       if (column.eClass().name === "LabelColumn") {
-        checked.push({ kind: "label" });
+        checked.push({ kind: "label", ...look });
         continue;
       }
       const name = str(column, "feature");
@@ -1300,7 +1312,7 @@ class FileChecker {
         if (problem !== null) {
           this.#error(column, "feature", `${eClass.name}'s ${what}: in '${name}', ${problem}`);
         } else {
-          checked.push({ kind: "feature", feature: name });
+          checked.push({ kind: "feature", feature: name, ...look });
         }
         continue;
       }
@@ -1311,7 +1323,7 @@ class FileChecker {
           : `nothing below ${eClass.name} has a feature `;
         this.#error(column, "feature", `${eClass.name}'s ${what}: ${owner}${quote(name)}${suggestion(name, candidates)}`);
       } else {
-        checked.push({ kind: "feature", feature: name });
+        checked.push({ kind: "feature", feature: name, ...look });
       }
     }
     this.#sound(checked, put);

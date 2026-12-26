@@ -11,6 +11,18 @@ columns = "label, pages, author"
 Without the annotation, a table shows the label and then every stored, changeable attribute and
 single reference. A subclass uses its superclass's columns.
 
+In Eclipse, the workbench's [table designer](workbench.md#the-table-designer) arranges the columns on the table. In the Vernacular
+model file, a column can also have a `width` in pixels and an `alignment`, for the desktop and the browser:
+
+```xml
+<tables name="Book">
+  <columns xsi:type="vernacular:LabelColumn" width="260"/>
+  <columns xsi:type="vernacular:FeatureColumn" feature="pages" width="80" alignment="right"/>
+</tables>
+```
+
+A width that a user gives a column comes before the file's. `Column.withWidth` is the same in code.
+
 ```java
 ModelTable table = new ModelTable(parent, editingDomain, adapterFactory,
         TableColumns.fromAnnotations().getColumns(LibraryPackage.Literals.BOOK));
