@@ -72,6 +72,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   with the dialog and `SharedStateAdapterFactory`, so offline models use them too). A commit refused because
   another user holds a lock (EDOC-704) shows Bindery's message, which names the object and the
   user.
+- **Duplicate keys.** Commit and Save are refused (EDOC-708) while objects share a
+  [business key](../validation.md#business-keys) whose policy is `conflict` or `reject`. They open the
+  [duplicate keys dialog](offline.md) that offline models use, after the conflict dialog if there are conflicts too.
 - **History.** File > History opens the History view (`HistoryView.ID`; add it to the
   perspective's view shortcuts to list it under Show View). It lists the shared model's commits,
   newest first, with each one's time, user and comment, or the commits of the object selected in

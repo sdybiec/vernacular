@@ -33,11 +33,13 @@ import com.humanfactor.emf.vernacular.app.OfflineEngine;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
@@ -61,7 +63,8 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
  * the objects not yet committed, and Conflict on those an Update or Sync left
  * in conflict, as for shared models. An Update or Sync that conflicts asks
  * what to keep with Vernacular's conflict dialog, without Roll Back, which a
- * local copy doesn't need; Resolve Conflicts... asks again.
+ * local copy doesn't need; Resolve Conflicts... asks again. Objects that share
+ * a key, which a Commit, Update or Sync found, are asked about after those.
  * <p>
  * Share and Checkout are offered for applications that turn off an engine's
  * sharing on New, such as Vellum's, or checking out on Open ({@link #getShareAction()},
@@ -308,13 +311,14 @@ public final class OfflineActions {
 		boolean shared = offline && OfflineModels.isShared(document);
 		boolean writable = offline && !document.isReadOnly();
 		boolean conflicts = offline && document.hasConflicts();
+		boolean duplicates = writable && !document.getKeyConflicts().isEmpty();
 		boolean engines = !offlineEngines().isEmpty();
 		openAction.setEnabled(engines);
 		checkoutAction.setEnabled(engines);
 		commitAction.setEnabled(writable && shared && !conflicts && OfflineModels.isCommitNeeded(document));
 		updateAction.setEnabled(shared && !conflicts);
 		syncAction.setEnabled(writable && shared && !conflicts);
-		resolveAction.setEnabled(writable && conflicts);
+		resolveAction.setEnabled(writable && conflicts || duplicates);
 		accessAction.setEnabled(OfflineModels.hasAccess(document));
 		shareAction.setEnabled(writable && !shared && OfflineModels.canShare(document));
 	}
@@ -397,6 +401,10 @@ public final class OfflineActions {
 		if (committed.getCode() == EDocumentError.OUT_OF_DATE.getNumber()) {
 			// The server has a version the local copy isn't based on (EDOC-703): Update or Sync first.
 			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
+		} else if (committed.getCode() == EDocumentError.DUPLICATE_KEY.getNumber()
+				&& !document.getKeyConflicts().isEmpty()) {
+			// Objects share a key (EDOC-708): ask which to keep; then the user commits again.
+			resolveConflicts();
 		} else {
 			report("Commit Failed", committed);
 		}
@@ -429,12 +437,18 @@ public final class OfflineActions {
 		incoming("Sync Failed", synced, before);
 	}
 
-	/** After Update or Sync: conflicts (EDOC-702) go to the conflict dialog, other failures are shown. */
+	/**
+	 * After Update or Sync: conflicts (EDOC-702) and objects that share a key
+	 * (EDOC-702 or, before anything was merged, EDOC-708) go to the dialogs,
+	 * other failures are shown.
+	 */
 	private void incoming(String title, Diagnostic result, int asksBefore) {
-		if (result.getCode() == EDocumentError.MERGE_NEEDED.getNumber()) {
+		boolean duplicates = !document.getKeyConflicts().isEmpty();
+		if (result.getCode() == EDocumentError.MERGE_NEEDED.getNumber()
+				|| result.getCode() == EDocumentError.DUPLICATE_KEY.getNumber() && duplicates) {
 			// Ask now, unless the conflicts event already did; the event's own turn then does nothing.
 			resolvePending = false;
-			if (asks == asksBefore && document.hasConflicts()) {
+			if (asks == asksBefore && (document.hasConflicts() || duplicates)) {
 				resolveConflicts();
 			}
 		} else {
@@ -457,28 +471,54 @@ public final class OfflineActions {
 		refresh();
 	}
 
-	/** Shows the objects in conflict and resolves them as the user chooses; Cancel leaves them for later. */
+	/**
+	 * Shows the objects in conflict, then those that share a key, and resolves
+	 * them as the user chooses; Cancel leaves them for later.
+	 */
 	private void resolveConflicts() {
 		EDocument open = OfflineModels.offline(document);
 		EDocumentConflicts conflicts = open == null ? null : open.getConflicts();
-		if (resolving || conflicts == null || conflicts.getConflicts().isEmpty()) {
+		if (resolving || conflicts == null
+				|| conflicts.getConflicts().isEmpty() && document.getKeyConflicts().isEmpty()) {
 			return;
 		}
 		resolving = true;
 		asks++;
 		try {
-			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label,
-					valueEditors != null ? valueEditors : document.getValueEditors())
-					.setRollBackOffered(false);
-			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
-					open.getDisplayName());
-			if (outcome == ConflictChoices.Outcome.RESOLVE) {
-				report("Resolve Failed", OfflineModels.resolve(document, choices.getChoices()));
+			if (conflicts.getConflicts().isEmpty() || resolveObjects(open, conflicts)) {
+				resolveKeys(open);
 			}
 		} finally {
 			resolving = false;
 		}
 		refresh();
+	}
+
+	/** Asks about the objects in conflict; whether they were resolved. */
+	private boolean resolveObjects(EDocument open, EDocumentConflicts conflicts) {
+		ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors())
+				.setRollBackOffered(false);
+		ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
+				open.getDisplayName());
+		return outcome == ConflictChoices.Outcome.RESOLVE
+				&& !report("Resolve Failed", OfflineModels.resolve(document, choices.getChoices()));
+	}
+
+	/** Asks which to keep of the objects that share a key, if any do. */
+	private void resolveKeys(EDocument open) {
+		List<EDocumentKeyConflict> duplicates = document.getKeyConflicts();
+		if (duplicates.isEmpty()) {
+			return;
+		}
+		KeyConflictChoices choices = new KeyConflictChoices(duplicates, open.getDisplayName(), this::label,
+				valueEditors());
+		if (resolver.resolveKeys(actions.getShellProvider().getShell(), choices, open.getDisplayName())) {
+			report("Resolve Failed", document.resolveKeys(choices.getChoices()));
+		}
+	}
+
+	private ValueEditors valueEditors() {
+		return valueEditors != null ? valueEditors : document.getValueEditors();
 	}
 
 	/** Shows a failure; whether there was one. */

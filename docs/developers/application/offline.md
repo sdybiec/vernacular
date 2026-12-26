@@ -19,6 +19,9 @@ reaches the server for either:
   EDOC-702. The document's conflicts then list each element, with my value and theirs, and
   listeners hear `conflictsChanged`; `resolve(document, choices)` merges the newer versions in,
   keeping theirs or mine for each element, as one change batch. My kept changes stay to commit.
+- Objects that share a [business key](../validation.md#business-keys), when its policy is `conflict` or `reject`, stop a Commit
+  with EDOC-708, and an Update or Sync with EDOC-702 once their changes are in. The document's `getKeyConflicts()` lists
+  them, and `document.resolveKeys(choices)` keeps all of them, mine or theirs, as one command that Undo takes back.
 - `getAccess(document)` returns each user's role on the model, and `grant(document, user, role)` and
   `revoke(document, user)` change it, on Vellum and EMFStore (`hasAccess(document)`). Only the
   model's administrators may; the server refuses anyone else with EDOC-502.
@@ -69,6 +72,9 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   models use, without Roll Back, which offline copies don't have: keep mine or theirs for each
   object, then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog
   with `setConflictResolver`.
+- **Duplicate keys.** After that, or when a Commit is refused for them, a second dialog lists each key that several objects
+  share, the list they are in and what differs between them. The user keeps all of them, mine or theirs, or cancels and gives
+  one another key. Nothing is chosen to begin with. `ConflictResolver.resolveKeys` replaces this dialog.
 
 **Offline against a CDO server.** Add the optional `com.humanfactor.emf.vernacular.cdo.offline.feature` beside
 `com.humanfactor.emf.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps

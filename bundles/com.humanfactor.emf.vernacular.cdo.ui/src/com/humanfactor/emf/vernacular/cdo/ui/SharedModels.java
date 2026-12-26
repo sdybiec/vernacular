@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executor;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.cdo.CDOObject;
 import org.eclipse.emf.cdo.eresource.CDOResourceNode;
@@ -32,6 +33,7 @@ import org.eclipse.swt.widgets.Display;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictDialog;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -43,6 +45,7 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
@@ -123,6 +126,7 @@ public final class SharedModels {
 	private ValueEditors valueEditors;
 	private boolean resolving;
 	private boolean resolvePending;
+	private final Predicate<Diagnostic> saveFailureHandler = this::commitRefused;
 
 	private CommandStack stack;
 	private EDocument followed;
@@ -203,6 +207,7 @@ public final class SharedModels {
 			layers.add(layer);
 			return layer;
 		});
+		actions.addSaveFailureHandler(saveFailureHandler);
 		actions.addOpenAction(openSharedAction);
 		actions.addSaveAction(commitAction);
 		actions.addSaveAction(rollbackAction);
@@ -330,7 +335,7 @@ public final class SharedModels {
 		boolean writable = isCdo() && !document.isReadOnly();
 		commitAction.setEnabled(writable && document.isDirty());
 		rollbackAction.setEnabled(writable && document.isDirty());
-		resolveAction.setEnabled(writable && document.hasConflicts());
+		resolveAction.setEnabled(writable && (document.hasConflicts() || !document.getKeyConflicts().isEmpty()));
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
 		historyAction.setEnabled(document.getHistory() != null);
 		boolean branches = document.getBranches() != null;
@@ -461,10 +466,7 @@ public final class SharedModels {
 				}
 			}
 			Diagnostic committed = document.save(comment);
-			if (committed.getCode() == EDocumentError.COMMIT_REFUSED.getNumber() && document.hasConflicts()) {
-				// Refused because objects are in conflict (EDOC-701): ask what to keep; then the user commits again.
-				resolveConflicts();
-			} else if (committed.getSeverity() >= Diagnostic.ERROR && committed.getSeverity() != Diagnostic.CANCEL) {
+			if (!commitRefused(committed) && committed.getSeverity() >= Diagnostic.ERROR && committed.getSeverity() != Diagnostic.CANCEL) {
 				// Such as EDOC-704, which names the locked object and the user holding it.
 				actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
 			}
@@ -472,23 +474,38 @@ public final class SharedModels {
 		refresh();
 	}
 
-	/** Shows the objects in conflict and resolves them as the user chooses, or rolls back. */
+	/**
+	 * After a Commit, or Save, which is the same: if it was refused because
+	 * objects are in conflict (EDOC-701) or share a key (EDOC-708), asks what
+	 * to keep; then the user commits again.
+	 *
+	 * @return whether it was refused for that
+	 */
+	private boolean commitRefused(Diagnostic result) {
+		if (isCdo() && (result.getCode() == EDocumentError.COMMIT_REFUSED.getNumber() && document.hasConflicts()
+				|| result.getCode() == EDocumentError.DUPLICATE_KEY.getNumber()
+						&& !document.getKeyConflicts().isEmpty())) {
+			resolveConflicts();
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Shows the objects in conflict, then those that share a key, and resolves
+	 * them as the user chooses, or rolls back.
+	 */
 	private void resolveConflicts() {
 		EDocument shared = document.getEDocument();
 		EDocumentConflicts conflicts = shared == null ? null : shared.getConflicts();
-		if (resolving || !isCdo() || conflicts == null || conflicts.getConflicts().isEmpty()) {
+		if (resolving || !isCdo() || conflicts == null
+				|| conflicts.getConflicts().isEmpty() && document.getKeyConflicts().isEmpty()) {
 			return;
 		}
 		resolving = true;
 		try {
-			ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label,
-					valueEditors != null ? valueEditors : document.getValueEditors());
-			ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
-					shared.getDisplayName());
-			if (outcome == ConflictChoices.Outcome.RESOLVE) {
-				conflicts.resolve(choices.getChoices(), null);
-			} else if (outcome == ConflictChoices.Outcome.ROLL_BACK && shared instanceof CdoDocument cdo) {
-				cdo.rollback();
+			if (conflicts.getConflicts().isEmpty() || resolveObjects(shared, conflicts)) {
+				resolveKeys(shared);
 			}
 		} catch (EDocumentException e) {
 			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Resolve Failed",
@@ -497,6 +514,38 @@ public final class SharedModels {
 			resolving = false;
 		}
 		refresh();
+	}
+
+	/** Asks about the objects in conflict; whether they were resolved, not rolled back or left. */
+	private boolean resolveObjects(EDocument shared, EDocumentConflicts conflicts) throws EDocumentException {
+		ConflictChoices choices = new ConflictChoices(conflicts.getConflicts(), this::label, valueEditors());
+		ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
+				shared.getDisplayName());
+		if (outcome == ConflictChoices.Outcome.RESOLVE) {
+			conflicts.resolve(choices.getChoices(), null);
+			return true;
+		}
+		if (outcome == ConflictChoices.Outcome.ROLL_BACK && shared instanceof CdoDocument cdo) {
+			cdo.rollback();
+		}
+		return false;
+	}
+
+	/** Asks which to keep of the objects that share a key, if any do. */
+	private void resolveKeys(EDocument shared) {
+		List<EDocumentKeyConflict> duplicates = document.getKeyConflicts();
+		if (duplicates.isEmpty()) {
+			return;
+		}
+		KeyConflictChoices choices = new KeyConflictChoices(duplicates, shared.getDisplayName(), this::label,
+				valueEditors());
+		if (resolver.resolveKeys(actions.getShellProvider().getShell(), choices, shared.getDisplayName())) {
+			report("Resolve Failed", document.resolveKeys(choices.getChoices()));
+		}
+	}
+
+	private ValueEditors valueEditors() {
+		return valueEditors != null ? valueEditors : document.getValueEditors();
 	}
 
 	private void switchBranch() {
@@ -626,6 +675,7 @@ public final class SharedModels {
 	/** Stops following the document. */
 	public void dispose() {
 		installed.remove(document, this);
+		actions.removeSaveFailureHandler(saveFailureHandler);
 		document.removeListener(listener);
 		if (stack != null) {
 			stack.removeCommandStackListener(stackListener);

@@ -9,6 +9,22 @@
  */
 package com.humanfactor.emf.vernacular.cdo.tests;
 
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
+import com.humanfactor.emf.bindery.keys.EDocumentKeySettings;
+import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictDialog;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.TreeItem;
+import java.util.function.Predicate;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -95,6 +111,8 @@ class SharedModelsTest {
 	/** How the conflict questions are answered, and what they showed. */
 	private final List<ConflictChoices> resolverAsked = new CopyOnWriteArrayList<>();
 	private Function<ConflictChoices, Outcome> resolverAnswer = choices -> Outcome.CANCEL;
+	private final List<KeyConflictChoices> keysAsked = new CopyOnWriteArrayList<>();
+	private Predicate<KeyConflictChoices> keysAnswer = choices -> false;
 
 	/** What the questions are answered with, and what they were asked. */
 	private boolean rollBack;
@@ -124,9 +142,18 @@ class SharedModelsTest {
 		});
 		actions = new DocumentActions(document, () -> null, List.of("team"), null).setInteraction(new Answers());
 		shared = SharedModels.install(document, actions, displayQueue::add)
-				.setConflictResolver((shell, choices, name) -> {
-					resolverAsked.add(choices);
-					return resolverAnswer.apply(choices);
+				.setConflictResolver(new ConflictResolver() {
+					@Override
+					public Outcome resolve(Shell shell, ConflictChoices choices, String name) {
+						resolverAsked.add(choices);
+						return resolverAnswer.apply(choices);
+					}
+
+					@Override
+					public boolean resolveKeys(Shell shell, KeyConflictChoices choices, String name) {
+						keysAsked.add(choices);
+						return keysAnswer.test(choices);
+					}
 				});
 	}
 
@@ -418,6 +445,60 @@ class SharedModelsTest {
 		assertEquals(2, resolverAsked.size(), "the refused commit (EDOC-701) asks what to keep");
 		assertTrue(asked.stream().noneMatch(question -> question.startsWith("error ")), asked.toString());
 		assertTrue(document.hasConflicts(), "still in conflict after Cancel");
+	}
+
+	/** Keys the members by first and last name, as the application's own setting. */
+	private void keyMembers(OnDuplicate onDuplicate) {
+		document.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS,
+				(Function<EReference, EDocumentKeySettings>) reference -> reference == M.teamMembers
+						? new EDocumentKeySettings(List.of("first", "last"), null, null, null, onDuplicate)
+						: null);
+	}
+
+	private EObject add(String first, String last, int age) {
+		EObject person = M.newPerson(first, last, age);
+		document.getEditingDomain().getCommandStack().execute(
+				AddCommand.create(document.getEditingDomain(), document.getRoot(), M.teamMembers, person));
+		return person;
+	}
+
+	private int members() {
+		return M.members(document.getRoot()).size();
+	}
+
+	@Test
+	void aCommitOrSaveWithADuplicateKeyAsksWhichToKeep() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		add("Ann", "Lee", 31);
+
+		shared.getCommitAction().run();
+		assertEquals(1, keysAsked.size());
+		assertTrue(shared.getResolveConflictsAction().isEnabled());
+		assertFalse(actions.saveDocument(), "Save commits too");
+		assertEquals(2, keysAsked.size());
+		assertEquals(List.of(), asked, "the dialog, not an error");
+
+		keysAnswer = choices -> {
+			choices.choose(choices.getRows().get(0), EDocumentKeyConflict.Resolution.KEEP_THEIRS);
+			return true;
+		};
+		shared.getResolveConflictsAction().run();
+		assertEquals(1, members());
+		assertFalse(shared.getResolveConflictsAction().isEnabled());
+		assertTrue(actions.saveDocument());
+		assertFalse(document.isDirty());
+	}
+
+	@Test
+	void anotherFailedSaveIsStillShown() throws Exception {
+		shareAnn();
+		add("Ann", "Lee", 31);
+		server.close();
+		assertFalse(actions.saveDocument());
+		assertEquals(1, asked.size());
+		assertTrue(asked.get(0).startsWith("error Save Failed: "), asked.get(0));
+		assertEquals(List.of(), keysAsked);
 	}
 
 	@Test

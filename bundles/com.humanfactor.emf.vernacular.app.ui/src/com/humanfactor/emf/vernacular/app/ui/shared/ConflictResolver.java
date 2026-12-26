@@ -9,11 +9,13 @@
  */
 package com.humanfactor.emf.vernacular.app.ui.shared;
 
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.widgets.Shell;
 
 /**
- * Asks the user what to do about objects in conflict; by default with a
- * {@link ConflictDialog}. Tests and other front ends can answer differently.
+ * Asks the user what to do about objects in conflict, and about objects that
+ * share a key; by default with a {@link ConflictDialog} and a
+ * {@link KeyConflictDialog}. Tests and other front ends can answer differently.
  */
 @FunctionalInterface
 public interface ConflictResolver {
@@ -26,7 +28,20 @@ public interface ConflictResolver {
 	 */
 	ConflictChoices.Outcome resolve(Shell shell, ConflictChoices choices, String documentName);
 
-	/** Asks with a {@link ConflictDialog}. */
+	/**
+	 * Shows the keys that several objects share and records the user's choices
+	 * in {@code choices}. Asked after conflicts are resolved, since that
+	 * brings in other users' changes, which can make duplicates. By default
+	 * with a {@link KeyConflictDialog}.
+	 *
+	 * @return whether to apply the choices; otherwise the duplicates are left
+	 *         for later
+	 */
+	default boolean resolveKeys(Shell shell, KeyConflictChoices choices, String documentName) {
+		return new KeyConflictDialog(shell, choices, documentName).open() == Window.OK;
+	}
+
+	/** Asks with a {@link ConflictDialog} and a {@link KeyConflictDialog}. */
 	static ConflictResolver dialog() {
 		return (shell, choices, documentName) -> {
 			ConflictDialog dialog = new ConflictDialog(shell, choices, documentName);
