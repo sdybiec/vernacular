@@ -168,6 +168,33 @@ copy.
 
 A column with a mistake is only in the list. Columns that the application's code adds or computes aren't shown, since no code runs.
 
+## The diagram designer
+
+The **Vernacular Diagrams** view arranges the application's [diagrams](diagrams.md) in the model file you edited last, each drawn as
+the application draws it.
+
+![The diagram designer, with Librarian's books selected](../../guide/images/diagram-designer.png)
+
+Choose a diagram at the top, or select it in the editor. The objects are made up. **Open Document...** in the view's menu shows one of
+the application's documents instead.
+
+- **Click a figure** to select the node or line that declares it, with every figure of that kind. Set its shape, size, colors, line
+  and arrow on the right, and they all change. Click beside the figures to set the diagram's name and layout.
+- **Not Shown** lists what could be added: the lists that can be reached from the diagram's object, those of the objects shown, which are
+  nested in their boxes, and the references between the classes shown. Double-click one, or press **Add**. A reference isn't
+  listed once its opposite is on the diagram, since that is the same line.
+- **Move Up** and **Move Down** change the order. The first node that reaches an object shows it, and the last style whose condition holds
+  wins.
+- **New Style...** opens the [label composer](#the-label-composer) for a condition. The new style's colors are then set on the right.
+  Selecting a style selects the figures that meet its condition.
+- **Delete** takes something off the diagram. With a node go the lines that can't be drawn without it. A diagram keeps at least one node.
+
+Each change can be undone, and the preview shows it at once. Moving a figure changes nothing in the file, since each user arranges
+their own diagram. **Arrange All** lays it out again. The palette works on the made-up objects.
+
+If a setting has a mistake, the application can't show the diagram, so the view says what is wrong instead of drawing it. A diagram
+declared in the model's annotations is written to the file with the first change to it. New diagrams are added in the editor.
+
 ## The label composer
 
 **...** beside a [label, tooltip](labels.md) or [group label](grouping.md) opens a dialog that shows the text as the application will,

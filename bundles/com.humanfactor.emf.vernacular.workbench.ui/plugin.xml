@@ -49,6 +49,12 @@
             icon="icons/obj16/model-file.png"
             class="com.humanfactor.emf.vernacular.workbench.ui.TableDesignerView"/>
       <view
+            id="com.humanfactor.emf.vernacular.workbench.ui.diagrams"
+            name="Vernacular Diagrams"
+            category="com.humanfactor.emf.vernacular"
+            icon="icons/obj16/model-file.png"
+            class="com.humanfactor.emf.vernacular.workbench.ui.DiagramDesignerView"/>
+      <view
             id="com.humanfactor.emf.vernacular.workbench.ui.icons"
             name="Vernacular Icons"
             category="com.humanfactor.emf.vernacular"

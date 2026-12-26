@@ -132,6 +132,11 @@ public final class ExpressionComposer {
 		return new ExpressionComposer(application, list.getEContainingClass(), list, P.getGrouping_Label(), null);
 	}
 
+	/** Composes the condition of a diagram's style that isn't there yet, on the objects of a class. */
+	public static ExpressionComposer ofStyle(Application application, EClass eClass) {
+		return new ExpressionComposer(application, eClass, null, P.getStyleSettings_Condition(), null);
+	}
+
 	/**
 	 * Composes the condition of a validation rule, which can't read preferences.
 	 *

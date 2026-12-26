@@ -2662,13 +2662,15 @@ also possible with the keyboard.
 - **The first edit** of a class that has no columns in the file writes those it shows, and Reset to Default removes them, as in the Form
   Designer. Columns inherited from a superclass are changed there or copied, asked once.
 
-**The Diagram Designer** shows a declared diagram, drawn by the `DiagramPane` that applications use:
+**The Diagram Designer** (built, but for the palette and new diagrams) shows a declared diagram, drawn by the `DiagramPane` that
+applications use:
 
 - **On the diagram.** Selecting a figure selects its node or edge declaration, not the object. Its shape, size, colors, line and
   arrow are set beside it, and every figure of that kind changes.
 - **What is on it.** The outline lists nodes, nested nodes and edges, and what could be added: the containment lists that can
   be reached, and the references between the classes shown. Adding an edge asks for no more than its reference when
-  that is enough.
+  that is enough. A reference whose opposite is on the diagram isn't offered, and deleting a node also deletes the edges that no
+  other node could carry, since the file checker would refuse them.
 - **Conditions.** Styles by condition open the label composer's condition dialog, which shows the objects that meet it.
 - **The palette** is shown as users will see it, and each tool's name and icon are set there.
 - **Positions aren't designed.** They belong to each user, so moving a figure in the designer changes nothing in the file. The layout is a setting.

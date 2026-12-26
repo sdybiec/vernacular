@@ -215,6 +215,11 @@ abstract class EditorTestCase {
 
 	/** Presses the button that composes an expression, and does something in the dialog, which is closed after. */
 	protected void compose(Composite beside, Consumer<Shell> steps) {
+		compose(() -> pressIn(beside, "..."), steps);
+	}
+
+	/** Does something in the dialog that composes an expression, once it opens, and closes it after. */
+	protected void compose(Runnable open, Consumer<Shell> steps) {
 		opened = false;
 		failure = null;
 		Display display = Display.getCurrent();
@@ -235,7 +240,7 @@ abstract class EditorTestCase {
 				dialog.close();
 			}
 		});
-		pressIn(beside, "...");
+		open.run();
 		settle();
 		if (failure != null) {
 			throw new AssertionError(failure.getMessage(), failure);
