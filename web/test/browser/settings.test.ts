@@ -64,7 +64,7 @@ test("columns have the widths and alignments the file gives them", async () => {
   assert.equal((await look(2))[1], "right", "numbers, unless the file says otherwise");
   assert.deepEqual(await change(page, ['<columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="isbn" width="222" alignment="center"/>'],
     ['<columns xsi:type="vernacular:FeatureColumn" feature="pages"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="pages" alignment="left"/>']), []);
-  await page.waitForFunction(() => document.querySelector("vn-table")!.shadowRoot!.querySelectorAll("th")[1].style.width === "222px");
+  await page.locator('vn-table th[style*="222px"]').waitFor();
   assert.deepEqual(await look(1), [222, "center"]);
   assert.equal((await look(2))[1], "left");
 });
