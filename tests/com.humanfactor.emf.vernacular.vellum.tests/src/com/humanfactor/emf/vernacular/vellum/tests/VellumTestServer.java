@@ -58,7 +58,12 @@ final class VellumTestServer {
 	}
 
 	static EDocumentCredentialProvider admin() {
-		return request -> new EDocumentCredentialProvider.Credentials("admin", "admin".toCharArray());
+		return user("admin");
+	}
+
+	/** Signs in as a user, whose password is the name. */
+	static EDocumentCredentialProvider user(String name) {
+		return request -> new EDocumentCredentialProvider.Credentials(name, name.toCharArray());
 	}
 
 	static Map<String, Object> signedIn() {

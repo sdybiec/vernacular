@@ -21,11 +21,13 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # Every jar a bundle could need, except sources; the p2 cache keeps a few bundles as folders, which go on as is.
+# The caches keep every version they ever held, and javac takes a class from the first jar that has it: so the Bindery
+# built beside this repository comes first, then the newest version of each bundle.
+find "$bindery/plugins" -name '*.jar' ! -name '*.source_*' -print | sort > "$work/classpath.txt"
 {
   find "$m2/p2/osgi/bundle" -mindepth 2 -maxdepth 3 \( -name '*.jar' -o -type d -path '*/[0-9]*' \) ! -path '*.source/*' ! -name '*-sources.jar' -print
   find "$m2/com/humanfactor" -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' -print
-  find "$bindery/plugins" -name '*.jar' ! -name '*.source_*' -print
-} | sort > "$work/classpath.txt"
+} | sort -rV >> "$work/classpath.txt"
 paste -sd: "$work/classpath.txt" > "$work/classpath"
 
 sources=()

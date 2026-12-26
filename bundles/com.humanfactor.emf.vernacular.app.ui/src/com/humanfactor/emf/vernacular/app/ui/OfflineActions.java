@@ -25,6 +25,7 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.plugin.AbstractUIPlugin;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -40,6 +41,7 @@ import com.humanfactor.emf.bindery.core.EDocumentConflicts;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
 
 /**
@@ -99,6 +101,7 @@ public final class OfflineActions {
 	private final IAction updateAction = action("U&pdate", this::updateFromServer, "update");
 	private final IAction syncAction = action("S&ync", this::sync, "sync");
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts, null);
+	private final IAction accessAction = action("&Access...", this::access, null);
 	private final IAction shareAction = action("S&hare", this::share, "share");
 	private final IAction checkoutAction = action("Chec&k Out...", this::openFromServer, "checkout");
 
@@ -175,6 +178,7 @@ public final class OfflineActions {
 		updateAction.setId("com.humanfactor.emf.vernacular.app.ui.update");
 		syncAction.setId("com.humanfactor.emf.vernacular.app.ui.sync");
 		resolveAction.setId("com.humanfactor.emf.vernacular.app.ui.resolveConflicts");
+		accessAction.setId("com.humanfactor.emf.vernacular.app.ui.access");
 		shareAction.setId("com.humanfactor.emf.vernacular.app.ui.share");
 		checkoutAction.setId("com.humanfactor.emf.vernacular.app.ui.checkout");
 		document.addLabelLayer(below -> {
@@ -191,6 +195,10 @@ public final class OfflineActions {
 		actions.addSaveAction(updateAction);
 		actions.addSaveAction(syncAction);
 		actions.addSaveAction(resolveAction);
+		if (offlineEngines().stream().map(EDocumentEngine::getAdministration)
+				.anyMatch(administration -> administration != null && administration.hasAccess())) {
+			actions.addSaveAction(accessAction);
+		}
 		document.addListener(listener);
 		installed.put(document, this);
 		follow();
@@ -258,6 +266,15 @@ public final class OfflineActions {
 		return resolveAction;
 	}
 
+	/**
+	 * Access...: shows who may use the model on its server, and lets its
+	 * administrators change it. In the File menu if an engine installed keeps
+	 * roles, as Vellum's and EMFStore's do.
+	 */
+	public IAction getAccessAction() {
+		return accessAction;
+	}
+
 	/** Share: publishes a model made without sharing to its server. In no menu. */
 	public IAction getShareAction() {
 		return shareAction;
@@ -298,6 +315,7 @@ public final class OfflineActions {
 		updateAction.setEnabled(shared && !conflicts);
 		syncAction.setEnabled(writable && shared && !conflicts);
 		resolveAction.setEnabled(writable && conflicts);
+		accessAction.setEnabled(OfflineModels.hasAccess(document));
 		shareAction.setEnabled(writable && !shared && OfflineModels.canShare(document));
 	}
 
@@ -423,6 +441,15 @@ public final class OfflineActions {
 			report(title, result);
 		}
 		refresh();
+	}
+
+	private void access() {
+		Shell shell = actions.getShellProvider().getShell();
+		try {
+			actions.getInteraction().showAccess(shell, document, OfflineModels.getAccess(document));
+		} catch (EDocumentException e) {
+			actions.getInteraction().showError(shell, "Access Not Shown", e.getDiagnostic());
+		}
 	}
 
 	private void share() {

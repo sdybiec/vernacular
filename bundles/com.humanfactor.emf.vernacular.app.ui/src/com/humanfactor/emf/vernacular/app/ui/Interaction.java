@@ -148,6 +148,17 @@ public interface Interaction {
 	}
 
 	/**
+	 * Shows who may use the open model and lets the user change it, by
+	 * default with an {@link com.humanfactor.emf.vernacular.app.ui.shared.AccessDialog}.
+	 *
+	 * @param access each user's role now, by user name
+	 */
+	default void showAccess(Shell shell, com.humanfactor.emf.vernacular.app.ModelDocument document,
+			java.util.Map<String, com.humanfactor.emf.bindery.core.EDocumentAdministration.Role> access) {
+		new com.humanfactor.emf.vernacular.app.ui.shared.AccessDialog(shell, document, access).open();
+	}
+
+	/**
 	 * Asks for a comment to record with a commit to a shared model, by default
 	 * with an input dialog.
 	 *

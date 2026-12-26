@@ -83,10 +83,16 @@ public final class EmfStoreOffline implements OfflineEngine {
 		((EmfStoreDocument) document).share(options, null);
 	}
 
-	/** EMFStore's migrator upgrades the local copies before the engine first reads them, with upgraders of its own. */
+	/** EMFStore's client upgrades the local copies as its workspace starts, with upgraders of its own. */
 	@Override
 	public void registerUpgrader(IModelUpgrader upgrader) {
 		CambiumUpgraders.getDefault().register(upgrader);
+	}
+
+	@Override
+	public String getAccessNote() {
+		return "Members of a group and the server's administrators may have access too. Only a server administrator can "
+				+ "take the role of administrator away again.";
 	}
 
 	/** Checks out on Open even when the engine's checking out on Open is off. */

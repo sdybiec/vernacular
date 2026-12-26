@@ -11,8 +11,12 @@ package com.humanfactor.emf.vernacular.vellum.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Map;
+import java.util.Arrays;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +28,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Function;
 
+import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Combo;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -47,6 +55,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 import org.junit.jupiter.api.io.TempDir;
+import com.humanfactor.emf.vernacular.app.ui.shared.AccessDialog;
+import com.humanfactor.emf.bindery.core.EDocumentError;
+import com.humanfactor.emf.bindery.core.EDocumentAdministration.Role;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
@@ -99,6 +110,7 @@ class OfflineActionsTest {
 	private final Queue<Runnable> displayQueue = new ConcurrentLinkedQueue<>();
 	private final List<String> asked = new CopyOnWriteArrayList<>();
 	private final List<EDocumentEngine> offered = new CopyOnWriteArrayList<>();
+	private final List<Map<String, Role>> accessShown = new CopyOnWriteArrayList<>();
 	private final List<ConflictChoices> resolverAsked = new CopyOnWriteArrayList<>();
 	private Function<ConflictChoices, Outcome> resolverAnswer = choices -> Outcome.CANCEL;
 	private final CountDownLatch outOfDate = new CountDownLatch(1);
@@ -186,6 +198,11 @@ class OfflineActionsTest {
 		}
 
 		@Override
+		public void showAccess(Shell shell, ModelDocument shown, Map<String, Role> access) {
+			accessShown.add(access);
+		}
+
+		@Override
 		public URI chooseShared(Shell shell, List<EDocumentEngine> engines) {
 			offered.addAll(engines);
 			return chosen;
@@ -246,6 +263,132 @@ class OfflineActionsTest {
 		assertTrue(offline.getCommitAction().isEnabled(), "an unsaved change is committed after saving");
 		assertTrue(actions.getSaveActions().containsAll(List.of(offline.getCommitAction(),
 				offline.getUpdateAction(), offline.getSyncAction(), offline.getResolveConflictsAction())));
+	}
+
+	@Test
+	void anAdministratorSeesAndChangesWhoMayUseTheModel() throws Exception {
+		assertTrue(actions.getSaveActions().contains(offline.getAccessAction()), "in the File menu");
+		assertFalse(offline.getAccessAction().isEnabled(), "nothing is open");
+		shareAnn();
+		assertTrue(offline.getAccessAction().isEnabled());
+		offline.getAccessAction().run();
+		assertEquals(List.of(Map.of("admin", Role.ADMINISTRATOR)), accessShown);
+
+		List<String> confirmed = new ArrayList<>();
+		boolean[] confirm = { false };
+		AccessDialog dialog = new AccessDialog(null, document, accessShown.get(0)) {
+			@Override
+			protected boolean confirmLowering(String name) {
+				confirmed.add(name);
+				return confirm[0];
+			}
+		};
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			Shell shell = dialog.getShell();
+			Table table = first(shell, Table.class);
+			Button give = find(shell, Button.class, "&Give Role");
+			Button remove = find(shell, Button.class, "&Remove");
+			assertEquals(List.of("admin Administrator"), rows(table));
+			assertFalse(give.isEnabled(), "no name yet");
+			assertFalse(remove.isEnabled(), "nothing selected");
+
+			first(shell, Combo.class).select(Role.WRITER.ordinal());
+			userField(shell).setText("lee");
+			give.notifyListeners(SWT.Selection, null);
+			assertEquals(List.of("admin Administrator", "lee Writer"), rows(table));
+			assertEquals(Map.of("admin", Role.ADMINISTRATOR, "lee", Role.WRITER), OfflineModels.getAccess(document));
+			assertEquals("", userField(shell).getText(), "ready for the next");
+
+			// Lowering an administrator is confirmed first, and the server keeps the last one (EDOC-504).
+			userField(shell).setText("admin");
+			give.notifyListeners(SWT.Selection, null);
+			assertEquals(List.of("admin"), confirmed);
+			assertNull(dialog.getErrorMessage());
+			confirm[0] = true;
+			give.notifyListeners(SWT.Selection, null);
+			assertTrue(dialog.getErrorMessage().contains("only administrator"), dialog::getErrorMessage);
+			assertEquals(List.of("admin Administrator", "lee Writer"), rows(table));
+
+			table.select(1);
+			table.notifyListeners(SWT.Selection, new Event());
+			assertTrue(remove.isEnabled());
+			remove.notifyListeners(SWT.Selection, null);
+			assertEquals(List.of("admin Administrator"), rows(table));
+			assertNull(dialog.getErrorMessage());
+			assertEquals(List.of("admin", "admin"), confirmed, "not asked about a writer");
+
+			// Once the administrator gives the role up, there is nothing more to show.
+			ok(OfflineModels.grant(document, "lee", Role.ADMINISTRATOR));
+			userField(shell).setText("admin");
+			give.notifyListeners(SWT.Selection, null);
+			assertEquals(List.of(), rows(table));
+			assertFalse(give.isEnabled());
+			assertNotNull(dialog.getErrorMessage());
+		} finally {
+			dialog.close();
+		}
+	}
+
+	@Test
+	void aUserWhoIsNotAnAdministratorIsToldSo() throws Exception {
+		shareAnn();
+		ok(OfflineModels.grant(document, "lee", Role.READER));
+		EDocumentEngines leesEngines = new EDocumentEngines();
+		VellumDocumentEngine lees = new VellumDocumentEngine(() -> leesEngines, VellumDocumentEngine.HTTP,
+				() -> dir.resolve("lee"));
+		leesEngines.register(lees, "vellum");
+		ModelDocument leesDocument = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(),
+				DeletionRules.fromAnnotations());
+		leesDocument.setEngines(leesEngines);
+		leesDocument.getOptions().put(EDocument.OPTION_CREDENTIAL_PROVIDER, VellumTestServer.user("lee"));
+		DocumentActions leesActions = new DocumentActions(leesDocument, () -> null, List.of("team"), null)
+				.setInteraction(new Answers());
+		OfflineActions leesOffline = OfflineActions.install(leesDocument, leesActions, displayQueue::add);
+		try {
+			ok(leesDocument.open(uri));
+			assertTrue(leesOffline.getAccessAction().isEnabled(), "only the server knows");
+			leesOffline.getAccessAction().run();
+			assertEquals(List.of("error Access Not Shown"), asked);
+			assertEquals(List.of(), accessShown);
+			assertEquals(EDocumentError.ACCESS_DENIED.getNumber(),
+					OfflineModels.grant(leesDocument, "lee", Role.ADMINISTRATOR).getCode());
+		} finally {
+			leesOffline.dispose();
+			leesActions.dispose();
+			leesDocument.close();
+			lees.dispose();
+		}
+	}
+
+	private static List<String> rows(Table table) {
+		return Arrays.stream(table.getItems()).map(item -> item.getText(0) + " " + item.getText(1)).toList();
+	}
+
+	/** The field for a user's name, not the title area's read-only message. */
+	private static Text userField(Composite parent) {
+		for (Control child : parent.getChildren()) {
+			if (child instanceof Text text && (text.getStyle() & SWT.READ_ONLY) == 0) {
+				return text;
+			}
+			Text nested = child instanceof Composite composite ? userField(composite) : null;
+			if (nested != null) {
+				return nested;
+			}
+		}
+		return null;
+	}
+
+	private static <C extends Control> C first(Composite parent, Class<C> type) {
+		for (Control child : parent.getChildren()) {
+			C found = type.isInstance(child) ? type.cast(child)
+					: child instanceof Composite composite ? first(composite, type) : null;
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
 	}
 
 	@Test

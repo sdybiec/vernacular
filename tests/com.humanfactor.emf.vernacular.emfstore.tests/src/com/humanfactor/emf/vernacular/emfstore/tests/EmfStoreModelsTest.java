@@ -44,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
 
+import com.humanfactor.emf.bindery.core.EDocumentAdministration.Role;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
@@ -321,6 +322,21 @@ class EmfStoreModelsTest {
 		assertEquals("Theirs", myAnn().eGet(M.personFirst));
 		assertEquals(31, myAnn().eGet(M.personAge), "my change in no conflict is kept");
 		assertTrue(OfflineModels.isCommitNeeded(document), "to be committed");
+	}
+
+	@Test
+	void theServersAdministratorChangesWhoMayUseAModel() throws Exception {
+		server.createUser("lee");
+		shareAnn();
+		assertTrue(OfflineModels.hasAccess(document));
+		assertTrue(OfflineModels.engine(document).getAccessNote().contains("server administrator"));
+		ok(OfflineModels.grant(document, "lee", Role.WRITER));
+		assertEquals(Role.WRITER, OfflineModels.getAccess(document).get("lee"));
+		assertEquals(EDocumentError.UNKNOWN_USER.getNumber(),
+				OfflineModels.grant(document, "leee", Role.READER).getCode());
+		assertEquals(Diagnostic.ERROR, OfflineModels.grant(document, " ", Role.READER).getSeverity());
+		ok(OfflineModels.revoke(document, "lee"));
+		assertFalse(OfflineModels.getAccess(document).containsKey("lee"));
 	}
 
 	@Test

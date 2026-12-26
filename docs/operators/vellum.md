@@ -27,9 +27,22 @@ because the server refuses its metamodel. When the model changes:
    re-baselines the project at the new version and records the new metamodel.
 
 Clients at the new version then open and commit it as usual, and clients still at the old one are
-refused. Until a project is migrated, a newer client asks (EDOC-202), then shows it upgraded and
+refused. Opening the model replaces a local copy from before the upgrade, and carries its uncommitted changes to
+the new version, still uncommitted. If they can't be carried, the application says why (EDOC-206) and offers the
+old copy read-only, so that Save As... can keep them. A model that was open during the upgrade has to be opened
+again (EDOC-301). Until a project is migrated, a newer client asks (EDOC-202), then shows it upgraded and
 read-only, keeping no local copy; Save As... to a new project on the same server stores the upgraded
 copy there.
+
+While a project is closed for maintenance, Commit and Sync fail with EDOC-604 and your reason, and the changes
+stay in the local copy.
+
+## Who may use a project
+
+A project belongs to the user who shares it. In a desktop application its administrators decide, with
+File > Access..., who may read it (Reader), also commit (Writer), or also delete it and change access
+(Administrator). The last administrator stays (EDOC-504). Vellum accepts any user name, so a misspelled one gets
+a role nobody can use.
 
 ## Browser applications
 
@@ -44,8 +57,9 @@ origin, and Vellum's merge engine runs in a web worker in the page.
 - **HTTPS.** Serve the page and the server over HTTPS, or both from `localhost`: a page served over HTTPS can't
   reach a server over plain HTTP.
 - **Sign-in.** Users sign in with the server's own users, once per page and server.
-- **Access.** A project belongs to the user who shares it. Others need a role on it (`WRITER` to commit), which
-  its owner or an operator grants through Vellum's access API (`PUT /projects/{id}/acl/{user}`).
+- **Access.** Users other than the one who shared a project need a role on it. The browser has no dialog for
+  that yet: an administrator gives it in a desktop application, or through Vellum's access API
+  (`PUT /projects/{id}/acl/{user}`).
 - **Serving the application.** Besides its page and scripts, serve the worker script and the three engine
   bundles the build puts beside the page (Librarian's are `vellum-worker.js` and `engine/`), and Bindery's
   icons (`icons/`). The engine bundles are loaded only once a document on a server is opened.

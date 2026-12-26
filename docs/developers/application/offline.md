@@ -19,6 +19,9 @@ reaches the server for either:
   EDOC-702. The document's conflicts then list each element, with my value and theirs, and
   listeners hear `conflictsChanged`; `resolve(document, choices)` merges the newer versions in,
   keeping theirs or mine for each element, as one change batch. My kept changes stay to commit.
+- `getAccess(document)` returns each user's role on the model, and `grant(document, user, role)` and
+  `revoke(document, user)` change it, on Vellum and EMFStore (`hasAccess(document)`). Only the
+  model's administrators may; the server refuses anyone else with EDOC-502.
 - `share(document)` and `checkout(document, uri)` serve applications that turn off sharing on
   New or checking out on Open (`VellumDocumentEngine.OPTION_SHARE_ON_NEW` and
   `OPTION_CHECKOUT_ON_OPEN`).
@@ -50,6 +53,12 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 - **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
   model on a server of any installed offline engine, which it checks out. `getShareAction()` and `getCheckoutAction()`
   are in no menu, for applications that turn off sharing on New or checking out on Open.
+- **File > Access...** lists who may use the model and lets its administrators give, change and take
+  away the roles Reader, Writer and Administrator. Each change goes to the server at once, and a
+  refusal is shown in the dialog; anyone else gets the server's refusal instead of the dialog. It asks before
+  an administrator loses that role, since it may be the user's own. The item is there when an installed
+  engine keeps roles, as Vellum's and EMFStore's do and CDO's doesn't. Replace the dialog with
+  `Interaction.showAccess`.
 - **Out of date.** While the server has a newer version than the local copy, the model's top
   objects show Bindery's Out of date overlay in the top right, and the window title and status
   line say "out of date", until Update or Sync brings it in. Other front ends can add notes of
@@ -73,8 +82,8 @@ online; Open from Server... resumes the local copy.
 
 **Offline against an EMFStore server.** Add the optional
 `com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
-documents as projects on [EMFStore 2.1](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
-Cambium migrator, which upgrades local copies when the application's model is newer, and
+documents as projects on [EMFStore 2.2](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
+Cambium migrator, with which EMFStore's client upgrades local copies when the application's model is newer, and
 `com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from the
 site of the EMFStore fork Bindery uses, which Vernacular's repository references. EMFStore trusts a server only through its
 certificate, so the application adds each one with `EmfStoreDocumentEngine.addServer(host, port,
@@ -88,5 +97,5 @@ validation covers only the project's root element and what it contains.
 Each offline engine has a binding, an `OfflineEngine` contributed to the
 `com.humanfactor.emf.vernacular.app.offlineEngines` extension point (or registered with
 `OfflineModels.register` outside OSGi), which says whether a document is a local copy and passes
-Commit, Update and Sync to Bindery. `com.humanfactor.emf.vernacular.vellum`, `com.humanfactor.emf.vernacular.cdo.ui`
+Commit, Update and Sync to Bindery. `getAccessNote()` gives the access dialog what its users should know. `com.humanfactor.emf.vernacular.vellum`, `com.humanfactor.emf.vernacular.cdo.ui`
 and `com.humanfactor.emf.vernacular.emfstore` contribute the three; another engine adds its own.
