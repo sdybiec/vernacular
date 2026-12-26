@@ -589,9 +589,9 @@ Goal: find two objects with the same business key when people work at once, and 
 |---|---|
 | ✅ | Loose ends: the navigator when model files reload, and a waiting dialog with Cancel for Sync |
 | ✅ | Access to a stored document, on Vellum and EMFStore, with the Bindery pin move it needs |
-| ⬜ | Vellum: a merge lets its caller say which keyed lists it asks about |
+| ✅ | Vellum: a merge lets its caller say which keyed lists it asks about |
 | ⬜ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
-| ⬜ | Bindery: a prototype of CDO's server check, then the check if it is free of races |
+| ✅ | Bindery: key conflicts on CDO, and a check in the server for the policy `reject` |
 | ⬜ | Validation by the key policy, in place of EMF's error, and keys checked in forms and wizards |
 | ⬜ | Key conflicts in the conflict dialog |
 | ⬜ | Key policies in the rules editor, Librarian's keys, and the documentation |

@@ -1275,7 +1275,7 @@ Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfa
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
 1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
-moved to EMFStore 2.2.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+moved to EMFStore 2.3.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
 on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
 too. The migrator is now the fork's as well, `org.eclipse.emf.emfstore.migration.cambium`. It keeps upgraders of its own, so
 `ModelEvolution.register` tells the offline bindings of the model's versions (`OfflineEngine.registerUpgrader`), and the EMFStore

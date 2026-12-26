@@ -2,14 +2,14 @@
 
 Applications with `com.humanfactor.emf.vernacular.emfstore.feature` keep documents as projects on an
 EMFStore server, through Bindery's EMFStore engine, and work on local copies offline. They need **EMFStore
-2.2.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
+2.3.0**, from a [fork of EMFStore](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that runs
 on Java 21. An EMFStore 1.9.0 server doesn't understand its client: see [Moving from EMFStore
 1.9.0](#moving-from-emfstore-190).
 
 Download the server for Linux, Windows or macOS from the fork's
-[release 2.2.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.2.0), and run it
+[release 2.3.0](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/releases/tag/v2.3.0), and run it
 with the fork's documentation; this page lists what Vernacular applications need from it. The client installs
-from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.2.0/`, which Vernacular's p2
+from `https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.3.0/`, which Vernacular's p2
 repository references.
 
 ## Certificates
@@ -29,6 +29,11 @@ EMFStore's server always asks users to sign in. The application asks for the use
 the first time it reaches a server, up to three times, and fails with EDOC-501 if they're refused. It
 never stores the password. An expired session fails the call with EDOC-503, and the next call signs in
 again.
+
+A new server keeps users' passwords in its own data; one that was set up before 2.3.0 goes on reading them from
+`conf/user.properties` until you move them. To stop someone signing in without deleting the account, disable it. EMFStore's
+[Users and access](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.3.0/docs/administration.md#users-and-access)
+describes both.
 
 ## Projects
 
@@ -76,7 +81,7 @@ Elements keep their IDs, so history still applies. If a project can't be read or
 an error and the projects are as they were. If an upgrade step computes values, the log names the versions whose
 history no longer leads to the upgraded state: users with a copy of an older version have to check the
 project out again. EMFStore's
-[Upgrading stored models](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.2.0/docs/administration.md#upgrading-stored-models)
+[Upgrading stored models](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.3.0/docs/administration.md#upgrading-stored-models)
 has the details.
 
 Clients with the migrator upgrade their local copies, uncommitted changes included, when EMFStore's client
@@ -89,7 +94,7 @@ newer client opens its projects read-only, upgraded in memory, after asking (EDO
 
 A 2.0.0 server stored some clients' commits as links that are empty after a restart, though not the commits of
 Vernacular applications, whose pending changes are kept in memory. If other clients commit to your server, read
-[Versions that 2.0.0 damaged](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.2.0/docs/administration.md#versions-that-200-damaged)
+[Versions that 2.0.0 damaged](https://github.com/sdybiec/org.eclipse.emf.emfstore.core/blob/v2.3.0/docs/administration.md#versions-that-200-damaged)
 before you upgrade it.
 
 ## Moving from EMFStore 1.9.0

@@ -29,6 +29,10 @@
          version="0.0.0"/>
 
    <plugin
+         id="com.humanfactor.emf.bindery.keys"
+         version="0.0.0"/>
+
+   <plugin
          id="com.humanfactor.emf.bindery.engine.xmi"
          version="0.0.0"/>
 
