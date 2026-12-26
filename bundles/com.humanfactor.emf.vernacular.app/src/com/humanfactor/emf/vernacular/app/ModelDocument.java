@@ -68,6 +68,7 @@ import com.humanfactor.emf.bindery.core.EDocumentListener;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
@@ -542,7 +543,9 @@ public class ModelDocument {
 	}
 
 	/**
-	 * Bindery options for every action, such as the warning handler. The
+	 * Bindery options for every action, such as the warning handler, or
+	 * {@link EDocumentKeyPolicies#OPTION_KEY_SETTINGS} for keys, which
+	 * validation, forms and wizards then follow too in each model opened. The
 	 * document adds the adapter factory and editing domain options itself.
 	 */
 	public Map<String, Object> getOptions() {
@@ -560,6 +563,7 @@ public class ModelDocument {
 		if (validation != null) {
 			throw new IllegalStateException("Validation is already enabled");
 		}
+		validator.setKeyPolicies(VernacularCommands.keyPoliciesOf(domain));
 		validation = new EditorValidation(domain, validator);
 		validation.setEditingDomain(domain, validationScope());
 		return validation;
@@ -1349,6 +1353,10 @@ public class ModelDocument {
 		if (valueEditors != null && commands != null) {
 			commands.setValueEditors(valueEditors);
 		}
+		if (commands != null && options != null) {
+			commands.setKeyPolicies(new EDocumentKeyPolicies(null, EDocumentKeyPolicies.codeFrom(options)),
+					this::validationScope);
+		}
 		return created;
 	}
 
@@ -1391,6 +1399,7 @@ public class ModelDocument {
 			derivedFeatureNotifier = watched.attach(domain.getResourceSet());
 		}
 		if (validation != null) {
+			validation.getValidator().setKeyPolicies(VernacularCommands.keyPoliciesOf(domain));
 			validation.setEditingDomain(domain, validationScope());
 		}
 		attachReactions();

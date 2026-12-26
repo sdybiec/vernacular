@@ -69,9 +69,11 @@ public class EditorValidation {
 		validator.setLabels(new ItemProviderLabels(domain.getAdapterFactory()));
 		tracker = new ValidationTracker(validator::validate);
 		tracker.setModelCheck(validator::checkModel);
-		tracker.setPaths(validator.getRegistry()::getPaths);
+		tracker.setPaths(validator::getPaths);
+		tracker.setComparedAcross(validator::comparesAcrossDocument);
 		adapterFactory = new ValidationDecoratorAdapterFactory(domain.getAdapterFactory(), tracker);
 		scope = domain.getResourceSet();
+		validator.setDocument(scope);
 		tracker.track(scope);
 	}
 
@@ -113,6 +115,7 @@ public class EditorValidation {
 		}
 		domain = newDomain;
 		scope = newScope;
+		validator.setDocument(scope);
 		if (!disposed) {
 			tracker.track(scope);
 		}

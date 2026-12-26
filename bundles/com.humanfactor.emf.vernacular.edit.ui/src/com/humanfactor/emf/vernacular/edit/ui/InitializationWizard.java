@@ -23,6 +23,7 @@ import org.eclipse.swt.widgets.Control;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
+import com.humanfactor.emf.vernacular.edit.init.KeyProblem;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields.ValueField;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 
@@ -169,11 +170,17 @@ public class InitializationWizard extends Wizard {
 			// A conversion problem is an error at once; a missing value is only a
 			// hint until the user has edited something, and the initializer's
 			// problems are errors from then on.
+			KeyProblem key = edited ? form.getKeyProblem(page) : null;
 			boolean error = page.fields().stream().anyMatch(f -> f.isShown() && f.getError() != null)
 					|| edited && problem != null && !form.check().isEmpty()
-							&& page.fields().stream().noneMatch(f -> f.isShown() && f.isMissing() && f.isEditable());
+							&& page.fields().stream().noneMatch(f -> f.isShown() && f.isMissing() && f.isEditable())
+					|| key != null && key.isRejected() && key.message().equals(problem);
 			setErrorMessage(error ? problem : null);
-			setMessage(!error && problem != null && edited ? problem : null, INFORMATION);
+			if (problem == null && key != null) {
+				setMessage(key.message(), WARNING); // the object can be created, so only said
+			} else {
+				setMessage(!error && problem != null && edited ? problem : null, INFORMATION);
+			}
 			setPageComplete(problem == null);
 			control.getValueFields().forEach((field, valueField) -> valueField.showProblem(problemBeside(field)));
 			control.arrange(form::isShown);
@@ -192,7 +199,9 @@ public class InitializationWizard extends Wizard {
 			if (field.isShown() && field.isMissing() && field.isEditable()) {
 				return field.getLabel() + " is required.";
 			}
-			return form.getCheckProblem(field);
+			String check = form.getCheckProblem(field);
+			KeyProblem key = check == null ? form.getKeyProblem(field) : null;
+			return key == null ? check : key.message();
 		}
 
 		/** The field for a feature; for tests. */

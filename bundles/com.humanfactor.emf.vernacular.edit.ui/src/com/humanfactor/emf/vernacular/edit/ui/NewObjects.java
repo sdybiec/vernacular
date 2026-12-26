@@ -15,12 +15,17 @@ import java.util.function.Predicate;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.widgets.Display;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.Partition;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Creation;
@@ -42,9 +47,12 @@ final class NewObjects {
 	 * the given one, or with an initializer one that also creates or changes
 	 * related objects. Returns {@code null} if the user cancelled.
 	 *
-	 * @param anchor where the object goes: its parent, or its sibling
+	 * @param anchor     where the object goes: its parent, or its sibling
+	 * @param owner      what the object will be added to, or {@code null} if
+	 *                   that isn't known
+	 * @param descriptor the action's descriptor, which has the feature
 	 */
-	static Command initialize(EObject child, Object anchor, Command command, Initialization initialization,
+	static Command initialize(EObject child, Object anchor, EObject owner, Object descriptor, Command command, Initialization initialization,
 			EditingDomain domain, Predicate<InitializationForm> initialize) {
 		if (child == null || command == null || !command.canExecute()) {
 			return command;
@@ -62,12 +70,29 @@ final class NewObjects {
 			InitializationForm form = new InitializationForm(child, anchor, pages, adapterFactory);
 			form.setValueEditors(ValueEditors.of(domain));
 			form.setInitializer(initializer, creation);
+			if (owner != null && descriptor instanceof CommandParameter parameter
+					&& parameter.getFeature() instanceof EReference reference
+					&& reference.getEContainingClass().isInstance(owner)) {
+				form.setKeyPolicies(VernacularCommands.keyPoliciesOf(domain), owner, reference,
+						VernacularCommands.documentOf(domain));
+			} else {
+				form.setKeyPolicies(VernacularCommands.keyPoliciesOf(domain));
+			}
 			if (!initialize.test(form)) {
 				form.revert();
 				return null;
 			}
 		}
 		return initializer == null ? command : new CreationCommand(command, initializer, creation);
+	}
+
+	/** The object that a selected element is or, for a group or partition, belongs to; {@code null} for others. */
+	static EObject ownerOf(Object element) {
+		Object owner = AdapterFactoryEditingDomain.unwrap(element);
+		if (owner instanceof Partition partition) {
+			owner = partition.getGroup();
+		}
+		return owner instanceof FeatureGroup group ? group.getOwner() : owner instanceof EObject object ? object : null;
 	}
 
 	/**

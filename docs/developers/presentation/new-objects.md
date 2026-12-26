@@ -70,7 +70,8 @@ field per feature, each edited by its [value editor](../../developers/presentati
 display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for
 enumerations and references, listing the objects the reference can reach.
 
-Finish is enabled once every required feature (lower bound of at least one) has a valid value.
+Finish is enabled once every required feature (lower bound of at least one) has a valid value, and the object has no
+[key](../validation.md#business-keys) that is taken and whose policy rejects duplicates. Other taken keys are only shown.
 It creates the object with its values as one undoable command. Cancel creates nothing.
 
 ```java

@@ -179,11 +179,42 @@ public final class Rules {
 	public static <T extends EObject> Rule<T> uniqueBy(String id, EReference reference, EAttribute keyAttribute,
 			int severity, String message) {
 		requireSingle(keyAttribute);
-		return uniqueBy(id, reference,
+		Rule<T> rule = uniqueBy(id, reference,
 				element -> element.eClass().getEAllStructuralFeatures().contains(keyAttribute)
 						? element.eGet(keyAttribute)
 						: null,
 				severity, message);
+		return new Rule<>() {
+			@Override
+			public String getId() {
+				return rule.getId();
+			}
+
+			@Override
+			public String getCategory() {
+				return rule.getCategory();
+			}
+
+			@Override
+			public String getDescription() {
+				return rule.getDescription();
+			}
+
+			@Override
+			public boolean checksKey(EReference list, List<EAttribute> keys) {
+				return list == reference && keys.equals(List.of(keyAttribute));
+			}
+
+			@Override
+			public void check(T object, ProblemReporter reporter) {
+				rule.check(object, reporter);
+			}
+
+			@Override
+			public String toString() {
+				return rule.toString();
+			}
+		};
 	}
 
 	/**

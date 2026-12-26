@@ -60,7 +60,7 @@ Rule.<Book>of("book.authorNamed", (book, problems) -> { … }).reading(LibraryPa
 ```
 
 [Conditions declared in the model](#rules-in-the-model) say this by themselves. A tracker you make yourself also needs
-`tracker.setPaths(validator.getRegistry()::getPaths)` before it tracks anything; `EditorValidation` and
+`tracker.setPaths(validator::getPaths)` before it tracks anything; `EditorValidation` and
 `document.enableValidation` do that. The browser checks the whole model after each command, so its rules need no paths.
 
 ### Checks of a whole model
@@ -98,6 +98,48 @@ if (adapter != null) return adapter;
 // dispose()
 validation.dispose();
 ```
+
+## Business keys
+
+A business key is what people tell objects apart by, such as an ISBN. A many-valued reference has one if its Ecore declares
+`eKeys`, or has this annotation, which leaves saved files as they are:
+
+```xml
+<eStructuralFeatures xsi:type="ecore:EReference" name="books" upperBound="-1" eType="#//Book" containment="true">
+  <eAnnotations source="http://humanfactor.com/emf/conflict">
+    <details key="key" value="isbn"/>
+    <details key="key.onDuplicate" value="conflict"/>
+  </eAnnotations>
+```
+
+`VernacularValidator` reports two objects in the list with the same key. No rule is needed.
+
+| Setting | Values, the default first | Meaning |
+|---|---|---|
+| `key` | | the attributes compared, together, separated by spaces |
+| `key.onDuplicate` | `warn`, `allow`, `conflict`, `reject` | a warning, nothing, or, for the last two, an error |
+| `key.scope` | `owner`, `document` | compared in one object's list, or in every such list of the document |
+| `key.compare` | `exact`, `ignoreCase`, `normalized` | when two texts are the same; `normalized` also ignores extra spaces |
+| `key.empty` | `ignore`, `compare` | whether objects with none of the key filled in are compared |
+
+This takes the place of EMF's own check of `eKeys`, which is always an error and counts empty keys. Bindery's engines follow the
+same settings when documents are committed, so a problem seen here is one that Commit would find. `key` is about sharing as
+well as validation; for a plain check, [`uniqueBy`](#rules-in-the-model) is enough. If a list has both, for the same
+attribute, only the rule's problem is shown.
+
+Forms and new-object wizards show it beside the field, before there is a problem to correct. Only `reject` keeps Finish disabled.
+
+An application can make keys stricter in code. The document passes its settings to validation, forms, wizards and the engine:
+
+```java
+Function<EReference, EDocumentKeySettings> keys = reference ->
+    reference == LibraryPackage.Literals.LIBRARY__BOOKS ? EDocumentKeySettings.onDuplicate(OnDuplicate.REJECT) : null;
+document.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS, keys); // before a model is opened
+```
+
+Without a document, use `validator.setKeyPolicies` and, for keys with `document` scope, `validator.setDocument`. A tracker you
+make yourself also needs `tracker.setComparedAcross(validator::comparesAcrossDocument)` for those; `EditorValidation` does both.
+The browser doesn't check keys yet.
 
 ## Quick fixes
 

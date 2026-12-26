@@ -14,8 +14,10 @@ import java.util.Objects;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
 
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
@@ -70,6 +72,15 @@ public interface Rule<T extends EObject> {
 		return reading(Stream.of(paths).map(path -> ModelPath.parse(eClass, path)).toList());
 	}
 
+	/**
+	 * Returns whether the rule reports two objects in one list that have equal
+	 * values of these attributes, as {@link Rules#uniqueBy} does. Its problem then
+	 * takes the place of the one from the reference's key policy.
+	 */
+	default boolean checksKey(EReference reference, List<EAttribute> keys) {
+		return false;
+	}
+
 	/** Returns this rule with the {@linkplain #getPaths() paths} it reads. */
 	default Rule<T> reading(List<ModelPath> paths) {
 		Rule<T> rule = this;
@@ -93,6 +104,11 @@ public interface Rule<T extends EObject> {
 			@Override
 			public List<ModelPath> getPaths() {
 				return read;
+			}
+
+			@Override
+			public boolean checksKey(EReference reference, List<EAttribute> keys) {
+				return rule.checksKey(reference, keys);
 			}
 
 			@Override

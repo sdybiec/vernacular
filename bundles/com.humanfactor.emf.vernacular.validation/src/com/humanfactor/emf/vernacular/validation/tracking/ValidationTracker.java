@@ -20,6 +20,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.common.notify.Notifier;
@@ -102,6 +103,9 @@ public final class ValidationTracker {
 	private Function<Notification, Collection<EObject>> dependents = ValidationTracker::containerOfNotifier;
 	private Function<EObject, List<RuleDiagnostic>> modelCheck;
 	private Function<EClass, List<ModelPath>> paths = eClass -> List.of();
+	private Predicate<EClass> comparedAcross = eClass -> false;
+	/** Whether a class that {@link #comparedAcross} names was tracked, so a change concerns every root. */
+	private boolean across;
 	private final Dependencies dependencies = new Dependencies();
 	/** The objects to validate at the end of the batch of changes, for what changed along their paths. */
 	private final Set<EObject> stale = Collections.newSetFromMap(new java.util.LinkedHashMap<>());
@@ -215,8 +219,19 @@ public final class ValidationTracker {
 	}
 
 	/**
+	 * Sets which classes make the {@linkplain #setModelCheck checks of whole
+	 * models} compare one root's objects with another's, normally
+	 * {@code vernacularValidator::comparesAcrossDocument}. Once such an object is
+	 * tracked, every root is checked after a change under any of them. Set it
+	 * before tracking anything.
+	 */
+	public void setComparedAcross(Predicate<EClass> comparedAcross) {
+		this.comparedAcross = Objects.requireNonNull(comparedAcross, "comparedAcross");
+	}
+
+	/**
 	 * Sets the paths that the rules for a class read beyond the object, normally
-	 * {@code vernacularValidator.getRegistry()::getPaths}. An object is
+	 * {@code vernacularValidator::getPaths}. An object is
 	 * validated again when anything along them changes, once for each
 	 * {@linkplain ChangeBatches batch} of changes. Set it before tracking
 	 * anything.
@@ -430,6 +445,7 @@ public final class ValidationTracker {
 		if (node == null || node.watch != null) {
 			return;
 		}
+		across |= comparedAcross.test(object.eClass());
 		List<ModelPath> read = paths.apply(object.eClass());
 		if (!read.isEmpty()) {
 			node.watch = dependencies.watch(object, read, () -> changedElsewhere(object));
@@ -537,6 +553,15 @@ public final class ValidationTracker {
 			EObject root = trackedRoot(object);
 			if (!found.containsKey(root)) {
 				found.put(root, modelCheck.apply(root));
+			}
+		}
+		if (across) {
+			for (Notifier tracked : roots) {
+				for (EObject top : topObjects(tracked)) {
+					if (nodes.containsKey(top) && trackedRoot(top) == top && !found.containsKey(top)) {
+						found.put(top, modelCheck.apply(top));
+					}
+				}
 			}
 		}
 		List<EObject> affected = new ArrayList<>();

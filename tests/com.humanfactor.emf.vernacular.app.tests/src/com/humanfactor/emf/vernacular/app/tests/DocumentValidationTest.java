@@ -13,6 +13,12 @@ import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.common.command.CompoundCommand;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.List;
+import java.util.function.Function;
+import org.eclipse.emf.ecore.EReference;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
+import com.humanfactor.emf.bindery.keys.EDocumentKeySettings;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
@@ -110,6 +116,26 @@ class DocumentValidationTest {
 		document.open(file("a.library"));
 		EObject reopened = m.books(document.getRoot()).get(0);
 		assertEquals(Diagnostic.ERROR, tracker.getSeverity(reopened), "the reopened model is validated too");
+	}
+
+	@Test
+	void keysFollowTheDocumentsOptions() {
+		document.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS,
+				(Function<EReference, EDocumentKeySettings>) reference -> reference == m.libraryBooks
+						? new EDocumentKeySettings(List.of("title"), null, null, null, OnDuplicate.REJECT)
+						: null);
+		enable();
+		document.createNew(file("a.library"));
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(
+				AddCommand.create(domain, document.getRoot(), m.libraryBooks, List.of(m.newBook("Dune"), m.newBook("Dune"))));
+		Diagnostic problems = document.getValidation().getTracker().getDiagnostic(document.getRoot());
+		assertEquals(Diagnostic.ERROR, problems.getSeverity());
+		assertEquals("Books: 'Dune' is used 2 times; it must be unique.", problems.getChildren().get(0).getMessage());
+		assertEquals(OnDuplicate.REJECT,
+				VernacularCommands.keyPoliciesOf(domain).getPolicy(m.libraryBooks).orElseThrow().onDuplicate(),
+				"forms and wizards follow them too");
+		assertSame(domain.getResourceSet(), VernacularCommands.documentOf(domain));
 	}
 
 	@Test
