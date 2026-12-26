@@ -14,11 +14,13 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.AbstractCommand;
 import org.eclipse.emf.common.command.UnexecutableCommand;
 import org.eclipse.emf.common.command.CommandWrapper;
+import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -35,6 +37,7 @@ import org.eclipse.emf.edit.command.ReplaceCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
@@ -83,6 +86,8 @@ public final class VernacularCommands {
 	private Interaction interaction = Interaction.fromAnnotations();
 	private ValueEditors valueEditors = ValueEditors.fromAnnotations();
 	private final List<EditGuard> guards = new CopyOnWriteArrayList<>();
+	private EDocumentKeyPolicies keyPolicies = new EDocumentKeyPolicies();
+	private Supplier<? extends Notifier> document;
 
 	public VernacularCommands(DeletionRules deletionRules) {
 		this.deletionRules = Objects.requireNonNull(deletionRules, "deletionRules");
@@ -117,6 +122,37 @@ public final class VernacularCommands {
 
 	public ValueEditors getValueEditors() {
 		return valueEditors;
+	}
+
+	/**
+	 * Sets which references have keys, for the domain's forms and new-object
+	 * wizards to check; by default what the metamodel's {@code eKeys} and
+	 * annotations say.
+	 *
+	 * @param document gives what holds the domain's document, to compare keys
+	 *                 that are unique in all of it; {@code null} for the domain's
+	 *                 resource set
+	 */
+	public void setKeyPolicies(EDocumentKeyPolicies policies, Supplier<? extends Notifier> document) {
+		this.keyPolicies = Objects.requireNonNull(policies);
+		this.document = document;
+	}
+
+	public EDocumentKeyPolicies getKeyPolicies() {
+		return keyPolicies;
+	}
+
+	/** The key policies of a domain, or the metamodel's own for one that isn't Vernacular's. */
+	public static EDocumentKeyPolicies keyPoliciesOf(EditingDomain domain) {
+		VernacularCommands commands = of(domain);
+		return commands == null ? new EDocumentKeyPolicies() : commands.getKeyPolicies();
+	}
+
+	/** What holds a domain's document: its resource set, unless {@link #setKeyPolicies} says otherwise. */
+	public static Notifier documentOf(EditingDomain domain) {
+		VernacularCommands commands = of(domain);
+		Notifier document = commands == null || commands.document == null ? null : commands.document.get();
+		return document != null ? document : domain.getResourceSet();
 	}
 
 	/** Adds a guard: objects it refuses can't be changed through this domain's commands. */

@@ -280,6 +280,83 @@ class InitializationUiTest {
 		assertNull(book.eGet(m.bookAuthor));
 	}
 
+	/** What the wizard of a new book shows once its title is one another book has, for a key setting. */
+	private void withTakenTitle(String onDuplicate, boolean beside,
+			java.util.function.BiConsumer<InitializationWizard, FieldsPage> check) {
+		m.books(library).add(m.newBook("Dune"));
+		EAnnotation keys = EcoreFactory.eINSTANCE.createEAnnotation();
+		keys.setSource(com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies.ANNOTATION);
+		keys.getDetails().put("key", "title");
+		keys.getDetails().put("key.onDuplicate", onDuplicate);
+		m.libraryBooks.getEAnnotations().add(keys);
+		List<InitializationForm> opened = new ArrayList<>();
+		java.util.function.Predicate<InitializationForm> fill = form -> {
+			opened.add(form);
+			InitializationWizard wizard = new InitializationWizard(form, "New Book");
+			WizardDialog dialog = new WizardDialog(shell, wizard);
+			dialog.setBlockOnOpen(false);
+			dialog.open();
+			try {
+				FieldsPage page = (FieldsPage) wizard.getPages()[0];
+				Field title = form.getPages().get(0).fields().get(0);
+				((Text) page.getControl(title)).setText("Dune");
+				assertEquals("Title 'Dune' is already used by another Book.", page.getValueField(title).getProblem());
+				check.accept(wizard, page);
+				((Text) page.getControl(title)).setText("Emma");
+				assertNull(page.getValueField(title).getProblem());
+				assertNull(page.getErrorMessage());
+				assertNull(page.getMessage());
+				assertTrue(wizard.canFinish());
+			} finally {
+				dialog.close();
+			}
+			return false;
+		};
+		try {
+			if (beside) {
+				new InitializingCreateSiblingAction(domain, new StructuredSelection(m.books(library).get(0)),
+						new CommandParameter(null, m.libraryBooks, m.newBook(null)), initialization) {
+					@Override
+					protected boolean initialize(InitializationForm form) {
+						return fill.test(form);
+					}
+				}.run();
+			} else {
+				new InitializingCreateChildAction(domain, new StructuredSelection(books), descriptor(m.book),
+						initialization) {
+					@Override
+					protected boolean initialize(InitializationForm form) {
+						return fill.test(form);
+					}
+				}.run();
+			}
+			assertEquals(1, opened.size());
+		} finally {
+			m.libraryBooks.getEAnnotations().remove(keys);
+		}
+	}
+
+	@Test
+	void aTakenKeyIsAWarningAndTheObjectCanBeCreated() {
+		for (boolean beside : new boolean[] { false, true }) {
+			withTakenTitle("conflict", beside, (wizard, page) -> {
+				assertEquals("Title 'Dune' is already used by another Book.", page.getMessage());
+				assertEquals(org.eclipse.jface.dialogs.IMessageProvider.WARNING, page.getMessageType());
+				assertNull(page.getErrorMessage());
+				assertTrue(wizard.canFinish());
+			});
+			m.books(library).clear();
+		}
+	}
+
+	@Test
+	void aRejectedKeyKeepsFinishDisabled() {
+		withTakenTitle("reject", false, (wizard, page) -> {
+			assertEquals("Title 'Dune' is already used by another Book.", page.getErrorMessage());
+			assertFalse(wizard.canFinish());
+		});
+	}
+
 	@Test
 	void wizardLaysOutSectionsAndFollowsConditions() {
 		Page details = new Page("Details", List.of(new Section("Author", 2,

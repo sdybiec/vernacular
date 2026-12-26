@@ -2600,18 +2600,24 @@ Bindery finds and settles duplicates, for all its engines, as its
 an empty key means, and whether a duplicate is allowed, a warning, for the user to decide, or refused. A warning is the default.
 Vernacular reads the same policy rather than one of its own:
 
-- **Validation.** A reference with a key policy is checked by it, without a rule being declared. The problem replaces EMF's
+- **Validation** (built). A reference with a key policy is checked by it, without a rule being declared. The problem replaces EMF's
   own for `eKeys`, which is always an error and counts empty keys, so there is one problem and the policy's severity: a
   warning for `warn`, an error for `conflict` and `reject`, none for `allow`. Generated validators report EMF's too, so
-  `VernacularValidator` takes it out of what they report. It is off when structural checks are, as EMF's is.
-- **`uniqueBy`** still declares a rule of its own, with its message and severity. On a reference with `eKeys` it can be left
+  `VernacularValidator` takes it out of what they report. It is off when structural checks are, as EMF's is. The problem is on
+  the object whose list it is, as `uniqueBy`'s is. A key that is unique in the whole document has no such object, so there each
+  object with it has a problem that names another, and a change under one root checks the others again.
+- **`uniqueBy`** (built) still declares a rule of its own, with its message and severity. On a reference with `eKeys` it can be left
   out. One that names the same attribute as the policy takes the place of the policy's problem, so nothing is reported
-  twice.
-- **Which bundle.** `com.humanfactor.emf.vernacular.validation` needs only EMF's core, so the policy and its check are in a small
-  Bindery bundle that does too, `com.humanfactor.emf.bindery.keys`. An open document gives validation its project's settings, which
-  can loosen or tighten the model's.
-- **As it is typed.** A form and a new-object wizard check a key against the other objects of the list, and show the
-  problem on the field, before there is a conflict. Only `reject` keeps Finish disabled.
+  twice. That is only for what the rule finds. It compares values exactly, within one list, so if a policy ignores case or
+  compares the whole document, what only the policy finds is still reported.
+- **Which bundle** (built). `com.humanfactor.emf.vernacular.validation` needs only EMF's core, so the policy and its check are in a small
+  Bindery bundle that does too, `com.humanfactor.emf.bindery.keys`. An open document gives validation, forms and wizards the settings in
+  its options that it gives Bindery's engines, `OPTION_KEY_SETTINGS`, which can only tighten the model's. A shared project's
+  own settings can loosen them as well. No Bindery engine reads those yet; when one does, the document will pass them on too.
+- **As it is typed** (built). A form and a new-object wizard check a key against the other objects of the list, and show the
+  problem on the field, before there is a conflict. Only `reject` keeps Finish disabled. A wizard checks at each keystroke. A
+  form does when the field is left, since that is when it changes the model, and it leaves a key that is unique in the
+  whole document to validation, which already compares it after each change.
 - **The conflict dialog** gains a second list, for elements that share a key: which list they are in, the key, and mine and theirs
   side by side, with Keep All, Keep Mine or Keep Theirs for each. It says that references to a removed object will point to
   the one kept, and that those in documents that aren't open can't follow. The same dialog opens before a Commit that the

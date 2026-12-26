@@ -28,6 +28,7 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
@@ -89,6 +90,7 @@ public final class ObjectForm {
 		this.domain = Objects.requireNonNull(domain, "domain");
 		form = new InitializationForm(object, object, pages, adapterFactory);
 		form.setValueEditors(ValueEditors.of(domain));
+		form.setKeyPolicies(VernacularCommands.keyPoliciesOf(domain));
 		form.setSetter(this::set);
 		form.setChangeable(feature -> object.eResource() == null || !domain.isReadOnly(object.eResource()));
 		adapter = new AdapterImpl() {
@@ -175,7 +177,8 @@ public final class ObjectForm {
 
 	/**
 	 * The problem to show beside a field: its last text's, if that couldn't be
-	 * set; else, for a feature field that is shown, its feature's problem.
+	 * set; else, for a feature field that is shown, its feature's problem, or
+	 * else that another object in a list with this one has the same key.
 	 */
 	public String getProblem(Field field) {
 		if (field.getError() != null) {
@@ -184,7 +187,9 @@ public final class ObjectForm {
 		if (field.getFeature() == null || !field.isShown()) {
 			return null;
 		}
-		return problems.getProblem(object, field.getFeature());
+		String problem = problems.getProblem(object, field.getFeature());
+		KeyProblem key = problem == null ? form.getKeyProblem(field) : null;
+		return key == null ? problem : key.message();
 	}
 
 	/** Runs {@code listener} after every change to the object and every command on the domain's stack. */

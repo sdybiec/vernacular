@@ -91,8 +91,8 @@ public class InitializingCreateChildAction extends CreateChildAction {
 
 	@Override
 	public void run() {
-		Command toRun = NewObjects.initialize(getChild(), parent, command, initialization, editingDomain,
-				this::initialize);
+		Command toRun = NewObjects.initialize(getChild(), parent, NewObjects.ownerOf(parent), descriptor, command,
+				initialization, editingDomain, this::initialize);
 		if (toRun != null) {
 			command = toRun;
 			super.run();

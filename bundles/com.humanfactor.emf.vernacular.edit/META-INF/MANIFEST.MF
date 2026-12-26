@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.edit
 Require-Bundle: org.eclipse.emf.edit;bundle-version="[2.20.0,3.0.0)";visibility:=reexport,
  org.eclipse.emf.ecore.xmi;bundle-version="[2.20.0,3.0.0)",
+ com.humanfactor.emf.bindery.keys;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.expression;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
  com.humanfactor.emf.vernacular.model;bundle-version="[0.1.0,1.0.0)";visibility:=reexport
 Export-Package: com.humanfactor.emf.vernacular.edit;version="0.1.0",

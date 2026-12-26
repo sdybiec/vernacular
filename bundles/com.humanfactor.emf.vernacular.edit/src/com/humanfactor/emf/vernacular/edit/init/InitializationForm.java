@@ -35,6 +35,7 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Partition;
@@ -95,6 +96,7 @@ public final class InitializationForm {
 	private final Object parent;
 	private Initializer initializer;
 	private Creation creation;
+	private KeyChecks keys;
 	/** How a field's value is set; directly on the new object, unless an {@link ObjectForm} sets it otherwise. */
 	private Setter setter = (feature, value) -> {
 		if (value == null) {
@@ -248,6 +250,57 @@ public final class InitializationForm {
 		return null;
 	}
 
+	/**
+	 * Checks the object's keys against the other objects of the lists that hold
+	 * it. A key that a policy rejects keeps the form from completing; other
+	 * duplicates are only shown.
+	 */
+	public void setKeyPolicies(EDocumentKeyPolicies policies) {
+		keys = new KeyChecks(policies, object, this::keyText);
+	}
+
+	/**
+	 * Checks a new object's keys, as {@link #setKeyPolicies(EDocumentKeyPolicies)}
+	 * does, also in the list that it will be added to.
+	 *
+	 * @param document where a key that is unique in the whole document is
+	 *                 compared: a resource set, a resource or an object
+	 */
+	public void setKeyPolicies(EDocumentKeyPolicies policies, EObject owner, EReference reference, Notifier document) {
+		setKeyPolicies(policies);
+		keys.setTarget(Objects.requireNonNull(owner, "owner"), Objects.requireNonNull(reference, "reference"), document);
+	}
+
+	private String keyText(EAttribute key, Object value) {
+		EditedValue editing = editors.edit(object, key);
+		return value != null && !(value instanceof Enumerator) && editing.isText() ? editing.toText(value) : getText(value);
+	}
+
+	/** The key that a field is part of and that another object has too, or {@code null}; a rejected one first. */
+	public KeyProblem getKeyProblem(Field field) {
+		if (keys == null || field.getFeature() == null || !field.isShown()) {
+			return null;
+		}
+		List<EStructuralFeature> held = Behavior.storedIn(object, field.getFeature());
+		List<KeyProblem> problems = keys.find(policy -> policy.keys().contains(field.getFeature())
+				|| policy.keys().stream().anyMatch(held::contains));
+		return problems.stream().filter(KeyProblem::isRejected).findFirst()
+				.orElse(problems.isEmpty() ? null : problems.get(0));
+	}
+
+	/** The first key on a page that another object has too, or {@code null}; a rejected one first. */
+	public KeyProblem getKeyProblem(FormPage page) {
+		KeyProblem first = null;
+		for (Field field : page.fields()) {
+			KeyProblem problem = getKeyProblem(field);
+			if (problem != null && problem.isRejected()) {
+				return problem;
+			}
+			first = first == null ? problem : first;
+		}
+		return first;
+	}
+
 	/** How the fields' values are edited; the default reads names from model files and annotations. */
 	public ValueEditors getValueEditors() {
 		return editors;
@@ -296,7 +349,8 @@ public final class InitializationForm {
 				return field.getLabel() + " is required.";
 			}
 		}
-		return checkProblem(page);
+		KeyProblem key = getKeyProblem(page);
+		return key != null && key.isRejected() ? key.message() : checkProblem(page);
 	}
 
 	/**
