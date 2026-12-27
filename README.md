@@ -8,9 +8,9 @@ into bounded contexts, each shown as a tree in the words its users already use. 
 they see and edit the model itself, not screens layered on top of it. Developers spend their time on the model
 and its rules, not on controller and view code.
 
-> **Status:** early. Stages 1 to 25 of the [roadmap](docs/roadmap.md) are done, from validation and the
-> application framework to shared models, diagrams, working offline and Vernacular in the browser; stage 26
-> brings diagrams to the browser. APIs may change before 1.0.
+> **Status:** early. The [roadmap](docs/roadmap.md) says what is built: validation, presentation and the
+> application framework, shared models, diagrams, working offline, Vernacular in the browser, and a workbench
+> in Eclipse for designing applications. APIs may change before 1.0.
 
 ## Documentation
 

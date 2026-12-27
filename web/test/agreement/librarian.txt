@@ -39,6 +39,19 @@ Pride and Prejudice by Jane Austen |  9780141439587 | 0 | Fiction | Jane Austen
 Anonymous |  | 0 | History | 
 Anonymous |  | 0 | Biography | 
  |  | 12 | Fiction | 
+# Tree-table: Library
+Element | Name | Title | ISBN | Pages | Category | Author
+City Library | City Library |  |  |  |  | 
+Jane Austen | Jane Austen |  |  |  |  | 
+Charles Darwin | Charles Darwin |  |  |  |  | 
+ |   |  |  |  |  | 
+Emma by Jane Austen |  | Emma | 9780141439587 | 474 | Fiction | Jane Austen
+Persuasion by Jane Austen |  | Persuasion | 123 | 0 | Fiction | Jane Austen
+On the Origin of Species by Charles Darwin |  | On the Origin of Species | 9780451529060 | 20000 | Science and nature | Charles Darwin
+Pride and Prejudice by Jane Austen |  | Pride and Prejudice |  9780141439587 | 0 | Fiction | Jane Austen
+Anonymous |  | Anonymous |  | 0 | History | 
+Anonymous |  | Anonymous |  | 0 | Biography | 
+ |  |  |  | 12 | Fiction | 
 # Derived values
 Writer | Jane Austen | bookCount | 3
 Writer | Charles Darwin | bookCount | 1

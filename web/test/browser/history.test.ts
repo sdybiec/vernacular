@@ -133,7 +133,7 @@ test("a past version opens in a read-only tab with views of its own, and closing
   assert.equal(await open(), 0);
 });
 
-test("a past version opens its diagrams in its own tabs", async () => {
+test("a past version opens its diagrams and tree-tables in its own tabs", async () => {
   const page = await committed();
   await menu(page, "File", "History");
   await commits(page).nth(1).dblclick();
@@ -144,6 +144,11 @@ test("a past version opens its diagrams in its own tabs", async () => {
   assert.equal(await page.evaluate(() => (window as unknown as { app: { diagrams: unknown[] } }).app.diagrams.length), 0);
   await menu(page, "Diagram", "Close Diagram");
   assert.equal(await past.locator("vn-diagram").count(), 0);
+  await menu(page, "View", "Open Tree-Table of City Library");
+  await past.locator("vn-tree-table").waitFor();
+  assert.equal(await page.evaluate(() => (window as unknown as { app: { treeTables: unknown[] } }).app.treeTables.length), 0);
+  await menu(page, "View", "Close Tree-Table");
+  assert.equal(await past.locator("vn-tree-table").count(), 0);
 });
 
 test("Compare with Now lists the values then and now, and choosing an object selects it", async () => {

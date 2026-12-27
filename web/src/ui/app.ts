@@ -46,7 +46,7 @@ import { TreeTableElement } from "./tree-table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "cut" | "copy" | "paste"
-  | "preferences" | "open-diagram" | "arrange-all" | "close-diagram"
+  | "preferences" | "open-tree-table" | "close-tree-table" | "open-diagram" | "arrange-all" | "close-diagram"
   | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve" | "history";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
@@ -76,7 +76,7 @@ export type BottomTab = "problems" | "find" | "history";
 
 /** The commands that act on the past version shown, when one is, and otherwise on the document. */
 const VIEW_COMMANDS: ReadonlySet<AppCommand> = new Set<AppCommand>(["undo", "redo", "cut", "copy", "paste", "delete", "find", "history",
-  "open-diagram", "arrange-all", "close-diagram"]);
+  "open-tree-table", "close-tree-table", "open-diagram", "arrange-all", "close-diagram"]);
 
 interface MenuItem {
   readonly command: AppCommand;
@@ -574,6 +574,14 @@ export class AppElement extends HTMLElement {
     return null;
   }
 
+  /** The object Open Tree-Table shows what is below: the one selected if anything is, else the document's root. */
+  #treeTableTarget(): EObject | null {
+    const model = this.#model;
+    const selected = this.navigator.selection.length === 1 ? this.navigator.selection[0] : null;
+    return model === null ? null
+      : selected !== null && model.navigator.children({ kind: "object", object: selected }).length > 0 ? selected : model.root;
+  }
+
   #buildTabs(): HTMLElement {
     const tablist = el("div", { role: "tablist", "aria-label": "Below" });
     const bottom = el("div", { class: "bottom" }, tablist);
@@ -728,6 +736,12 @@ export class AppElement extends HTMLElement {
         return;
       case "preferences":
         await this.#showPreferences();
+        return;
+      case "open-tree-table":
+        this.openTreeTable(this.#treeTableTarget());
+        return;
+      case "close-tree-table":
+        this.closeTreeTable();
         return;
       case "open-diagram": {
         const target = this.#diagramTarget();
@@ -1213,6 +1227,13 @@ export class AppElement extends HTMLElement {
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
           shown: () => Preferences.default.allDeclared().length > 0 },
+      ]],
+      ["View", [
+        { command: "open-tree-table", enabled: has, shortcut: null, label: () => {
+          const target = this.#treeTableTarget();
+          return target === null ? "Open Tree-Table" : `Open Tree-Table of ${this.#model!.presentation.labelText(target)}`;
+        } },
+        { command: "close-tree-table", label: () => "Close Tree-Table", enabled: () => this.shownTreeTable !== null, shortcut: null },
       ]],
       ["Diagram", [
         { command: "open-diagram", label: () => "Open Diagram…", enabled: () => this.#diagramTarget() !== null, shortcut: null },

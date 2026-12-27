@@ -239,3 +239,35 @@ test("Librarian's diagram is laid out in elkjs's worker, edited, saved, and open
   await again.getByRole("option", { name: "Beowulf by Jane Austen", exact: true }).waitFor();
   assert.equal(await again.getByRole("option", { name: "Charles Darwin", exact: true }).getAttribute("transform"), place);
 });
+
+test("Librarian's library opens as a tree-table, a book is pasted in another tab without its ISBN, and a taken ISBN is said", async () => {
+  const shared = await context();
+  await shared.grantPermissions(["clipboard-read", "clipboard-write"], { origin: "http://localhost" });
+  const page = await open(shared);
+  await page.getByRole("menuitem", { name: "View" }).click();
+  await page.getByRole("menuitem", { name: "Open Tree-Table of City Library" }).click();
+  const tree = page.getByRole("treegrid", { name: "City Library" });
+  assert.deepEqual(await tree.getByRole("columnheader").allTextContents(),
+    ["Element", "Name", "Title", "ISBN", "Pages", "Category", "Author"]);
+  await tree.getByRole("row", { name: /^.?P\b/ }).locator(".twisty").click();
+  // Emma's ISBN, written another way: the same key all the same.
+  const persuasion = tree.locator("tbody tr").filter({ hasText: "Persuasion by Jane Austen" });
+  await persuasion.getByRole("gridcell").nth(3).dblclick();
+  await tree.getByRole("textbox", { name: "ISBN" }).fill(" 9780141439587");
+  await page.keyboard.press("Enter");
+  await page.getByRole("grid", { name: "Problems" }).getByRole("gridcell", { name: /'9780141439587' is used 2 times/ }).waitFor();
+  await page.keyboard.press("Control+z");
+  await page.getByRole("grid", { name: "Problems" }).getByRole("gridcell", { name: /is used 2 times/ }).waitFor({ state: "detached" });
+  await persuasion.getByRole("gridcell").first().click();
+  await page.keyboard.press("Control+c");
+
+  const other = await open(shared);
+  await other.getByRole("tab", { name: "Holdings" }).click();
+  await other.getByRole("treeitem", { name: "P", exact: true }).click();
+  await other.keyboard.press("Control+v");
+  const copies = other.getByRole("grid", { name: "Books" }).or(other.getByRole("grid", { name: "P", exact: true }))
+    .locator("tbody tr").filter({ hasText: "Persuasion" });
+  await copies.nth(1).waitFor();
+  assert.deepEqual((await copies.locator("td:nth-child(2)").allTextContents()).sort(), ["", "9780141439686"],
+    "an ISBN names one book, so a pasted one has none");
+});

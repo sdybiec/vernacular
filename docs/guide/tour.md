@@ -60,13 +60,17 @@ work on the same open model and the same command stack.
 - **Save and Save As** save the document, not each editor. An asterisk in the title means unsaved
   changes, and New, Open, Close and Exit ask about them.
 - **Cut, Copy, Paste and Delete** act on the selected objects. Delete says what else it will change,
-  and can refuse. Selecting a group or partition acts on its objects, since groups aren't stored.
+  and can refuse. Selecting a group or partition acts on its objects, since groups aren't stored. In the
+  browser, what you copy in one tab can be pasted in another.
 - **Actions** in an object's context menu depend on its class and state.
 
 ![One model, multiple synchronized views](images/04_synchronized_views.svg)
 
 *Figure 3. A title changed in the form is one command on the document; the navigator, table and
 diagram show the new title from the same model, and Undo puts it back.*
+
+In the browser, View > Open Tree-Table shows everything in the library as one tree with columns, in a
+tab of its own.
 
 **Try it:** right-click a fiction book and choose File Under Science, then Undo to put its category
 back. Select a writer: the References view shows the books that name them. Find part of a title.

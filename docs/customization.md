@@ -2712,6 +2712,10 @@ style by condition, and makes a second diagram. It uses menus and typing alone, 
   `resolveKeys(map)` pass on Bindery's, and `<vn-conflicts>` asks which objects to keep, choosing nothing for the user. The worker
   leaves duplicate keys out of Vellum's own merge, so a list whose policy only warns is merged without a question. The agreement
   report has a library with two books of one ISBN, and lists what the forms and a new book's wizard say of each.
+- **Librarian.** The browser's Librarian needed no code for these, except that no menu opened a tree-table.
+  Built: `<vn-app>` has a View menu with Open Tree-Table, for the selected object if anything is below it and otherwise for the
+  document, and Close Tree-Table. Librarian declares no `treeColumns`, so it shows the default ones. The agreement report compares
+  them, and a test of the built application opens one, pastes a book in a second tab and gives two books one ISBN.
 - **Sapwood.** Files with references into a keyed list need the fix that reads and writes their paths as EMF does. It is on Sapwood's main
   branch but not in 0.5.2, so the keys part waits for a version on npm. The rest of the stage doesn't.
 

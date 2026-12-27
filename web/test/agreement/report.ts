@@ -181,6 +181,14 @@ export async function typeScriptReport(): Promise<string> {
       lines.push(columns.map((column) => cellText(column, row, presentation)).join(" | "));
     }
 
+    // Each column shows a row's own feature of its name, whatever the row's class.
+    const treeColumns = model.columns.treeColumnsOf(model.root.eClass());
+    lines.push(`# Tree-table: ${presentation.nameOf(model.root.eClass())}`);
+    lines.push(treeColumns.map((column) => columnHeader(column, null, presentation)).join(" | "));
+    for (const object of objects) {
+      lines.push(treeColumns.map((column) => cellText(column, object, presentation)).join(" | "));
+    }
+
     lines.push("# Derived values");
     for (const object of objects) {
       for (const feature of object.eClass().eAllStructuralFeatures) {

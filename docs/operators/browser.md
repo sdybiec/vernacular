@@ -12,6 +12,8 @@ time. Serve the folder from any web server. Librarian's is built with `npm run l
   too. Exports go to the file the user picks there, and are downloads elsewhere.
 - **Preferences** are kept in the browser's local storage under the key the application names (Librarian's
   is `librarian`). Clearing the site's data clears them, and the documents in the private file system.
+- **The clipboard.** Copy and Paste between tabs use the system clipboard, which browsers also offer only in a
+  secure context. Ctrl+V needs no permission. Edit > Paste does, and the browser may ask the user for it.
 - **Diagrams** load their layout code (elkjs) only when a diagram first opens, as a script of its own, or,
   where the application says where elkjs's worker script is served, in a web worker. Serve the whole
   folder, `chunks/` included, and, for Librarian, `elk-worker.js` beside the page.

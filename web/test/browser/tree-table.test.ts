@@ -64,6 +64,28 @@ test("it shows the tree with columns, matched by name, and opens two levels", as
   assert.equal(await page.getByRole("tab", { name: "City Library" }).count(), 1);
 });
 
+test("View > Open Tree-Table shows what is below the selected object, or the whole document, and closes it again", async () => {
+  const page = await librarianPage();
+  const tabs = page.getByRole("tablist", { name: "Views" }).getByRole("tab");
+  const view = async () => {
+    await page.getByRole("menuitem", { name: "View" }).click();
+    return page.getByRole("menuitem", { name: /^Open Tree-Table/ });
+  };
+  // Nothing is below a writer, so the command is for the document.
+  await page.getByRole("tab", { name: "People" }).click();
+  await page.getByRole("tree").getByRole("treeitem", { name: "Darwin" }).click();
+  const open = await view();
+  assert.equal(await open.textContent(), "Open Tree-Table of City Library");
+  assert.equal(await page.getByRole("menuitem", { name: "Close Tree-Table" }).getAttribute("aria-disabled"), "true");
+  await open.click();
+  await row(page, "Books").waitFor();
+  assert.equal(await row(page, "Darwin").getAttribute("aria-selected"), "true");
+  assert.deepEqual(await tabs.allTextContents(), ["Table and form", "City Library"]);
+  await view();
+  await page.getByRole("menuitem", { name: "Close Tree-Table" }).click();
+  assert.equal(await grid(page).count(), 0);
+});
+
 test("the keyboard moves between cells, and expands and collapses in the tree's column", async () => {
   const page = await open();
   await cell(page, "E", 0).click();
