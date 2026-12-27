@@ -621,6 +621,45 @@ Goal: tree-tables, pasting between documents and business keys in the browser. T
 | ✅ | Business keys in forms, wizards and the conflict dialog, and in the agreement report |
 | ✅ | Librarian in the browser, and the documentation |
 
+## Stage 39: History beyond CDO, and the browser
+
+Goal: history on Vellum and EMFStore on the desktop, and a browser version that sorts, has a dark theme and can be used without a
+pointer. The design is in [customization.md](customization.md#stage-39-history-beyond-cdo-and-the-browser).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap for stages 39 to 41 |
+| ⬜ | The History view, past versions and Compare for every engine that keeps history |
+| ⬜ | Sorting by the headers in the browser's tables and tree-tables, and the folder icon on groups |
+| ⬜ | The dark theme |
+| ⬜ | Accessibility: checked in the tests, usable by keyboard, and steps for trying a screen reader |
+
+## Stage 40: A larger example
+
+Goal: a library of 30,000 objects in three bounded contexts, to find what a real application still lacks. The design is in
+[customization.md](customization.md#stage-40-a-larger-example).
+
+| | |
+|---|---|
+| ⬜ | The model, and the script that converts or makes up its data |
+| ⬜ | Times measured on both platforms, with limits checked in CI |
+| ⬜ | Lists, trees, Find and validation made fast enough on the desktop |
+| ⬜ | The same in the browser |
+| ⬜ | The application, designed in the workbench, and the gaps it finds |
+| ⬜ | The application in the browser, its demo, and the documentation |
+
+## Stage 41: Combining duplicates
+
+Goal: make one object of two that are the same, without losing what either has. The design is in
+[customization.md](customization.md#stage-41-combining-duplicates).
+
+| | |
+|---|---|
+| ⬜ | Bindery: the specification, and Combine in its Java engines |
+| ⬜ | Bindery: the same in its browser packages |
+| ⬜ | Combine in the desktop's dialog |
+| ⬜ | Combine in the browser's dialog, the agreement report, Librarian and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
