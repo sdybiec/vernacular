@@ -580,7 +580,7 @@ Goal: rules across features without code, and an editor that runs them on real d
 | ✅ | Running the rules on a sample or a document |
 | ✅ | Librarian's rules, and the documentation |
 
-## Stage 36: Business keys
+## Stage 36: Business keys (done)
 
 Goal: find two objects with the same business key when people work at once, and let the user decide. The design is in
 [customization.md](customization.md#stage-36-business-keys).
@@ -608,7 +608,7 @@ Goal: arrange tables and diagrams where they are shown. The design is in
 | ✅ | The diagram's palette, and new diagrams |
 | ✅ | Librarian's tables and diagram edited in CI, and the documentation |
 
-## Stage 38: The browser catches up
+## Stage 38: The browser catches up (done)
 
 Goal: tree-tables, pasting between documents and business keys in the browser. The design is in
 [customization.md](customization.md#stage-38-the-browser-catches-up).
