@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.workbench.ui.tests;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,7 @@ import org.eclipse.core.resources.IProject;
 import org.eclipse.core.resources.IResource;
 import org.eclipse.core.resources.ResourcesPlugin;
 import org.eclipse.core.runtime.CoreException;
+import org.eclipse.core.runtime.ILogListener;
 import org.eclipse.core.runtime.IPath;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.Diagnostic;
@@ -66,11 +68,18 @@ abstract class EditorTestCase {
 
 	protected IProject project;
 	protected final Answers interaction = new Answers();
+	private final List<String> logged = new ArrayList<>();
+	private final ILogListener log = (status, plugin) -> {
+		if (status.getException() != null) {
+			logged.add(status.toString());
+		}
+	};
 	private Throwable failure;
 	private boolean opened;
 
 	@BeforeEach
 	void createProject() throws CoreException {
+		Platform.addLogListener(log);
 		if (page().findView("org.eclipse.ui.internal.introview") != null) {
 			page().hideView(page().findView("org.eclipse.ui.internal.introview"));
 		}
@@ -85,6 +94,8 @@ abstract class EditorTestCase {
 		settle();
 		project.delete(true, true, null);
 		settle();
+		Platform.removeLogListener(log);
+		assertEquals(List.of(), logged, "errors that the user isn't told of");
 	}
 
 	/** Librarian's model file, with its model beside it. */
@@ -229,24 +240,31 @@ abstract class EditorTestCase {
 		failure = null;
 		Display display = Display.getCurrent();
 		List<Shell> before = List.of(display.getShells());
-		display.timerExec(300, () -> {
-			Shell dialog = Arrays.stream(display.getShells()).filter(each -> !before.contains(each) && each.getText().startsWith(title))
-					.findFirst().orElse(null);
-			if (dialog == null) {
-				return;
-			}
-			opened = true;
-			try {
-				steps.accept(dialog);
-			} catch (Throwable e) {
-				failure = e;
-			}
-			if (!dialog.isDisposed()) {
-				dialog.close();
+		long[] end = { System.currentTimeMillis() + 20_000 };
+		display.timerExec(300, new Runnable() {
+			@Override
+			public void run() {
+				Shell dialog = Arrays.stream(display.getShells())
+						.filter(each -> !before.contains(each) && each.getText().startsWith(title)).findFirst().orElse(null);
+				if (dialog != null) {
+					opened = true;
+					try {
+						steps.accept(dialog);
+					} catch (Throwable e) {
+						failure = e;
+					}
+					if (!dialog.isDisposed()) {
+						dialog.close();
+					}
+				} else if (System.currentTimeMillis() < end[0]) {
+					display.timerExec(100, this);
+				}
 			}
 		});
 		open.run();
 		settle();
+		// One that opens later isn't this one.
+		end[0] = 0;
 		if (failure != null) {
 			throw new AssertionError(failure.getMessage(), failure);
 		}

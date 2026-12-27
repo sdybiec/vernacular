@@ -606,7 +606,7 @@ Goal: arrange tables and diagrams where they are shown. The design is in
 | ✅ | The Table Designer, for tables and tree-tables |
 | ✅ | The Diagram Designer: nodes, edges, shapes, styles and layout |
 | ✅ | The diagram's palette, and new diagrams |
-| ⬜ | Librarian's tables and diagram edited in CI, and the documentation |
+| ✅ | Librarian's tables and diagram edited in CI, and the documentation |
 
 ## Stage 38: The browser catches up
 

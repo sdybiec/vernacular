@@ -25,9 +25,11 @@ This changes how [Librarian](../librarian.md) shows its writers. It works the sa
    `bookCount` in the form. The preview's **Table** tab shows them.
 5. Open *Window > Show View > Other > Vernacular > Vernacular Navigator Designer*, select **Writers** and set its **Order** to
    `name descending`. The preview reverses the writers.
-6. **Undo** takes back each step. **Reset to Default**, in a class's menu, removes all that the file says
+6. Open the **Vernacular Diagrams** view beside it, and click a writer. Set its **Shape** to `rectangle` and its **Tool Label** to
+   `New Writer`: every writer changes, and so does the palette.
+7. **Undo** takes back each step. **Reset to Default**, in a class's menu, removes all that the file says
    about it.
-7. Save. If Librarian is running from the IDE, its window changes too.
+8. Save. If Librarian is running from the IDE, its window changes too.
 
 ## The editor
 

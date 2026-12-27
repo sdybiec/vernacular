@@ -734,7 +734,7 @@ public class TableDesignerView extends ModelFileView {
 		Column found = column != null ? column
 				: design.getColumns().stream().filter(each -> about != null && each instanceof FeatureColumn shown
 						&& about.equals(shown.getFeature())).findFirst().orElse(null);
-		if (design.getColumns().contains(found)) {
+		if (found != null && design.getColumns().contains(found)) {
 			select(found, false);
 		}
 	}
