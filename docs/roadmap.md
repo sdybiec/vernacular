@@ -590,7 +590,7 @@ Goal: find two objects with the same business key when people work at once, and 
 | ✅ | Loose ends: the navigator when model files reload, and a waiting dialog with Cancel for Sync |
 | ✅ | Access to a stored document, on Vellum and EMFStore, with the Bindery pin move it needs |
 | ✅ | Vellum: a merge lets its caller say which keyed lists it asks about |
-| ⬜ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
+| ✅ | Bindery: the key policy, the check and key conflicts, on Vellum and then EMFStore |
 | ✅ | Bindery: key conflicts on CDO, and a check in the server for the policy `reject` |
 | ✅ | Validation by the key policy, in place of EMF's error, and keys checked in forms and wizards |
 | ✅ | Key conflicts in the conflict dialog |
@@ -617,7 +617,7 @@ Goal: tree-tables, pasting between documents and business keys in the browser. T
 |---|---|
 | ✅ | Tree-tables |
 | ✅ | Copy and paste between documents and tabs |
-| ⬜ | Bindery: business keys in its browser packages, on a Sapwood version that has keyed paths |
+| ✅ | Bindery: business keys in its browser packages |
 | ⬜ | Business keys in forms, wizards and the conflict dialog, and in the agreement report |
 | ⬜ | Librarian in the browser, and the documentation |
 

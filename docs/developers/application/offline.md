@@ -88,7 +88,7 @@ online; Open from Server... resumes the local copy.
 
 **Offline against an EMFStore server.** Add the optional
 `com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
-documents as projects on [EMFStore 2.2](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
+documents as projects on [EMFStore 2.7](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
 Cambium migrator, with which EMFStore's client upgrades local copies when the application's model is newer, and
 `com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from the
 site of the EMFStore fork Bindery uses, which Vernacular's repository references. EMFStore trusts a server only through its
@@ -96,8 +96,8 @@ certificate, so the application adds each one with `EmfStoreDocumentEngine.addSe
 certificate)` before File > Open from Server... can offer it. New makes a project from
 `emfstore://<host>[:<port>]/new/<name>`, and the document then takes the project's ID. The same
 Commit, Update, Sync, Share, out-of-date note, overlays and conflict dialog apply. Bindery has no
-EMFStore icons, so Commit, Update and Sync show Vellum's when Bindery's Vellum UI is installed,
-and text otherwise. An EMFStore document's resource set is EMFStore's whole client workspace, so
+EMFStore icon for Share, so it shows Vellum's when Bindery's Vellum UI is installed, and text
+otherwise. An EMFStore document's resource set is EMFStore's whole client workspace, so
 validation covers only the project's root element and what it contains.
 
 Each offline engine has a binding, an `OfflineEngine` contributed to the

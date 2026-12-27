@@ -96,8 +96,9 @@ public interface OfflineEngine {
 	}
 
 	/**
-	 * The bundle whose {@code icons/<name>.png} draw the actions (checkout,
-	 * commit, update, sync, share), or {@code null} for none.
+	 * The bundle whose {@code icons/<name>.png} draw the engine's own
+	 * actions (checkout, share), or {@code null} for none. Commit, Update and
+	 * Sync show Bindery's own icons.
 	 */
 	default String getIconBundle() {
 		return null;

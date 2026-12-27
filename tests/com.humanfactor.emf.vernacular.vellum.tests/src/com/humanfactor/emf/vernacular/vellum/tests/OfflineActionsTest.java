@@ -18,6 +18,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictDialog;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
@@ -289,6 +290,15 @@ class OfflineActionsTest {
 		assertTrue(offline.getCommitAction().isEnabled(), "an unsaved change is committed after saving");
 		assertTrue(actions.getSaveActions().containsAll(List.of(offline.getCommitAction(),
 				offline.getUpdateAction(), offline.getSyncAction(), offline.getResolveConflictsAction())));
+	}
+
+	@Test
+	void theActionsShowBinderysIcons() {
+		for (IAction action : List.of(offline.getOpenFromServerAction(), offline.getCommitAction(),
+				offline.getUpdateAction(), offline.getSyncAction(), offline.getShareAction())) {
+			assertNotNull(action.getImageDescriptor(), action.getText());
+			assertNotNull(action.getImageDescriptor().getImageData(100), action.getText());
+		}
 	}
 
 	@Test
