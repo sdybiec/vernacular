@@ -37,6 +37,7 @@ import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Menu;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IWorkbenchPart;
@@ -48,13 +49,16 @@ import com.humanfactor.emf.vernacular.file.ui.FileCheckJob;
 import com.humanfactor.emf.vernacular.file.ui.FileChecks;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
+import com.humanfactor.emf.vernacular.workbench.ui.DiagramDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.FormDesignerView;
+import com.humanfactor.emf.vernacular.workbench.ui.IconDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileNavigator;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelRulesEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.PreviewView;
 import com.humanfactor.emf.vernacular.workbench.ui.RuleResultsView;
+import com.humanfactor.emf.vernacular.workbench.ui.TableDesignerView;
 
 /**
  * Model files edited as a developer does it, with context menus, buttons and
@@ -299,6 +303,145 @@ class EditedFilesTest extends EditorTestCase {
 		expected = replace(expected, "condition=\"no author and $flagUnattributed\"", "condition=\"no author or no isbn\"");
 
 		save(file, expected);
+	}
+
+	@Test
+	void librariansTablesAreArrangedInTheTableDesigner() throws Exception {
+		IFile file = librarian();
+		String expected = text(file);
+		editor = open(file);
+		TableDesignerView designer = (TableDesignerView) page().showView(TableDesignerView.ID);
+		settle();
+		TreeViewer columns = designer.getOutline();
+
+		// A column moved, with a width and an alignment, one for another, and a path.
+		select(editor, "Book", "Tables");
+		choose(select(designer, columns, "pages"), "Move Left");
+		type(designer.getSettings(), P.getColumn_Width(), "60");
+		choose(designer.getSettings(), P.getColumn_Alignment(), "right");
+		choose(select(designer, columns, "category"), "Delete");
+		select(designer, columns, "isbn");
+		choose(select(designer, columns, "Not", "title"), "Add");
+		select(designer, columns, "author");
+		type(designer.getSettings(), P.getFeatureColumn_Feature(), "author.nam");
+		assertEquals(4, ((Table) designer.getTable()).getColumnCount(), "one with a mistake isn't shown");
+		type(designer.getSettings(), P.getFeatureColumn_Feature(), "author.name");
+		expected = replace(expected, """
+				    <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="category"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
+				  </tables>
+				""", """
+				    <columns xsi:type="vernacular:FeatureColumn" width="60" alignment="right" feature="pages"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
+				    <columns xsi:type="vernacular:FeatureColumn" feature="author.name"/>
+				  </tables>
+				""");
+
+		// The tree-table below a library had columns made from the model.
+		select(editor, "Library");
+		press(designer, "Tree-table");
+		press(designer, "Customize");
+		for (String name : List.of("isbn", "pages", "category")) {
+			choose(select(designer, columns, name), "Delete");
+		}
+		choose(select(designer, columns, "name"), "Move Right");
+		expected = replace(expected, "  </tables>\n", """
+				  </tables>
+				  <tables name="Library">
+				    <treeColumns xsi:type="vernacular:LabelColumn"/>
+				    <treeColumns xsi:type="vernacular:FeatureColumn" feature="title"/>
+				    <treeColumns xsi:type="vernacular:FeatureColumn" feature="name"/>
+				    <treeColumns xsi:type="vernacular:FeatureColumn" feature="author"/>
+				  </tables>
+				""");
+
+		// A table for a class that had none, undone, so it leaves nothing.
+		select(editor, "Writer");
+		press(designer, "Table");
+		press(designer, "Customize");
+		assertTrue(designer.getDesign().isWritten());
+		select(editor, "Writer");
+		choose(editor.getViewer(), "Undo");
+		assertFalse(designer.getDesign().isWritten());
+
+		save(file, expected);
+	}
+
+	@Test
+	void librariansDiagramIsArrangedInTheDiagramDesigner() throws Exception {
+		IFile file = librarian();
+		String expected = text(file);
+		editor = open(file);
+		DiagramDesignerView designer = (DiagramDesignerView) page().showView(DiagramDesignerView.ID);
+		settle();
+		TreeViewer outline = designer.getOutline();
+
+		// How the writers look, and what their tool is called.
+		select(designer, outline, "Writers", "writers");
+		choose(designer.getSettings(), P.getNodeSettings_Shape(), "rectangle");
+		type(designer.getSettings(), P.getNodeSettings_ToolLabel(), "New Writer");
+		expected = replace(expected, "<nodes path=\"writers\" shape=\"ellipse\" background=\"#e6eefc\"/>",
+				"<nodes path=\"writers\" background=\"#e6eefc\" toolLabel=\"New Writer\"/>");
+
+		// The books: another style, and an icon for their tool, which is drawn as the file is saved.
+		inDialog("Compose", () -> choose(select(designer, outline, "Writers", "books"), "New Style..."), dialog -> {
+			Text condition = all(dialog, Text.class).get(0);
+			condition.setText("no ");
+			condition.setSelection(condition.getCharCount());
+			insert(dialog, "isbn");
+			pressIn(dialog, "OK");
+		});
+		type(designer.getSettings(), P.getStyleSettings_Background(), "#eeeeee");
+		choose(select(designer, outline, "Writers", "books"), "Tool Icon...");
+		settle();
+		page().hideView(page().findView(IconDesignerView.ID));
+		expected = replace(expected, """
+				      <nodes path="books" shape="rounded" background="#fff6d8">
+				        <styles condition="no author" foreground="#b42318"/>
+				""", """
+				      <nodes path="books" shape="rounded" background="#fff6d8" toolImage="icons/Library-books-tool.svg">
+				        <styles condition="no author" foreground="#b42318"/>
+				        <styles condition="no isbn" background="#eeeeee"/>
+				        <toolIcon margin="4.0">
+				          <shape kind="hexagon" fill="amber"/>
+				          <figure figure="fontawesome/book"/>
+				          <badges figure="fontawesome/plus" color="brick"/>
+				        </toolIcon>
+				""");
+
+		// The line.
+		select(designer, outline, "Writers", "Book.author");
+		choose(designer.getSettings(), P.getEdgeSettings_LineStyle(), "dashed");
+		choose(select(designer, outline, "Writers", "Book.author"), "Hide Tool");
+		expected = replace(expected, "reference=\"author\" arrow=\"open\" toolImage",
+				"reference=\"author\" tool=\"false\" lineStyle=\"dashed\" toolImage");
+
+		// A second diagram, of the books alone.
+		inDialog("New Diagram", () -> choose(outline, "New Diagram..."), dialog -> pressIn(dialog, "OK"));
+		type(designer.getSettings(), P.getDiagramSettings_Name(), "Catalog");
+		choose(designer.getSettings(), P.getDiagramSettings_Layout(), "grid");
+		choose(select(designer, outline, "Catalog", "writers"), "Delete");
+		expected = replace(expected, "    </diagrams>\n", """
+				    </diagrams>
+				    <diagrams name="Catalog" layout="grid">
+				      <nodes path="books"/>
+				    </diagrams>
+				""");
+
+		// Undone, so it leaves nothing.
+		choose(select(designer, outline, "Catalog"), "Delete Diagram");
+		assertEquals(1, designer.getDesigns().size());
+		select(editor, "Library");
+		choose(editor.getViewer(), "Undo");
+		assertEquals(2, designer.getDesigns().size());
+
+		IFile icon = project.getFile("model/icons/Library-books-tool.svg");
+		assertFalse(icon.exists());
+		save(file, expected);
+		assertTrue(icon.exists(), "drawn from its design");
 	}
 
 	@Test

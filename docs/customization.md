@@ -2679,7 +2679,11 @@ applications use:
   two opposites, the one that can be changed is the edge.
 
 **Both are headless underneath.** `TableDesign` and `DiagramDesign`, in the workbench bundle, make the commands, as `FormDesign` does, and
-refuse what the file checker would. Librarian's columns and diagram are changed in CI with menus and typing, and the saved file compared.
+refuse what the file checker would.
+
+**Librarian** (built). `EditedFilesTest` moves, sizes, swaps and retypes the columns of Librarian's books, and gives a library
+a tree-table of its own. On its diagram it changes a shape and a line, names a tool, hides another, designs an icon for a third, adds a
+style by condition, and makes a second diagram. It uses menus and typing alone, then compares the saved file with what it should be.
 
 ### Stage 38: the browser catches up
 

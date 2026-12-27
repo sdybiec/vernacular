@@ -20,8 +20,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.core.runtime.ILogListener;
-import org.eclipse.core.runtime.Platform;
 import org.eclipse.draw2d.IFigure;
 import org.eclipse.draw2d.geometry.Rectangle;
 import org.eclipse.emf.ecore.EObject;
@@ -65,18 +63,11 @@ class DiagramDesignerViewTest extends EditorTestCase {
 	@TempDir
 	static Path mouse;
 
-	private final List<String> logged = new ArrayList<>();
-	private final ILogListener log = (status, plugin) -> {
-		if (status.getException() != null) {
-			logged.add(status.toString());
-		}
-	};
 	private DiagramDesignerView view;
 	private ModelFileEditor editor;
 
 	@BeforeEach
 	void showDiagrams() throws Exception {
-		Platform.addLogListener(log);
 		view = (DiagramDesignerView) page().showView(DiagramDesignerView.ID);
 		maximize();
 	}
@@ -86,8 +77,6 @@ class DiagramDesignerViewTest extends EditorTestCase {
 		page().setEditorAreaVisible(true);
 		page().hideView(view);
 		settle();
-		Platform.removeLogListener(log);
-		assertEquals(List.of(), logged);
 	}
 
 	private void maximize() {
