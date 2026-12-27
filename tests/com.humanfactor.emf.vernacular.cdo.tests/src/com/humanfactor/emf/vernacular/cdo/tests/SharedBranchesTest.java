@@ -199,7 +199,7 @@ class SharedBranchesTest {
 		MenuManager menu = new MenuManager();
 		actions.fillFileMenu(menu);
 		List<String> ids = ids(menu);
-		int history = ids.indexOf("com.humanfactor.emf.vernacular.cdo.ui.showHistory");
+		int history = ids.indexOf("com.humanfactor.emf.vernacular.app.ui.showHistory");
 		assertEquals(List.of("com.humanfactor.emf.vernacular.cdo.ui.switchBranch", "com.humanfactor.emf.vernacular.cdo.ui.newBranch",
 				"com.humanfactor.emf.vernacular.cdo.ui.mergeBranch"), ids.subList(history + 1, history + 4));
 	}

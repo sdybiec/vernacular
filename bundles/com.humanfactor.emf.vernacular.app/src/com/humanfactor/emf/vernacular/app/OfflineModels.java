@@ -155,6 +155,16 @@ public final class OfflineModels {
 	 * agree, then sends its changes to the server.
 	 */
 	public static Diagnostic commit(ModelDocument document) {
+		return commit(document, null);
+	}
+
+	/**
+	 * Commit, as {@link #commit(ModelDocument)}, recording a comment that the
+	 * {@linkplain ModelDocument#getHistory() history} shows (ON-06).
+	 *
+	 * @param comment the commit's comment, or {@code null} or blank for none
+	 */
+	public static Diagnostic commit(ModelDocument document, String comment) {
 		OfflineEngine engine = engine(document);
 		if (engine == null) {
 			return notOffline();
@@ -164,7 +174,7 @@ public final class OfflineModels {
 			return saved;
 		}
 		try {
-			engine.commit(open(document), options(document));
+			engine.commit(open(document), options(document, comment));
 		} catch (EDocumentException e) {
 			return e.getDiagnostic();
 		}
@@ -196,6 +206,16 @@ public final class OfflineModels {
 	 * to be committed.
 	 */
 	public static Diagnostic sync(ModelDocument document, Monitor monitor) {
+		return sync(document, null, monitor);
+	}
+
+	/**
+	 * Sync, as {@link #sync(ModelDocument, Monitor)}, recording a comment with
+	 * what it commits (ON-06).
+	 *
+	 * @param comment the commit's comment, or {@code null} or blank for none
+	 */
+	public static Diagnostic sync(ModelDocument document, String comment, Monitor monitor) {
 		OfflineEngine engine = engine(document);
 		if (engine == null) {
 			return notOffline();
@@ -204,7 +224,7 @@ public final class OfflineModels {
 		if (saved.getSeverity() >= Diagnostic.ERROR) {
 			return saved;
 		}
-		Diagnostic synced = document.bringIn(open -> engine.sync(open, options(document), monitor));
+		Diagnostic synced = document.bringIn(open -> engine.sync(open, options(document, comment), monitor));
 		return synced.getSeverity() >= Diagnostic.ERROR ? synced : saved;
 	}
 
@@ -372,6 +392,14 @@ public final class OfflineModels {
 
 	private static Map<String, Object> options(ModelDocument document) {
 		return new HashMap<>(document.getOptions());
+	}
+
+	private static Map<String, Object> options(ModelDocument document, String comment) {
+		Map<String, Object> options = options(document);
+		if (comment != null && !comment.isBlank()) {
+			options.put(EDocument.OPTION_COMMIT_COMMENT, comment.strip());
+		}
+		return options;
 	}
 
 	private static Diagnostic notOffline() {

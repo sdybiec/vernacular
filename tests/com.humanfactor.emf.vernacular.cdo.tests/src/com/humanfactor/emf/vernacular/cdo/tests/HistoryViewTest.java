@@ -9,6 +9,13 @@
  */
 package com.humanfactor.emf.vernacular.cdo.tests;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import org.eclipse.jface.viewers.TableViewer;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.SWT;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -30,7 +37,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.cdo.ui.HistoryView;
+import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
@@ -149,5 +156,86 @@ class HistoryViewTest {
 
 		assertEquals(List.of(), view.getCommits());
 		assertEquals(HistoryView.NO_MODEL, view.getContentDescription());
+	}
+
+	/** The context menu as it opens. */
+	private List<String> menu() {
+		Menu menu = table().getMenu();
+		menu.notifyListeners(SWT.Show, new Event());
+		List<String> items = Arrays.stream(menu.getItems()).map(item -> item.getText().replace("&", "")).toList();
+		menu.notifyListeners(SWT.Hide, new Event());
+		return items;
+	}
+
+	private Control table() {
+		return ((TableViewer) view.getSite().getSelectionProvider()).getControl();
+	}
+
+	@Test
+	void on06_newBranchIsInTheMenuOnlyForAModelWithBranches() {
+		List<EDocumentCommit> branched = new ArrayList<>();
+		shareAnnThenRenameBob();
+		view.show(document, null);
+		assertEquals(List.of("Open", "Compare with Now"), menu(), "nothing creates branches");
+		HistoryView.setBranching(document, branched::add);
+		try {
+			assertEquals(List.of("Open", "Compare with Now", "New Branch from This Commit..."), menu());
+			assertFalse(view.getNewBranchAction().isEnabled(), "no commit is selected");
+			EDocumentCommit first = view.getCommits().get(0);
+			view.select(first);
+			assertTrue(view.getNewBranchAction().isEnabled());
+			view.getNewBranchAction().run();
+			assertEquals(List.of(first), branched);
+
+			HistoryView.setBranching(document, null);
+			assertEquals(List.of("Open", "Compare with Now"), menu(), "nothing creates branches any more");
+			HistoryView.setBranching(document, branched::add);
+			document.close();
+			assertEquals(List.of("Open", "Compare with Now"), menu(), "no model, so no branches");
+		} finally {
+			HistoryView.setBranching(document, null);
+		}
+	}
+
+	@Test
+	void on06_aCommitKeepsTheSelectedOneSelected() {
+		EObject ann = shareAnnThenRenameBob();
+		view.show(document, null);
+		EDocumentCommit renamed = view.getCommits().get(0);
+		view.select(renamed);
+		document.getEditingDomain().getCommandStack()
+				.execute(SetCommand.create(document.getEditingDomain(), ann, M.personAge, 31));
+		document.save("Ann's birthday");
+
+		assertEquals(renamed.id(), view.getSelectedCommit().id());
+	}
+
+	@Test
+	void on06_aModelWorkedOnOnlineFollowsTheSelection() {
+		EObject ann = shareAnnThenRenameBob();
+		view.show(document, ann);
+		assertTrue(view.isFollowingSelection());
+
+		view.setFollowingSelection(false);
+
+		assertNull(view.getElement(), "the whole model");
+		assertEquals(2, view.getCommits().size());
+	}
+
+	@Test
+	void on06_whenTheServerIsGoneTheCommitsStayListed() {
+		EObject ann = shareAnnThenRenameBob();
+		view.show(document, null);
+		List<EDocumentCommit> listed = view.getCommits();
+		server.close();
+
+		view.reload();
+
+		assertEquals(listed, view.getCommits());
+		String description = view.getContentDescription();
+		assertTrue(description.startsWith("History of " + document.getDisplayName() + ", as last listed. "), description);
+
+		view.show(document, ann);
+		assertEquals(List.of(), view.getCommits(), "never those of something else");
 	}
 }

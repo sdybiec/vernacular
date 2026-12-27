@@ -39,6 +39,7 @@ import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.QuerySearch;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
+import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -107,7 +108,7 @@ public final class SharedModels {
 	private final IAction commitAction = action("Co&mmit", this::commit);
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
-	private final IAction historyAction = action("&History", this::showHistory);
+	private final IAction historyAction;
 	private final IAction switchBranchAction = action("Switch &Branch...", this::switchBranch);
 	private final IAction newBranchAction = action("New Br&anch...", () -> newBranch(null));
 	private final IAction mergeBranchAction = action("&Merge Branch...", this::mergeBranch);
@@ -197,7 +198,6 @@ public final class SharedModels {
 		commitAction.setId("com.humanfactor.emf.vernacular.cdo.ui.commit");
 		rollbackAction.setId("com.humanfactor.emf.vernacular.cdo.ui.rollback");
 		resolveAction.setId("com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts");
-		historyAction.setId("com.humanfactor.emf.vernacular.cdo.ui.showHistory");
 		switchBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.switchBranch");
 		newBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.newBranch");
 		mergeBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.mergeBranch");
@@ -212,7 +212,7 @@ public final class SharedModels {
 		actions.addSaveAction(commitAction);
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
-		actions.addSaveAction(historyAction);
+		historyAction = actions.addHistoryAction();
 		actions.addMenuAction(switchBranchAction);
 		actions.addMenuAction(newBranchAction);
 		actions.addMenuAction(mergeBranchAction);
@@ -225,6 +225,7 @@ public final class SharedModels {
 		}
 		document.addListener(listener);
 		installed.put(document, this);
+		HistoryView.setBranching(document, this::newBranch);
 		follow();
 		update();
 	}
@@ -337,7 +338,6 @@ public final class SharedModels {
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && (document.hasConflicts() || !document.getKeyConflicts().isEmpty()));
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
-		historyAction.setEnabled(document.getHistory() != null);
 		boolean branches = document.getBranches() != null;
 		switchBranchAction.setEnabled(branches && !document.isDirty());
 		newBranchAction.setEnabled(branches && !document.isDirty());
@@ -636,22 +636,6 @@ public final class SharedModels {
 		return false;
 	}
 
-	private void showHistory() {
-		org.eclipse.ui.IWorkbenchWindow window = org.eclipse.ui.PlatformUI.isWorkbenchRunning()
-				? org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow()
-				: null;
-		if (window == null || window.getActivePage() == null) {
-			return;
-		}
-		try {
-			window.getActivePage().showView(HistoryView.ID);
-		} catch (org.eclipse.ui.PartInitException e) {
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), "History",
-					new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE,
-							0, e.getMessage(), null));
-		}
-	}
-
 	private String label(Object object) {
 		Object provider = document.getLabelAdapterFactory().adapt(object, IItemLabelProvider.class);
 		return provider instanceof IItemLabelProvider labels ? labels.getText(object) : String.valueOf(object);
@@ -674,7 +658,9 @@ public final class SharedModels {
 
 	/** Stops following the document. */
 	public void dispose() {
-		installed.remove(document, this);
+		if (installed.remove(document, this)) {
+			HistoryView.setBranching(document, null);
+		}
 		actions.removeSaveFailureHandler(saveFailureHandler);
 		document.removeListener(listener);
 		if (stack != null) {

@@ -59,6 +59,7 @@ public class DocumentActions {
 	private final IAction findAction = action("&Find...", this::find);
 	private final IAction importAction = action("&Import...", this::importFile);
 	private final IAction exportAction = action("&Export...", this::exportFile);
+	private final IAction historyAction = action("&History", this::showHistory);
 	private final List<Predicate<Diagnostic>> saveFailureHandlers = new CopyOnWriteArrayList<>();
 	private final List<IAction> openActions = new ArrayList<>();
 	private final List<IAction> saveActions = new ArrayList<>();
@@ -77,6 +78,12 @@ public class DocumentActions {
 
 		@Override
 		public void saved(ModelDocument saved) {
+			update();
+		}
+
+		@Override
+		public void committed(ModelDocument committed) {
+			// Share gives a model its history.
 			update();
 		}
 
@@ -107,6 +114,7 @@ public class DocumentActions {
 		command(findAction, "org.eclipse.ui.edit.findReplace");
 		command(importAction, "org.eclipse.ui.file.import");
 		command(exportAction, "org.eclipse.ui.file.export");
+		historyAction.setId("com.humanfactor.emf.vernacular.app.ui.showHistory");
 		document.addListener(listener);
 		// Bindery's questions partway through an action, and save participants' warnings, whichever part saves.
 		DocumentHost.setInteraction(document, interaction);
@@ -145,6 +153,35 @@ public class DocumentActions {
 	 */
 	public void addSaveAction(IAction action) {
 		saveActions.add(Objects.requireNonNull(action, "action"));
+	}
+
+	/**
+	 * Adds File &gt; History after the save actions added so far, once: every
+	 * kind of server an application offers may ask for it. An application
+	 * without one doesn't show it, since its models have no history.
+	 *
+	 * @return the action, which opens the {@link HistoryView}
+	 */
+	public IAction addHistoryAction() {
+		if (!saveActions.contains(historyAction)) {
+			addSaveAction(historyAction);
+		}
+		return historyAction;
+	}
+
+	private void showHistory() {
+		org.eclipse.ui.IWorkbenchWindow window = org.eclipse.ui.PlatformUI.isWorkbenchRunning()
+				? org.eclipse.ui.PlatformUI.getWorkbench().getActiveWorkbenchWindow()
+				: null;
+		if (window == null || window.getActivePage() == null) {
+			return;
+		}
+		try {
+			window.getActivePage().showView(HistoryView.ID);
+		} catch (org.eclipse.ui.PartInitException e) {
+			interaction.showError(shell.getShell(), "History", new org.eclipse.emf.common.util.BasicDiagnostic(
+					Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
+		}
 	}
 
 	/**
@@ -219,6 +256,7 @@ public class DocumentActions {
 		saveAction.setEnabled(document.isOpen() && document.isDirty());
 		saveAsAction.setEnabled(document.isOpen());
 		closeAction.setEnabled(document.isOpen());
+		historyAction.setEnabled(document.getHistory() != null);
 		findAction.setEnabled(document.isOpen());
 		importAction.setEnabled(document.isOpen() && !document.getImporters().isEmpty());
 		exportAction.setEnabled(document.isOpen() && !document.getExporters().isEmpty());

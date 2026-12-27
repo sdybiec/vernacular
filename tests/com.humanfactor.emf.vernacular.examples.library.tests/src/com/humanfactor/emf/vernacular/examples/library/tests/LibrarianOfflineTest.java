@@ -9,6 +9,20 @@
  */
 package com.humanfactor.emf.vernacular.examples.library.tests;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.ui.IViewPart;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.HistoryView;
+import org.eclipse.swt.widgets.TreeItem;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.IWorkbenchPage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -371,5 +385,184 @@ class LibrarianOfflineTest {
 		assertEquals(Diagnostic.ERROR, opened.getSeverity());
 		assertTrue(opened.getMessage().contains("shared through a server"), opened.getMessage());
 		assertFalse(document.isOpen());
+	}
+
+	private static IWorkbenchPage page() {
+		return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+	}
+
+	/** Runs Compare with Now, reads each row of its dialog, and closes it. */
+	private static List<String> compare(HistoryView view) {
+		List<String> rows = new ArrayList<>();
+		Display display = Display.getCurrent();
+		display.timerExec(100, new Runnable() {
+			@Override
+			public void run() {
+				for (Shell shell : display.getShells()) {
+					if (shell.getText().equals("Compare with Now")) {
+						collect(first(shell).getItems(), rows);
+						shell.close();
+						return;
+					}
+				}
+				display.timerExec(100, this);
+			}
+		});
+		view.getCompareAction().run();
+		return rows;
+	}
+
+	private static Tree first(Composite parent) {
+		for (Control child : parent.getChildren()) {
+			Tree found = child instanceof Tree tree ? tree : child instanceof Composite composite ? first(composite) : null;
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	private static void collect(TreeItem[] items, List<String> rows) {
+		for (TreeItem item : items) {
+			rows.add((item.getText(0) + "|" + item.getText(1) + "|" + item.getText(2)));
+			collect(item.getItems(), rows);
+		}
+	}
+
+	private List<String> comments(HistoryView view) {
+		return view.getCommits().stream().map(EDocumentCommit::comment).toList();
+	}
+
+	@Test
+	void listsOpensAndComparesTheLibrarysVersions() throws Exception {
+		start();
+		URI uri = URI.createURI("vellum://localhost:" + port + "/past/past");
+		EObject library = EcoreUtil.create(Library.LIBRARY);
+		books(library).add(book("Dune"));
+		books(library).add(book("Emma"));
+		ok(document.createNew(uri, library));
+		settle();
+		assertTrue(fileMenu().contains("History"), () -> fileMenu().toString());
+		OfflineActions offline = OfflineActions.of(document);
+		assertTrue(offline.getHistoryAction().isEnabled());
+		offline.getHistoryAction().run();
+		HistoryView view = (HistoryView) page().findView(HistoryView.ID);
+		try {
+			assertEquals(1, view.getCommits().size());
+			retitle(books(document.getRoot()).get(0), "Dune Messiah");
+			ok(OfflineModels.commit(document, "The sequel"));
+			settle();
+			assertEquals("The sequel", comments(view).get(0), "listed again after Commit");
+			assertEquals(2, view.getCommits().size());
+
+			// Dana's version isn't in this copy's history until Update.
+			other = theirs.open(uri, signedIn(), null);
+			EObject emma = books(other.getRoot()).get(1);
+			other.getCommandStack().execute(SetCommand.create(other.getEditingDomain(), emma, title(), "Persuasion"));
+			((VellumDocument) other).commit(signedIn(), null);
+			view.reload();
+			assertEquals(2, view.getCommits().size());
+			ok(OfflineModels.update(document));
+			settle();
+			assertEquals(3, view.getCommits().size());
+
+			// Open shows the first version in a window of its own, read-only.
+			view.select(view.getCommits().get(2));
+			view.getOpenAction().run();
+			settle();
+			IWorkbenchWindow opened = null;
+			for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
+				if (ModelWorkbenchAdvisor.getWindowDocument(window) != null) {
+					opened = window;
+				}
+			}
+			assertNotNull(opened);
+			ModelDocument past = ModelWorkbenchAdvisor.getWindowDocument(opened);
+			assertEquals(List.of("Dune", "Emma"), books(past.getRoot()).stream().map(b -> b.eGet(title())).toList());
+			assertTrue(past.isReadOnly());
+			opened.close();
+			settle();
+			assertFalse(past.isOpen(), "closed with its window");
+
+			assertTrue(document.isOpen());
+
+			List<String> rows = compare(view);
+			assertTrue(rows.contains("Title|Dune|Dune Messiah"), rows::toString);
+			assertTrue(rows.contains("Title|Emma|Persuasion"), rows::toString);
+
+			// A book's own versions, once asked for.
+			assertFalse(view.isFollowingSelection(), "a local copy asks the server once for each version");
+			view.show(document, books(document.getRoot()).get(0));
+			assertEquals(2, view.getCommits().size(), "created, then retitled");
+			view.show(document, null);
+
+			// The server goes: what is listed stays, and Open says why it can't.
+			server.close();
+			server = null;
+			view.reload();
+			assertEquals(3, view.getCommits().size());
+			assertTrue(view.getContentDescription().contains("as last listed"), view.getContentDescription());
+		} finally {
+			page().hideView(view);
+		}
+	}
+
+	@Test
+	void followsTheSelectionInALocalCopyOnlyWhenAsked() throws Exception {
+		start();
+		URI uri = URI.createURI("vellum://localhost:" + port + "/follow/follow");
+		EObject library = EcoreUtil.create(Library.LIBRARY);
+		books(library).add(book("Dune"));
+		ok(document.createNew(uri, library));
+		settle();
+		HistoryView view = (HistoryView) page().showView(HistoryView.ID);
+		try {
+			IViewPart navigator = page().showView(LibraryNavigator.ID);
+			EObject dune = books(document.getRoot()).get(0);
+			navigator.getSite().getSelectionProvider().setSelection(new StructuredSelection(dune));
+			waitForSelection();
+			assertSame(document, view.getDocument());
+			assertNull(view.getElement(), "the whole library's history");
+
+			view.setFollowingSelection(true);
+			assertSame(dune, view.getElement(), "what was selected before");
+			view.setFollowingSelection(false);
+			assertNull(view.getElement());
+
+			document.close();
+			assertEquals(HistoryView.NO_MODEL, view.getContentDescription(), "closed with a book still selected");
+		} finally {
+			page().hideView(view);
+		}
+	}
+
+	/** Views hear of a selection a moment after it is made. */
+	private static void waitForSelection() throws InterruptedException {
+		long until = System.currentTimeMillis() + 1_000;
+		while (System.currentTimeMillis() < until) {
+			if (!Display.getCurrent().readAndDispatch()) {
+				Thread.sleep(20);
+			}
+		}
+	}
+
+	@Test
+	void saysAModelNeverSharedHasNoHistoryYet() throws Exception {
+		start();
+		document.getOptions().put(VellumDocumentEngine.OPTION_SHARE_ON_NEW, false);
+		HistoryView view = (HistoryView) page().showView(HistoryView.ID);
+		try {
+			ok(document.createNew(URI.createURI("vellum://localhost:" + port + "/mine/mine"),
+					EcoreUtil.create(Library.LIBRARY)));
+			settle();
+			assertEquals(document.getDisplayName() + " isn't shared yet, so it has no history.",
+					view.getContentDescription());
+			ok(OfflineModels.share(document));
+			settle();
+			assertEquals(1, view.getCommits().size(), "shared");
+		} finally {
+			document.getOptions().remove(VellumDocumentEngine.OPTION_SHARE_ON_NEW);
+			page().hideView(view);
+		}
 	}
 }

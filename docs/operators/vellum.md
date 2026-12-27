@@ -78,7 +78,7 @@ with their users and comments, past versions opened read-only, and Compare with 
 ### History
 
 - **Nothing to set up.** The server keeps every version of a project, and anyone who can read the project can
-  see its history. Vernacular's desktop History view is for CDO models only, for now.
+  see its history, in the browser and on the desktop.
 - **Commit times.** A desktop application records the time of each commit. The browser client leaves it to the
   server, and servers up to Vellum 1.3.0 don't record one, so commits made in a browser show no time there.
 

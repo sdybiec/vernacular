@@ -76,9 +76,12 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   [business key](../validation.md#business-keys) whose policy is `conflict` or `reject`. They open the
   [duplicate keys dialog](offline.md) that offline models use, after the conflict dialog if there are conflicts too.
 - **History.** File > History opens the History view (`HistoryView.ID`; add it to the
-  perspective's view shortcuts to list it under Show View). It lists the shared model's commits,
+  perspective's view shortcuts to list it under Show View). It is the same view for CDO, Vellum and EMFStore
+  models. It lists the shared model's commits,
   newest first, with each one's time, user and comment, or the commits of the object selected in
-  the navigator, a table or another view. **Open**, or a double-click, opens the model as the
+  the navigator, a table or another view. Turn **Follow the Selection** off in its view menu to keep the whole
+  model's commits listed. If the server can't be reached, the commits already listed stay, and the view says why
+  it couldn't list them again. **Open**, or a double-click, opens the model as the
   commit left it in a second window, read-only, with the same navigator, tables and views; it
   has only File > Close Window, Copy and Show View, and closing it closes that document
   (`ModelWorkbenchAdvisor.openWindow` opens such a window on any document). **Compare with Now**
@@ -95,5 +98,5 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   first; New asks for a name (`Interaction.askBranchName`) and moves to the new branch; Switch and
   Merge choose from the other branches (`Interaction.chooseBranch`). A merge's conflicts open the
   conflict dialog, as other users' do. The History view's **New Branch from This Commit...**
-  starts a branch at the selected commit. Applications add their own File menu actions after
+  starts a branch at the selected commit; it is in the context menu only for a model that has branches. Applications add their own File menu actions after
   these with `DocumentActions.addMenuAction`.

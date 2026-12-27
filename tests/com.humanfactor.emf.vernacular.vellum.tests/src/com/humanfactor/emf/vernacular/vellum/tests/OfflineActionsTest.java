@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.vellum.tests;
 
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
@@ -123,6 +124,7 @@ class OfflineActionsTest {
 	private EDocument other;
 	private URI uri;
 	private URI chosen;
+	private String comment;
 	private final Queue<Runnable> displayQueue = new ConcurrentLinkedQueue<>();
 	private final List<String> asked = new CopyOnWriteArrayList<>();
 	private final List<EDocumentEngine> offered = new CopyOnWriteArrayList<>();
@@ -222,6 +224,12 @@ class OfflineActionsTest {
 		@Override
 		public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
 			return Decision.CONTINUE;
+		}
+
+		@Override
+		public String askCommitComment(Shell shell, String name) {
+			asked.add("comment for " + name);
+			return comment;
 		}
 
 		@Override
@@ -806,5 +814,90 @@ class OfflineActionsTest {
 
 	private static void ok(Diagnostic diagnostic) {
 		assertTrue(diagnostic.getSeverity() < Diagnostic.ERROR, diagnostic.getMessage());
+	}
+
+	private List<String> comments() throws Exception {
+		return document.getHistory().getCommits(null).stream().map(EDocumentCommit::comment).toList();
+	}
+
+	@Test
+	void historyIsInTheMenuOnceAndEnabledOnceTheModelIsShared() throws Exception {
+		assertSame(offline.getHistoryAction(), actions.addHistoryAction());
+		assertEquals(1, actions.getSaveActions().stream().filter(offline.getHistoryAction()::equals).count());
+		assertFalse(offline.getHistoryAction().isEnabled(), "nothing is open");
+
+		document.getOptions().put(VellumDocumentEngine.OPTION_SHARE_ON_NEW, false);
+		ok(document.createNew(uri, M.newTeam("Crew")));
+		assertFalse(OfflineModels.isShared(document));
+		assertFalse(offline.getHistoryAction().isEnabled(), "never shared");
+
+		ok(OfflineModels.share(document));
+		assertTrue(offline.getHistoryAction().isEnabled());
+		assertNull(document.getBranches());
+	}
+
+	@Test
+	void commitAndSyncRecordTheCommentAskedFor() throws Exception {
+		EObject ann = shareAnn();
+		document.getInteraction().commitComment(true);
+		set(ann, M.personFirst, "Ada");
+		comment = " Ann is Ada ";
+		offline.getCommitAction().run();
+		assertEquals("Ann is Ada", comments().get(0));
+
+		set(ann, M.personAge, 31);
+		comment = "Ada's birthday";
+		offline.getSyncAction().run();
+		assertEquals(List.of("Ada's birthday", "Ann is Ada"), comments().subList(0, 2));
+		assertEquals(List.of("comment for " + document.getDisplayName(), "comment for " + document.getDisplayName()), asked);
+
+		offline.getSyncAction().run();
+		assertEquals(2, asked.size(), "nothing to commit, so nothing to ask");
+	}
+
+	@Test
+	void cancellingTheCommentCommitsNothing() throws Exception {
+		EObject ann = shareAnn();
+		document.getInteraction().commitComment(true);
+		int before = comments().size();
+		set(ann, M.personFirst, "Ada");
+		comment = null;
+
+		offline.getCommitAction().run();
+		offline.getSyncAction().run();
+
+		assertEquals(2, asked.size());
+		assertTrue(document.isDirty(), "not even saved");
+		assertEquals(before, comments().size());
+	}
+
+	@Test
+	void noCommentIsAskedForUnlessTheApplicationWantsOne() throws Exception {
+		set(shareAnn(), M.personFirst, "Ada");
+		offline.getCommitAction().run();
+		assertEquals(List.of(), asked);
+		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	@Test
+	void listenersHearCommittedForCommitButNotForSave() throws Exception {
+		EObject ann = shareAnn();
+		List<String> heard = new CopyOnWriteArrayList<>();
+		document.addListener(new DocumentListener() {
+			@Override
+			public void saved(ModelDocument saved) {
+				heard.add("saved");
+			}
+
+			@Override
+			public void committed(ModelDocument committed) {
+				heard.add("committed");
+			}
+		});
+		set(ann, M.personFirst, "Ada");
+		ok(document.save());
+		assertEquals(List.of("saved"), heard, "Save keeps the change in the local copy");
+		ok(OfflineModels.commit(document));
+		assertEquals(List.of("saved", "committed"), heard);
 	}
 }

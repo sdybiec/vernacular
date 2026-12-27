@@ -276,7 +276,7 @@ class SharedModelsTest {
 		assertEquals(ids.indexOf("com.humanfactor.emf.vernacular.app.ui.open") + 1, ids.indexOf("com.humanfactor.emf.vernacular.cdo.ui.openShared"));
 		int saveAs = ids.indexOf("org.eclipse.ui.file.saveAs");
 		assertEquals(List.of("com.humanfactor.emf.vernacular.cdo.ui.commit", "com.humanfactor.emf.vernacular.cdo.ui.rollback",
-				"com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts", "com.humanfactor.emf.vernacular.cdo.ui.showHistory"),
+				"com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts", "com.humanfactor.emf.vernacular.app.ui.showHistory"),
 				ids.subList(saveAs + 1, saveAs + 5));
 		assertEquals(List.of(shared.getCommitAction(), shared.getRollbackAction(), shared.getResolveConflictsAction(),
 				shared.getHistoryAction()), actions.getSaveActions());

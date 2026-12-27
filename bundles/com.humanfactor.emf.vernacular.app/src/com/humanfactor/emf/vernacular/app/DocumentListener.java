@@ -23,6 +23,14 @@ public interface DocumentListener {
 	default void saved(ModelDocument document) {
 	}
 
+	/**
+	 * The user's changes to the shared model reached its server: by Save on an
+	 * engine worked on online, or by a local copy's Commit, Sync or Share.
+	 * Called as {@link #changedByOthers} is.
+	 */
+	default void committed(ModelDocument document) {
+	}
+
 	/** The model is about to close; it is still open. */
 	default void closing(ModelDocument document) {
 	}

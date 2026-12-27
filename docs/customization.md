@@ -2738,6 +2738,11 @@ and what opens a past version know nothing of CDO. Bindery's Vellum and EMFStore
 - **Not reachable.** Each list asks the server, so without it the view keeps what it shows and says why it can't refresh.
 - **Commit comments.** Commit and Sync ask for one, as Commit on CDO does, through `Interaction.askCommitComment`.
 
+Built: as designed, with one addition. Listing one object's commits on Vellum asks the server once for each version, on every click in
+the navigator, so the view has a Follow the Selection setting, which starts off for local copies and on for models worked on online.
+`DocumentListener.committed` tells the view when to list again, since Save on a local copy commits nothing. `DocumentActions` holds File >
+History, so an application with both kinds of server shows it once.
+
 **Sorting in the browser.** Clicking a header of `vn-table` or `vn-tree-table` sorts by it, and again reverses, as on the
 desktop. A tree-table sorts the children of each node. Numbers and dates sort as values, not text, empty cells come first, and ties
 are broken by the columns sorted before. The header has `aria-sort` and is reached with the keyboard. Sorting is the
