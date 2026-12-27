@@ -55,9 +55,9 @@ model and its rules, not on controller and view code.
 </div>
 
 !!! note "Status: early"
-    Stages 1 to 26 of the [roadmap](roadmap.md) are done, from validation and the application framework
-    to shared models, diagrams, working offline and Vernacular in the browser, with its diagrams; stage 27
-    brings working offline to the browser. APIs may change before 1.0.
+    The [roadmap](roadmap.md) says what is built: validation, presentation and the application framework,
+    shared models, diagrams, working offline, Vernacular in the browser, and a workbench in Eclipse for
+    designing applications. APIs may change before 1.0.
 
 ## What you get
 

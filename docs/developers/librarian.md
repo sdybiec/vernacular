@@ -62,5 +62,12 @@ on [browser Vernacular](application/browser.md). It opens a sample library, kept
 private file system, so changes stay on your computer and are still there when you come back.
 <a href="../../demo/librarian/" target="_blank">Open it in its own tab</a>.
 
+Some things to try:
+
+- **View > Open Tree-Table** shows the whole library as a tree with columns. Double-click a cell to edit it.
+- **Copy a book**, open Librarian in a second tab, and paste it there. The copy has no ISBN, because an ISBN names one book.
+- **Give a book another's ISBN.** The form says it is taken, and Problems lists the two books.
+- **Diagram > Open Diagram** draws writers and books. Its Author tool gives a book its writer.
+
 <iframe src="../../demo/librarian/" title="Librarian in the browser" loading="lazy"
         style="width: 100%; height: 640px; border: 1px solid var(--md-default-fg-color--lightest); border-radius: 4px;"></iframe>

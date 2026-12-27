@@ -108,7 +108,8 @@ Editing, keyboard navigation, sorting (which sorts the children of each node) an
 as they do in `ModelTable`. Any change in the model refreshes the tree, and expanded nodes stay
 expanded.
 
-In the browser, [`<vn-tree-table>`](../application/browser.md) shows the same columns. It doesn't sort.
+In the browser, [`<vn-tree-table>`](../application/browser.md) shows the same columns, and `<vn-app>` opens one from its View
+menu. It doesn't sort.
 
 ## Grids
 

@@ -84,6 +84,7 @@ import com.humanfactor.emf.vernacular.edit.init.KeyProblem;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.table.Column;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
+import com.humanfactor.emf.vernacular.edit.ui.table.ModelTreeTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
 import com.humanfactor.emf.vernacular.examples.library.BooksCsv;
 import com.humanfactor.emf.vernacular.examples.library.Library;
@@ -99,7 +100,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 /**
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
- * decorators, navigator, table, derived values, initial values, choices, taken keys, problems, Find results,
+ * decorators, navigator, table, tree-table, derived values, initial values, choices, taken keys, problems, Find results,
  * deletion plans, drops and pastes, the books CSV export and diagrams on the desktop and in the
  * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
@@ -289,6 +290,18 @@ class LibrarianAgreementTest {
 					.collect(Collectors.joining(" | ")));
 			for (Object book : (List<?>) root.eGet(Library.LIBRARY_BOOKS)) {
 				lines.add(columns.stream().map(column -> nonNull(table.getText(column, book)))
+						.collect(Collectors.joining(" | ")));
+			}
+
+			// Each column shows a row's own feature of its name, whatever the row's class.
+			lines.add("# Tree-table: Library");
+			List<Column> treeColumns = TableColumns.fromAnnotations().getTreeColumns(root.eClass());
+			ModelTreeTable tree = new ModelTreeTable(shell, document.getEditingDomain(), adapterFactory, treeColumns);
+			tree.setInput(root);
+			lines.add(treeColumns.stream().map(column -> tree.getTreeColumn(column).getText())
+					.collect(Collectors.joining(" | ")));
+			for (EObject object : objects) {
+				lines.add(treeColumns.stream().map(column -> nonNull(tree.getText(column, object)))
 						.collect(Collectors.joining(" | ")));
 			}
 		} finally {

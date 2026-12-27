@@ -329,7 +329,7 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments, and Delete (also on the Delete key) |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`) |
-| `<vn-tree-table>` | Everything below its `object` (the document's root unless set) as the navigator's tree, with its menu, dragging, and Cut, Copy and Paste, and the tree columns of the object's class as cells, edited as `<vn-table>`'s are (`edit(object, column)`). In the tree's column, Right and Left expand and collapse rows; elsewhere they move between cells. `expandToLevel(2)` opens it two levels deep. `app.openTreeTable(object)` shows one in a tab of `<vn-app>`, which closes when the object is deleted |
+| `<vn-tree-table>` | Everything below its `object` (the document's root unless set) as the navigator's tree, with its menu, dragging, and Cut, Copy and Paste, and the tree columns of the object's class as cells, edited as `<vn-table>`'s are (`edit(object, column)`). In the tree's column, Right and Left expand and collapse rows; elsewhere they move between cells. `expandToLevel(2)` opens it two levels deep. `app.openTreeTable(object)`, or View > Open Tree-Table for the selected object or the whole document, shows one in a tab of `<vn-app>`, which closes when the object is deleted |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field, with its problem or a taken business key beside it |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
@@ -437,7 +437,7 @@ again, a typed value is checked as it is typed, Add stops at the upper bound and
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
 (`fillsIn`). A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
 
-Not in the browser yet: tree-tables.
+Not in the browser yet: sorting tables by their headers.
 
 ## Librarian in the browser
 
@@ -459,6 +459,10 @@ Books export to and import from CSV through File > Export and Import, as on the 
 header line, with a writer added for each author the library doesn't know yet, as one undoable import. Edit > Find
 searches the library, and Edit > Preferences turns off marking books without an author, kept in local storage under
 the key `librarian` between visits.
+
+View > Open Tree-Table shows the whole library as a tree with columns, and a book copied in one tab or window pastes
+into another, without its ISBN, as the copy policy says. A library's books are told apart by ISBN: one that is taken
+is said beside its field and in Problems, and on a Vellum server Update and Commit ask which of the books to keep.
 
 Diagram > Open Diagram… shows the model file's "Writers and books" diagram, laid out in elkjs's worker: the build
 copies the worker beside the page as `elk-worker.js`, and `main.ts` points the default layout engine at it with

@@ -36,8 +36,8 @@ edited says why in its tooltip and the status line.
 
 `<vn-tree-table>` shows everything below an object as the navigator's tree, with the columns that
 [`treeColumns`](../presentation/tables.md#tree-tables) gives and cells edited in the same way. In
-`<vn-app>`, `app.openTreeTable()` opens the whole document in one, in a tab of its own, and
-`app.openTreeTable(object)` opens what is below an object.
+`<vn-app>`, View > Open Tree-Table opens one in a tab of its own: of what is below the selected object,
+or of the whole document. `app.openTreeTable(object)` does the same from code.
 
 A form shows many-valued features as their values with an **Edit** button, which opens the values
 dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,

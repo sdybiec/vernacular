@@ -108,3 +108,5 @@ The downloadable guide was written against commit `1955968`. Since then:
 - **The browser works offline on a Vellum server.** The guide says the browser has no shared or
   offline models; it now has Checkout, Commit, Update, Sync, conflicts and history on a
   [Vellum server](../operators/vellum.md#browser-applications). It still has no CDO or EMFStore.
+- **The browser caught up in other ways.** It has tree-tables, pastes between documents and tabs, and checks
+  [business keys](../developers/validation.md#business-keys). [Desktop and browser](platforms.md) is current.

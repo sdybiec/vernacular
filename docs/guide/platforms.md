@@ -16,10 +16,11 @@ below is current.*
 |---|---|---|
 | Model file, labels, names, icons, decorators, dependencies | Yes, for generated or dynamic EMF models | Yes, from the same files, on Sapwood |
 | Validation and problems | Yes, as EMF diagnostics, with quick fixes | Yes: structural checks and declared or coded rules, with a problems list |
+| Business keys | Yes: in Problems, forms and wizards, and when changes merge | Yes, the same |
 | Navigator and object actions | Yes, with groups, filters and editing policies | Yes, with context menus, operations and safe deletion |
 | Behavior and new-object wizards | Yes, with setting delegates, initializers and layouts | Yes; install Behavior before reading or creating objects |
 | Forms and properties | A form, a property sheet and the full set of value editors | A form, with editors for single values and a values dialog for several |
-| Tables | Editable cells, path and computed columns, tree tables and an optional grid | Editable cells, path and computed columns, and tree tables; no sorting |
+| Tables | Editable cells, path and computed columns, tree tables and an optional grid | Editable cells, path and computed columns, and tree tables from the View menu; no sorting |
 | Several values and drag and drop | Yes, with a values dialog and editing policies | Yes, with a values dialog, drag and drop in the navigator, Cut, Copy and Paste, also between documents and browser tabs, and editing policies |
 | Find, import and export, preferences | Yes; Find on a shared CDO model runs on the server | Yes, with files the user picks and preferences in local storage |
 | Diagrams | Shown and edited, with the optional GEF Classic feature | Shown and edited: palette, lines, renaming, delete, context menus, positions and Arrange All |
@@ -29,6 +30,6 @@ below is current.*
 | Transactions | Optional EMF Transaction feature | No |
 
 A check runs Librarian's model and model file through both the Java and the TypeScript cores and
-compares their labels, problems, navigator tabs, columns, behavior, searches, import and export,
+compares their labels, problems, business keys, navigator tabs, columns, tree-tables, behavior, searches, import and export,
 diagrams and deletion plans, so the two don't drift.
 [In the browser](../developers/application/browser.md) explains how to build a browser application.
