@@ -615,7 +615,7 @@ Goal: tree-tables, pasting between documents and business keys in the browser. T
 
 | | |
 |---|---|
-| ⬜ | Tree-tables |
+| ✅ | Tree-tables |
 | ⬜ | Copy and paste between documents and tabs |
 | ⬜ | Bindery: business keys in its browser packages, on a Sapwood version that has keyed paths |
 | ⬜ | Business keys in forms, wizards and the conflict dialog, and in the agreement report |

@@ -1457,6 +1457,7 @@ framework can host them:
 | `vn-app` | A shell: File (New, Open, Save, Save As) and Edit (Undo, Redo) menus, and the views below |
 | `vn-navigator` | The model as a tree, with labels, icons, decorators and context-menu actions |
 | `vn-table` | Objects as rows, with the declared columns |
+| `vn-tree-table` | Everything below an object as a tree with columns, since [stage 38](#stage-38-the-browser-catches-up) |
 | `vn-form` | The selected object, laid out as its layout says, with value editors |
 | `vn-problems` | The model's problems; choosing one selects the object |
 
@@ -1836,9 +1837,9 @@ something to compare.
   error stays in the cell, as it does in the form, until the text is fixed or the edit is cancelled.
   Built: `VernacularDocument.cell(column, row)` gives a cell's field, laid out as the object's form
   lays the feature out, and `Field.readOnlyReason` says why one can't be edited; `vn-table` edits
-  in place and sends the reason to the status line through a `vn-status` event. The browser has no
-  tree-table yet, so this is `vn-table` alone, and a many-valued cell is left to the form until
-  the multi-valued editor.
+  in place and sends the reason to the status line through a `vn-status` event. `vn-tree-table`,
+  since [stage 38](#stage-38-the-browser-catches-up), edits its cells the same way. A many-valued cell
+  is edited in the form.
 - **Multi-valued features.** A form field for a many-valued feature shows its values and opens an
   editor, as the desktop's multi-valued feature dialog does: values from the feature's choices (or,
   for a reference, the candidates the scope allows) on one side and the chosen values on the other,
@@ -2689,6 +2690,10 @@ style by condition, and makes a second diagram. It uses menus and typing alone, 
 
 - **Tree-tables.** `vn-tree-table` shows a containment tree with columns, from `treeColumns`, which the browser already reads. It is a
   WAI-ARIA tree grid. Its tree is the navigator's and its cells are `vn-table`'s, with the same editors, so neither is written twice.
+  Built: `TreeTableElement` extends `NavigatorElement`, so it has the navigator's groups, partitions, menu, dragging, and Cut, Copy and
+  Paste, and draws its rows with `Cells`, which `vn-table` uses too. `AppElement.openTreeTable(object)` opens one in a tab, as
+  `ModelTreeTableEditor.open` does on the desktop, and Edit's commands act on the row chosen in it. When a new value moves an object
+  to another partition, the tree expands to keep its row in view. Neither browser table sorts by its headers yet.
 - **Pasting between documents and tabs.** Copy also puts the objects on the system clipboard, as XMI, and Paste reads them back in another
   document or tab whose model has their package. The paste policy decides, as it does within a document. A reference to an object that
   wasn't copied can't be kept in another document, so it is left out, and the status line says how many were. Where the browser

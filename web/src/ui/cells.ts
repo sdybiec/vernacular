@@ -1,0 +1,326 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+
+/**
+ * The cells that tables and tree-tables share: an object's label or value under a column, and editing one in place with
+ * the value editor the form uses. Enter or Tab commits the edit as one undoable command, and Escape cancels it.
+ */
+
+import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwood/core";
+
+import { cellText, columnHeader, Column } from "../columns.ts";
+import type { VernacularDocument } from "../document.ts";
+import type { Field } from "../layouts.ts";
+import { el, objectLabel, severityText } from "./base.ts";
+
+let nextId = 1;
+
+/** The CSS of cells, for an element that shows them in a table. */
+export const CELL_STYLE = `
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); white-space: nowrap; }
+th { font-weight: 600; background: var(--vn-header, #f5f5f7); position: sticky; top: 0; }
+td.number { text-align: right; font-variant-numeric: tabular-nums; }
+tr[aria-selected="true"] td { background: var(--vn-selection, #dbe9fb); }
+td.editing { padding: 0; }
+td.editing input:not([type="checkbox"]), td.editing select { font: inherit; width: 100%; box-sizing: border-box; padding: 2px 6px;
+  border: 1px solid var(--vn-accent, #0b63ce); border-radius: 0; background: var(--vn-input, #fff); color: inherit; }
+td.editing [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
+td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
+`;
+
+/** What cells need of the element that shows them. */
+export interface CellHost {
+  readonly model: VernacularDocument | null;
+  readonly root: ShadowRoot;
+  /** The columns shown now, left to right. */
+  columns(): readonly Column[];
+  /** Makes an object's row the current one, and selects the object if it isn't all that is selected. */
+  choose(object: EObject): void;
+  /** Shows a message in the status line. */
+  status(message: string): void;
+  render(): void;
+  /** Moves the focus to the current row's cell in the current {@link Cells.column}. */
+  focusCell(): void;
+}
+
+/** The cell being edited: its object and column, its field, the text typed so far, and the error the last commit gave. */
+interface Editing {
+  readonly object: EObject;
+  readonly column: number;
+  readonly field: Field;
+  draft: string;
+  error: string | null;
+}
+
+/** The cells of one element. */
+export class Cells {
+  /** The column that has the focus. */
+  column = 0;
+  readonly #host: CellHost;
+  #editing: Editing | null = null;
+  /** Whether the element is being drawn again, when an editor losing the focus as it is removed doesn't commit. */
+  #drawing = false;
+  readonly #id = `vn-cells-${nextId++}`;
+
+  constructor(host: CellHost) {
+    this.#host = host;
+  }
+
+  /** The object and column of the cell being edited, or null. */
+  get editing(): { readonly object: EObject; readonly column: number } | null {
+    return this.#editing;
+  }
+
+  /** Forgets the edit, without drawing anything. */
+  cancel(): void {
+    this.#editing = null;
+  }
+
+  /** Runs what replaces the element's content, during which an editor that is removed commits nothing. */
+  whileDrawing(draw: () => void): void {
+    this.#drawing = true;
+    try {
+      draw();
+    } finally {
+      this.#drawing = false;
+    }
+  }
+
+  /** Moves the focus into the editor, with the cursor after the text. */
+  focusEditor(): void {
+    const editor = this.#host.root.querySelector<HTMLElement>("td.editing input, td.editing select");
+    editor?.focus();
+    if (editor instanceof HTMLInputElement && editor.type === "text") {
+      editor.setSelectionRange(editor.value.length, editor.value.length);
+    }
+  }
+
+  /** The header row of `columns`; `rowType` is null in a tree-table, whose first column holds the tree. */
+  header(columns: readonly Column[], rowType: EClass | null): HTMLElement {
+    const head = el("tr", { role: "row" });
+    columns.forEach((column, c) => {
+      const th = el("th", { role: "columnheader", scope: "col" }, columnHeader(column, rowType, this.#host.model!.presentation));
+      shape(th, column, rowType === null && c === 0);
+      head.append(th);
+    });
+    return el("thead", {}, head);
+  }
+
+  /** An object's cell under a column, showing its editor while it is edited. A tree's cell stays left-aligned. */
+  cell(column: Column, c: number, object: EObject, focused: boolean, tree = false): HTMLElement {
+    const model = this.#host.model!;
+    const td = el("td", { role: "gridcell", tabindex: focused ? 0 : -1, "data-column": c });
+    shape(td, column, tree);
+    const editing = this.#editing;
+    if (editing !== null && editing.object === object && editing.column === c) {
+      td.classList.add("editing");
+      td.append(this.#editor(editing));
+      return td;
+    }
+    if (Column.isLabel(column)) {
+      td.append(objectLabel(model, object));
+      const severity = model.problems.severityOf(object);
+      if (severity !== null) {
+        td.append(" ", el("span", { class: `severity-${severity}`, title: severityText(severity) }, severity === "error" ? "✖" : "⚠"));
+      }
+      return td;
+    }
+    const reason = this.#whyReadOnly(column, object);
+    if (reason !== null) {
+      td.setAttribute("aria-readonly", "true");
+      if (reason !== "") {
+        td.title = reason;
+      }
+    }
+    const text = cellText(column, object, model.presentation);
+    td.textContent = text;
+    if (!tree && column.alignment === undefined && text !== "" && /^-?[\d.,]+$/.test(text)) {
+      td.classList.add("number");
+    }
+    return td;
+  }
+
+  /** Starts editing a cell, if it can be edited. Returns whether it started; if not, the status line says why. */
+  edit(object: EObject, c: number): boolean {
+    const model = this.#host.model;
+    const column = this.#host.columns()[c];
+    if (model === null || column === undefined || Column.isLabel(column)) {
+      return false;
+    }
+    const reason = this.#whyReadOnly(column, object);
+    if (reason !== null) {
+      if (reason !== "") {
+        this.#host.status(reason);
+      }
+      return false;
+    }
+    const field = model.cell(column, object)!;
+    this.column = c;
+    this.#host.choose(object);
+    this.#editing = { object, column: c, field, draft: textOf(field), error: null };
+    this.#host.render();
+    return true;
+  }
+
+  /** Why a cell can't be edited, "" if it shows no single value to edit, or null if it can be edited. */
+  #whyReadOnly(column: Column, row: EObject): string | null {
+    const model = this.#host.model!;
+    const field = model.cell(column, row);
+    if (field === null) {
+      return "";
+    }
+    const label = field.label;
+    const reason = field.readOnlyReason;
+    if (reason !== null) {
+      return `${label} can't be edited: ${reason}`;
+    }
+    if (field.feature!.many) {
+      return `${label} has several values: edit them in the form`;
+    }
+    return null;
+  }
+
+  /** The value editor in an edited cell: a check box, a list of choices, or a text field. */
+  #editor(editing: Editing): HTMLElement {
+    const field = editing.field;
+    const feature = field.feature!;
+    const presentation = this.#host.model!.presentation;
+    const id = `${this.#id}-editor`;
+    const label = field.label;
+    const type = feature.eType;
+    if (feature instanceof EAttribute && type !== null && /^(boolean|java\.lang\.Boolean)$/.test(type.instanceClassName ?? "")
+      && field.widget !== "text") {
+      const box = el("input", { id, type: "checkbox", "aria-label": label });
+      box.checked = field.value === true;
+      box.addEventListener("change", () => this.#commit(() => field.setValue(box.checked), null));
+      box.addEventListener("keydown", (event) => this.#editorKey(event, () => field.setValue(box.checked)));
+      return box;
+    }
+    if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
+      const choices = field.choices;
+      const select = el("select", { id, "aria-label": label });
+      choices.forEach((choice, i) => {
+        const text = choice === null ? "" : presentation.text(choice) ?? "";
+        const option = el("option", { value: String(i) }, text);
+        option.selected = choice === field.value || (choice === null && (field.value === null || field.value === undefined));
+        select.append(option);
+      });
+      const apply = () => field.setValue(choices[Number(select.value)]);
+      select.addEventListener("change", () => this.#commit(apply, null));
+      select.addEventListener("keydown", (event) => this.#editorKey(event, apply));
+      return select;
+    }
+    const input = el("input", {
+      id,
+      type: presentation.isPassword(feature) ? "password" : "text",
+      autocomplete: presentation.isPassword(feature) ? "off" : null,
+      "aria-label": label,
+    });
+    input.value = editing.draft;
+    input.addEventListener("input", () => {
+      editing.draft = input.value;
+    });
+    const apply = () => {
+      if (input.value !== textOf(field)) {
+        field.setText(input.value);
+      }
+    };
+    input.addEventListener("keydown", (event) => this.#editorKey(event, apply));
+    input.addEventListener("blur", () => {
+      if (!this.#drawing && this.#editing === editing && editing.error === null) {
+        this.#commit(apply, null);
+      }
+    });
+    if (editing.error !== null) {
+      const messageId = `${id}-message`;
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", messageId);
+      input.title = editing.error;
+      const wrapper = el("div", {}, input, el("div", { id: messageId, class: "message severity-error", hidden: "" }, editing.error));
+      return wrapper;
+    }
+    return input;
+  }
+
+  #editorKey(event: KeyboardEvent, apply: () => void): void {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.#stop();
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.#commit(apply, null);
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      event.stopPropagation();
+      this.#commit(apply, event.shiftKey ? -1 : 1);
+    }
+  }
+
+  /**
+   * Applies the edited value. An error keeps the cell editing with the error shown; otherwise editing stops and the
+   * focus stays on the cell, or moves to the next or previous cell for Tab.
+   */
+  #commit(apply: () => void, move: -1 | 1 | null): void {
+    const editing = this.#editing;
+    if (editing === null) {
+      return;
+    }
+    editing.field.clearError();
+    apply();
+    const error = editing.field.error;
+    if (error !== null) {
+      editing.error = error;
+      this.#host.status(`${editing.field.label}: ${error}`);
+      this.#host.render();
+      return;
+    }
+    if (move !== null) {
+      this.column = Math.min(Math.max(0, this.column + move), Math.max(0, this.#host.columns().length - 1));
+    }
+    this.#stop();
+  }
+
+  /** Stops editing, and moves the focus from the editor to the cell. */
+  #stop(): void {
+    this.#editing = null;
+    this.#host.render();
+    this.#host.focusCell();
+  }
+}
+
+/** Makes a table as wide as its columns say, if they all do: filling the page would make them wider. */
+export function fit(table: HTMLElement, columns: readonly Column[]): void {
+  if (columns.every((column) => column.width !== undefined)) {
+    table.style.width = "auto";
+  }
+}
+
+/** Gives a header or cell its column's width and alignment (but a tree's cell only its width), cutting off what doesn't fit. */
+function shape(cell: HTMLElement, column: Column, tree: boolean): void {
+  if (column.alignment !== undefined && !tree) {
+    cell.style.textAlign = column.alignment;
+  }
+  if (column.width !== undefined) {
+    const width = `${column.width}px`;
+    Object.assign(cell.style, { boxSizing: "border-box", width, minWidth: width, maxWidth: width, overflow: "hidden", textOverflow: "ellipsis" });
+  }
+}
+
+/** A field's value as text to edit: its text, but a password's own value. */
+function textOf(field: Field): string {
+  const feature = field.feature;
+  if (feature !== null && field.form.presentation.isPassword(feature)) {
+    return String(field.value ?? "");
+  }
+  return field.text;
+}

@@ -25,6 +25,7 @@ import { NewObjectElement } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
+import { TreeTableElement } from "./tree-table.ts";
 
 export * from "./app.ts";
 export * from "./base.ts";
@@ -40,12 +41,14 @@ export * from "./new-object.ts";
 export * from "./preferences.ts";
 export * from "./problems.ts";
 export * from "./table.ts";
+export * from "./tree-table.ts";
 export * from "./values.ts";
 
 /** The elements, by tag name. */
 export const ELEMENTS = {
   "vn-navigator": NavigatorElement,
   "vn-table": TableElement,
+  "vn-tree-table": TreeTableElement,
   "vn-form": FormElement,
   "vn-new-object": NewObjectElement,
   "vn-problems": ProblemsElement,
@@ -68,6 +71,7 @@ declare global {
   interface HTMLElementTagNameMap {
     "vn-navigator": NavigatorElement;
     "vn-table": TableElement;
+    "vn-tree-table": TreeTableElement;
     "vn-form": FormElement;
     "vn-new-object": NewObjectElement;
     "vn-problems": ProblemsElement;
