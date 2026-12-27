@@ -15,6 +15,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `initialization.ts` | Initializers that prepare, check and relate new objects, and the form a wizard fills in |
 | `validation.ts` | Rules from the validation annotation, conditions included, and code, Sapwood's structural checks, and a problem tracker |
+| `keys.ts` | Business keys, by Bindery's key policy: a document's duplicates, and whether a field's key is taken |
 | `actions.ts` | Object actions from code, the model file and the `actions` annotation |
 | `transfer.ts` | Importers and exporters, registered on the document: an import is one undoable command, an export a file's contents |
 | `preferences.ts` | Declared preferences and their values, in a store: in memory, or in local storage between visits |
@@ -256,6 +257,13 @@ which):
   have). `resolve("KEEP_MINE")`, `resolve("KEEP_THEIRS")` or `resolve(map)`, one choice per object, settles them.
   `ConflictChoices` keeps a dialog's choices as the desktop's does: mine unless another user deleted the object,
   then only theirs; `conflictText` shows a value as the desktop's dialog does.
+- **Business keys.** An Update or Sync after which several objects share a key fails with EDOC-702 too, but with the
+  newer versions in the model; a Commit that would send such objects fails with EDOC-708 and sends nothing. Which lists have
+  keys, and what a duplicate means, comes from the model (`eKeys` and the `http://humanfactor.com/emf/conflict` annotation),
+  and `keySettings` in the customizations can make it stricter. `keyConflicts()` lists each duplicate: its list, its
+  key, and the objects, mine and theirs. `resolveKeys(map)` settles them in one undoable change, `"KEEP_ALL"`,
+  `"KEEP_MINE"` or `"KEEP_THEIRS"` each; giving an object another key does too. `KeyConflictChoices` keeps a dialog's
+  choices, none to begin with.
 
 - **History.** With the engine's `history`, a shared document has one (`keepsHistory`): `commits()` lists its commits,
   newest first, each with its `time`, `user` and `comment`, and `commits(object)` those that added or changed an
@@ -269,7 +277,7 @@ which):
 In `<vn-app>`, set `offline` to offer File > Checkout… and Save On Server… (a copy of a file's document, shared as a
 new project, through `VernacularDocument.saveOn`), and `serverAddress` to start their addresses with the app's
 server; `signIn(server)` asks for a user and password, for `VellumServers`' `signIn`; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
-any document kept on a server. Commit and Sync ask for a message, an Update that conflicts opens `<vn-conflicts>`,
+any document kept on a server. Commit and Sync ask for a message, an Update that conflicts, or objects that share a business key, open `<vn-conflicts>`,
 and a newer version on the server shows as "(out of date)" in the title. A document that keeps a history has a History
 tab beside Problems and Find (File > History) with the commits of the selected object, or of the whole model. Open (or a
 double click) shows the model as the commit left it in a read-only tab of its own, with its own navigator, table, form,
@@ -322,11 +330,11 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
 | `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`) |
 | `<vn-tree-table>` | Everything below its `object` (the document's root unless set) as the navigator's tree, with its menu, dragging, and Cut, Copy and Paste, and the tree columns of the object's class as cells, edited as `<vn-table>`'s are (`edit(object, column)`). In the tree's column, Right and Left expand and collapse rows; elsewhere they move between cells. `expandToLevel(2)` opens it two levels deep. `app.openTreeTable(object)` shows one in a tab of `<vn-app>`, which closes when the object is deleted |
-| `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field |
+| `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field, with its problem or a taken business key beside it |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
 | `<vn-preferences>` | The declared preferences on pages: one titled `pageTitle` ("General") for those without a category, then one per category, with Restore Defaults. A value is kept as soon as it is changed and valid; one of the wrong kind stays in its field, marked invalid, with the reason read out. It needs no document |
-| `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it; `<vn-app>` has one as `conflictsView` |
+| `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it. `openKeys(model)` shows the objects that share a business key instead, with All, Mine or Theirs to keep and nothing chosen. `<vn-app>` has one as `conflictsView` |
 | `<vn-history>` | A shared document's commits, newest first, with each one's time, user and comment: those of the selected object, or of the whole model when none is selected or Whole model is checked. Open and Compare with Now send `vn-open-commit` and `vn-compare-commit`, which `<vn-app>` answers. Turn `active` off while it is hidden, so it doesn't ask the server |
 | `<vn-comparison>` | The dialog Compare with Now shows: each object added, deleted or changed since a commit, with its values then and now. `open(changes, what)` shows it and gives the object the user chose; `<vn-app>` has one as `comparisonView` |
 

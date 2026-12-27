@@ -100,7 +100,7 @@ ${VALUES_STYLE}`;
       this.#pageTitle = null;
     }
     this.#page = Math.min(this.#page, pages.length - 1);
-    const nodes: Node[] = [el("h2", {}, model.presentation.labelText(object))];
+    const nodes: ChildNode[] = [el("h2", {}, model.presentation.labelText(object))];
     const panelId = `${this.#id}-panel`;
     if (pages.length > 1) {
       const tabs = el("div", { role: "tablist", "aria-label": "Pages" });
@@ -115,7 +115,7 @@ ${VALUES_STYLE}`;
         }, page.title);
         tab.addEventListener("click", () => this.#show(i));
         tab.addEventListener("keydown", (event) => {
-          const to = moveIndex(event.key, i, pages.length, "ArrowLeft", "ArrowRight");
+          const to = moveIndex(event.key, i, this.#form?.shownPages.length ?? 0, "ArrowLeft", "ArrowRight");
           if (to !== null) {
             event.preventDefault();
             this.#show(to);
@@ -127,8 +127,8 @@ ${VALUES_STYLE}`;
       nodes.push(tabs);
     }
     nodes.push(this.#panel(pages[this.#page], panelId, pages.length > 1 ? `${this.#id}-tab-${this.#page}` : null));
-    this.replace(...nodes);
-    if (focusedId !== null && focusedId !== "") {
+    this.update(...nodes);
+    if (focusedId !== null && focusedId !== "" && this.root.activeElement?.id !== focusedId) {
       this.root.getElementById(focusedId)?.focus();
     }
   }
@@ -152,9 +152,10 @@ ${VALUES_STYLE}`;
     const model = this.model!;
     const form = this.#form!;
     const problem = field.feature === null ? null : model.problems.problem(form.object, field.feature);
+    const key = field.error === null && problem === null ? form.keyProblem(field) : null;
     return fieldRow(field, `${this.#id}-field-${form.fields.indexOf(field)}`, model.presentation, {
-      message: field.error ?? problem?.message ?? null,
-      severity: field.error !== null ? "error" : problem?.severity ?? null,
+      message: field.error ?? problem?.message ?? key?.message ?? null,
+      severity: field.error !== null ? "error" : problem?.severity ?? (key === null ? null : key.rejected ? "error" : "warning"),
       changed: () => this.render(),
     });
   }

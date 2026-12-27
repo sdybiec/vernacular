@@ -16,6 +16,7 @@
 
 import { create, type EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { AddCommand, CompoundCommand, SetCommand, type Command, type EditingDomain } from "@emf-sapwood/edit";
+import type { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
 import { Behavior } from "./behavior.ts";
 import { type Field, type FormPage, type Layouts, ObjectForm } from "./layouts.ts";
@@ -92,6 +93,8 @@ export interface NewObjectFormOptions {
   readonly layouts: Layouts;
   readonly presentation?: Presentation;
   readonly initialization?: Initialization;
+  /** The business keys checked as the object is filled in; none if absent. */
+  readonly keyPolicies?: EDocumentKeyPolicies;
 }
 
 /**
@@ -113,6 +116,8 @@ export class NewObjectForm {
     this.form = new ObjectForm(object, options.layouts.newObjectPages(object), {
       presentation: options.presentation ?? Presentation.fromAnnotations(),
       scope: parent,
+      keyPolicies: options.keyPolicies,
+      keyTarget: { owner: parent, reference, document: rootOf(parent) },
     });
   }
 
@@ -141,7 +146,8 @@ export class NewObjectForm {
   }
 
   /**
-   * A page's first problem: a field's error, then a required field left empty, then the initializer's problem beside
+   * A page's first problem: a field's error, then a required field left empty, then a business key that another object
+   * has and that can't be shared (one that can is only shown beside its fields), then the initializer's problem beside
    * one of its fields, or, on the last page, one for the form or for a feature no page shows. Null if none, or if the
    * page isn't shown.
    */
@@ -158,6 +164,10 @@ export class NewObjectForm {
     const missing = fields.find((field) => field.missing && field.editable);
     if (missing !== undefined) {
       return `${missing.label} is required.`;
+    }
+    const rejected = fields.map((field) => this.form.keyProblem(field)).find((key) => key?.rejected);
+    if (rejected) {
+      return rejected.message;
     }
     const problems = this.check();
     const beside = problems.find((problem) => fields.some((field) => field.feature === problem.feature));
@@ -213,6 +223,14 @@ export class NewObjectForm {
     return this.shownPages.flatMap((page) => page.sections.filter((section) => this.form.isShown(section)))
       .flatMap((section) => section.fields).filter((field) => field.shown);
   }
+}
+
+function rootOf(object: EObject): EObject {
+  let root = object;
+  for (let up = root.eContainer(); up !== null; up = up.eContainer()) {
+    root = up;
+  }
+  return root;
 }
 
 /**

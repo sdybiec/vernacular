@@ -13,6 +13,7 @@
  * decorations, and the CSS custom properties that style them.
  */
 
+import { updateNodes } from "./update.ts";
 import type { EObject } from "@emf-sapwood/core";
 
 import type { DocumentChange, VernacularDocument } from "../document.ts";
@@ -166,6 +167,13 @@ export abstract class VernacularElement extends HTMLElement {
 
   /** Nodes {@link replace} leaves in place, after the others, such as an open dialog. */
   protected readonly kept = new Set<Node>();
+
+  /** Shows the nodes given as {@link replace} does, but keeps the controls shown now that edit the same things. */
+  protected update(...nodes: ChildNode[]): void {
+    const shown = [...this.root.childNodes].slice(1);
+    updateNodes(this.root, shown.filter((child) => !this.kept.has(child)), nodes,
+      shown.find((child) => this.kept.has(child)) ?? null);
+  }
 
   /** Replaces everything after the style, except what is {@link kept}, with the nodes given. */
   protected replace(...nodes: Node[]): void {

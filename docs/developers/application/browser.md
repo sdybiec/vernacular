@@ -43,6 +43,10 @@ A form shows many-valued features as their values with an **Edit** button, which
 dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,
 Up and Down. OK sets them as one undoable change.
 
+Business keys are checked as on the desktop: a [taken key](../validation.md#business-keys) shows beside its
+field in forms and the wizard and in Problems, and after an Update, or when Commit is refused, the user
+chooses which of the objects to keep.
+
 Not in the browser yet: sorting tables by their headers, transactions, and the
 CDO and EMFStore engines, which Bindery's web package doesn't have.
 

@@ -12,12 +12,15 @@
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
 import { create, type EObject, type EPackage } from "@emf-sapwood/core";
-import { RemoveCommand } from "@emf-sapwood/edit";
+import { AddCommand, RemoveCommand } from "@emf-sapwood/edit";
 import { EDocumentException } from "@humanfactor/bindery-web";
 import { Behavior } from "../src/behavior.ts";
-import { type DocumentChange, VernacularDocument } from "../src/document.ts";
+import { type Customizations, type DocumentChange, VernacularDocument } from "../src/document.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
-import { ConflictChoices, conflictText, decorationsOf, setOfflineIcons, stateDecorations } from "../src/offline.ts";
+import {
+  ConflictChoices, conflictText, decorationsOf, KeyConflictChoices, setOfflineIcons, stateDecorations,
+} from "../src/offline.ts";
+import { company } from "./company.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
 import { announce, Browser, MemoryRealtimeServer, newServer, settle } from "./vellum-support.ts";
 
@@ -50,7 +53,7 @@ const retitle = (document: VernacularDocument, text: string, at = 0): void =>
   document.set(books(document)[at], books(document)[at].eClass().getEStructuralFeature("title")!, text);
 
 /** Ana shares a library with one book; Bob opens it from the server. */
-async function setUp() {
+async function setUp(customizations: Customizations = {}) {
   const backend = newServer();
   const realtime = new MemoryRealtimeServer();
   const servers = new Map([[SERVER, backend]]);
@@ -61,8 +64,8 @@ async function setUp() {
   const book = create(eClass(ePackage, "Book"));
   book.eSet("title", "Emma");
   (root.eGet("books") as { add(o: EObject): void }).add(book);
-  const ana = await VernacularDocument.create(anaEngines, URI, root, { behavior });
-  const bob = await VernacularDocument.open(bobEngines, URI, { behavior });
+  const ana = await VernacularDocument.create(anaEngines, URI, root, { behavior, ...customizations });
+  const bob = await VernacularDocument.open(bobEngines, URI, { behavior, ...customizations });
   await settle();
   const changes: DocumentChange[] = [];
   bob.onChange((change) => changes.push(change));
@@ -216,6 +219,121 @@ test("an object another user deleted can only keep theirs in the dialog's choice
   assert.throws(() => choices.choose(row.element, "KEEP_MINE"), /only theirs can be kept/);
   choices.chooseAll("KEEP_MINE");
   assert.equal(choices.choice(row.element), "KEEP_THEIRS");
+});
+
+/** Adds a book with an ISBN. */
+function addBook(document: VernacularDocument, name: string, isbn: string): EObject {
+  const book = create(eClass(ePackage, "Book"));
+  book.eSet("title", name);
+  book.eSet("isbn", isbn);
+  document.document.commandStack.execute(new AddCommand(document.document.editingDomain, document.root,
+    document.root.eClass().getEStructuralFeature("books")!, [book]));
+  return book;
+}
+
+/** Ana commits a book, and Bob one with the same ISBN, written differently, which Update finds. */
+async function sameIsbn(customizations: Customizations = {}) {
+  const users = await setUp(customizations);
+  const { ana, bob } = users;
+  addBook(ana, "Persuasion", "978-X");
+  await ana.commit("Ana's book");
+  const mine = addBook(bob, "Persuasion (Bob's)", " 978-x");
+  await bob.save();
+  assert.equal(bob.needsResolving, false, "nothing has looked yet");
+  await assert.rejects(bob.update(), (e) => e instanceof EDocumentException && e.code === "EDOC-702");
+  return { ...users, mine };
+}
+
+test("objects that share a business key after an Update are listed, and nothing is chosen for the user", async () => {
+  const { bob, mine } = await sameIsbn();
+  assert.equal(bob.conflictCount, 0);
+  assert.equal(bob.needsResolving, true);
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")).sort(), ["Emma", "Persuasion", "Persuasion (Bob's)"]);
+  const [conflict] = bob.keyConflicts();
+  const theirs = books(bob).find((each) => each.eGet("title") === "Persuasion")!;
+  assert.deepEqual([conflict.owner, conflict.reference.name, conflict.mine, conflict.theirs, conflict.rejected],
+    [bob.root, "books", [mine], [theirs], false]);
+
+  const choices = new KeyConflictChoices(bob, bob.keyConflicts());
+  const [row] = choices.rows;
+  const { presentation } = bob;
+  assert.equal(row.in, `City Library, ${presentation.nameOf(conflict.reference)}`);
+  assert.deepEqual([row.mine, row.theirs], [presentation.labelText(mine), presentation.labelText(theirs)]);
+  assert.deepEqual(row.features.map((each) => [each.feature.name, each.mine, each.theirs]),
+    [["title", "Persuasion (Bob's)", "Persuasion"], ["isbn", " 978-x", "978-X"]]);
+  assert.equal(choices.choice(row), null);
+  assert.equal(choices.choices().size, 0);
+  assert.equal(choices.note(row), "Keeping Mine or Theirs deletes the others with everything in them. "
+    + "References to them will point to the one kept.");
+  await assert.rejects(bob.commit("Bob's book"), (e) => e instanceof EDocumentException && e.code === "EDOC-708");
+
+  choices.choose(row, "KEEP_THEIRS");
+  bob.resolveKeys(choices.choices());
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")), ["Emma", "Persuasion"]);
+  assert.equal(bob.needsResolving, false);
+  bob.undo();
+  assert.equal(books(bob).length, 3, "one undoable command");
+  assert.equal(bob.needsResolving, true);
+  bob.set(mine, mine.eClass().getEStructuralFeature("isbn")!, "979-X");
+  assert.equal(bob.needsResolving, false, "another key settles it too");
+  await bob.commit("Bob's book has a key of its own");
+});
+
+test("all of the objects can be kept, unless the application's key settings reject them", async () => {
+  const { bob } = await sameIsbn();
+  const keepAll = new KeyConflictChoices(bob, bob.keyConflicts());
+  keepAll.choose(keepAll.rows[0], "KEEP_ALL");
+  bob.resolveKeys(keepAll.choices());
+  await bob.commit("Two copies");
+
+  const bookList = eClass(ePackage, "Library").getEStructuralFeature("books")!;
+  const strict = await sameIsbn({ keySettings: (reference) => reference === bookList ? { onDuplicate: "reject" } : null });
+  const choices = new KeyConflictChoices(strict.bob, strict.bob.keyConflicts());
+  const [row] = choices.rows;
+  assert.equal(row.conflict.rejected, true);
+  assert.equal(choices.canChoose(row, "KEEP_ALL"), false);
+  assert.throws(() => choices.choose(row, "KEEP_ALL"), /isn't possible/);
+  assert.match(choices.note(row), /^They can't be committed with the same key\. Keeping Mine or Theirs/);
+});
+
+test("objects that are all mine can only be kept, or given another key", async () => {
+  const { bob } = await setUp();
+  addBook(bob, "One", "1");
+  addBook(bob, "Two", "1");
+  await assert.rejects(bob.commit("Two books"), (e) => e instanceof EDocumentException && e.code === "EDOC-708");
+  const choices = new KeyConflictChoices(bob, bob.keyConflicts());
+  const [row] = choices.rows;
+  assert.deepEqual([row.mine, row.theirs], ["One / Two", ""]);
+  assert.deepEqual((["KEEP_ALL", "KEEP_MINE", "KEEP_THEIRS"] as const).map((each) => choices.canChoose(row, each)),
+    [true, false, false]);
+  assert.equal(choices.note(row), "All of them are yours. Keep them all, or cancel and give one of them another key.");
+});
+
+test("a list with eKeys whose policy only warns is merged without asking", async () => {
+  const m = await company();
+  const server = newServer();
+  const servers = new Map([[SERVER, server]]);
+  const uri = `vellum://${SERVER}/staff/staff`;
+  const sales = (document: VernacularDocument) => m.list(document.root, "departments").get(0);
+  const hire = async (document: VernacularDocument) => {
+    document.document.commandStack.execute(new AddCommand(document.document.editingDomain, sales(document),
+      m.reference("Department", "employees"), [m.employee("Ann", "Lee")]));
+    await document.save();
+  };
+  const nsURI = m.ePackage.nsURI!;
+  const ana = await VernacularDocument.create(new Browser(servers, "ana").engines(nsURI), uri, m.company(m.department("Sales")));
+  // The server knows the metamodel, so Vellum's own merge would ask about the list's eKeys.
+  server.govern("staff", m.schema());
+  const bob = await VernacularDocument.open(new Browser(servers, "bob").engines(nsURI), uri);
+  await hire(ana);
+  await ana.commit("Ana's Ann");
+  await hire(bob);
+  await bob.update();
+  assert.equal(m.list(sales(bob), "employees").size, 2);
+  assert.equal(bob.needsResolving, false);
+  await bob.validate();
+  assert.deepEqual(bob.problems.problems.map((each) => each.severity), ["warning"]);
+  await bob.commit("Bob's Ann");
 });
 
 test("values in a conflict read as the desktop shows them", async () => {

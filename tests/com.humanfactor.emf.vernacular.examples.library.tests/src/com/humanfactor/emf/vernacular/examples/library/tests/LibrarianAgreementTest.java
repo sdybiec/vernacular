@@ -62,6 +62,7 @@ import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.RefreshCheck;
+import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.decorate.Corner;
 import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
@@ -76,8 +77,10 @@ import com.humanfactor.emf.vernacular.edit.find.FindMatch;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
+import com.humanfactor.emf.vernacular.edit.init.KeyProblem;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.table.Column;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
@@ -96,7 +99,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 /**
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
- * decorators, navigator, table, derived values, initial values, choices, problems, Find results,
+ * decorators, navigator, table, derived values, initial values, choices, taken keys, problems, Find results,
  * deletion plans, drops and pastes, the books CSV export and diagrams on the desktop and in the
  * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
@@ -352,6 +355,39 @@ class LibrarianAgreementTest {
 			} finally {
 				form.dispose();
 			}
+		}
+
+		// The business keys that forms show as taken: of each book, and of a new one given each ISBN in turn.
+		lines.add("# Keys");
+		EStructuralFeature isbnFeature = Library.LIBRARY_BOOKS.getEReferenceType().getEStructuralFeature("isbn");
+		Set<Object> isbns = new LinkedHashSet<>();
+		for (EObject book : objects(root, Library.LIBRARY_BOOKS)) {
+			isbns.add(book.eGet(isbnFeature));
+			ObjectForm form = ObjectForm.of(book, document.getEditingDomain(), initialization, adapterFactory);
+			try {
+				for (Field field : form.getFields()) {
+					String problem = form.getProblem(field); // without validation's, so only a key's
+					if (problem != null) {
+						lines.add(String.join(" | ", label(adapterFactory, book), field.getFeature().getName(), problem));
+					}
+				}
+			} finally {
+				form.dispose();
+			}
+		}
+		for (Object isbn : isbns) {
+			EObject made = EcoreUtil.create(Library.LIBRARY_BOOKS.getEReferenceType());
+			Behavior.of(made).initialize(made, root);
+			InitializationForm form = new InitializationForm(made, root, initialization.getPages(made, adapterFactory),
+					adapterFactory);
+			form.setKeyPolicies(VernacularCommands.keyPoliciesOf(document.getEditingDomain()), root, Library.LIBRARY_BOOKS,
+					root);
+			Field field = form.getPages().stream().flatMap(page -> page.fields().stream())
+					.filter(each -> each.getFeature() == isbnFeature).findFirst().orElseThrow();
+			field.setValue(isbn);
+			KeyProblem key = form.getKeyProblem(field);
+			lines.add(String.join(" | ", "new Book with ISBN '" + (isbn == null ? "" : isbn) + "'",
+					key == null ? "-" : key.message(), form.isComplete() ? "can be added" : form.getProblem()));
 		}
 
 		lines.add("# Problems");

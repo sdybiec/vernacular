@@ -783,7 +783,16 @@ export class AppElement extends HTMLElement {
       case "commit": {
         const message = model === null ? null : await this.#askText("Commit", "Message", "");
         if (model !== null && message !== null) {
-          await model.commit(message);
+          try {
+            await model.commit(message);
+          } catch (e) {
+            if (e instanceof EDocumentException && e.code === "EDOC-708") {
+              this.say(`Nothing was committed: objects in ${model.displayName} have the same key`);
+              await this.#resolve(model);
+              return;
+            }
+            throw e;
+          }
           this.say(`Committed ${model.displayName}`);
           this.#refresh();
         }
@@ -837,13 +846,14 @@ export class AppElement extends HTMLElement {
     }
   }
 
-  /** Runs Update or Sync; if changes conflict, says so and opens the conflict dialog. */
+  /** Runs Update or Sync; if changes conflict, or objects now share a business key, says so and asks what to keep. */
   async #bringIn(model: VernacularDocument, run: () => Promise<void>, done: string): Promise<void> {
     try {
       await run();
     } catch (e) {
-      if (e instanceof EDocumentException && e.code === "EDOC-702") {
-        this.say(`Changes another user committed conflict with yours in ${model.displayName}`);
+      if (e instanceof EDocumentException && (e.code === "EDOC-702" || e.code === "EDOC-708")) {
+        this.say(model.conflictCount > 0 ? `Changes another user committed conflict with yours in ${model.displayName}`
+          : `Objects in ${model.displayName} have the same key`);
         await this.#resolve(model);
         return;
       }
@@ -853,12 +863,21 @@ export class AppElement extends HTMLElement {
     this.#refresh();
   }
 
-  /** Opens the conflict dialog and resolves as the user chooses, or leaves the conflicts for later. */
+  /**
+   * Opens the conflict dialog, then the one for objects that share a business key, and resolves as the user chooses, or
+   * leaves them for later.
+   */
   async #resolve(model: VernacularDocument): Promise<void> {
-    if (await this.conflictsView.open(model)) {
-      this.say(`Resolved the conflicts in ${model.displayName}; commit to send your changes`);
-    } else if (model.conflictCount > 0) {
+    let resolved = model.conflictCount > 0 && await this.conflictsView.open(model);
+    if (model.conflictCount === 0) {
+      resolved = await this.conflictsView.openKeys(model) || resolved;
+    }
+    if (model.conflictCount > 0) {
       this.say(`The conflicts in ${model.displayName} are left for later: Resolve Conflicts… settles them`);
+    } else if (model.keyConflicts().length > 0) {
+      this.say(`Objects in ${model.displayName} still have the same key: Resolve Conflicts… asks which to keep, or give one another key`);
+    } else if (resolved) {
+      this.say(`Resolved the conflicts in ${model.displayName}; commit to send your changes`);
     }
     this.#refresh();
   }
@@ -1176,7 +1195,7 @@ export class AppElement extends HTMLElement {
         { command: "update", label: () => "Update", enabled: shared, shortcut: null, shown: offlineShown, icon: "update" },
         { command: "sync", label: () => "Sync…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
           shown: offlineShown, icon: "sync" },
-        { command: "resolve", label: () => "Resolve Conflicts…", enabled: () => (this.#model?.conflictCount ?? 0) > 0,
+        { command: "resolve", label: () => "Resolve Conflicts…", enabled: () => this.#model?.needsResolving ?? false,
           shortcut: null, shown: offlineShown },
         { command: "history", label: () => "History", enabled: () => this.#model?.keepsHistory ?? false, shortcut: null,
           shown: offlineShown },

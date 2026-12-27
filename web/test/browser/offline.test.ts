@@ -112,6 +112,71 @@ test("an Update that conflicts opens the conflict dialog, mine and theirs side b
   assert.equal(await page.getByRole("menuitem", { name: "Resolve Conflicts…" }).getAttribute("aria-disabled"), "true");
 });
 
+/** Makes a book with Emma's ISBN through the wizard, and returns what its form said. */
+async function secondEmma(page: Page): Promise<string> {
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book", exact: true }).click({ timeout: 5000 });
+  const wizard = page.getByRole("dialog", { name: "New Book" });
+  const text = async (name: string, value: string) => {
+    await wizard.getByRole("textbox", { name }).fill(value);
+    await wizard.getByRole("textbox", { name }).press("Tab");
+  };
+  await text("Title", "Emma again");
+  await text("ISBN", "9780141439587");
+  const message = await wizard.locator(".message").textContent() ?? "";
+  await wizard.getByRole("button", { name: "Finish" }).click();
+  await wizard.waitFor({ state: "hidden" });
+  return message;
+}
+
+test("a Commit refused for books with the same ISBN asks which to keep", async () => {
+  const page = await librarianPage({ offline: true });
+  assert.equal(await secondEmma(page), "ISBN '9780141439587' is already used by another Book.");
+  const commit = async () => {
+    await file(page, "Commit…");
+    const dialog = page.getByRole("dialog", { name: "Commit" });
+    await dialog.getByRole("textbox", { name: "Message" }).fill("Another Emma");
+    await dialog.getByRole("button", { name: "Commit" }).click();
+  };
+  await commit();
+  const dialog = page.getByRole("dialog", { name: "Duplicate Keys" });
+  await dialog.waitFor();
+  assert.deepEqual(await harness(page).serverCommits(), [], "nothing was sent");
+  const rows = await dialog.getByRole("row").allTextContents();
+  assert.ok(rows.some((row) => row.includes("9780141439587") && row.includes("City Library, Books") && row.includes("Emma again")),
+    rows.join(" | "));
+  assert.ok(rows.some((row) => row.startsWith("Title") && row.includes("Emma againEmma")), rows.join(" | "));
+  const keep = dialog.getByRole("combobox", { name: "Keep for 9780141439587" });
+  assert.equal(await keep.inputValue(), "", "nothing is chosen to begin with");
+  assert.ok(await dialog.getByRole("button", { name: "Resolve" }).isDisabled());
+  assert.match(await dialog.getByRole("cell", { name: /^Keeping Mine or Theirs deletes the others/ }).textContent() ?? "", /point to the one kept\.$/);
+
+  // Cancel leaves it for later, and Resolve Conflicts… asks again.
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  assert.match(await status(page) ?? "", /still have the same key/);
+  await file(page, "Resolve Conflicts…");
+  await keep.selectOption("Theirs");
+  await dialog.getByRole("button", { name: "Resolve" }).click();
+  assert.match(await status(page) ?? "", /^Resolved the conflicts in City/);
+  assert.equal(await harness(page).bookValue("Emma again", "title"), null);
+  await commit();
+  assert.deepEqual(await harness(page).serverCommits(), ["Another Emma"]);
+});
+
+test("a taken ISBN shows beside a book's field, as a warning that Finish doesn't wait for", async () => {
+  const page = await librarianPage();
+  await secondEmma(page);
+  const isbn = page.locator("vn-form").getByRole("textbox", { name: "ISBN" });
+  await isbn.waitFor();
+  const described = page.locator("vn-form .message.severity-warning");
+  assert.equal(await described.textContent(), "ISBN '9780141439587' is already used by another Book.");
+  assert.equal(await isbn.getAttribute("aria-describedby"), await described.getAttribute("id"));
+  await isbn.fill("9780141439588");
+  await isbn.press("Tab");
+  assert.equal(await described.count(), 0);
+});
+
 test("Sync asks for a message, and Checkout asks for the model's address", async () => {
   const page = await librarianPage({ offline: true });
   await retitleEmma(page, "Emma, again");

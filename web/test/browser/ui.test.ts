@@ -9,7 +9,7 @@
 // The user interface in Chromium, driven the way people use it: by role and name, with the mouse and the keyboard.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
-import type { Page } from "playwright";
+import type { Locator, Page } from "playwright";
 import { closeBrowser, librarianPage } from "./page.ts";
 
 after(closeBrowser);
@@ -744,3 +744,38 @@ test("a book dragged from the table onto a writer becomes theirs, as Librarian's
   await page.keyboard.press("Control+z");
   assert.equal(await bookValue(page, "Evolution", "author"), null);
 });
+
+for (const how of ["mouse", "keyboard"] as const) {
+  test(`after an edit, typing goes on in the field the user moved to by ${how}, in the form and the wizard`, async () => {
+    const page = await librarianPage();
+    await page.getByRole("tab", { name: "Holdings" }).click();
+    const twoFields = async (scope: Locator) => {
+      const title = scope.getByRole("textbox", { name: "Title" });
+      const isbn = scope.getByRole("textbox", { name: "ISBN" });
+      await isbn.fill("");
+      await title.click();
+      await title.selectText();
+      await page.keyboard.type("Sanditon");
+      await (how === "mouse" ? isbn.click() : page.keyboard.press("Tab"));
+      await page.keyboard.type("9780140431025");
+      await page.keyboard.press("Enter");
+      return [await title.inputValue(), await isbn.inputValue()];
+    };
+    await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+    await page.getByRole("menuitem", { name: "New Book", exact: true }).click();
+    assert.deepEqual(await twoFields(page.getByRole("dialog", { name: "New Book" })), ["Sanditon", "9780140431025"]);
+    await page.keyboard.press("Escape");
+
+    await page.getByRole("treeitem", { name: "E", exact: true }).click();
+    await page.getByRole("gridcell", { name: /^Emma by/ }).click();
+    const form = page.locator("vn-form");
+    assert.deepEqual(await twoFields(form), ["Sanditon", "9780140431025"]);
+    // A page's tab clicked straight after an edit is shown, and the edit is kept.
+    await form.getByRole("textbox", { name: "Title" }).click();
+    await page.keyboard.type("!");
+    await form.getByRole("tab", { name: "Details" }).click();
+    assert.equal(await form.getByRole("tab", { name: "Details" }).getAttribute("aria-selected"), "true");
+    await form.getByRole("tab", { name: "Book" }).click();
+    assert.match(await form.getByRole("textbox", { name: "Title" }).inputValue(), /!/);
+  });
+}

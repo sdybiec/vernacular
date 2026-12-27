@@ -225,6 +225,26 @@ export async function typeScriptReport(): Promise<string> {
       lines.push([className, ...pages].join(" | "));
     }
 
+    // The business keys that forms show as taken: of each book, and of a new one given each ISBN in turn.
+    lines.push("# Keys");
+    const allBooks = [...(model.root.eGet("books") as Iterable<EObject>)];
+    for (const each of allBooks) {
+      const form = model.form(each);
+      for (const field of form.fields) {
+        const key = form.keyProblem(field);
+        if (key !== null) {
+          lines.push([presentation.labelText(each), field.feature!.name, key.message].join(" | "));
+        }
+      }
+    }
+    for (const isbn of new Set(allBooks.map((each) => each.eGet("isbn")))) {
+      const wizard = model.newObject(model.root, model.newChildren(model.root).find((child) => child.reference === books)!);
+      const field = wizard.form.field("isbn")!;
+      field.setValue(isbn);
+      lines.push([`new Book with ISBN '${String(isbn ?? "")}'`, wizard.form.keyProblem(field)?.message ?? "-",
+        wizard.complete ? "can be added" : wizard.problem].join(" | "));
+    }
+
     lines.push("# Problems");
     const order = (problem: Problem) => objects.indexOf(problem.object);
     const problems = [...model.problems.problems].sort((a, b) =>

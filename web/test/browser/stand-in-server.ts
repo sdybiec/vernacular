@@ -11,6 +11,7 @@
 // page. The tests tell it what the server holds: a newer version, or one whose change to a book's title conflicts with
 // the user's. Vellum's real engine is tested in Node (test/vellum.test.ts) and against a real server in CI.
 import type { EObject } from "@emf-sapwood/core";
+import { RemoveCommand } from "@emf-sapwood/edit";
 import { copyOf } from "@humanfactor/bindery-web-vellum";
 import {
   type EDocument,
@@ -19,11 +20,13 @@ import {
   EDocumentError,
   EDocumentException,
   type EDocumentHistory,
+  EDocumentKeyCheck,
+  EDocumentKeyPolicies,
   type EDocumentListener,
   type EDocumentObjectState,
   type EDocumentOptions,
 } from "@humanfactor/bindery-web";
-import type { Conflict, Resolution } from "../../src/document.ts";
+import type { Conflict, KeyConflict, KeyResolution, Resolution } from "../../src/document.ts";
 
 /** What the server holds that the page's copy doesn't: another user's title for a book. */
 interface Incoming {
@@ -37,6 +40,10 @@ export class StandInState {
   outOfDate = false;
   incoming: Incoming | null = null;
   conflicts: Conflict[] = [];
+  /** Whether a Commit has looked for books with the same ISBN. */
+  lookedForKeys = false;
+  /** Books the user chose to keep though they have the same ISBN. */
+  readonly kept = new Set<EObject>();
   readonly commits: string[] = [];
   /** Each version, oldest first: its commit and a copy of the model as it left it. */
   readonly versions: { readonly commit: EDocumentCommit; readonly root: EObject }[] = [];
@@ -174,6 +181,16 @@ export class StandInServer implements EDocumentEngine {
       tell("serverChanged");
       tell("statesChanged");
     };
+    const keyConflicts = (): KeyConflict[] => !state.lookedForKeys ? []
+      : new EDocumentKeyCheck(new EDocumentKeyPolicies()).check([file.root]).map(({ policy, owner, values, elements }) => ({
+        reference: policy.reference,
+        owner,
+        keys: policy.keys,
+        values,
+        mine: elements.filter((each) => !state.committed.has(each)),
+        theirs: elements.filter((each) => state.committed.has(each)),
+        rejected: false,
+      })).filter((each) => each.mine.some((book) => !state.kept.has(book)));
     const offline = {
       get isShared() {
         return state.shared;
@@ -188,6 +205,10 @@ export class StandInServer implements EDocumentEngine {
         return state.conflicts.length;
       },
       async commit(message: string) {
+        state.lookedForKeys = true;
+        if (keyConflicts().length > 0) {
+          throw new EDocumentException(EDocumentError.DUPLICATE_KEY, { count: keyConflicts().length, uri });
+        }
         await file.save();
         state.commits.push(message);
         record(message);
@@ -221,6 +242,18 @@ export class StandInServer implements EDocumentEngine {
         await file.save();
         file.commandStack.flush();
         tell("serverChanged");
+        tell("statesChanged");
+      },
+      keyConflicts,
+      resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>) {
+        choices.forEach((choice, { owner, reference, mine, theirs }) => {
+          if (choice === "KEEP_ALL") {
+            mine.forEach((each) => state.kept.add(each));
+          } else {
+            file.commandStack.execute(new RemoveCommand(file.editingDomain, owner!, reference,
+              [...choice === "KEEP_MINE" ? theirs : mine]));
+          }
+        });
         tell("statesChanged");
       },
       objectState(object: EObject): EDocumentObjectState | null {

@@ -14,12 +14,13 @@
  * the model is validated again after each one.
  */
 
-import { EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
+import { type EAttribute, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type {
-  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentListener, EDocumentObjectState,
-  EDocumentOptions, UnsavedChanges,
+  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeySettingsProvider,
+  EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
 } from "@humanfactor/bindery-web";
+import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
@@ -69,6 +70,11 @@ export interface Customizations {
   readonly diagrams?: Diagrams;
   /** What happens to objects that refer to deleted ones; as the model's `onDelete` annotations say, if not given. */
   readonly deletionRules?: DeletionRules;
+  /**
+   * Makes business keys stricter than the model says, for validation, forms, wizards and the engine: a reference's
+   * settings, or null to leave it as it is.
+   */
+  readonly keySettings?: EDocumentKeySettingsProvider;
 }
 
 /** A kind of object that can be made in an object: of a concrete class, held by one of its containment references. */
@@ -114,6 +120,29 @@ export interface Conflict {
   readonly features: readonly ConflictFeature[];
 }
 
+/** What to do with objects that share a business key: keep all of them, mine or theirs. */
+export type KeyResolution = "KEEP_ALL" | "KEEP_MINE" | "KEEP_THEIRS";
+
+/**
+ * Objects that have the same business key because of this user's changes, which the user has to decide before the next
+ * Commit.
+ */
+export interface KeyConflict {
+  /** The reference whose objects are compared. */
+  readonly reference: EReference;
+  /** The object whose list they are in, or null when the whole document is compared. */
+  readonly owner: EObject | null;
+  readonly keys: readonly EAttribute[];
+  /** The first object's value of each key, null for one that is unset. */
+  readonly values: readonly unknown[];
+  /** The objects this user's changes added, or gave this key; at least one. */
+  readonly mine: readonly EObject[];
+  /** The objects committed with this key; empty when all of them are mine. */
+  readonly theirs: readonly EObject[];
+  /** Whether the key policy never lets them be committed, so keeping all settles nothing. */
+  readonly rejected: boolean;
+}
+
 /**
  * What a document kept on a server offers, as Bindery's browser Vellum engine gives it (05-browser.md, Vellum
  * engine): a local copy that Save keeps, with Commit, Update and Sync reaching the server.
@@ -131,6 +160,9 @@ export interface OfflineEDocument {
   share(options?: EDocumentOptions): Promise<void>;
   conflicts(): Promise<readonly Conflict[]>;
   resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void>;
+  /** The objects that share a business key, once Commit, Update or Sync found some; an engine may not look for them. */
+  keyConflicts?(): readonly KeyConflict[];
+  resolveKeys?(choices: ReadonlyMap<KeyConflict, KeyResolution>): void;
 }
 
 /** An engine that checks a model out of a server into a local copy, replacing any copy already there. */
@@ -159,6 +191,8 @@ export class VernacularDocument {
   readonly diagrams: Diagrams;
   /** What happens to objects that refer to deleted ones. */
   readonly deletionRules: DeletionRules;
+  /** The business keys that validation, forms and wizards check. */
+  readonly keyPolicies: EDocumentKeyPolicies;
   readonly #importers: Importer[];
   readonly #exporters: Exporter[];
   readonly navigator: Navigator;
@@ -214,7 +248,10 @@ export class VernacularDocument {
     this.#reactions = behavior !== null && behavior.hasReactions()
       ? Reactions.attach(document.editingDomain, behavior)
       : null;
-    this.problems = new ProblemTracker(customizations.validator ?? new Validator({ presentation: this.presentation }));
+    const validator = customizations.validator ?? new Validator({ presentation: this.presentation });
+    this.keyPolicies = customizations.keySettings === undefined ? validator.keyPolicies
+      : new EDocumentKeyPolicies({ code: customizations.keySettings });
+    this.problems = new ProblemTracker(validator, this.keyPolicies);
     this.navigator = new Navigator(this.presentation);
     this.#bindery = {
       dirtyChanged: () => this.#fire("dirty"),
@@ -246,7 +283,7 @@ export class VernacularDocument {
   static async open(engines: EDocumentEngines, uri: string, customizations: Customizations = {},
     options?: EDocumentOptions): Promise<VernacularDocument> {
     const problems = installBehavior(customizations);
-    return VernacularDocument.#ready(new VernacularDocument(await engines.open(uri, options), customizations, problems));
+    return VernacularDocument.#ready(new VernacularDocument(await engines.open(uri, engineOptions(customizations, options)), customizations, problems));
   }
 
   /**
@@ -261,7 +298,7 @@ export class VernacularDocument {
       checkComputes(customizations.behavior, root);
     }
     return VernacularDocument.#ready(
-      new VernacularDocument(await engines.create(uri, root, options), customizations, problems));
+      new VernacularDocument(await engines.create(uri, root, engineOptions(customizations, options)), customizations, problems));
   }
 
   /**
@@ -278,7 +315,7 @@ export class VernacularDocument {
     }
     const problems = installBehavior(customizations);
     return VernacularDocument.#ready(
-      new VernacularDocument(await engine.checkout(uri, options), customizations, problems));
+      new VernacularDocument(await engine.checkout(uri, engineOptions(customizations, options)), customizations, problems));
   }
 
   /**
@@ -289,7 +326,8 @@ export class VernacularDocument {
     options?: EDocumentOptions): Promise<VernacularDocument> {
     const problems = installBehavior(customizations);
     return VernacularDocument.#ready(
-      new VernacularDocument(await engines.saveOn(from.document, uri, options), customizations, problems));
+      new VernacularDocument(await engines.saveOn(from.document, uri, engineOptions(customizations, options)),
+        customizations, problems));
   }
 
   static async #ready(document: VernacularDocument): Promise<VernacularDocument> {
@@ -559,6 +597,7 @@ export class VernacularDocument {
       layouts: this.layouts,
       presentation: this.presentation,
       initialization: this.initialization,
+      keyPolicies: this.keyPolicies,
     });
   }
 
@@ -588,7 +627,6 @@ export class VernacularDocument {
     return new OperationArguments(object, action.operation, this.presentation);
   }
 
-  /** A form for an object, whose changes are commands on this document. */
   /** Finds objects in the document, or only in `scope` and what it holds. */
   find(query: FindQuery | string, scope: EObject = this.root): FindResult {
     return this.finder.find(scope, typeof query === "string" ? FindQuery.text(query) : query, this.presentation);
@@ -659,12 +697,14 @@ export class VernacularDocument {
       : written;
   }
 
+  /** A form for an object, whose changes are commands on this document. */
   form(object: EObject): ObjectForm {
     return ObjectForm.of(object, this.layouts, {
       presentation: this.presentation,
       set: (owner, feature, value) => this.set(owner, feature, value),
       changeable: () => !this.isReadOnly,
       guard: (object) => this.refusal(object),
+      keyPolicies: this.keyPolicies,
     });
   }
 
@@ -772,7 +812,8 @@ export class VernacularDocument {
 
   /**
    * Commit: saves, then sends the changes the server hasn't received as a new version, with a message.
-   * @throws EDocumentException EDOC-703 if the server has newer versions: Update or Sync first
+   * @throws EDocumentException EDOC-703 if the server has newer versions: Update or Sync first; EDOC-708, with nothing
+   *     sent, if objects share a business key: {@link keyConflicts} lists them
    */
   commit(message: string): Promise<void> {
     return this.#offline("Commit").commit(message);
@@ -781,7 +822,8 @@ export class VernacularDocument {
   /**
    * Update: saves, then brings in the server's newer versions, as one batch of changes that sets off no reactions,
    * leaves nothing unsaved, and empties the undo history.
-   * @throws EDocumentException EDOC-702 if changes conflict: the model stays as it was until they're resolved
+   * @throws EDocumentException EDOC-702 if changes conflict: the model stays as it was until they're resolved. Also if
+   *     objects now share a business key, with the changes brought in: {@link keyConflicts} lists them
    */
   update(): Promise<void> {
     const document = this.#offline("Update");
@@ -811,6 +853,29 @@ export class VernacularDocument {
   resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void> {
     const document = this.#offline("Resolve");
     return this.#bringingIn(() => document.resolve(choices));
+  }
+
+  /**
+   * The objects that share a business key because of changes the server hasn't received, once a Commit, Update or Sync
+   * found some, and as the model is now: giving one another key settles it. None for a file.
+   */
+  keyConflicts(): readonly KeyConflict[] {
+    return isOfflineDocument(this.document) ? this.document.keyConflicts?.() ?? [] : [];
+  }
+
+  /**
+   * Decides objects that share a business key as `choices` says; the others stay to be decided. Keeping mine or theirs
+   * takes the others away and points the references to them at the first one kept, as one undoable command. Objects all
+   * kept aren't asked about again until they are committed.
+   * @throws RangeError if a choice would leave no object with the key, or delete the one to keep; nothing changes
+   */
+  resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>): void {
+    this.#offline("Resolve").resolveKeys?.(choices);
+  }
+
+  /** Whether an Update, Sync or Commit left something for the user to decide: conflicts, or shared business keys. */
+  get needsResolving(): boolean {
+    return this.conflictCount > 0 || this.keyConflicts().length > 0;
   }
 
   /**
@@ -933,6 +998,12 @@ export class VernacularDocument {
       listener(change);
     }
   }
+}
+
+/** The options for the engine, with the application's key settings, which an engine that commits checks too. */
+function engineOptions(customizations: Customizations, options?: EDocumentOptions): EDocumentOptions | undefined {
+  return customizations.keySettings === undefined ? options
+    : { ...options, keySettings: customizations.keySettings } as EDocumentOptions;
 }
 
 /** Installs a document's behavior for its packages, and warns of what has no effect. */

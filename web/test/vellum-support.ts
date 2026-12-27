@@ -30,6 +30,7 @@ import { loadEngineBundle } from "@emf-vellum/testkit/engine";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { MemoryURIHandler } from "@emf-sapwood/core";
 import { VellumDocumentEngine, type VellumHistorySource, type VellumWorkspace } from "../src/vellum.ts";
+import { leaveKeysToPolicy } from "../src/vellum-endpoint.ts";
 
 export { MemoryRealtimeServer };
 
@@ -41,9 +42,9 @@ function engineBundle(): EngineBundle {
   return bundle;
 }
 
-/** An in-memory Vellum server on the real engine. */
+/** An in-memory Vellum server on the real engine, which leaves keys to the key policy as `vellum-worker.ts` does. */
 export function newServer(): MemoryVellumServer {
-  return new MemoryVellumServer({ engine: engineBundle(), conformance: "record" });
+  return leaveKeysToPolicy(new MemoryVellumServer({ engine: engineBundle(), conformance: "record" }));
 }
 
 /**

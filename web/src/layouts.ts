@@ -24,11 +24,13 @@ import {
   type EObject,
   type EStructuralFeature,
 } from "@emf-sapwood/core";
+import type { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
 import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
 import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
+import { KeyChecks, type KeyProblem, type KeyTarget } from "./keys.ts";
 import { isEObject, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
@@ -392,6 +394,10 @@ export interface ObjectFormOptions {
    * parent; by default the object's own resource.
    */
   readonly scope?: EObject | null;
+  /** The business keys the form checks as they are filled in; none if absent. */
+  readonly keyPolicies?: EDocumentKeyPolicies;
+  /** For a new object, the list it will be added to, whose keys it is checked against. */
+  readonly keyTarget?: KeyTarget;
 }
 
 export interface FormSection {
@@ -418,6 +424,7 @@ export class ObjectForm {
   readonly #set: Setter;
   readonly #changeable: (feature: EStructuralFeature) => boolean;
   readonly #guard: (object: EObject) => string | null;
+  readonly #keys: KeyChecks | null;
 
   constructor(object: EObject, pages: readonly Page[], options: ObjectFormOptions = {}) {
     this.object = object;
@@ -426,6 +433,9 @@ export class ObjectForm {
     this.#set = options.set ?? setValue;
     this.#changeable = options.changeable ?? (() => true);
     this.#guard = options.guard ?? (() => null);
+    this.#keys = options.keyPolicies === undefined ? null
+      : new KeyChecks(options.keyPolicies, object, this.presentation,
+        (key, value) => new Field(this, FieldLayout.of(key), []).textOf(value), options.keyTarget);
     this.pages = pages.map((page) => ({
       layout: page,
       title: page.title,
@@ -457,6 +467,20 @@ export class ObjectForm {
 
   isShown(pageOrSection: FormPage | FormSection): boolean {
     return holds(pageOrSection.layout.condition, this.object);
+  }
+
+  /**
+   * The business key a shown field is part of and that another object in a list with this one has too, or null; one that
+   * its policy rejects comes first. An existing object's key that is compared across the document is left to validation.
+   */
+  keyProblem(field: Field): KeyProblem | null {
+    const feature = field.feature;
+    if (this.#keys === null || feature === null || !field.shown) {
+      return null;
+    }
+    const held = [feature, ...storedIn(this.object, feature)];
+    const problems = this.#keys.find((policy) => policy.keys.some((key) => held.includes(key)));
+    return problems.find((problem) => problem.rejected) ?? problems[0] ?? null;
   }
 
   /** @internal */

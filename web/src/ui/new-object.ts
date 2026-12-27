@@ -22,6 +22,7 @@ import type { NewObjectForm } from "../initialization.ts";
 import type { Field, FormPage } from "../layouts.ts";
 import { el, VernacularElement } from "./base.ts";
 import { FIELD_STYLE, fieldRow, pagePanel } from "./fields.ts";
+import { updateNodes } from "./update.ts";
 import { VALUES_STYLE } from "./values.ts";
 
 /** A page written by the application, in place of a page of fields or of the whole wizard. */
@@ -113,6 +114,8 @@ export class NewObjectElement extends VernacularElement {
   #replaced = new Map<string, ReplacementPage>();
   #whole: ReplacementPage | null = null;
   #frame: Frame | null = null;
+  /** The page shown, when the wizard made it rather than the application. */
+  #panel: HTMLElement | null = null;
   #done: ((object: EObject | null) => void) | null = null;
   readonly #id = `vn-new-object-${nextId++}`;
 
@@ -198,24 +201,29 @@ ${VALUES_STYLE}`;
     frame.pageTitle.textContent = page === null ? "" : page.title;
     frame.pageTitle.hidden = page === null || (pages.length === 1 && page.title === title);
     let content: HTMLElement | null = null;
+    let panel: HTMLElement | null = null;
     if (this.#whole !== null) {
       content = this.#whole.element;
     } else if (page !== null) {
       content = this.#replacement(page)?.element
-        ?? pagePanel(form.form, page, { "aria-label": page.title }, (field) => this.#field(field, page));
+        ?? (panel = pagePanel(form.form, page, { "aria-label": page.title }, (field) => this.#field(field, page)));
     }
     if (content === null) {
       frame.body.replaceChildren();
+    } else if (panel !== null && this.#panel !== null && frame.body.firstChild === this.#panel) {
+      updateNodes(frame.body, [this.#panel], [panel], null);
+      panel = frame.body.firstChild as HTMLElement;
     } else if (frame.body.firstChild !== content) {
       frame.body.replaceChildren(content);
     }
+    this.#panel = panel;
     const problem = this.#message ?? (page === null ? null : this.#touched.has(page) ? this.#problemOn(page) : null);
     frame.status.textContent = problem ?? "";
     frame.back.hidden = pages.length <= 1;
     frame.next.hidden = pages.length <= 1;
     frame.back.disabled = this.#page === 0;
     this.#refreshButtons();
-    if (focusedId !== null && focusedId !== "") {
+    if (focusedId !== null && focusedId !== "" && this.root.activeElement?.id !== focusedId) {
       this.root.getElementById(focusedId)?.focus();
     }
   }
@@ -297,10 +305,13 @@ ${VALUES_STYLE}`;
   #field(field: Field, page: FormPage): HTMLElement {
     const form = this.#form!;
     const index = form.form.fields.indexOf(field);
-    const message = field.error ?? (this.#touched.has(page) ? form.checkProblem(field) : null);
+    const edited = this.#touched.has(page);
+    const problem = field.error ?? (edited ? form.checkProblem(field) : null);
+    const key = problem === null && edited ? form.form.keyProblem(field) : null;
     return fieldRow(field, `${this.#id}-field-${index}`, this.model!.presentation, {
-      message,
-      severity: message === null ? null : "error",
+      message: problem ?? key?.message ?? null,
+      // A key that can be shared doesn't keep the object from being added, so it is only a warning.
+      severity: problem !== null || key?.rejected ? "error" : key === null ? null : "warning",
       changed: () => {
         this.#touched.add(page);
         this.#message = null;
