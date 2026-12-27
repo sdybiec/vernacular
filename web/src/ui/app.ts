@@ -13,7 +13,8 @@
  * Paste, Delete, Find, Preferences) and Diagram (Open Diagram, Arrange All, Close Diagram) menus following the WAI-ARIA
  * menu bar pattern, and
  * the navigator, a table, a form, and the problems, Find and a shared document's History as tabs below them, kept in
- * step by what is selected. Diagrams, and past versions of a shared document, open as tabs beside the table and form. Preference values are kept in local storage, under the
+ * step by what is selected. Diagrams, tree-tables, and past versions of a shared document, open as tabs beside the table
+ * and form. Preference values are kept in local storage, under the
  * `preferences-key` attribute's key or one for the page's path.
  */
 
@@ -40,6 +41,7 @@ import type { WizardReplacements } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
+import { TreeTableElement } from "./tree-table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "cut" | "copy" | "paste"
@@ -173,14 +175,14 @@ export class AppElement extends HTMLElement {
   /** The dialog that lists what changed since a commit. */
   readonly comparisonView = new ComparisonElement();
   readonly navigator = new NavigatorElement();
-  /** The wizards and pages the application replaces, for New in the navigator and the diagrams. */
+  /** The wizards and pages the application replaces, for New in the navigator, tree-tables and diagrams. */
   get wizards(): WizardReplacements {
     return this.navigator.wizard.replacements;
   }
 
   set wizards(replacements: WizardReplacements) {
     this.navigator.wizard.replacements = replacements;
-    for (const view of this.diagrams) {
+    for (const view of [...this.diagrams, ...this.treeTables]) {
       view.wizard.replacements = replacements;
     }
   }
@@ -192,15 +194,15 @@ export class AppElement extends HTMLElement {
   /** The commits of a document kept on a server, in the History tab. */
   readonly historyView = new HistoryElement();
   readonly #tabs: HTMLButtonElement[] = [];
-  /** The tabs beside the table and form: the table and form first, then each open diagram and past version. */
+  /** The tabs beside the table and form: the table and form first, then each open diagram, tree-table and past version. */
   readonly #mainTabs: HTMLElement;
   readonly #mainTablist: HTMLElement;
   readonly #closeTab: HTMLButtonElement;
   readonly #viewsPanel: HTMLElement;
   readonly #main: HTMLElement;
-  #opened: { readonly view: DiagramElement | AppElement; readonly tab: HTMLButtonElement; readonly panel: HTMLElement }[] = [];
-  /** The diagram or past version shown, or null for the table and form. */
-  #shown: DiagramElement | AppElement | null = null;
+  #opened: { readonly view: DiagramElement | TreeTableElement | AppElement; readonly tab: HTMLButtonElement; readonly panel: HTMLElement }[] = [];
+  /** The diagram, tree-table or past version shown, or null for the table and form. */
+  #shown: DiagramElement | TreeTableElement | AppElement | null = null;
   /** The past versions being opened, by commit, so asking twice opens one. */
   readonly #opening = new Map<string, Promise<AppElement | null>>();
   readonly #panels: HTMLElement[] = [];
@@ -323,12 +325,18 @@ export class AppElement extends HTMLElement {
   }
 
   #views() {
-    return [this.navigator, this.table, this.formView, this.problems, this.findView, this.historyView, ...this.diagrams];
+    return [this.navigator, this.table, this.formView, this.problems, this.findView, this.historyView, ...this.diagrams,
+      ...this.treeTables];
   }
 
   /** The diagrams open, in their tabs' order. */
   get diagrams(): readonly DiagramElement[] {
     return this.#opened.map((each) => each.view).filter((view) => view instanceof DiagramElement);
+  }
+
+  /** The tree-tables open, in their tabs' order. */
+  get treeTables(): readonly TreeTableElement[] {
+    return this.#opened.map((each) => each.view).filter((view) => view instanceof TreeTableElement);
   }
 
   /** The past versions open, in their tabs' order, each an application of its own on the version's document. */
@@ -341,7 +349,7 @@ export class AppElement extends HTMLElement {
     return this.#shown instanceof AppElement ? this.#shown : null;
   }
 
-  /** The diagram shown, or null when the table and form, or a past version, are. */
+  /** The diagram shown, or null when something else is. */
   get shownDiagram(): DiagramElement | null {
     return this.#shown instanceof DiagramElement ? this.#shown : null;
   }
@@ -361,6 +369,39 @@ export class AppElement extends HTMLElement {
     view.selection = this.navigator.selection;
     this.#addTab(view, view.heading);
     return view;
+  }
+
+  /** The tree-table shown, or null when something else is. */
+  get shownTreeTable(): TreeTableElement | null {
+    return this.#shown instanceof TreeTableElement ? this.#shown : null;
+  }
+
+  /**
+   * Opens a tree-table of everything below an object, or of the whole document, in a tab beside the table and form, with
+   * two levels expanded; or shows its tab if it is open already. Its tab closes when the object is deleted.
+   */
+  openTreeTable(object: EObject | null = this.#model?.root ?? null): TreeTableElement {
+    if (this.#model === null || object === null) {
+      throw new Error("No document is open");
+    }
+    const open = this.treeTables.find((each) => each.object === object);
+    if (open !== undefined) {
+      this.#showMain(open);
+      return open;
+    }
+    const view = new TreeTableElement();
+    view.wizard.replacements = this.wizards;
+    view.model = this.#model;
+    view.object = object;
+    view.expandToLevel(2);
+    view.selection = this.navigator.selection;
+    this.#addTab(view, view.heading);
+    return view;
+  }
+
+  /** Closes a tree-table's tab, the one shown if none is given. */
+  closeTreeTable(view: TreeTableElement | null = this.shownTreeTable): void {
+    this.#closeView(view);
   }
 
   /**
@@ -416,7 +457,7 @@ export class AppElement extends HTMLElement {
     }
   }
 
-  #addTab(view: DiagramElement | AppElement, heading: string): void {
+  #addTab(view: DiagramElement | TreeTableElement | AppElement, heading: string): void {
     const id = `vn-view-${++this.#viewCount}`;
     const tab = el("button", { type: "button", role: "tab", id: `${id}-tab`, "aria-controls": `${id}-panel` }, heading);
     const panel = el("div", { class: "diagram", role: "tabpanel", id: `${id}-panel`, "aria-labelledby": `${id}-tab` }, view);
@@ -449,7 +490,7 @@ export class AppElement extends HTMLElement {
     this.#closeView(view);
   }
 
-  #closeView(view: DiagramElement | AppElement | null): void {
+  #closeView(view: DiagramElement | TreeTableElement | AppElement | null): void {
     const index = this.#opened.findIndex((each) => each.view === view);
     if (index < 0) {
       return;
@@ -466,13 +507,13 @@ export class AppElement extends HTMLElement {
     this.#refresh();
   }
 
-  #showMain(view: DiagramElement | AppElement | null): void {
+  #showMain(view: DiagramElement | TreeTableElement | AppElement | null): void {
     this.#shown = view;
     this.#mainTabs.hidden = this.#opened.length === 0;
     this.#closeTab.hidden = view === null;
     if (view !== null) {
       this.#closeTab.setAttribute("aria-label",
-        `Close ${view instanceof DiagramElement ? view.heading : versionName(view.model!)}`);
+        `Close ${view instanceof AppElement ? versionName(view.model!) : view.heading}`);
     }
     const tabs = [...this.#mainTablist.children] as HTMLElement[];
     tabs.forEach((tab, i) => {
@@ -495,6 +536,18 @@ export class AppElement extends HTMLElement {
       this.#showMain(to === 0 ? null : this.#opened[to - 1].view);
       (this.#mainTablist.children[to] as HTMLElement).focus();
     }
+  }
+
+  /** The tree a row was last chosen in. */
+  #chosenIn: NavigatorElement = this.navigator;
+
+  /**
+   * The tree that Edit's commands act in: the tree-table shown, if a row was last chosen in it and what is selected is
+   * still in it, else the navigator.
+   */
+  get #tree(): NavigatorElement {
+    const chosenIn = this.#chosenIn;
+    return chosenIn === this.shownTreeTable && chosenIn.selectedNode !== null ? chosenIn : this.navigator;
   }
 
   /** The object Open Diagram opens a diagram of: the one selected if it has any, else the document's root. */
@@ -617,7 +670,7 @@ export class AppElement extends HTMLElement {
         return;
       case "cut":
         if (model !== null && this.#canDelete()) {
-          if (await this.navigator.cutSelection()) {
+          if (await this.#tree.cutSelection()) {
             for (const view of this.#views()) {
               view.selection = [];
             }
@@ -625,10 +678,10 @@ export class AppElement extends HTMLElement {
         }
         return;
       case "copy":
-        this.navigator.copySelection();
+        this.#tree.copySelection();
         return;
       case "paste":
-        this.navigator.paste();
+        this.#tree.paste();
         return;
       case "delete":
         if (model !== null && !model.isReadOnly && (this.shownDiagram?.selectedLines.length ?? 0) > 0) {
@@ -636,7 +689,7 @@ export class AppElement extends HTMLElement {
           return;
         }
         if (model !== null && this.#canDelete()) {
-          if (await deleteSelection(this.root, model, this.navigator.selection)) {
+          if (await deleteSelection(this.root, model, this.#tree.selection)) {
             for (const view of this.#views()) {
               view.selection = [];
             }
@@ -997,13 +1050,13 @@ export class AppElement extends HTMLElement {
 
   #changed(change: DocumentChange): void {
     if (change === "model") {
-      // A diagram whose object was deleted closes; the others' tabs show their objects' labels as they are now.
+      // A diagram or tree-table whose object was deleted closes; the others' tabs show their objects' labels as they are now.
       for (const { view, tab } of [...this.#opened]) {
-        if (!(view instanceof DiagramElement)) {
+        if (view instanceof AppElement) {
           continue;
         }
         if (view.object?.eResource() == null) {
-          this.closeDiagram(view);
+          this.#closeView(view);
         } else {
           tab.textContent = view.heading;
         }
@@ -1026,6 +1079,9 @@ export class AppElement extends HTMLElement {
     }
     const source = event.composedPath()[0];
     const { objects, node } = event.detail;
+    if (node !== undefined && source instanceof NavigatorElement) {
+      this.#chosenIn = source;
+    }
     for (const view of this.#views()) {
       if (view !== source && !view.shadowRoot!.contains(source as Node)) {
         view.selection = objects;
@@ -1121,10 +1177,10 @@ export class AppElement extends HTMLElement {
       ["Edit", [
         { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
         { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
-        { command: "cut", label: () => "Cut", enabled: () => this.#canDelete() && this.navigator.selectedNode !== null,
+        { command: "cut", label: () => "Cut", enabled: () => this.#canDelete() && this.#tree.selectedNode !== null,
           shortcut: "Ctrl+X" },
-        { command: "copy", label: () => "Copy", enabled: () => this.navigator.selectedNode !== null, shortcut: "Ctrl+C" },
-        { command: "paste", label: () => "Paste", enabled: () => this.#model !== null && this.navigator.pasteRefusal === null,
+        { command: "copy", label: () => "Copy", enabled: () => this.#tree.selectedNode !== null, shortcut: "Ctrl+C" },
+        { command: "paste", label: () => "Paste", enabled: () => this.#model !== null && this.#tree.pasteRefusal === null,
           shortcut: "Ctrl+V" },
         { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
@@ -1244,10 +1300,10 @@ export class AppElement extends HTMLElement {
     }
   }
 
-  /** Whether Edit > Delete can delete: objects are selected in the navigator of a document that can change. */
+  /** Whether Edit > Delete can delete: objects are selected in the tree of a document that can change. */
   #canDelete(): boolean {
     return this.#model !== null && !this.#model.isReadOnly
-      && (this.navigator.selection.length > 0 || (this.shownDiagram?.selectedLines.length ?? 0) > 0);
+      && (this.#tree.selection.length > 0 || (this.shownDiagram?.selectedLines.length ?? 0) > 0);
   }
 
   #shortcut(event: KeyboardEvent): void {

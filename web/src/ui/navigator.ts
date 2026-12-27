@@ -28,7 +28,8 @@ import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./d
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
 
-interface Row {
+/** A row of the tree: a node, where it is, and whether it has children. */
+export interface TreeRow {
   readonly node: TreeNode;
   readonly key: string;
   readonly level: number;
@@ -59,7 +60,7 @@ export function nodeKey(node: TreeNode): string {
 }
 
 /** A group's or partition's label, after its icon if it has one. */
-function arrangedLabel(node: GroupNode | PartitionNode, presentation: Presentation): HTMLElement {
+export function arrangedLabel(node: GroupNode | PartitionNode, presentation: Presentation): HTMLElement {
   if (node.kind === "group") {
     const text = styledText(presentation.groupSegments(node.owner, node.reference));
     const image = presentation.groupImageOf(node.reference);
@@ -82,7 +83,7 @@ export class NavigatorElement extends VernacularElement {
   #selectedKey: string | null = null;
   #tab = 0;
   #shownTab: NavigatorTab | null = null;
-  #rows: Row[] = [];
+  #rows: TreeRow[] = [];
   #message = "";
 
   constructor() {
@@ -105,10 +106,10 @@ export class NavigatorElement extends VernacularElement {
 [role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
 [role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
 [role="status"] { color: var(--vn-error, #c4161c); padding: 2px 6px; }
-[role="treeitem"][data-drop="on"] { outline: 2px solid var(--vn-accent, #0b63ce); outline-offset: -2px; }
-[role="treeitem"][data-drop="before"] { box-shadow: inset 0 2px 0 var(--vn-accent, #0b63ce); }
-[role="treeitem"][data-drop="after"] { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce); }
-[role="treeitem"][data-drop="refused"] { cursor: no-drop; }
+[data-key][data-drop="on"] { outline: 2px solid var(--vn-accent, #0b63ce); outline-offset: -2px; }
+[data-key][data-drop="before"] { box-shadow: inset 0 2px 0 var(--vn-accent, #0b63ce); }
+[data-key][data-drop="after"] { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce); }
+[data-key][data-drop="refused"] { cursor: no-drop; }
 dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; min-width: 280px; }
 dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
 dialog label { display: block; margin: 6px 0 2px; }
@@ -125,15 +126,21 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     return model === null ? [] : [model.root];
   }
 
-  #tabs(): NavigatorTab[] {
+  /** The tabs above the tree; none are shown for fewer than two. */
+  protected tabs(): NavigatorTab[] {
     const model = this.model;
     const roots = this.#roots();
     return model === null || roots.length !== 1 ? [] : model.navigator.tabs(roots[0].eClass());
   }
 
-  /** Expands a node, so its children show. */
-  expand(node: TreeNode): void {
-    this.#expanded.add(nodeKey(node));
+  /** The nodes at the top, for a tree of something other than the document; null for the document's. */
+  protected topNodes(): readonly TreeNode[] | null {
+    return null;
+  }
+
+  /** Expands nodes, so their children show. */
+  expand(...nodes: readonly TreeNode[]): void {
+    nodes.forEach((node) => this.#expanded.add(nodeKey(node)));
     this.render();
   }
 
@@ -147,15 +154,15 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     return this.#rows.map((row) => row.node);
   }
 
-  #computeRows(): Row[] {
+  #computeRows(): TreeRow[] {
     const model = this.model;
     if (model === null) {
       return [];
     }
     const navigator = model.navigator;
-    const tabs = this.#tabs();
+    const tabs = this.tabs();
     const tab = tabs.length > 1 ? tabs[Math.min(this.#tab, tabs.length - 1)] : null;
-    const rows: Row[] = [];
+    const rows: TreeRow[] = [];
     const visit = (node: TreeNode, level: number) => {
       const key = nodeKey(node);
       const expandable = navigator.hasChildren(node);
@@ -166,6 +173,11 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         }
       }
     };
+    const top = this.topNodes();
+    if (top !== null) {
+      top.forEach((node) => visit(node, 1));
+      return rows;
+    }
     for (const root of navigator.roots(this.#roots())) {
       if (tab?.showsRoot === true && root.kind === "object") {
         const key = nodeKey(root);
@@ -198,7 +210,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     }
     this.#rows = this.#computeRows();
     const nodes: Node[] = [];
-    const tabs = this.#tabs();
+    const tabs = this.tabs();
     this.#shownTab = tabs[this.#tab] ?? null;
     if (tabs.length > 1) {
       const list = el("div", { role: "tablist", "aria-label": "Navigator" });
@@ -226,53 +238,85 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       });
       nodes.push(list);
     }
-    const tree = el("ul", { role: "tree", "aria-label": model.displayName });
     if (!this.#rows.some((row) => row.key === this.#focused)) {
       this.#focused = this.#rows[0]?.key ?? null;
     }
-    this.#rows.forEach((row, index) => {
-      const expanded = this.#expanded.has(row.key);
-      const item = el("li", {
-        role: "treeitem",
-        "aria-level": row.level,
-        "aria-selected": String(row.key === this.#selectedKey),
-        "aria-expanded": row.expandable ? String(expanded) : null,
-        tabindex: row.key === this.#focused ? 0 : -1,
-        "data-key": row.key,
-        style: `padding-left: ${(row.level - 1) * 16 + 6}px`,
-      });
-      const twisty = el("span", { class: "twisty", "aria-hidden": "true" }, row.expandable ? (expanded ? "▾" : "▸") : "");
-      twisty.addEventListener("click", (event) => {
-        event.stopPropagation();
-        this.#toggle(row);
-      });
-      item.append(twisty,
-        row.node.kind === "object" ? objectLabel(model, row.node.object) : arrangedLabel(row.node, model.presentation));
-      item.addEventListener("click", () => this.#choose(row));
-      item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
-      item.addEventListener("keydown", (event) => this.#key(event, row, index));
-      item.addEventListener("contextmenu", (event) => {
-        event.preventDefault();
-        this.#choose(row);
-        this.#menu(event.clientX, event.clientY, row.node);
-      });
-      this.#dragAndDrop(item, row);
-      tree.append(item);
-    });
-    nodes.push(tree);
+    nodes.push(this.drawTree(this.#rows));
     nodes.push(el("div", { role: "status" }, this.#message));
     const hadFocus = this.root.activeElement !== null;
     this.replace(...nodes);
     if (hadFocus) {
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
     }
+  }
+
+  /** Draws the rows; each row's element has its key as `data-key`, and is given to {@link wire}. */
+  protected drawTree(rows: readonly TreeRow[]): HTMLElement {
+    const model = this.model!;
+    const tree = el("ul", { role: "tree", "aria-label": model.displayName });
+    rows.forEach((row, index) => {
+      const item = el("li", {
+        role: "treeitem",
+        ...this.rowAttributes(row),
+        tabindex: row.key === this.#focused ? 0 : -1,
+        style: `padding-left: ${(row.level - 1) * 16 + 6}px`,
+      });
+      item.append(this.twisty(row),
+        row.node.kind === "object" ? objectLabel(model, row.node.object) : arrangedLabel(row.node, model.presentation));
+      this.wire(item, row, index);
+      tree.append(item);
+    });
+    return tree;
+  }
+
+  /** The attributes of a row's element that say where it is in the tree and whether it is selected and expanded. */
+  protected rowAttributes(row: TreeRow): Record<string, string | number | null> {
+    return {
+      "aria-level": row.level,
+      "aria-selected": String(row.key === this.#selectedKey),
+      "aria-expanded": row.expandable ? String(this.isExpanded(row)) : null,
+      "data-key": row.key,
+    };
+  }
+
+  /** What expands and collapses a row by the mouse, or the space for it. */
+  protected twisty(row: TreeRow): HTMLElement {
+    const twisty = el("span", { class: "twisty", "aria-hidden": "true" }, row.expandable ? (this.isExpanded(row) ? "▾" : "▸") : "");
+    twisty.addEventListener("click", (event) => {
+      event.stopPropagation();
+      this.#toggle(row);
+    });
+    twisty.addEventListener("dblclick", (event) => event.stopPropagation());
+    return twisty;
+  }
+
+  /** Makes a row's element choose and expand the row, handle its keys, open its menu, and take part in dragging. */
+  protected wire(item: HTMLElement, row: TreeRow, index: number): void {
+    item.addEventListener("click", () => this.#choose(row));
+    item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
+    item.addEventListener("keydown", (event) => this.key(event, row, index));
+    item.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      this.#choose(row);
+      this.#menu(event.clientX, event.clientY, row.node);
+    });
+    this.#dragAndDrop(item, row);
+  }
+
+  /** The key of the row that has the focus, or null for an empty tree. */
+  protected get focusedKey(): string | null {
+    return this.#focused;
+  }
+
+  protected isExpanded(row: TreeRow): boolean {
+    return this.#expanded.has(row.key);
   }
 
   /** The model's files may give other tabs: keeps showing the one shown, by its title or what it shows. */
   protected changed(change: DocumentChange): void {
     if (change === "settings" && this.#shownTab !== null) {
       const shown = this.#shownTab;
-      const tabs = this.#tabs();
+      const tabs = this.tabs();
       const titled = tabs.findIndex((tab) => tab.title === shown.title);
       const same = titled >= 0 ? titled : tabs.findIndex((tab) => tab.references.some((each) => shown.references.includes(each)));
       this.#tab = Math.max(0, same);
@@ -286,14 +330,14 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       const key = nodeKey({ kind: "object", object: selected[0] });
       if (key !== this.#selectedKey) {
         this.#selectedKey = key;
-        this.#reveal(selected[0]);
+        this.reveal(selected[0]);
       }
     }
     this.render();
   }
 
   /** Expands everything above an object, and chooses the tab that shows it, so it is visible. */
-  #reveal(object: EObject): void {
+  protected reveal(object: EObject): void {
     const model = this.model;
     if (model === null) {
       return;
@@ -312,7 +356,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       if (owner === model.root) {
         this.#expanded.add(nodeKey({ kind: "object", object: owner }));
         const reference = current.eContainmentFeature();
-        const tab = this.#tabs().findIndex((each) => each.references.some((r) => r === reference));
+        const tab = this.tabs().findIndex((each) => each.references.some((r) => r === reference));
         if (tab >= 0) {
           this.#tab = tab;
         }
@@ -350,7 +394,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       if (cut) {
         this.select([]);
       }
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
       return cut;
     });
   }
@@ -380,7 +424,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     attempt(() => {
       const pasted = model.paste(node);
       if (pasted.length > 0) {
-        this.#reveal(pasted[0]);
+        this.reveal(pasted[0]);
         this.#selectedKey = nodeKey({ kind: "object", object: pasted[0] });
         this.select(pasted.slice(0, 1));
       }
@@ -388,7 +432,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
   }
 
   /** Lets a row's objects be dragged, and objects be dropped on it. */
-  #dragAndDrop(item: HTMLElement, row: Row): void {
+  #dragAndDrop(item: HTMLElement, row: TreeRow): void {
     const model = this.model;
     if (model === null) {
       return;
@@ -458,7 +502,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       attempt(() => {
         const dropped = model.drop(decided);
         if (decided.operation !== "link" && dropped.length > 0) {
-          this.#reveal(dropped[0]);
+          this.reveal(dropped[0]);
           this.#selectedKey = nodeKey({ kind: "object", object: dropped[0] });
           this.select(dropped.slice(0, 1));
         } else {
@@ -466,7 +510,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         }
         this.status("");
         // Keys go to the tree once it has rendered again, so Undo is a key away.
-        queueMicrotask(() => this.#focusRow(this.#focused));
+        queueMicrotask(() => this.focusRow(this.#focused));
       }, (message) => this.status(message));
     });
   }
@@ -480,16 +524,16 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     }
   }
 
-  #choose(row: Row): void {
+  #choose(row: TreeRow): void {
     this.#selectedKey = row.key;
     this.#focused = row.key;
     this.#message = "";
     const objects = row.node.kind === "object" ? [row.node.object] : [];
     this.select(objects, row.node);
-    this.#focusRow(row.key);
+    this.focusRow(row.key);
   }
 
-  #toggle(row: Row): void {
+  #toggle(row: TreeRow): void {
     if (this.#expanded.has(row.key)) {
       this.#expanded.delete(row.key);
     } else {
@@ -497,10 +541,11 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     }
     this.#focused = row.key;
     this.render();
-    this.#focusRow(row.key);
+    this.focusRow(row.key);
   }
 
-  #focusRow(key: string | null): void {
+  /** Moves the focus to a row. */
+  protected focusRow(key: string | null): void {
     if (key === null) {
       return;
     }
@@ -508,14 +553,15 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     item?.focus();
   }
 
-  #key(event: KeyboardEvent, row: Row, index: number): void {
+  /** Handles a key pressed on a row. */
+  protected key(event: KeyboardEvent, row: TreeRow, index: number): void {
     const rows = this.#rows;
     const to = moveIndex(event.key, index, rows.length);
     if (to !== null) {
       event.preventDefault();
       this.#focused = rows[to].key;
       this.render();
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
       return;
     }
     switch (event.key) {
@@ -525,7 +571,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
           this.#toggle(row);
         } else if (row.expandable && rows[index + 1] !== undefined) {
           this.#focused = rows[index + 1].key;
-          this.#focusRow(this.#focused);
+          this.focusRow(this.#focused);
           this.render();
         }
         break;
@@ -538,7 +584,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
             if (rows[i].level < row.level) {
               this.#focused = rows[i].key;
               this.render();
-              this.#focusRow(this.#focused);
+              this.focusRow(this.#focused);
               break;
             }
           }
@@ -610,7 +656,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       open = false;
       menu.remove();
       if (refocus) {
-        this.#focusRow(this.#focused);
+        this.focusRow(this.#focused);
       }
     };
     const entries: { label: string; image?: string | null; reason: string | null; run: () => void }[] = [
@@ -722,7 +768,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       if (deleted) {
         this.select([]);
       }
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
     }, (e: unknown) => {
       this.#message = e instanceof Error ? e.message : String(e);
       this.render();
@@ -742,7 +788,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       if (made !== null) {
         this.select([made]);
       }
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
     }, (e: unknown) => {
       this.#message = e instanceof Error ? e.message : String(e);
       this.render();
@@ -788,7 +834,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       dialog.close();
       dialog.remove();
       this.kept.delete(dialog);
-      this.#focusRow(this.#focused);
+      this.focusRow(this.#focused);
     };
     cancel.addEventListener("click", done);
     dialog.addEventListener("cancel", (event) => {
