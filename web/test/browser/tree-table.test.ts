@@ -224,3 +224,52 @@ test("the model file's tree columns show, with their widths, and change while it
   assert.deepEqual(await grid(page).getByRole("columnheader").allTextContents(), ["Element", "Pages", "Name"]);
   assert.equal(await grid(page).getByRole("columnheader").nth(1).evaluate((th) => th.getBoundingClientRect().width), 111);
 });
+
+test("choosing a header sorts the children of each node, from the mouse or the keyboard", async () => {
+  const page = await open();
+  await row(page, "E").locator(".twisty").click();
+  const header = (name: string) => grid(page).getByRole("columnheader", { name, exact: true });
+  await header("Element").click();
+  assert.equal(await header("Element").getAttribute("aria-sort"), "ascending");
+  assert.deepEqual(await labels(page), ["Books", "E", "Emma by Austen", "Evolution", "P", "Writers", "Austen", "Darwin"]);
+  await header("Element").click();
+  assert.deepEqual(await labels(page), ["Writers", "Darwin", "Austen", "Books", "P", "E", "Evolution", "Emma by Austen"]);
+  // Groups and partitions have no pages: they tie, and keep the order that the column before gives.
+  await header("Pages").click();
+  assert.deepEqual(await labels(page), ["Writers", "Darwin", "Austen", "Books", "P", "E", "Evolution", "Emma by Austen"]);
+  await header("Pages").click();
+  assert.deepEqual(await labels(page), ["Writers", "Darwin", "Austen", "Books", "P", "E", "Emma by Austen", "Evolution"]);
+  // Down goes back to the rows, and Up from the first one reaches the headers again.
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Control+Home");
+  assert.deepEqual(await focus(page), ["Writers", "4"]);
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  assert.equal(await header("Element").getAttribute("aria-sort"), "ascending");
+  assert.equal((await labels(page))[0], "Books");
+  assert.equal(await grid(page).locator('[tabindex="0"]').count(), 1, "one stop in the tab order");
+  // The navigator's own tree isn't sorted, and nothing changed in the document.
+  await page.getByRole("tab", { name: "People" }).click();
+  assert.deepEqual(await page.getByRole("tree").getByRole("treeitem").allTextContents(), ["Austen", "Darwin"]);
+  assert.equal(await page.evaluate(() => (window as unknown as Shown).app.model!.isSaveNeeded), false);
+});
+
+test("a group or partition without an icon of its own shows a folder or a stack of rows", async () => {
+  const page = await open();
+  const icon = (label: string) => row(page, label).locator("td:first-child img").first();
+  const source = (label: string) => icon(label).getAttribute("src");
+  assert.match((await source("Writers"))!, /Library-writers\.svg$/, "its own");
+  assert.match((await source("Books"))!, /Library-books\.svg$/, "its own");
+  assert.match((await source("E"))!, /Library-books-partition\.svg$/, "its own");
+  const file = librarianText("model/library.vernacular");
+  const without = file.replace(' partitionImage="icons/Library-books-partition.svg"', "").replace(' image="icons/Library-writers.svg"', "");
+  assert.doesNotMatch(without, /Library-(writers|books-partition)\.svg/);
+  await page.evaluate((sources) => (window as unknown as { harness: { settings(s: unknown): Promise<string[]> } }).harness.settings(sources),
+    { ecore: "", vernacular: without, properties: librarianText("model/library.properties") });
+  assert.match((await source("Writers"))!, /^data:image\/svg/);
+  assert.equal(await icon("Writers").evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth > 0)), true);
+  assert.match((await source("E"))!, /^data:image\/svg/);
+  assert.equal(await icon("E").evaluate((img: HTMLImageElement) => img.decode().then(() => img.naturalWidth > 0)), true);
+  assert.notEqual(await source("E"), await source("Writers"));
+});

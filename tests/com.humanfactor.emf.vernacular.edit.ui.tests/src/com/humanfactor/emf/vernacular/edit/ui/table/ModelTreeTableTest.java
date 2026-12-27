@@ -19,8 +19,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
+import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.resource.Resource;
@@ -42,6 +44,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.humanfactor.emf.vernacular.edit.PartitionClassifier;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
@@ -273,6 +276,42 @@ class ModelTreeTableTest {
 		table.setColumns(again);
 		assertEquals(320, table.getTreeColumn(again.get(0)).getWidth());
 		assertEquals(77, table.getTreeColumn(again.get(1)).getWidth(), "the user's comes first");
+	}
+
+	@Test
+	void sortingKeepsGroupsAndPartitionsExpanded() {
+		setUp(Presentation.empty().ungroup(m.libraryWriters).group(m.libraryBooks, "Books").partition(m.libraryBooks,
+				PartitionClassifier.byFirstLetter(0)));
+		ModelTreeTable tree = tree();
+		assertEquals(List.of("Frank Herbert", "Books", "  D", "    Dune", "  E", "    Emma", "  S", "    Solaris"),
+				column(tree, "label"));
+		tree.sortBy(Column.label());
+		assertEquals(List.of("Books", "  D", "    Dune", "  E", "    Emma", "  S", "    Solaris", "Frank Herbert"),
+				column(tree, "label"));
+		// A change that moves the group's sibling past it leaves them expanded too, and a collapsed one collapsed.
+		Object partition = tree.getViewer().getTree().getItem(0).getItem(0).getData();
+		tree.getViewer().setExpandedState(partition, false);
+		domain.getCommandStack().execute(SetCommand.create(domain, herbert, m.writerName, "Arthur"));
+		assertEquals(List.of("Arthur", "Books", "  D", "  E", "    Emma", "  S", "    Solaris"),
+				column(tree, "label").stream().filter(text -> !text.isEmpty()).toList());
+	}
+
+	private static Enumerator literal(String name, int value) {
+		EEnumLiteral literal = EcoreFactory.eINSTANCE.createEEnumLiteral();
+		literal.setName(name);
+		literal.setValue(value);
+		return literal;
+	}
+
+	@Test
+	void enumerationValuesSortByTheirNumber() {
+		Column kind = Column.computed(m.book, "kind", "Kind",
+				book -> book == dune ? literal("Antique", 7) : book == emma ? literal("Zoology", 1) : null);
+		ModelTreeTable tree = new ModelTreeTable(shell, domain, factory, List.of(Column.label(), kind));
+		assertTrue(tree.compare(kind, emma, dune) < 0, "though its text comes later");
+		assertTrue(tree.compare(kind, solaris, emma) < 0, "an empty cell comes first");
+		dune.eSet(m.bookTitle, "  Zadig");
+		assertTrue(tree.compare(Column.label(), emma, dune) < 0, "spaces at the start don't count");
 	}
 
 	@Test

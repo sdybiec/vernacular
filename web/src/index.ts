@@ -37,6 +37,7 @@ export * from "./presentation.ts";
 export * from "./set-values.ts";
 export * from "./transfer.ts";
 export * from "./tree.ts";
+export * from "./sorting.ts";
 export * from "./layouts.ts";
 export * from "./initialization.ts";
 export * from "./validation.ts";

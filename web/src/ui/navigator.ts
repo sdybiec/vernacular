@@ -26,6 +26,7 @@ import {
 import { cutSelection, deleteSelection } from "./delete.ts";
 import { mayHoldOthers, pastedText, putOnClipboard, readClipboard } from "./system-clipboard.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
+import { GROUP_ICON, PARTITION_ICON } from "./icons.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
 
@@ -60,18 +61,16 @@ export function nodeKey(node: TreeNode): string {
   }
 }
 
-/** A group's or partition's label, after its icon if it has one. */
+/** A group's or partition's label, after its icon, or a folder or a stack of rows if it has none of its own. */
 export function arrangedLabel(node: GroupNode | PartitionNode, presentation: Presentation): HTMLElement {
   if (node.kind === "group") {
     const text = styledText(presentation.groupSegments(node.owner, node.reference));
-    const image = presentation.groupImageOf(node.reference);
+    const image = presentation.groupImageOf(node.reference) ?? GROUP_ICON;
     const decorations = presentation.groupDecorationsOf(node.owner, node.reference);
-    return image === null && decorations.size === 0 ? text
-      : el("span", { class: "label" }, decorations.size === 0 ? plainIcon(image!) : decoratedIcon(image, decorations), text);
+    return el("span", { class: "label" }, decorations.size === 0 ? plainIcon(image) : decoratedIcon(image, decorations), text);
   }
   const text = el("span", {}, nodeLabel(node, presentation));
-  const image = presentation.partitionImageOf(node.reference);
-  return image === null ? text : el("span", { class: "label" }, plainIcon(image), text);
+  return el("span", { class: "label" }, plainIcon(presentation.partitionImageOf(node.reference) ?? PARTITION_ICON), text);
 }
 
 export class NavigatorElement extends VernacularElement {
@@ -139,6 +138,11 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     return null;
   }
 
+  /** Puts nodes with the same parent in the order to show them in: the model's, unless overridden. */
+  protected arrange(nodes: readonly TreeNode[]): readonly TreeNode[] {
+    return nodes;
+  }
+
   /** Expands nodes, so their children show. */
   expand(...nodes: readonly TreeNode[]): void {
     nodes.forEach((node) => this.#expanded.add(nodeKey(node)));
@@ -169,14 +173,14 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       const expandable = navigator.hasChildren(node);
       rows.push({ node, key, level, expandable });
       if (expandable && this.#expanded.has(key)) {
-        for (const child of navigator.children(node)) {
+        for (const child of this.arrange(navigator.children(node))) {
           visit(child, level + 1);
         }
       }
     };
     const top = this.topNodes();
     if (top !== null) {
-      top.forEach((node) => visit(node, 1));
+      this.arrange(top).forEach((node) => visit(node, 1));
       return rows;
     }
     for (const root of navigator.roots(this.#roots())) {

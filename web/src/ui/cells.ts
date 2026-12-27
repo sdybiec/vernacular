@@ -18,7 +18,8 @@ import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwoo
 import { cellText, columnHeader, Column } from "../columns.ts";
 import type { VernacularDocument } from "../document.ts";
 import type { Field } from "../layouts.ts";
-import { el, objectLabel, severityText } from "./base.ts";
+import { SortOrder } from "../sorting.ts";
+import { el, moveIndex, objectLabel, severityText } from "./base.ts";
 
 let nextId = 1;
 
@@ -26,7 +27,10 @@ let nextId = 1;
 export const CELL_STYLE = `
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); white-space: nowrap; }
-th { font-weight: 600; background: var(--vn-header, #f5f5f7); position: sticky; top: 0; }
+th { font-weight: 600; background: var(--vn-header, #f5f5f7); position: sticky; top: 0; cursor: pointer; user-select: none; }
+th[aria-sort]::after { margin-left: 6px; font-size: 0.75em; }
+th[aria-sort="ascending"]::after { content: "▲"; content: "▲" / ""; }
+th[aria-sort="descending"]::after { content: "▼"; content: "▼" / ""; }
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
 tr[aria-selected="true"] td { background: var(--vn-selection, #dbe9fb); }
 td.editing { padding: 0; }
@@ -42,12 +46,14 @@ export interface CellHost {
   readonly root: ShadowRoot;
   /** The columns shown now, left to right. */
   columns(): readonly Column[];
+  /** The class whose columns are shown, for which the sort order is kept; null if there is none. */
+  columnsClass(): EClass | null;
   /** Makes an object's row the current one, and selects the object if it isn't all that is selected. */
   choose(object: EObject): void;
   /** Shows a message in the status line. */
   status(message: string): void;
   render(): void;
-  /** Moves the focus to the current row's cell in the current {@link Cells.column}. */
+  /** Moves the focus to the current row's cell in the current {@link Cells.column}, or its header for {@link Cells.onHeader}. */
   focusCell(): void;
 }
 
@@ -58,14 +64,20 @@ interface Editing {
   readonly field: Field;
   draft: string;
   error: string | null;
+  /** Sets the field to what its text field holds; none for a check box or a choice, which set it at once. */
+  apply?: () => void;
 }
 
 /** The cells of one element. */
 export class Cells {
   /** The column that has the focus. */
   column = 0;
+  /** Whether the focus is on the column's header rather than on a row. */
+  onHeader = false;
   readonly #host: CellHost;
   #editing: Editing | null = null;
+  /** Each class's order, as an element can show one list after another. */
+  readonly #orders = new Map<EClass, SortOrder>();
   /** Whether the element is being drawn again, when an editor losing the focus as it is removed doesn't commit. */
   #drawing = false;
   readonly #id = `vn-cells-${nextId++}`;
@@ -77,6 +89,44 @@ export class Cells {
   /** The object and column of the cell being edited, or null. */
   get editing(): { readonly object: EObject; readonly column: number } | null {
     return this.#editing;
+  }
+
+  /** The order of the rows shown now. */
+  get order(): SortOrder {
+    const type = this.#host.columnsClass();
+    if (type === null) {
+      return new SortOrder();
+    }
+    let order = this.#orders.get(type);
+    if (order === undefined) {
+      this.#orders.set(type, (order = new SortOrder()));
+    }
+    return order;
+  }
+
+  /** Sorts by a column, or reverses it, once what is being typed is committed; not if that is refused. */
+  sortBy(c: number): void {
+    const column = this.#host.columns()[c];
+    if (column === undefined) {
+      return;
+    }
+    if (this.#editing?.apply !== undefined) {
+      this.#commit(this.#editing.apply, null);
+      if (this.#editing !== null) {
+        return;
+      }
+    }
+    this.#editing = null;
+    this.column = c;
+    this.onHeader = true;
+    this.order.sortBy(column.id);
+    this.#host.render();
+    this.#host.focusCell();
+  }
+
+  /** Moves the focus to the current column's header. */
+  focusHeader(): void {
+    this.#host.root.querySelector<HTMLElement>(`th[data-column="${this.column}"]`)?.focus();
   }
 
   /** Forgets the edit, without drawing anything. */
@@ -106,18 +156,51 @@ export class Cells {
   /** The header row of `columns`; `rowType` is null in a tree-table, whose first column holds the tree. */
   header(columns: readonly Column[], rowType: EClass | null): HTMLElement {
     const head = el("tr", { role: "row" });
+    const [top] = this.order.keys;
     columns.forEach((column, c) => {
-      const th = el("th", { role: "columnheader", scope: "col" }, columnHeader(column, rowType, this.#host.model!.presentation));
+      const th = el("th", {
+        role: "columnheader",
+        scope: "col",
+        "data-column": c,
+        tabindex: this.onHeader && c === this.column ? 0 : -1,
+        "aria-sort": top?.column === column.id ? (top.ascending ? "ascending" : "descending") : null,
+      }, columnHeader(column, rowType, this.#host.model!.presentation));
+      th.addEventListener("mousedown", (event) => {
+        if (this.#editing !== null) {
+          event.preventDefault(); // the editor keeps the focus until the click, which commits it
+        }
+      });
+      th.addEventListener("click", () => this.sortBy(c));
+      th.addEventListener("keydown", (event) => this.#headerKey(event, c, columns.length));
       shape(th, column, rowType === null && c === 0);
       head.append(th);
     });
     return el("thead", {}, head);
   }
 
+  /** On a header, Enter or Space sorts, Left, Right, Home and End move between headers, and Down goes back to the rows. */
+  #headerKey(event: KeyboardEvent, c: number, count: number): void {
+    const to = moveIndex(event.key, c, count, "ArrowLeft", "ArrowRight");
+    if (event.key === "Enter" || event.key === " ") {
+      this.sortBy(c);
+    } else if (event.key === "ArrowDown") {
+      this.onHeader = false;
+      this.#host.render();
+      this.#host.focusCell();
+    } else if (to !== null) {
+      this.column = to;
+      this.#host.render();
+      this.#host.focusCell();
+    } else {
+      return;
+    }
+    event.preventDefault();
+  }
+
   /** An object's cell under a column, showing its editor while it is edited. A tree's cell stays left-aligned. */
   cell(column: Column, c: number, object: EObject, focused: boolean, tree = false): HTMLElement {
     const model = this.#host.model!;
-    const td = el("td", { role: "gridcell", tabindex: focused ? 0 : -1, "data-column": c });
+    const td = el("td", { role: "gridcell", tabindex: focused && !this.onHeader ? 0 : -1, "data-column": c });
     shape(td, column, tree);
     const editing = this.#editing;
     if (editing !== null && editing.object === object && editing.column === c) {
@@ -164,6 +247,7 @@ export class Cells {
     }
     const field = model.cell(column, object)!;
     this.column = c;
+    this.onHeader = false;
     this.#host.choose(object);
     this.#editing = { object, column: c, field, draft: textOf(field), error: null };
     this.#host.render();
@@ -233,6 +317,7 @@ export class Cells {
         field.setText(input.value);
       }
     };
+    editing.apply = apply;
     input.addEventListener("keydown", (event) => this.#editorKey(event, apply));
     input.addEventListener("blur", () => {
       if (!this.#drawing && this.#editing === editing && editing.error === null) {

@@ -34,6 +34,10 @@ Table cells are edited in place: Enter, F2 or a double click edits a cell with t
 editor, Enter or Tab commits it as one undoable change, and Escape cancels. A cell that can't be
 edited says why in its tooltip and the status line.
 
+Clicking a table's or tree-table's header sorts by it, and again reverses the order, as on the desktop.
+From the keyboard, Up from the first row reaches the headers, and Enter or Space sorts. Sorting changes
+only the view: `table.sortOrder` gives or sets it from code, and `[]` is the list's own order.
+
 `<vn-tree-table>` shows everything below an object as the navigator's tree, with the columns that
 [`treeColumns`](../presentation/tables.md#tree-tables) gives and cells edited in the same way. In
 `<vn-app>`, View > Open Tree-Table opens one in a tab of its own: of what is below the selected object,
@@ -47,8 +51,7 @@ Business keys are checked as on the desktop: a [taken key](../validation.md#busi
 field in forms and the wizard and in Problems, and after an Update, or when Commit is refused, the user
 chooses which of the objects to keep.
 
-Not in the browser yet: sorting tables by their headers, transactions, and the
-CDO and EMFStore engines, which Bindery's web package doesn't have.
+Not in the browser yet: transactions, and the CDO and EMFStore engines, which Bindery's web package doesn't have.
 
 The rest of this page is the web package's own guide, from `web/README.md`.
 

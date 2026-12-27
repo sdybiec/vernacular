@@ -10,6 +10,8 @@
 package com.humanfactor.emf.vernacular.edit.ui.table;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 
@@ -271,7 +273,19 @@ public class ModelTreeTable {
 	 */
 	private void modelChanged(Notification notification) {
 		if (!viewer.getControl().isDisposed()) {
-			viewer.refresh();
+			keepingExpanded(viewer::refresh);
+		}
+	}
+
+	/**
+	 * Refreshes the tree and expands again what that collapsed: the viewer
+	 * forgets which rows are expanded below one that moves among its siblings.
+	 */
+	private void keepingExpanded(Runnable refresh) {
+		Object[] expanded = viewer.getExpandedElements();
+		refresh.run();
+		if (!new HashSet<>(Arrays.asList(viewer.getExpandedElements())).containsAll(Arrays.asList(expanded))) {
+			viewer.setExpandedElements(expanded);
 		}
 	}
 
@@ -308,6 +322,10 @@ public class ModelTreeTable {
 	}
 
 	private void applySort() {
+		keepingExpanded(this::sort);
+	}
+
+	private void sort() {
 		Tree tree = viewer.getTree();
 		if (sortOrder.isEmpty()) {
 			viewer.setComparator(null);

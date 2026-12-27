@@ -22,6 +22,7 @@ import { FindQuery } from "../../src/find.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { Navigator, nodeLabel, type TreeNode } from "../../src/navigator.ts";
 import { isEObject } from "../../src/path.ts";
+import { nodeCell, objectCell, SortOrder } from "../../src/sorting.ts";
 import { Presentation } from "../../src/presentation.ts";
 import { ModelRules, RuleRegistry, VALIDATION_SOURCE, Validator, type Problem } from "../../src/validation.ts";
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
@@ -181,12 +182,38 @@ export async function typeScriptReport(): Promise<string> {
       lines.push(columns.map((column) => cellText(column, row, presentation)).join(" | "));
     }
 
+    // The rows as sorted by each column, as their places in the list; ties keep the order of the sort before.
+    lines.push(`# Table sorted: ${presentation.nameOf(book)}`);
+    const rows = [...model.root.eGet("books") as Iterable<EObject>];
+    const tableOrder = new SortOrder();
+    for (const column of columns) {
+      for (const direction of ["up", "down"]) {
+        tableOrder.sortBy(column.id);
+        const sorted = tableOrder.sort(rows, columns, (each, row) => objectCell(each, row, presentation));
+        lines.push(`${columnHeader(column, book, presentation)} ${direction} | ${sorted.map((row) => rows.indexOf(row)).join(" ")}`);
+      }
+    }
+
     // Each column shows a row's own feature of its name, whatever the row's class.
     const treeColumns = model.columns.treeColumnsOf(model.root.eClass());
     lines.push(`# Tree-table: ${presentation.nameOf(model.root.eClass())}`);
     lines.push(treeColumns.map((column) => columnHeader(column, null, presentation)).join(" | "));
     for (const object of objects) {
       lines.push(treeColumns.map((column) => cellText(column, object, presentation)).join(" | "));
+    }
+
+    // The children of each node, from the top, as sorted by each column.
+    lines.push(`# Tree-table sorted: ${presentation.nameOf(model.root.eClass())}`);
+    const treeOrder = new SortOrder();
+    const labelsBelow = (node: TreeNode): string[] =>
+      treeOrder.sort(model.navigator.children(node), treeColumns, (each, child) => nodeCell(each, child, presentation))
+        .flatMap((child) => [nodeLabel(child, presentation), ...labelsBelow(child)]);
+    for (const column of treeColumns) {
+      for (const direction of ["up", "down"]) {
+        treeOrder.sortBy(column.id);
+        lines.push(`${columnHeader(column, null, presentation)} ${direction} | ${
+          labelsBelow({ kind: "object", object: model.root }).join("; ")}`);
+      }
     }
 
     lines.push("# Derived values");

@@ -33,7 +33,9 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
 - Cells use the property sheet's editors, and each edit is one undoable command.
 - Enter or F2 edits a cell, Tab moves to the next one, and the arrow keys move around.
 - Clicking a header sorts by that column, and clicking it again reverses the order. Ties are
-  broken by the columns sorted before.
+  broken by the columns sorted before. Empty cells come first, and numbers, dates and enumeration
+  values sort by value. Anything else sorts by its text in the order of the user's language, which
+  Java and the browser can each see a little differently, such as for a space between two words.
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 
@@ -66,7 +68,8 @@ Column.computed(BOOK, "due", "Due", book -> nextDue(book), "loans.due")
         .withEdit((book, text) -> renewCommand(book, LocalDate.parse(text, DATE)))
 ```
 
-- Sorting compares values of the same comparable type by value, and anything else by text.
+- Sorting compares enumeration values by their number, other values of the same comparable type by value,
+  and anything else by text.
 - Objects show their labels and icons, lists their items separated by commas, anything else
   its `toString`, unless `withText` says otherwise.
 - `withImage` returns anything EMF's image registry accepts.
@@ -109,7 +112,7 @@ as they do in `ModelTable`. Any change in the model refreshes the tree, and expa
 expanded.
 
 In the browser, [`<vn-tree-table>`](../application/browser.md) shows the same columns, and `<vn-app>` opens one from its View
-menu. It doesn't sort.
+menu. Both platforms sort in the same way.
 
 ## Grids
 

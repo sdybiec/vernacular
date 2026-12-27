@@ -19,6 +19,7 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnum;
@@ -441,8 +442,9 @@ final class Cells {
 	}
 
 	/**
-	 * Compares two rows by a column: values of the same comparable type by
-	 * value, anything else by text. Empty values come first.
+	 * Compares two rows by a column: enumeration values by their number and
+	 * others of the same comparable type by value, anything else by text, whose
+	 * first and last spaces don't count. Empty values come first.
 	 */
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	int compare(Column column, Object a, Object b, CellText text) {
@@ -452,11 +454,14 @@ final class Cells {
 			if (x == null || y == null) {
 				return x == y ? 0 : x == null ? -1 : 1;
 			}
+			if (x instanceof Enumerator first && y instanceof Enumerator second) {
+				return Integer.compare(first.getValue(), second.getValue());
+			}
 			if (x instanceof Comparable comparable && !(x instanceof String) && x.getClass() == y.getClass()) {
 				return comparable.compareTo(y);
 			}
 		}
-		return collator.compare(text.getText(column, a), text.getText(column, b));
+		return collator.compare(text.getText(column, a).strip(), text.getText(column, b).strip());
 	}
 
 	/** Moves a column to the front of a sort order, or reverses it if it is already there. */
