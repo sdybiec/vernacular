@@ -12,11 +12,14 @@ package com.humanfactor.emf.vernacular.workbench;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 
@@ -36,14 +39,21 @@ import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.ClassDiagrams;
+import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.DiagramLayout;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
+import com.humanfactor.emf.vernacular.model.FigureDesign;
+import com.humanfactor.emf.vernacular.model.IconDesign;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
+import com.humanfactor.emf.vernacular.model.ShapeDesign;
 import com.humanfactor.emf.vernacular.model.StyleSettings;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.workbench.design.Application;
 import com.humanfactor.emf.vernacular.workbench.design.DomainPackage;
 
@@ -164,6 +174,74 @@ public final class DiagramDesign {
 		edge.setSource(ModelPackages.nameOf(from, source));
 		edge.setReference(reference.getName());
 		return edge;
+	}
+
+	// --- new ones
+
+	/** The classes that a {@linkplain #newDiagram new diagram} can be of: those that contain something, by name. */
+	public static List<EClass> getPossibleOwners(Application application) {
+		List<EClass> owners = new ArrayList<>();
+		for (DomainPackage each : ApplicationDesign.packagesOf(application)) {
+			if (ApplicationDesign.isEditable(each.getFile())) {
+				for (EClass owner : ModelPackages.classes(each.getDescribed())) {
+					if (owner.getEPackage() == each.getDescribed() && !owner.getEAllContainments().isEmpty()) {
+						owners.add(owner);
+					}
+				}
+			}
+		}
+		owners.sort(Comparator.comparing(EClass::getName));
+		return owners;
+	}
+
+	/**
+	 * Adds a diagram of a class: its containment references as nodes, and the
+	 * references between their classes as edges. One that is derived isn't an
+	 * edge, and of two that are opposites, the one that can be changed is.
+	 *
+	 * @param owner one of the {@linkplain #getPossibleOwners possible owners}
+	 */
+	public static Command newDiagram(Application application, EClass owner) {
+		if (!getPossibleOwners(application).contains(owner)) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		Set<String> names = new HashSet<>();
+		of(application).stream().filter(each -> each.owner == owner).forEach(each -> names.add(each.getName()));
+		String name = owner.getName() + " Diagram";
+		for (int i = 2; names.contains(name); i++) {
+			name = owner.getName() + " Diagram " + i;
+		}
+		DiagramSettings made = VernacularFactory.eINSTANCE.createDiagramSettings();
+		made.setName(name);
+		DiagramDesign design = new DiagramDesign(application, owner, made, false);
+		for (EReference list : owner.getEAllContainments()) {
+			made.getNodes().add(node(list.getName()));
+		}
+		for (Optional<EdgeChoice> next = design.nextEdge(); next.isPresent(); next = design.nextEdge()) {
+			made.getEdges().add(edge(owner.getEPackage(), next.get().source(), next.get().reference()));
+		}
+		return design.change("New Diagram", at -> design.diagram);
+	}
+
+	private Optional<EdgeChoice> nextEdge() {
+		return getChoices().stream().filter(EdgeChoice.class::isInstance).map(EdgeChoice.class::cast)
+				.filter(each -> !each.reference().isDerived()).max(Comparator.comparing(each -> each.reference().isChangeable()));
+	}
+
+	/** Removes the diagram from the file. One that the model's annotations declare by the same name shows again. */
+	public Command deleteDiagram() {
+		VernacularModel file = ApplicationDesign.fileOf(application, owner.getEPackage());
+		if (!written || !ApplicationDesign.isEditable(file)) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		return new Change("Delete Diagram", () -> {
+			ClassDiagrams entry = (ClassDiagrams) diagram.eContainer();
+			entry.getDiagrams().remove(diagram);
+			if (entry.getDiagrams().isEmpty()) {
+				file.getDiagrams().remove(entry);
+			}
+			return null;
+		});
 	}
 
 	// --- what there is
@@ -331,6 +409,109 @@ public final class DiagramDesign {
 		return shown.stream().anyMatch(node -> node.isSuperTypeOf(eClass) || eClass.isSuperTypeOf(node));
 	}
 
+	// --- its palette
+
+	/** Whether the palette has a tool for a node or edge, or would if that weren't hidden. */
+	public boolean canHaveTool(EObject part) {
+		return has(part) && isTool(part, null);
+	}
+
+	/** Whether the palette has a tool for a node or edge: one that creates its objects, or connects them. */
+	public boolean hasTool(EObject part) {
+		return has(part) && isTool(part, part instanceof NodeSettings node ? node.getTool()
+				: part instanceof EdgeSettings edge ? edge.getTool() : null);
+	}
+
+	private boolean isTool(EObject part, Boolean tool) {
+		try {
+			if (part instanceof NodeSettings node && classOf(node) != null) {
+				return new NodeDefinition(ModelPath.parse(classOf(node.eContainer()), node.getPath().strip()), classOf(node), tool,
+						null, null, null, List.of(), List.of()).creationReference() != null;
+			}
+			return part instanceof EdgeSettings edge && referenceOf(edge) != null
+					&& new EdgeDefinition(classOf(edge), referenceOf(edge), tool, null, null, null, List.of()).canConnect();
+		} catch (IllegalArgumentException e) {
+			return false;
+		}
+	}
+
+	/** Hides the tool of a node or edge from the palette, or shows it again. */
+	public Command showTool(EObject part, boolean shown) {
+		if (!canHaveTool(part) || hasTool(part) == shown) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		return change(shown ? "Show Tool" : "Hide Tool", at -> {
+			EObject changed = at.apply(part);
+			// It shows by itself when it can.
+			Boolean tool = shown ? null : Boolean.FALSE;
+			if (changed instanceof NodeSettings node) {
+				node.setTool(tool);
+			} else {
+				((EdgeSettings) changed).setTool(tool);
+			}
+			return changed;
+		});
+	}
+
+	/**
+	 * Gives the tool of a node or edge an icon to design. It starts as the class's
+	 * icon with a plus, if that has a design, and otherwise as a figure alone.
+	 */
+	public Command newToolIcon(EObject part) {
+		if (!hasTool(part) || designOf(part) != null) {
+			return UnexecutableCommand.INSTANCE;
+		}
+		return change("New Tool Icon", at -> {
+			EObject changed = at.apply(part);
+			// The last color of the palette is the one that classes get last.
+			String color = ApplicationIcons.of(application).colors().keySet().stream().reduce((a, b) -> b)
+					.orElse("#808080");
+			IconDesign design = changed instanceof NodeSettings node ? iconOf(classOf(node)) : null;
+			if (design == null) {
+				design = VernacularFactory.eINSTANCE.createIconDesign();
+				FigureDesign figure = VernacularFactory.eINSTANCE.createFigureDesign();
+				figure.setFigure(changed instanceof NodeSettings ? "fontawesome/plus" : "fontawesome/arrow-right");
+				ShapeDesign shape = VernacularFactory.eINSTANCE.createShapeDesign();
+				shape.setFill(color);
+				design.setShape(shape);
+				design.setFigure(figure);
+			} else {
+				BadgeDesign plus = VernacularFactory.eINSTANCE.createBadgeDesign();
+				plus.setFigure("fontawesome/plus");
+				plus.setColor(color);
+				design.getBadges().removeIf(each -> each.getCorner() == plus.getCorner());
+				design.getBadges().add(plus);
+			}
+			changed.eSet(changed instanceof NodeSettings ? Literals.NODE_SETTINGS__TOOL_ICON
+					: Literals.EDGE_SETTINGS__TOOL_ICON, design);
+			// Saving draws the design, which mustn't replace an image that somebody made.
+			IconHolder holder = IconHolder.of(design);
+			changed.eSet(holder.image(), ApplicationIcons.of(application).newImage(holder));
+			return changed;
+		});
+	}
+
+	private static IconDesign designOf(EObject part) {
+		return part instanceof NodeSettings node ? node.getToolIcon()
+				: part instanceof EdgeSettings edge ? edge.getToolIcon() : null;
+	}
+
+	/** A copy of the design of a class's icon, or {@code null} if it has none, or one from a library. */
+	private IconDesign iconOf(EClass eClass) {
+		VernacularModel file = ApplicationDesign.fileOf(application, eClass.getEPackage());
+		if (file != null) {
+			for (ClassIcons entry : file.getIcons()) {
+				if (eClass.getName().equals(entry.getName()) && entry.getIcon() != null
+						&& entry.getIcon().getLibrary() == null) {
+					IconDesign copy = EcoreUtil.copy(entry.getIcon());
+					copy.setGenerated(false);
+					return copy;
+				}
+			}
+		}
+		return null;
+	}
+
 	// --- as it is drawn
 
 	/**
@@ -338,13 +519,20 @@ public final class DiagramDesign {
 	 * isn't the diagram drawn.
 	 *
 	 * @param drawn      the diagram that shows, read from these settings
-	 * @param definition one of its {@link NodeDefinition}s or {@link EdgeDefinition}s
+	 * @param definition one of its {@link NodeDefinition}s or {@link EdgeDefinition}s,
+	 *                   or an equal one: a figure that a change leaves as it was
+	 *                   keeps the one it had
 	 */
 	public EObject getPart(DiagramDefinition drawn, Object definition) {
-		EObject found = getPart(diagram.getNodes(), drawn.nodes(), definition);
+		EObject found = getPart(drawn, each -> each == definition);
+		return found != null ? found : getPart(drawn, each -> each.equals(definition));
+	}
+
+	private EObject getPart(DiagramDefinition drawn, Predicate<Object> wanted) {
+		EObject found = getPart(diagram.getNodes(), drawn.nodes(), wanted);
 		if (found == null && diagram.getEdges().size() == drawn.edges().size()) {
 			for (int i = 0; i < drawn.edges().size(); i++) {
-				if (drawn.edges().get(i) == definition) {
+				if (wanted.test(drawn.edges().get(i))) {
 					return diagram.getEdges().get(i);
 				}
 			}
@@ -352,13 +540,13 @@ public final class DiagramDesign {
 		return found;
 	}
 
-	private static NodeSettings getPart(List<NodeSettings> nodes, List<NodeDefinition> drawn, Object definition) {
+	private static NodeSettings getPart(List<NodeSettings> nodes, List<NodeDefinition> drawn, Predicate<Object> wanted) {
 		if (nodes.size() != drawn.size()) {
 			return null;
 		}
 		for (int i = 0; i < nodes.size(); i++) {
-			NodeSettings found = drawn.get(i) == definition ? nodes.get(i)
-					: getPart(nodes.get(i).getNodes(), drawn.get(i).nodes(), definition);
+			NodeSettings found = wanted.test(drawn.get(i)) ? nodes.get(i)
+					: getPart(nodes.get(i).getNodes(), drawn.get(i).nodes(), wanted);
 			if (found != null) {
 				return found;
 			}

@@ -745,6 +745,11 @@
         <details key="documentation" value="Nodes nested inside this one, in a compartment, with paths from its object."/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="toolLabel" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The name of the palette&apos;s tool for creating these objects; their class&apos;s name if not given."/>
+      </eAnnotations>
+    </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="toolImage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="The icon of the palette&apos;s tool for creating these objects, as a path relative to the Vernacular model file or a URI; their class&apos;s icon if not given."/>
@@ -814,6 +819,11 @@
         eType="#//StyleSettings" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="Changes to the style while a condition, read on the source object, holds; later ones win."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="toolLabel" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The name of the palette&apos;s tool for connecting nodes with this reference; the reference&apos;s name if not given."/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="toolImage" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">

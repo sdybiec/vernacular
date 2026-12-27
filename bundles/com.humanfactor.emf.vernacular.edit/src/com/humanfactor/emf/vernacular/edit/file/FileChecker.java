@@ -562,6 +562,8 @@ final class FileChecker {
 		if (settings.getTool() != null) {
 			node.tool(settings.getTool());
 		}
+		node.toolLabel(text(settings, Literals.NODE_SETTINGS__TOOL_LABEL,
+				"the name of the tool for " + quote(settings.getPath()), settings.getToolLabel()));
 		node.toolImage(optionalImage(settings, Literals.NODE_SETTINGS__TOOL_IMAGE,
 				"the image of the tool for " + quote(settings.getPath()), settings.getToolImage()));
 		at(settings, null);
@@ -582,6 +584,8 @@ final class FileChecker {
 		if (settings.getTool() != null) {
 			edge.tool(settings.getTool());
 		}
+		edge.toolLabel(text(settings, Literals.EDGE_SETTINGS__TOOL_LABEL,
+				"the name of the tool for " + quote(settings.getReference()), settings.getToolLabel()));
 		edge.toolImage(optionalImage(settings, Literals.EDGE_SETTINGS__TOOL_IMAGE,
 				"the image of the tool for " + quote(settings.getReference()), settings.getToolImage()));
 		at(settings, null);

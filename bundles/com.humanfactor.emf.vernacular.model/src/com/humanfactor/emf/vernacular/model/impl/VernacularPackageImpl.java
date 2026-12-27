@@ -2059,7 +2059,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_ToolImage() {
+	public EAttribute getNodeSettings_ToolLabel() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
@@ -2069,8 +2069,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getNodeSettings_ToolImage() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getNodeSettings_ToolIcon() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(12);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(13);
 	}
 
 	/**
@@ -2189,7 +2199,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getEdgeSettings_ToolImage() {
+	public EAttribute getEdgeSettings_ToolLabel() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(10);
 	}
 
@@ -2199,8 +2209,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getEdgeSettings_ToolImage() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getEdgeSettings_ToolIcon() {
-		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(11);
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(12);
 	}
 
 	/**
@@ -2940,6 +2960,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__BACKGROUND);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__STYLES);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__NODES);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL_LABEL);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL_IMAGE);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__TOOL_ICON);
 
@@ -2954,6 +2975,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__ARROW);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__FOREGROUND);
 		createEReference(edgeSettingsEClass, EDGE_SETTINGS__STYLES);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL_LABEL);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL_IMAGE);
 		createEReference(edgeSettingsEClass, EDGE_SETTINGS__TOOL_ICON);
 
@@ -3254,6 +3276,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getNodeSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_ToolLabel(), ecorePackage.getEString(), "toolLabel", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_ToolImage(), ecorePackage.getEString(), "toolImage", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_ToolIcon(), this.getIconDesign(), null, "toolIcon", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -3268,6 +3291,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getEdgeSettings_Arrow(), this.getArrowStyle(), "arrow", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEdgeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_ToolLabel(), ecorePackage.getEString(), "toolLabel", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_ToolImage(), ecorePackage.getEString(), "toolImage", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEdgeSettings_ToolIcon(), this.getIconDesign(), null, "toolIcon", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -4162,6 +4186,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Nodes nested inside this one, in a compartment, with paths from its object."
 		   });
 		addAnnotation
+		  (getNodeSettings_ToolLabel(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the palette\'s tool for creating these objects; their class\'s name if not given."
+		   });
+		addAnnotation
 		  (getNodeSettings_ToolImage(),
 		   source,
 		   new String[] {
@@ -4238,6 +4268,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Changes to the style while a condition, read on the source object, holds; later ones win."
+		   });
+		addAnnotation
+		  (getEdgeSettings_ToolLabel(),
+		   source,
+		   new String[] {
+			   "documentation", "The name of the palette\'s tool for connecting nodes with this reference; the reference\'s name if not given."
 		   });
 		addAnnotation
 		  (getEdgeSettings_ToolImage(),

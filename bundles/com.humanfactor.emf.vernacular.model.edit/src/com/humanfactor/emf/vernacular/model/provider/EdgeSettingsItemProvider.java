@@ -79,6 +79,7 @@ public class EdgeSettingsItemProvider
 			addLineWidthPropertyDescriptor(object);
 			addArrowPropertyDescriptor(object);
 			addForegroundPropertyDescriptor(object);
+			addToolLabelPropertyDescriptor(object);
 			addToolImagePropertyDescriptor(object);
 		}
 		return itemPropertyDescriptors;
@@ -283,6 +284,28 @@ public class EdgeSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Tool Label feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addToolLabelPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_EdgeSettings_toolLabel_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_EdgeSettings_toolLabel_feature", "_UI_EdgeSettings_type"),
+				 VernacularPackage.Literals.EDGE_SETTINGS__TOOL_LABEL,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This adds a property descriptor for the Tool Image feature.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -380,6 +403,7 @@ public class EdgeSettingsItemProvider
 			case VernacularPackage.EDGE_SETTINGS__LINE_WIDTH:
 			case VernacularPackage.EDGE_SETTINGS__ARROW:
 			case VernacularPackage.EDGE_SETTINGS__FOREGROUND:
+			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
 			case VernacularPackage.EDGE_SETTINGS__TOOL_IMAGE:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));
 				return;

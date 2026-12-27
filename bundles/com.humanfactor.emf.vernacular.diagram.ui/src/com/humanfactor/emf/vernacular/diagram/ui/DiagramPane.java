@@ -38,7 +38,11 @@ import org.eclipse.gef.MouseWheelHandler;
 import org.eclipse.gef.MouseWheelZoomHandler;
 import org.eclipse.gef.editparts.ScalableFreeformRootEditPart;
 import org.eclipse.gef.editparts.ZoomManager;
+import org.eclipse.gef.palette.PaletteEntry;
 import org.eclipse.gef.palette.PaletteRoot;
+import org.eclipse.gef.palette.ToolEntry;
+import org.eclipse.gef.requests.CreationFactory;
+import org.eclipse.gef.tools.CreationTool;
 import org.eclipse.gef.tools.DirectEditManager;
 import org.eclipse.gef.ui.actions.GEFActionConstants;
 import org.eclipse.gef.ui.actions.ZoomInAction;
@@ -397,6 +401,21 @@ public class DiagramPane {
 		return palette;
 	}
 
+	/** The control showing the palette. */
+	public PaletteViewer getPaletteViewer() {
+		return viewer.getEditDomain().getPaletteViewer();
+	}
+
+	/**
+	 * What a tool of the palette creates or connects: a node or edge of the
+	 * {@linkplain #getDiagram diagram}, or {@code null} for other tools.
+	 */
+	public static Object getDefinition(ToolEntry tool) {
+		return tool != null && tool.getToolProperty(CreationTool.PROPERTY_CREATION_FACTORY) instanceof CreationFactory factory
+				? factory.getNewObject()
+				: null;
+	}
+
 	/** The context menu. */
 	public EditorContextMenu getMenu() {
 		return contextMenu;
@@ -560,7 +579,10 @@ public class DiagramPane {
 			if (!arranged) {
 				model.locations.clear();
 			}
-			palette.setChildren(new ArrayList<>(DiagramPalette.create(now, labelFactory).getChildren()));
+			// Select stays the same: GEF goes back to it when the tool in use is gone, and can't leave one that isn't shown.
+			List<PaletteEntry> tools = new ArrayList<>(DiagramPalette.create(now, labelFactory).getChildren());
+			tools.set(0, palette.getChildren().get(0));
+			palette.setChildren(tools);
 		}
 		refresh();
 	}

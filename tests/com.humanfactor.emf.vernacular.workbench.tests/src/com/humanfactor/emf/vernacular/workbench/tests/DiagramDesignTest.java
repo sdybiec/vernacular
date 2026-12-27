@@ -48,6 +48,7 @@ import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.provider.VernacularItemProviderAdapterFactory;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
+import com.humanfactor.emf.vernacular.workbench.ApplicationIcons;
 import com.humanfactor.emf.vernacular.workbench.DiagramDesign;
 import com.humanfactor.emf.vernacular.workbench.DiagramDesign.Choice;
 import com.humanfactor.emf.vernacular.workbench.DiagramDesign.EdgeChoice;
@@ -337,5 +338,105 @@ class DiagramDesignTest {
 		assertTrue(choices(design()).contains("shelves"));
 		execute(design().delete(design().getDiagram().getNodes().get(0)));
 		assertEquals("makers | ", text(design()));
+	}
+
+	@Test
+	void aNewDiagramShowsWhatIsContainedAndTheLinesBetween() {
+		reference(store, "articles", article, true);
+		assertEquals(List.of("Shelf", "Store"), DiagramDesign.getPossibleOwners(application).stream().map(EClass::getName).toList());
+		assertFalse(DiagramDesign.newDiagram(application, maker).canExecute(), "it contains nothing");
+		EObject made = execute(DiagramDesign.newDiagram(application, store));
+		assertSame(design().getDiagram(), made);
+		assertEquals("Store Diagram", design().getName());
+		assertEquals("shelves makers articles | Maker.makes Book.sequels", text(design()));
+		read();
+		execute(DiagramDesign.newDiagram(application, store));
+		assertEquals(List.of("Store Diagram", "Store Diagram 2"),
+				DiagramDesign.of(application).stream().map(DiagramDesign::getName).toList());
+		stack.undo();
+		stack.undo();
+		assertEquals(List.of(), file.getDiagrams());
+	}
+
+	@Test
+	void aNewDiagramHasTheReferencesThatCanBeSet() {
+		reference(store, "articles", article, true);
+		((EReference) maker.getEStructuralFeature("makes")).setChangeable(false);
+		((EReference) book.getEStructuralFeature("sequels")).setDerived(true);
+		execute(DiagramDesign.newDiagram(application, store));
+		assertEquals("shelves makers articles | Article.madeBy", text(design()));
+		assertEquals(1, read().connectionTools().size());
+	}
+
+	@Test
+	void aDiagramCanBeDeleted() {
+		annotate("Map: nodes makers");
+		assertFalse(design().deleteDiagram().canExecute(), "it isn't in the file");
+		write();
+		assertEquals("shelves | ", text(design()));
+		assertNull(execute(design().deleteDiagram()));
+		assertEquals(List.of(), file.getDiagrams());
+		assertFalse(design().isWritten());
+		assertEquals("makers | ", text(design()), "the annotation's shows again");
+		stack.undo();
+		assertEquals("shelves | ", text(design()));
+	}
+
+	@Test
+	void toolsCanBeHiddenAndShown() {
+		write();
+		NodeSettings shelves = design().getDiagram().getNodes().get(0);
+		NodeSettings articles = (NodeSettings) place("shelves.articles");
+		assertFalse(design().canHaveTool(articles), "which shelf would it go in?");
+		assertFalse(design().canHaveTool(design().getDiagram()));
+		assertTrue(design().hasTool(shelves));
+		assertFalse(design().showTool(shelves, true).canExecute());
+		execute(design().showTool(shelves, false));
+		assertFalse(design().hasTool(shelves));
+		assertTrue(design().canHaveTool(shelves));
+		assertEquals(List.of(), read().creationTools());
+		assertFalse(design().newToolIcon(shelves).canExecute());
+		execute(design().showTool(shelves, true));
+		assertNull(shelves.getTool(), "as before");
+		assertEquals(1, read().creationTools().size());
+	}
+
+	@Test
+	void aToolGetsAnIconToDesign() {
+		write();
+		place("shelves.articles");
+		EdgeSettings line = (EdgeSettings) place("Book.sequels");
+		NodeSettings shelves = design().getDiagram().getNodes().get(0);
+		shelves.setToolImage("icons/drawn-by-hand.svg");
+		execute(design().newToolIcon(shelves));
+		assertEquals("icons/Store-shelves-tool.svg", shelves.getToolImage(), "it doesn't replace what somebody drew");
+		assertEquals("fontawesome/plus", shelves.getToolIcon().getFigure().getFigure());
+		assertFalse(design().newToolIcon(shelves).canExecute(), "it has one");
+		stack.undo();
+		assertEquals("icons/drawn-by-hand.svg", shelves.getToolImage());
+
+		execute(ApplicationIcons.generate(application));
+		execute(design().newToolIcon(shelves));
+		var ofClass = file.getIcons().stream().filter(each -> each.getName().equals("Shelf")).findFirst().orElseThrow().getIcon();
+		assertTrue(EcoreUtil.equals(ofClass.getFigure(), shelves.getToolIcon().getFigure()), "the class's icon");
+		assertFalse(shelves.getToolIcon().isGenerated());
+		assertEquals(List.of("fontawesome/plus"), shelves.getToolIcon().getBadges().stream().map(each -> each.getFigure()).toList());
+		execute(design().newToolIcon(line));
+		assertEquals("icons/Book-sequels-tool.svg", line.getToolImage());
+		assertEquals(List.of(), ApplicationIcons.of(application).problems(), "they can be drawn");
+	}
+
+	@Test
+	void whatAChangeLeavesAsItWasIsFoundByItsEarlierDefinition() {
+		write();
+		NodeSettings makers = (NodeSettings) place("makers");
+		place("shelves.articles");
+		EdgeSettings line = (EdgeSettings) place("Maker.makes");
+		DiagramDefinition before = read();
+		design().getDiagram().getNodes().get(0).setToolLabel("New Shelf");
+		DiagramDefinition now = read();
+		assertSame(makers, design().getPart(now, before.nodes().get(1)));
+		assertSame(line, design().getPart(now, before.edges().get(0)));
+		assertNull(design().getPart(now, before.nodes().get(0)), "that is another now");
 	}
 }

@@ -38,6 +38,7 @@ import org.eclipse.emf.ecore.EReference;
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getArrow <em>Arrow</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getForeground <em>Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getStyles <em>Styles</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolImage <em>Tool Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
@@ -294,6 +295,31 @@ public interface EdgeSettings extends EObject {
 	 * @generated
 	 */
 	EList<StyleSettings> getStyles();
+
+	/**
+	 * Returns the value of the '<em><b>Tool Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The name of the palette's tool for connecting nodes with this reference; the reference's name if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tool Label</em>' attribute.
+	 * @see #setToolLabel(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_ToolLabel()
+	 * @model
+	 * @generated
+	 */
+	String getToolLabel();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolLabel <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tool Label</em>' attribute.
+	 * @see #getToolLabel()
+	 * @generated
+	 */
+	void setToolLabel(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Tool Image</b></em>' attribute.

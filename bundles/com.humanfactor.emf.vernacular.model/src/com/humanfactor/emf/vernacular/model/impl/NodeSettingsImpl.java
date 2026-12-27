@@ -51,6 +51,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getBackground <em>Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getNodes <em>Nodes</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolImage <em>Tool Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
@@ -247,6 +248,26 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @ordered
 	 */
 	protected EList<NodeSettings> nodes;
+
+	/**
+	 * The default value of the '{@link #getToolLabel() <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String TOOL_LABEL_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getToolLabel() <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected String toolLabel = TOOL_LABEL_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getToolImage() <em>Tool Image</em>}' attribute.
@@ -533,6 +554,29 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @generated
 	 */
 	@Override
+	public String getToolLabel() {
+		return toolLabel;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setToolLabel(String newToolLabel) {
+		String oldToolLabel = toolLabel;
+		toolLabel = newToolLabel;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__TOOL_LABEL, oldToolLabel, toolLabel));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getToolImage() {
 		return toolImage;
 	}
@@ -643,6 +687,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return getStyles();
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				return getNodes();
+			case VernacularPackage.NODE_SETTINGS__TOOL_LABEL:
+				return getToolLabel();
 			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
 				return getToolImage();
 			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
@@ -695,6 +741,9 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				getNodes().clear();
 				getNodes().addAll((Collection<? extends NodeSettings>)newValue);
 				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_LABEL:
+				setToolLabel((String)newValue);
+				return;
 			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
 				setToolImage((String)newValue);
 				return;
@@ -746,6 +795,9 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				getNodes().clear();
 				return;
+			case VernacularPackage.NODE_SETTINGS__TOOL_LABEL:
+				setToolLabel(TOOL_LABEL_EDEFAULT);
+				return;
 			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
 				setToolImage(TOOL_IMAGE_EDEFAULT);
 				return;
@@ -786,6 +838,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return styles != null && !styles.isEmpty();
 			case VernacularPackage.NODE_SETTINGS__NODES:
 				return nodes != null && !nodes.isEmpty();
+			case VernacularPackage.NODE_SETTINGS__TOOL_LABEL:
+				return TOOL_LABEL_EDEFAULT == null ? toolLabel != null : !TOOL_LABEL_EDEFAULT.equals(toolLabel);
 			case VernacularPackage.NODE_SETTINGS__TOOL_IMAGE:
 				return TOOL_IMAGE_EDEFAULT == null ? toolImage != null : !TOOL_IMAGE_EDEFAULT.equals(toolImage);
 			case VernacularPackage.NODE_SETTINGS__TOOL_ICON:
@@ -820,6 +874,8 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 		result.append(foreground);
 		result.append(", background: ");
 		result.append(background);
+		result.append(", toolLabel: ");
+		result.append(toolLabel);
 		result.append(", toolImage: ");
 		result.append(toolImage);
 		result.append(')');

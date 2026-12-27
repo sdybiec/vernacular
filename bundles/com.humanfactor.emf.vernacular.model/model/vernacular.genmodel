@@ -246,6 +246,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/background"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/styles"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/nodes"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/toolLabel"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//NodeSettings/toolImage"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//NodeSettings/toolIcon"/>
     </genClasses>
@@ -260,6 +261,7 @@
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/arrow"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/foreground"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/styles"/>
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/toolLabel"/>
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//EdgeSettings/toolImage"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//EdgeSettings/toolIcon"/>
     </genClasses>

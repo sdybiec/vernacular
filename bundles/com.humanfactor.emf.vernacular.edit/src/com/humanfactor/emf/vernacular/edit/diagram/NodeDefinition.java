@@ -32,13 +32,14 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
  *                    what the path reaches
  * @param tool        whether the palette has a tool for creating them, or
  *                    {@code null} for when it can
+ * @param toolLabel   the tool's name, or {@code null} for the class's
  * @param toolImage   the tool's icon, or {@code null} for the class's
  * @param style       their style, over {@link Style#NODE}
  * @param styles      changes to the style while conditions hold, later ones
  *                    winning
  * @param nodes       the nodes nested inside each of these, in a compartment
  */
-public record NodeDefinition(ModelPath path, EClass objectClass, Boolean tool, Object toolImage, Style style,
+public record NodeDefinition(ModelPath path, EClass objectClass, Boolean tool, String toolLabel, Object toolImage, Style style,
 		List<ConditionalStyle> styles, List<NodeDefinition> nodes) {
 
 	public NodeDefinition {

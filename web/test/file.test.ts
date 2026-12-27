@@ -301,6 +301,24 @@ test("groups, partitions, actions and diagram tools have images", async () => {
   /Book\.author: only many-valued containment references have groups and partitions to give an icon/);
 });
 
+test("diagram tools can have names of their own", async () => {
+  const ePackage = await libraryPackage();
+  const text = librarianText("model/library.vernacular")
+    .replace('<nodes path="writers"', '<nodes path="writers" toolLabel="New Writer"')
+    .replace('<edges source="Book"', '<edges source="Book" toolLabel=" Written By "');
+  const settings = await loadVernacularFiles(ePackage, librarian(text));
+  try {
+    const palette = paletteOf(settings.diagramsOf(eClass(ePackage, "Library"))[0], Presentation.fromAnnotations());
+    assert.deepEqual(palette.objects.map((tool) => tool.label), ["New Writer", "Book"]);
+    assert.deepEqual(palette.lines.map((tool) => tool.label), ["Written By"]);
+    assert.equal(palette.lines[0].description, "Connects a Book to its author");
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+  await assert.rejects(loadVernacularFiles(ePackage, librarian(text.replace('"New Writer"', '"%"'))),
+    /the name of the tool for 'writers': '%' names no key/);
+});
+
 test("groups have label templates and decorators, and mistakes in them are reported", async () => {
   const ePackage = await libraryPackage();
   const file = (label: string, condition: string) => librarian(librarianText("model/library.vernacular")

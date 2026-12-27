@@ -152,6 +152,7 @@
         <fields feature="path"/>
         <fields feature="typeTarget" label="Only of class"/>
         <fields feature="tool"/>
+        <fields feature="toolLabel"/>
         <fields feature="toolImage"/>
         <fields feature="shape"/>
         <fields feature="width"/>
@@ -173,6 +174,7 @@
         <fields feature="sourceTarget" label="From"/>
         <fields feature="referenceTarget" label="Reference"/>
         <fields feature="tool"/>
+        <fields feature="toolLabel"/>
         <fields feature="toolImage"/>
         <fields feature="lineStyle"/>
         <fields feature="lineWidth"/>

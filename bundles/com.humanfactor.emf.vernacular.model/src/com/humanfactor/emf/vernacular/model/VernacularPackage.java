@@ -2327,13 +2327,22 @@ public interface VernacularPackage extends EPackage {
 	int NODE_SETTINGS__NODES = 10;
 
 	/**
+	 * The feature id for the '<em><b>Tool Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__TOOL_LABEL = 11;
+
+	/**
 	 * The feature id for the '<em><b>Tool Image</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL_IMAGE = 11;
+	int NODE_SETTINGS__TOOL_IMAGE = 12;
 
 	/**
 	 * The feature id for the '<em><b>Tool Icon</b></em>' containment reference.
@@ -2342,7 +2351,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL_ICON = 12;
+	int NODE_SETTINGS__TOOL_ICON = 13;
 
 	/**
 	 * The number of structural features of the '<em>Node Settings</em>' class.
@@ -2351,7 +2360,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS_FEATURE_COUNT = 13;
+	int NODE_SETTINGS_FEATURE_COUNT = 14;
 
 	/**
 	 * The number of operations of the '<em>Node Settings</em>' class.
@@ -2463,13 +2472,22 @@ public interface VernacularPackage extends EPackage {
 	int EDGE_SETTINGS__STYLES = 9;
 
 	/**
+	 * The feature id for the '<em><b>Tool Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__TOOL_LABEL = 10;
+
+	/**
 	 * The feature id for the '<em><b>Tool Image</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL_IMAGE = 10;
+	int EDGE_SETTINGS__TOOL_IMAGE = 11;
 
 	/**
 	 * The feature id for the '<em><b>Tool Icon</b></em>' containment reference.
@@ -2478,7 +2496,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL_ICON = 11;
+	int EDGE_SETTINGS__TOOL_ICON = 12;
 
 	/**
 	 * The number of structural features of the '<em>Edge Settings</em>' class.
@@ -2487,7 +2505,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS_FEATURE_COUNT = 12;
+	int EDGE_SETTINGS_FEATURE_COUNT = 13;
 
 	/**
 	 * The number of operations of the '<em>Edge Settings</em>' class.
@@ -4803,6 +4821,17 @@ public interface VernacularPackage extends EPackage {
 	EReference getNodeSettings_Nodes();
 
 	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolLabel <em>Tool Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tool Label</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.NodeSettings#getToolLabel()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_ToolLabel();
+
+	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolImage <em>Tool Image</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -4943,6 +4972,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getEdgeSettings_Styles();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolLabel <em>Tool Label</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Tool Label</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EdgeSettings#getToolLabel()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_ToolLabel();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolImage <em>Tool Image</em>}'.
@@ -6853,6 +6893,14 @@ public interface VernacularPackage extends EPackage {
 		EReference NODE_SETTINGS__NODES = eINSTANCE.getNodeSettings_Nodes();
 
 		/**
+		 * The meta object literal for the '<em><b>Tool Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__TOOL_LABEL = eINSTANCE.getNodeSettings_ToolLabel();
+
+		/**
 		 * The meta object literal for the '<em><b>Tool Image</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -6957,6 +7005,14 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference EDGE_SETTINGS__STYLES = eINSTANCE.getEdgeSettings_Styles();
+
+		/**
+		 * The meta object literal for the '<em><b>Tool Label</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__TOOL_LABEL = eINSTANCE.getEdgeSettings_ToolLabel();
 
 		/**
 		 * The meta object literal for the '<em><b>Tool Image</b></em>' attribute feature.

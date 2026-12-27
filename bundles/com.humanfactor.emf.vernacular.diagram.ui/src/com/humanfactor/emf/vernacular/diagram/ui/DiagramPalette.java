@@ -35,8 +35,8 @@ import com.humanfactor.emf.vernacular.edit.ui.MenuImages;
 /**
  * A diagram's palette: the selection and marquee tools, an Objects drawer with
  * a tool for each node whose objects can be created, and a Lines drawer with a
- * tool for each edge that can connect nodes. Tools are named and shown with the
- * classes' and references' display names and icons.
+ * tool for each edge that can connect nodes. A tool has the name and icon that the
+ * diagram gives it, or else its class's or reference's.
  */
 final class DiagramPalette {
 
@@ -67,7 +67,7 @@ final class DiagramPalette {
 				String owner = DisplayNames.name(reference.getEContainingClass());
 				ImageDescriptor icon = node.toolImage() != null ? MenuImages.descriptor(node.toolImage())
 						: icon(labels, eClass);
-				drawer.add(new CreationToolEntry(repeated ? name + " in " + owner : name,
+				drawer.add(new CreationToolEntry(node.toolLabel() != null ? node.toolLabel() : repeated ? name + " in " + owner : name,
 						"Creates " + article(name) + " in " + article(owner) + "'s "
 								+ DisplayNames.name(reference).toLowerCase(),
 						factory(node), icon, icon));
@@ -83,7 +83,7 @@ final class DiagramPalette {
 				boolean repeated = edges.stream()
 						.filter(other -> DisplayNames.name(other.reference()).equals(reference)).count() > 1;
 				ImageDescriptor icon = MenuImages.descriptor(edge.toolImage());
-				drawer.add(new ConnectionCreationToolEntry(repeated ? source + " " + reference : reference,
+				drawer.add(new ConnectionCreationToolEntry(edge.toolLabel() != null ? edge.toolLabel() : repeated ? source + " " + reference : reference,
 						"Connects " + article(source) + " to its "
 								+ reference.toLowerCase(),
 						factory(edge), icon, icon));

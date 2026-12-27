@@ -52,6 +52,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getArrow <em>Arrow</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getForeground <em>Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getStyles <em>Styles</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getToolImage <em>Tool Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
@@ -228,6 +229,26 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @ordered
 	 */
 	protected EList<StyleSettings> styles;
+
+	/**
+	 * The default value of the '{@link #getToolLabel() <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String TOOL_LABEL_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getToolLabel() <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getToolLabel()
+	 * @generated
+	 * @ordered
+	 */
+	protected String toolLabel = TOOL_LABEL_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getToolImage() <em>Tool Image</em>}' attribute.
@@ -498,6 +519,29 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @generated
 	 */
 	@Override
+	public String getToolLabel() {
+		return toolLabel;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setToolLabel(String newToolLabel) {
+		String oldToolLabel = toolLabel;
+		toolLabel = newToolLabel;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.EDGE_SETTINGS__TOOL_LABEL, oldToolLabel, toolLabel));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getToolImage() {
 		return toolImage;
 	}
@@ -604,6 +648,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 				return getForeground();
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				return getStyles();
+			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
+				return getToolLabel();
 			case VernacularPackage.EDGE_SETTINGS__TOOL_IMAGE:
 				return getToolImage();
 			case VernacularPackage.EDGE_SETTINGS__TOOL_ICON:
@@ -651,6 +697,9 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				getStyles().clear();
 				getStyles().addAll((Collection<? extends StyleSettings>)newValue);
+				return;
+			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
+				setToolLabel((String)newValue);
 				return;
 			case VernacularPackage.EDGE_SETTINGS__TOOL_IMAGE:
 				setToolImage((String)newValue);
@@ -700,6 +749,9 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				getStyles().clear();
 				return;
+			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
+				setToolLabel(TOOL_LABEL_EDEFAULT);
+				return;
 			case VernacularPackage.EDGE_SETTINGS__TOOL_IMAGE:
 				setToolImage(TOOL_IMAGE_EDEFAULT);
 				return;
@@ -738,6 +790,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 				return FOREGROUND_EDEFAULT == null ? foreground != null : !FOREGROUND_EDEFAULT.equals(foreground);
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				return styles != null && !styles.isEmpty();
+			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
+				return TOOL_LABEL_EDEFAULT == null ? toolLabel != null : !TOOL_LABEL_EDEFAULT.equals(toolLabel);
 			case VernacularPackage.EDGE_SETTINGS__TOOL_IMAGE:
 				return TOOL_IMAGE_EDEFAULT == null ? toolImage != null : !TOOL_IMAGE_EDEFAULT.equals(toolImage);
 			case VernacularPackage.EDGE_SETTINGS__TOOL_ICON:
@@ -770,6 +824,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 		result.append(arrow);
 		result.append(", foreground: ");
 		result.append(foreground);
+		result.append(", toolLabel: ");
+		result.append(toolLabel);
 		result.append(", toolImage: ");
 		result.append(toolImage);
 		result.append(')');
