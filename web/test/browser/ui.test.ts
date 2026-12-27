@@ -631,6 +631,8 @@ test("Copy and Paste in the navigator add a copy as one undoable change, from th
   await tree.getByRole("treeitem", { name: "E", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await page.getByRole("menuitem", { name: "Paste" }).click();
+  // The menu's Paste reads the clipboard first, which takes the browser a moment.
+  await tree.getByRole("treeitem", { name: "Evolution" }).nth(1).waitFor();
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "Evolution", "P"]);
   await page.keyboard.press("Control+z");
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
