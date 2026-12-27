@@ -2719,6 +2719,118 @@ style by condition, and makes a second diagram. It uses menus and typing alone, 
 - **Sapwood.** Files with references into a keyed list need the fix that reads and writes their paths as EMF does. It is on Sapwood's main
   branch but not in 0.5.2, so the keys part waits for a version on npm. The rest of the stage doesn't.
 
+## History, a larger example and combining duplicates
+
+Three stages. The first closes gaps that a larger application would meet at once. The second builds that application, to
+find out what Vernacular still lacks for real use and with a lot of data. The third adds the choice that business keys left out.
+
+### Stage 39: history beyond CDO, and the browser
+
+**History on the desktop.** The History view, past versions and Compare were written for CDO models, but `ModelDocument.getHistory()`
+and what opens a past version know nothing of CDO. Bindery's Vellum and EMFStore engines keep history now, so only the views have to move:
+
+- **Where.** `HistoryView`, `HistoryComparison` and `ComparisonDialog` go from `cdo.ui` to `app.ui`, with File > History. An
+  application without a server doesn't show the command, since its documents have no history. There are no users yet, so the old
+  names aren't kept.
+- **What differs by engine.** Branches stay CDO's: New Branch from This Commit shows only for a document that has branches. A model
+  that was never shared has no history yet, and the view says so. Vellum and EMFStore list the versions up to the one the
+  local copy has, so newer ones appear after Update.
+- **Not reachable.** Each list asks the server, so without it the view keeps what it shows and says why it can't refresh.
+- **Commit comments.** Commit and Sync ask for one, as Commit on CDO does, through `Interaction.askCommitComment`.
+
+**Sorting in the browser.** Clicking a header of `vn-table` or `vn-tree-table` sorts by it, and again reverses, as on the
+desktop. A tree-table sorts the children of each node. Numbers and dates sort as values, not text, empty cells come first, and ties
+are broken by the columns sorted before. The header has `aria-sort` and is reached with the keyboard. Sorting is the
+view's own: it changes nothing in the document. The agreement report compares sorted columns on both platforms.
+
+**Group icons.** The browser shows the icon that a group declares, but nothing for one that declares none. It gets the folder that the desktop shows.
+
+**Accessibility.** The target is WCAG 2.2, level AA.
+
+- **Checked automatically.** The Chromium tests run axe-core over every view, menu and dialog, in both themes. A violation fails
+  the test. axe-core is a development dependency only (MPL-2.0), and isn't shipped.
+- **By keyboard.** A test does Librarian's main tasks without a pointer: opening, creating, editing, moving, deleting, resolving a
+  conflict and drawing a line in a diagram. What can only be dragged today gets a command.
+- **What a tool can't tell.** Whether a screen reader's words make sense needs a person. A page in the documentation lists the steps
+  to try with NVDA and VoiceOver, and says which haven't been tried.
+
+**Dark theme.** The elements take their colors from custom properties such as `--vn-text`, each with a light value written where it is
+used, in about 110 places. The values move to one sheet, with a light and a dark set. `color-scheme` follows the system, and
+`theme="light"` or `theme="dark"` on `<vn-app>` fixes it. An application that sets a property wins in both. Icons drawn from designs
+keep their colors, and the check measures their contrast on both backgrounds. A diagram's declared colors are the application's
+own, so in the dark theme a diagram keeps a light canvas unless its colors are declared for both, which is left for later.
+
+### Stage 40: a larger example
+
+Librarian is small on purpose: three classes and a few books. This example is a public library with branches, staff and loans, and about
+30,000 objects. It is designed in the workbench, as an application developer would, and what gets in the way is fixed in Vernacular.
+
+**The model** is new, based on Cambium's two library models, with a package for each bounded context, which become the navigator's tabs:
+
+| Package | Classes | What it exercises |
+|---|---|---|
+| Catalog | Work, with books and recordings, and Writer | Inheritance, 22,500 books in one list, a feature map of mixed items |
+| People | Person, Employee and Borrower | A class shared by contexts, a manager reference between employees |
+| Circulation | Branch, Copy and Loan | Dates, derived values such as overdue, rules across packages |
+
+A library contains branches, and holds the three contexts' objects. The names are settled with the model. It has generated code on
+the desktop, which Librarian doesn't, and is dynamic in the browser.
+
+**The data.** Cambium's test data has 22,565 books and 7,204 writers from Project Gutenberg's catalog. Project Gutenberg's pages offer that
+catalog for reuse but name no license for it, and other sources contradict each other, so **it doesn't go in this repository**:
+
+- **A script** converts a copy that the developer has, and makes up employees, borrowers and loans. The same seed gives the same file.
+- **Without a copy**, the script makes up the books and writers too, with the same counts and the same uneven spread: over a third of the
+  titles begin with T, mostly for "The", hundreds are used twice or more, and most writers have one book but a few have hundreds. CI uses this.
+- **The demo** on the documentation site has a small made-up library.
+
+**Speed.** Everything is measured before anything is changed, on both platforms, with the generated data:
+
+| Measured | Limit to aim for |
+|---|---|
+| Opening the document until the navigator shows | 5 seconds |
+| Expanding a list, or a partition of it | 0.5 seconds |
+| Typing in a form until every view has followed | 0.1 seconds |
+| Find through the whole document | 2 seconds |
+| Checking the whole document | 5 seconds, without blocking the window |
+
+The limits are for the machine CI runs on, and may change once there are measurements. CI fails at twice a limit, since its machines
+vary. The likely work, to be confirmed by measuring:
+
+- **Desktop.** Tables and trees make an item for every row, and refresh all of them on a change. They would make rows as they are shown,
+  and refresh only what a change touches.
+- **Browser.** Tables and trees draw every row. They would draw those in view, and still tell assistive technology how many there are.
+- **Partitions.** `firstLetter` leaves over 8,000 books under T. It could skip a leading article, by language, and split a large letter further.
+- **Validation** would go through the document in the background, a part at a time.
+
+**Finding the gaps.** Each one found is listed here with what was done, as stage 31's prototype did for the workbench. A small one is fixed in the
+pull request that met it, a large one gets its own or waits for a later stage.
+
+**Documentation.** A guide follows the design of the application from its model to both platforms, and a page gives the measured times and
+how to keep an application fast.
+
+### Stage 41: combining duplicates
+
+When two people add the same thing, neither copy may have everything. Combine is the fourth choice beside Keep All, Keep Mine and Keep
+Theirs. Bindery does the work, so its specification comes first:
+
+- **What is kept.** Theirs survives with its ID, as other users have it already. Its unset features take mine's values, and its lists
+  gain what only mine has, in mine's order. References to mine then point to it, and mine is deleted.
+- **Contained objects** move to the survivor. If its list has a key policy and both have an object with the same key, those two are a
+  duplicate of their own, decided next.
+- **Values that differ** are the user's to choose, each with mine and theirs side by side. Nothing is chosen in advance, and
+  Combine isn't done until all are decided. The key itself is taken from theirs.
+- **More than two.** Mine are combined into theirs one after another. If all are mine, the first in the list survives.
+- **One command,** so Undo takes it all back, as with the other choices.
+- **Examples** in Bindery's `keys.json` say what each case gives, and test the Java and the TypeScript alike.
+
+Vernacular shows Combine in the desktop's and the browser's dialog, with the values that differ below the objects they belong to. Names, labels and value
+editors are the application's. The agreement report compares what combining two of Librarian's books gives, and Librarian's test on
+a Vellum server has two people add the same book, each with something the other lacks.
+
+**To settle in Bindery's specification:** whether a feature that is set to its default counts as unset, and what becomes of a derived or
+unchangeable feature that differs, which can't be written.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
@@ -2800,6 +2912,9 @@ style by condition, and makes a second diagram. It uses menus and typing alone, 
 
 - **Business keys are Bindery's.** Vernacular reads Bindery's key policy, from `eKeys` and its annotation, instead of declaring
   keys of its own, so validation, forms and merges agree. A duplicate is a warning unless the model or project says otherwise.
+
+- **The large example's data isn't in the repository.** Project Gutenberg's pages name no license for its catalog, so a script
+  converts a developer's own copy, and CI uses made-up data of the same size and shape.
 
 ## Open questions
 
