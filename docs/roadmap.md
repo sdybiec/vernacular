@@ -596,7 +596,7 @@ Goal: find two objects with the same business key when people work at once, and 
 | ✅ | Key conflicts in the conflict dialog |
 | ✅ | Key policies in the rules editor, Librarian's keys, and the documentation |
 
-## Stage 37: The workbench: tables and diagrams
+## Stage 37: The workbench: tables and diagrams (done)
 
 Goal: arrange tables and diagrams where they are shown. The design is in
 [customization.md](customization.md#stage-37-tables-and-diagrams).
