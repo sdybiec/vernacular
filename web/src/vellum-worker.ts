@@ -15,6 +15,11 @@
  */
 
 import { defaultWorkerEnv, runMergeCoreWorker, type WorkerScope } from "@emf-vellum/client";
+import { leaveKeysToPolicy } from "./vellum-endpoint.ts";
 
 const scope = self as unknown as WorkerScope;
-runMergeCoreWorker(scope, defaultWorkerEnv(scope));
+const env = defaultWorkerEnv(scope);
+runMergeCoreWorker(scope, {
+  ...env,
+  makeEndpoint: (baseUrl, sessionId) => leaveKeysToPolicy(env.makeEndpoint(baseUrl, sessionId)),
+});

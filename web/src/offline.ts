@@ -10,13 +10,15 @@
 
 /**
  * What a document kept on a server shows beyond a file's (docs/customization.md, Stage 27): the overlays for new,
- * changed and conflicting objects and for a document that is out of date, and the choices the conflict dialog offers,
- * as the desktop's SharedStateAdapterFactory and ConflictChoices give them.
+ * changed and conflicting objects and for a document that is out of date, and the choices the dialogs for
+ * conflicts and duplicate keys offer, as the desktop's SharedStateAdapterFactory, ConflictChoices and KeyConflictChoices
+ * give them.
  */
-import { EAttribute, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { EAttribute, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import type { Corner, Decoration } from "./decorators.ts";
-import type { Conflict, Resolution, VernacularDocument } from "./document.ts";
+import type { Conflict, KeyConflict, KeyResolution, Resolution, VernacularDocument } from "./document.ts";
 import { PASSWORD_MASK } from "./label.ts";
+import { isEObject } from "./path.ts";
 
 /** The names of Bindery's overlay and action icons (`@humanfactor/bindery-web/icons/<name>.svg`). */
 export type OfflineIcon =
@@ -176,6 +178,168 @@ export class ConflictChoices {
     }
     return row;
   }
+}
+
+/** One business key that several objects share, as the dialog lists it. */
+export interface KeyConflictRow {
+  readonly conflict: KeyConflict;
+  /** The key's values. */
+  readonly key: string;
+  /** The list the objects are in, or the document's name when the whole document is compared. */
+  readonly in: string;
+  /** My objects' labels. */
+  readonly mine: string;
+  /** The labels of those committed; empty when all are mine. */
+  readonly theirs: string;
+  /** The features in which the objects differ. */
+  readonly features: readonly ConflictFeatureRow[];
+}
+
+/** Between the values of several objects that are all mine, or all theirs. */
+const BETWEEN = " / ";
+
+/**
+ * What the duplicate keys dialog shows and what the user chose, as the desktop's KeyConflictChoices: each key that several
+ * objects share, the list they are in, what differs between mine and theirs, and whether to keep all of them, mine or
+ * theirs. Nothing is chosen to begin with, since equal keys don't prove that two objects are the same thing; one left
+ * undecided stays.
+ */
+export class KeyConflictChoices {
+  readonly rows: readonly KeyConflictRow[];
+  readonly #choices = new Map<KeyConflict, KeyResolution>();
+
+  constructor(model: VernacularDocument, conflicts: readonly KeyConflict[]) {
+    const { presentation } = model;
+    const labels = (objects: readonly EObject[]) => objects.map((each) => presentation.labelText(each)).join(BETWEEN);
+    const texts = (objects: readonly EObject[], feature: EStructuralFeature) => objects.map((each) =>
+      has(each, feature) ? conflictText(model, feature, valueOf(each, feature)) : "").join(BETWEEN);
+    this.rows = conflicts.map((conflict) => ({
+      conflict,
+      key: conflict.keys.map((key, i) => conflictText(model, key, conflict.values[i])).join(", "),
+      in: conflict.owner === null ? model.displayName
+        : `${presentation.labelText(conflict.owner)}, ${presentation.nameOf(conflict.reference)}`,
+      mine: labels(conflict.mine),
+      theirs: labels(conflict.theirs),
+      features: differing([...conflict.mine, ...conflict.theirs]).map((feature) => ({
+        feature,
+        name: presentation.nameOf(feature),
+        mine: texts(conflict.mine, feature),
+        theirs: texts(conflict.theirs, feature),
+      })),
+    }));
+  }
+
+  /** What the user chose for a duplicate, or null while it is undecided. */
+  choice(row: KeyConflictRow): KeyResolution | null {
+    return this.#choices.get(row.conflict) ?? null;
+  }
+
+  /**
+   * Whether a choice would work. Keeping all doesn't where the key policy rejects duplicates; keeping mine or theirs
+   * doesn't where all of the objects are mine, or where the one to keep is inside one that would be deleted.
+   */
+  canChoose({ conflict }: KeyConflictRow, resolution: KeyResolution): boolean {
+    if (resolution === "KEEP_ALL") {
+      return !conflict.rejected;
+    }
+    if (conflict.theirs.length === 0) {
+      return false;
+    }
+    const [kept, dropped] = resolution === "KEEP_MINE" ? [conflict.mine, conflict.theirs] : [conflict.theirs, conflict.mine];
+    return !conflict.reference.containment || !dropped.some((each) => contains(each, kept[0]));
+  }
+
+  /**
+   * Chooses what to keep; null leaves it undecided.
+   * @throws Error where {@link canChoose} says no
+   */
+  choose(row: KeyConflictRow, resolution: KeyResolution | null): void {
+    if (resolution === null) {
+      this.#choices.delete(row.conflict);
+      return;
+    }
+    if (!this.canChoose(row, resolution)) {
+      throw new Error(`${resolution} isn't possible for ${row.key}`);
+    }
+    this.#choices.set(row.conflict, resolution);
+  }
+
+  /** What each choice would do to a duplicate, and why one can't be made. */
+  note(row: KeyConflictRow): string {
+    const { conflict } = row;
+    const mine = this.canChoose(row, "KEEP_MINE");
+    const theirs = this.canChoose(row, "KEEP_THEIRS");
+    const notes: string[] = [];
+    if (conflict.theirs.length === 0) {
+      notes.push("All of them are yours.");
+    }
+    if (conflict.rejected) {
+      notes.push("They can't be committed with the same key.");
+    }
+    if (mine || theirs) {
+      const keep = mine && theirs ? "Mine or Theirs" : mine ? "Mine" : "Theirs";
+      notes.push(conflict.reference.containment
+        ? `Keeping ${keep} deletes the others with everything in them. References to them will point to the one kept.`
+        : `Keeping ${keep} takes the others out of this list. They stay in the document.`);
+    } else {
+      notes.push(conflict.rejected ? "Cancel, and give one of them another key."
+        : "Keep them all, or cancel and give one of them another key.");
+    }
+    if ((mine && conflict.mine.length > 1) || (theirs && conflict.theirs.length > 1)) {
+      notes.push("Where several are on the side you keep, they still share the key.");
+    }
+    if (conflict.theirs.length > 0 && !(mine && theirs)) {
+      notes.push("One of them is inside another, which can't be deleted without it.");
+    }
+    return notes.join(" ");
+  }
+
+  /** The choices made, to hand to the document's `resolveKeys`. */
+  choices(): ReadonlyMap<KeyConflict, KeyResolution> {
+    return new Map(this.#choices);
+  }
+}
+
+function has(object: EObject, feature: EStructuralFeature): boolean {
+  return object.eClass().eAllStructuralFeatures.includes(feature);
+}
+
+function valueOf(object: EObject, feature: EStructuralFeature): unknown {
+  const value = object.eGet(feature);
+  return feature.many ? [...(value as Iterable<unknown>)] : value ?? null;
+}
+
+function contains(ancestor: EObject, object: EObject): boolean {
+  for (let up: EObject | null = object; up !== null; up = up.eContainer()) {
+    if (up === ancestor) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** The stored features whose values aren't the same in all the objects, contained ones compared by content. */
+function differing(objects: readonly EObject[]): EStructuralFeature[] {
+  const features = new Set(objects.flatMap((each) => each.eClass().eAllStructuralFeatures));
+  return [...features].filter((feature) => !isUnstored(feature)
+    && !objects.every((each) => has(each, feature) && has(objects[0], feature)
+      && isSameValue(valueOf(objects[0], feature), valueOf(each, feature), feature)));
+}
+
+/** Whether files don't keep a feature: it is worked out, or says what the object is in. */
+function isUnstored(feature: EStructuralFeature): boolean {
+  return feature.derived || feature.transient || (feature instanceof EReference && (feature.eOpposite?.containment ?? false));
+}
+
+function isSameValue(one: unknown, other: unknown, feature: EStructuralFeature): boolean {
+  if (Array.isArray(one) && Array.isArray(other)) {
+    return one.length === other.length && one.every((each, i) => isSameValue(each, other[i], feature));
+  }
+  if (feature instanceof EReference && feature.containment && isEObject(one) && isEObject(other)) {
+    return one === other || (one.eClass() === other.eClass() && one.eClass().eAllStructuralFeatures.every((each) =>
+      isUnstored(each) || isSameValue(valueOf(one, each), valueOf(other, each), each)));
+  }
+  return one === other || (one instanceof Date && other instanceof Date && one.getTime() === other.getTime());
 }
 
 /**

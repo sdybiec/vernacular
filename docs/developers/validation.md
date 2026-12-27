@@ -141,7 +141,15 @@ document.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS, keys); // be
 
 Without a document, use `validator.setKeyPolicies` and, for keys with `document` scope, `validator.setDocument`. A tracker you
 make yourself also needs `tracker.setComparedAcross(validator::comparesAcrossDocument)` for those; `EditorValidation` does both.
-The browser doesn't check keys yet.
+
+In the browser, give the document the settings, for its problems, forms, wizard and engine alike:
+
+```ts
+const books = library.getEStructuralFeature("books");
+const document = await VernacularDocument.open(engines, uri, {
+  keySettings: (reference) => reference === books ? { onDuplicate: "reject" } : null,
+});
+```
 
 ## Quick fixes
 

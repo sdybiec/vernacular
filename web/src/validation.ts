@@ -24,10 +24,14 @@ import {
   type EObject,
   type EStructuralFeature,
 } from "@emf-sapwood/core";
-import { Diagnostician, ValidatorRegistry, type Diagnostic } from "@emf-sapwood/validation";
+import {
+  Diagnostician, ECORE_DIAGNOSTIC_SOURCE, EObjectDiagnosticCode, ValidatorRegistry, type Diagnostic,
+} from "@emf-sapwood/validation";
+import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
 import { items } from "./annotations.ts";
 import { Condition } from "./condition.ts";
+import { KeyProblems, replacesStructuralCheck } from "./keys.ts";
 import { isEObject } from "./path.ts";
 import { humanize } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
@@ -53,7 +57,7 @@ export interface Problem {
   readonly message: string;
   readonly object: EObject;
   readonly feature: EStructuralFeature | null;
-  /** The rule's ID, or null for Sapwood's structural checks. */
+  /** The rule's ID, or for a business key its list's (`library.Library.books.key`); null for Sapwood's structural checks. */
   readonly rule: string | null;
 }
 
@@ -78,6 +82,11 @@ export interface Rule {
   readonly category: string;
   readonly description: string;
   check(object: EObject, reporter: Reporter): void;
+  /**
+   * Whether the rule finds objects of a list that have the same values of these attributes, so a business key's problem
+   * about the same objects isn't shown as well. It doesn't if absent.
+   */
+  checksKey?(reference: EReference, keys: readonly EAttribute[]): boolean;
 }
 
 export const Rule = {
@@ -204,7 +213,7 @@ export const Rules = {
       ? key
       : (element: EObject) => (element.eClass().eAllStructuralFeatures.includes(key) ? element.eGet(key) : null);
     const pattern = message ?? "{0}: ''{1}'' is used {2} times; it must be unique.";
-    return Rule.of(id, "Uniqueness", `Requires ${reference.name} to have unique keys.`, (object, reporter) => {
+    const rule = Rule.of(id, "Uniqueness", `Requires ${reference.name} to have unique keys.`, (object, reporter) => {
       const counts = new Map<unknown, number>();
       for (const value of values(object, reference)) {
         if (isEObject(value)) {
@@ -220,6 +229,7 @@ export const Rules = {
         }
       });
     });
+    return { ...rule, checksKey: (list, keys) => list === reference && keys.length === 1 && keys[0] === key };
   },
 
   /**
@@ -571,17 +581,24 @@ export interface ValidatorOptions {
   readonly presentation?: Presentation;
   /** Whether Sapwood's structural checks run: multiplicities, proxies, opposites, IDs and keys. On by default. */
   readonly structural?: boolean;
+  /**
+   * What business keys objects have, checked with the structural checks and in place of Sapwood's own check of `eKeys`; by
+   * default as the model says. A document with `keySettings` uses its own.
+   */
+  readonly keyPolicies?: EDocumentKeyPolicies;
 }
 
 /** Checks an object and everything it contains. */
 export class Validator {
   readonly rules: RuleRegistry;
   readonly presentation: Presentation;
+  readonly keyPolicies: EDocumentKeyPolicies;
   readonly #structural: boolean;
 
   constructor(options: ValidatorOptions = {}) {
     this.rules = options.rules ?? new RuleRegistry();
     this.presentation = options.presentation ?? Presentation.fromAnnotations();
+    this.keyPolicies = options.keyPolicies ?? new EDocumentKeyPolicies();
     this.#structural = options.structural ?? true;
   }
 
@@ -590,12 +607,17 @@ export class Validator {
     return new Validator({ ...options, rules: ModelRules.registry(...packages) });
   }
 
-  /** The problems of an object and every object it contains. */
-  async validate(root: EObject): Promise<Problem[]> {
+  /**
+   * The problems of an object and every object it contains.
+   * @param keyPolicies the business keys to check, if not the validator's own
+   */
+  async validate(root: EObject, keyPolicies: EDocumentKeyPolicies = this.keyPolicies): Promise<Problem[]> {
     const problems: Problem[] = [];
     if (this.#structural) {
       const diagnostic = await new Diagnostician(new ValidatorRegistry()).validate(root);
-      collectDiagnostics(diagnostic, problems);
+      collectDiagnostics(diagnostic, keyPolicies, problems);
+      problems.push(...new KeyProblems(keyPolicies, this.presentation, (eClass) => this.rules.rulesFor(eClass),
+        (object) => this.#objectLabel(object)).find(root));
     }
     for (const object of [root, ...root.eAllContents()]) {
       problems.push(...this.check(object));
@@ -615,10 +637,7 @@ export class Validator {
         report: (severity, message, feature = null) =>
           problems.push({ severity, message, object, feature: feature ?? null, rule: rule.id }),
         label: (feature) => this.presentation.nameOf(feature),
-        objectLabel: (other) => {
-          const label = this.presentation.labelText(other);
-          return label.trim() === "" ? humanize(other.eClass().name ?? "") : label; // as the desktop's messages
-        },
+        objectLabel: (other) => this.#objectLabel(other),
       };
       try {
         rule.check(object, reporter);
@@ -634,12 +653,20 @@ export class Validator {
     }
     return problems;
   }
+
+  /** An object's label, or its class's name if that is blank, as in the desktop's messages. */
+  #objectLabel(object: EObject): string {
+    const label = this.presentation.labelText(object);
+    return label.trim() === "" ? humanize(object.eClass().name ?? "") : label;
+  }
 }
 
-function collectDiagnostics(diagnostic: Diagnostic, into: Problem[]): void {
+function collectDiagnostics(diagnostic: Diagnostic, keyPolicies: EDocumentKeyPolicies, into: Problem[]): void {
   for (const child of diagnostic.children) {
     const [object, feature] = child.data;
-    if (child.severity !== "ok" && child.severity !== "cancel" && isEObject(object)) {
+    const replaced = child.source === ECORE_DIAGNOSTIC_SOURCE && child.code === EObjectDiagnosticCode.KEY_NOT_UNIQUE
+      && feature instanceof EReference && replacesStructuralCheck(keyPolicies, feature);
+    if (child.severity !== "ok" && child.severity !== "cancel" && isEObject(object) && !replaced) {
       into.push({
         severity: child.severity,
         message: child.message,
@@ -648,7 +675,7 @@ function collectDiagnostics(diagnostic: Diagnostic, into: Problem[]): void {
         rule: null,
       });
     }
-    collectDiagnostics(child, into);
+    collectDiagnostics(child, keyPolicies, into);
   }
 }
 
@@ -659,20 +686,23 @@ function collectDiagnostics(diagnostic: Diagnostic, into: Problem[]): void {
  */
 export class ProblemTracker {
   readonly validator: Validator;
+  /** The business keys it checks. */
+  readonly keyPolicies: EDocumentKeyPolicies;
   #problems: Problem[] = [];
   #byObject = new Map<EObject, Problem[]>();
   #rolledUp = new Map<EObject, Severity>();
   readonly #listeners = new Set<(tracker: ProblemTracker) => void>();
 
-  constructor(validator: Validator) {
+  constructor(validator: Validator, keyPolicies: EDocumentKeyPolicies = validator.keyPolicies) {
     this.validator = validator;
+    this.keyPolicies = keyPolicies;
   }
 
   /** Validates the roots and everything they contain, replacing what was found before. */
   async validate(...roots: EObject[]): Promise<readonly Problem[]> {
     const found: Problem[] = [];
     for (const root of roots) {
-      found.push(...await this.validator.validate(root));
+      found.push(...await this.validator.validate(root, this.keyPolicies));
     }
     this.#set(found);
     return this.#problems;

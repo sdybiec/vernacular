@@ -6,7 +6,7 @@ Writer |  | - | -
 Book | Emma by Jane Austen | Emma by Jane Austen, ISBN 9780141439587 (Fiction) | -
 Book | Persuasion by Jane Austen | Persuasion by Jane Austen, ISBN 123 (Fiction) | -
 Book | On the Origin of Species by Charles Darwin | On the Origin of Species by Charles Darwin, ISBN 9780451529060 (Science and nature) | -
-Book | Pride and Prejudice by Jane Austen | Pride and Prejudice by Jane Austen (Fiction) | -
+Book | Pride and Prejudice by Jane Austen | Pride and Prejudice by Jane Austen, ISBN  9780141439587 (Fiction) | -
 Book | Anonymous | Anonymous (History) | bottomRight no-author.svg
 Book | Anonymous | Anonymous (Biography) | bottomRight no-author.svg
 Book |  |  (Fiction) | bottomRight no-author.svg
@@ -35,7 +35,7 @@ Book | ISBN | Pages | Category | Author
 Emma by Jane Austen | 9780141439587 | 474 | Fiction | Jane Austen
 Persuasion by Jane Austen | 123 | 0 | Fiction | Jane Austen
 On the Origin of Species by Charles Darwin | 9780451529060 | 20000 | Science and nature | Charles Darwin
-Pride and Prejudice by Jane Austen |  | 0 | Fiction | Jane Austen
+Pride and Prejudice by Jane Austen |  9780141439587 | 0 | Fiction | Jane Austen
 Anonymous |  | 0 | History | 
 Anonymous |  | 0 | Biography | 
  |  | 12 | Fiction | 
@@ -58,11 +58,21 @@ Book |  | author | (none), Jane Austen, Charles Darwin,
 Library | Library: name
 Writer | Writer: name
 Book | Book: title, isbn | Details: pages, category, author, author.bookCount
+# Keys
+Emma by Jane Austen | isbn | ISBN '9780141439587' is already used by another Book.
+Pride and Prejudice by Jane Austen | isbn | ISBN ' 9780141439587' is already used by another Book.
+new Book with ISBN '9780141439587' | ISBN '9780141439587' is already used by another Book. | can be added
+new Book with ISBN '123' | ISBN '123' is already used by another Book. | can be added
+new Book with ISBN '9780451529060' | ISBN '9780451529060' is already used by another Book. | can be added
+new Book with ISBN ' 9780141439587' | ISBN ' 9780141439587' is already used by another Book. | can be added
+new Book with ISBN '' | - | can be added
 # Problems
 Error | City Library | books | 2 books are titled 'Anonymous'.
+Error | City Library | books | Books: '9780141439587' is used 2 times; it must be unique.
 Error |  | name | Name must not be blank.
 Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
 Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
+Warning | Pride and Prejudice by Jane Austen | isbn | ISBN should be 13 digits.
 Warning |  | author | Choose who wrote Book, or file it under another category.
 Error |  | title | Title must not be blank.
 # Declared rules
@@ -70,6 +80,7 @@ library.Book.title.notBlank
 - Error |  | title | Title must not be blank.
 library.Book.isbn.pattern
 - Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
+- Warning | Pride and Prejudice by Jane Austen | isbn | ISBN should be 13 digits.
 library.Book.pages.range
 - Warning | Persuasion by Jane Austen | pages | Pages: 0 is not from 10 to 1,000.
 - Warning | On the Origin of Species by Charles Darwin | pages | Pages: 20,000 is not from 10 to 1,000.
@@ -112,8 +123,7 @@ library.Library.stocked
 - Anonymous | Condition
 - Anonymous | Condition
 -  | Condition
-2 matches for "category = Fiction and no isbn"
-- Pride and Prejudice by Jane Austen | Condition
+1 match for "category = Fiction and no isbn"
 -  | Condition
 No matches for "overdue"
 ! The condition "overdue" doesn't apply to anything here: Condition 'overdue' for Library: Library has no feature 'overdue'
@@ -141,7 +151,7 @@ title,isbn,pages,category,author
 Emma,9780141439587,474,Fiction,Jane Austen
 Persuasion,123,,Fiction,Jane Austen
 On the Origin of Species,9780451529060,20000,Science,Charles Darwin
-Pride and Prejudice,,,Fiction,Jane Austen
+Pride and Prejudice, 9780141439587,,Fiction,Jane Austen
 Anonymous,,,History,
 Anonymous,,,Biography,
 ,,12,Fiction,

@@ -147,9 +147,41 @@ after(async () => {
   }
 });
 
+/**
+ * The library's metamodel as a server that validates projects describes it, with the books keyed by ISBN: Vellum's merge
+ * would then ask about two books with one ISBN itself. The server here only stores metamodels, so the page is answered this.
+ */
+function librarySchema(): unknown {
+  const field = (n: string, t: string, reference: boolean, up = 1, extra = {}) => ({
+    n, k: reference ? "REFERENCE" : "ATTRIBUTE", lo: 0, up, m: up !== 1, t, vk: "UNCHECKED", el: [], hd: false, un: false,
+    rt: reference ? t : null, ...extra,
+  });
+  const described = (n: string, ...f: ReturnType<typeof field>[]) => ({ n, ab: false, ct: [n], df: f.map((each) => each.n), f });
+  const list = { cn: true, uq: true };
+  return {
+    mm: "http://www.humanfactor.com/vernacular/library/2.0.0",
+    c: [
+      described("Library", field("name", "EString", false), field("writers", "Writer", true, -1, list),
+        field("books", "Book", true, -1, { ...list, ek: ["isbn"] })),
+      described("Writer", field("name", "EString", false)),
+      described("Book", field("title", "EString", false), field("isbn", "EString", false), field("pages", "EInt", false),
+        field("category", "BookCategory", false), field("author", "Writer", true)),
+    ],
+    a: [],
+  };
+}
+
+/** How often a page's worker asked the server for its project's schema. */
+let schemasAsked = 0;
+
 /** Librarian for one user, in a browser context of its own. */
 async function librarian(user: string): Promise<Page> {
   const context = await browser!.newContext({ viewport: { width: 1200, height: 800 } });
+  await context.route("**/conformanceSchema", async (route) => {
+    schemasAsked++;
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...await response.json(), schema: librarySchema() } });
+  });
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -185,6 +217,19 @@ async function retitle(page: Page, from: string, to: string): Promise<void> {
   const field = page.getByRole("textbox", { name: "Title" });
   await field.fill(to);
   await field.press("Tab");
+}
+
+/** Adds a book through New Book on the first of the Holdings tab's partitions. */
+async function addBook(page: Page, title: string, isbn: string): Promise<void> {
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.locator("vn-navigator").getByRole("treeitem").first().click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book", exact: true }).click();
+  const wizard = page.getByRole("dialog", { name: "New Book" });
+  await wizard.getByRole("textbox", { name: "Title" }).fill(title);
+  await wizard.getByRole("textbox", { name: "ISBN" }).fill(isbn);
+  await wizard.getByRole("textbox", { name: "ISBN" }).press("Tab");
+  await wizard.getByRole("button", { name: "Finish" }).click();
+  await wizard.waitFor({ state: "hidden" });
 }
 
 async function commit(page: Page, message: string): Promise<void> {
@@ -256,6 +301,22 @@ test("two users share a library through a real Vellum server: Checkout, Commit, 
   await retitle(ana, "Emma, a novel", "Ana's Emma");
   await update(ana, "Theirs");
   assert.deepEqual(await titles(ana), ["Bob's Emma", "Bob's Persuasion"]);
+
+  // Both add a book with the same ISBN: the server's merge has no conflict, but Bob is asked which to keep, and keeps his.
+  await addBook(ana, "Sanditon", "9780140431025");
+  await commit(ana, "Ana's Sanditon");
+  await addBook(bob, "Sanditon, unfinished", "9780140431025");
+  await file(bob, "Update");
+  const keys = bob.getByRole("dialog", { name: "Duplicate Keys" });
+  await keys.waitFor({ timeout: 60_000 });
+  await keys.getByRole("combobox", { name: "Keep for 9780140431025" }).selectOption("Mine");
+  await keys.getByRole("button", { name: "Resolve" }).click();
+  await said(bob, /^Resolved the conflicts/);
+  assert.deepEqual((await titles(bob)).slice(2), ["Sanditon, unfinished"]);
+  await commit(bob, "One Sanditon");
+  await update(ana);
+  assert.deepEqual((await titles(ana)).slice(2), ["Sanditon, unfinished"]);
+  assert.ok(schemasAsked > 0, "the workers knew the books' key");
 });
 
 /** The built Librarian for one user, in a browser context of its own; `vellum` names its server. */

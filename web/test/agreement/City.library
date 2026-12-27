@@ -6,7 +6,7 @@
   <books title="Emma" isbn="9780141439587" pages="474" author="//@writers.0"/>
   <books title="Persuasion" isbn="123" author="//@writers.0"/>
   <books title="On the Origin of Species" isbn="9780451529060" pages="20000" category="Science" author="//@writers.1"/>
-  <books title="Pride and Prejudice" category="Fiction" author="//@writers.0"/>
+  <books title="Pride and Prejudice" isbn=" 9780141439587" category="Fiction" author="//@writers.0"/>
   <books title="Anonymous" category="History"/>
   <books title="Anonymous" category="Biography"/>
   <books title="" pages="12"/>

@@ -18,6 +18,7 @@ import { EAttribute, EClass, EEnum, EReference } from "@emf-sapwood/core";
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
 import type { Presentation } from "../presentation.ts";
 import { attempt, el } from "./base.ts";
+import { chosen, edits, setChoices, settled } from "./update.ts";
 import { editValues } from "./values.ts";
 
 export const FIELD_STYLE = `
@@ -88,7 +89,7 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
   if (field.description !== null) {
     label.title = field.description;
   }
-  const shown = fieldEditor(field, id, presentation, options.changed);
+  const shown = edits(fieldEditor(field, id, presentation, options.changed), field);
   // A many-valued field's state belongs to its values, not to the group around them and their Edit button.
   const editor = shown.classList.contains("values") ? shown.querySelector("output")! : shown;
   if (options.message !== null) {
@@ -140,8 +141,9 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
       option.selected = choice === field.value || (choice === null && (field.value === null || field.value === undefined));
       select.append(option);
     });
+    setChoices(select, choices);
     select.addEventListener("change", () => {
-      field.setValue(choices[Number(select.value)]);
+      field.setValue(chosen(select));
       changed();
     });
     return select;
@@ -152,7 +154,9 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
     autocomplete: presentation.isPassword(feature) ? "off" : null,
   });
   input.value = presentation.isPassword(feature) ? String(field.value ?? "") : field.text;
+  settled(input);
   input.addEventListener("change", () => {
+    settled(input);
     attempt(() => field.setText(input.value), () => undefined);
     changed();
   });

@@ -16,8 +16,8 @@
  * Register the engine beside the XMI engine, with the functions it asks for, built with `@emf-vellum/client`:
  * `workspace` for a project's workspace, `metamodel` for the namespace URI the server records for a project, and,
  * optionally, `watch` for the server's version events, `history` for its versions and `content` for attachment content. A
- * {@link VernacularDocument} opened through it then offers `commit`, `update`, `sync`, `share`, `conflicts` and
- * `resolve`, and {@link VernacularDocument.checkout} checks a model out.
+ * {@link VernacularDocument} opened through it then offers `commit`, `update`, `sync`, `share`, `conflicts`,
+ * `resolve`, `keyConflicts` and `resolveKeys`, and {@link VernacularDocument.checkout} checks a model out.
  *
  * ```ts
  * engines.register(new XmiDocumentEngine());
@@ -32,10 +32,12 @@ export {
   type VellumConflict,
   type VellumDocumentEngineOptions,
   type VellumHistorySource,
+  type VellumKeyConflict,
   type VellumOptions,
   type VellumWatch,
   type VellumWorkspace,
   type VellumVersionRow,
   type VersionAnnouncement,
+  withoutKeys,
 } from "@humanfactor/bindery-web-vellum";
 export { VellumServers, type VellumServersOptions, type VellumSignIn } from "./vellum-servers.ts";

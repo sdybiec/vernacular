@@ -40,6 +40,7 @@ export * from "./tree.ts";
 export * from "./layouts.ts";
 export * from "./initialization.ts";
 export * from "./validation.ts";
+export { KeyChecks, type KeyProblem, type KeyTarget } from "./keys.ts";
 export * from "./actions.ts";
 export * from "./document.ts";
 export * from "./offline.ts";
