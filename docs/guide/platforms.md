@@ -20,7 +20,7 @@ below is current.*
 | Behavior and new-object wizards | Yes, with setting delegates, initializers and layouts | Yes; install Behavior before reading or creating objects |
 | Forms and properties | A form, a property sheet and the full set of value editors | A form, with editors for single values and a values dialog for several |
 | Tables | Editable cells, path and computed columns, tree tables and an optional grid | Editable cells, path and computed columns, and tree tables; no sorting |
-| Several values and drag and drop | Yes, with a values dialog and editing policies | Yes, with a values dialog, drag and drop in the navigator, Cut, Copy and Paste, and editing policies |
+| Several values and drag and drop | Yes, with a values dialog and editing policies | Yes, with a values dialog, drag and drop in the navigator, Cut, Copy and Paste, also between documents and browser tabs, and editing policies |
 | Find, import and export, preferences | Yes; Find on a shared CDO model runs on the server | Yes, with files the user picks and preferences in local storage |
 | Diagrams | Shown and edited, with the optional GEF Classic feature | Shown and edited: palette, lines, renaming, delete, context menus, positions and Arrange All |
 | Documents on the user's machine | Bindery's file engines | Bindery's web package, in the browser's private file system or files the user picks |

@@ -622,7 +622,8 @@ test("Copy and Paste in the navigator add a copy as one undoable change, from th
   const { names } = await holdings(page);
   const tree = page.getByRole("tree");
   await page.getByRole("menuitem", { name: "Edit" }).click();
-  assert.equal(await page.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled"), "true", "nothing has been copied");
+  assert.equal(await page.getByRole("menuitem", { name: "Paste" }).getAttribute("aria-disabled"), "false",
+    "another tab may have copied objects, which only reading the clipboard can tell");
   await page.keyboard.press("Escape");
   await tree.getByRole("treeitem", { name: "Evolution" }).click();
   await page.keyboard.press("Control+c");
@@ -630,9 +631,70 @@ test("Copy and Paste in the navigator add a copy as one undoable change, from th
   await tree.getByRole("treeitem", { name: "E", exact: true }).click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await page.getByRole("menuitem", { name: "Paste" }).click();
+  // The menu's Paste reads the clipboard first, which takes the browser a moment.
+  await tree.getByRole("treeitem", { name: "Evolution" }).nth(1).waitFor();
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "Evolution", "P"]);
   await page.keyboard.press("Control+z");
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});
+
+test("a book copied in one tab is pasted in another with Ctrl+V, saying what was left out", async () => {
+  const page = await librarianPage();
+  await holdings(page);
+  await page.getByRole("tree").getByRole("treeitem", { name: "Emma by Austen" }).click();
+  await page.keyboard.press("Control+c");
+  await page.getByRole("status").filter({ hasText: "Copied Emma" }).waitFor();
+  const other = await librarianPage({ beside: page });
+  const { names } = await holdings(other);
+  const tree = other.getByRole("tree");
+  await tree.getByRole("treeitem", { name: "E", exact: true }).click();
+  await other.keyboard.press("Control+v");
+  await other.getByRole("status").filter({ hasText: "Pasted. 1 reference to an object that wasn't copied was left out." }).waitFor();
+  assert.equal((await names()).filter((name) => name.startsWith("Emma")).length, 2);
+  await other.keyboard.press("Control+z");
+  assert.equal((await names()).filter((name) => name.startsWith("Emma")).length, 1);
+});
+
+test("Edit > Paste reads the system clipboard if the browser lets it, and says so if not", async () => {
+  const page = await librarianPage();
+  await page.context().grantPermissions(["clipboard-write"]);
+  await holdings(page);
+  await page.getByRole("tree").getByRole("treeitem", { name: "Evolution" }).click();
+  await page.keyboard.press("Control+c");
+  await page.getByRole("status").filter({ hasText: "Copied Evolution." }).waitFor();
+  const other = await librarianPage({ beside: page });
+  const { names } = await holdings(other);
+  const paste = async () => {
+    await other.getByRole("tree").getByRole("treeitem", { name: "E", exact: true }).click();
+    await other.getByRole("menuitem", { name: "Edit" }).click();
+    await other.getByRole("menuitem", { name: "Paste" }).click();
+  };
+  await paste();
+  await other.getByRole("status").filter({ hasText: "Can't paste: the browser doesn't let this page read the clipboard" }).waitFor();
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await paste();
+  await other.waitForFunction(() => (window as never as { app: { model: { canUndo: boolean } } }).app.model.canUndo);
+  assert.equal((await names()).filter((name) => name === "Evolution").length, 2);
+});
+
+test("a copy goes to another document opened in the page, though the browser refuses the clipboard", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new Error("refused"));
+    navigator.clipboard.readText = () => Promise.reject(new Error("refused"));
+  });
+  await page.evaluate(() => {
+    document.execCommand = () => false;
+  });
+  await holdings(page);
+  await page.getByRole("tree").getByRole("treeitem", { name: "Evolution" }).click();
+  await page.keyboard.press("Control+c");
+  await page.evaluate(() => (window as never as { harness: { openOther(): Promise<void> } }).harness.openOther());
+  assert.equal(await page.getByRole("treeitem").count(), 0, "with nothing in it, Paste goes into the library itself");
+  await page.getByRole("menuitem", { name: "Edit" }).click();
+  await page.getByRole("menuitem", { name: "Paste" }).click();
+  await page.waitForFunction(() => (window as never as { app: { model: { canUndo: boolean } } }).app.model.canUndo);
+  assert.equal(await bookValue(page, "Evolution", "title"), "Evolution");
 });
 
 test("Cut in the context menu deletes the object and Paste puts its copy back", async () => {

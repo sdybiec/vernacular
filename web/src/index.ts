@@ -15,6 +15,7 @@ export * from "./columns.ts";
 export * from "./condition.ts";
 export * from "./decorators.ts";
 export * from "./clipboard.ts";
+export * from "./clipboard-text.ts";
 export * from "./deletion.ts";
 export * from "./drag-and-drop.ts";
 export * from "./dependencies.ts";

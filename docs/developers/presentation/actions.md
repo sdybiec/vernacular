@@ -127,7 +127,9 @@ document.setInteraction(interaction);
   children) and sets the copy up in code. It applies wherever EMF copies: Copy, Paste and
   copying drops.
 - **Paste** refuses a paste with a reason, which leaves Paste disabled, and changes what came in
-  with one command, undone with the paste.
+  with one command, undone with the paste. In the browser, objects may also come from another
+  document or tab ([in the browser](../application/browser.md#drag-and-drop-cut-copy-and-paste));
+  the policies of the document pasted into decide in the same way.
 
 `ModelDocument.setInteraction` gives every model's editing domain the policies; the navigator
 and editors use the same `Interaction` for object actions unless they override

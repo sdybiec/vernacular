@@ -45,10 +45,12 @@ function harness(): Promise<string> {
 
 let browser: Promise<Browser> | null = null;
 
-/** A page with Librarian open in <vn-app>: on a file, or with `offline`, on a stand-in server. */
-export async function librarianPage(options: { offline?: boolean } = {}): Promise<Page> {
+/** A page with Librarian open in <vn-app>: on a file, or with `offline`, on a stand-in server; in another tab of the
+ * browser of `beside`, if given. */
+export async function librarianPage(options: { offline?: boolean; beside?: Page } = {}): Promise<Page> {
   browser ??= chromium.launch();
-  const page = await (await browser).newPage({ viewport: { width: 1200, height: 800 } });
+  const page = await (options.beside?.context()
+    ?? await (await browser).newContext({ viewport: { width: 1200, height: 800 } })).newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // Served from a routed localhost address, a secure context, so the page has crypto.subtle as a real app would.
@@ -70,7 +72,7 @@ export async function librarianPage(options: { offline?: boolean } = {}): Promis
     ecore: librarianText("model/versions/2.0.0/library.ecore"),
     vernacular: librarianText("model/library.vernacular"),
     properties: librarianText("model/library.properties"),
-  }, options] as const);
+  }, { offline: options.offline }] as const);
   if (errors.length > 0) {
     throw new Error(errors.join("\n"));
   }

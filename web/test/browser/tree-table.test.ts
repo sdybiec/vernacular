@@ -135,6 +135,8 @@ test("its menu makes and deletes objects, and Edit's commands act on the row cho
   await cell(page, "Writers", 0).click();
   await page.getByRole("menuitem", { name: "Edit" }).click();
   await page.getByRole("menuitem", { name: /^Paste/ }).click();
+  // The menu's Paste reads the clipboard first, which takes the browser a moment.
+  await grid(page).locator("tbody td:first-child", { hasText: "Darwin" }).nth(1).waitFor();
   assert.equal((await labels(page)).filter((each) => each === "Darwin").length, 2);
   await page.keyboard.press("Control+z");
   assert.equal((await labels(page)).filter((each) => each === "Darwin").length, 1);

@@ -186,4 +186,12 @@ async function showTeam(): Promise<void> {
   Object.assign(window, { club: { document: made.document, values: text } });
 }
 
-Object.assign(window, { harness: { start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });
+/** Opens a second, empty library in the same page, in place of the first. */
+async function openOther(): Promise<void> {
+  const { app, ePackage } = window as unknown as { app: AppElement; ePackage: EPackage };
+  const root = create(ePackage.getEClassifier("Library") as EClass);
+  root.eSet("name", "Branch Library");
+  await app.create("mem:/Branch.library", root);
+}
+
+Object.assign(window, { harness: { openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });
