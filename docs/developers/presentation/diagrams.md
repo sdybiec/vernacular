@@ -18,6 +18,8 @@ A diagram declares:
   where later conditions win.
 - **Layout:** tree (the default), spring, grid, radial or manual. Positions moved by hand are
   kept per user, outside the model.
+
+In Eclipse, the workbench's [diagram designer](workbench.md#the-diagram-designer) sets all of this where it is drawn.
 - **Tools:** a node whose path is a single containment reference gets a creation tool, and an
   edge whose reference can be set gets a connection tool; either can be turned off.
   `toolImage` gives a tool an [icon](icons.md#icons-and-decorators) of its own.
