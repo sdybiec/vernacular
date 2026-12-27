@@ -38,6 +38,10 @@ export {
   type VellumWorkspace,
   type VellumVersionRow,
   type VersionAnnouncement,
-  withoutKeys,
 } from "@humanfactor/bindery-web-vellum";
+/**
+ * A project's conformance schema without its lists' keys. An app that builds workspaces of its own gives them this, so
+ * Vellum's merge leaves two objects with the same key to the key policy; Vernacular's worker already does.
+ */
+export { withoutKeys } from "@humanfactor/bindery-web-vellum";
 export { VellumServers, type VellumServersOptions, type VellumSignIn } from "./vellum-servers.ts";
