@@ -31,7 +31,7 @@ import { Diagrams } from "./diagrams.ts";
 import { FieldLayout, Layouts, ObjectForm, Page, Section, type Field } from "./layouts.ts";
 import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
-import { ChangeCommand, Clipboard, copyAll, type EditingContext, type PastePlan } from "./clipboard.ts";
+import { ChangeCommand, changeRefusal, Clipboard, type EditingContext, type PastePlan } from "./clipboard.ts";
 import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand, selectionLabel } from "./deletion.ts";
 import { planDrop, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
 import { isEObject } from "./path.ts";
@@ -43,7 +43,7 @@ import { Reactions } from "./reactions.ts";
 import type { Exporter, Importer, ImportSource } from "./transfer.ts";
 import { ProblemTracker, Validator } from "./validation.ts";
 import { isComputed } from "./feature-maps.ts";
-import { withSubclasses } from "./packages.ts";
+import { packagesAround, withSubclasses } from "./packages.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
 export interface Customizations {
@@ -166,7 +166,7 @@ export class VernacularDocument {
   readonly behavior: Behavior | null;
   /** What installing the behavior said has no effect, such as a derived value of a class with generated code. */
   readonly behaviorProblems: readonly string[];
-  /** The copies Copy and Cut keep for Paste, within this document. */
+  /** The copies Copy and Cut keep for Paste, and their text for other documents. */
   readonly clipboard = new Clipboard();
   /** For a past version, the commit whose model it shows; null for the document as it is now. */
   readonly asOf: EDocumentCommit | null;
@@ -421,7 +421,16 @@ export class VernacularDocument {
 
   /** Puts copies of objects on the clipboard, made by the copy policies, for Paste. */
   copy(objects: Iterable<EObject | TreeNode>): void {
-    this.clipboard.copy(DeletionPlan.expand(objects), this.interaction);
+    this.clipboard.copy(DeletionPlan.expand(objects), this.interaction, (feature) => this.presentation.isPassword(feature));
+  }
+
+  /**
+   * Takes the system clipboard's text for Paste, such as another document's `clipboard.text`: objects of this
+   * document's model replace the copies kept here. Text that isn't objects changes nothing.
+   * @returns why its objects can't be pasted, as a phrase that completes "Can't paste: ", or null
+   */
+  receive(text: string): string | null {
+    return this.clipboard.receive(text, () => packagesAround([this.root.eClass()]));
   }
 
   /**
@@ -431,9 +440,16 @@ export class VernacularDocument {
    */
   cut(plan: DeletionPlan): void {
     const command = safeDeleteCommand(this.document.editingDomain, plan, selectionLabel("Cut", plan.selected, this.presentation));
-    const copies = copyAll(plan.selected, this.interaction);
+    // Copied first, since deleting clears references to what is deleted.
+    const cut = new Clipboard();
+    cut.copy(plan.selected, this.interaction, (feature) => this.presentation.isPassword(feature));
     this.execute(command);
-    this.clipboard.set(copies);
+    this.clipboard.take(cut);
+  }
+
+  /** Why nothing at all can be pasted into an object, or a group or partition node, now: it can't change; or null. */
+  pasteTargetRefusal(target: EObject | TreeNode): string | null {
+    return changeRefusal(this.#editing, isEObject(target) ? target : target.kind === "object" ? target.object : target.owner);
   }
 
   /** What pasting into an object, or a group or partition node, would do, without changing anything. */

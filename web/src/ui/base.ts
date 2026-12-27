@@ -315,3 +315,9 @@ export function attempt(change: () => void, report: (message: string) => void): 
     return false;
   }
 }
+
+/** Whether an event's target takes text or a choice itself, so it keeps its own Cut, Copy and Paste. */
+export function isTextField(target: EventTarget | undefined): boolean {
+  return target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
+    || (target instanceof HTMLElement && target.isContentEditable);
+}

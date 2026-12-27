@@ -28,10 +28,11 @@ import { offlineIcon, type OfflineIcon } from "../offline.ts";
 import { acceptedFiles, exportFileName } from "../transfer.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { DiagramDefinition } from "../diagrams.ts";
-import { el, moveIndex, SELECT_EVENT, STATUS_EVENT, type SelectDetail } from "./base.ts";
+import { el, isTextField, moveIndex, SELECT_EVENT, STATUS_EVENT, type SelectDetail } from "./base.ts";
 import { ComparisonElement } from "./comparison.ts";
 import { ConflictsElement } from "./conflicts.ts";
 import { deleteSelection } from "./delete.ts";
+import { pastedText } from "./system-clipboard.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
@@ -263,6 +264,13 @@ export class AppElement extends HTMLElement {
       this.openDiagram(object, diagram);
     });
     this.addEventListener("keydown", (event) => this.#shortcut(event));
+    // Ctrl+V outside the trees, which handle their own, and text fields.
+    this.addEventListener("paste", (event) => {
+      if (!this.embedded && !event.defaultPrevented && !isTextField(event.composedPath()[0]) && this.#model !== null) {
+        event.preventDefault();
+        void this.#tree.paste(pastedText(event));
+      }
+    });
   }
 
   /** Whether this shows a past version in another `<vn-app>`'s tab, whose menus and status line it uses. */
@@ -681,7 +689,7 @@ export class AppElement extends HTMLElement {
         this.#tree.copySelection();
         return;
       case "paste":
-        this.#tree.paste();
+        await this.#tree.paste();
         return;
       case "delete":
         if (model !== null && !model.isReadOnly && (this.shownDiagram?.selectedLines.length ?? 0) > 0) {
@@ -1321,16 +1329,13 @@ export class AppElement extends HTMLElement {
       : key === "f" ? "find"
       : !event.shiftKey && key === "x" ? "cut"
       : !event.shiftKey && key === "c" ? "copy"
-      : !event.shiftKey && key === "v" ? "paste"
       : null;
     if (command === null) {
       return;
     }
-    // Text fields and other elements keep their own Cut, Copy and Paste; the navigator handles its own.
+    // Text fields and other elements keep their own Cut and Copy; the navigator handles its own.
     const target = event.composedPath()[0];
-    if ((command === "cut" || command === "copy" || command === "paste")
-      && (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target instanceof HTMLSelectElement
-        || (target instanceof HTMLElement && target.isContentEditable) || window.getSelection()?.isCollapsed === false)) {
+    if ((command === "cut" || command === "copy") && (isTextField(target) || window.getSelection()?.isCollapsed === false)) {
       return;
     }
     // Text fields keep their own undo while they are being edited.

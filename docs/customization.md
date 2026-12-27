@@ -2699,6 +2699,12 @@ style by condition, and makes a second diagram. It uses menus and typing alone, 
   wasn't copied can't be kept in another document, so it is left out, and the status line says how many were. Where the browser
   refuses to read the clipboard, Paste works within the page as now. What is read is data from outside: it is parsed as a
   document would be, never run, and refused if it isn't objects of that model.
+  Built: `Clipboard.text` is the copies as XMI and `VernacularDocument.receive(text)` takes another document's, so both work without
+  the user interface. Values of password features are left out of the text. Within its own document, Paste uses the copies themselves,
+  which keep references to objects that weren't copied. Ctrl+V needs no permission, because the browser gives the page what is on the
+  clipboard; Edit > Paste has to read it, which the browser may ask about or refuse. A page can't tell what another tab copied
+  without reading it, so Paste is then enabled wherever the selected row can change, and the status line says why if nothing can be
+  pasted. In a tree without rows, as in a new document, Paste goes into the document's root.
 - **Business keys.** Bindery's browser packages get the same policy, check and conflicts in TypeScript, then `vn-conflicts`, forms and the new-object wizard show
   them. Example models with expected results test both implementations, and the agreement report lists Librarian's duplicates.
 - **Sapwood.** Files with references into a keyed list need the fix that reads and writes their paths as EMF does. It is on Sapwood's main

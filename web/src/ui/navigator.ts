@@ -21,9 +21,10 @@ import type { Presentation } from "../presentation.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { DocumentChange, NewChild } from "../document.ts";
 import {
-  attempt, decoratedIcon, el, menuItemContent, moveIndex, objectLabel, plainIcon, styledText, VernacularElement,
+  attempt, decoratedIcon, el, isTextField, menuItemContent, moveIndex, objectLabel, plainIcon, styledText, VernacularElement,
 } from "./base.ts";
 import { cutSelection, deleteSelection } from "./delete.ts";
+import { mayHoldOthers, pastedText, putOnClipboard, readClipboard } from "./system-clipboard.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { NewObjectElement } from "./new-object.ts";
@@ -295,6 +296,17 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     item.addEventListener("click", () => this.#choose(row));
     item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
     item.addEventListener("keydown", (event) => this.key(event, row, index));
+    // Ctrl+V: the browser gives what is on the clipboard with the event, without asking the user.
+    item.addEventListener("paste", (event) => {
+      if (isTextField(event.composedPath()[0])) {
+        return;
+      }
+      event.preventDefault();
+      if (this.#selectedKey !== row.key) {
+        this.#choose(row);
+      }
+      void this.paste(pastedText(event));
+    });
     item.addEventListener("contextmenu", (event) => {
       event.preventDefault();
       this.#choose(row);
@@ -371,7 +383,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     return this.#rows.find((row) => row.key === this.#selectedKey)?.node ?? null;
   }
 
-  /** Puts copies of the selected objects on the document's clipboard. */
+  /** Puts copies of the selected objects on the document's clipboard, and as XMI on the system clipboard. */
   copySelection(): void {
     const node = this.selectedNode;
     const model = this.model;
@@ -379,6 +391,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       return;
     }
     model.copy(node.kind === "object" ? this.selection : [node]);
+    putOnClipboard(model.clipboard.text);
     this.status(`Copied ${model.clipboard.objects.length === 1 ? model.presentation.labelText(model.clipboard.objects[0])
       : `${model.clipboard.objects.length} objects`}.`);
   }
@@ -399,36 +412,62 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     });
   }
 
-  /** Why Paste can't paste into the selected row now, or null if it can. */
+  /**
+   * Why Paste can't paste into the selected row now, or null if it can, or if only reading the system clipboard, which
+   * another tab may have copied to, can tell.
+   */
   get pasteRefusal(): string | null {
-    const node = this.selectedNode;
+    const node = this.#pasteTarget;
     const model = this.model;
     if (model === null || node === null) {
       return "nothing is selected";
     }
-    return model.planPaste(node).reason;
+    return mayHoldOthers(model.clipboard.text) ? model.pasteTargetRefusal(node) : model.planPaste(node).reason;
   }
 
-  /** Pastes the clipboard's copies into the selected row and selects them; says why in the status line if it can't. */
-  paste(): void {
-    const node = this.selectedNode;
+  /**
+   * Pastes copies into the selected row and selects them: the objects in `text`, or on the system clipboard when it is
+   * left out, or else the document's own copies. Says why in the status line if it can't, and how many references to
+   * objects that weren't copied were left out.
+   */
+  async paste(text?: string | null): Promise<void> {
     const model = this.model;
-    if (model === null || node === null) {
+    if (model === null || this.#pasteTarget === null) {
       return;
     }
-    const reason = model.planPaste(node).reason;
+    let refused = false;
+    if (text === undefined) {
+      ({ text, refused } = await readClipboard());
+    }
+    // Reading may have asked the user first, so what is selected is looked at only now.
+    const node = this.#pasteTarget;
+    if (this.model !== model || node === null) {
+      return;
+    }
+    const reason = (text === null ? null : model.receive(text))
+      ?? (refused && model.clipboard.isEmpty && model.pasteTargetRefusal(node) === null
+        ? "the browser doesn't let this page read the clipboard; press Ctrl+V instead" : model.planPaste(node).reason);
     if (reason !== null) {
       this.status(`Can't paste: ${reason}.`);
       return;
     }
     attempt(() => {
       const pasted = model.paste(node);
+      const leftOut = model.clipboard.leftOut;
+      this.status(leftOut === 0 ? "" : leftOut === 1 ? "Pasted. 1 reference to an object that wasn't copied was left out."
+        : `Pasted. ${leftOut} references to objects that weren't copied were left out.`);
       if (pasted.length > 0) {
         this.reveal(pasted[0]);
         this.#selectedKey = nodeKey({ kind: "object", object: pasted[0] });
         this.select(pasted.slice(0, 1));
       }
     }, (message) => this.status(message));
+  }
+
+  /** Where Paste goes: the selected row, or the document's root when the tree has no rows, as in a new document. */
+  get #pasteTarget(): TreeNode | null {
+    const model = this.model;
+    return this.selectedNode ?? (model !== null && this.#rows.length === 0 ? { kind: "object", object: model.root } : null);
   }
 
   /** Lets a row's objects be dragged, and objects be dropped on it. */
@@ -603,7 +642,6 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         break;
       case "c":
       case "x":
-      case "v":
         if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) {
           event.preventDefault();
           if (this.#selectedKey !== row.key) {
@@ -611,10 +649,8 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
           }
           if (event.key === "c") {
             this.copySelection();
-          } else if (event.key === "x") {
-            void this.cutSelection();
           } else {
-            this.paste();
+            void this.cutSelection();
           }
         }
         break;
@@ -702,8 +738,8 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
       },
       {
         label: "Paste",
-        reason: sentence(model.planPaste(node).reason),
-        run: () => this.paste(),
+        reason: sentence(this.pasteRefusal),
+        run: () => void this.paste(),
       },
       {
         label: "Delete",

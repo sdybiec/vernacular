@@ -13,10 +13,11 @@
  */
 
 import {
-  create, createFeatureMapEntry, EReference, type EClass, type EObject, type EStructuralFeature, type FeatureMap,
+  create, createFeatureMapEntry, EReference, type EClass, type EObject, type EPackage, type EStructuralFeature, type FeatureMap,
 } from "@emf-sapwood/core";
 import { RecordingCommand, type Command, type EditingDomain } from "@emf-sapwood/edit";
 import type { Interaction } from "./actions.ts";
+import { ClipboardTextError, readObjects, writeObjects } from "./clipboard-text.ts";
 import { selectionLabel, some, type DeletionNames } from "./deletion.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
@@ -53,18 +54,46 @@ export function changeRefusal(context: EditingContext, object: EObject | null): 
  * is then set up by the copy policy for its class.
  */
 export function copyAll(objects: Iterable<EObject>, interaction: Interaction | null = null): EObject[] {
-  const tops = outermost(objects);
+  return copyCounting(objects, interaction).copies;
+}
+
+/** Copies, and how many of the originals' references copying left out. */
+interface Copied {
+  readonly copies: EObject[];
+  readonly leftOut: number;
+}
+
+/**
+ * As {@link copyAll}, also counting the references it leaves out: those with an opposite to objects outside the copy,
+ * unless a copy policy clears them anyway.
+ */
+function copyCounting(objects: Iterable<EObject>, interaction: Interaction | null): Copied {
   const copies = new Map<EObject, EObject>();
-  const result = tops.map((object) => copyTree(object, copies));
+  const result = outermost(objects).map((object) => copyTree(object, copies));
+  let leftOut = 0;
   for (const [original, copy] of copies) {
-    copyReferences(original, copy, copies);
+    const cleared = interaction?.getCopyPolicy(original.eClass())?.cleared ?? [];
+    copyReferences(original, copy, copies, (reference) => {
+      leftOut += cleared.includes(reference) ? 0 : 1;
+    });
   }
   if (interaction !== null) {
     for (const [original, copy] of copies) {
       interaction.getCopyPolicy(original.eClass())?.apply(original, copy);
     }
   }
-  return result;
+  return { copies: result, leftOut };
+}
+
+/** Copies objects without any reference to an object outside the copy, counting those left out. @internal */
+export function copyApart(objects: Iterable<EObject>): Copied {
+  const copies = new Map<EObject, EObject>();
+  const result = outermost(objects).map((object) => copyTree(object, copies));
+  let leftOut = 0;
+  for (const [original, copy] of copies) {
+    copyReferences(original, copy, copies, () => leftOut++, false);
+  }
+  return { copies: result, leftOut };
 }
 
 /** The objects that aren't inside another of them, in order, once each. */
@@ -131,13 +160,19 @@ function copyMap(original: EObject, copy: EObject, feature: EStructuralFeature, 
   }
 }
 
-function copyReferences(original: EObject, copy: EObject, copies: ReadonlyMap<EObject, EObject>): void {
+function copyReferences(original: EObject, copy: EObject, copies: ReadonlyMap<EObject, EObject>,
+  leaveOut: (reference: EReference) => void, keepOutside = true): void {
   for (const reference of original.eClass().eAllReferences) {
     if (reference.containment || reference.container || !copied(reference) || !original.eIsSet(reference)) {
       continue;
     }
-    const target = (value: EObject): EObject | null =>
-      copies.get(value) ?? (reference.eOpposite === null ? value : null);
+    const target = (value: EObject): EObject | null => {
+      const to = copies.get(value) ?? (keepOutside && reference.eOpposite === null ? value : null);
+      if (to === null) {
+        leaveOut(reference);
+      }
+      return to;
+    };
     if (reference.many) {
       const list = copy.eGet(reference) as { add(value: unknown): boolean };
       for (const value of listOf(original, reference)) {
@@ -269,9 +304,14 @@ export interface PastePlan {
   readonly label: string;
 }
 
-/** Copies kept for pasting, as the desktop's editing domain keeps its clipboard. */
+/**
+ * Copies kept for pasting, as the desktop's editing domain keeps its clipboard, and the same copies as text, which
+ * another document can read back.
+ */
 export class Clipboard {
   #objects: readonly EObject[] = [];
+  #text: string | null = null;
+  #leftOut = 0;
 
   /** The copies on the clipboard. */
   get objects(): readonly EObject[] {
@@ -282,18 +322,65 @@ export class Clipboard {
     return this.#objects.length === 0;
   }
 
-  /** Puts copies of objects on the clipboard, made by the copy policies, replacing what was there. */
-  copy(objects: Iterable<EObject>, interaction: Interaction | null = null): void {
-    this.#objects = copyAll(objects, interaction);
+  /** The copies as XMI, for the system clipboard; or null if there are none, or a value can't be written as XMI. */
+  get text(): string | null {
+    return this.#text;
   }
 
-  /** Puts objects already copied on the clipboard, replacing what was there. */
-  set(copies: readonly EObject[]): void {
-    this.#objects = [...copies];
+  /** How many references to objects that weren't copied were left out, when the copies came from another document. */
+  get leftOut(): number {
+    return this.#leftOut;
+  }
+
+  /**
+   * Puts copies of objects on the clipboard, made by the copy policies, replacing what was there.
+   * @param isSecret features whose values are left out of the text, such as passwords
+   */
+  copy(objects: Iterable<EObject>, interaction: Interaction | null = null,
+    isSecret: (feature: EStructuralFeature) => boolean = () => false): void {
+    const { copies, leftOut } = copyCounting(objects, interaction);
+    this.#objects = copies;
+    this.#text = writeObjects(copies, leftOut, isSecret);
+    this.#leftOut = 0;
+  }
+
+  /**
+   * Takes what the system clipboard holds. Objects of these packages replace what was there; the text of the copies
+   * already here, and text that isn't objects at all, change nothing.
+   * @returns why the text can't be pasted, as a phrase that completes "Can't paste: ", or null
+   */
+  receive(text: string, packages: () => Iterable<EPackage>): string | null {
+    const lines = text.replaceAll("\r\n", "\n");
+    if (lines === this.#text) {
+      return null;
+    }
+    try {
+      const read = readObjects(lines, packages());
+      if (read !== null) {
+        this.#objects = read.objects;
+        this.#text = lines;
+        this.#leftOut = read.leftOut;
+      }
+      return null;
+    } catch (e) {
+      if (e instanceof ClipboardTextError) {
+        return e.message;
+      }
+      throw e;
+    }
+  }
+
+  /** Takes over another clipboard's copies. @internal */
+  take(other: Clipboard): void {
+    this.#objects = other.#objects;
+    this.#text = other.#text;
+    this.#leftOut = other.#leftOut;
   }
 
   clear(): void {
     this.#objects = [];
+    this.#text = null;
+    this.#leftOut = 0;
   }
 
   /**

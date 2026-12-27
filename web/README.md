@@ -128,6 +128,23 @@ document.copy([book]);
 document.paste(otherShelf);                         // document.planPaste(target).reason says why not
 ```
 
+Copy and Cut also put the copies on the system clipboard as XMI, and Paste reads them in another document or browser tab
+whose model has the same package and version. In code, `clipboard.text` and `receive` do that:
+
+```ts
+const refusal = other.receive(document.clipboard.text!);  // why it can't be pasted, or null
+if (refusal === null) other.paste(shelf);                 // other.clipboard.leftOut references were left out
+```
+
+A reference to an object that wasn't copied is kept within the document but left out of another, and the status line says
+how many were. Password values are never put in the text. What is read is parsed as a document, and refused unless every
+object in it is of the model; its references into other files are dropped, not followed.
+
+Ctrl+V needs no permission: the browser gives the page what is on the clipboard. Edit > Paste, and Paste in a context menu,
+read it themselves, which works over HTTPS or on `localhost`, and the browser may ask the user first. In an `iframe`, the
+page around it has to allow that with `allow="clipboard-read; clipboard-write"`. Where it is refused, Paste uses the
+page's own latest copy.
+
 Without a policy, a drop or paste goes into the containment reference of the target that can hold the objects, as
 EMF's commands do, and a copy keeps references between the copied objects and to others that have no opposite. Policies
 per class change that, on `Interaction` as on the desktop, nearest class first:

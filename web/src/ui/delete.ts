@@ -19,6 +19,7 @@ import type { DeletionPlan } from "../deletion.ts";
 import type { VernacularDocument } from "../document.ts";
 import type { TreeNode } from "../navigator.ts";
 import { el } from "./base.ts";
+import { putOnClipboard } from "./system-clipboard.ts";
 
 /** When Delete asks first: always, only when other objects change too (the default), or never. */
 export type DeleteConfirmation = "always" | "when-others-change" | "never";
@@ -70,6 +71,7 @@ async function remove(host: ParentNode, model: VernacularDocument, selection: re
   }
   if (verb === "Cut") {
     model.cut(plan);
+    putOnClipboard(model.clipboard.text);
   } else {
     model.delete(plan);
   }
