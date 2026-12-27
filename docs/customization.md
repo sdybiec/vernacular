@@ -2662,7 +2662,7 @@ also possible with the keyboard.
 - **The first edit** of a class that has no columns in the file writes those it shows, and Reset to Default removes them, as in the Form
   Designer. Columns inherited from a superclass are changed there or copied, asked once.
 
-**The Diagram Designer** (built, but for the palette and new diagrams) shows a declared diagram, drawn by the `DiagramPane` that
+**The Diagram Designer** (built) shows a declared diagram, drawn by the `DiagramPane` that
 applications use:
 
 - **On the diagram.** Selecting a figure selects its node or edge declaration, not the object. Its shape, size, colors, line and
@@ -2672,9 +2672,11 @@ applications use:
   that is enough. A reference whose opposite is on the diagram isn't offered, and deleting a node also deletes the edges that no
   other node could carry, since the file checker would refuse them.
 - **Conditions.** Styles by condition open the label composer's condition dialog, which shows the objects that meet it.
-- **The palette** is shown as users will see it, and each tool's name and icon are set there.
+- **The palette** is shown as users will see it, and each tool's name and icon are set there: clicking a tool selects its node or edge. The
+  name is a new setting, `toolLabel`, on the desktop and in the browser. A new icon starts from the class's.
 - **Positions aren't designed.** They belong to each user, so moving a figure in the designer changes nothing in the file. The layout is a setting.
-- **A new diagram** starts from a class: its containment lists as nodes, and the references between them as edges.
+- **A new diagram** starts from a class: its containment lists as nodes, and the references between them as edges, but for derived ones. Of
+  two opposites, the one that can be changed is the edge.
 
 **Both are headless underneath.** `TableDesign` and `DiagramDesign`, in the workbench bundle, make the commands, as `FormDesign` does, and
 refuse what the file checker would. Librarian's columns and diagram are changed in CI with menus and typing, and the saved file compared.

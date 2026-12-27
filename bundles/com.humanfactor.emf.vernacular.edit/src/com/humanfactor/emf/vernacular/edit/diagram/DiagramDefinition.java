@@ -182,6 +182,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		private final ModelPath path;
 		private EClass type;
 		private Boolean tool;
+		private String toolLabel;
 		private Object toolImage;
 		private Style style = Style.NONE;
 		private final List<String> conditions = new ArrayList<>();
@@ -217,6 +218,12 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		/** Whether the palette has a tool for creating these objects; by default, when it can. */
 		public NodeBuilder tool(boolean value) {
 			this.tool = value;
+			return this;
+		}
+
+		/** The name of the palette's tool, or {@code null} for the objects' class's name. */
+		public NodeBuilder toolLabel(String label) {
+			this.toolLabel = label;
 			return this;
 		}
 
@@ -260,7 +267,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			for (int i = 0; i < conditions.size(); i++) {
 				styles.add(new ConditionalStyle(Preferences.condition(objectClass, conditions.get(i)), conditionStyles.get(i)));
 			}
-			return new NodeDefinition(path, objectClass, tool, toolImage, style, styles, nodes);
+			return new NodeDefinition(path, objectClass, tool, toolLabel, toolImage, style, styles, nodes);
 		}
 
 		@Override
@@ -275,6 +282,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		private final EClass source;
 		private final EReference reference;
 		private Boolean tool;
+		private String toolLabel;
 		private Object toolImage;
 		private Style style = Style.NONE;
 		private final List<ConditionalStyle> styles = new ArrayList<>();
@@ -297,6 +305,12 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 			return this;
 		}
 
+		/** The name of the palette's tool, or {@code null} for the reference's name. */
+		public EdgeBuilder toolLabel(String label) {
+			this.toolLabel = label;
+			return this;
+		}
+
 		/** The icon of the palette's tool: anything EMF's image registry accepts, or {@code null} for none. */
 		public EdgeBuilder toolImage(Object image) {
 			this.toolImage = image;
@@ -315,7 +329,7 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		}
 
 		private EdgeDefinition build() {
-			return new EdgeDefinition(source, reference, tool, toolImage, style, styles);
+			return new EdgeDefinition(source, reference, tool, toolLabel, toolImage, style, styles);
 		}
 	}
 }

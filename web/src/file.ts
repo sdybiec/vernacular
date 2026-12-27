@@ -1179,6 +1179,7 @@ class FileChecker {
     if (typeof tool === "boolean") {
       node.tool(tool);
     }
+    node.toolLabel(this.#text(entry, "toolLabel", `the name of the tool for ${quote(str(entry, "path"))}`, str(entry, "toolLabel")));
     node.toolImage(this.#optionalImage(entry, "toolImage", `the image of the tool for ${quote(str(entry, "path"))}`));
     this.#reading(entry, null);
     node.style(Style.of({
@@ -1205,6 +1206,7 @@ class FileChecker {
     if (typeof tool === "boolean") {
       edge.tool(tool);
     }
+    edge.toolLabel(this.#text(entry, "toolLabel", `the name of the tool for ${quote(str(entry, "reference"))}`, str(entry, "toolLabel")));
     edge.toolImage(this.#optionalImage(entry, "toolImage", `the image of the tool for ${quote(str(entry, "reference"))}`));
     this.#reading(entry, null);
     edge.style(Style.of({

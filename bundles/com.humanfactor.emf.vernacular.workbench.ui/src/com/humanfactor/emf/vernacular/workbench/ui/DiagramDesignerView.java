@@ -15,7 +15,9 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.command.IdentityCommand;
 import org.eclipse.emf.common.command.UnexecutableCommand;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
@@ -32,8 +34,10 @@ import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ITreeContentProvider;
+import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.jface.window.Window;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.graphics.Color;
@@ -44,6 +48,8 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IActionBars;
+import org.eclipse.ui.PartInitException;
+import org.eclipse.ui.dialogs.ElementListSelectionDialog;
 
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
 import com.humanfactor.emf.vernacular.diagram.ui.DiagramPane;
@@ -57,6 +63,7 @@ import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
 import com.humanfactor.emf.vernacular.model.StyleSettings;
+import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.workbench.ApplicationDesign;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.DiagramDesign;
@@ -84,7 +91,7 @@ public class DiagramDesignerView extends ModelFileView {
 	public static final String NO_FILE = "Open a Vernacular model file to arrange its application's diagrams.";
 
 	/** Shown while the application has no diagram. */
-	public static final String NO_DIAGRAM = "The application has no diagram yet. New ones are added in the model file's editor, to a class under Diagrams.";
+	public static final String NO_DIAGRAM = "The application has no diagram yet. New Diagram... makes one, of a class that contains others.";
 
 	/** What the outline has what could be added under. */
 	public static final String NOT_SHOWN = "Not Shown";
@@ -105,6 +112,8 @@ public class DiagramDesignerView extends ModelFileView {
 	/** The actions of the diagram's own menu that change the file. */
 	private List<EditAction> figureMenu;
 	private Action arrangeAll;
+	/** Makes a diagram, which can be done while there is none. */
+	private EditAction create;
 	private ApplicationPreview preview;
 	private final DiagramPositions positions = DiagramPositions.unsaved();
 	private List<FileProblem> problems = List.of();
@@ -140,7 +149,7 @@ public class DiagramDesignerView extends ModelFileView {
 		}
 
 		void update() {
-			Command can = design == null ? UnexecutableCommand.INSTANCE : command.get();
+			Command can = design == null && this != create ? UnexecutableCommand.INSTANCE : command.get();
 			setEnabled(can.canExecute());
 			can.dispose();
 		}
@@ -208,6 +217,18 @@ public class DiagramDesignerView extends ModelFileView {
 				() -> design.newStyle(placed(), "true"), action -> newStyle());
 		EditAction delete = new EditAction("Delete", "Take it off the diagram, with the lines that need it",
 				() -> design.delete(placed()));
+		EditAction toolIcon = new EditAction("Tool Icon...", "Design the icon of its tool in the palette",
+				() -> design.hasTool(placed()) ? IdentityCommand.INSTANCE : UnexecutableCommand.INSTANCE,
+				action -> designToolIcon());
+		EditAction hideTool = new EditAction("Hide Tool", "Take its tool off the palette",
+				() -> design.showTool(placed(), false));
+		EditAction showTool = new EditAction("Show Tool", "Put its tool on the palette again",
+				() -> design.showTool(placed(), true));
+		create = new EditAction("New Diagram...", "Make a diagram of a class: what it contains, and the lines between",
+				() -> getPossibleOwners().isEmpty() ? UnexecutableCommand.INSTANCE : IdentityCommand.INSTANCE,
+				action -> newDiagram());
+		EditAction deleteDiagram = new EditAction("Delete Diagram", "Remove the whole diagram from the file",
+				() -> design.deleteDiagram());
 		Action arrange = action("Arrange All", "Lay the diagram out again", () -> {
 			if (pane != null) {
 				pane.arrangeAll();
@@ -229,13 +250,15 @@ public class DiagramDesignerView extends ModelFileView {
 		GridLayoutFactory.swtDefaults().margins(5, 3).numColumns(3).applyTo(buttons);
 
 		MenuManager menu = new MenuManager();
-		addTo(menu, List.of(add, style), List.of(up, down, delete));
+		addTo(menu, List.of(add, style), List.of(toolIcon, hideTool, showTool), List.of(up, down, delete),
+				List.of(create, deleteDiagram));
 		outline.getControl().setMenu(menu.createContextMenu(outline.getControl()));
 		outline.getControl().addListener(SWT.KeyDown, event -> deleteOn(event.keyCode, event.stateMask));
-		for (IAction action : List.of(style, delete, arrange)) {
+		for (IAction action : List.of(create, style, delete, arrange)) {
 			bars.getToolBarManager().add(action);
-			bars.getMenuManager().add(action);
 		}
+		addTo(bars.getMenuManager(), List.of(create, deleteDiagram), List.of(style, delete, arrange),
+				List.of(toolIcon, hideTool, showTool));
 		bars.getMenuManager().add(new Separator());
 		bars.getMenuManager().add(action("Open Document...", "Show one of the application's documents, read-only", () -> {
 			URI chosen = PreviewView.chooseDocument(getSite().getShell());
@@ -252,7 +275,7 @@ public class DiagramDesignerView extends ModelFileView {
 				updateNote();
 			}
 		}));
-		figureMenu = List.of(style, up, down, delete);
+		figureMenu = List.of(style, toolIcon, hideTool, showTool, up, down, delete);
 		arrangeAll = arrange;
 	}
 
@@ -318,7 +341,7 @@ public class DiagramDesignerView extends ModelFileView {
 		@Override
 		public Object getParent(Object element) {
 			return element instanceof Choice ? NOT_SHOWN
-					: element instanceof EObject part && part != design.getDiagram() ? part.eContainer() : null;
+					: element instanceof EObject part && !(part instanceof DiagramSettings) ? part.eContainer() : null;
 		}
 
 		@Override
@@ -400,8 +423,10 @@ public class DiagramDesignerView extends ModelFileView {
 			names.getParent().getParent().layout(true, true);
 		}
 		DiagramDesign before = design;
-		design = before == null ? null : designs.stream().filter(each -> each.getDiagram() == before.getDiagram()).findFirst()
-				.or(() -> designs.stream().filter(each -> isSame(each, before)).findFirst()).orElse(null);
+		// A diagram just made has what is selected; otherwise it is the one that was shown.
+		design = before == null && selected == null ? null : designs.stream().filter(each -> selected != null && each.has(selected))
+				.findFirst().or(() -> designs.stream().filter(each -> before != null && each.getDiagram() == before.getDiagram()).findFirst())
+				.or(() -> designs.stream().filter(each -> before != null && isSame(each, before)).findFirst()).orElse(null);
 		if (design == null) {
 			design = designs.isEmpty() ? null : designs.get(0);
 			selected = null;
@@ -470,7 +495,7 @@ public class DiagramDesignerView extends ModelFileView {
 	/** Draws the diagram of an object, or says why it can't be. */
 	private void draw() {
 		String why = null;
-		DiagramDefinition definition = mistakes().stream().anyMatch(each -> !isToolImage(each)) ? null
+		DiagramDefinition definition = mistakes().stream().anyMatch(each -> !isAboutTool(each)) ? null
 				: Diagrams.fromAnnotations().getDiagram(preview.getCopy(design.getOwner()), design.getName());
 		if (definition == null) {
 			why = "The application can't show this diagram: "
@@ -491,9 +516,9 @@ public class DiagramDesignerView extends ModelFileView {
 		area.layout(true, true);
 	}
 
-	/** Whether a problem only costs a tool its icon. */
-	private static boolean isToolImage(FileProblem problem) {
-		return problem.feature() != null && problem.feature().getName().equals("toolImage");
+	/** Whether a problem only costs a tool its own name or icon. */
+	private static boolean isAboutTool(FileProblem problem) {
+		return problem.feature() != null && List.of("toolImage", "toolLabel").contains(problem.feature().getName());
 	}
 
 	private void open(EObject root, DiagramDefinition definition) {
@@ -517,6 +542,14 @@ public class DiagramDesignerView extends ModelFileView {
 				}
 			}
 		};
+		pane.getPaletteViewer().addPaletteListener((palette, tool) -> {
+			Object made = DiagramPane.getDefinition(tool);
+			EObject part = made == null || pane == null || design == null ? null
+					: design.getPart(pane.getDiagram(), made);
+			if (part != null && part != selected) {
+				selectPart(part, true);
+			}
+		});
 		Control canvas = pane.getViewer().getControl();
 		canvas.addListener(SWT.MouseUp, e -> readFiguresLater());
 		canvas.addListener(SWT.KeyUp, e -> readFiguresLater());
@@ -759,7 +792,55 @@ public class DiagramDesignerView extends ModelFileView {
 		return condition == null || !design.has(of) ? UnexecutableCommand.INSTANCE : design.newStyle(of, condition);
 	}
 
+	private List<EClass> getPossibleOwners() {
+		return getApplication() == null ? List.of() : DiagramDesign.getPossibleOwners(getApplication());
+	}
+
+	private Command newDiagram() {
+		List<EClass> owners = getPossibleOwners();
+		boolean several = owners.stream().map(EClass::getEPackage).distinct().count() > 1;
+		ElementListSelectionDialog dialog = new ElementListSelectionDialog(getSite().getShell(), new LabelProvider() {
+			@Override
+			public String getText(Object element) {
+				EClass owner = (EClass) element;
+				return owner.getName() + (several ? " (" + owner.getEPackage().getName() + ")" : "");
+			}
+		});
+		dialog.setTitle("New Diagram");
+		dialog.setMessage("Whose contents are to be shown? Any object of the class can then be opened as the diagram.");
+		dialog.setElements(owners.toArray());
+		dialog.setMultipleSelection(false);
+		return dialog.open() == Window.OK && dialog.getFirstResult() instanceof EClass owner
+				? DiagramDesign.newDiagram(getApplication(), owner)
+				: UnexecutableCommand.INSTANCE;
+	}
+
+	/** Shows the icon of a tool in the icon designer, once it has a design. */
+	private Command designToolIcon() {
+		change(design.newToolIcon(placed()));
+		EObject of = placed();
+		area.getDisplay().asyncExec(() -> {
+			try {
+				if (!area.isDisposed() && getSite().getPage().showView(IconDesignerView.ID) instanceof IconDesignerView icons) {
+					// It reads the file again once other events are done, and so later than this.
+					area.getDisplay().asyncExec(() -> {
+						if (icons.getViewSite().getPage().findView(IconDesignerView.ID) == icons) {
+							icons.select(of, of instanceof NodeSettings ? Literals.NODE_SETTINGS__TOOL_ICON
+									: Literals.EDGE_SETTINGS__TOOL_ICON);
+						}
+					});
+				}
+			} catch (PartInitException e) {
+				ILog.of(DiagramDesignerView.class).log(e.getStatus());
+			}
+		});
+		return null;
+	}
+
 	private void change(Command change) {
+		if (change == null) {
+			return;
+		}
 		execute(change);
 		if (!change.getResult().isEmpty()) {
 			// The diagram is shown again after the change, with this selected.

@@ -178,6 +178,8 @@ the application draws it.
 Choose a diagram at the top, or select it in the editor. The objects are made up. **Open Document...** in the view's menu shows one of
 the application's documents instead.
 
+- **New Diagram...** asks for a class, and makes a diagram with what the class contains as nodes and the references between them as
+  lines. **Delete Diagram**, in the view's menu, removes the whole diagram.
 - **Click a figure** to select the node or line that declares it, with every figure of that kind. Set its shape, size, colors, line
   and arrow on the right, and they all change. Click beside the figures to set the diagram's name and layout.
 - **Not Shown** lists what could be added: the lists that can be reached from the diagram's object, those of the objects shown, which are
@@ -187,13 +189,16 @@ the application's documents instead.
   wins.
 - **New Style...** opens the [label composer](#the-label-composer) for a condition. The new style's colors are then set on the right.
   Selecting a style selects the figures that meet its condition.
+- **Click a tool of the palette** to select what it creates or connects, and set the tool's name on the right. **Tool Icon...** gives it an
+  icon in the [icon designer](#the-icon-designer), which starts as its class's icon with a plus. **Hide Tool** and **Show Tool** take it off
+  the palette and put it back. Tools are in the order of the nodes and lines.
 - **Delete** takes something off the diagram. With a node go the lines that can't be drawn without it. A diagram keeps at least one node.
 
 Each change can be undone, and the preview shows it at once. Moving a figure changes nothing in the file, since each user arranges
 their own diagram. **Arrange All** lays it out again. The palette works on the made-up objects.
 
 If a setting has a mistake, the application can't show the diagram, so the view says what is wrong instead of drawing it. A diagram
-declared in the model's annotations is written to the file with the first change to it. New diagrams are added in the editor.
+declared in the model's annotations is written to the file with the first change to it.
 
 ## The label composer
 

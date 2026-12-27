@@ -25,12 +25,13 @@ import com.humanfactor.emf.vernacular.edit.FeatureMaps;
  * @param reference the reference the lines show
  * @param tool      whether the palette has a tool for connecting nodes with
  *                  it, or {@code null} for when it can
+ * @param toolLabel the tool's name, or {@code null} for the reference's
  * @param toolImage the tool's icon, or {@code null} for none
  * @param style     its style, over {@link Style#EDGE}
  * @param styles    changes to the style while conditions, read on the source
  *                  object, hold, later ones winning
  */
-public record EdgeDefinition(EClass source, EReference reference, Boolean tool, Object toolImage, Style style,
+public record EdgeDefinition(EClass source, EReference reference, Boolean tool, String toolLabel, Object toolImage, Style style,
 		List<ConditionalStyle> styles) {
 
 	public EdgeDefinition {

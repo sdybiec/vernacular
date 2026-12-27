@@ -38,6 +38,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getBackground <em>Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getNodes <em>Nodes</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolImage <em>Tool Image</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolIcon <em>Tool Icon</em>}</li>
  * </ul>
@@ -305,6 +306,31 @@ public interface NodeSettings extends EObject {
 	 * @generated
 	 */
 	EList<NodeSettings> getNodes();
+
+	/**
+	 * Returns the value of the '<em><b>Tool Label</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The name of the palette's tool for creating these objects; their class's name if not given.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Tool Label</em>' attribute.
+	 * @see #setToolLabel(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_ToolLabel()
+	 * @model
+	 * @generated
+	 */
+	String getToolLabel();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolLabel <em>Tool Label</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Tool Label</em>' attribute.
+	 * @see #getToolLabel()
+	 * @generated
+	 */
+	void setToolLabel(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Tool Image</b></em>' attribute.

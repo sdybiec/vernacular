@@ -22,7 +22,8 @@ A diagram declares:
 In Eclipse, the workbench's [diagram designer](workbench.md#the-diagram-designer) sets all of this where it is drawn.
 - **Tools:** a node whose path is a single containment reference gets a creation tool, and an
   edge whose reference can be set gets a connection tool; either can be turned off.
-  `toolImage` gives a tool an [icon](icons.md#icons-and-decorators) of its own.
+  `toolLabel` gives a tool a name of its own, instead of the class's or reference's, and `toolImage` an
+  [icon](icons.md#icons-and-decorators).
 
 In code:
 

@@ -220,12 +220,17 @@ abstract class EditorTestCase {
 
 	/** Does something in the dialog that composes an expression, once it opens, and closes it after. */
 	protected void compose(Runnable open, Consumer<Shell> steps) {
+		inDialog("Compose", open, steps);
+	}
+
+	/** Does something in the dialog that something opens, whose title starts so, and closes it after. */
+	protected void inDialog(String title, Runnable open, Consumer<Shell> steps) {
 		opened = false;
 		failure = null;
 		Display display = Display.getCurrent();
 		List<Shell> before = List.of(display.getShells());
 		display.timerExec(300, () -> {
-			Shell dialog = Arrays.stream(display.getShells()).filter(each -> !before.contains(each) && each.getText().startsWith("Compose"))
+			Shell dialog = Arrays.stream(display.getShells()).filter(each -> !before.contains(each) && each.getText().startsWith(title))
 					.findFirst().orElse(null);
 			if (dialog == null) {
 				return;

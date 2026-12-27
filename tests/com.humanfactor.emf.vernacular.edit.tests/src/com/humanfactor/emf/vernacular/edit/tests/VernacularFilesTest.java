@@ -438,6 +438,7 @@ class VernacularFilesTest {
 		NodeSettings node = FILES.createNodeSettings();
 		node.setPath("products");
 		node.setToolImage("icons/node.png");
+		node.setToolLabel(" New Product ");
 		diagram.getNodes().add(node);
 		EdgeSettings edge = FILES.createEdgeSettings();
 		edge.setSource("Product");
@@ -457,6 +458,8 @@ class VernacularFilesTest {
 		assertEquals(URI.createURI("icons/action.png").resolve(saved), settings.getActions(product).get(0).getImage());
 		var made = settings.getDiagrams(store).get(0);
 		assertEquals(URI.createURI("icons/node.png").resolve(saved), made.nodes().get(0).toolImage());
+		assertEquals("New Product", made.nodes().get(0).toolLabel());
+		assertEquals(null, made.edges().get(0).toolLabel(), "the reference's name");
 		assertEquals(URI.createURI("icons/edge.png").resolve(saved), made.edges().get(0).toolImage());
 	}
 

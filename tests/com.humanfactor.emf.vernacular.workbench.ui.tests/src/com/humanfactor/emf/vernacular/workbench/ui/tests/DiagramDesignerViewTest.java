@@ -29,6 +29,10 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.gef.EditPart;
+import org.eclipse.gef.GraphicalEditPart;
+import org.eclipse.gef.palette.PaletteContainer;
+import org.eclipse.gef.palette.PaletteEntry;
+import org.eclipse.gef.palette.ToolEntry;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
@@ -40,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.humanfactor.emf.vernacular.diagram.ui.DiagramPane;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
@@ -51,6 +56,7 @@ import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage.Literals;
 import com.humanfactor.emf.vernacular.workbench.DiagramDesign.Choice;
 import com.humanfactor.emf.vernacular.workbench.ui.DiagramDesignerView;
+import com.humanfactor.emf.vernacular.workbench.ui.IconDesignerView;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 
 /** Arranging Librarian's diagram where it is drawn. */
@@ -361,6 +367,143 @@ class DiagramDesignerViewTest extends EditorTestCase {
 		file("model/shop.ecore", ecore("shop", "Article", ""));
 		editor = open(file("model/shop.vernacular", settings("shop", "")));
 		maximize();
+		assertEquals(DiagramDesignerView.NO_DIAGRAM, view.getNote());
+		assertNull(view.getPane());
+	}
+
+	/** The names of the palette's tools, less Select and Marquee. */
+	private List<String> tools() {
+		return entries().stream().map(PaletteEntry::getLabel).toList();
+	}
+
+	private List<ToolEntry> entries() {
+		List<ToolEntry> found = new ArrayList<>();
+		for (Object drawer : view.getPane().getPalette().getChildren()) {
+			for (Object each : ((PaletteContainer) drawer).getChildren()) {
+				if (each instanceof ToolEntry tool && DiagramPane.getDefinition(tool) != null) {
+					found.add(tool);
+				}
+			}
+		}
+		return found;
+	}
+
+	/** Clicks a tool of the palette with a real mouse. */
+	private void clickTool(String name) throws Exception {
+		ToolEntry tool = entries().stream().filter(each -> each.getLabel().equals(name)).findFirst().orElseThrow();
+		page().getWorkbenchWindow().getShell().moveAbove(null);
+		settle();
+		var palette = view.getPane().getPaletteViewer();
+		IFigure figure = ((GraphicalEditPart) palette.getEditPartRegistry().get(tool)).getFigure();
+		Rectangle bounds = figure.getBounds().getCopy();
+		figure.translateToAbsolute(bounds);
+		Mouse.drag(mouse, EditorTestCase::settle,
+				palette.getControl().toDisplay(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2));
+		settle();
+	}
+
+	@Test
+	void aToolIsNamedWhereItShows() throws Exception {
+		openLibrarian();
+		assertEquals(List.of("Writer", "Book", "Author"), tools());
+		clickTool("Book");
+		assertSame(node("books"), view.getSelected());
+		assertSame(node("books"), view.getSettings().getForm().getObject());
+		assertFalse(editor.isDirty());
+		set(node("books"), Literals.NODE_SETTINGS__TOOL_LABEL, "New Book");
+		assertEquals(List.of("Writer", "New Book", "Author"), tools());
+		assertSame(node("books"), view.getSelected());
+		// The tool isn't in use any more, so a click on a figure selects it.
+		click(shown("writers").get(0));
+		assertSame(node("writers"), view.getSelected());
+		clickTool("Author");
+		assertSame(diagram().getEdges().get(0), view.getSelected());
+		set(diagram().getEdges().get(0), Literals.EDGE_SETTINGS__TOOL_LABEL, "%nothing");
+		assertNotNull(view.getPane(), "a mistake there costs only the name");
+		assertEquals(List.of("Writer", "New Book", "Author"), tools());
+		assertTrue(outline().contains("  Book.author (mistake)"), outline().toString());
+	}
+
+	@Test
+	void aToolIsHiddenAndShown() throws Exception {
+		openLibrarian();
+		select(node("writers"));
+		run("Show Tool");
+		assertFalse(editor.isDirty(), "it shows already");
+		run("Hide Tool");
+		assertEquals(List.of("Book", "Author"), tools());
+		assertFalse(shown("writers").isEmpty(), "the figures stay");
+		run("Show Tool");
+		assertEquals(List.of("Writer", "Book", "Author"), tools());
+	}
+
+	@Test
+	void aToolsIconIsDesignedInTheIconDesigner() throws Exception {
+		openLibrarian();
+		select(node("books"));
+		var before = entries().get(1).getSmallIcon();
+		run("Tool Icon...");
+		settle();
+		IconDesignerView icons = (IconDesignerView) page().findView(IconDesignerView.ID);
+		try {
+			assertSame(node("books").getToolIcon(), icons.getIcon().getDesign());
+			assertEquals("icons/Library-books-tool.svg", node("books").getToolImage());
+			assertFalse(before.equals(entries().get(1).getSmallIcon()), "the palette shows it, though it isn't saved");
+			undo();
+			assertNull(node("books").getToolIcon());
+			select(diagram().getEdges().get(0));
+			run("Tool Icon...");
+			settle();
+			assertSame(diagram().getEdges().get(0).getToolIcon(), icons.getIcon().getDesign());
+			assertFalse(editor.isDirty(), "it had one");
+		} finally {
+			page().hideView(icons);
+			settle();
+		}
+	}
+
+	@Test
+	void aNewDiagramStartsFromAClass() throws Exception {
+		openLibrarian();
+		inDialog("New Diagram", () -> view.run("New Diagram..."), dialog -> {
+			assertEquals(List.of("Library"),
+					java.util.Arrays.stream(all(dialog, org.eclipse.swt.widgets.Table.class).get(0).getItems()).map(each -> each.getText()).toList());
+			pressIn(dialog, "OK");
+		});
+		settle();
+		DiagramSettings made = file().getDiagrams().get(0).getDiagrams().get(1);
+		assertEquals("Library Diagram", made.getName());
+		assertSame(made, view.getDesign().getDiagram());
+		assertSame(made, view.getSelected());
+		assertEquals("Library Diagram", view.getPane().getDiagram().name());
+		assertFalse(shown("books").isEmpty());
+		assertEquals(List.of("author"), made.getEdges().stream().map(each -> each.getReference()).toList());
+		run("Delete");
+		assertEquals(2, file().getDiagrams().get(0).getDiagrams().size(), "Delete is about what is on it");
+		run("Delete Diagram");
+		assertEquals(1, file().getDiagrams().get(0).getDiagrams().size());
+		assertSame(diagram(), view.getDesign().getDiagram());
+		undo();
+		undo();
+		assertFalse(editor.isDirty());
+		assertSame(diagram(), view.getDesign().getDiagram());
+	}
+
+	@Test
+	void theFirstDiagramCanBeMade() throws Exception {
+		file("model/shop.ecore", ecore("shop", "Article",
+				"<eStructuralFeatures xsi:type=\"ecore:EReference\" name=\"parts\" upperBound=\"-1\" eType=\"#//Article\" containment=\"true\"/>"));
+		editor = open(file("model/shop.vernacular", settings("shop", "")));
+		maximize();
+		assertEquals(DiagramDesignerView.NO_DIAGRAM, view.getNote());
+		inDialog("New Diagram", () -> view.run("New Diagram..."), dialog -> pressIn(dialog, "Cancel"));
+		assertFalse(editor.isDirty());
+		inDialog("New Diagram", () -> view.run("New Diagram..."), dialog -> pressIn(dialog, "OK"));
+		settle();
+		assertEquals("Article Diagram", view.getDesign().getName());
+		assertNotNull(view.getPane(), view.getWhyNotDrawn());
+		assertFalse(shown("parts").isEmpty());
+		undo();
 		assertEquals(DiagramDesignerView.NO_DIAGRAM, view.getNote());
 		assertNull(view.getPane());
 	}

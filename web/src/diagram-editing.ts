@@ -62,7 +62,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const owner = presentation.nameOf(reference.eContainingClass!);
     const repeated = nodes.filter((other) => other.objectClass === eClass).length > 1;
     return {
-      label: repeated ? `${name} in ${owner}` : name,
+      label: node.toolLabel ?? (repeated ? `${name} in ${owner}` : name),
       description: `Creates ${article(name)} in ${article(owner)}'s ${presentation.nameOf(reference).toLowerCase()}`,
       image: node.toolImage ?? presentation.classImage(eClass),
       node,
@@ -74,7 +74,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const reference = presentation.nameOf(edge.reference);
     const repeated = edges.filter((other) => presentation.nameOf(other.reference) === reference).length > 1;
     return {
-      label: repeated ? `${source} ${reference}` : reference,
+      label: edge.toolLabel ?? (repeated ? `${source} ${reference}` : reference),
       description: `Connects ${article(source)} to its ${reference.toLowerCase()}`,
       image: edge.toolImage,
       edge,
