@@ -86,6 +86,9 @@ public final class OfflineActions {
 	/** What the window title and status line say while the local copy is out of date. */
 	public static final String OUT_OF_DATE = "out of date";
 
+	/** The bundle that draws the actions every engine shares. */
+	private static final String BINDERY_ICONS = "com.humanfactor.emf.bindery.ui";
+
 	/** What the dialog says while Sync waits for another user. */
 	static final String WAITING = "Waiting for another user to finish syncing...";
 
@@ -551,22 +554,30 @@ public final class OfflineActions {
 		return action;
 	}
 
-	/** Bindery's drawing for an action, from the first offline engine whose front end has one. */
+	/**
+	 * Bindery's drawing for an action: its own for Commit, Update and Sync, which every engine shares, and
+	 * otherwise that of the first offline engine whose front end has one.
+	 */
 	private static ImageDescriptor image(String name) {
+		ImageDescriptor image = image(BINDERY_ICONS, name);
 		for (OfflineEngine engine : OfflineModels.getEngines()) {
-			String bundle = engine.getIconBundle();
-			if (bundle == null) {
-				continue;
+			if (image != null) {
+				break;
 			}
-			try {
-				ImageDescriptor image = AbstractUIPlugin.imageDescriptorFromPlugin(bundle, "icons/" + name + ".png");
-				if (image != null) {
-					return image;
-				}
-			} catch (RuntimeException e) {
-				// Its front end isn't installed.
-			}
+			image = image(engine.getIconBundle(), name);
 		}
-		return null;
+		return image;
+	}
+
+	private static ImageDescriptor image(String bundle, String name) {
+		if (bundle == null) {
+			return null;
+		}
+		try {
+			return AbstractUIPlugin.imageDescriptorFromPlugin(bundle, "icons/" + name + ".png");
+		} catch (RuntimeException e) {
+			// Its front end isn't installed.
+			return null;
+		}
 	}
 }

@@ -28,7 +28,7 @@ import com.humanfactor.emf.upgrade.IModelUpgrader;
  * server ({@code emfstore://<host>[:<port>]/<projectId>}). New makes a project
  * from {@code emfstore://<host>[:<port>]/new/<name>}; with the engine's sharing
  * on New turned off, the project stays local until Share. Bindery has no
- * EMFStore icons, so the actions draw none of their own. Contributed to
+ * EMFStore icon for Share, so it draws none of its own. Contributed to
  * {@code com.humanfactor.emf.vernacular.app.offlineEngines}.
  */
 public final class EmfStoreOffline implements OfflineEngine {
