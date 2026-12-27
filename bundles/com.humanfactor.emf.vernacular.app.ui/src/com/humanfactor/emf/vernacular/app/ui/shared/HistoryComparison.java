@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.cdo.ui;
+package com.humanfactor.emf.vernacular.app.ui.shared;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -22,7 +22,6 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;

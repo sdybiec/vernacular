@@ -9,6 +9,18 @@
  */
 package com.humanfactor.emf.vernacular.examples.library.tests;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.HistoryView;
+import org.eclipse.swt.widgets.TreeItem;
+import org.eclipse.swt.widgets.Tree;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.IWorkbenchPage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -193,5 +205,91 @@ class LibrarianEmfStoreOfflineTest {
 		dana.update(ESVersionSpec.FACTORY.createHEAD(), ESUpdateCallback.NOCALLBACK, MONITOR);
 		assertEquals(List.of("Dune Messiah", "Persuasion"), titles(dana.getModelElements().get(0)),
 				"Dana has Sam's title");
+	}
+
+	private static IWorkbenchPage page() {
+		return PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+	}
+
+	/** Runs Compare with Now, reads each row of its dialog, and closes it. */
+	private static List<String> compare(HistoryView view) {
+		List<String> rows = new ArrayList<>();
+		Display display = Display.getCurrent();
+		display.timerExec(100, new Runnable() {
+			@Override
+			public void run() {
+				for (Shell shell : display.getShells()) {
+					if (shell.getText().equals("Compare with Now")) {
+						collect(first(shell).getItems(), rows);
+						shell.close();
+						return;
+					}
+				}
+				display.timerExec(100, this);
+			}
+		});
+		view.getCompareAction().run();
+		return rows;
+	}
+
+	private static Tree first(Composite parent) {
+		for (Control child : parent.getChildren()) {
+			Tree found = child instanceof Tree tree ? tree : child instanceof Composite composite ? first(composite) : null;
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	private static void collect(TreeItem[] items, List<String> rows) {
+		for (TreeItem item : items) {
+			rows.add((item.getText(0) + "|" + item.getText(1) + "|" + item.getText(2)));
+			collect(item.getItems(), rows);
+		}
+	}
+
+	@Test
+	void listsOpensAndComparesTheLibrarysVersions() throws Exception {
+		EObject library = EcoreUtil.create(Library.LIBRARY);
+		books(library).add(book("Dune"));
+		books(library).add(book("Emma"));
+		ok(document.createNew(server.uri().appendSegment("new").appendSegment("Past"), library));
+		settle();
+		OfflineActions.of(document).getHistoryAction().run();
+		HistoryView view = (HistoryView) page().findView(HistoryView.ID);
+		try {
+			int shared = view.getCommits().size();
+			document.getEditingDomain().getCommandStack().execute(SetCommand.create(document.getEditingDomain(),
+					books(document.getRoot()).get(0), title(), "Dune Messiah"));
+			ok(OfflineModels.sync(document, "The sequel", null));
+			settle();
+			assertEquals(shared + 1, view.getCommits().size(), "listed again after Sync");
+			assertEquals("The sequel", view.getCommits().get(0).comment());
+
+			// Open shows the first version in a window of its own, read-only.
+			view.select(view.getCommits().get(1));
+			view.getOpenAction().run();
+			settle();
+			IWorkbenchWindow opened = null;
+			for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
+				if (ModelWorkbenchAdvisor.getWindowDocument(window) != null) {
+					opened = window;
+				}
+			}
+			assertNotNull(opened);
+			ModelDocument past = ModelWorkbenchAdvisor.getWindowDocument(opened);
+			assertEquals(List.of("Dune", "Emma"), titles(past.getRoot()));
+			assertTrue(past.isReadOnly());
+			opened.close();
+			settle();
+			assertFalse(past.isOpen(), "closed with its window");
+
+			List<String> rows = compare(view);
+			assertTrue(rows.contains("Title|Dune|Dune Messiah"), rows::toString);
+			assertEquals(2, rows.size(), "one book, and its title: " + rows);
+		} finally {
+			page().hideView(view);
+		}
 	}
 }

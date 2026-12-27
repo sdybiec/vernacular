@@ -7,11 +7,14 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.cdo.ui;
+package com.humanfactor.emf.vernacular.app.ui;
 
-import com.humanfactor.emf.vernacular.app.ui.DocumentHost;
-import com.humanfactor.emf.vernacular.app.ui.ShownDocument;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.WeakHashMap;
+import java.util.function.Consumer;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
@@ -36,8 +39,9 @@ import org.eclipse.ui.WorkbenchException;
 import org.eclipse.ui.part.ViewPart;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.app.ui.Interaction;
-import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.OfflineModels;
+import com.humanfactor.emf.vernacular.app.ui.shared.ComparisonDialog;
+import com.humanfactor.emf.vernacular.app.ui.shared.HistoryComparison;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
@@ -46,9 +50,20 @@ import com.humanfactor.emf.bindery.core.EDocumentHistory;
 
 /**
  * Lists a shared model's commits, newest first, with each commit's time, user
- * and comment (ON-06): the commits of the object selected in the navigator, a
- * table or another view, or of the whole model when nothing is selected. A
- * model whose repository keeps no history has none to list.
+ * and comment (ON-06), for every engine that keeps history: CDO's, Vellum's
+ * and EMFStore's. A model whose repository keeps no history has none to list,
+ * and one never shared has none yet. A local copy lists the commits up to the
+ * one it is based on; Update brings in newer ones.
+ * <p>
+ * While Follow the Selection is on, the view lists the commits of the object
+ * selected in the navigator, a table or another view, or of the whole model
+ * when nothing is selected. It starts on for a model worked on online, and off
+ * for a local copy, whose engine may ask the server once for each commit to
+ * learn which changed one object. What the user chooses then holds for every
+ * model.
+ * <p>
+ * Each list asks the server. When it can't be reached, the view keeps the
+ * commits it lists and says why it couldn't list them again.
  * <p>
  * Open, or a double-click, opens the model as the selected commit left it in
  * a second window, read-only, with the same navigator, tables and views
@@ -59,17 +74,30 @@ import com.humanfactor.emf.bindery.core.EDocumentHistory;
  */
 public class HistoryView extends ViewPart {
 
-	/** The view's id, as {@code com.humanfactor.emf.vernacular.cdo.ui}'s {@code plugin.xml} declares it. */
-	public static final String ID = "com.humanfactor.emf.vernacular.cdo.ui.history";
+	/** The view's id, as {@code com.humanfactor.emf.vernacular.app.ui}'s {@code plugin.xml} declares it. */
+	public static final String ID = "com.humanfactor.emf.vernacular.app.ui.history";
 
 	/** Shown when no shared model is open. */
 	public static final String NO_MODEL = "Open a shared model to see its history.";
 
+	/** What creates a branch from a commit of each document whose model has branches. */
+	private static final Map<ModelDocument, Consumer<EDocumentCommit>> branching = Collections
+			.synchronizedMap(new WeakHashMap<>());
+
 	private TableViewer viewer;
 	private ModelDocument document;
 	private EObject element;
+	/** What the commits listed are of, which stay listed when the server can't be asked again. */
+	private ModelDocument listedDocument;
+	private EObject listedElement;
+	/** What the user chose for Follow the Selection, or {@code null} for what suits the document. */
+	private Boolean follow;
 	/** Given in place of the document's, or {@code null}. */
 	private ValueEditors valueEditors;
+
+	/** Where the last selection was made, and it, for when Follow the Selection is turned on. */
+	private IWorkbenchPart lastPart;
+	private ISelection lastSelection;
 
 	private final IAction openAction = new Action("&Open") {
 		@Override
@@ -96,6 +124,13 @@ public class HistoryView extends ViewPart {
 		}
 	};
 
+	private final IAction followAction = new Action("&Follow the Selection", IAction.AS_CHECK_BOX) {
+		@Override
+		public void run() {
+			setFollowingSelection(isChecked());
+		}
+	};
+
 	private final ISelectionListener selectionListener = this::selectionChanged;
 
 	private final DocumentListener documentListener = new DocumentListener() {
@@ -110,7 +145,7 @@ public class HistoryView extends ViewPart {
 		}
 
 		@Override
-		public void saved(ModelDocument saved) {
+		public void committed(ModelDocument committed) {
 			reload();
 		}
 
@@ -131,26 +166,62 @@ public class HistoryView extends ViewPart {
 		column("Comment", 360, EDocumentCommit::comment);
 		viewer.addOpenListener(event -> openSelected());
 		viewer.addSelectionChangedListener(event -> updateActions());
-		openAction.setId("com.humanfactor.emf.vernacular.cdo.ui.history.open");
-		compareAction.setId("com.humanfactor.emf.vernacular.cdo.ui.history.compare");
-		newBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.history.newBranch");
+		openAction.setId(ID + ".open");
+		compareAction.setId(ID + ".compare");
+		newBranchAction.setId(ID + ".newBranch");
+		followAction.setId(ID + ".follow");
 
 		MenuManager menu = new MenuManager();
-		menu.add(openAction);
-		menu.add(compareAction);
-		menu.add(newBranchAction);
+		menu.setRemoveAllWhenShown(true);
+		menu.addMenuListener(manager -> {
+			manager.add(openAction);
+			manager.add(compareAction);
+			if (hasBranches()) {
+				manager.add(newBranchAction);
+			}
+		});
 		viewer.getControl().setMenu(menu.createContextMenu(viewer.getControl()));
 		getViewSite().getActionBars().getToolBarManager().add(openAction);
 		getViewSite().getActionBars().getToolBarManager().add(compareAction);
+		getViewSite().getActionBars().getMenuManager().add(followAction);
 		getViewSite().getActionBars().getMenuManager().add(wholeModelAction);
 		getSite().setSelectionProvider(viewer);
 
 		getSite().getPage().addPostSelectionListener(selectionListener);
 		show(ShownDocument.of(getSite().getPage()), null);
+		followActivePart();
+	}
+
+	private void followActivePart() {
 		IWorkbenchPart active = getSite().getPage().getActivePart();
 		if (active != null && active != this && active.getSite().getSelectionProvider() != null) {
 			selectionChanged(active, active.getSite().getSelectionProvider().getSelection());
 		}
+	}
+
+	/** Whether the view lists the commits of what is selected, or only of whole models. */
+	public boolean isFollowingSelection() {
+		return isFollowing(document);
+	}
+
+	private boolean isFollowing(ModelDocument shown) {
+		return follow != null ? follow : !OfflineModels.isOffline(shown);
+	}
+
+	/** Follow the Selection, as the user would choose it: turned off, the view lists the whole model's commits. */
+	public void setFollowingSelection(boolean following) {
+		follow = following;
+		if (!following) {
+			if (element != null) {
+				show(document, null);
+			}
+		} else {
+			// Choosing it makes this view the active part, so what was selected before is remembered.
+			if (lastPart != null) {
+				selectionChanged(lastPart, lastSelection);
+			}
+		}
+		updateActions();
 	}
 
 	private void column(String title, int width, java.util.function.Function<EDocumentCommit, String> text) {
@@ -171,6 +242,14 @@ public class HistoryView extends ViewPart {
 		}
 		ModelDocument partDocument = part.getAdapter(ModelDocument.class);
 		if (partDocument == null || !(selection instanceof IStructuredSelection structured)) {
+			return;
+		}
+		lastPart = part;
+		lastSelection = selection;
+		if (!isFollowing(partDocument)) {
+			if (partDocument != document) {
+				show(partDocument, null);
+			}
 			return;
 		}
 		Object first = structured.getFirstElement();
@@ -201,6 +280,22 @@ public class HistoryView extends ViewPart {
 		reload();
 	}
 
+	/**
+	 * Offers New Branch from This Commit... for a document's model while it
+	 * has branches ({@link ModelDocument#getBranches}), as CDO's do.
+	 *
+	 * @param create asks for the branch's name and creates it from the commit,
+	 *               or {@code null} to stop offering it
+	 */
+	public static void setBranching(ModelDocument document, Consumer<EDocumentCommit> create) {
+		Objects.requireNonNull(document, "document");
+		if (create == null) {
+			branching.remove(document);
+		} else {
+			branching.put(document, create);
+		}
+	}
+
 	/** Lists the commits again, such as after a commit. */
 	public void reload() {
 		if (viewer == null || viewer.getControl().isDisposed()) {
@@ -211,9 +306,11 @@ public class HistoryView extends ViewPart {
 		}
 		EDocumentHistory history = document == null ? null : document.getHistory();
 		if (history == null) {
-			viewer.setInput(List.of());
+			list(List.of());
 			setContentDescription(document == null || !document.isOpen() ? NO_MODEL
-					: document.getDisplayName() + " keeps no history.");
+					: document.getDisplayName() + (OfflineModels.isOffline(document) && !OfflineModels.isShared(document)
+							? " isn't shared yet, so it has no history."
+							: " keeps no history."));
 			updateActions();
 			return;
 		}
@@ -227,22 +324,46 @@ public class HistoryView extends ViewPart {
 			}
 		});
 		if (failure[0] != null) {
-			viewer.setInput(List.of());
-			setContentDescription(failure[0].getDiagnostic().getMessage());
+			String reason = failure[0].getDiagnostic().getMessage();
+			if (listedDocument == document && listedElement == element && !getCommits().isEmpty()) {
+				setContentDescription(title() + ", as last listed. " + reason);
+			} else {
+				list(List.of());
+				setContentDescription(reason);
+			}
 		} else {
-			viewer.setInput(commits[0]);
-			setContentDescription("History of " + (element == null ? document.getDisplayName() : label(element)));
+			EDocumentCommit selected = getSelectedCommit();
+			list(commits[0]);
+			if (selected != null) {
+				commits[0].stream().filter(commit -> commit.id().equals(selected.id())).findFirst().ifPresent(this::select);
+			}
+			setContentDescription(title());
 		}
 		updateActions();
+	}
+
+	private String title() {
+		return "History of " + (element == null ? document.getDisplayName() : label(element));
+	}
+
+	private void list(List<EDocumentCommit> commits) {
+		listedDocument = document;
+		listedElement = element;
+		viewer.setInput(commits);
+	}
+
+	/** Whether the model has branches, and something creates them. */
+	private boolean hasBranches() {
+		ModelDocument present = present();
+		return present != null && present.getBranches() != null && branching.containsKey(present);
 	}
 
 	private void updateActions() {
 		boolean selected = getSelectedCommit() != null;
 		openAction.setEnabled(selected);
 		compareAction.setEnabled(selected);
-		ModelDocument present = present();
-		newBranchAction.setEnabled(selected && present != null && present.getBranches() != null
-				&& !present.isDirty() && SharedModels.of(present) != null);
+		newBranchAction.setEnabled(selected && hasBranches() && !present().isDirty());
+		followAction.setChecked(isFollowingSelection());
 		wholeModelAction.setEnabled(element != null);
 	}
 
@@ -289,7 +410,8 @@ public class HistoryView extends ViewPart {
 
 	/**
 	 * New Branch from This Commit...: creates a branch from the selected
-	 * commit, as it left the model, and moves the model to it.
+	 * commit, as it left the model, and moves the model to it. In the context
+	 * menu only of a model that has branches.
 	 */
 	public IAction getNewBranchAction() {
 		return newBranchAction;
@@ -302,15 +424,15 @@ public class HistoryView extends ViewPart {
 
 	private void newBranchFromSelected() {
 		EDocumentCommit commit = getSelectedCommit();
-		SharedModels shared = SharedModels.of(present());
-		if (commit != null && shared != null) {
-			shared.newBranch(commit);
+		Consumer<EDocumentCommit> create = hasBranches() ? branching.get(present()) : null;
+		if (commit != null && create != null) {
+			create.accept(commit);
 		}
 	}
 
 	/** Turns values into text in Compare as these value editors do; by default the document's. */
 	public void setValueEditors(ValueEditors editors) {
-		this.valueEditors = java.util.Objects.requireNonNull(editors, "editors");
+		this.valueEditors = Objects.requireNonNull(editors, "editors");
 	}
 
 	private void openSelected() {
@@ -377,6 +499,8 @@ public class HistoryView extends ViewPart {
 			document.removeListener(documentListener);
 			document = null;
 		}
+		lastPart = null;
+		lastSelection = null;
 		super.dispose();
 	}
 }

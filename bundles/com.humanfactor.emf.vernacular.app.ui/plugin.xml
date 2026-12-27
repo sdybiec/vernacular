@@ -47,5 +47,10 @@
             id="com.humanfactor.emf.vernacular.app.ui.form"
             name="Form"
             class="com.humanfactor.emf.vernacular.app.ui.FormView"/>
+      <view
+            category="com.humanfactor.emf.vernacular"
+            id="com.humanfactor.emf.vernacular.app.ui.history"
+            name="History"
+            class="com.humanfactor.emf.vernacular.app.ui.HistoryView"/>
    </extension>
 </plugin>

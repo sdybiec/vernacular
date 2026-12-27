@@ -56,6 +56,14 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 - **File > Open from Server...** follows Open... and asks with Bindery's location dialog for a
   model on a server of any installed offline engine, which it checks out. `getShareAction()` and `getCheckoutAction()`
   are in no menu, for applications that turn off sharing on New or checking out on Open.
+- **File > History** opens the [History view](shared-models.md), with past versions and Compare with Now, on Vellum and
+  EMFStore. It lists the versions up to the one the local copy is based on, so newer ones appear after Update, and a
+  model has none until it is shared. Follow the Selection starts off for a local copy, since Vellum's engine asks the server once
+  for each version to learn which of them changed one object. Bindery's offline mode of the CDO engine keeps no history.
+- **Commit comments.** When the document's interaction asks for them (`Interaction.commitComment(true)`), Commit
+  and Sync ask for one with `Interaction.askCommitComment`. Cancelling leaves the changes unsaved and uncommitted, and Sync
+  doesn't ask when there is nothing to commit. In code, use `OfflineModels.commit(document, comment)` and
+  `OfflineModels.sync(document, comment, monitor)`. `DocumentListener.committed` hears of each commit.
 - **File > Access...** lists who may use the model and lets its administrators give, change and take
   away the roles Reader, Writer and Administrator. Each change goes to the server at once, and a
   refusal is shown in the dialog; anyone else gets the server's refusal instead of the dialog. It asks before

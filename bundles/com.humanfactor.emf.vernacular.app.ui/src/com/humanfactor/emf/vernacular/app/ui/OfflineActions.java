@@ -66,6 +66,10 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
  * local copy doesn't need; Resolve Conflicts... asks again. Objects that share
  * a key, which a Commit, Update or Sync found, are asked about after those.
  * <p>
+ * When the document's {@linkplain com.humanfactor.emf.vernacular.edit.Interaction#commitComment
+ * interaction asks for commit comments}, Commit and Sync ask for one. File &gt;
+ * History opens the {@link HistoryView} (ON-06).
+ * <p>
  * Share and Checkout are offered for applications that turn off an engine's
  * sharing on New, such as Vellum's, or checking out on Open ({@link #getShareAction()},
  * {@link #getCheckoutAction()}), in no menu.
@@ -110,6 +114,8 @@ public final class OfflineActions {
 	private final IAction accessAction = action("&Access...", this::access, null);
 	private final IAction shareAction = action("S&hare", this::share, "share");
 	private final IAction checkoutAction = action("Chec&k Out...", this::openFromServer, "checkout");
+
+	private final IAction historyAction;
 
 	private ConflictResolver resolver = ConflictResolver.dialog();
 	/** Given in place of the document's, or {@code null}. */
@@ -205,6 +211,7 @@ public final class OfflineActions {
 				.anyMatch(administration -> administration != null && administration.hasAccess())) {
 			actions.addSaveAction(accessAction);
 		}
+		historyAction = actions.addHistoryAction();
 		document.addListener(listener);
 		installed.put(document, this);
 		follow();
@@ -279,6 +286,11 @@ public final class OfflineActions {
 	 */
 	public IAction getAccessAction() {
 		return accessAction;
+	}
+
+	/** History: opens the {@link HistoryView} on the commits up to the one the local copy is based on. */
+	public IAction getHistoryAction() {
+		return historyAction;
 	}
 
 	/** Share: publishes a model made without sharing to its server. In no menu. */
@@ -399,8 +411,26 @@ public final class OfflineActions {
 		refresh();
 	}
 
+	/**
+	 * The comment to record with what an action commits: asked for when the
+	 * document's {@linkplain com.humanfactor.emf.vernacular.edit.Interaction#commitComment
+	 * interaction says so}, else empty.
+	 *
+	 * @return the comment, or {@code null} if the user cancelled
+	 */
+	private String comment() {
+		return document.getInteraction().isCommitComment()
+				? actions.getInteraction().askCommitComment(actions.getShellProvider().getShell(),
+						document.getDisplayName())
+				: "";
+	}
+
 	private void commit() {
-		Diagnostic committed = OfflineModels.commit(document);
+		String comment = comment();
+		if (comment == null) {
+			return;
+		}
+		Diagnostic committed = OfflineModels.commit(document, comment);
 		if (committed.getCode() == EDocumentError.OUT_OF_DATE.getNumber()) {
 			// The server has a version the local copy isn't based on (EDOC-703): Update or Sync first.
 			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
@@ -423,12 +453,17 @@ public final class OfflineActions {
 	}
 
 	private void sync() {
+		// With nothing to commit, Sync only brings in what is new.
+		String comment = OfflineModels.isCommitNeeded(document) ? comment() : "";
+		if (comment == null) {
+			return;
+		}
 		int before = asks;
 		Diagnostic synced;
 		boolean canceled;
 		// Closed before a conflict is asked about.
 		try (EDocumentWaitMonitor monitor = new EDocumentWaitMonitor(actions.getShellProvider().getShell(), WAITING)) {
-			synced = OfflineModels.sync(document, monitor);
+			synced = OfflineModels.sync(document, comment, monitor);
 			canceled = monitor.wasCanceled();
 		}
 		if (canceled && (synced.getCode() == EDocumentError.BUSY.getNumber()

@@ -249,6 +249,18 @@ public class ModelDocument {
 		}
 
 		@Override
+		public void committed(EDocument document) {
+			if (document != edocument) {
+				return;
+			}
+			sharedEvents.execute(() -> {
+				if (document == edocument) {
+					fire(listener -> listener.committed(ModelDocument.this));
+				}
+			});
+		}
+
+		@Override
 		public void serverChanged(EDocument document) {
 			if (document != edocument) {
 				return;

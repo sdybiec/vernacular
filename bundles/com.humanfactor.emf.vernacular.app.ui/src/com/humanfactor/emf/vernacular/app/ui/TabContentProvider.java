@@ -17,6 +17,7 @@ import java.util.function.BinaryOperator;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
@@ -103,7 +104,9 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 
 	@Override
 	public Object getParent(Object element) {
-		if (isShownRoot(element)) {
+		// A tree shows no file. Asked to reveal what isn't in it, such as what was selected in a model just closed, a
+		// viewer goes on to the file's parent, which reflective item providers fail on.
+		if (isShownRoot(element) || element instanceof Resource) {
 			return null;
 		}
 		Object parent = super.getParent(element);
