@@ -1,0 +1,238 @@
+/*******************************************************************************
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *******************************************************************************/
+package com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+
+import org.eclipse.emf.common.util.Diagnostic;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Text;
+import org.eclipse.swt.widgets.TreeItem;
+import org.eclipse.ui.IViewPart;
+import org.eclipse.ui.IWorkbenchPage;
+import org.eclipse.ui.PlatformUI;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
+import com.humanfactor.emf.vernacular.app.ui.FindView;
+import com.humanfactor.emf.vernacular.app.ui.FormView;
+import com.humanfactor.emf.vernacular.app.ui.ModelTableEditor;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.find.FindQuery;
+import com.humanfactor.emf.vernacular.examples.athenaeum.AthenaeumPackage;
+import com.humanfactor.emf.vernacular.examples.athenaeum.Library;
+import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book;
+import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage;
+import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.CirculationPackage;
+import com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage;
+import com.humanfactor.emf.vernacular.validation.ModelRules;
+import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
+import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
+
+/**
+ * How long a library of 33,900 objects keeps its user waiting. Each time ends when every view has followed, and is
+ * reported whether or not it passes. A time fails at twice its limit, since machines vary; one that is over its limit
+ * today fails at what it was measured to need, doubled, until the work to meet the limit is done.
+ */
+class SpeedTest {
+
+	private static final String EXAMPLE = "../../examples/com.humanfactor.emf.vernacular.examples.athenaeum.model/";
+
+	/** What is measured: the limit to aim for, and where it fails, in milliseconds. */
+	private enum Measure {
+		OPEN("Opening the document until the navigator shows", 5000, 12000),
+		EXPAND("Expanding a list", 500, 3100),
+		EXPAND_LARGEST("Expanding the largest partition, books under T", 500, 3100),
+		TABLE("Opening a table of every book", 500, 12000),
+		SELECT("Selecting a book until the form shows it", 500, 69000),
+		TYPE("Typing in a form, with the navigator and form open", 100, 12000),
+		TYPE_ALL("Typing in a form, with the table, Find and Problems open too", 100, 12500),
+		FIND("Finding text through the whole document", 2000, 4000),
+		FIND_MANY("Finding a word that thousands of books have", 2000, 4000),
+		CHECK("Checking the whole document", 5000, 10000);
+
+		final String what;
+		final long limit;
+		final long fails;
+
+		Measure(String what, long limit, long fails) {
+			this.what = what;
+			this.limit = limit;
+			this.fails = fails;
+		}
+	}
+
+	@TempDir
+	Path folder;
+
+	private final Map<Measure, List<Long>> times = new LinkedHashMap<>();
+	private IWorkbenchPage page;
+
+	@Test
+	void aLargeLibraryIsUsable() throws Exception {
+		Path file = folder.resolve("large.athenaeum");
+		make(file);
+		for (EPackage ePackage : List.of(PeoplePackage.eINSTANCE, CatalogPackage.eINSTANCE, CirculationPackage.eINSTANCE,
+				AthenaeumPackage.eINSTANCE)) {
+			VernacularFiles.load(ePackage, URI.createPlatformPluginURI(
+					"/com.humanfactor.emf.vernacular.examples.athenaeum.model/model/" + ePackage.getName() + ".vernacular", true));
+		}
+		ComposedAdapterFactory itemProviders = new ComposedAdapterFactory(new ReflectiveItemProviderAdapterFactory());
+		PresentationAdapterFactory factory = new PresentationAdapterFactory(itemProviders, Presentation.fromAnnotations());
+		ModelDocument document = new ModelDocument(AthenaeumPackage.Literals.LIBRARY, factory, DeletionRules.fromAnnotations());
+		EditorValidation validation = document.enableValidation(new VernacularValidator(ModelRules.registry(
+				AthenaeumPackage.eINSTANCE, CatalogPackage.eINSTANCE, PeoplePackage.eINSTANCE, CirculationPackage.eINSTANCE)));
+		AthenaeumNavigator.document = document;
+		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
+		DocumentActions actions = new DocumentActions(document, () -> page.getWorkbenchWindow().getShell(),
+				List.of("athenaeum"), null);
+		try {
+			AthenaeumNavigator navigator = (AthenaeumNavigator) page.showView(AthenaeumNavigator.ID);
+			settle();
+			time(Measure.OPEN, () -> assertEquals(Diagnostic.OK, document.open(URI.createFileURI(file.toString())).getSeverity()));
+			Library library = (Library) document.getRoot();
+			assertEquals(22565, library.getBooks().size());
+			assertEquals(0, validation.getTracker().getObjectsWithProblems().size());
+
+			TreeItem books = navigator.getViewer().getTree().getItem(0);
+			time(Measure.EXPAND, () -> navigator.getViewer().expandToLevel(books.getData(), 1));
+			TreeItem writers = navigator.getViewer().getTree().getItem(2);
+			time(Measure.EXPAND, () -> navigator.getViewer().expandToLevel(writers.getData(), 1));
+			TreeItem largest = List.of(books.getItems()).stream().filter(item -> item.getText().startsWith("T")).findFirst()
+					.orElseThrow();
+			time(Measure.EXPAND_LARGEST, () -> navigator.getViewer().expandToLevel(largest.getData(), 1));
+			assertTrue(largest.getItemCount() > 8000, () -> largest.getItemCount() + " books under T");
+
+			FormView form = (FormView) page.showView(FormView.ID, null, IWorkbenchPage.VIEW_VISIBLE);
+			Book book = (Book) library.getBooks().stream().filter(each -> each.getTitle().startsWith("The ")).findFirst()
+					.orElseThrow();
+			page.activate(navigator);
+			time(Measure.SELECT, () -> navigator.selectReveal(new StructuredSelection(book)));
+			type(Measure.TYPE, form, book);
+
+			time(Measure.FIND, () -> assertTrue(actions.find(FindQuery.text(library.getBorrowers().get(0).getCardNumber()), library)
+					.matches().stream().anyMatch(match -> match.object() == library.getBorrowers().get(0))));
+			time(Measure.FIND_MANY, () -> assertTrue(
+					actions.find(FindQuery.text("the"), library).matches().size() > 1000));
+
+			time(Measure.TABLE, () -> ModelTableEditor.open(page, document, library, AthenaeumPackage.Literals.LIBRARY__BOOKS));
+			page.showView(ProblemsView.ID, null, IWorkbenchPage.VIEW_VISIBLE);
+			page.activate(navigator);
+			settle();
+			type(Measure.TYPE_ALL, form, book);
+
+			library.getBorrowers().get(1).setCardNumber(library.getBorrowers().get(0).getCardNumber());
+			time(Measure.CHECK, () -> {
+				validation.getTracker().untrack(validation.getScope());
+				validation.getTracker().track(validation.getScope());
+			});
+			assertEquals(List.of(library), validation.getTracker().getObjectsWithProblems(), "two of its borrowers have one card number");
+		} finally {
+			report();
+			page.closeAllEditors(false);
+			for (String id : List.of(ProblemsView.ID, FindView.ID, FormView.ID, AthenaeumNavigator.ID)) {
+				IViewPart view = page.findView(id);
+				if (view != null) {
+					page.hideView(view);
+				}
+			}
+			actions.dispose();
+			document.close();
+			factory.dispose();
+			itemProviders.dispose();
+			AthenaeumNavigator.document = null;
+		}
+		List<String> slow = new ArrayList<>();
+		times.forEach((measure, taken) -> {
+			if (median(taken) > measure.fails) {
+				slow.add(measure.what + ": " + median(taken) + " ms, more than " + measure.fails);
+			}
+		});
+		assertEquals(List.of(), slow);
+	}
+
+	/** Changes a book's title three times, as typing and leaving the field does. */
+	private void type(Measure measure, FormView form, Book book) throws Exception {
+		Text title = (Text) form.getFormControl().getValueField(form.getForm().getFields().stream()
+				.filter(field -> field.getFeature() == CatalogPackage.Literals.WORK__TITLE).findFirst().orElseThrow()).getControl();
+		for (int i = 0; i < 3; i++) {
+			String typed = "The Title Typed " + measure + i;
+			title.setText(typed);
+			time(measure, () -> title.notifyListeners(SWT.DefaultSelection, new Event()));
+			assertEquals(typed, book.getTitle());
+			assertTrue(form.getContentDescription().startsWith(typed), "the views follow");
+		}
+	}
+
+	private interface Step {
+		void run() throws Exception;
+	}
+
+	private void time(Measure measure, Step step) throws Exception {
+		long start = System.nanoTime();
+		step.run();
+		settle();
+		times.computeIfAbsent(measure, each -> new ArrayList<>()).add((System.nanoTime() - start) / 1_000_000);
+	}
+
+	/** Runs everything that waits for the user interface thread, painting included. */
+	private static void settle() {
+		Display display = Display.getCurrent();
+		do {
+			while (display.readAndDispatch()) {
+				// Run pending UI work.
+			}
+			display.update();
+		} while (display.readAndDispatch());
+	}
+
+	private static long median(List<Long> taken) {
+		return taken.stream().sorted().toList().get(taken.size() / 2);
+	}
+
+	private void report() {
+		StringBuilder report = new StringBuilder("SPEED desktop: median ms (each) | limit | fails at\n");
+		times.forEach((measure, taken) -> report.append("SPEED %6d | %5d | %6d | %s %s%n".formatted(median(taken),
+				measure.limit, measure.fails, measure.what, taken)));
+		System.out.print(report);
+	}
+
+	/** Makes up the library with the example's script, which needs Python 3. */
+	private static void make(Path file) throws Exception {
+		Path log = file.resolveSibling("log.txt");
+		Process process = new ProcessBuilder(System.getProperty("os.name").startsWith("Windows") ? "python" : "python3", "-I",
+				Path.of(EXAMPLE, "data/athenaeum.py").toString(), file.toString()).redirectErrorStream(true)
+						.redirectOutput(log.toFile()).start();
+		assertTrue(process.waitFor(2, TimeUnit.MINUTES), "the script takes too long");
+		assertEquals(0, process.exitValue(), Files.readString(log));
+	}
+}

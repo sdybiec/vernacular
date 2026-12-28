@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/athenaeum/circulation" modelVersion="1.0.0">
+  <language name="Branch" label="{name}"/>
+  <language name="Copy" label="{barcode}[ {work}]"/>
+  <language name="Loan" label="{copy}[ to {borrower}]"/>
+</vernacular:VernacularModel>

@@ -9,7 +9,7 @@
 // Builds the harness for the browser and opens it in Chromium with Librarian loaded.
 import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
-import { chromium, type Browser, type Page } from "playwright";
+import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { librarianText } from "../fixtures.ts";
 
 const web = fileURLToPath(new URL("../../", import.meta.url));
@@ -28,11 +28,13 @@ const dedupe: Plugin = {
   },
 };
 
-let bundle: Promise<string> | null = null;
+const bundles = new Map<string, Promise<string>>();
 
-function harness(): Promise<string> {
+/** A script beside this one, bundled for the page. */
+export function bundled(name: string): Promise<string> {
+  let bundle = bundles.get(name);
   bundle ??= build({
-    entryPoints: [fileURLToPath(new URL("harness.ts", import.meta.url))],
+    entryPoints: [fileURLToPath(new URL(name, import.meta.url))],
     bundle: true,
     write: false,
     format: "iife",
@@ -40,21 +42,26 @@ function harness(): Promise<string> {
     plugins: [dedupe],
     logLevel: "silent",
   }).then((result) => result.outputFiles[0].text);
+  bundles.set(name, bundle);
   return bundle;
 }
 
 let browser: Promise<Browser> | null = null;
 
+/** A context of the browser the tests share, of its own. */
+export async function newContext(): Promise<BrowserContext> {
+  browser ??= chromium.launch();
+  return (await browser).newContext({ viewport: { width: 1200, height: 800 } });
+}
+
 /** A page with Librarian open in <vn-app>: on a file, or with `offline`, on a stand-in server; in another tab of the
  * browser of `beside`, if given. */
 export async function librarianPage(options: { offline?: boolean; beside?: Page } = {}): Promise<Page> {
-  browser ??= chromium.launch();
-  const page = await (options.beside?.context()
-    ?? await (await browser).newContext({ viewport: { width: 1200, height: 800 } })).newPage();
+  const page = await (options.beside?.context() ?? await newContext()).newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   // Served from a routed localhost address, a secure context, so the page has crypto.subtle as a real app would.
-  const script = await harness();
+  const script = await bundled("harness.ts");
   await page.route("http://localhost/**", (route) => route.request().url().endsWith("/harness.js")
     ? route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script })
     : route.request().url().endsWith("/elk-worker.js")

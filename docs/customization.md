@@ -2846,6 +2846,38 @@ vary. The likely work, to be confirmed by measuring:
 - **Partitions.** `firstLetter` leaves over 8,000 books under T. It could skip a leading article, by language, and split a large letter further.
 - **Validation** would go through the document in the background, a part at a time.
 
+Measured, before any change, on a cloud machine with 4 cores (Athenaeum's made-up library; milliseconds, the middle one where a step is repeated):
+
+| Measured | Limit | Desktop | Browser |
+|---|---|---|---|
+| Opening the document until the navigator shows | 5,000 | **5,670** | 890 |
+| Expanding a list (books or writers, into their letters) | 500 | **1,520** | **550** |
+| Expanding the largest partition, 8,000 books under T | 500 | **1,520** | **850** |
+| Selecting a book until the form shows it | 500 | **34,240** | **5,090** |
+| Typing in a form, with the navigator and form open | 100 | **5,890** | **2,020** |
+| Typing in a form, with the table, Find and Problems open too | 100 | **6,110** | **13,170** |
+| Showing a table of every book | 500 | **5,850** | **4,220** |
+| Finding text through the whole document | 2,000 | 240 | 190 |
+| Finding a word that thousands of books have | 2,000 | **2,010** | 910 |
+| Checking the whole document, with every view open | 5,000 | 1,060 | 3,920 |
+
+Those in bold are over their limit. Selecting and the table weren't in the plan, but are what people do most. `SpeedTest` and
+`npm run test:speed` measure these in CI. A step over its limit has a ceiling of about twice its time here for now, which the pull request that makes it
+faster lowers, to twice the limit in the end. Where the time goes, from profiles of both:
+
+- **The form offers every writer.** A book's writer is a drop-down of 7,204 choices. Filling and laying it out takes nearly all of the 34 seconds on the
+  desktop. A list this long needs a field that searches as one types, which wasn't in the plan.
+- **One change rebuilds the tree.** Any title may change the order and the letters, so both platforms sort all 22,565 books again and work
+  out every label on the way, several times over on the desktop. A change needs to move only the row it touches.
+- **Every row is made**, as expected, in the desktop's tables and trees and in the browser's.
+- **A browser cell makes a form** to ask whether it can be edited: over a third of the time to show the table. A class can answer that once
+  for all its rows, unless a condition decides.
+- **Selecting in the browser draws the table more than once**, since its rows, caption and selection are each set and each draw it.
+- **Finding and checking are fast enough**, or nearly so. Checking still holds the window, for a second on the desktop and four in the browser.
+
+**Settings.** Each package has a model file, `model/<package>.vernacular`, begun for these measurements with labels, tabs, letters and the
+table's columns. The application is designed from them in the workbench.
+
 **Finding the gaps.** Each one found is listed here with what was done, as stage 31's prototype did for the workbench. A small one is fixed in the
 pull request that met it, a large one gets its own or waits for a later stage.
 

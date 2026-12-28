@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/athenaeum" modelVersion="1.0.0">
+  <language name="Library" label="{name}"/>
+  <navigation name="Library">
+    <tabs title="Catalog">
+      <references>books</references>
+      <references>recordings</references>
+      <references>writers</references>
+      <references>readingLists</references>
+    </tabs>
+    <tabs title="People">
+      <references>borrowers</references>
+      <references>employees</references>
+    </tabs>
+    <tabs title="Circulation">
+      <references>branches</references>
+    </tabs>
+    <features name="books" order="title">
+      <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
+    </features>
+    <features name="writers" order="lastName">
+      <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
+    </features>
+  </navigation>
+</vernacular:VernacularModel>

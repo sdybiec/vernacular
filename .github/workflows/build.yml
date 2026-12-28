@@ -62,6 +62,11 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run test:browser
+      - name: Measure the browser with a large library
+        # Fails if a step takes more than its ceiling in web/test/speed/speed.test.ts (docs/customization.md, Stage 40).
+        # On its own, since other tests running beside it would slow it down.
+        working-directory: vernacular/web
+        run: npm run test:speed
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

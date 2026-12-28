@@ -24,6 +24,7 @@
   "scripts": {
     "test": "node --import ./test/dedupe.ts --test test/*.test.ts",
     "test:browser": "node --import ./test/dedupe.ts --test test/browser/*.test.ts",
+    "test:speed": "node --import ./test/dedupe.ts --test test/speed/*.test.ts",
     "test:server": "node --import ./test/dedupe.ts --test --test-timeout=900000 test/server/*.test.ts",
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs",
