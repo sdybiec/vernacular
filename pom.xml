@@ -100,6 +100,7 @@
     <module>features/com.humanfactor.emf.vernacular.emfstore.feature</module>
     <module>releng/com.humanfactor.emf.vernacular.repository</module>
     <module>examples/com.humanfactor.emf.vernacular.examples.library</module>
+    <module>examples/com.humanfactor.emf.vernacular.examples.athenaeum.model</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.codegen.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.ui.tests</module>
@@ -118,6 +119,7 @@
     <module>tests/com.humanfactor.emf.vernacular.workbench.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.workbench.ui.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.library.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.tests</module>
   </modules>
 
   <build>

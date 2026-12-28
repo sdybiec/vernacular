@@ -11,7 +11,7 @@
 <!--
   Regenerates the model and edit code of com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit from
   vernacular.genmodel, and the model code of com.humanfactor.emf.vernacular.workbench from
-  workbench.genmodel, with ModelForge, which runs EMF's generator in plain Maven. It is not part of
+  workbench.genmodel, and that of the Athenaeum example from athenaeum.genmodel, with ModelForge, which runs EMF's generator in plain Maven. It is not part of
   the main build: check.sh copies the bundles into target/, runs this pom over the copies, and
   compares the result with the bundles.
 -->
@@ -65,6 +65,20 @@
                 <projectType>MODEL</projectType>
               </projectTypes>
               <outputDirectory>${project.build.directory}/com.humanfactor.emf.vernacular.workbench</outputDirectory>
+              <checkStaleness>false</checkStaleness>
+              <addCompileSourceRoot>false</addCompileSourceRoot>
+            </configuration>
+          </execution>
+          <execution>
+            <id>athenaeum-model</id>
+            <phase>generate-sources</phase>
+            <goals><goal>generate</goal></goals>
+            <configuration>
+              <genmodel>${project.basedir}/../../examples/com.humanfactor.emf.vernacular.examples.athenaeum.model/model/athenaeum.genmodel</genmodel>
+              <projectTypes>
+                <projectType>MODEL</projectType>
+              </projectTypes>
+              <outputDirectory>${project.build.directory}/com.humanfactor.emf.vernacular.examples.athenaeum.model</outputDirectory>
               <checkStaleness>false</checkStaleness>
               <addCompileSourceRoot>false</addCompileSourceRoot>
             </configuration>

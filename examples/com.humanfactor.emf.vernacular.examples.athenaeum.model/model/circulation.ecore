@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="circulation" nsURI="http://www.humanfactor.com/vernacular/athenaeum/circulation/1.0.0" nsPrefix="circulation">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+    <details key="documentation" value="Which copies there are, where they are, and who has them."/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EEnum" name="Condition">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="How worn a copy is."/>
+    </eAnnotations>
+    <eLiterals name="Good"/>
+    <eLiterals name="Worn" value="1"/>
+    <eLiterals name="Damaged" value="2"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Branch">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A building of the library, with its own copies and staff."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="name" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What the branch is called."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+        <details key="notBlank" value="true"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="address" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Where it is."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="manager" eType="ecore:EClass people.ecore#//Employee">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Who runs the branch."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="staff" eType="ecore:EClass people.ecore#//Employee"
+        upperBound="-1">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Who works there."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="copies" eType="#//Copy"
+        upperBound="-1" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The copies that belong to the branch."/>
+      </eAnnotations>
+      <eAnnotations source="http://humanfactor.com/emf/conflict">
+        <details key="key" value="barcode"/>
+        <details key="key.onDuplicate" value="conflict"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="loans" eType="#//Loan"
+        upperBound="-1" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What was borrowed there, now or earlier."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Copy">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A book or a recording on a shelf, of which there may be several."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="barcode" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The number on its label. No two copies of a branch share one."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+        <details key="notBlank" value="true"/>
+        <details key="pattern" value="\d{10}"/>
+        <details key="pattern.message" value="{0} should be 10 digits."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="work" eType="ecore:EClass catalog.ecore#//Work"
+        lowerBound="1">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What it is a copy of."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
+        <details key="onDelete" value="restrict"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="condition" eType="#//Condition">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="How worn it is."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="loans" eType="#//Loan"
+        upperBound="-1" eOpposite="#//Loan/copy" changeable="false" transient="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Each time it was lent. Choosing a loan's copy changes it."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="onLoan" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"
+        changeable="false" volatile="true" transient="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Whether somebody has it now."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
+        <details key="dependsOn" value="loans.returned"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Loan">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="A copy that somebody borrowed."/>
+    </eAnnotations>
+    <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
+      <details key="mayBeLent" value="not copy.work.referenceOnly"/>
+      <details key="mayBeLent.message" value="This work stays in the library, so {0} can't be a loan."/>
+      <details key="mayBeLent.feature" value="copy"/>
+      <details key="borrowerMayBorrow" value="returned or not borrower.blocked"/>
+      <details key="borrowerMayBorrow.message" value="The borrower of {0} may not borrow for now."/>
+      <details key="borrowerMayBorrow.severity" value="warning"/>
+      <details key="borrowerMayBorrow.feature" value="borrower"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="copy" eType="#//Copy"
+        lowerBound="1" eOpposite="#//Copy/loans">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What was borrowed."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
+        <details key="onDelete" value="restrict"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="borrower" eType="ecore:EClass people.ecore#//Borrower"
+        lowerBound="1">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Who borrowed it."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
+        <details key="onDelete" value="restrict"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="borrowed" eType="ecore:EDataType people.ecore#//Date"
+        lowerBound="1">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The day it was borrowed."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="due" eType="ecore:EDataType people.ecore#//Date"
+        lowerBound="1">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The last day to return it."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="returned" eType="ecore:EDataType people.ecore#//Date">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="The day it came back. Empty while it is out."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="overdue" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"
+        changeable="false" volatile="true" transient="true" derived="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Whether it should be back by now, and isn't."/>
+      </eAnnotations>
+      <eAnnotations source="http://www.humanfactor.com/vernacular/model">
+        <details key="dependsOn" value="due, returned"/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+</ecore:EPackage>

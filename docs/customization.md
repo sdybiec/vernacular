@@ -2802,6 +2802,17 @@ Librarian is small on purpose: three classes and a few books. This example is a 
 A library contains branches, and holds the three contexts' objects. The names are settled with the model. It has generated code on
 the desktop, which Librarian doesn't, and is dynamic in the browser.
 
+Built: the example is called **Athenaeum**, in `examples/com.humanfactor.emf.vernacular.examples.athenaeum.model`. Its model is four files, one for
+each context and `athenaeum.ecore` for the library that holds them. What differs from the plan, and why:
+
+- **The feature map is in reading lists**, which mix books and recordings in one order. The catalog's 22,565 books are an ordinary list,
+  since EMF takes seconds to open a list of that length kept in a feature map ([Feature maps](developers/presentation/grouping.md#feature-maps)).
+- **People is what the others share.** Writers are people too, and the days in Circulation are its `Date`, a `LocalDate`. The packages refer to each
+  other in one direction only: Catalog to People, and Circulation to both. A borrower's loans are found by going back from the loans.
+- **Rules across packages** are conditions: a loan's `not copy.work.referenceOnly`, and `returned or not borrower.blocked`.
+- **Derived values** are written by hand in the generated code: a writer's `workCount`, a copy's `onLoan` and a loan's `overdue`. That one
+  changes overnight, without any change to the model, which nothing notices yet.
+
 **The data.** Cambium's test data has 22,565 books and 7,204 writers from Project Gutenberg's catalog. Project Gutenberg's pages offer that
 catalog for reuse but name no license for it, and other sources contradict each other, so **it doesn't go in this repository**:
 
@@ -2809,6 +2820,12 @@ catalog for reuse but name no license for it, and other sources contradict each 
 - **Without a copy**, the script makes up the books and writers too, with the same counts and the same uneven spread: over a third of the
   titles begin with T, mostly for "The", hundreds are used twice or more, and most writers have one book but a few have hundreds. CI uses this.
 - **The demo** on the documentation site has a small made-up library.
+
+Built: `data/athenaeum.py` in the model's bundle, in Python as the build's other scripts are. It writes 33,900 objects in under a
+second: the books and writers, and by default 300 recordings, 522 borrowers, 60 employees, 40 reading lists, and 8 branches with 2,000 copies and
+1,200 loans. Converting Cambium's file also joins titles that are broken into lines, and repairs a few with damaged accents.
+`small.athenaeum`, with 627 objects, is made by the script and checked in, for the demo and for tests. Java's generated code and the browser both save it
+exactly as the script wrote it.
 
 **Speed.** Everything is measured before anything is changed, on both platforms, with the generated data:
 

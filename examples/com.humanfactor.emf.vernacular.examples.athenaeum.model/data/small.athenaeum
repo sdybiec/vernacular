@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<athenaeum:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:athenaeum="http://www.humanfactor.com/vernacular/athenaeum/1.0.0" name="Athenaeum">
+  <books title="Atlas and the Fortune" category="Science" writer="//@writers.1" pages="574"/>
+  <books title="Farmer and the Prisoner" writer="//@writers.19" pages="478"/>
+  <books title="Sermons" year="1888" category="Biography" writer="//@writers.6" pages="436"/>
+  <books title="Mr. Whcombe's Kingdom" year="1845" category="Mystery" writer="//@writers.3" pages="342"/>
+  <books title="Crimson Chronicle of Ghent" category="Mystery" writer="//@writers.28" pages="565"/>
+  <books title="A Broken Voyage" year="1833" category="Poetry" writer="//@writers.56" pages="818"/>
+  <books title="Forest of Patagonia" year="1833" category="Mystery" writer="//@writers.29" pages="73"/>
+  <books title="Beyond the Poet" category="ScienceFiction" writer="//@writers.6" pages="116"/>
+  <books title="The Map's Cloister" year="1872" category="Poetry" writer="//@writers.7" pages="94"/>
+  <books title="Sleeping Daughter" category="Biography" writer="//@writers.7" pages="282"/>
+  <books title="History of Tangier, Volume 9" year="1807" category="Science" writer="//@writers.24" pages="769"/>
+  <books title="The Lantern's Hunter" year="1808" category="Mystery" writer="//@writers.2" pages="511"/>
+  <books title="Letters from Madeira" category="History" writer="//@writers.5" pages="364"/>
+  <books title="The Hunter of Ceylon" year="1841" category="Mystery" writer="//@writers.16" pages="817"/>
+  <books title="Crimson Trial of Bohemia; with some remarks on the customs of Peru and Hanover, in the year 1688" category="Biography" writer="//@writers.4" pages="128"/>
+  <books title="Letters from Burgundy" year="1811" category="Biography" writer="//@writers.81" pages="552"/>
+  <books title="In the Old Lion" category="Travel" writer="//@writers.24" pages="548"/>
+  <books title="Village's Witness; containing many particulars never before printed about Ghent and Elba, in the year 1841" year="1880" category="Mystery" writer="//@writers.73" pages="873"/>
+  <books title="The Yellow Voyage's Crown" year="1842" writer="//@writers.11" pages="137"/>
+  <books title="A Vicar's Ship" year="1877" writer="//@writers.2" pages="732"/>
+  <books title="The Dark Prince's Bridge" year="1805" category="Biography" writer="//@writers.0" pages="515"/>
+  <books title="The Stone Pilot" year="1831" category="ScienceFiction" writer="//@writers.2" pages="154"/>
+  <books title="The Third Chart" year="1885" category="Biography" writer="//@writers.23" pages="820"/>
+  <books title="The Broken Engine's Ship" year="1902" writer="//@writers.91" pages="563"/>
+  <books title="Prairie of Ghent" category="Science" writer="//@writers.93" pages="655"/>
+  <books title="A Compass of Rouen" year="1868" category="Science" writer="//@writers.7" pages="275"/>
+  <books title="Early Witness" year="1869" category="Poetry" writer="//@writers.19" pages="51"/>
+  <books title="Restless House of Oporto" year="1852" writer="//@writers.2" pages="297"/>
+  <books title="Spy of Sussex" year="1878" writer="//@writers.18" pages="893"/>
+  <books title="Bell and the Umbrella" category="Science" writer="//@writers.11" pages="685"/>
+  <books title="Judges and Taverns" category="Poetry" writer="//@writers.0" pages="537"/>
+  <books title="In the Velvet Oak" year="1881" category="Mystery" writer="//@writers.18" pages="233"/>
+  <books title="The Journey's Captain; a true history of the late troubles in Fife and Hanover, in the year 1813" year="1821" category="Biography" writer="//@writers.14" pages="40"/>
+  <books title="The River of Sussex" year="1818" writer="//@writers.21" pages="282"/>
+  <books title="The Distant Shepherd's Willow; a romance founded on the old records of Granada and Bohemia, in the year 1801" year="1805" category="Travel" writer="//@writers.10" pages="559"/>
+  <books title="The Secret Umbrella of Fife" category="Biography" writer="//@writers.11" pages="569"/>
+  <books title="The Hidden Inn" year="1879" category="Science" writer="//@writers.10" pages="155"/>
+  <books title="History of Cairo, Volume 5" year="1840" writer="//@writers.5" pages="157"/>
+  <books title="Chronicle of Cairo" writer="//@writers.17" pages="453"/>
+  <books title="The Empire's Neighbor" year="1861" writer="//@writers.0" pages="207"/>
+  <books title="Convict's Candle" year="1831" category="Travel" writer="//@writers.74" pages="79"/>
+  <books title="Prairie of Tyrol" year="1906" category="Poetry" writer="//@writers.88" pages="90"/>
+  <books title="Burning Bridge" category="History" writer="//@writers.12" pages="335"/>
+  <books title="The Almanac of Rouen" year="1810" category="Biography" writer="//@writers.76" pages="787"/>
+  <books title="Letters from Sussex" year="1866" category="Poetry" writer="//@writers.11" pages="201"/>
+  <books title="Island of Siam" year="1827" category="Poetry" writer="//@writers.15" pages="584"/>
+  <books title="The Old Willow" writer="//@writers.9" pages="470"/>
+  <books title="Wild Harvest of Canton; with some remarks on the customs of Alderney and Ceylon, in the year 1706" year="1895" category="Science" writer="//@writers.3" pages="107"/>
+  <books title="The Yellow Anchor's Umbrella" year="1898" writer="//@writers.89" pages="874"/>
+  <books title="Poems" year="1901" category="ScienceFiction" writer="//@writers.19" pages="821"/>
+  <books title="Letter and the Stranger" year="1804" category="Biography" writer="//@writers.27" pages="53"/>
+  <books title="The Palace's Witness" year="1860" category="Science" writer="//@writers.4" pages="288"/>
+  <books title="Daughters and Empires" category="Science" writer="//@writers.13" pages="897"/>
+  <books title="Gate and the Spy" year="1802" writer="//@writers.15" pages="893"/>
+  <books title="Velvet Convict of Jamaica" year="1900" category="Travel" writer="//@writers.13" pages="500"/>
+  <books title="The Quiet Garden" year="1864" category="History" writer="//@writers.4" pages="216"/>
+  <books title="A Journey and the Railway" year="1908" category="Science" writer="//@writers.18" pages="51"/>
+  <books title="Hunter of Canton" year="1802" category="Travel" writer="//@writers.8" pages="439"/>
+  <books title="From Burgundy to Elba" year="1814" category="Science" writer="//@writers.11" pages="249"/>
+  <books title="Poems" year="1844" writer="//@writers.38" pages="146"/>
+  <books title="A Silent Merchant's Beacon; with some remarks on the customs of York and Wessex, in the year 1650" year="1917" category="Mystery" writer="//@writers.17" pages="320"/>
+  <books title="Young Poet's Village" year="1918" category="Travel" writer="//@writers.20" pages="259"/>
+  <books title="Judge and the Island" year="1805" writer="//@writers.5" pages="654"/>
+  <books title="Spy of Wessex" category="Mystery" writer="//@writers.2" pages="103"/>
+  <books title="The Crimson Miner of Leith" category="Science" writer="//@writers.8" pages="146"/>
+  <books title="The Castle of Sussex" year="1824" category="Poetry" writer="//@writers.16" pages="52"/>
+  <books title="The Wandering Oak's Raven" year="1886" writer="//@writers.40" pages="627"/>
+  <books title="The Gilded Teacher of Cornwall" year="1838" category="Poetry" writer="//@writers.0" pages="202"/>
+  <books title="Trial and the Atlas" year="1873" category="Travel" writer="//@writers.2" pages="124"/>
+  <books title="Mill and the Tailor" year="1803" category="Mystery" writer="//@writers.64" pages="746"/>
+  <books title="The Modern Hunter of Cornwall; together with a description of the coast of Norway and Calais, in the year 1851" category="Mystery" writer="//@writers.3" pages="614"/>
+  <books title="The Northern Inn" year="1817" category="Poetry" writer="//@writers.11" pages="299"/>
+  <books title="History of Madeira, Volume 6" year="1825" category="Mystery" writer="//@writers.2" pages="564"/>
+  <books title="The Lost Mountain of Alderney" year="1806" writer="//@writers.2" pages="476"/>
+  <books title="The Atlas and the Inn" year="1898" writer="//@writers.4" pages="635"/>
+  <books title="From Leith to Peru" category="History" writer="//@writers.20" pages="518"/>
+  <books title="The Ghost's Spy" year="1803" category="Poetry" writer="//@writers.59" pages="88"/>
+  <books title="Final Island of Peru; a true history of the late troubles in Cairo and Elba, in the year 1881" category="Travel" writer="//@writers.58" pages="392"/>
+  <books title="Last Highway of Sussex" category="Biography" writer="//@writers.54" pages="614"/>
+  <books title="Soldiers and Heiresss" year="1849" category="History" writer="//@writers.3" pages="248"/>
+  <books title="White Forest of Quebec" category="Poetry" writer="//@writers.0" pages="215"/>
+  <books title="Northern Treasure" category="Mystery" writer="//@writers.23" pages="800"/>
+  <books title="Violins and Lanterns" year="1909" category="ScienceFiction" writer="//@writers.0" pages="165"/>
+  <books title="Letters from Cairo" year="1810" category="Travel" writer="//@writers.14"/>
+  <books title="Letters from Avignon" year="1811" category="Travel" writer="//@writers.6" pages="147"/>
+  <books title="The White Engine of Rouen" year="1810" category="Poetry" writer="//@writers.12" pages="378"/>
+  <books title="The Idle Prisoner of Tangier" year="1865" writer="//@writers.1" pages="876"/>
+  <books title="Letters from Hanover" year="1824" category="Mystery" writer="//@writers.20" pages="771"/>
+  <books title="The Compass of Verona" year="1858" category="Travel" writer="//@writers.0" pages="40"/>
+  <books title="The Wandering Judge of Malta" year="1888" category="Poetry" writer="//@writers.22" pages="94"/>
+  <books title="Daughter's Miner" year="1885" category="Science" writer="//@writers.24" pages="116"/>
+  <books title="Diary of Patagonia" year="1853" category="Science" writer="//@writers.25" pages="430"/>
+  <books title="Falcon of Bengal" year="1808" category="Mystery" writer="//@writers.33" pages="767"/>
+  <books title="Doctor and the Mirror" year="1849" category="Biography" writer="//@writers.26" pages="106"/>
+  <books title="The Voyage and the Raven" year="1893" writer="//@writers.23" pages="873"/>
+  <books title="Beyond the Novice" category="ScienceFiction" writer="//@writers.0" pages="867"/>
+  <books title="Blind Garden's Diary" year="1816" category="Science" writer="//@writers.10" pages="80"/>
+  <books title="White Window" year="1802" writer="//@writers.1" pages="495"/>
+  <books title="Mr. Hwell's Teacher" year="1863" category="Mystery" writer="//@writers.5" pages="756"/>
+  <books title="From Florence to Damascus" year="1812" category="Travel" writer="//@writers.1" pages="393"/>
+  <books title="A Forgotten Almanac" year="1807" writer="//@writers.17" pages="598"/>
+  <books title="Nameless Colony" year="1873" writer="//@writers.1" pages="759"/>
+  <books title="Red Forest's Banker" year="1838" category="ScienceFiction" writer="//@writers.1" pages="716"/>
+  <books title="Beyond the Merchant" year="1841" category="ScienceFiction" writer="//@writers.4" pages="373"/>
+  <books title="Garden's Trial; a romance founded on the old records of Iceland and Peru, in the year 1795" category="Poetry" writer="//@writers.1" pages="776"/>
+  <books title="Faithful Library's Tunnel" year="1885" category="Science" writer="//@writers.14" pages="850"/>
+  <books title="Thief and the Valley" year="1904" category="Biography" writer="//@writers.4" pages="783"/>
+  <books title="The Judge and the Ladder" category="Biography" writer="//@writers.13" pages="339"/>
+  <books title="Amber Throne" year="1857" category="ScienceFiction" writer="//@writers.1" pages="755"/>
+  <books title="Merchant of Patagonia" year="1812" category="Science" writer="//@writers.30" pages="37"/>
+  <books title="Faithful Ladder's Mountain" year="1819" category="Science" writer="//@writers.18" pages="723"/>
+  <books title="Hidden Captain" category="Poetry" writer="//@writers.8" pages="753"/>
+  <books title="Highway's Valley" category="ScienceFiction" writer="//@writers.10" pages="638"/>
+  <books title="A Vicar of Madeira" year="1856" category="Science" writer="//@writers.77" pages="194"/>
+  <books title="Parson's Castle" year="1857" category="Travel" writer="//@writers.7" pages="685"/>
+  <books title="The Patient Traveler" year="1835" writer="//@writers.7" pages="340"/>
+  <books title="Doctor's Pilgrim" year="1888" category="Science" writer="//@writers.14" pages="374"/>
+  <books title="From Cyprus to Cairo; being an account of what befell the author in Siam and Zanzibar, in the year 1729" year="1884" category="Poetry" writer="//@writers.0" pages="108"/>
+  <books title="In the Royal Chronicle; a romance founded on the old records of Iceland and Malta, in the year 1770" year="1854" writer="//@writers.20" pages="742"/>
+  <books title="The Strange Lighthouse of Alderney" year="1907" category="Science" writer="//@writers.65" pages="850"/>
+  <books title="The Royal Neighbor of Malta" year="1831" category="Travel" writer="//@writers.94" pages="893"/>
+  <books title="Mr. Pwood's Crown" year="1871" category="ScienceFiction" writer="//@writers.1" pages="487"/>
+  <books title="History of Oporto, Volume 9" year="1870" category="Mystery" writer="//@writers.24" pages="780"/>
+  <books title="Wooden Prairie" year="1863" category="Science" writer="//@writers.13" pages="152"/>
+  <books title="Yellow Ship of Venice" year="1863" category="Mystery" writer="//@writers.28" pages="274"/>
+  <books title="The Tavern of Zanzibar" category="Poetry" writer="//@writers.14" pages="109"/>
+  <books title="The Cottage's Soldier" year="1882" writer="//@writers.26" pages="895"/>
+  <books title="The Prisoner and the Voyage; being an account of what befell the author in Florence and Canton, in the year 1698" year="1860" writer="//@writers.4" pages="241"/>
+  <books title="A Duchess and the Stranger" category="Science" writer="//@writers.49" pages="299"/>
+  <books title="Ancient Map of Leith" year="1879" category="Poetry" writer="//@writers.0" pages="478"/>
+  <books title="Ancient Parson of Jamaica" category="Science" writer="//@writers.17" pages="582"/>
+  <books title="Mirror's Mirror" year="1858" category="History" writer="//@writers.48" pages="304"/>
+  <books title="An Ancient Garden" year="1871" category="Mystery" writer="//@writers.32" pages="303"/>
+  <books title="From Iceland to York" year="1830" writer="//@writers.22" pages="26"/>
+  <books title="Valley and the Meadow" year="1815" category="History" writer="//@writers.39" pages="406"/>
+  <books title="A Teacher of Avignon" year="1825" category="Poetry" writer="//@writers.69" pages="607"/>
+  <books title="Teacher's Inn" category="Poetry" writer="//@writers.13" pages="436"/>
+  <books title="Empire of Tangier" year="1830" category="History" writer="//@writers.27" pages="772"/>
+  <books title="The Dark Banker's Prairie" category="ScienceFiction" writer="//@writers.6" pages="210"/>
+  <books title="The Hunter's Road" year="1815" category="ScienceFiction" writer="//@writers.4" pages="248"/>
+  <books title="Yellow Tailor's Bell" year="1839" category="Poetry" writer="//@writers.10" pages="679"/>
+  <books title="Faithful Spy of Canton" year="1809" category="Biography" writer="//@writers.0" pages="195"/>
+  <books title="Schoolmaster of Cairo" category="Biography" writer="//@writers.1" pages="38"/>
+  <books title="Mr. Grber's Miner" year="1921" writer="//@writers.72" pages="220"/>
+  <books title="The Unwilling Shore" category="Mystery" writer="//@writers.9" pages="825"/>
+  <books title="Mr. Bse's Island" year="1923" category="Mystery" writer="//@writers.7" pages="611"/>
+  <books title="A Duchess and the Stranger" year="1807" category="ScienceFiction" writer="//@writers.13" pages="897"/>
+  <books title="The Harbor of Lisbon" category="Mystery" writer="//@writers.0" pages="256"/>
+  <books title="Letters from Ghent" category="History" writer="//@writers.52" pages="336"/>
+  <books title="The Mountain and the Treasure" year="1803" category="Poetry" writer="//@writers.0" pages="814"/>
+  <books title="Wooden Tavern of Alderney" year="1901" category="Travel" writer="//@writers.15" pages="366"/>
+  <books title="Fallen Diary of Fife; being an account of what befell the author in Cornwall and Oporto, in the year 1672" year="1807" category="Travel" writer="//@writers.27" pages="505"/>
+  <books title="A Well's Mountain" category="History" writer="//@writers.3" pages="834"/>
+  <books title="The Forgotten Miner of Ceylon" year="1916" category="ScienceFiction" writer="//@writers.71" pages="480"/>
+  <books title="Wooden Empire" year="1880" category="Mystery" writer="//@writers.42" pages="173"/>
+  <books title="The Daughter and the Countess" year="1857" category="Mystery" writer="//@writers.7" pages="233"/>
+  <books title="The Honest Sentinel" year="1884" category="Mystery" writer="//@writers.27" pages="338"/>
+  <books title="Meadow's Cathedral" year="1800" category="Travel" writer="//@writers.1" pages="652"/>
+  <books title="Letter and the Treasure" category="Poetry" writer="//@writers.6" pages="752"/>
+  <books title="The Bridge and the Schoolmaster" year="1866" category="Science" writer="//@writers.28" pages="343"/>
+  <books title="Letters from Siam; a romance founded on the old records of Thebes and Cornwall, in the year 1741" year="1919" category="ScienceFiction" writer="//@writers.90" pages="49"/>
+  <books title="A Hollow Teacher of Patagonia" year="1857" category="Science" writer="//@writers.1" pages="382"/>
+  <books title="Builder's Harbor" year="1885" category="Travel" writer="//@writers.15" pages="185"/>
+  <books title="Secret Soldier of Wessex; being an account of what befell the author in Sussex and Bohemia, in the year 1611" category="History" writer="//@writers.78" pages="387"/>
+  <books title="Vanishing Cloister's Vicar; with some remarks on the customs of Madeira and Elba, in the year 1798" category="Science" writer="//@writers.66" pages="302"/>
+  <books title="The Letter and the Mountain" year="1922" category="Science" writer="//@writers.8" pages="280"/>
+  <books title="Last Queen" category="Mystery" writer="//@writers.4" pages="754"/>
+  <books title="Island and the Almanac" year="1910" category="Mystery" writer="//@writers.50" pages="109"/>
+  <books title="The Vanishing Thief of Kent" year="1891" writer="//@writers.0" pages="393"/>
+  <books title="From Norway to Verona" year="1850" category="Biography" writer="//@writers.2" pages="306"/>
+  <books title="Ancient Prince of Savoy" year="1873" category="Science" writer="//@writers.20" pages="875"/>
+  <books title="The Almanac's Mansion" year="1856" category="ScienceFiction" writer="//@writers.0" pages="176"/>
+  <books title="Last Throne's Harbor" category="Mystery" writer="//@writers.1" pages="344"/>
+  <books title="The White Witness" year="1908" category="History" writer="//@writers.12" pages="838"/>
+  <books title="The Strange Raven of Burgundy" year="1867" category="Poetry" writer="//@writers.0" pages="833"/>
+  <books title="The Twisted Watchman" year="1835" writer="//@writers.16" pages="194"/>
+  <books title="History of Bengal, Volume 4" year="1883" category="Science" writer="//@writers.67" pages="709"/>
+  <books title="Letters from Dublin" year="1906" category="Science" writer="//@writers.7" pages="156"/>
+  <books title="Beacon of Alderney" year="1880" category="Biography" writer="//@writers.3" pages="624"/>
+  <books title="Wooden Archer's Soldier" category="Mystery" writer="//@writers.8" pages="34"/>
+  <books title="From Bengal to Quebec" year="1914" category="Mystery" writer="//@writers.85" pages="211"/>
+  <books title="Schoolmaster of Malta" category="Mystery" writer="//@writers.11" pages="366"/>
+  <books title="The Broken Dragon of Lapland" year="1853" category="Travel" writer="//@writers.21" pages="451"/>
+  <books title="False Raven" year="1877" category="Poetry" writer="//@writers.16" pages="734"/>
+  <books title="Letters from York" year="1827" category="Mystery" writer="//@writers.10" pages="665"/>
+  <books title="The Merchant and the Garden" year="1861" category="ScienceFiction" writer="//@writers.62" pages="296"/>
+  <books title="Island's Cloister" year="1888" category="Mystery" writer="//@writers.8" pages="499"/>
+  <books title="Uncertain Mirror" year="1816" category="Mystery" writer="//@writers.2" pages="683"/>
+  <books title="History of Riga, Volume 6" year="1820" writer="//@writers.2" pages="371"/>
+  <books title="The Dark Falcon's Countess" year="1923" category="History" writer="//@writers.41" pages="841"/>
+  <books title="Inn and the Merchant" year="1922" category="Science" writer="//@writers.34" pages="122"/>
+  <books title="The Prince and the Daughter" year="1816" category="Science" writer="//@writers.21" pages="592"/>
+  <books title="The Gate and the Teacher" category="Science" writer="//@writers.3" pages="289"/>
+  <books title="The Yellow Anchor's Umbrella" year="1891" category="Poetry" writer="//@writers.6" pages="456"/>
+  <books title="The Gilded Mill" year="1840" category="Mystery" writer="//@writers.9" pages="161"/>
+  <books title="From Madeira to Ghent" year="1857" category="Poetry" writer="//@writers.6" pages="569"/>
+  <books title="The Winter Builder of Wessex" category="History" writer="//@writers.37" pages="851"/>
+  <books title="The Queen and the Apprentice" year="1873" category="Science" writer="//@writers.36" pages="633"/>
+  <books title="Voyages and Railways" year="1924" category="Mystery" writer="//@writers.19" pages="356"/>
+  <books title="The Lost Compass" year="1857" category="Mystery" writer="//@writers.0" pages="141"/>
+  <books title="False Poet's Ship" year="1834" category="History" writer="//@writers.15" pages="401"/>
+  <books title="Letters from Patagonia" year="1819" category="Poetry" referenceOnly="true" writer="//@writers.75" pages="370"/>
+  <books title="Letters from Damascus" category="Mystery" writer="//@writers.22" pages="620"/>
+  <books title="History of Quebec, Volume 9; together with a description of the coast of York and Lisbon, in the year 1891" year="1825" category="Mystery" writer="//@writers.3" pages="761"/>
+  <books title="Lighthouse and the Library" writer="//@writers.25" pages="739"/>
+  <books title="Letters from Zanzibar" year="1879" category="Biography" writer="//@writers.43" pages="535"/>
+  <books title="Colony and the Oak" category="History" writer="//@writers.15" pages="366"/>
+  <books title="The Midnight Traveler's Schoolmaster" year="1816" category="Mystery" writer="//@writers.51" pages="475"/>
+  <books title="Compass's Tailor" year="1859" category="History" writer="//@writers.6" pages="79"/>
+  <books title="Hidden Chart of Oporto" year="1925" category="Mystery" writer="//@writers.16" pages="622"/>
+  <books title="Cottage and the Countess" year="1859" referenceOnly="true" writer="//@writers.53" pages="49"/>
+  <books title="Good Mirror" year="1802" category="Travel" writer="//@writers.0" pages="764"/>
+  <books title="Witness's Prairie" year="1896" category="Mystery" writer="//@writers.86" pages="638"/>
+  <books title="Invisible Fiddler's Forest" category="History" writer="//@writers.5" pages="350"/>
+  <books title="Dragon of Lisbon; a true history of the late troubles in Burgundy and Granada, in the year 1740" category="Travel" writer="//@writers.6" pages="812"/>
+  <books title="Sunken Farmer" year="1905" category="History" writer="//@writers.12" pages="165"/>
+  <books title="Early Ship" category="ScienceFiction" writer="//@writers.13" pages="886"/>
+  <books title="The Harbor and the Cathedral" year="1844" category="Biography" writer="//@writers.1" pages="643"/>
+  <books title="Secret Prince's House" year="1811" category="Biography" writer="//@writers.6" pages="202"/>
+  <books title="Open Journey's House" year="1918" writer="//@writers.8" pages="368"/>
+  <books title="Nameless Oak of Ghent" year="1804" category="Mystery" writer="//@writers.9" pages="241"/>
+  <books title="A Young Traveler of Patagonia" year="1876" category="Mystery" writer="//@writers.3" pages="271"/>
+  <books title="Mr. Bmore's Oak" category="Biography" writer="//@writers.3" pages="660"/>
+  <books title="The Curious Chart" category="Biography" writer="//@writers.8" pages="497"/>
+  <books title="Beyond the Violin" year="1815" category="History" writer="//@writers.1" pages="241"/>
+  <books title="From Lisbon to Bristol" year="1915" category="Poetry" writer="//@writers.84" pages="899"/>
+  <books title="Beyond the Captain" year="1813" category="Science" writer="//@writers.5" pages="543"/>
+  <books title="Letters from Antwerp" year="1800" category="ScienceFiction" writer="//@writers.8" pages="849"/>
+  <books title="Judges and Villages" category="Travel" writer="//@writers.57" pages="557"/>
+  <books title="Pilgrim of Florence" year="1911" category="Science" writer="//@writers.26" pages="672"/>
+  <books title="Hunter of Avignon" year="1865" category="Travel" writer="//@writers.2" pages="523"/>
+  <books title="History of Antwerp, Volume 6" year="1872" category="Poetry" writer="//@writers.0" pages="110"/>
+  <books title="The Tailor of Jamaica; containing many particulars never before printed about Ghent and Siam, in the year 1832" year="1917" category="Science" writer="//@writers.45" pages="697"/>
+  <books title="Novice's Highway" year="1809" category="Mystery" writer="//@writers.9" pages="322"/>
+  <books title="The Palace of Tangier" year="1901" category="Poetry" writer="//@writers.1" pages="281"/>
+  <books title="An Old Chronicle's Harvest; with some remarks on the customs of Lapland and Ulster, in the year 1815" year="1805" category="Mystery" writer="//@writers.0" pages="28"/>
+  <books title="Pirates and Strangers" category="Mystery" writer="//@writers.79" pages="551"/>
+  <books title="The Countess of Norway" category="Poetry" writer="//@writers.12" pages="501"/>
+  <books title="Mirror's Regiment" year="1844" category="Science" writer="//@writers.21" pages="819"/>
+  <books title="The Lantern of Florence" year="1885" category="History" writer="//@writers.87" pages="706"/>
+  <books title="Colony and the Dragon" year="1828" category="Science" writer="//@writers.47" pages="45"/>
+  <books title="The White Doctor's Throne; with some remarks on the customs of Verona and Jamaica, in the year 1752" category="Mystery" writer="//@writers.3" pages="398"/>
+  <books title="History of Cairo, Volume 9; together with a description of the coast of Savoy and Venice, in the year 1766" year="1835" category="Poetry" writer="//@writers.1" pages="31"/>
+  <books title="In the Red Orphan; being an account of what befell the author in Florence and Tangier, in the year 1665" category="History" writer="//@writers.46" pages="237"/>
+  <books title="The Falcon's Bridge" year="1910" category="ScienceFiction" writer="//@writers.18" pages="670"/>
+  <books title="Sunken Railway" category="ScienceFiction" writer="//@writers.9" pages="190"/>
+  <books title="The Secret Farmer's Painter" year="1848" category="History" writer="//@writers.9" pages="663"/>
+  <books title="The Daughter of Rouen" category="Biography" writer="//@writers.12" pages="854"/>
+  <books title="Last Highway of Sussex" year="1889" category="Mystery" writer="//@writers.10" pages="451"/>
+  <books title="The Distant Archer" year="1838" writer="//@writers.5" pages="652"/>
+  <books title="The Pirate and the Harvest" year="1840" category="Biography" writer="//@writers.25" pages="215"/>
+  <books title="Frozen Harbor" year="1831" writer="//@writers.0" pages="420"/>
+  <books title="Mr. Brder's Sea" year="1916" category="Travel" referenceOnly="true" writer="//@writers.15" pages="383"/>
+  <books title="History of Jamaica, Volume 7" year="1914" category="Mystery" writer="//@writers.1" pages="592"/>
+  <books title="Lost Tower; a romance founded on the old records of Calais and Oporto, in the year 1601" year="1802" category="ScienceFiction" writer="//@writers.5" pages="393"/>
+  <books title="Farmer and the Engine" year="1832" category="ScienceFiction" writer="//@writers.70" pages="71"/>
+  <books title="Beyond the Farmer" year="1821" writer="//@writers.31" pages="810"/>
+  <books title="Letters from Savoy" category="Travel" writer="//@writers.92" pages="677"/>
+  <books title="The Valley and the Lion" category="Biography" writer="//@writers.5" pages="267"/>
+  <books title="Treasure of Devon" category="Science" writer="//@writers.23" pages="126"/>
+  <books title="The Throne and the Island" year="1817" category="Science" writer="//@writers.11" pages="157"/>
+  <books title="The Raven and the Diary" category="Mystery" writer="//@writers.19"/>
+  <books title="The Quarry and the Traveler" category="Biography" writer="//@writers.80" pages="612"/>
+  <books title="History of Devon, Volume 2" year="1826" category="Biography" writer="//@writers.14" pages="237"/>
+  <books title="Chronicles and Railways" category="History" writer="//@writers.2" pages="741"/>
+  <books title="Wooden Tavern of Alderney" year="1830" category="Travel" writer="//@writers.22" pages="604"/>
+  <books title="Blind Captain of Devon" year="1832" category="Science" writer="//@writers.68" pages="254"/>
+  <books title="Broken Highway" year="1821" category="History" writer="//@writers.26" pages="155"/>
+  <books title="Curious Workshop of Thebes" year="1896" category="Biography" writer="//@writers.44" pages="880"/>
+  <books title="Frozen Painter" category="History" writer="//@writers.5" pages="851"/>
+  <books title="Iron Clock's Compass" year="1920" category="History" writer="//@writers.61" pages="587"/>
+  <books title="The Heiress and the Gate" year="1841" category="ScienceFiction" writer="//@writers.55" pages="327"/>
+  <books title="Curious Pilot of Wessex" writer="//@writers.35" pages="639"/>
+  <books title="Compass and the Pilgrim" year="1847" category="Mystery" writer="//@writers.9" pages="884"/>
+  <books title="Beyond the Queen" category="Travel" writer="//@writers.28" pages="472"/>
+  <books title="The Twisted Lantern" year="1839" category="Mystery" writer="//@writers.5" pages="153"/>
+  <books title="Lonely Meadow's Raven" year="1864" category="Biography" writer="//@writers.4" pages="420"/>
+  <books title="Collected Works" category="Science" writer="//@writers.3" pages="394"/>
+  <books title="Parsons and Tunnels" year="1838" category="ScienceFiction" writer="//@writers.14" pages="755"/>
+  <books title="Vanishing Railway of Burgundy" year="1901" category="Poetry" writer="//@writers.7" pages="554"/>
+  <books title="A Diary and the Beacon" year="1818" category="Mystery" writer="//@writers.4" pages="259"/>
+  <books title="Sleeping Inn's Mountain" year="1891" category="Poetry" writer="//@writers.1" pages="370"/>
+  <books title="The Bell and the Parson" category="ScienceFiction" writer="//@writers.10" pages="506"/>
+  <books title="Faithful Ladder's Mountain" year="1823" category="Poetry" writer="//@writers.17" pages="46"/>
+  <books title="Tower of Leith" year="1868" category="Poetry" writer="//@writers.0" pages="504"/>
+  <books title="The Stolen Castle" year="1890" writer="//@writers.3" pages="618"/>
+  <books title="The Library of Devon" year="1876" category="Science" writer="//@writers.4" pages="497"/>
+  <books title="Letter and the Orphan" year="1860" category="History" writer="//@writers.2" pages="624"/>
+  <books title="History of Malta, Volume 7" year="1844" category="History" writer="//@writers.12" pages="407"/>
+  <books title="The Iron Falcon of Java" year="1800" category="Mystery" writer="//@writers.60" pages="406"/>
+  <books title="Farmer of Hanover" year="1821" category="Travel" writer="//@writers.2" pages="492"/>
+  <books title="The Apprentice's Mountain" year="1914" category="Biography" writer="//@writers.1" pages="93"/>
+  <books title="An Idle Widow of Devon" year="1899" category="Travel" writer="//@writers.7" pages="845"/>
+  <books title="Wooden Mill of Canton" year="1888" category="Biography" writer="//@writers.82" pages="487"/>
+  <books title="Beyond the Road" year="1848" category="ScienceFiction" writer="//@writers.3" pages="780"/>
+  <books title="The Lighthouse and the Sailor" year="1903" category="Science" writer="//@writers.2" pages="365"/>
+  <books title="Widows and Voyages" year="1851" category="Poetry" writer="//@writers.63" pages="433"/>
+  <books title="The Cathedral of Zanzibar" year="1857" category="Biography" writer="//@writers.95" pages="510"/>
+  <books title="Journey and the Tower" year="1865" category="Biography" writer="//@writers.25" pages="422"/>
+  <books title="The Tailor and the Workshop; together with a description of the coast of Sussex and Damascus, in the year 1890" year="1821" category="Biography" writer="//@writers.83" pages="566"/>
+  <recordings title="Unwilling Pilgrim of Avignon" year="2001" category="Biography" writer="//@writers.16" minutes="619" medium="Tape"/>
+  <recordings title="Fortune and the Cloister" year="1944" category="Poetry" writer="//@writers.72" minutes="881" medium="Tape"/>
+  <recordings title="Harbor's Regiment" year="2013" category="Biography" writer="//@writers.4" minutes="476" medium="Tape"/>
+  <recordings title="A Curious Admiral" year="1981" category="Poetry" writer="//@writers.38" minutes="474" medium="Tape"/>
+  <recordings title="The Convict and the Prince" year="1948" category="Mystery" writer="//@writers.15" minutes="771" medium="Download"/>
+  <recordings title="Blind Palace" year="1935" category="Poetry" writer="//@writers.18" minutes="318" medium="Vinyl"/>
+  <recordings title="Curious Stranger of Elba" year="2009" category="Poetry" writer="//@writers.48" minutes="92"/>
+  <recordings title="A Painted Chronicle's Duchess" year="1923" category="Mystery" writer="//@writers.54" minutes="106" medium="Tape"/>
+  <recordings title="The Uncertain Stranger" year="1974" category="Poetry" writer="//@writers.63" minutes="256" medium="Download"/>
+  <recordings title="From Devon to Elba" year="1973" category="Science" writer="//@writers.87" minutes="45" medium="Tape"/>
+  <recordings title="In the Faithful Candle" year="1981" category="History" writer="//@writers.62" minutes="792"/>
+  <recordings title="The Printer and the House" year="1965" category="Biography" writer="//@writers.73" minutes="355" medium="Tape"/>
+  <recordings title="History of Riga, Volume 3" year="1945" category="History" writer="//@writers.89" minutes="638"/>
+  <recordings title="The Vanishing Orphan of Tyrol" year="2002" category="Poetry" writer="//@writers.40" minutes="216"/>
+  <recordings title="Painted Pilgrim of Bristol" year="1977" category="History" writer="//@writers.18" minutes="849" medium="Tape"/>
+  <recordings title="A Mirror of Madeira" year="2017" category="Mystery" writer="//@writers.25" minutes="710"/>
+  <recordings title="Hidden Convict" year="1934" category="ScienceFiction" writer="//@writers.1" minutes="530" medium="Vinyl"/>
+  <recordings title="Cathedral and the Prince" year="1986" category="Mystery" writer="//@writers.58" minutes="187" medium="Download"/>
+  <recordings title="The Captain of Venice" year="1950" category="Travel" writer="//@writers.68" minutes="495" medium="Tape"/>
+  <recordings title="In the Great Chart" year="1995" category="Science" writer="//@writers.82" minutes="283" medium="Tape"/>
+  <writers lastName="Various"/>
+  <writers firstName="Eleanor" lastName="Stamstead"/>
+  <writers firstName="Rosa" lastName="Tribridge" born="1829" died="1871"/>
+  <writers firstName="Albert" lastName="Qembridge" born="1804" died="1833"/>
+  <writers firstName="Edith D." lastName="Melmer" born="1782" died="1846"/>
+  <writers firstName="Samuel F." lastName="Fuworth"/>
+  <writers firstName="Martha L." lastName="Yelton"/>
+  <writers firstName="Edmund" lastName="Genbridge" born="1840" died="1911"/>
+  <writers firstName="Philip" lastName="Helmer" born="1783" died="1856"/>
+  <writers firstName="Constance" lastName="Éinler"/>
+  <writers firstName="Jacob" lastName="Pamford" born="1809" died="1899"/>
+  <writers firstName="Stephen" lastName="Bolthorpe" born="1842" died="1873"/>
+  <writers firstName="Isabel" lastName="Oenfield" born="1839" died="1906"/>
+  <writers firstName="Cornelius" lastName="Laford"/>
+  <writers firstName="Rosa" lastName="Kolgate" born="1781" died="1825"/>
+  <writers firstName="Anthony J." lastName="Sinkins" born="1858" died="1906"/>
+  <writers firstName="Harriet B." lastName="Galer" born="1803" died="1884"/>
+  <writers firstName="Olive P." lastName="Baden" born="1804"/>
+  <writers firstName="Margaret L." lastName="Kanford"/>
+  <writers firstName="Sophia S." lastName="Brerwood"/>
+  <writers firstName="Ada" lastName="Telgate"/>
+  <writers firstName="Sarah" lastName="Qending" born="1821" died="1862"/>
+  <writers firstName="Benjamin" lastName="Felfield" born="1816" died="1902"/>
+  <writers firstName="André" lastName="Buington" born="1854" died="1942"/>
+  <writers firstName="Ida" lastName="Hemsell"/>
+  <writers firstName="Dorothy" lastName="Bloward"/>
+  <writers firstName="Sarah" lastName="Horhart"/>
+  <writers firstName="Alice S." lastName="Stencroft"/>
+  <writers firstName="Gertrude" lastName="Hinston" born="1809" died="1873"/>
+  <writers lastName="Yilhart"/>
+  <writers firstName="Amelia W." lastName="Bliville" born="1798" died="1874"/>
+  <writers firstName="William" lastName="Surland" born="1832" died="1902"/>
+  <writers firstName="Ernest" lastName="Baworth" born="1786" died="1877"/>
+  <writers firstName="Louisa" lastName="Ziford"/>
+  <writers firstName="Esther B." lastName="Farmore"/>
+  <writers firstName="Victor E." lastName="Lonrow" born="1874" died="1921"/>
+  <writers firstName="Laura A." lastName="Hanness" born="1841" died="1873"/>
+  <writers firstName="Isaac" lastName="Derter" born="1868" died="1957"/>
+  <writers firstName="Richard B." lastName="Smolworth"/>
+  <writers firstName="Theodore F." lastName="Clemden"/>
+  <writers firstName="Matthew G." lastName="Uamstead"/>
+  <writers firstName="William" lastName="Farcombe" born="1874" died="1927"/>
+  <writers firstName="Mabel" lastName="Harbridge" born="1819" died="1855"/>
+  <writers firstName="Hannah" lastName="Camler" born="1838" died="1908"/>
+  <writers firstName="Edmund" lastName="Ladson" born="1825" died="1911"/>
+  <writers firstName="Amelia J." lastName="Uerrow" born="1865" died="1913"/>
+  <writers firstName="Maud" lastName="Flamland"/>
+  <writers firstName="Constance D." lastName="Vayner"/>
+  <writers firstName="Frank" lastName="Bonshaw"/>
+  <writers firstName="Lucy T." lastName="Bayter" born="1866" died="1936"/>
+  <writers firstName="Winifred R." lastName="Aelwell" born="1816" died="1903"/>
+  <writers firstName="Harold E." lastName="Qinett"/>
+  <writers firstName="Albert" lastName="Buling"/>
+  <writers firstName="Eliza" lastName="Mermore"/>
+  <writers firstName="John" lastName="Trolwood"/>
+  <writers firstName="Bertha" lastName="Ralhart"/>
+  <writers firstName="Winifred J." lastName="Paystead" born="1835" died="1897"/>
+  <writers firstName="Esther R." lastName="Bellow" born="1851" died="1892"/>
+  <writers firstName="Sophia" lastName="Bernett"/>
+  <writers firstName="Oscar" lastName="Lamley" born="1848" died="1899"/>
+  <writers firstName="Harold" lastName="Balling"/>
+  <writers firstName="Patrick" lastName="Vedmer"/>
+  <writers firstName="Victor" lastName="Winney"/>
+  <writers firstName="Eleanor" lastName="Jinkins" born="1796" died="1855"/>
+  <writers firstName="Oscar" lastName="Lamer"/>
+  <writers firstName="Matthew" lastName="Banwick"/>
+  <writers firstName="Eliza S." lastName="Muville" born="1836" died="1874"/>
+  <writers firstName="Eliza" lastName="Fadthorpe"/>
+  <writers firstName="Florence W." lastName="Smolvane"/>
+  <writers firstName="Eugene" lastName="Bemney"/>
+  <writers firstName="Winifred" lastName="Minder"/>
+  <writers firstName="Catherine P." lastName="Darmond"/>
+  <writers firstName="Esther G." lastName="Macadshaw" born="1800" died="1866"/>
+  <writers firstName="Maud" lastName="Vubridge"/>
+  <writers firstName="Matthew G." lastName="Hamdale" born="1798" died="1879"/>
+  <writers firstName="Nathaniel L." lastName="Lenfield"/>
+  <writers firstName="Eugene L." lastName="Bolvane" born="1877" died="1914"/>
+  <writers firstName="Maria G." lastName="Uaden" born="1873" died="1903"/>
+  <writers lastName="Bramby"/>
+  <writers firstName="Maria M." lastName="Tadton"/>
+  <writers firstName="Laura L." lastName="Macewell" born="1786" died="1840"/>
+  <writers firstName="Maria" lastName="Memley"/>
+  <writers firstName="Charles" lastName="Tarwood"/>
+  <writers firstName="Horace W." lastName="Bithorpe" born="1829" died="1882"/>
+  <writers firstName="James R." lastName="Aembridge" born="1822" died="1870"/>
+  <writers firstName="Samuel G." lastName="Solter" born="1816" died="1894"/>
+  <writers firstName="Margaret" lastName="Qencroft"/>
+  <writers firstName="Susan" lastName="Eadmore" born="1821" died="1855"/>
+  <writers firstName="Richard" lastName="Henby" born="1819" died="1895"/>
+  <writers firstName="Thomas F." lastName="Ganden"/>
+  <writers firstName="William" lastName="Gurwell"/>
+  <writers firstName="Julia" lastName="Kimond"/>
+  <writers firstName="Mabel" lastName="Torwick"/>
+  <writers firstName="Matthew" lastName="Poden" born="1825" died="1856"/>
+  <writers firstName="Benjamin M." lastName="Senham" born="1788" died="1857"/>
+  <writers firstName="George" lastName="Smambridge" born="1878" died="1962"/>
+  <readingLists title="Broken Witnesss: 9 to start with" compiler="//@employees.3">
+    <recordings href="#//@recordings.14"/>
+    <books href="#//@books.249"/>
+    <books href="#//@books.43"/>
+    <recordings href="#//@recordings.18"/>
+    <books href="#//@books.224"/>
+    <books href="#//@books.276"/>
+    <recordings href="#//@recordings.1"/>
+    <books href="#//@books.280"/>
+    <books href="#//@books.233"/>
+  </readingLists>
+  <readingLists title="Empty Shepherds: 10 to start with" compiler="//@employees.5">
+    <recordings href="#//@recordings.5"/>
+    <books href="#//@books.48"/>
+    <books href="#//@books.121"/>
+    <recordings href="#//@recordings.17"/>
+    <books href="#//@books.55"/>
+    <books href="#//@books.71"/>
+    <recordings href="#//@recordings.9"/>
+    <books href="#//@books.184"/>
+    <books href="#//@books.277"/>
+    <recordings href="#//@recordings.12"/>
+  </readingLists>
+  <readingLists title="Gilded Gates: 11 to start with" compiler="//@employees.11">
+    <recordings href="#//@recordings.11"/>
+    <books href="#//@books.84"/>
+    <books href="#//@books.253"/>
+    <recordings href="#//@recordings.3"/>
+    <books href="#//@books.269"/>
+    <recordings href="#//@recordings.2"/>
+    <books href="#//@books.7"/>
+    <books href="#//@books.130"/>
+    <recordings href="#//@recordings.7"/>
+    <books href="#//@books.215"/>
+    <books href="#//@books.258"/>
+  </readingLists>
+  <readingLists title="Last Voyages: 5 to start with" compiler="//@employees.4">
+    <recordings href="#//@recordings.1"/>
+    <books href="#//@books.78"/>
+    <books href="#//@books.100"/>
+    <recordings href="#//@recordings.19"/>
+    <books href="#//@books.91"/>
+  </readingLists>
+  <readingLists title="Early Watchmans: 11 to start with" compiler="//@employees.7">
+    <recordings href="#//@recordings.9"/>
+    <books href="#//@books.233"/>
+    <books href="#//@books.183"/>
+    <recordings href="#//@recordings.1"/>
+    <books href="#//@books.2"/>
+    <books href="#//@books.230"/>
+    <recordings href="#//@recordings.0"/>
+    <books href="#//@books.232"/>
+    <books href="#//@books.110"/>
+    <recordings href="#//@recordings.18"/>
+    <books href="#//@books.13"/>
+  </readingLists>
+  <employees firstName="Edmund" lastName="Zardale" jobTitle="Director" hired="2018-11-08"/>
+  <employees firstName="Cornelius" lastName="Vanler" jobTitle="Branch manager" hired="2018-02-21" manager="//@employees.0"/>
+  <employees firstName="Thomas" lastName="Helman" jobTitle="Branch manager" hired="2009-01-21" manager="//@employees.0"/>
+  <employees firstName="Clara" lastName="Bradington" jobTitle="Branch manager" hired="2012-11-13" manager="//@employees.0"/>
+  <employees firstName="Charles" lastName="Mamnett" jobTitle="Librarian" hired="2015-05-10" manager="//@employees.1"/>
+  <employees firstName="Anna" lastName="Dolow" jobTitle="Archivist" hired="2012-07-16" manager="//@employees.2"/>
+  <employees firstName="Ada" lastName="Bincombe" jobTitle="Conservator" hired="2009-07-06" manager="//@employees.3"/>
+  <employees firstName="Stephen" lastName="Kadthorpe" jobTitle="Reference librarian" hired="2018-07-04" manager="//@employees.1"/>
+  <employees firstName="Grace" lastName="Crinfield" jobTitle="Cataloger" hired="2002-11-01" manager="//@employees.2"/>
+  <employees firstName="Maud" lastName="Finhurst" jobTitle="Technician" hired="2019-08-20" manager="//@employees.3"/>
+  <employees firstName="Clara" lastName="Shurner" jobTitle="Children's librarian" hired="2010-09-06" manager="//@employees.1"/>
+  <employees firstName="Julia" lastName="Lolwood" jobTitle="Clerk" hired="2024-06-23" manager="//@employees.2"/>
+  <borrowers firstName="John" lastName="Brongate" cardNumber="20000001" profession="Pilot" joined="2014-01-25"/>
+  <borrowers firstName="Peter" lastName="Hurland" cardNumber="20000002" profession="Cook" joined="2017-03-04"/>
+  <borrowers firstName="Winifred" lastName="Halcombe" cardNumber="20000003" profession="Nurse" joined="2015-08-30"/>
+  <borrowers firstName="Winifred" lastName="Lalner" cardNumber="20000004" profession="Student" joined="2013-01-20"/>
+  <borrowers firstName="Lewis" lastName="Titon" cardNumber="20000005" profession="Weaver" joined="2018-09-29"/>
+  <borrowers firstName="Agnes" lastName="Feling" cardNumber="20000006" profession="Historian" joined="2021-03-13"/>
+  <borrowers firstName="Richard" lastName="Holsell" cardNumber="20000007" profession="Veterinarian" joined="2017-03-31"/>
+  <borrowers firstName="Oliver" lastName="Dufield" cardNumber="20000008" profession="Illustrator" joined="2011-10-26"/>
+  <borrowers firstName="Peter" lastName="Aerder" cardNumber="20000009" profession="Pilot" joined="2015-11-08"/>
+  <borrowers firstName="Peter" lastName="Deney" cardNumber="20000010" profession="Nurse" joined="2021-07-25"/>
+  <borrowers firstName="John" lastName="Macillow" cardNumber="20000011" profession="Musician" joined="2015-05-10"/>
+  <borrowers firstName="Bertha" lastName="Zorshaw" cardNumber="20000012" profession="Illustrator" joined="2013-05-18"/>
+  <borrowers firstName="Edgar" lastName="Seldale" cardNumber="20000013" profession="Potter" joined="2015-05-23"/>
+  <borrowers firstName="Zoë" lastName="Canhurst" cardNumber="20000014" profession="Baker" joined="2013-07-26"/>
+  <borrowers firstName="Lawrence" lastName="Flalling" cardNumber="20000015" profession="Mechanic" joined="2024-03-29"/>
+  <borrowers firstName="Herbert" lastName="Garson" cardNumber="20000016" profession="Student" joined="2013-12-30"/>
+  <borrowers firstName="Julia" lastName="Briler" cardNumber="20000017" profession="Cook" joined="2011-04-23"/>
+  <borrowers firstName="Eliza" lastName="Nikins" cardNumber="20000018" profession="Illustrator" joined="2012-07-05"/>
+  <borrowers firstName="Martha" lastName="Yedrow" cardNumber="20000019" profession="Photographer" joined="2014-10-13"/>
+  <borrowers firstName="Hannah" lastName="Conler" cardNumber="20000020" profession="Baker" joined="2024-02-24"/>
+  <borrowers firstName="Mary" lastName="Peler" cardNumber="20000021" profession="Cook" joined="2015-05-14"/>
+  <borrowers firstName="Peter" lastName="Uaylow" cardNumber="20000022" profession="Journalist" joined="2024-03-01"/>
+  <borrowers firstName="Harold" lastName="Berston" cardNumber="20000023" profession="Mason" joined="2010-08-11"/>
+  <borrowers firstName="Harriet" lastName="Troding" cardNumber="20000024" profession="Illustrator" joined="2024-06-19"/>
+  <borrowers firstName="Ellen" lastName="Yurmore" cardNumber="20000025" profession="Journalist" joined="2019-11-10"/>
+  <borrowers firstName="Catherine" lastName="Éerrow" cardNumber="20000026" profession="Nurse" joined="2012-08-17"/>
+  <borrowers firstName="Alice" lastName="Grerman" cardNumber="20000027" profession="Veterinarian" joined="2022-07-19"/>
+  <borrowers firstName="Oscar" lastName="Tredler" cardNumber="20000028" profession="Plumber" joined="2022-05-19"/>
+  <borrowers firstName="Isaac" lastName="Jolley" cardNumber="20000029" profession="Farmer" joined="2022-04-12"/>
+  <borrowers firstName="Sophia" lastName="Horgate" cardNumber="20000030" profession="Veterinarian" joined="2013-03-19"/>
+  <borrowers firstName="Rosa" lastName="Blohurst" cardNumber="20000031" profession="Nurse" joined="2015-08-24"/>
+  <borrowers firstName="Zoë" lastName="Galmore" cardNumber="20000032" profession="Engineer" joined="2024-05-15"/>
+  <borrowers firstName="James" lastName="Purley" cardNumber="20000033" profession="Illustrator" joined="2016-02-12"/>
+  <borrowers firstName="Walter" lastName="Bamner" cardNumber="20000034" profession="Musician" joined="2016-02-07"/>
+  <borrowers firstName="Eugene" lastName="Kemvane" cardNumber="20000035" profession="Optician" joined="2015-11-23"/>
+  <borrowers firstName="Edgar" lastName="Loner" cardNumber="20000036" profession="Plumber" joined="2012-04-16"/>
+  <borrowers firstName="Ernest" lastName="Vilston" cardNumber="20000037" profession="Mechanic" joined="2015-02-21"/>
+  <borrowers firstName="Stephen" lastName="Nongate" cardNumber="20000038" profession="Chemist" joined="2017-10-30"/>
+  <borrowers firstName="Samuel" lastName="Honnett" cardNumber="20000039" profession="Electrician" joined="2015-11-24"/>
+  <borrowers firstName="Peter" lastName="Shamby" cardNumber="20000040" profession="Historian" joined="2017-02-22"/>
+  <branches name="Central" address="20 Mill Lane" manager="//@employees.1" staff="//@employees.4 //@employees.7 //@employees.10">
+    <copies barcode="0100000003" work="//@books.226" condition="Worn"/>
+    <copies barcode="0100000004" work="//@books.37"/>
+    <copies barcode="0100000005" work="//@books.11" condition="Worn"/>
+    <copies barcode="0100000006" work="//@books.18"/>
+    <copies barcode="0100000009" work="//@books.16"/>
+    <copies barcode="0100000013" work="//@books.61"/>
+    <copies barcode="0100000014" work="//@books.14"/>
+    <copies barcode="0100000016" work="//@books.169"/>
+    <copies barcode="0100000017" work="//@books.6"/>
+    <copies barcode="0100000018" work="//@books.49"/>
+    <copies barcode="0100000021" work="//@books.21"/>
+    <copies barcode="0100000022" work="//@books.21"/>
+    <copies barcode="0100000024" work="//@books.27" condition="Worn"/>
+    <copies barcode="0100000026" work="//@books.9"/>
+    <copies barcode="0100000028" work="//@books.8" condition="Worn"/>
+    <copies barcode="0100000029" work="//@books.108"/>
+    <copies barcode="0100000031" work="//@books.15" condition="Worn"/>
+    <copies barcode="0100000033" work="//@books.12"/>
+    <copies barcode="0100000038" work="//@books.22"/>
+    <copies barcode="0100000042" work="//@recordings.6" condition="Damaged"/>
+    <copies barcode="0100000047" work="//@books.18"/>
+    <copies barcode="0100000048" work="//@books.5"/>
+    <copies barcode="0100000049" work="//@books.73"/>
+    <copies barcode="0100000052" work="//@books.10"/>
+    <copies barcode="0100000060" work="//@books.11" condition="Damaged"/>
+    <copies barcode="0100000061" work="//@books.214" condition="Worn"/>
+    <copies barcode="0100000065" work="//@books.19" condition="Damaged"/>
+    <copies barcode="0100000068" work="//@books.269"/>
+    <copies barcode="0100000069" work="//@books.212"/>
+    <copies barcode="0100000070" work="//@books.254"/>
+    <copies barcode="0100000072" work="//@books.90"/>
+    <copies barcode="0100000087" work="//@books.24" condition="Worn"/>
+    <loans copy="//@branches.0/@copies.4" borrower="//@borrowers.32" borrowed="2025-01-06" due="2025-01-27" returned="2025-01-16"/>
+    <loans copy="//@branches.0/@copies.17" borrower="//@borrowers.17" borrowed="2025-01-13" due="2025-02-03" returned="2025-01-16"/>
+    <loans copy="//@branches.0/@copies.23" borrower="//@borrowers.2" borrowed="2025-04-22" due="2025-05-13" returned="2025-05-21"/>
+    <loans copy="//@branches.0/@copies.10" borrower="//@borrowers.24" borrowed="2025-06-15" due="2025-07-06" returned="2025-07-08"/>
+    <loans copy="//@branches.0/@copies.28" borrower="//@borrowers.8" borrowed="2025-06-26" due="2025-07-17" returned="2025-07-05"/>
+    <loans copy="//@branches.0/@copies.27" borrower="//@borrowers.4" borrowed="2025-06-28" due="2025-07-19" returned="2025-06-30"/>
+    <loans copy="//@branches.0/@copies.24" borrower="//@borrowers.19" borrowed="2025-07-05" due="2025-07-26" returned="2025-07-07"/>
+    <loans copy="//@branches.0/@copies.1" borrower="//@borrowers.7" borrowed="2025-07-25" due="2025-08-15" returned="2025-08-10"/>
+    <loans copy="//@branches.0/@copies.1" borrower="//@borrowers.22" borrowed="2025-11-25" due="2025-12-16" returned="2025-12-18"/>
+    <loans copy="//@branches.0/@copies.22" borrower="//@borrowers.21" borrowed="2026-02-15" due="2026-03-08" returned="2026-03-13"/>
+    <loans copy="//@branches.0/@copies.27" borrower="//@borrowers.14" borrowed="2026-05-19" due="2026-06-09" returned="2026-06-12"/>
+    <loans copy="//@branches.0/@copies.5" borrower="//@borrowers.2" borrowed="2026-05-26" due="2026-06-16" returned="2026-06-13"/>
+    <loans copy="//@branches.0/@copies.21" borrower="//@borrowers.21" borrowed="2026-07-07" due="2026-07-28" returned="2026-07-13"/>
+    <loans copy="//@branches.0/@copies.1" borrower="//@borrowers.23" borrowed="2026-07-08" due="2026-07-29" returned="2026-08-07"/>
+    <loans copy="//@branches.0/@copies.27" borrower="//@borrowers.29" borrowed="2026-07-25" due="2026-08-15" returned="2026-08-14"/>
+    <loans copy="//@branches.0/@copies.13" borrower="//@borrowers.20" borrowed="2026-07-29" due="2026-08-19" returned="2026-08-23"/>
+    <loans copy="//@branches.0/@copies.26" borrower="//@borrowers.30" borrowed="2026-11-09" due="2026-11-30" returned="2026-11-23"/>
+    <loans copy="//@branches.0/@copies.31" borrower="//@borrowers.17" borrowed="2026-11-12" due="2026-12-03" returned="2026-11-17"/>
+  </branches>
+  <branches name="Harborside" address="49 Orchard Way" manager="//@employees.2" staff="//@employees.5 //@employees.8 //@employees.11">
+    <copies barcode="0200000001" work="//@books.16"/>
+    <copies barcode="0200000007" work="//@books.146"/>
+    <copies barcode="0200000008" work="//@books.18" condition="Damaged"/>
+    <copies barcode="0200000010" work="//@books.53"/>
+    <copies barcode="0200000011" work="//@books.266"/>
+    <copies barcode="0200000025" work="//@recordings.12"/>
+    <copies barcode="0200000027" work="//@books.1"/>
+    <copies barcode="0200000032" work="//@books.14"/>
+    <copies barcode="0200000034" work="//@books.4" condition="Damaged"/>
+    <copies barcode="0200000035" work="//@recordings.10" condition="Worn"/>
+    <copies barcode="0200000041" work="//@books.75" condition="Worn"/>
+    <copies barcode="0200000044" work="//@books.46"/>
+    <copies barcode="0200000045" work="//@books.191" condition="Worn"/>
+    <copies barcode="0200000051" work="//@books.28"/>
+    <copies barcode="0200000053" work="//@books.166"/>
+    <copies barcode="0200000054" work="//@books.4"/>
+    <copies barcode="0200000055" work="//@books.7"/>
+    <copies barcode="0200000056" work="//@books.84"/>
+    <copies barcode="0200000057" work="//@books.205" condition="Damaged"/>
+    <copies barcode="0200000058" work="//@books.17"/>
+    <copies barcode="0200000063" work="//@books.3"/>
+    <copies barcode="0200000066" work="//@books.73" condition="Worn"/>
+    <copies barcode="0200000067" work="//@books.18"/>
+    <copies barcode="0200000071" work="//@books.12"/>
+    <copies barcode="0200000073" work="//@books.18"/>
+    <copies barcode="0200000076" work="//@books.11" condition="Worn"/>
+    <copies barcode="0200000078" work="//@books.4"/>
+    <copies barcode="0200000080" work="//@books.176" condition="Damaged"/>
+    <copies barcode="0200000081" work="//@books.27"/>
+    <copies barcode="0200000082" work="//@books.15"/>
+    <copies barcode="0200000083" work="//@books.31" condition="Worn"/>
+    <copies barcode="0200000085" work="//@books.31"/>
+    <copies barcode="0200000089" work="//@books.33" condition="Worn"/>
+    <copies barcode="0200000090" work="//@books.23"/>
+    <loans copy="//@branches.1/@copies.13" borrower="//@borrowers.14" borrowed="2025-03-14" due="2025-04-04" returned="2025-03-26"/>
+    <loans copy="//@branches.1/@copies.14" borrower="//@borrowers.37" borrowed="2025-06-05" due="2025-06-26" returned="2025-06-11"/>
+    <loans copy="//@branches.1/@copies.0" borrower="//@borrowers.11" borrowed="2025-06-24" due="2025-07-15" returned="2025-07-18"/>
+    <loans copy="//@branches.1/@copies.11" borrower="//@borrowers.27" borrowed="2025-07-19" due="2025-08-09" returned="2025-08-07"/>
+    <loans copy="//@branches.1/@copies.17" borrower="//@borrowers.0" borrowed="2025-08-01" due="2025-08-22" returned="2025-08-06"/>
+    <loans copy="//@branches.1/@copies.17" borrower="//@borrowers.14" borrowed="2025-08-11" due="2025-09-01" returned="2025-09-10"/>
+    <loans copy="//@branches.1/@copies.18" borrower="//@borrowers.34" borrowed="2025-08-21" due="2025-09-11" returned="2025-08-31"/>
+    <loans copy="//@branches.1/@copies.30" borrower="//@borrowers.24" borrowed="2025-10-08" due="2025-10-29" returned="2025-11-03"/>
+    <loans copy="//@branches.1/@copies.20" borrower="//@borrowers.13" borrowed="2026-01-11" due="2026-02-01" returned="2026-02-05"/>
+    <loans copy="//@branches.1/@copies.28" borrower="//@borrowers.35" borrowed="2026-01-18" due="2026-02-08" returned="2026-02-15"/>
+    <loans copy="//@branches.1/@copies.29" borrower="//@borrowers.0" borrowed="2026-01-27" due="2026-02-17" returned="2026-02-05"/>
+    <loans copy="//@branches.1/@copies.31" borrower="//@borrowers.0" borrowed="2026-02-08" due="2026-03-01" returned="2026-02-28"/>
+    <loans copy="//@branches.1/@copies.2" borrower="//@borrowers.3" borrowed="2026-04-05" due="2026-04-26" returned="2026-04-12"/>
+    <loans copy="//@branches.1/@copies.12" borrower="//@borrowers.2" borrowed="2026-09-14" due="2026-10-05" returned="2026-10-03"/>
+    <loans copy="//@branches.1/@copies.28" borrower="//@borrowers.25" borrowed="2026-09-27" due="2026-10-18" returned="2026-10-07"/>
+    <loans copy="//@branches.1/@copies.8" borrower="//@borrowers.39" borrowed="2026-10-05" due="2026-10-26" returned="2026-10-23"/>
+    <loans copy="//@branches.1/@copies.26" borrower="//@borrowers.29" borrowed="2026-10-13" due="2026-11-03" returned="2026-11-09"/>
+    <loans copy="//@branches.1/@copies.12" borrower="//@borrowers.10" borrowed="2026-10-19" due="2026-11-09" returned="2026-10-26"/>
+    <loans copy="//@branches.1/@copies.32" borrower="//@borrowers.12" borrowed="2026-11-11" due="2026-12-02" returned="2026-11-22"/>
+    <loans copy="//@branches.1/@copies.23" borrower="//@borrowers.19" borrowed="2026-11-12" due="2026-12-03"/>
+    <loans copy="//@branches.1/@copies.13" borrower="//@borrowers.3" borrowed="2026-11-25" due="2026-12-16"/>
+  </branches>
+  <branches name="Northgate" address="9 Park Avenue" manager="//@employees.3" staff="//@employees.6 //@employees.9">
+    <copies barcode="0300000002" work="//@books.258"/>
+    <copies barcode="0300000012" work="//@books.240"/>
+    <copies barcode="0300000015" work="//@books.28"/>
+    <copies barcode="0300000019" work="//@books.24" condition="Damaged"/>
+    <copies barcode="0300000020" work="//@books.73"/>
+    <copies barcode="0300000023" work="//@books.23" condition="Damaged"/>
+    <copies barcode="0300000030" work="//@books.156" condition="Worn"/>
+    <copies barcode="0300000036" work="//@books.27"/>
+    <copies barcode="0300000037" work="//@books.21"/>
+    <copies barcode="0300000039" work="//@books.13" condition="Damaged"/>
+    <copies barcode="0300000040" work="//@books.266"/>
+    <copies barcode="0300000043" work="//@books.20"/>
+    <copies barcode="0300000046" work="//@books.227"/>
+    <copies barcode="0300000050" work="//@books.29"/>
+    <copies barcode="0300000059" work="//@books.16"/>
+    <copies barcode="0300000062" work="//@books.30"/>
+    <copies barcode="0300000064" work="//@books.1" condition="Worn"/>
+    <copies barcode="0300000074" work="//@books.27"/>
+    <copies barcode="0300000075" work="//@books.42"/>
+    <copies barcode="0300000077" work="//@books.29" condition="Worn"/>
+    <copies barcode="0300000079" work="//@books.94" condition="Damaged"/>
+    <copies barcode="0300000084" work="//@books.22"/>
+    <copies barcode="0300000086" work="//@books.252"/>
+    <copies barcode="0300000088" work="//@books.88" condition="Worn"/>
+    <loans copy="//@branches.2/@copies.2" borrower="//@borrowers.7" borrowed="2025-02-14" due="2025-03-07" returned="2025-03-04"/>
+    <loans copy="//@branches.2/@copies.23" borrower="//@borrowers.23" borrowed="2025-02-23" due="2025-03-16" returned="2025-03-05"/>
+    <loans copy="//@branches.2/@copies.8" borrower="//@borrowers.15" borrowed="2025-02-24" due="2025-03-17" returned="2025-03-26"/>
+    <loans copy="//@branches.2/@copies.18" borrower="//@borrowers.11" borrowed="2025-03-18" due="2025-04-08" returned="2025-03-23"/>
+    <loans copy="//@branches.2/@copies.19" borrower="//@borrowers.14" borrowed="2025-03-26" due="2025-04-16" returned="2025-03-29"/>
+    <loans copy="//@branches.2/@copies.7" borrower="//@borrowers.3" borrowed="2025-04-04" due="2025-04-25" returned="2025-04-29"/>
+    <loans copy="//@branches.2/@copies.23" borrower="//@borrowers.6" borrowed="2025-04-12" due="2025-05-03" returned="2025-05-10"/>
+    <loans copy="//@branches.2/@copies.7" borrower="//@borrowers.14" borrowed="2025-05-05" due="2025-05-26" returned="2025-05-11"/>
+    <loans copy="//@branches.2/@copies.8" borrower="//@borrowers.37" borrowed="2025-07-25" due="2025-08-15" returned="2025-07-27"/>
+    <loans copy="//@branches.2/@copies.6" borrower="//@borrowers.27" borrowed="2025-08-17" due="2025-09-07" returned="2025-08-22"/>
+    <loans copy="//@branches.2/@copies.2" borrower="//@borrowers.19" borrowed="2025-09-28" due="2025-10-19" returned="2025-10-26"/>
+    <loans copy="//@branches.2/@copies.8" borrower="//@borrowers.20" borrowed="2025-11-05" due="2025-11-26" returned="2025-11-30"/>
+    <loans copy="//@branches.2/@copies.10" borrower="//@borrowers.31" borrowed="2026-02-02" due="2026-02-23" returned="2026-02-04"/>
+    <loans copy="//@branches.2/@copies.15" borrower="//@borrowers.6" borrowed="2026-02-06" due="2026-02-27" returned="2026-02-23"/>
+    <loans copy="//@branches.2/@copies.12" borrower="//@borrowers.33" borrowed="2026-02-25" due="2026-03-18" returned="2026-03-17"/>
+    <loans copy="//@branches.2/@copies.23" borrower="//@borrowers.19" borrowed="2026-03-17" due="2026-04-07" returned="2026-04-08"/>
+    <loans copy="//@branches.2/@copies.6" borrower="//@borrowers.9" borrowed="2026-03-22" due="2026-04-12" returned="2026-04-13"/>
+    <loans copy="//@branches.2/@copies.14" borrower="//@borrowers.12" borrowed="2026-03-24" due="2026-04-14" returned="2026-04-20"/>
+    <loans copy="//@branches.2/@copies.11" borrower="//@borrowers.4" borrowed="2026-07-19" due="2026-08-09" returned="2026-08-01"/>
+    <loans copy="//@branches.2/@copies.16" borrower="//@borrowers.29" borrowed="2026-07-20" due="2026-08-10" returned="2026-08-15"/>
+    <loans copy="//@branches.2/@copies.8" borrower="//@borrowers.4" borrowed="2026-10-21" due="2026-11-11" returned="2026-11-10"/>
+  </branches>
+</athenaeum:Library>
