@@ -109,6 +109,16 @@ In the property sheet and tables, an item property descriptor that implements
 kept for check boxes, drop-downs and text shown as it is stored. Wizards and the operation
 dialog show the same editors as form fields (`ValueFields`).
 
+### Many choices
+
+Where a drop-down would have more than 200 choices, such as a book's author in a large library, the form, the wizards, the
+property sheet and table cells show a text field that searches instead. As the user types, a list below it shows the choices that have
+every word typed, in any order, ignoring case and accents. Labels that start with the text come first. Down or Ctrl+Space lists
+the choices without typing, Enter picks one, and Escape closes the list. Leaving the field empty picks none, if the
+feature allows that; leaving it with text that isn't one choice's label puts the value back.
+
+`ChoiceText` gives a text field of your own the same search, and `ChoiceSearch`, which needs no user interface, finds the choices.
+
 Eleven editors can be named in a model file or an annotation, and code can name more with
 `named`:
 

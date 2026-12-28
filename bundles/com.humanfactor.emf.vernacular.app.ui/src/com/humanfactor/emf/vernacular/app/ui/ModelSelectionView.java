@@ -36,6 +36,7 @@ import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
+import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 
 /**
  * A view that shows something about the object selected in another part of a
@@ -124,7 +125,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 
 	@Override
 	public void createPartControl(Composite parent) {
-		viewer = new TreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+		viewer = new ModelTreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 		viewer.setUseHashlookup(true);
 		viewer.addOpenListener(event -> open(event.getSelection()));
 		getSite().setSelectionProvider(viewer);

@@ -68,7 +68,8 @@ WizardReplacements.of(initialization)
 `InitializingCreateChildAction` replaces EMF's New Child actions. It opens a wizard with a
 field per feature, each edited by its [value editor](../../developers/presentation/properties.md#value-editors): text in the value's
 display format ("Pages must be a whole number."), check boxes for booleans, and drop-downs for
-enumerations and references, listing the objects the reference can reach.
+enumerations and references, listing the objects the reference can reach. With more than 200 of them, the drop-down is a field that
+[searches](../../developers/presentation/properties.md#many-choices).
 
 Finish is enabled once every required feature (lower bound of at least one) has a valid value, and the object has no
 [key](../validation.md#business-keys) that is taken and whose policy rejects duplicates. Other taken keys are only shown.

@@ -59,6 +59,10 @@ presentation.classifier("decade", new PartitionClassifier() {
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
 `classifier:firstLetter`, and its partitions use the labels the tree shows.
 
+With thousands of values, a change moves only the rows it affects, if the classifier's answers depend on nothing but the
+values' labels. A classifier of your own that is like that says so by returning `true` from `isByLabel()`; any other is asked about every value again after
+each change.
+
 ## Feature maps
 
 A feature map keeps several lists in one order. A library's `books`, for example, can hold the values of

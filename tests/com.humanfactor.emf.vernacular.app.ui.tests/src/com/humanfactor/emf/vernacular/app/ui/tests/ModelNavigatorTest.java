@@ -297,6 +297,68 @@ class ModelNavigatorTest {
 		assertEquals(m.books(library), viewer.getStructuredSelection().toList(), "and the new one is selected");
 	}
 
+	private static List<String> rows(org.eclipse.swt.widgets.TreeItem item) {
+		return java.util.Arrays.stream(item.getItems()).map(org.eclipse.swt.widgets.TreeItem::getText).toList();
+	}
+
+	@Test
+	void aRetitledBookMovesAndStaysSelected() throws Exception {
+		factory.getPresentation().group(m.libraryBooks, "Books").order(m.libraryBooks, "title").partition(m.libraryBooks,
+				com.humanfactor.emf.vernacular.edit.PartitionClassifier.byFirstLetter(1));
+		document.getEditingDomain().getCommandStack().execute(org.eclipse.emf.edit.command.AddCommand.create(
+				document.getEditingDomain(), library, m.libraryBooks,
+				List.of(m.newBook("Dawn"), m.newBook("Demian"), m.newBook("Emma"), m.newBook("Eden"))));
+		show();
+		Tab books = tab("Books");
+		navigator.showTab(books);
+		TreeViewer viewer = navigator.getViewer(books);
+		viewer.expandAll();
+		settle();
+		org.eclipse.swt.widgets.Tree tree = viewer.getTree();
+		assertEquals(List.of("Dawn", "Demian", "Dune"), rows(tree.getItem(0)));
+		var demian = tree.getItem(0).getItem(1);
+		viewer.setSelection(new StructuredSelection(dune), true);
+		List<Object> selected = new ArrayList<>();
+		viewer.addSelectionChangedListener(event -> selected.add(event.getStructuredSelection().toList()));
+		retitle(dune, "Dame");
+		assertEquals(List.of("Dame", "Dawn", "Demian"), rows(tree.getItem(0)));
+		assertSame(demian, tree.getItem(0).getItem(2), "the others' rows stay");
+		assertEquals(List.of(dune), viewer.getStructuredSelection().toList());
+
+		// Back and forth, as the letters may be refreshed in any order.
+		for (int i = 0; i < 3; i++) {
+			retitle(dune, "Echo");
+			assertEquals(List.of("Dawn", "Demian"), rows(tree.getItem(0)));
+			assertEquals(List.of("Echo", "Eden", "Emma"), rows(tree.getItem(1)));
+			assertEquals(List.of(dune), viewer.getStructuredSelection().toList(), "in its new place");
+			retitle(dune, "Dame");
+			assertEquals(List.of(dune), viewer.getStructuredSelection().toList(), "and back");
+		}
+
+		EObject dracula = m.newBook("Dracula");
+		demian = tree.getItem(0).getItem(2);
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(org.eclipse.emf.edit.command.AddCommand.create(domain, library, m.libraryBooks, dracula));
+		settle();
+		assertEquals(List.of("Dame", "Dawn", "Demian", "Dracula"), rows(tree.getItem(0)));
+		assertSame(demian, tree.getItem(0).getItem(2), "the others' rows stay");
+		domain.getCommandStack().undo();
+		settle();
+		assertEquals(List.of("Dame", "Dawn", "Demian"), rows(tree.getItem(0)));
+
+		retitle(dune, "Xanadu");
+		assertEquals(List.of("Xanadu"), rows(tree.getItem(2)), "a new letter");
+		assertEquals(List.of(dune), viewer.getStructuredSelection().toList());
+		assertEquals(List.of(), selected.stream().filter(each -> !each.equals(List.of(dune))).toList(),
+				"nothing that follows the selection sees it go");
+	}
+
+	private void retitle(EObject book, String title) {
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, book, m.bookTitle, title));
+		settle();
+	}
+
 	private static void settle() {
 		while (org.eclipse.swt.widgets.Display.getCurrent().readAndDispatch()) {
 			// The tree refreshes in the next event.

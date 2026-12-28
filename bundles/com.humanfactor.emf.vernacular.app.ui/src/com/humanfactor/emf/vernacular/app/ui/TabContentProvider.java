@@ -15,14 +15,17 @@ import java.util.List;
 import java.util.function.BinaryOperator;
 
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.common.notify.Notification;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.emf.edit.provider.IViewerNotification;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Partition;
+import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 
 /**
  * The content of one navigator tab: the root object's children in the tab's
@@ -64,6 +67,32 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 	public void inputChanged(org.eclipse.jface.viewers.Viewer viewer, Object oldInput, Object newInput) {
 		super.inputChanged(viewer, oldInput, newInput);
 		root = rootOf(newInput);
+	}
+
+	/** Moves the rows of a partition whose values changed places, in place of setting every row between. */
+	@Override
+	public void notifyChanged(Notification notification) {
+		if (viewerRefresh == null) {
+			viewerRefresh = new ViewerRefresh(viewer) {
+				@Override
+				public void run() {
+					if (viewer instanceof ModelTreeViewer tree) {
+						tree.keepingSelection(super::run);
+					} else {
+						super.run();
+					}
+				}
+
+				@Override
+				protected void refresh(IViewerNotification refreshed) {
+					if (!(refreshed.getElement() instanceof Partition partition) || refreshed.isLabelUpdate()
+							|| !(viewer instanceof ModelTreeViewer tree) || !tree.followChildren(partition)) {
+						super.refresh(refreshed);
+					}
+				}
+			};
+		}
+		super.notifyChanged(notification);
 	}
 
 	@Override

@@ -62,6 +62,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
+import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
@@ -357,7 +358,7 @@ public abstract class ModelNavigator extends ViewPart
 		for (Tab tab : tabs) {
 			CTabItem item = new CTabItem(folder, SWT.NONE);
 			item.setText(tab.title());
-			TreeViewer viewer = new TreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+			TreeViewer viewer = new ModelTreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab, this::getTreeParent));
 			ModelLabelProvider.install(viewer, shown().getLabelAdapterFactory());
 			if (tab.showsRoot()) {

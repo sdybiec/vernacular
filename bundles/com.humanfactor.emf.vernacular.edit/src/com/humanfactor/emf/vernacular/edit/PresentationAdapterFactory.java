@@ -80,6 +80,10 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private final Map<Object, Dependencies.Watch> imageWatches = new IdentityHashMap<>();
 	/** For each value whose place in the tree depends on an order or a filter, what they read. */
 	private final Map<EObject, Dependencies.Watch> treeWatches = new IdentityHashMap<>();
+	/** For each object whose label decides its place, the label, until it changes. */
+	private final Map<EObject, String> placeLabels = new IdentityHashMap<>();
+	/** For each ordered value, what decides its place, until it changes. */
+	private final Map<EObject, PlaceKey> placeKeys = new IdentityHashMap<>();
 	/** The resource sets of closed models, whose objects aren't followed again. */
 	private final Set<ResourceSet> forgotten = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 	/** Filters the user switched, by name; the others are as declared. */
@@ -159,6 +163,59 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		VernacularFiles.addListener(filesListener);
 	}
 
+	/** What decides a value's place in an order. */
+	private record PlaceKey(TreeOrder order, Object key) {
+	}
+
+	/** Has the places of every value worked out afresh. */
+	private void forgetPlaces() {
+		placeLabels.clear();
+		placeKeys.clear();
+		groups.forEach(FeatureGroup::forgetArrangement);
+	}
+
+	/** An object's label as {@link #getText} gives it, for deciding its place: kept until it changes. */
+	String getPlaceLabel(Object object) {
+		String known = placeLabels.get(object);
+		if (known != null) {
+			return known;
+		}
+		String text = getText(object);
+		if (object instanceof EObject eObject && isFollowed(labelWatches.get(object))) {
+			placeLabels.put(eObject, text);
+		}
+		return text;
+	}
+
+	/** Whether what a watch reaches can't change without its saying so. */
+	private static boolean isFollowed(Dependencies.Watch watch) {
+		return watch != null && watch.isComplete();
+	}
+
+	/** Whether anything that decides where these values are shown can't change without its saying so. */
+	boolean arePlacesFollowed(List<EObject> values) {
+		for (EObject value : values) {
+			Dependencies.Watch place = treeWatches.get(value);
+			Dependencies.Watch label = labelWatches.get(value);
+			if (place != null && !place.isComplete() || label != null && !label.isComplete()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private Object placeKey(TreeOrder order, EObject value) {
+		PlaceKey known = placeKeys.get(value);
+		if (known != null && known.order() == order) {
+			return known.key();
+		}
+		Object key = order.key(value, this::getPlaceLabel);
+		if (order.isByLabel() ? placeLabels.containsKey(value) : isFollowed(treeWatches.get(value))) {
+			placeKeys.put(value, new PlaceKey(order, key));
+		}
+		return key;
+	}
+
 	/**
 	 * When a preference changes, labels, images, decorations and the tree's
 	 * filters may read it, so every object shown is refreshed.
@@ -180,10 +237,12 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		}
 		labelDependents.clear();
 		showsLabelsOf.clear();
+		forgetPlaces();
 		fireNotifyChanged(new ViewerNotification(new NotificationImpl(Notification.SET, null, null), null, true, true));
 	};
 
 	private void refreshAll() {
+		forgetPlaces();
 		Set<Object> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
 		shown.addAll(labelWatches.keySet());
 		shown.addAll(imageWatches.keySet());
@@ -217,15 +276,23 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 * reference must be grouped or partitioned.
 	 */
 	public FeatureGroup getGroup(EObject owner, EReference reference) {
+		FeatureGroup existing = findGroup(owner, reference);
+		if (existing != null) {
+			return existing;
+		}
+		FeatureGroup group = new FeatureGroup(this, owner, reference);
+		groups.add(group);
+		return group;
+	}
+
+	private FeatureGroup findGroup(EObject owner, EReference reference) {
 		for (org.eclipse.emf.common.notify.Adapter adapter : owner.eAdapters()) {
 			if (adapter instanceof FeatureGroup group && group.getReference() == reference
 					&& group.getAdapterFactory() == this) {
 				return group;
 			}
 		}
-		FeatureGroup group = new FeatureGroup(this, owner, reference);
-		groups.add(group);
-		return group;
+		return null;
 	}
 
 	/**
@@ -278,6 +345,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 */
 	public void setFilterOn(String name, boolean on) {
 		switchedFilters.put(name, on);
+		groups.forEach(FeatureGroup::forgetArrangement);
 	}
 
 	/** Whether the navigator shows an object: its class is not hidden and no filter that is on hides it. */
@@ -307,7 +375,47 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			}
 		}
 		TreeOrder order = presentation.getOrder(reference);
-		return order == null ? shown : order.sort(shown, this::getText);
+		return order == null ? shown : order.sortByKey(shown, value -> placeKey(order, value));
+	}
+
+	/**
+	 * What {@link #shownValues} returns, from what it returned before a few of the
+	 * values' places changed.
+	 *
+	 * @return {@code null} if the reference has no order, as a value's place then
+	 *         isn't found quicker than all of them
+	 */
+	List<EObject> replaceValues(EReference reference, List<EObject> values, List<EObject> shown, Set<EObject> displaced) {
+		TreeOrder order = presentation.getOrder(reference);
+		if (order == null) {
+			return null;
+		}
+		java.util.Comparator<EObject> byOrder = order.comparatorByKey(value -> placeKey(order, value));
+		// Equal values keep their model order.
+		java.util.Comparator<EObject> comparator = byOrder
+				.thenComparing((a, b) -> Integer.compare(indexOf(values, a), indexOf(values, b)));
+		List<EObject> result = new ArrayList<>(shown.size() + displaced.size());
+		for (EObject value : shown) {
+			if (!displaced.contains(value)) {
+				result.add(value);
+			}
+		}
+		for (EObject value : displaced) {
+			watchPlace(value);
+			if (isShown(value) && indexOf(values, value) >= 0) {
+				result.add(-1 - java.util.Collections.binarySearch(result, value, comparator), value);
+			}
+		}
+		return result;
+	}
+
+	private static int indexOf(List<EObject> values, EObject value) {
+		for (int i = 0; i < values.size(); i++) {
+			if (values.get(i) == value) {
+				return i;
+			}
+		}
+		return -1;
 	}
 
 	/** Leaves hidden objects out of an owner's children, and orders each ordered reference's run of values. */
@@ -351,7 +459,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	private void watchPlace(EObject value) {
 		Dependencies.Watch watch = treeWatches.get(value);
 		if (watch != null) {
-			watch.update();
+			if (watch.update()) {
+				placeKeys.remove(value);
+			}
 			return;
 		}
 		if (isForgotten(value)) {
@@ -372,14 +482,46 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		treeWatches.put(value, dependencies.watch(value, paths, () -> refreshPlaceOf(value)));
 	}
 
-	/** Refreshes the children of the object that contains a value, once in the batch. */
+	/**
+	 * Works out again where a value is shown, and refreshes what holds it if that
+	 * changed, once in the batch.
+	 */
 	private void refreshPlaceOf(EObject value) {
+		placeKeys.remove(value);
 		EObject container = value.eContainer();
+		FeatureGroup group = container == null ? null : findGroup(container, value.eContainmentFeature());
+		if (group != null) {
+			group.forgetPlace(value);
+			rearrange(group);
+			return;
+		}
 		Object element = container != null ? container : value.eResource();
 		if (element != null) {
 			ChangeBatches.of(value).updateOnce(new ContentRefresh(this, element),
 					() -> fireContentRefresh(element));
 		}
+	}
+
+	/** Has a group's viewers follow its values once in the batch, and again if others change later in it. */
+	void rearrange(FeatureGroup group) {
+		ChangeBatches.of(group.getOwner()).update(new Rearranging(group), group::rearrange);
+	}
+
+	/**
+	 * Whether a notification says that an owner's children changed where the change
+	 * was to values shown in partitions, which their group has viewers follow.
+	 */
+	private boolean isFollowedByGroup(IViewerNotification viewer) {
+		if (!viewer.isContentRefresh() || !(viewer.getElement() instanceof EObject owner) || viewer.getNotifier() != owner
+				|| !(viewer.getFeature() instanceof EReference reference)) {
+			return false;
+		}
+		FeatureGroup group = findGroup(owner, reference);
+		return group != null && group.isFollowingPartitions();
+	}
+
+	/** The key of a group's rearranging in a batch. */
+	private record Rearranging(FeatureGroup group) {
 	}
 
 	/** The key of a content refresh in a batch: one per factory and element. */
@@ -427,7 +569,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	/** Whether a reference's group node isn't in the tree now, since it is empty and its owner's class hides those. */
 	boolean isLeftOut(EObject owner, EReference reference) {
 		return presentation.isHidingEmptyGroups(owner.eClass())
-				&& shownValues(owner, reference, getGroup(owner, reference).getValues()).isEmpty();
+				&& getGroup(owner, reference).getShownValues().isEmpty();
 	}
 
 	/** Returns the tree parent of an object: its partition or group, if it has one. */
@@ -670,6 +812,9 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 				return false;
 			});
 		}
+		placeLabels.keySet().removeIf(in);
+		placeKeys.keySet().removeIf(in);
+		groups.forEach(FeatureGroup::forgetArrangement);
 		labelDependents.keySet().removeIf(in);
 		labelDependents.values().forEach(dependents -> dependents.removeIf(in));
 		showsLabelsOf.keySet().removeIf(in);
@@ -693,6 +838,8 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 			group.dispose();
 		}
 		groups.clear();
+		placeLabels.clear();
+		placeKeys.clear();
 		dependencies.dispose();
 		labelWatches.clear();
 		imageWatches.clear();
@@ -709,13 +856,20 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 */
 	@Override
 	public void fireNotifyChanged(Notification notification) {
+		if (notification instanceof IViewerNotification viewer && isFollowedByGroup(viewer)) {
+			if (!viewer.isLabelUpdate()) {
+				return;
+			}
+			notification = new ViewerNotification(viewer, viewer.getElement(), false, true);
+		}
+		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
+				&& viewer.getElement() instanceof EObject element) {
+			placeLabels.remove(element);
+		}
 		super.fireNotifyChanged(notification);
 		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
-				&& viewer.getElement() instanceof EObject element && element.eContainmentFeature() != null) {
-			TreeOrder order = presentation.getOrder(element.eContainmentFeature());
-			if (order != null && order.isByLabel()) {
-				refreshPlaceOf(element);
-			}
+				&& viewer.getElement() instanceof EObject element && isPlacedByLabel(element)) {
+			refreshPlaceOf(element);
 		}
 		if (notification instanceof IViewerNotification viewer && viewer.isLabelUpdate()
 				&& viewer.getElement() instanceof EObject element) {
@@ -727,6 +881,21 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 				}
 			}
 		}
+	}
+
+	/** Whether an object's label decides where among its container's children it is shown. */
+	private boolean isPlacedByLabel(EObject object) {
+		EReference reference = object.eContainmentFeature();
+		if (reference == null) {
+			return false;
+		}
+		TreeOrder order = presentation.getOrder(reference);
+		if (order != null && order.isByLabel()) {
+			return true;
+		}
+		Presentation.Grouping grouping = presentation.getGrouping(object.eContainer().eClass(), reference);
+		return grouping != null && grouping.partitioning() instanceof Presentation.Classified classified
+				&& classified.classifier().isByLabel();
 	}
 
 	/** The key of a label update in a batch: one per factory and object or group node. */

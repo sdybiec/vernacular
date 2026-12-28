@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.edit.tree;
 
+import java.text.CollationKey;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -74,8 +75,7 @@ public final class TreeOrder {
 		} catch (IllegalArgumentException e) {
 			throw new IllegalArgumentException("Order for " + eClass.getName() + ": " + e.getMessage(), e);
 		}
-		Comparator<EObject> byPath = (a, b) -> compareValues(first(path, a), first(path, b));
-		return new TreeOrder(spec.strip(), false, List.of(path), byPath, descending);
+		return new TreeOrder(spec.strip(), false, List.of(path), null, descending);
 	}
 
 	/**
@@ -114,16 +114,74 @@ public final class TreeOrder {
 	 * @param labels the label shown for a value, for ordering by label
 	 */
 	public Comparator<EObject> comparator(Function<EObject, String> labels) {
-		Comparator<EObject> order = byLabel ? (a, b) -> compareValues(labels.apply(a), labels.apply(b))
-				: comparator::compare;
+		Comparator<EObject> order = comparator != null ? comparator::compare
+				: (a, b) -> compareKeys(key(a, labels), key(b, labels));
 		return descending ? order.reversed() : order;
 	}
 
 	/** Returns a copy of values in this order; equal values keep their model order. */
 	public List<EObject> sort(List<? extends EObject> values, Function<EObject, String> labels) {
-		List<EObject> sorted = new ArrayList<>(values);
-		sorted.sort(comparator(labels));
+		return sortByKey(values, value -> key(value, labels));
+	}
+
+	/** Whether values have {@link #key keys}: not for an order in code. */
+	public boolean hasKeys() {
+		return comparator == null;
+	}
+
+	/**
+	 * What decides a value's place, which stays the same until its label, or what
+	 * the {@link #getPaths() paths} reach, changes: so it can be kept until then,
+	 * as working it out is most of the time it takes to sort many values.
+	 *
+	 * @param labels the label shown for a value, for ordering by label
+	 */
+	public Object key(EObject value, Function<EObject, String> labels) {
+		Object key = byLabel ? labels.apply(value) : first(paths.get(0), value);
+		return key instanceof String text ? TEXT.getCollationKey(text) : key;
+	}
+
+	/**
+	 * Sorts as {@link #sort} does, by the values' {@link #key keys}.
+	 *
+	 * @param keys each value's key, asked for once; not asked for an order in code
+	 */
+	public List<EObject> sortByKey(List<? extends EObject> values, Function<EObject, Object> keys) {
+		if (!hasKeys()) {
+			List<EObject> sorted = new ArrayList<>(values);
+			sorted.sort(comparator(EObject::toString));
+			return sorted;
+		}
+		record Keyed(EObject value, Object key) {
+		}
+		List<Keyed> keyed = new ArrayList<>(values.size());
+		for (EObject value : values) {
+			keyed.add(new Keyed(value, keys.apply(value)));
+		}
+		Comparator<Keyed> order = (a, b) -> compareKeys(a.key(), b.key());
+		keyed.sort(descending ? order.reversed() : order);
+		List<EObject> sorted = new ArrayList<>(keyed.size());
+		for (Keyed each : keyed) {
+			sorted.add(each.value());
+		}
 		return sorted;
+	}
+
+	/** The order as {@link #sortByKey} sorts, for placing a value among others already sorted. */
+	public Comparator<EObject> comparatorByKey(Function<EObject, Object> keys) {
+		if (!hasKeys()) {
+			return comparator(EObject::toString);
+		}
+		Comparator<EObject> order = (a, b) -> compareKeys(keys.apply(a), keys.apply(b));
+		return descending ? order.reversed() : order;
+	}
+
+	private static int compareKeys(Object a, Object b) {
+		if (a instanceof CollationKey x && b instanceof CollationKey y) {
+			return x.compareTo(y);
+		}
+		return compareValues(a instanceof CollationKey x ? x.getSourceString() : a,
+				b instanceof CollationKey y ? y.getSourceString() : b);
 	}
 
 	private static Object first(ModelPath path, EObject object) {

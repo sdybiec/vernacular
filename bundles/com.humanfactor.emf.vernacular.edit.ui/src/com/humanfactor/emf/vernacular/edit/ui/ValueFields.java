@@ -49,14 +49,16 @@ import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
+import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.Facets;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 
 /**
  * Shows a value editor as a form field, in wizards and dialogs: a text box,
- * several lines, text with suggestions, a check box, a drop-down, or a color
- * with a button that picks one. Each field shows its own problem beside it.
+ * several lines, text with suggestions, a check box, a drop-down (or, for many
+ * choices, {@link ChoiceText text that finds one}), or a color with a button
+ * that picks one. Each field shows its own problem beside it.
  */
 public final class ValueFields {
 
@@ -363,6 +365,9 @@ public final class ValueFields {
 
 	private static ValueField dropDown(Composite parent, Binding binding, Function<Object, String> choiceText,
 			Runnable changed) {
+		if (ChoiceSearch.isLong(binding.getChoices())) {
+			return searched(parent, binding, choiceText, changed);
+		}
 		Combo combo = new Combo(parent, SWT.READ_ONLY | SWT.DROP_DOWN);
 		List<List<Object>> choices = new ArrayList<>(List.of(List.of()));
 		Runnable fill = () -> {
@@ -386,6 +391,25 @@ public final class ValueFields {
 			changed.run();
 		});
 		return new ValueField(combo, combo).onRefresh(fill);
+	}
+
+	/** Text that finds one of many choices, where a drop-down would be too long. */
+	private static ValueField searched(Composite parent, Binding binding, Function<Object, String> choiceText,
+			Runnable changed) {
+		Text text = new Text(parent, SWT.BORDER);
+		ChoiceText choice = ChoiceText.on(text, binding::getChoices, choiceText, binding::getValue, value -> {
+			binding.setValue(value);
+			changed.run();
+		}, () -> {
+		});
+		Runnable settle = () -> {
+			if (!choice.isOpen()) {
+				choice.settle();
+			}
+		};
+		text.addListener(SWT.DefaultSelection, e -> settle.run());
+		text.addListener(SWT.FocusOut, e -> settle.run());
+		return new ValueField(text, text).onRefresh(choice::refresh);
 	}
 
 	/** A color as {@code #RRGGBB} text, with a button that picks one. */

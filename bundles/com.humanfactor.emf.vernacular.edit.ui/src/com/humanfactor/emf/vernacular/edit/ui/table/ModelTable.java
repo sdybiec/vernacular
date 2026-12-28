@@ -23,17 +23,22 @@ import org.eclipse.jface.dialogs.DialogSettings;
 import org.eclipse.jface.dialogs.IDialogSettings;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.ColumnViewerEditor;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationEvent;
+import org.eclipse.jface.viewers.ColumnViewerEditorActivationListener;
 import org.eclipse.jface.viewers.ColumnViewerEditorActivationStrategy;
+import org.eclipse.jface.viewers.ColumnViewerEditorDeactivationEvent;
 import org.eclipse.jface.viewers.FocusCellOwnerDrawHighlighter;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
 import org.eclipse.jface.viewers.TableViewerEditor;
 import org.eclipse.jface.viewers.TableViewerFocusCellManager;
+import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
+import org.eclipse.swt.widgets.TableItem;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
@@ -93,8 +98,11 @@ public class ModelTable {
 				ModelTable.this.rowChanged(row);
 			}
 		});
-		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
+		viewer = new TableViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL
+				| SWT.VIRTUAL);
+		viewer.setUseHashlookup(true);
 		Table table = viewer.getTable();
+		table.addListener(SWT.KeyDown, e -> makeRowsAroundFocus()); // before the focus cell's own
 		table.setHeaderVisible(true);
 		table.setLinesVisible(true);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
@@ -143,6 +151,45 @@ public class ModelTable {
 		TableViewerEditor.create(viewer, focus, activation,
 				ColumnViewerEditor.TABBING_HORIZONTAL | ColumnViewerEditor.TABBING_MOVE_TO_ROW_NEIGHBOR
 						| ColumnViewerEditor.TABBING_VERTICAL | ColumnViewerEditor.KEYBOARD_ACTIVATION);
+		viewer.getColumnViewerEditor().addEditorActivationListener(new ColumnViewerEditorActivationListener() {
+			@Override
+			public void beforeEditorActivated(ColumnViewerEditorActivationEvent event) {
+				// Only once the cell has the focus.
+			}
+
+			@Override
+			public void afterEditorActivated(ColumnViewerEditorActivationEvent event) {
+				makeRowsAroundFocus();
+			}
+
+			@Override
+			public void beforeEditorDeactivated(ColumnViewerEditorDeactivationEvent event) {
+				// Nothing to do.
+			}
+
+			@Override
+			public void afterEditorDeactivated(ColumnViewerEditorDeactivationEvent event) {
+				// Nothing to do.
+			}
+		});
+	}
+
+	/**
+	 * Has the rows above and below the cell with the focus made. Rows are otherwise
+	 * made as they are drawn, and JFace moves to one, by an arrow or Tab, without
+	 * that: past the last drawn it would find a row with no object.
+	 */
+	private void makeRowsAroundFocus() {
+		ViewerCell focus = viewer.getColumnViewerEditor().getFocusCell();
+		if (focus != null && focus.getItem() instanceof TableItem item && !item.isDisposed()) {
+			Table table = viewer.getTable();
+			int row = table.indexOf(item);
+			for (int near : new int[] { row - 1, row + 1 }) {
+				if (near >= 0 && near < table.getItemCount()) {
+					table.getItem(near).getText();
+				}
+			}
+		}
 	}
 
 	/**

@@ -2875,6 +2875,35 @@ faster lowers, to twice the limit in the end. Where the time goes, from profiles
 - **Selecting in the browser draws the table more than once**, since its rows, caption and selection are each set and each draw it.
 - **Finding and checking are fast enough**, or nearly so. Checking still holds the window, for a second on the desktop and four in the browser.
 
+Built, on the desktop. Each step now meets its limit, on the same kind of machine (milliseconds, the middle one of three runs):
+
+| Measured | Limit | Before | Now |
+|---|---|---|---|
+| Opening the document until the navigator shows | 5,000 | 5,670 | 2,130 |
+| Expanding a list (books or writers, into their letters) | 500 | 1,520 | 25 |
+| Expanding the largest partition, 8,000 books under T | 500 | 1,520 | 285 |
+| Selecting a book until the form shows it | 500 | 34,240 | 120 |
+| Typing in a form, with the navigator and form open | 100 | 5,890 | 70 |
+| Typing in a form, with the table, Find and Problems open too | 100 | 6,110 | 55 |
+| Adding a book, and undoing it (new here) | 500 | 4,650 | 115 |
+| Showing a table of every book | 500 | 5,850 | 175 |
+| Finding text through the whole document | 2,000 | 240 | 365 |
+| Finding a word that thousands of books have | 2,000 | 2,010 | 215 |
+| Checking the whole document, with every view open | 5,000 | 1,060 | 390 |
+
+- **A field that searches** takes the place of a drop-down with more than 200 choices, in forms, wizards, the property sheet and table cells
+  ([Many choices](developers/presentation/properties.md#many-choices)).
+- **A change moves only what it affects.** The navigator keeps how it arranged a list, with each value's label and place in the order. A
+  retitled, added or removed book is placed into that, and only its row moves. More than ten rows out of place in one letter, or a new letter, still
+  refresh as before.
+- **Tables make rows as they are drawn**, those of Find included. Trees still make every row of a list that is expanded, since JFace
+  can't sort or filter a tree that makes its rows as they are drawn; what took the time was measuring each row's height, and they now all have one height.
+- **Letters weren't split**, nor articles skipped: expanding 8,000 books is quick enough. Both may still be wanted for finding one's way.
+- **Checking still holds the window**, for under half a second. Going through the document in the background, as planned, isn't worth its cost at that.
+- **Adding a book wasn't measured before.** It took nearly five seconds, since the library, its group and each letter all refreshed every row.
+
+CI now fails at twice the limit for every step on the desktop.
+
 **Settings.** Each package has a model file, `model/<package>.vernacular`, begun for these measurements with labels, tabs, letters and the
 table's columns. The application is designed from them in the workbench.
 
