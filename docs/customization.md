@@ -2770,6 +2770,9 @@ used, in about 110 places. The values move to one sheet, with a light and a dark
 keep their colors, and the check measures their contrast on both backgrounds. A diagram's declared colors are the application's
 own, so in the dark theme a diagram keeps a light canvas unless its colors are declared for both, which is left for later.
 
+Built: as designed, in `web/src/ui/theme.ts`. A test checks the contrast of text on every background it is used on, in both
+themes. It found three light colors too faint on a selected row, which are now a little darker.
+
 ### Stage 40: a larger example
 
 Librarian is small on purpose: three classes and a few books. This example is a public library with branches, staff and loans, and about

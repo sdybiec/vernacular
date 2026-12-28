@@ -26,17 +26,17 @@ let nextId = 1;
 /** The CSS of cells, for an element that shows them in a table. */
 export const CELL_STYLE = `
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); white-space: nowrap; }
-th { font-weight: 600; background: var(--vn-header, #f5f5f7); position: sticky; top: 0; cursor: pointer; user-select: none; }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); white-space: nowrap; }
+th { font-weight: 600; background: var(--_header); position: sticky; top: 0; cursor: pointer; user-select: none; }
 th[aria-sort]::after { margin-left: 6px; font-size: 0.75em; }
 th[aria-sort="ascending"]::after { content: "▲"; content: "▲" / ""; }
 th[aria-sort="descending"]::after { content: "▼"; content: "▼" / ""; }
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
-tr[aria-selected="true"] td { background: var(--vn-selection, #dbe9fb); }
+tr[aria-selected="true"] td { background: var(--_selection); }
 td.editing { padding: 0; }
 td.editing input:not([type="checkbox"]), td.editing select { font: inherit; width: 100%; box-sizing: border-box; padding: 2px 6px;
-  border: 1px solid var(--vn-accent, #0b63ce); border-radius: 0; background: var(--vn-input, #fff); color: inherit; }
-td.editing [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
+  border: 1px solid var(--_accent); border-radius: 0; background: var(--_input); color: inherit; }
+td.editing [aria-invalid="true"] { border-color: var(--_error); }
 td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
 `;
 

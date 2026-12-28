@@ -22,6 +22,7 @@ import type { LabelSegment } from "../label.ts";
 import type { TreeNode } from "../navigator.ts";
 import type { Severity } from "../validation.ts";
 import { decorationsOf } from "../offline.ts";
+import { THEME_STYLE } from "./theme.ts";
 
 /** Sent when an element's selection changes; it bubbles out of shadow roots. */
 export const SELECT_EVENT = "vn-select";
@@ -35,23 +36,19 @@ export interface SelectDetail {
   readonly node?: TreeNode;
 }
 
-/**
- * The look every element shares. Pages restyle Vernacular through these custom properties, set on
- * the elements or any of their ancestors.
- */
-export const BASE_STYLE = `
-:host {
+/** The look every element shares, in the theme's colors, which pages change through custom properties: see `theme.ts`. */
+export const BASE_STYLE = `${THEME_STYLE}:host {
   display: block;
   box-sizing: border-box;
-  font: var(--vn-font, 14px/1.4 system-ui, sans-serif);
-  color: var(--vn-text, #1d1d1f);
-  background: var(--vn-background, #fff);
+  font: var(--_font);
+  color: var(--_text);
+  background: var(--_background);
   overflow: auto;
 }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }
-:focus-visible { outline: 2px solid var(--vn-focus, #0b63ce); outline-offset: -2px; }
-[aria-selected="true"] { background: var(--vn-selection, #dbe9fb); }
+:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
+[aria-selected="true"] { background: var(--_selection); }
 .label { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
 .icon { position: relative; display: inline-block; width: 16px; height: 16px; flex: none; }
 .icon img { width: 16px; height: 16px; }
@@ -63,13 +60,13 @@ export const BASE_STYLE = `
 .decoration.bottomRight { bottom: -1px; right: -1px; }
 .bold { font-weight: 600; }
 .italic { font-style: italic; }
-.qualifier { color: var(--vn-qualifier, #6e6e73); }
-.counter { color: var(--vn-counter, #0b63ce); }
-.decorations { color: var(--vn-decorations, #8a6d00); }
-.severity-error { color: var(--vn-error, #c4161c); }
-.severity-warning { color: var(--vn-warning, #8a5a00); }
-.severity-info { color: var(--vn-info, #0b63ce); }
-.empty { color: var(--vn-muted, #6e6e73); padding: 8px; }
+.qualifier { color: var(--_qualifier); }
+.counter { color: var(--_counter); }
+.decorations { color: var(--_decorations); }
+.severity-error { color: var(--_error); }
+.severity-warning { color: var(--_warning); }
+.severity-info { color: var(--_info); }
+.empty { color: var(--_muted); padding: 8px; }
 `;
 
 /** A custom element showing a Vernacular document, refreshed whenever it changes. */

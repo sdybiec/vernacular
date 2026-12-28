@@ -122,12 +122,12 @@ export class NewObjectElement extends VernacularElement {
   protected css(): string {
     return `
 :host { display: contents; }
-dialog { border: 1px solid var(--vn-border, #c7c7cc); border-radius: 6px; padding: 0; min-width: 28em; max-width: 90vw;
-  color: inherit; background: var(--vn-background, #fff); }
+dialog { border: 1px solid var(--_border-strong); border-radius: 6px; padding: 0; min-width: 28em; max-width: 90vw;
+  color: inherit; background: var(--_background); }
 dialog::backdrop { background: rgb(0 0 0 / 0.2); }
 header { padding: 10px 14px 4px; }
 h2 { font-size: 1.1em; margin: 0; }
-h3 { font-size: 1em; font-weight: 600; margin: 4px 0 0; color: var(--vn-label, #3a3a3c); }
+h3 { font-size: 1em; font-weight: 600; margin: 4px 0 0; color: var(--_label); }
 .body { padding: 8px 14px; }
 .status { min-height: 1.4em; padding: 0 14px; font-size: 0.9em; }
 footer { display: flex; justify-content: flex-end; gap: 6px; padding: 8px 14px 12px; }

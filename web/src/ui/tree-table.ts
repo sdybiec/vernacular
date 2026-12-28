@@ -61,9 +61,9 @@ export class TreeTableElement extends NavigatorElement {
     return `${super.css()}${CELL_STYLE}
 td:first-child > .tree { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
 tr[data-drop="on"] { outline: none; }
-tr[data-drop="on"] td { box-shadow: inset 0 2px 0 var(--vn-accent, #0b63ce), inset 0 -2px 0 var(--vn-accent, #0b63ce); }
-tr[data-drop="before"] td { box-shadow: inset 0 2px 0 var(--vn-accent, #0b63ce); }
-tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce); }
+tr[data-drop="on"] td { box-shadow: inset 0 2px 0 var(--_accent), inset 0 -2px 0 var(--_accent); }
+tr[data-drop="before"] td { box-shadow: inset 0 2px 0 var(--_accent); }
+tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--_accent); }
 `;
   }
 

@@ -21,15 +21,15 @@ const STYLE = `
 :host { padding: 0; }
 .pages { display: grid; grid-template-columns: auto 1fr; min-height: 100%; }
 .pages.single { grid-template-columns: 1fr; }
-[role="tablist"] { display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-right: 1px solid var(--vn-border, #d2d2d7);
-  background: var(--vn-header, #f5f5f7); }
+[role="tablist"] { display: flex; flex-direction: column; gap: 2px; padding: 8px 4px; border-right: 1px solid var(--_border);
+  background: var(--_header); }
 [role="tab"] { font: inherit; text-align: left; border: 0; background: none; padding: 3px 12px; border-radius: 3px; color: inherit; }
 [role="tabpanel"] { padding: 8px 12px; }
 h2 { font-size: 1.05em; margin: 0 0 8px; }
 .fields { display: grid; grid-template-columns: auto minmax(160px, 1fr); gap: 6px 10px; align-items: center; }
 .check { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
 input, select { font: inherit; }
-.error { grid-column: 2; color: var(--vn-error, #c4161c); }
+.error { grid-column: 2; color: var(--_error); }
 .error:empty { display: none; }
 .buttons { display: flex; justify-content: flex-end; margin-top: 12px; }
 `;

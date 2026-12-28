@@ -42,6 +42,7 @@ import type { WizardReplacements } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
+import { type Theme, THEME_STYLE } from "./theme.ts";
 import { TreeTableElement } from "./tree-table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
@@ -98,31 +99,35 @@ function versionName(past: VernacularDocument): string {
   return `${past.displayName} as of ${commitTime(commit) || commit.comment || "a past commit"}`;
 }
 
-const STYLE = `
+const STYLE = `${THEME_STYLE}
+:host { color-scheme: light dark; }
+:host([theme="light"]) { color-scheme: light; }
+:host([theme="dark"]) { color-scheme: dark; }
+:host([embedded]) { color-scheme: inherit; }
 :host { display: grid; grid-template: "menu menu" auto "nav main" 1fr "nav problems" minmax(80px, 30%) "status status" auto / minmax(200px, 28%) 1fr;
-  height: 100%; font: var(--vn-font, 14px/1.4 system-ui, sans-serif); color: var(--vn-text, #1d1d1f); background: var(--vn-background, #fff); }
+  height: 100%; font: var(--_font); color: var(--_text); background: var(--_background); }
 * { box-sizing: border-box; }
-:focus-visible { outline: 2px solid var(--vn-focus, #0b63ce); outline-offset: -2px; }
-[role="menubar"] { grid-area: menu; display: flex; gap: 2px; padding: 2px 4px; border-bottom: 1px solid var(--vn-border, #d2d2d7);
-  background: var(--vn-header, #f5f5f7); align-items: center; }
+:focus-visible { outline: 2px solid var(--_focus); outline-offset: -2px; }
+[role="menubar"] { grid-area: menu; display: flex; gap: 2px; padding: 2px 4px; border-bottom: 1px solid var(--_border);
+  background: var(--_header); align-items: center; }
 [role="menubar"] > div { position: relative; }
 [role="menubar"] button { font: inherit; border: 0; background: none; padding: 3px 10px; border-radius: 3px; color: inherit; }
-[role="menubar"] button[aria-expanded="true"] { background: var(--vn-selection, #dbe9fb); }
-.title { margin-left: auto; padding: 0 8px; color: var(--vn-muted, #6e6e73); }
-[role="menu"] { position: absolute; left: 0; top: 100%; z-index: 10; min-width: 200px; padding: 4px 0; background: var(--vn-background, #fff);
-  border: 1px solid var(--vn-border, #d2d2d7); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); }
+[role="menubar"] button[aria-expanded="true"] { background: var(--_selection); }
+.title { margin-left: auto; padding: 0 8px; color: var(--_muted); }
+[role="menu"] { position: absolute; left: 0; top: 100%; z-index: 10; min-width: 200px; padding: 4px 0; background: var(--_background);
+  border: 1px solid var(--_border); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); }
 [role="menuitem"] { display: flex; justify-content: space-between; gap: 24px; padding: 4px 12px; cursor: default; }
-[role="menuitem"][aria-disabled="true"] { color: var(--vn-muted, #6e6e73); }
+[role="menuitem"][aria-disabled="true"] { color: var(--_muted); }
 [role="menuitem"][hidden] { display: none; }
-[role="menuitem"]:focus { background: var(--vn-selection, #dbe9fb); outline: none; }
+[role="menuitem"]:focus { background: var(--_selection); outline: none; }
 [role="menuitem"] .lead { display: inline-flex; align-items: center; gap: 6px; }
 [role="menuitem"] .lead img { width: 16px; height: 16px; }
 dialog label { display: grid; gap: 4px; }
 dialog input[type="text"], dialog input[type="password"] { font: inherit; min-width: 320px; }
-.shortcut { color: var(--vn-muted, #6e6e73); }
-vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7); }
+.shortcut { color: var(--_muted); }
+vn-navigator { grid-area: nav; border-right: 1px solid var(--_border); }
 .main { grid-area: main; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.main > .tabs { display: flex; align-items: stretch; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+.main > .tabs { display: flex; align-items: stretch; background: var(--_header); border-bottom: 1px solid var(--_border); }
 .main > .tabs[hidden] { display: none; }
 .main > .tabs [role="tablist"] { border-bottom: 0; flex: 1; overflow-x: auto; }
 .main > .tabs .close { font: inherit; border: 0; background: none; padding: 0 10px; color: inherit; }
@@ -132,24 +137,24 @@ vn-navigator { grid-area: nav; border-right: 1px solid var(--vn-border, #d2d2d7)
 .diagram > * { min-width: 0; min-height: 0; }
 :host([embedded]) { grid-template-rows: 0 minmax(0, 1fr) minmax(80px, 30%) 0; }
 :host([embedded]) > [role="menubar"], :host([embedded]) > .line { display: none; }
-vn-table { border-bottom: 1px solid var(--vn-border, #d2d2d7); }
-.bottom { grid-area: problems; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--vn-border, #d2d2d7); }
-[role="tablist"] { display: flex; gap: 2px; padding: 2px 4px 0; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
+vn-table { border-bottom: 1px solid var(--_border); }
+.bottom { grid-area: problems; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--_border); }
+[role="tablist"] { display: flex; gap: 2px; padding: 2px 4px 0; background: var(--_header); border-bottom: 1px solid var(--_border); }
 [role="tab"] { font: inherit; border: 1px solid transparent; border-bottom: 0; background: none; padding: 2px 12px; border-radius: 4px 4px 0 0; color: inherit; }
 [role="tab"][hidden] { display: none; }
-[role="tab"][aria-selected="true"] { background: var(--vn-background, #fff); border-color: var(--vn-border, #d2d2d7); }
+[role="tab"][aria-selected="true"] { background: var(--_background); border-color: var(--_border); }
 [role="tabpanel"] { min-height: 0; overflow: auto; }
 [role="tabpanel"] > * { height: 100%; }
-dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; min-width: 280px; font: inherit; color: inherit; background: var(--vn-background, #fff); }
+dialog { border: 1px solid var(--_border); padding: 12px 16px; min-width: 280px; font: inherit; color: inherit; background: var(--_background); }
 dialog::backdrop { background: rgb(0 0 0 / 0.2); }
 dialog h2 { font-size: 1.05em; margin: 0 0 8px; }
 dialog ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 dialog ul button { font: inherit; width: 100%; text-align: left; padding: 4px 8px; }
 dialog.preferences { width: min(640px, 90vw); }
-dialog vn-preferences { max-height: 60vh; border: 1px solid var(--vn-border, #d2d2d7); }
+dialog vn-preferences { max-height: 60vh; border: 1px solid var(--_border); }
 dialog .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
 dialog ul.deletion { list-style: disc; display: block; margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overflow: auto; }
-[role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--vn-border, #d2d2d7); min-height: 1.6em; color: var(--vn-muted, #6e6e73); }
+[role="status"].line { grid-area: status; padding: 2px 8px; border-top: 1px solid var(--_border); min-height: 1.6em; color: var(--_muted); }
 `;
 
 export class AppElement extends HTMLElement {
@@ -171,6 +176,23 @@ export class AppElement extends HTMLElement {
    * that knows its server.
    */
   serverAddress = "";
+  /**
+   * The theme, as the `theme` attribute gives it: `light` or `dark`, or null, which follows the system's setting. The
+   * other elements, on a page without `<vn-app>`, follow the page's `color-scheme`.
+   */
+  get theme(): Theme {
+    const theme = this.getAttribute("theme");
+    return theme === "light" || theme === "dark" ? theme : null;
+  }
+
+  set theme(theme: Theme) {
+    if (theme === null) {
+      this.removeAttribute("theme");
+    } else {
+      this.setAttribute("theme", theme);
+    }
+  }
+
   /** The dialog that settles an Update's conflicts. */
   readonly conflictsView = new ConflictsElement();
   /** The dialog that lists what changed since a commit. */

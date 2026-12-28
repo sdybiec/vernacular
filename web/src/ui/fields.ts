@@ -22,20 +22,20 @@ import { chosen, edits, setChoices, settled } from "./update.ts";
 import { editValues } from "./values.ts";
 
 export const FIELD_STYLE = `
-fieldset { border: 1px solid var(--vn-border, #e5e5ea); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
+fieldset { border: 1px solid var(--_border-soft); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
 legend { font-weight: 600; padding: 0 4px; }
 fieldset.plain { border: 0; padding: 0; }
 .fields { display: grid; gap: 6px 16px; }
 .field { display: grid; grid-template-columns: minmax(8em, max-content) 1fr; align-items: center; gap: 2px 8px; }
-.field label { color: var(--vn-label, #3a3a3c); }
+.field label { color: var(--_label); }
 .field input:not([type="checkbox"]), .field select { font: inherit; padding: 3px 6px; min-width: 0; width: 100%;
-  border: 1px solid var(--vn-border, #c7c7cc); border-radius: 3px; background: var(--vn-input, #fff); color: inherit; }
-.field [aria-invalid="true"] { border-color: var(--vn-error, #c4161c); }
+  border: 1px solid var(--_border-strong); border-radius: 3px; background: var(--_input); color: inherit; }
+.field [aria-invalid="true"] { border-color: var(--_error); }
 .field output { padding: 3px 0; }
 .field .values { display: flex; gap: 6px; align-items: center; min-width: 0; }
 .field .values output { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message { grid-column: 2; font-size: 0.9em; }
-.required::after { content: " *"; color: var(--vn-error, #c4161c); }
+.required::after { content: " *"; color: var(--_error); }
 `;
 
 export interface FieldOptions {

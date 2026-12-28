@@ -25,8 +25,8 @@ export class ProblemsElement extends VernacularElement {
     return `
 table { border-collapse: collapse; width: 100%; }
 caption { text-align: left; font-weight: 600; padding: 4px 6px; }
-th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); }
-th { font-weight: 600; background: var(--vn-header, #f5f5f7); }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
+th { font-weight: 600; background: var(--_header); }
 tr { cursor: default; }
 `;
   }

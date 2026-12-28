@@ -36,9 +36,9 @@ export class FormElement extends VernacularElement {
     return `
 :host { padding: 8px; }
 h2 { font-size: 1.1em; margin: 0 0 8px; }
-[role="tablist"] { display: flex; gap: 2px; border-bottom: 1px solid var(--vn-border, #d2d2d7); margin-bottom: 8px; }
+[role="tablist"] { display: flex; gap: 2px; border-bottom: 1px solid var(--_border); margin-bottom: 8px; }
 [role="tab"] { border: 0; background: none; font: inherit; padding: 4px 10px; cursor: pointer; }
-[role="tab"][aria-selected="true"] { border-bottom: 2px solid var(--vn-accent, #0b63ce); background: none; }
+[role="tab"][aria-selected="true"] { border-bottom: 2px solid var(--_accent); background: none; }
 ${FIELD_STYLE}
 ${VALUES_STYLE}`;
   }
