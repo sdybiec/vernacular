@@ -18,8 +18,10 @@
 import type { EObject } from "@emf-sapwood/core";
 
 import { FindQuery, type FindResult } from "../find.ts";
-import type { VernacularDocument } from "../document.ts";
+import type { DocumentChange, VernacularDocument } from "../document.ts";
+import { runAtOnce, runInSlices } from "../slices.ts";
 import { el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
+import { LONG_LIST, RowWindow } from "./rows.ts";
 
 /** What to find by: text in labels and values, or a condition. */
 export type FindKind = "text" | "condition";
@@ -43,6 +45,11 @@ export class FindElement extends VernacularElement {
   #message: string | null = null;
   #result: FindResult | null = null;
   #focused = 0;
+  /** Counts the searches, so that one overtaken by another shows nothing. */
+  #run = 0;
+  /** Whether the search is to be over when {@link render} returns, as when the user asks for it. */
+  #atOnce = false;
+  readonly #window = new RowWindow(this);
 
   constructor() {
     super();
@@ -84,6 +91,8 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
 th { font-weight: 600; background: var(--_header); }
 tr { cursor: default; }
+table[aria-rowcount] td { white-space: nowrap; }
+tr.space td { padding: 0; border: 0; }
 `;
   }
 
@@ -137,7 +146,12 @@ tr { cursor: default; }
     this.#search = { document: model, query, scope };
     this.#message = null;
     this.#focused = 0;
-    this.render();
+    this.#atOnce = true;
+    try {
+      this.render();
+    } finally {
+      this.#atOnce = false;
+    }
     return this.#result;
   }
 
@@ -146,7 +160,17 @@ tr { cursor: default; }
     this.#markSelected();
   }
 
+  /** Searches again when the model changes, a slice at a time, so that typing isn't held up; anything else only draws again. */
+  protected changed(change: DocumentChange): void {
+    if (this.#result !== null && (change === "problems" || change === "dirty" || change === "saved" || change === "states")) {
+      this.#show(this.#result);
+    } else {
+      super.changed(change);
+    }
+  }
+
   protected render(): void {
+    this.#run++;
     const model = this.model;
     this.#showScope();
     const usable = model !== null;
@@ -167,27 +191,42 @@ tr { cursor: default; }
       this.#results.replaceChildren();
       return;
     }
-    const result = model.finder.find(search.scope, search.query, model.presentation);
+    const work = model.finder.search(search.scope, search.query, model.presentation);
+    if (this.#atOnce) {
+      this.#show(runAtOnce(work));
+    } else {
+      const run = this.#run;
+      runInSlices(work, (result) => this.#show(result), () => run !== this.#run);
+    }
+  }
+
+  /** Shows what a search found. */
+  #show(result: FindResult): void {
+    const model = this.model!;
+    const { scope } = result;
     this.#result = result;
     this.#status.textContent = result.problem ?? result.describe()
-      + (search.scope === model.root ? "" : ` in ${model.presentation.labelText(search.scope)}`);
+      + (scope === model.root ? "" : ` in ${model.presentation.labelText(scope)}`);
     const matches = result.matches;
     if (matches.length === 0) {
       this.#results.replaceChildren();
       return;
     }
     this.#focused = Math.min(this.#focused, matches.length - 1);
-    const table = el("table", { role: "grid", "aria-label": "Matches" },
-      el("thead", {}, el("tr", { role: "row" },
+    const long = matches.length > LONG_LIST;
+    const table = el("table", { role: "grid", "aria-label": "Matches", "aria-rowcount": long ? matches.length + 1 : null },
+      el("thead", {}, el("tr", { role: "row", "aria-rowindex": long ? 1 : null },
         el("th", { role: "columnheader", scope: "col" }, "Object"),
         el("th", { role: "columnheader", scope: "col" }, "Matched"),
         el("th", { role: "columnheader", scope: "col" }, "In"))));
     const body = el("tbody");
-    matches.forEach((match, i) => {
+    this.#window.fill(body, matches.length, (i) => {
+      const match = matches[i];
       const container = match.object.eContainer();
       const object = el("td", { role: "gridcell", tabindex: i === this.#focused ? 0 : -1, "data-index": i },
         objectLabel(model, match.object));
-      const row = el("tr", { role: "row", "aria-selected": String(this.selection.includes(match.object)) },
+      const row = el("tr", { role: "row", "aria-selected": String(this.selection.includes(match.object)),
+        "aria-rowindex": long ? i + 2 : null },
         object,
         el("td", { role: "gridcell" }, match.where),
         el("td", { role: "gridcell" }, container === null ? "" : objectLabel(model, container)));
@@ -197,17 +236,18 @@ tr { cursor: default; }
         if (to !== null) {
           event.preventDefault();
           this.#focused = to;
-          this.render();
+          this.#show(result);
           this.#results.querySelector<HTMLElement>(`[data-index="${to}"]`)?.focus();
         } else if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           this.#choose(i, match.object);
         }
       });
-      body.append(row);
-    });
+      return row;
+    }, () => [this.#focused]);
     table.append(body);
     this.#results.replaceChildren(table);
+    this.#window.settle();
   }
 
   #choose(index: number, object: EObject): void {
@@ -233,8 +273,9 @@ tr { cursor: default; }
     if (result === null) {
       return;
     }
-    this.#results.querySelectorAll("tbody tr").forEach((row, i) => {
-      row.setAttribute("aria-selected", String(this.selection.includes(result.matches[i]?.object)));
+    this.#results.querySelectorAll<HTMLElement>("[data-index]").forEach((cell) => {
+      const match = result.matches[Number(cell.dataset.index)];
+      cell.closest("tr")!.setAttribute("aria-selected", String(this.selection.includes(match?.object)));
     });
   }
 }

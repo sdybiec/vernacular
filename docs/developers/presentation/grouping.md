@@ -61,7 +61,7 @@ presentation.classifier("decade", new PartitionClassifier() {
 
 With thousands of values, a change moves only the rows it affects, if the classifier's answers depend on nothing but the
 values' labels. A classifier of your own that is like that says so by returning `true` from `isByLabel()`; any other is asked about every value again after
-each change.
+each change. In the browser, a classifier lists what it reads besides the label in `paths`, such as `["year"]`, or `[]` for nothing.
 
 ## Feature maps
 

@@ -214,7 +214,10 @@ export class VernacularDocument {
   readonly #stopPreferences: () => void;
   readonly #stopFiles: () => void;
   readonly #reactions: Reactions | null;
-  #validation: Promise<unknown> = Promise.resolve();
+  /** The validation under way, or null. */
+  #validation: Promise<unknown> | null = null;
+  /** Whether the model has changed since that began, so it must begin again. */
+  #outdated = false;
   #closed = false;
   #incoming = false;
 
@@ -767,16 +770,28 @@ export class VernacularDocument {
     }
   }
 
-  /** Validates the model again; the result is in `problems`. Validations run one after another. */
+  /**
+   * Validates the model again; the result is in `problems` once the promise is fulfilled. Validating while a validation
+   * is under way begins that again, since the model may have changed.
+   */
   validate(): Promise<unknown> {
-    this.#validation = this.#validation.then(async () => {
-      if (this.#closed) {
-        return;
+    this.#outdated = true;
+    return this.#validation ??= this.#validate();
+  }
+
+  async #validate(): Promise<void> {
+    await null; // so that several changes in a row are validated once
+    try {
+      while (this.#outdated && !this.#closed) {
+        this.#outdated = false;
+        await this.problems.validateUnless(() => this.#outdated || this.#closed, this.root);
+        if (!this.#outdated && !this.#closed) {
+          this.#fire("problems");
+        }
       }
-      await this.problems.validate(this.root);
-      this.#fire("problems");
-    });
-    return this.#validation;
+    } finally {
+      this.#validation = null;
+    }
   }
 
   save(options?: EDocumentOptions): Promise<void> {

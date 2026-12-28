@@ -117,7 +117,9 @@ every word typed, in any order, ignoring case and accents. Labels that start wit
 the choices without typing, Enter picks one, and Escape closes the list. Leaving the field empty picks none, if the
 feature allows that; leaving it with text that isn't one choice's label puts the value back.
 
-`ChoiceText` gives a text field of your own the same search, and `ChoiceSearch`, which needs no user interface, finds the choices.
+The browser does the same in its forms, wizards, table cells and dialogs for an operation's arguments.
+
+`ChoiceText` gives a text field of your own the same search, and `ChoiceSearch`, which needs no user interface, finds the choices. The browser has a `ChoiceSearch` too.
 
 Eleven editors can be named in a model file or an annotation, and code can name more with
 `named`:

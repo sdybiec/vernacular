@@ -2902,7 +2902,33 @@ Built, on the desktop. Each step now meets its limit, on the same kind of machin
 - **Checking still holds the window**, for under half a second. Going through the document in the background, as planned, isn't worth its cost at that.
 - **Adding a book wasn't measured before.** It took nearly five seconds, since the library, its group and each letter all refreshed every row.
 
-CI now fails at twice the limit for every step on the desktop.
+Built, in the browser, on the same kind of machine:
+
+| Measured | Limit | Before | Now |
+|---|---|---|---|
+| Opening the document until the navigator shows | 5,000 | 890 | 830 |
+| Expanding a list (books or writers, into their letters) | 500 | 550 | 30 |
+| Expanding the largest partition, 8,000 books under T | 500 | 850 | 30 |
+| Selecting a book until the form shows it | 500 | 5,090 | 60 |
+| Typing in a form, with the navigator and form open | 100 | 2,020 | 80 |
+| Typing in a form, with the table, Find and Problems open too | 100 | 13,170 | 90 |
+| Adding a book, and undoing it (new here) | 500 | not measured | 130 |
+| Showing a table of every book | 500 | 4,220 | 40 |
+| Finding text through the whole document | 2,000 | 190 | 180 |
+| Finding a word that thousands of books have | 2,000 | 910 | 135 |
+| Checking the whole document, with every view open | 5,000 | 3,920 | 370 |
+
+- **Lists of more than 200 rows draw those in view**, and a few beyond, in tables, trees, tree-tables, Find and Problems. The focused row and one being
+  edited stay drawn when they are scrolled away. Assistive technology is told how many rows there are, and which one each is.
+  The browser's own search in the page only sees the rows that are drawn; Find sees them all.
+- **The same field that searches** as on the desktop, in forms, wizards, table cells and the dialogs that ask for an operation's arguments.
+- **A long list stays arranged.** The navigator notes what its order, labels, filters and partitions read, and looks again only at the
+  values that changed. Code that doesn't say what it reads is still asked about every value.
+- **Checking and Find's refresh run in slices** of a few milliseconds, so the page stays usable meanwhile. In a large document, Problems and
+  Find's matches therefore follow a moment after typing, later than the time above, which ends when the form, navigator and table are drawn.
+- **Typing is close to its limit.** Over a third of it is Sapwood's: a command goes through every object of the document to record what it changes.
+
+CI now fails at twice the limit for every step on both platforms.
 
 **Settings.** Each package has a model file, `model/<package>.vernacular`, begun for these measurements with labels, tabs, letters and the
 table's columns. The application is designed from them in the workbench.

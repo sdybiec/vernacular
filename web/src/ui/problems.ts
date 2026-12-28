@@ -15,11 +15,13 @@
 
 import type { Problem, Severity } from "../validation.ts";
 import { el, moveIndex, objectLabel, severityText, VernacularElement } from "./base.ts";
+import { LONG_LIST, RowWindow } from "./rows.ts";
 
 const ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
 export class ProblemsElement extends VernacularElement {
   #focused = 0;
+  readonly #window = new RowWindow(this);
 
   protected css(): string {
     return `
@@ -28,6 +30,8 @@ table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
 th { font-weight: 600; background: var(--_header); }
 tr { cursor: default; }
+table[aria-rowcount] td { white-space: nowrap; }
+tr.space td { padding: 0; border: 0; }
 `;
   }
 
@@ -57,14 +61,17 @@ tr { cursor: default; }
       return;
     }
     this.#focused = Math.min(this.#focused, problems.length - 1);
-    const table = el("table", { role: "grid", "aria-label": "Problems" },
-      el("thead", {}, el("tr", { role: "row" },
+    const long = problems.length > LONG_LIST;
+    const table = el("table", { role: "grid", "aria-label": "Problems", "aria-rowcount": long ? problems.length + 1 : null },
+      el("thead", {}, el("tr", { role: "row", "aria-rowindex": long ? 1 : null },
         el("th", { role: "columnheader", scope: "col" }, "Severity"),
         el("th", { role: "columnheader", scope: "col" }, "Problem"),
         el("th", { role: "columnheader", scope: "col" }, "Object"))));
     const body = el("tbody");
-    problems.forEach((problem, i) => {
-      const row = el("tr", { role: "row", "aria-selected": String(this.selection.includes(problem.object)) },
+    this.#window.fill(body, problems.length, (i) => {
+      const problem = problems[i];
+      const row = el("tr", { role: "row", "aria-selected": String(this.selection.includes(problem.object)),
+        "aria-rowindex": long ? i + 2 : null },
         el("td", { role: "gridcell", class: `severity-${problem.severity}` }, severityText(problem.severity)),
         el("td", { role: "gridcell", tabindex: i === this.#focused ? 0 : -1, "data-index": i }, problem.message),
         el("td", { role: "gridcell" }, objectLabel(model, problem.object)));
@@ -81,10 +88,11 @@ tr { cursor: default; }
           this.#choose(i, problem);
         }
       });
-      body.append(row);
-    });
+      return row;
+    }, () => [this.#focused]);
     table.append(body);
     this.replace(el("div", { class: "summary", role: "status" }, summary), table);
+    this.#window.settle();
   }
 
   #choose(index: number, problem: Problem): void {

@@ -13,6 +13,7 @@ import { loadVernacularFiles } from "../../src/file.ts";
 import { Validator } from "../../src/validation.ts";
 import type { TreeNode } from "../../src/navigator.ts";
 import { AppElement } from "../../src/ui/index.ts";
+import { nodeKey } from "../../src/ui/navigator.ts";
 import { loadAthenaeum, PACKAGES, values } from "../athenaeum.ts";
 
 /** The largest partition: the books whose titles start with T, "The" among them. */
@@ -57,9 +58,11 @@ const expandLargest = () => expand(LARGEST);
 const rows = () => app.navigator.visibleNodes.length;
 
 /** Selects a node of the tree as a click does, which shows its objects in the table. */
-function click(label: string): Promise<number> {
-  const items = app.navigator.shadowRoot!.querySelectorAll<HTMLElement>("[role=treeitem]");
-  return time(() => items[app.navigator.visibleNodes.indexOf(node(label))].click());
+async function click(label: string): Promise<number> {
+  app.navigator.scrollTop = 0; // only the rows in view are there to click
+  await time(() => undefined);
+  const item = app.navigator.shadowRoot!.querySelector<HTMLElement>(`[data-key="${CSS.escape(nodeKey(node(label)))}"]`);
+  return time(() => item!.click());
 }
 
 const book = (): EObject => values(app.model!.root, "books").find((each) => String(each.eGet("title")).startsWith("The "))!;
@@ -93,10 +96,23 @@ function find(text: string): Promise<number> {
 const matches = () => found;
 const cardNumber = () => values(app.model!.root, "borrowers")[0].eGet("cardNumber");
 
+/** Adds a book, as the wizard's Finish button does, and shows it. */
+function add(): Promise<number> {
+  const model = app.model!;
+  const { root } = model;
+  const kind = model.newChildren(root).find((each) => each.reference.name === "books")!;
+  const form = model.newObject(root, kind);
+  form.object.eSet("title", "The Book Added");
+  form.object.eSet("writer", values(root, "writers")[0]);
+  return time(() => app.select([model.finish(form)]));
+}
+const undo = () => time(() => app.model!.undo());
+const books = () => values(app.model!.root, "books").length;
+
 const check = () => time(() => app.model!.validate());
 const breakKey = () => values(app.model!.root, "borrowers")[1].eSet("cardNumber", cardNumber());
 const problems = () => app.model!.problems.problems.length;
 
 Object.assign(window, { speed: {
-  start, open, expand, expandLargest, rows, click, select, type, title, clearTable, find, matches, cardNumber, breakKey, check, problems,
+  start, open, expand, expandLargest, rows, click, select, type, title, clearTable, add, undo, books, find, matches, cardNumber, breakKey, check, problems,
 } });

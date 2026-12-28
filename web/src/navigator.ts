@@ -13,8 +13,9 @@
 import { EClass, EReference, type EObject } from "@emf-sapwood/core";
 import { items } from "./annotations.ts";
 import { FileSettings } from "./file.ts";
-import { type Grouping, Presentation } from "./presentation.ts";
+import { type Grouping, NO_PARTITIONS, Presentation } from "./presentation.ts";
 import type { TreeFilter } from "./tree.ts";
+import { type Arranged, ArrangedLists } from "./arrangement.ts";
 
 /** A node of the tree. */
 export type TreeNode = ObjectNode | GroupNode | PartitionNode;
@@ -57,6 +58,9 @@ export interface NavigatorTab {
 export class Navigator {
   readonly presentation: Presentation;
   readonly #switched = new Map<string, boolean>();
+  readonly #lists = new ArrangedLists();
+  /** The nodes of long lists, with the version of the list they were made from. */
+  readonly #kept = new WeakMap<Arranged, { readonly version: number; readonly nodes: TreeNode[] }>();
 
   constructor(presentation: Presentation = Presentation.fromAnnotations()) {
     this.presentation = presentation;
@@ -70,6 +74,7 @@ export class Navigator {
   /** Switches the filters of a name on or off. */
   setFilterOn(name: string, on: boolean): void {
     this.#switched.set(name, on);
+    this.#lists.clear();
   }
 
   /** Whether an object is shown: its class isn't hidden, and no filter that is on hides it. */
@@ -146,9 +151,23 @@ export class Navigator {
 
   /** The values of a reference that are shown, in the order the presentation gives them. */
   shownValues(owner: EObject, reference: EReference): EObject[] {
+    const arranged = this.#arranged(owner, reference);
+    if (arranged !== null) {
+      return [...arranged.values];
+    }
     const values = (items(owner.eGet(reference)) as EObject[]).filter((each) => this.isShown(each));
     const order = this.presentation.orderOf(reference);
     return order === null ? values : order.sort(values, (object) => this.presentation.labelText(object));
+  }
+
+  /** A long list as it is kept arranged, or null for a short one. */
+  #arranged(owner: EObject, reference: EReference): Arranged | null {
+    return this.#lists.get(owner, reference, () => ({
+      presentation: this.presentation,
+      isShown: (object) => this.isShown(object),
+      order: this.presentation.orderOf(reference),
+      partitioning: this.#grouping(owner, reference)?.partitioning ?? NO_PARTITIONS,
+    }));
   }
 
   /** The node above a value in the tree: its partition, its group or its container; null for a root. */
@@ -207,7 +226,24 @@ export class Navigator {
 
   /** A reference's values, in partitions when they are partitioned. */
   #nodes(owner: EObject, reference: EReference, grouping: Grouping | null): TreeNode[] {
-    const values = this.shownValues(owner, reference);
+    const arranged = this.#arranged(owner, reference);
+    if (arranged === null) {
+      return this.#split(owner, reference, grouping, this.shownValues(owner, reference), (object) => this.presentation.labelText(object));
+    }
+    const kept = this.#kept.get(arranged);
+    if (kept?.version === arranged.version) {
+      return kept.nodes;
+    }
+    const nodes = this.#split(owner, reference, grouping, arranged.values, arranged.label);
+    const partitioning = grouping?.partitioning;
+    if (partitioning?.kind !== "classified" || partitioning.classifier.paths !== undefined) {
+      this.#kept.set(arranged, { version: arranged.version, nodes });
+    }
+    return nodes;
+  }
+
+  #split(owner: EObject, reference: EReference, grouping: Grouping | null, values: readonly EObject[],
+    label: (object: EObject) => string): TreeNode[] {
     const partitioning = grouping?.partitioning ?? { kind: "none" };
     const partitions: PartitionNode[] = [];
     const outside: EObject[] = [];
@@ -226,7 +262,6 @@ export class Navigator {
         partitions.push(make(key, key, values.slice(start, end)));
       }
     } else if (partitioning.kind === "classified") {
-      const label = (object: EObject) => this.presentation.labelText(object);
       const { classifier } = partitioning;
       const keys = classifier.partitions(values, label);
       if (keys.length > 0) {

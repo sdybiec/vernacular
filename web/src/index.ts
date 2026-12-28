@@ -14,6 +14,7 @@ export * from "./reactions.ts";
 export * from "./columns.ts";
 export * from "./condition.ts";
 export * from "./decorators.ts";
+export * from "./choice-search.ts";
 export * from "./clipboard.ts";
 export * from "./clipboard-text.ts";
 export * from "./deletion.ts";

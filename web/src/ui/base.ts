@@ -44,6 +44,9 @@ export const BASE_STYLE = `${THEME_STYLE}:host {
   color: var(--_text);
   background: var(--_background);
   overflow: auto;
+  /* So that a row given the focus isn't left under a table's header. */
+  scroll-padding-top: 2em;
+  overflow-anchor: none;
 }
 :host([hidden]) { display: none; }
 * { box-sizing: border-box; }

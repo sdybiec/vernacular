@@ -32,6 +32,11 @@ export function settled(input: HTMLInputElement): void {
   shownText.set(input, input.value);
 }
 
+/** The text a text field was last {@link settled} with. */
+export function settledText(input: HTMLInputElement): string {
+  return shownText.get(input) ?? "";
+}
+
 /** Gives a list the values its options stand for. */
 export function setChoices(select: HTMLSelectElement, values: readonly unknown[]): void {
   choices.set(select, values);
@@ -86,13 +91,18 @@ function updateNode(old: ChildNode, next: ChildNode): void {
     }
     return;
   }
+  if (old.popover !== null) {
+    return; // a list that a field opens is the field's own
+  }
+  // Whether that list is open, and where the user is in it, is no matter of what the field edits.
+  const own = old.role === "combobox" ? ["aria-expanded", "aria-activedescendant"] : [];
   for (const { name } of [...old.attributes]) {
-    if (!next.hasAttribute(name)) {
+    if (!next.hasAttribute(name) && !own.includes(name)) {
       old.removeAttribute(name);
     }
   }
   for (const { name, value } of next.attributes) {
-    if (old.getAttribute(name) !== value) {
+    if (old.getAttribute(name) !== value && !own.includes(name)) {
       old.setAttribute(name, value);
     }
   }

@@ -23,6 +23,7 @@ export class TreeOrder {
   readonly paths: readonly ModelPath[];
   readonly descending: boolean;
   readonly #compare: ((a: EObject, b: EObject) => number) | null;
+  readonly #key: ((object: EObject) => unknown) | null;
 
   private constructor(
     source: string | null,
@@ -30,7 +31,9 @@ export class TreeOrder {
     paths: readonly ModelPath[],
     compare: ((a: EObject, b: EObject) => number) | null,
     descending: boolean,
+    key: ((object: EObject) => unknown) | null = null,
   ) {
+    this.#key = key;
     this.source = source;
     this.byLabel = byLabel;
     this.paths = paths;
@@ -65,7 +68,7 @@ export class TreeOrder {
       throw new Error(`Order for ${eClass.name}: ${(e as Error).message}`, { cause: e });
     }
     const first = (object: EObject) => path.reach(object)[0] ?? null;
-    return new TreeOrder((spec ?? "").trim(), false, [path], (a, b) => compareValues(first(a), first(b)), descending);
+    return new TreeOrder((spec ?? "").trim(), false, [path], (a, b) => compareValues(first(a), first(b)), descending, first);
   }
 
   /** An order computed in code, reading `paths` from a value, such as `"due"`. */
@@ -77,6 +80,26 @@ export class TreeOrder {
   sort(values: readonly EObject[], label: (object: EObject) => string): EObject[] {
     const order = this.byLabel ? (a: EObject, b: EObject) => compareValues(label(a), label(b)) : this.#compare!;
     return [...values].sort(this.descending ? (a, b) => order(b, a) : order);
+  }
+
+  /** @internal Whether code compares the objects themselves, rather than what {@link keyOf} gives. */
+  get comparesObjects(): boolean {
+    return !this.byLabel && this.#key === null;
+  }
+
+  /** @internal What a value is ordered by, or null if code compares the objects. */
+  keyOf(object: EObject, label: (object: EObject) => string): unknown {
+    return this.byLabel ? label(object) : this.#key?.(object) ?? null;
+  }
+
+  /** @internal */
+  compareKeys(a: unknown, b: unknown): number {
+    return this.descending ? compareValues(b, a) : compareValues(a, b);
+  }
+
+  /** @internal */
+  compareObjects(a: EObject, b: EObject): number {
+    return this.descending ? this.#compare!(b, a) : this.#compare!(a, b);
   }
 
   toString(): string {

@@ -1168,20 +1168,16 @@ export class AppElement extends HTMLElement {
     const reference = object?.eContainmentFeature() ?? null;
     if (model === null || owner === null || !(reference instanceof EReference) || !reference.many) {
       if (objects.length === 0) {
-        this.table.rows = [];
-        this.table.caption = "";
+        this.table.show([], "");
       }
       return;
     }
-    this.table.rows = model.navigator.shownValues(owner, reference);
-    this.table.caption = model.presentation.nameOf(reference);
-    this.table.selection = objects;
+    this.table.show(model.navigator.shownValues(owner, reference), model.presentation.nameOf(reference), objects);
   }
 
   #rowsForNode(node: Exclude<TreeNode, { kind: "object" }>): void {
     const model = this.#model!;
-    this.table.rows = node.kind === "partition" ? node.values : model.navigator.shownValues(node.owner, node.reference);
-    this.table.caption = node.label;
+    this.table.show(node.kind === "partition" ? node.values : model.navigator.shownValues(node.owner, node.reference), node.label);
   }
 
   #refresh(): void {

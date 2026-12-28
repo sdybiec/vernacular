@@ -23,6 +23,7 @@ import type { TreeNode } from "../navigator.ts";
 import { nodeCell, type SortKey } from "../sorting.ts";
 import { el } from "./base.ts";
 import { CELL_STYLE, Cells, fit } from "./cells.ts";
+import { LONG_LIST } from "./rows.ts";
 import { arrangedLabel, NavigatorElement, type TreeRow } from "./navigator.ts";
 
 export class TreeTableElement extends NavigatorElement {
@@ -171,9 +172,14 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--_accent); }
     const table = el("table", { role: "treegrid", "aria-label": this.heading });
     fit(table, columns);
     const body = el("tbody");
-    rows.forEach((row, index) => {
+    const long = rows.length > LONG_LIST;
+    if (long) {
+      table.setAttribute("aria-rowcount", String(rows.length + 1));
+    }
+    this.window.fill(body, rows.length, (index) => {
+      const row = rows[index];
       const { node } = row;
-      const tr = el("tr", { role: "row", ...this.rowAttributes(row) });
+      const tr = el("tr", { role: "row", ...this.rowAttributes(row), "aria-rowindex": long ? index + 2 : null });
       this.wire(tr, row, index);
       columns.forEach((column, c) => {
         const focused = row.key === this.focusedKey && c === cells.column;
@@ -206,9 +212,13 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--_accent); }
         }
         tr.append(td);
       });
-      body.append(tr);
-    });
-    table.append(cells.header(columns, null), body);
+      return tr;
+    }, () => this.pinned(rows));
+    const header = cells.header(columns, null);
+    if (long) {
+      header.querySelector("tr")!.setAttribute("aria-rowindex", "1");
+    }
+    table.append(header, body);
     return table;
   }
 

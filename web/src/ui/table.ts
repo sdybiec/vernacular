@@ -24,6 +24,7 @@ import { objectCell, type SortKey } from "../sorting.ts";
 import { el, moveIndex, VernacularElement } from "./base.ts";
 import { CELL_STYLE, Cells, fit } from "./cells.ts";
 import { endDrag, startDrag } from "./drag.ts";
+import { LONG_LIST, RowWindow } from "./rows.ts";
 
 export class TableElement extends VernacularElement {
   #rows: readonly EObject[] = [];
@@ -33,7 +34,10 @@ export class TableElement extends VernacularElement {
   /** Where the focus's row was last shown, and its object, which stays the focus's when it is sorted elsewhere. */
   #row = 0;
   #current: EObject | null = null;
+  /** Whether drawing waits for the rest of what {@link show} sets. */
+  #holding = false;
   readonly #cells: Cells;
+  readonly #window = new RowWindow(this);
 
   constructor() {
     super();
@@ -126,6 +130,36 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
     super.changed(change);
   }
 
+  /**
+   * Shows other rows under another caption, with some selected, as setting {@link TableElement.rows | rows},
+   * {@link TableElement.caption | caption} and {@link TableElement.selection | selection} does one after another,
+   * but drawing once.
+   */
+  show(rows: readonly EObject[], caption: string, selection: readonly EObject[] = this.selection): void {
+    this.#holding = true;
+    try {
+      this.rows = rows;
+      this.caption = caption;
+      this.selection = selection;
+    } finally {
+      this.#holding = false;
+    }
+    this.render();
+    this.#showSelected();
+  }
+
+  protected selectionChanged(): void {
+    super.selectionChanged();
+    this.#showSelected();
+  }
+
+  /** Scrolls to the selected row, if one is. */
+  #showSelected(): void {
+    if (!this.#holding && this.selection.length === 1) {
+      this.#window.show(this.#shown.indexOf(this.selection[0]));
+    }
+  }
+
   /** The class whose columns the table shows: the rows' common class, or the first row's. */
   #rowType(): EClass | null {
     const first = this.#rows[0];
@@ -142,6 +176,9 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
   }
 
   protected render(): void {
+    if (this.#holding) {
+      return;
+    }
     const model = this.model;
     const type = this.#rowType();
     this.#sort();
@@ -159,8 +196,16 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
     fit(table, columns);
     table.append(cells.header(columns, type));
     const body = el("tbody");
-    this.#shown.forEach((row, r) => {
-      const tr = el("tr", { role: "row", "aria-selected": String(this.selection.includes(row)), "data-row": r });
+    const shown = this.#shown;
+    const long = shown.length > LONG_LIST;
+    if (long) {
+      table.setAttribute("aria-rowcount", String(shown.length + 1));
+      table.querySelector("thead tr")!.setAttribute("aria-rowindex", "1");
+    }
+    this.#window.fill(body, shown.length, (r) => {
+      const row = shown[r];
+      const tr = el("tr", { role: "row", "aria-selected": String(this.selection.includes(row)), "data-row": r,
+        "aria-rowindex": long ? r + 2 : null });
       columns.forEach((column, c) => {
         const td = cells.cell(column, c, row, r === this.#row && c === cells.column);
         tr.append(td);
@@ -181,11 +226,14 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
         td.addEventListener("dblclick", () => this.edit(r, c));
         td.addEventListener("keydown", (event) => this.#key(event, r, c, columns.length));
       });
-      body.append(tr);
-    });
+      return tr;
+    }, () => cells.editing === null ? [this.#row] : [this.#row, shown.indexOf(cells.editing.object)]);
     table.append(body);
     const hadFocus = this.root.activeElement !== null;
-    cells.whileDrawing(() => this.replace(table));
+    cells.whileDrawing(() => {
+      this.replace(table);
+      this.#window.settle();
+    });
     if (cells.editing !== null) {
       cells.focusEditor();
     } else if (hadFocus) {

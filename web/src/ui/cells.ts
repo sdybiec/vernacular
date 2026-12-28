@@ -19,7 +19,9 @@ import { cellText, columnHeader, Column } from "../columns.ts";
 import type { VernacularDocument } from "../document.ts";
 import type { Field } from "../layouts.ts";
 import { SortOrder } from "../sorting.ts";
+import { ChoiceSearch } from "../choice-search.ts";
 import { el, moveIndex, objectLabel, severityText } from "./base.ts";
+import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
 
 let nextId = 1;
 
@@ -31,6 +33,7 @@ th { font-weight: 600; background: var(--_header); position: sticky; top: 0; cur
 th[aria-sort]::after { margin-left: 6px; font-size: 0.75em; }
 th[aria-sort="ascending"]::after { content: "▲"; content: "▲" / ""; }
 th[aria-sort="descending"]::after { content: "▼"; content: "▼" / ""; }
+tr.space td { padding: 0; border: 0; }
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
 tr[aria-selected="true"] td { background: var(--_selection); }
 td.editing { padding: 0; }
@@ -38,7 +41,7 @@ td.editing input:not([type="checkbox"]), td.editing select { font: inherit; widt
   border: 1px solid var(--_accent); border-radius: 0; background: var(--_input); color: inherit; }
 td.editing [aria-invalid="true"] { border-color: var(--_error); }
 td[aria-readonly="true"] { color: var(--vn-readonly, inherit); }
-`;
+${CHOICE_STYLE}`;
 
 /** What cells need of the element that shows them. */
 export interface CellHost {
@@ -273,7 +276,7 @@ export class Cells {
     return null;
   }
 
-  /** The value editor in an edited cell: a check box, a list of choices, or a text field. */
+  /** The value editor in an edited cell: a check box, a list of choices or a field that finds one of many, or a text field. */
   #editor(editing: Editing): HTMLElement {
     const field = editing.field;
     const feature = field.feature!;
@@ -291,6 +294,35 @@ export class Cells {
     }
     if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
       const choices = field.choices;
+      if (ChoiceSearch.isLong(choices)) {
+        const commit = () => {
+          if (!this.#drawing && this.#editing === editing && editing.error === null) {
+            this.#commit(apply, null);
+          }
+        };
+        const choice = choiceField({
+          id,
+          attributes: { "aria-label": label },
+          text: field.text,
+          typed: editing.draft,
+          choices: () => field.choices,
+          textOf: (each) => presentation.text(each) ?? "",
+          pick: (each) => this.#commit(() => field.setValue(each), null),
+          typing: (text) => {
+            editing.draft = text;
+          },
+          left: commit,
+        });
+        const apply = () => {
+          const typed = choice.typed();
+          if (typed !== null) {
+            field.setValue(typed.value);
+          }
+        };
+        editing.apply = apply;
+        choice.input.addEventListener("keydown", (event) => this.#editorKey(event, apply));
+        return choice.element;
+      }
       const select = el("select", { id, "aria-label": label });
       choices.forEach((choice, i) => {
         const text = choice === null ? "" : presentation.text(choice) ?? "";
