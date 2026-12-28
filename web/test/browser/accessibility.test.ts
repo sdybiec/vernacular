@@ -77,6 +77,19 @@ test("the navigator, table, form and problems", async () => {
   await check(page, "a cell with a refused value");
 });
 
+test("long lists, and the field that finds a choice", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => (window as unknown as { harness: { addMany(): void } }).harness.addMany());
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "V", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.locator("vn-table").getByRole("gridcell", { name: /^Volume 001/ }).click();
+  await check(page, "long lists");
+  await page.locator("vn-form").getByRole("tab", { name: "Details" }).click();
+  await page.getByRole("combobox", { name: "Author" }).fill("writer 01");
+  await page.getByRole("option", { name: "Writer 010" }).waitFor();
+  await check(page, "choices found");
+});
 test("the menus", async () => {
   const page = await librarianPage({ offline: true });
   await showEmma(page);

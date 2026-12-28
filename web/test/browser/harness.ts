@@ -82,6 +82,27 @@ async function start(sources: Sources, options: { offline?: boolean } = {}): Pro
   Object.assign(window, { app, ePackage });
 }
 
+/** Adds 300 books called Volume 001 and on, and 300 writers called Writer 001 and on, each of whom wrote one. */
+function addMany(): void {
+  const { app, ePackage } = window as unknown as { app: AppElement; ePackage: EPackage };
+  const model = app.model!;
+  const make = (type: string, feature: string, name: string) => {
+    const made = create(ePackage.getEClassifier(type) as EClass);
+    made.eSet(feature, name);
+    return made;
+  };
+  const numbers = Array.from({ length: 300 }, (_, i) => String(i + 1).padStart(3, "0"));
+  const writers = numbers.map((number) => make("Writer", "name", `Writer ${number}`));
+  const books = numbers.map((number, i) => {
+    const book = make("Book", "title", `Volume ${number}`);
+    book.eSet("author", writers[i]);
+    return book;
+  });
+  for (const [feature, objects] of [["writers", writers], ["books", books]] as const) {
+    model.execute(new AddCommand(model.document.editingDomain, model.root, model.root.eClass().getEStructuralFeature(feature)!, objects));
+  }
+}
+
 /** Registers what is right in Librarian's model file as changed while the app is open; returns its mistakes. */
 async function settings(sources: Sources): Promise<string[]> {
   const { ePackage } = window as unknown as { ePackage: EPackage };
@@ -194,4 +215,4 @@ async function openOther(): Promise<void> {
   await app.create("mem:/Branch.library", root);
 }
 
-Object.assign(window, { harness: { openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });
+Object.assign(window, { harness: { addMany, openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });

@@ -13,6 +13,7 @@ Tab moves between the menu bar, the views and the fields. Inside a view, the arr
 | Navigator | Right expands and Left collapses, Enter chooses, Shift+F10 opens the menu, Delete deletes |
 | Tables | Up from the first row reaches the headers, where Enter sorts; Enter or F2 on a cell edits it, Space chooses its row |
 | A cell being edited | Enter keeps the value, Tab keeps it and moves on, Escape gives it up |
+| A field with many choices | Type part of the name, or Down for every choice; Up and Down move, Enter picks, Escape closes the list |
 | Diagrams | Arrow keys move through the nodes and then the lines, F2 renames, Shift+F10 opens the menu |
 | Anywhere | Ctrl+Z, Ctrl+Y, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+S, Ctrl+O and Ctrl+F, as the menus show |
 
@@ -51,6 +52,7 @@ Chrome, and with VoiceOver on a Mac, in Safari.
 | Go up to a header and press Enter twice | The column and its sort order, changed each time |
 | Edit **Pages** in a cell, type `many`, press Enter | That the value is invalid, and why |
 | In the form, give a book another book's ISBN | The warning, along with the field |
+| In a library with over 200 writers, type part of a name in a book's **Author** | That a list opened, each choice as you move to it, and how many more there are |
 | Choose **Move To…** for a book, then a writer in **People** | The request to choose a place, then the choices there |
 | Choose **New Book** from a letter's menu, and finish | The dialog's name, each field's label, and where the focus goes afterwards |
 | Open the diagram and move through it | Each node's name and what it is connected to; each line's two ends |

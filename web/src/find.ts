@@ -18,6 +18,7 @@ import { EEnum, type EAttribute, type EClass, type EFactory, type EObject } from
 import { isFeatureMap } from "./feature-maps.ts";
 import { Condition } from "./condition.ts";
 import type { Presentation } from "./presentation.ts";
+import { runAtOnce } from "./slices.ts";
 
 /** What to find: text, a condition, or a test in code. */
 export class FindQuery {
@@ -170,9 +171,19 @@ export class Finder {
 
   /** Searches the scope and everything in it, in tree order, then asks the providers. */
   find(scope: EObject, query: FindQuery, presentation: Presentation): FindResult {
+    return runAtOnce(this.search(scope, query, presentation));
+  }
+
+  /** As {@link find}, but yielding now and then, so that a search through a large document can be done in slices. */
+  *search(scope: EObject, query: FindQuery, presentation: Presentation): Generator<void, FindResult> {
     const found = new Map<EObject, FindMatch>();
+    const attributes = new Map<EClass, EAttribute[]>();
+    let searched = 0;
     for (const object of [scope, ...scope.eAllContents()]) {
-      const match = query.isCondition ? condition(object, query) : text(object, query, presentation);
+      if (++searched % 100 === 0) {
+        yield;
+      }
+      const match = query.isCondition ? condition(object, query) : text(object, query, presentation, attributes);
       if (match !== null) {
         found.set(object, match);
       }
@@ -197,13 +208,22 @@ function condition(object: EObject, query: FindQuery): FindMatch | null {
   return query.meetsCondition(object) ? { object, where: Finder.CONDITION } : null;
 }
 
-function text(object: EObject, query: FindQuery, presentation: Presentation): FindMatch | null {
+/** The attributes of a class that text is looked for in: a password's text is never matched, so a search can't reveal it. */
+function searched(eClass: EClass, presentation: Presentation): EAttribute[] {
+  return eClass.eAllAttributes.filter((each) => !isFeatureMap(each) && !presentation.isPassword(each));
+}
+
+/** @param attributes those {@link searched} of each class so far */
+function text(object: EObject, query: FindQuery, presentation: Presentation, attributes: Map<EClass, EAttribute[]>): FindMatch | null {
   if (query.matchesText(presentation.labelText(object))) {
     return { object, where: Finder.LABEL };
   }
-  for (const attribute of object.eClass().eAllAttributes) {
-    if ((!attribute.derived && !object.eIsSet(attribute)) || isFeatureMap(attribute) || presentation.isPassword(attribute)) {
-      // A password's text is never matched, so a search can't reveal it.
+  const eClass = object.eClass();
+  if (!attributes.has(eClass)) {
+    attributes.set(eClass, searched(eClass, presentation));
+  }
+  for (const attribute of attributes.get(eClass)!) {
+    if (!attribute.derived && !object.eIsSet(attribute)) {
       continue;
     }
     let value: unknown;

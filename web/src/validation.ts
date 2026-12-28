@@ -15,8 +15,10 @@
  */
 
 import {
+  BasicEObject,
   EAttribute,
   EClass,
+  EcorePackage,
   EDataType,
   EPackage,
   EReference,
@@ -35,6 +37,7 @@ import { KeyProblems, replacesStructuralCheck } from "./keys.ts";
 import { isEObject } from "./path.ts";
 import { humanize } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
+import { Slices } from "./slices.ts";
 
 /** The source of validation annotations, on features and classes. */
 export const VALIDATION_SOURCE = "http://www.humanfactor.com/vernacular/validation";
@@ -608,21 +611,45 @@ export class Validator {
   }
 
   /**
-   * The problems of an object and every object it contains.
+   * The problems of an object and every object it contains. A large model is checked a slice at a time, so that a page
+   * stays usable meanwhile.
+   *
    * @param keyPolicies the business keys to check, if not the validator's own
+   * @param isOutdated whether the problems are no longer wanted, as the model has changed; what was found by then is returned
    */
-  async validate(root: EObject, keyPolicies: EDocumentKeyPolicies = this.keyPolicies): Promise<Problem[]> {
+  async validate(root: EObject, keyPolicies: EDocumentKeyPolicies = this.keyPolicies, isOutdated = () => false): Promise<Problem[]> {
     const problems: Problem[] = [];
+    const slices = new Slices();
+    /** Waits for the next slice when this one is over; returns whether to go on. */
+    const goOn = async () => {
+      if (slices.isOver) {
+        await slices.next();
+        return !isOutdated();
+      }
+      return true;
+    };
+    const objects = [root, ...root.eAllContents()];
     if (this.#structural) {
-      const diagnostic = await new Diagnostician(new ValidatorRegistry()).validate(root);
-      collectDiagnostics(diagnostic, keyPolicies, problems);
+      const diagnostician = new Diagnostician(new ValidatorRegistry());
+      for (let i = 0; i < objects.length; i += AT_ONCE) {
+        collectDiagnostics(await diagnostician.validate(new Part(objects.slice(i, i + AT_ONCE))), keyPolicies, problems);
+        if (!await goOn()) {
+          return problems;
+        }
+      }
       problems.push(...new KeyProblems(keyPolicies, this.presentation, (eClass) => this.rules.rulesFor(eClass),
         (object) => this.#objectLabel(object)).find(root));
     }
-    for (const object of [root, ...root.eAllContents()]) {
+    for (const object of objects) {
+      if (!await goOn()) {
+        return problems;
+      }
       problems.push(...this.check(object));
     }
     for (const check of this.rules.modelChecks) {
+      if (!await goOn()) {
+        return problems;
+      }
       problems.push(...check(root));
     }
     return problems;
@@ -658,6 +685,26 @@ export class Validator {
   #objectLabel(object: EObject): string {
     const label = this.presentation.labelText(object);
     return label.trim() === "" ? humanize(object.eClass().name ?? "") : label;
+  }
+}
+
+/** How many objects Sapwood checks at once. */
+const AT_ONCE = 50;
+
+/**
+ * An object that passes for one containing some others, for Sapwood's check, which goes through an object and all its
+ * contents: this way it does so a part at a time. It has no features of its own, so nothing is wrong with it.
+ */
+class Part extends BasicEObject {
+  readonly #objects: readonly EObject[];
+
+  constructor(objects: readonly EObject[]) {
+    super(EcorePackage.getEClassifier("EObject") as EClass);
+    this.#objects = objects;
+  }
+
+  override eAllContents(): IterableIterator<EObject> {
+    return this.#objects.values();
   }
 }
 
@@ -699,10 +746,18 @@ export class ProblemTracker {
   }
 
   /** Validates the roots and everything they contain, replacing what was found before. */
-  async validate(...roots: EObject[]): Promise<readonly Problem[]> {
+  validate(...roots: EObject[]): Promise<readonly Problem[]> {
+    return this.validateUnless(() => false, ...roots);
+  }
+
+  /** As {@link validate}, but gives up, keeping what was found before, once `isOutdated` says that the model has changed. */
+  async validateUnless(isOutdated: () => boolean, ...roots: EObject[]): Promise<readonly Problem[]> {
     const found: Problem[] = [];
     for (const root of roots) {
-      found.push(...await this.validator.validate(root, this.keyPolicies));
+      found.push(...await this.validator.validate(root, this.keyPolicies, isOutdated));
+      if (isOutdated()) {
+        return this.#problems;
+      }
     }
     this.#set(found);
     return this.#problems;

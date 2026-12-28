@@ -18,6 +18,8 @@ import { EAttribute, EClass, EEnum, EReference } from "@emf-sapwood/core";
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
 import type { Presentation } from "../presentation.ts";
 import { attempt, el } from "./base.ts";
+import { ChoiceSearch } from "../choice-search.ts";
+import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
 import { chosen, edits, setChoices, settled } from "./update.ts";
 import { editValues } from "./values.ts";
 
@@ -36,7 +38,7 @@ fieldset.plain { border: 0; padding: 0; }
 .field .values output { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .message { grid-column: 2; font-size: 0.9em; }
 .required::after { content: " *"; color: var(--_error); }
-`;
+${CHOICE_STYLE}`;
 
 export interface FieldOptions {
   /** A message shown below the editor, or null. */
@@ -45,6 +47,9 @@ export interface FieldOptions {
   /** Called after the user changes the value. */
   readonly changed: () => void;
 }
+
+/** The fields that had many choices: going through a large model for them again takes too long for each drawing. */
+const searchedFields = new WeakSet<Field>();
 
 /** A page's shown sections, each a group of its shown fields in its columns, inside a form element. */
 export function pagePanel(
@@ -91,14 +96,15 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
   }
   const shown = edits(fieldEditor(field, id, presentation, options.changed), field);
   // A many-valued field's state belongs to its values, not to the group around them and their Edit button.
-  const editor = shown.classList.contains("values") ? shown.querySelector("output")! : shown;
+  const editor = shown.classList.contains("values") ? shown.querySelector("output")!
+    : shown.classList.contains("choice") ? shown.querySelector("input")! : shown;
   if (options.message !== null) {
     editor.setAttribute("aria-describedby", messageId);
     if (options.severity === "error") {
       editor.setAttribute("aria-invalid", "true");
     }
   }
-  if (field.required && editor === shown && !(editor instanceof HTMLOutputElement)) {
+  if (field.required && !(editor instanceof HTMLOutputElement)) {
     editor.setAttribute("aria-required", "true");
   }
   row.append(label, shown);
@@ -109,7 +115,7 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
 }
 
 /**
- * The editor for a field: read-only text, a check box, a list of choices, a text field, or for a many-valued field
+ * The editor for a field: read-only text, a check box, a list of choices or a field that finds one of many, a text field, or for a many-valued field
  * its values with an Edit button that opens the values dialog.
  */
 export function fieldEditor(field: Field, id: string, presentation: Presentation, changed: () => void): HTMLElement {
@@ -133,7 +139,20 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
     return box;
   }
   if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
-    const choices = field.choices;
+    const choices = searchedFields.has(field) ? null : field.choices;
+    if (choices === null || ChoiceSearch.isLong(choices)) {
+      searchedFields.add(field);
+      return choiceField({
+        id,
+        text: field.text,
+        choices: () => field.choices,
+        textOf: (choice) => presentation.text(choice) ?? "",
+        pick: (choice) => {
+          field.setValue(choice);
+          changed();
+        },
+      }).element;
+    }
     const select = el("select", { id });
     choices.forEach((choice, i) => {
       const text = choice === null ? "" : presentation.text(choice) ?? "";

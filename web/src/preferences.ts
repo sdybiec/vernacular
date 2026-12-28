@@ -199,9 +199,17 @@ export class LocalPreferenceStore implements PreferenceStore {
   }
 }
 
+/** How often any preference was declared or changed. */
+let changes = 0;
+
 /** The values of preferences, with their defaults; listeners hear each change. */
 export class Preferences {
   static #default = new Preferences();
+
+  /** @internal How often any preference has been declared or changed, so that what was worked out from one is known to be outdated. */
+  static get changes(): number {
+    return changes;
+  }
 
   readonly #declared = new Map<string, Preference>();
   readonly #listeners = new Set<(name: string) => void>();
@@ -217,12 +225,14 @@ export class Preferences {
   /** Replaces the default preferences: for tests. */
   static setDefault(preferences: Preferences): void {
     Preferences.#default = preferences;
+    changes++;
   }
 
   /** Declares a preference, replacing one of the same name; listeners hear it if that changes its value. */
   declare(preference: Preference): void {
     const before = this.#declared.has(preference.name) ? this.get(preference.name) : null;
     this.#declared.set(preference.name, preference);
+    changes++;
     if (before !== null && before !== this.get(preference.name)) {
       this.#fire(preference.name);
     }
@@ -230,6 +240,7 @@ export class Preferences {
 
   undeclare(name: string): void {
     this.#declared.delete(name);
+    changes++;
   }
 
   /** The preference declared under `name`, if any. */
@@ -362,6 +373,7 @@ export class Preferences {
   }
 
   #fire(name: string): void {
+    changes++;
     this.#listeners.forEach((listener) => listener(name));
   }
 }

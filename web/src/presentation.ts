@@ -40,6 +40,11 @@ export interface PartitionClassifier {
   partitions(values: readonly EObject[], label: (object: EObject) => string): unknown[];
   /** The partition a value goes in; a value in none is shown after the partitions. */
   classify(value: EObject, label: (object: EObject) => string): unknown;
+  /**
+   * The paths from a value that this reads besides its label. A long list is split again only when a label or one of
+   * these changes; without them, it is split again each time it is shown.
+   */
+  readonly paths?: readonly string[];
   /** A partition's text. */
   text?(partition: unknown): string;
 }
@@ -52,11 +57,18 @@ export function byFirstLetter(threshold = 0): PartitionClassifier {
   if (threshold < 0) {
     throw new Error(`Threshold must not be negative: ${threshold}`);
   }
+  const letters = new Map<number, string>();
   const initial = (text: string) => {
-    const first = [...text.trim()][0];
-    return first !== undefined && /\p{L}/u.test(first) ? first.toUpperCase() : OTHER;
+    const first = text.trimStart().codePointAt(0) ?? 0;
+    let letter = letters.get(first);
+    if (letter === undefined) {
+      const character = String.fromCodePoint(first);
+      letters.set(first, (letter = /\p{L}/u.test(character) ? character.toUpperCase() : OTHER));
+    }
+    return letter;
   };
   return {
+    paths: [],
     partitions(values, label) {
       if (values.length <= threshold) {
         return [];
@@ -118,6 +130,9 @@ export class Presentation {
   readonly #compiledLabels = new Map<EClass, LabelTemplate | ComputedText | null>();
   readonly #compiledTooltips = new Map<EClass, LabelTemplate | ComputedText | null>();
   #revision = vernacularFilesRevision();
+  #changes = 0;
+  /** Where the classes of the objects labelled inside other labels are noted, or null. */
+  #nested: Set<EClass> | null = null;
   readonly #images = new Map<EClass, string | ComputedImage>();
   readonly #decorators = new Map<EClass, Decorator[]>();
   readonly #orders = new Map<EReference, TreeOrder>();
@@ -152,16 +167,19 @@ export class Presentation {
 
   /** Sets the name shown for a class, feature or enumeration value; null removes it. */
   name(element: ENamedElement, name: string | null): this {
+    this.#changes++;
     put(this.#names, element, name);
     return this;
   }
 
   plural(eClass: EClass, plural: string | null): this {
+    this.#changes++;
     put(this.#plurals, eClass, plural);
     return this;
   }
 
   description(element: ENamedElement, description: string | null): this {
+    this.#changes++;
     put(this.#descriptions, element, description);
     return this;
   }
@@ -213,6 +231,7 @@ export class Presentation {
 
   /** Sets a class's label: a template such as `{title}[ by {author}]`, or a function. */
   label(eClass: EClass, label: string | ComputedText): this {
+    this.#changes++;
     if (typeof label === "string") {
       LabelTemplate.compile(label, eClass);
     }
@@ -222,6 +241,7 @@ export class Presentation {
   }
 
   tooltip(eClass: EClass, tooltip: string | ComputedText): this {
+    this.#changes++;
     if (typeof tooltip === "string") {
       LabelTemplate.compile(tooltip, eClass);
     }
@@ -268,6 +288,21 @@ export class Presentation {
     return String(value);
   }
 
+  /** @internal How often this has been changed in code, so that what was worked out from it is known to be outdated. */
+  get changes(): number {
+    return this.#changes;
+  }
+
+  /** @internal Works out a label, adding to `nested` the classes of the objects whose own labels are part of it. */
+  collectingLabels(nested: Set<EClass>, label: () => string): string {
+    this.#nested = nested;
+    try {
+      return label();
+    } finally {
+      this.#nested = null;
+    }
+  }
+
   /** An object's label as plain text. */
   labelText(object: EObject): string {
     return this.labelSegments(object).map((segment) => segment.text).join("");
@@ -275,6 +310,9 @@ export class Presentation {
 
   /** An object's label, styled as its template says. */
   labelSegments(object: EObject): LabelSegment[] {
+    if (this.#rendering.size > 0) {
+      this.#nested?.add(object.eClass());
+    }
     const label = this.labelOf(object.eClass());
     if (label !== null && !this.#rendering.has(object)) {
       // A label that reaches itself through references uses the plain text the second time.
@@ -324,16 +362,21 @@ export class Presentation {
   /** EMF's reflective label: the class's name, and the `name` attribute's or first text attribute's value. */
   #defaultLabel(object: EObject): string {
     const eClass = object.eClass();
-    const attributes = eClass.eAllStructuralFeatures.filter(
-      (each): each is EAttribute => each instanceof EAttribute && !each.many,
-    );
-    const feature = attributes.find((each) => each.name?.toLowerCase() === "name") ??
-      attributes.find((each) => each.eAttributeType?.name === "EString");
-    const value = feature === undefined ? null : object.eGet(feature);
+    const feature = this.defaultLabelFeature(eClass);
+    const value = feature === null ? null : object.eGet(feature);
     const text = value === null || value === undefined || value === ""
       ? ""
       : this.isPassword(feature!) ? PASSWORD_MASK : (this.text(value) ?? "");
     return text === "" ? this.nameOf(eClass) : `${this.nameOf(eClass)} ${text}`;
+  }
+
+  /** @internal The attribute whose value the reflective label shows, or null. */
+  defaultLabelFeature(eClass: EClass): EAttribute | null {
+    const attributes = eClass.eAllStructuralFeatures.filter(
+      (each): each is EAttribute => each instanceof EAttribute && !each.many,
+    );
+    return attributes.find((each) => each.name?.toLowerCase() === "name") ??
+      attributes.find((each) => each.eAttributeType?.name === "EString") ?? null;
   }
 
   #ownLabel(eClass: EClass): string | ComputedText | null {
@@ -358,12 +401,14 @@ export class Presentation {
 
   /** Sets a class's icon: a URL, or a function of the object. */
   image(eClass: EClass, image: string | ComputedImage): this {
+    this.#changes++;
     this.#images.set(eClass, image);
     return this;
   }
 
   /** Decorates a class's icon in a corner while a condition holds. */
   decorate(eClass: EClass, condition: string | Decorator, image?: string, corner?: Corner, priority = 0): this {
+    this.#changes++;
     const decorator = condition instanceof Decorator
       ? condition
       : Decorator.when(Condition.parse(eClass, condition), image ?? "", corner, priority);
@@ -397,6 +442,7 @@ export class Presentation {
 
   /** Sets the icon of a many-valued containment reference's group node: a URL. */
   groupImage(reference: EReference, image: string): this {
+    this.#changes++;
     checkGroupable(reference);
     this.#groupImages.set(reference, image);
     return this;
@@ -404,6 +450,7 @@ export class Presentation {
 
   /** Sets the icon of the partitions a many-valued containment reference's values are split into: a URL. */
   partitionImage(reference: EReference, image: string): this {
+    this.#changes++;
     checkGroupable(reference);
     this.#partitionImages.set(reference, image);
     return this;
@@ -414,6 +461,7 @@ export class Presentation {
    * that has the reference holds, such as `any books: overdue`.
    */
   decorateGroup(reference: EReference, condition: string, image: string, corner: Corner = "topRight", priority = 0): this {
+    this.#changes++;
     checkGroupable(reference);
     const decorator = Decorator.when(Condition.parse(reference.eContainingClass!, condition), image, corner, priority);
     this.#groupDecorators.set(reference, [...(this.#groupDecorators.get(reference) ?? []), decorator]);
@@ -480,6 +528,7 @@ export class Presentation {
 
   /** Orders a reference's values in the tree, by `label` or a path, then `descending` if wanted. */
   order(reference: EReference, order: string | TreeOrder): this {
+    this.#changes++;
     this.#orders.set(reference, typeof order === "string" ? TreeOrder.parse(reference.eReferenceType!, order) : order);
     return this;
   }
@@ -494,6 +543,7 @@ export class Presentation {
   }
 
   hide(eClass: EClass, hide = true): this {
+    this.#changes++;
     this.#hidden.set(eClass, hide);
     return this;
   }
@@ -509,6 +559,7 @@ export class Presentation {
   }
 
   filter(filter: TreeFilter): this {
+    this.#changes++;
     const list = this.#filters.get(filter.eClass) ?? [];
     list.push(filter);
     this.#filters.set(filter.eClass, list);
@@ -546,6 +597,7 @@ export class Presentation {
    * reference, such as `Books ({books#})`; a null one uses the default.
    */
   group(reference: EReference, label: string | null = null): this {
+    this.#changes++;
     checkGroupable(reference);
     groupTemplate(label, reference.eContainingClass!);
     this.#groupLabels.set(reference, label ?? DEFAULT_LABEL);
@@ -553,6 +605,7 @@ export class Presentation {
   }
 
   ungroup(reference: EReference): this {
+    this.#changes++;
     checkGroupable(reference);
     this.#groupLabels.set(reference, UNGROUPED);
     return this;
@@ -560,18 +613,21 @@ export class Presentation {
 
   /** Whether an object of a class shows each many-valued containment under a group node. */
   groupReferences(eClass: EClass, group: boolean): this {
+    this.#changes++;
     this.#groupingReferences.set(eClass, group);
     return this;
   }
 
   /** Whether an object of a class leaves group nodes out of the tree while they have nothing to show. */
   hideEmptyGroups(eClass: EClass, hide: boolean): this {
+    this.#changes++;
     this.#hidingEmptyGroups.set(eClass, hide);
     return this;
   }
 
   /** Splits a reference's values: `none`, a size, `size:N` or `classifier:ID`. */
   partition(reference: EReference, partitioning: Partitioning | number | string): this {
+    this.#changes++;
     checkGroupable(reference);
     this.#partitionings.set(
       reference,
@@ -586,6 +642,7 @@ export class Presentation {
 
   /** Registers a partition classifier under an ID, for files and annotations to name. */
   classifier(id: string, classifier: PartitionClassifier): this {
+    this.#changes++;
     this.#classifiers.set(id, classifier);
     return this;
   }
@@ -720,6 +777,7 @@ export class Presentation {
 
   /** Makes a feature read-only while a condition holds of the object. */
   readOnlyWhen(feature: EStructuralFeature, condition: string): this {
+    this.#changes++;
     this.#readOnly.set(feature, Condition.parse(feature.eContainingClass!, condition));
     return this;
   }

@@ -111,6 +111,21 @@ test("a document's key settings tighten its validation and forms, and follow edi
   await document.close("discard");
 });
 
+test("a change made while a document is checked is in what the check finds", async () => {
+  const m = await company();
+  const employees = Array.from({ length: 1000 }, (_, i) => m.employee(`First ${i}`, "Lee"));
+  const document = await open(m, m.department("Sales", ...employees));
+  let told = 0;
+  document.onChange((change) => { told += change === "problems" ? 1 : 0; });
+  const checked = document.validate();
+  document.set(employees[999], m.key("Employee", "first"), "First 0");
+  await Promise.all([checked, document.validate()]);
+  assert.deepEqual(document.problems.problems.map((each) => each.message),
+    ["Employees: 'First 0, Lee' is used 2 times; it should be unique."]);
+  assert.equal(told, 1, "once, not for what was outdated");
+  await document.close("discard");
+});
+
 test("a new object's key is checked as it is filled in, and only a rejected one keeps it from being added", async () => {
   const taken = "First 'Ann' and Last 'Lee' are already used together by another Employee.";
   for (const onDuplicate of ["allow", "warn", "conflict", "reject"] as EDocumentOnDuplicate[]) {
