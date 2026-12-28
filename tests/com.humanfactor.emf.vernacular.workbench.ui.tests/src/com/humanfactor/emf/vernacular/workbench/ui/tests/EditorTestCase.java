@@ -48,6 +48,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeItem;
+import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
@@ -91,6 +92,12 @@ abstract class EditorTestCase {
 	@AfterEach
 	void deleteProject() throws CoreException {
 		page().closeAllEditors(false);
+		// A view left open still knows what it showed, so the next test wouldn't start with a new one.
+		for (IViewReference view : page().getViewReferences()) {
+			if (view.getId().startsWith("com.humanfactor.emf.vernacular.workbench.ui.")) {
+				page().hideView(view);
+			}
+		}
 		settle();
 		project.delete(true, true, null);
 		settle();

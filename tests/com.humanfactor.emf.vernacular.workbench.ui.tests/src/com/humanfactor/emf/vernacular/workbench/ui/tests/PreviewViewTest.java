@@ -477,6 +477,8 @@ class PreviewViewTest extends EditorTestCase {
 		try {
 			assertTrue(page().isPartVisible(page().findView(PreviewView.ID)));
 		} finally {
+			// Or it keeps its views, and what they show, for the tests that follow.
+			page().closePerspective(page().getPerspective(), false, false);
 			page().setPerspective(before);
 		}
 	}
