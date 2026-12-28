@@ -154,3 +154,4 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read; the preview, the icon designer, the palette and the icon library |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
 | `tests/com.humanfactor.emf.vernacular.examples.athenaeum.tests` | The Athenaeum example's model, and the script that makes its data, which needs Python 3 |
+| `tests/com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests` | How long a library of 33,900 objects keeps its user waiting. It fails above the ceilings in `SpeedTest`, and the log has every time on a line starting with `SPEED`. Run it with nothing else running. `npm run test:speed` in `web/` does the same in Chromium |

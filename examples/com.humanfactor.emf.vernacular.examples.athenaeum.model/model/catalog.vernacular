@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<vernacular:VernacularModel xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
+    packageURI="http://www.humanfactor.com/vernacular/athenaeum/catalog" modelVersion="1.0.0">
+  <language name="Work" label="{title}[ by {writer}]"/>
+  <language name="Writer" label="{lastName}[, {firstName}]"/>
+  <language name="ReadingList" label="{title}"/>
+  <tables name="Book">
+    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="writer"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="year"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="category"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+  </tables>
+</vernacular:VernacularModel>

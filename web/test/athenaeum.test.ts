@@ -11,30 +11,19 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { ResourceSet, type EClass, type EDataType, type EObject } from "@emf-sapwood/core";
+import { ResourceSet, type EObject } from "@emf-sapwood/core";
 import { loadXmi, saveXmi } from "@emf-sapwood/xmi";
 import { Behavior, modelPackages, Validator } from "../src/index.ts";
-import { loadEcore } from "../src/metamodels.ts";
+import { loadAthenaeum, PACKAGES, values } from "./athenaeum.ts";
 
 const EXAMPLE = new URL("../../examples/com.humanfactor.emf.vernacular.examples.athenaeum.model/", import.meta.url);
 const text = (path: string) => readFileSync(new URL(path, EXAMPLE), "utf8");
 
 test("Athenaeum's packages and small library load, validate and save in the browser core", async () => {
-  const names = ["athenaeum", "catalog", "people", "circulation"];
-  const [library, catalog, people, circulation] = await loadEcore(names.map((name) =>
-    ({ uri: new URL(`model/${name}.ecore`, EXAMPLE).href, contents: text(`model/${name}.ecore`) })));
-  assert.deepEqual(modelPackages(library).map((each) => each.name).sort(), [...names].sort());
-
-  const values = (object: EObject, name: string) => [...object.eGet(name) as Iterable<EObject>];
-  const feature = (ePackage: typeof library, owner: string, name: string) =>
-    (ePackage.getEClassifier(owner) as EClass).getEStructuralFeature(name)!;
-  Behavior.create()
-    .conversion(people.getEClassifier("Date") as EDataType, (day) => new Date(`${day}T00:00`), (day: Date) =>
-      `${day.getFullYear()}-${`${day.getMonth() + 1}`.padStart(2, "0")}-${`${day.getDate()}`.padStart(2, "0")}`)
-    .derived(feature(catalog, "Writer", "workCount"), (writer) => values(writer, "works").length, "works")
-    .derived(feature(circulation, "Copy", "onLoan"), (copy) => values(copy, "loans").some((loan) => loan.eGet("returned") == null), "loans.returned")
-    .derived(feature(circulation, "Loan", "overdue"), (loan) => loan.eGet("returned") == null && (loan.eGet("due") as Date) < new Date(), "due, returned")
-    .install();
+  const { packages, behavior } = await loadAthenaeum(PACKAGES.map((name) => text(`model/${name}.ecore`)));
+  const [library] = packages;
+  assert.deepEqual(modelPackages(library).map((each) => each.name).sort(), [...PACKAGES].sort());
+  behavior.install();
 
   const set = new ResourceSet();
   modelPackages(library).forEach((each) => set.packageRegistry.register(each));

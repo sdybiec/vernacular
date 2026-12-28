@@ -120,6 +120,7 @@
     <module>tests/com.humanfactor.emf.vernacular.workbench.ui.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.library.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests</module>
   </modules>
 
   <build>

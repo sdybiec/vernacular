@@ -35,6 +35,7 @@ npm run check
 npm test
 npx playwright install chromium   # once, for the browser tests
 npm run test:browser
+npm run test:speed    # how long a large library takes, on its own
 npm run test:server             # Java 21 and Maven: against a real Vellum server
 ```
 
