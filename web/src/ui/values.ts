@@ -32,7 +32,7 @@ dialog.values .column { display: grid; gap: 4px; }
 dialog.values select[multiple] { min-height: 10em; width: 100%; font: inherit; }
 dialog.values input { font: inherit; padding: 3px 6px; }
 dialog.values .moves { display: grid; gap: 4px; align-self: center; }
-dialog.values .problem { color: var(--vn-error, #c4161c); min-height: 1.2em; font-size: 0.9em; }
+dialog.values .problem { color: var(--_error); min-height: 1.2em; font-size: 0.9em; }
 dialog.values .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 `;
 

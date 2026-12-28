@@ -41,6 +41,7 @@ export * from "./new-object.ts";
 export * from "./preferences.ts";
 export * from "./problems.ts";
 export * from "./table.ts";
+export * from "./theme.ts";
 export * from "./tree-table.ts";
 export * from "./values.ts";
 

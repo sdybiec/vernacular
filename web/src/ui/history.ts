@@ -68,13 +68,13 @@ export class HistoryElement extends VernacularElement {
   protected css(): string {
     return `
 .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 4px 8px;
-  border-bottom: 1px solid var(--vn-border, #e5e5ea); }
+  border-bottom: 1px solid var(--_border-soft); }
 .bar button { font: inherit; }
 .bar span { display: inline-flex; align-items: center; gap: 4px; }
 .summary { flex: 1 1 200px; font-weight: 600; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); }
-th { font-weight: 600; background: var(--vn-header, #f5f5f7); }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
+th { font-weight: 600; background: var(--_header); }
 td.time { white-space: nowrap; }
 tr { cursor: default; }
 `;

@@ -23,19 +23,19 @@ import { BASE_STYLE, el } from "./base.ts";
 
 const STYLE = `
 :host { display: contents; }
-dialog { border: 1px solid var(--vn-border, #d2d2d7); padding: 12px 16px; width: min(760px, 94vw); font: var(--vn-font, 14px/1.4 system-ui, sans-serif);
-  color: var(--vn-text, #1d1d1f); background: var(--vn-background, #fff); }
+dialog { border: 1px solid var(--_border); padding: 12px 16px; width: min(760px, 94vw); font: var(--_font);
+  color: var(--_text); background: var(--_background); }
 dialog::backdrop { background: rgb(0 0 0 / 0.2); }
 h2 { font-size: 1.05em; margin: 0 0 4px; }
 p { margin: 0 0 8px; }
-.list { max-height: 55vh; overflow: auto; border: 1px solid var(--vn-border, #d2d2d7); }
+.list { max-height: 55vh; overflow: auto; border: 1px solid var(--_border); }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 3px 8px; vertical-align: top; }
-thead th { position: sticky; top: 0; background: var(--vn-header, #f5f5f7); border-bottom: 1px solid var(--vn-border, #d2d2d7); }
-tbody.object { border-top: 1px solid var(--vn-border, #d2d2d7); }
-tr.feature th { font-weight: normal; padding-left: 28px; color: var(--vn-muted, #6e6e73); }
-tr.note td { padding-left: 28px; font-size: 0.9em; color: var(--vn-muted, #6e6e73); }
-.deleted { color: var(--vn-error, #c4161c); }
+thead th { position: sticky; top: 0; background: var(--_header); border-bottom: 1px solid var(--_border); }
+tbody.object { border-top: 1px solid var(--_border); }
+tr.feature th { font-weight: normal; padding-left: 28px; color: var(--_muted); }
+tr.note td { padding-left: 28px; font-size: 0.9em; color: var(--_muted); }
+.deleted { color: var(--_error); }
 .buttons { display: flex; gap: 6px; margin-top: 10px; }
 .buttons .spacer { flex: 1; }
 button, select { font: inherit; }

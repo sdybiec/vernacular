@@ -71,17 +71,17 @@ export class FindElement extends VernacularElement {
   protected css(): string {
     return `
 form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 6px 8px;
-  border-bottom: 1px solid var(--vn-border, #e5e5ea); }
+  border-bottom: 1px solid var(--_border-soft); }
 form input[type="search"] { font: inherit; flex: 1 1 200px; min-width: 120px; padding: 2px 6px; }
 form button { font: inherit; }
 .options { display: flex; flex-wrap: wrap; gap: 4px 12px; flex-basis: 100%; }
 .options span { display: inline-flex; align-items: center; gap: 4px; }
-.options input:disabled + label { color: var(--vn-muted, #6e6e73); }
+.options input:disabled + label { color: var(--_muted); }
 .summary { padding: 4px 8px; font-weight: 600; }
 .summary:empty { display: none; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--vn-border, #e5e5ea); }
-th { font-weight: 600; background: var(--vn-header, #f5f5f7); }
+th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
+th { font-weight: 600; background: var(--_header); }
 tr { cursor: default; }
 `;
   }
