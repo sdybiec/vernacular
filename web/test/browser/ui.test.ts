@@ -9,7 +9,9 @@
 // The user interface in Chromium, driven the way people use it: by role and name, with the mouse and the keyboard.
 import assert from "node:assert/strict";
 import { after, test } from "node:test";
+import type { EObject } from "@emf-sapwood/core";
 import type { Locator, Page } from "playwright";
+import type { AppElement } from "../../src/ui/index.ts";
 import { closeBrowser, librarianPage } from "./page.ts";
 
 after(closeBrowser);
@@ -81,6 +83,95 @@ test("a table cell edits in place: Enter commits as one undoable change, Escape 
   assert.equal(await grid.getByRole("combobox").count(), 0);
   await page.keyboard.press("Control+z");
   assert.equal(await bookValue(page, "Emma", "category"), "Fiction");
+});
+
+/** Librarian's Books list in the table: its grid, and the titles and the header or cell with the focus. */
+async function booksTable(page: Page) {
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  // The whole list, rather than a partition of it.
+  await page.evaluate(() => {
+    const app = (window as unknown as { app: AppElement }).app;
+    app.table.rows = [...(app.model!.root.eGet("books") as Iterable<EObject>)];
+  });
+  const grid = page.locator("vn-table").getByRole("grid");
+  return {
+    grid,
+    header: (name: string) => grid.getByRole("columnheader", { name, exact: true }),
+    labels: async () => (await grid.locator("tbody td:first-child").allTextContents()).map((text) => text.replace(/ ⚠$/, "")),
+    focus: () => page.evaluate(() => {
+      const active = (window as unknown as { app: AppElement }).app.table.shadowRoot!.activeElement as HTMLElement | null;
+      return active === null ? null : active.tagName === "TH" ? `header ${active.textContent}`
+        : `${active.closest("tr")!.cells[0].textContent!.replace(/ ⚠$/, "")} ${active.dataset.column}`;
+    }),
+  };
+}
+
+test("choosing a header sorts the table, and again reverses it, without changing the document", async () => {
+  const page = await librarianPage();
+  const { grid, header, labels, focus } = await booksTable(page);
+  const own = await labels();
+  assert.equal(await grid.locator("th[aria-sort]").count(), 0);
+  await header("Pages").click();
+  assert.equal(await header("Pages").getAttribute("aria-sort"), "ascending");
+  assert.equal(await header("Pages").evaluate((th) => getComputedStyle(th, "::after").content), '"▲" / ""');
+  assert.equal((await labels()).at(-1), "Emma by Austen", "474 is the only number");
+  await header("Pages").click();
+  assert.equal(await header("Pages").getAttribute("aria-sort"), "descending");
+  assert.equal((await labels())[0], "Emma by Austen");
+  assert.equal(await grid.locator("th[aria-sort]").count(), 1);
+  assert.equal(await focus(), "header Pages");
+  assert.equal(await page.evaluate(() => (window as unknown as { app: AppElement }).app.model!.isSaveNeeded), false);
+  // A row chosen as shown is that row's object.
+  await grid.getByRole("gridcell", { name: "Persuasion by Austen" }).click();
+  assert.equal(await page.getByRole("textbox", { name: "Title" }).inputValue(), "Persuasion");
+  // Code can set the order, and go back to the list's own.
+  await page.evaluate(() => {
+    (window as unknown as { app: AppElement }).app.table.sortOrder = [];
+  });
+  await booksTable(page);
+  assert.deepEqual(await labels(), own);
+});
+
+test("the keyboard reaches the headers and sorts, and the focus stays on its row when an edit moves it", async () => {
+  const page = await librarianPage();
+  const { grid, labels, focus } = await booksTable(page);
+  const first = (await labels())[0];
+  await grid.locator("tbody tr").first().locator("td").nth(1).click();
+  await page.keyboard.press("ArrowUp");
+  assert.equal(await focus(), "header ISBN");
+  assert.equal(await grid.locator('[tabindex="0"]').count(), 1, "one stop in the tab order");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await focus(), "header Pages");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  assert.equal(await grid.getByRole("columnheader", { name: "Pages" }).getAttribute("aria-sort"), "descending");
+  assert.equal(await focus(), "header Pages");
+  await page.keyboard.press("ArrowDown");
+  assert.equal(await focus(), `${first} 2`);
+  // Another book gets more pages than Emma: its row moves to the top, and the focus with it.
+  await grid.getByRole("row").filter({ hasText: "Persuasion" }).locator("td").nth(2).dblclick();
+  const pages = grid.getByRole("textbox", { name: "Pages" });
+  await pages.fill("900");
+  await pages.press("Enter");
+  assert.equal(await bookValue(page, "Persuasion", "pages"), "900");
+  assert.equal(await focus(), "Persuasion by Austen 2");
+});
+
+test("sorting commits what is being typed first, and waits if it is refused", async () => {
+  const page = await librarianPage();
+  const { grid, header } = await booksTable(page);
+  const cell = grid.getByRole("row").filter({ hasText: "Emma" }).locator("td").nth(2);
+  await cell.dblclick();
+  const pages = grid.getByRole("textbox", { name: "Pages" });
+  await pages.fill("lots");
+  await header("ISBN").click();
+  assert.equal(await pages.getAttribute("aria-invalid"), "true");
+  assert.equal(await grid.locator("th[aria-sort]").count(), 0);
+  await pages.fill("500");
+  await header("ISBN").click();
+  assert.equal(await bookValue(page, "Emma", "pages"), "500");
+  assert.equal(await header("ISBN").getAttribute("aria-sort"), "ascending");
 });
 
 test("cells that can't be edited say why", async () => {

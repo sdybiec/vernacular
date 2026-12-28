@@ -11,7 +11,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `file.ts` | Reads and checks the Vernacular model file, with translations |
 | `path.ts`, `condition.ts`, `dependencies.ts` | Paths with `^`, conditions, and watching what they read |
 | `presentation.ts`, `label.ts`, `decorators.ts`, `tree.ts` | Names, labels, tooltips, icons, decorators, order, filters, groups and partitions |
-| `navigator.ts`, `columns.ts` | The navigator's tree and tabs; table and tree-table columns and cells |
+| `navigator.ts`, `columns.ts`, `sorting.ts` | The navigator's tree and tabs; table and tree-table columns and cells, and the order of the rows |
 | `layouts.ts` | Wizard and form pages, and a headless form over one object |
 | `initialization.ts` | Initializers that prepare, check and relate new objects, and the form a wizard fills in |
 | `validation.ts` | Rules from the validation annotation, conditions included, and code, Sapwood's structural checks, and a problem tracker |
@@ -328,8 +328,8 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-app>` | File and Edit menus (New, Open, Save, Save As, Import and Export where the document has importers or exporters, Close, Undo, Redo, Delete, Find, and Preferences where any are declared), the title with `*` while unsaved, and the views below, with Problems, Find and a shared document's History as tabs, kept in step by the selection |
 | `<vn-navigator>` | The navigator's tabs and tree, with labels, icons and decorators, and a context menu: New for each kind of object that can be made in the row (in a group or partition, for its reference), through the wizard where its class has one, then the selected objects' actions, with a dialog for an operation's arguments, and Delete (also on the Delete key) |
 | `<vn-new-object>` | The wizard for a new object: its pages with Back and Next, sections and fields shown and enabled as their conditions say, Finish once every shown page is complete, and Cancel (or Escape), which changes nothing. `create(parent, child)` opens it; the navigator has one as `wizard` |
-| `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`) |
-| `<vn-tree-table>` | Everything below its `object` (the document's root unless set) as the navigator's tree, with its menu, dragging, and Cut, Copy and Paste, and the tree columns of the object's class as cells, edited as `<vn-table>`'s are (`edit(object, column)`). In the tree's column, Right and Left expand and collapse rows; elsewhere they move between cells. `expandToLevel(2)` opens it two levels deep. `app.openTreeTable(object)`, or View > Open Tree-Table for the selected object or the whole document, shows one in a tab of `<vn-app>`, which closes when the object is deleted |
+| `<vn-table>` | The table columns of its `rows`' class; Enter, F2 or a double click edits a cell in place (`edit(row, column)`). Choosing a header sorts by it, and again reverses (`sortOrder`); `shownRows` has the rows as sorted |
+| `<vn-tree-table>` | Everything below its `object` (the document's root unless set) as the navigator's tree, with its menu, dragging, and Cut, Copy and Paste, and the tree columns of the object's class as cells, edited and sorted as `<vn-table>`'s are (`edit(object, column)`, `sortOrder`), each node's children among themselves. In the tree's column, Right and Left expand and collapse rows; elsewhere they move between cells. `expandToLevel(2)` opens it two levels deep. `app.openTreeTable(object)`, or View > Open Tree-Table for the selected object or the whole document, shows one in a tab of `<vn-app>`, which closes when the object is deleted |
 | `<vn-form>` | The form layout of the selected object: pages as tabs, sections, and an editor for each field, with its problem or a taken business key beside it |
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
@@ -437,8 +437,6 @@ again, a typed value is checked as it is typed, Add stops at the upper bound and
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
 (`fillsIn`). A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
 
-Not in the browser yet: sorting tables by their headers.
-
 ## Librarian in the browser
 
 `examples/librarian/` is the desktop's Librarian example as a browser app: `npm run librarian` builds it into
@@ -479,7 +477,7 @@ against a real server.
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
-object's label, tooltip and decorators, each navigator tab, the label and decorators of a group for each list, the books table, each derived value, the initial
+object's label, tooltip and decorators, each navigator tab, the label and decorators of a group for each list, the books table and the tree-table, also as sorted by each column, each derived value, the initial
 values of each kind of object the library can hold, the choices each reference field offers, the problems, the
 results of a few searches by text and by condition, the books exported as CSV, and the nodes and edges of each of
 the library's diagrams, with their styles. The TypeScript core

@@ -12,14 +12,15 @@
  * `<vn-tree-table>`: everything below an object as a tree with columns, following the WAI-ARIA tree grid pattern. Its
  * tree is the navigator's, with its groups, partitions, menu, dragging, and Cut, Copy and Paste; its cells are
  * `<vn-table>`'s, edited in the same way. Rows can be of different classes: a column shows each row's own feature of its
- * name, and is blank where a row has none.
+ * name, and is blank where a row has none. Choosing a header sorts the children of each node by it, as in `<vn-table>`.
  */
 
-import type { EObject } from "@emf-sapwood/core";
+import type { EClass, EObject } from "@emf-sapwood/core";
 
 import { Column } from "../columns.ts";
 import type { DocumentChange } from "../document.ts";
 import type { TreeNode } from "../navigator.ts";
+import { nodeCell, type SortKey } from "../sorting.ts";
 import { el } from "./base.ts";
 import { CELL_STYLE, Cells, fit } from "./cells.ts";
 import { arrangedLabel, NavigatorElement, type TreeRow } from "./navigator.ts";
@@ -37,6 +38,7 @@ export class TreeTableElement extends NavigatorElement {
       },
       root: this.root,
       columns: () => this.#columns(),
+      columnsClass: () => element.#columnsClass(),
       choose: (object) => {
         if (!(this.selection.length === 1 && this.selection[0] === object)) {
           this.select([object]);
@@ -107,6 +109,25 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce);
     return this.#cells.edit(object, column);
   }
 
+  /** The columns each node's children are sorted by, as in `<vn-table>`. */
+  get sortOrder(): readonly SortKey[] {
+    return this.#cells.order.keys;
+  }
+
+  set sortOrder(keys: readonly SortKey[]) {
+    this.#cells.order.keys = keys;
+    this.render();
+  }
+
+  #columnsClass(): EClass | null {
+    return this.model === null ? null : this.object?.eClass() ?? null;
+  }
+
+  protected arrange(nodes: readonly TreeNode[]): readonly TreeNode[] {
+    const presentation = this.model!.presentation;
+    return this.#cells.order.sort(nodes, this.#columns(), (column, node) => nodeCell(column, node, presentation));
+  }
+
   #columns(): readonly Column[] {
     const object = this.object;
     return this.model === null || object === null ? [] : this.model.columns.treeColumnsOf(object.eClass());
@@ -157,7 +178,7 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce);
       columns.forEach((column, c) => {
         const focused = row.key === this.focusedKey && c === cells.column;
         const td = node.kind === "object" ? cells.cell(column, c, node.object, focused, c === 0)
-          : el("td", { role: "gridcell", tabindex: focused ? 0 : -1, "data-column": c },
+          : el("td", { role: "gridcell", tabindex: focused && !cells.onHeader ? 0 : -1, "data-column": c },
             ...(c === labelled ? [arrangedLabel(node, this.model!.presentation)] : []));
         const editing = td.classList.contains("editing");
         if (c === 0) {
@@ -174,6 +195,7 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce);
         } else {
           td.addEventListener("click", () => {
             cells.column = c;
+            cells.onHeader = false;
           });
           td.addEventListener("dblclick", (event) => {
             if (node.kind === "object" && !Column.isLabel(column)) {
@@ -193,6 +215,8 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce);
   protected focusRow(key: string | null): void {
     if (this.#cells.editing !== null) {
       this.#cells.focusEditor();
+    } else if (this.#cells.onHeader) {
+      this.#cells.focusHeader();
     } else if (key !== null) {
       this.root.querySelector<HTMLElement>(`[data-key="${CSS.escape(key)}"] > [data-column="${this.#cells.column}"]`)?.focus();
     }
@@ -212,6 +236,13 @@ tr[data-drop="after"] td { box-shadow: inset 0 -2px 0 var(--vn-accent, #0b63ce);
       this.focusRow(row.key);
     };
     switch (event.key) {
+      case "ArrowUp":
+        if (index === 0) {
+          cells.onHeader = true;
+          go(cells.column);
+          return;
+        }
+        break;
       case "ArrowRight":
         // On the tree's cell, a collapsed row expands first.
         if (cells.column > 0 || !row.expandable || this.isExpanded(row)) {

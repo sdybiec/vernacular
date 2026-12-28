@@ -12,21 +12,27 @@
  * `<vn-table>`: objects as rows with their class's declared columns, following the WAI-ARIA grid
  * pattern: arrow keys move between cells, and Space selects a row. Enter, F2 or a double click edits a cell in place
  * with the value editor the form uses; Enter or Tab commits the edit as one undoable command, and Escape cancels it.
- * A row's label can be dragged onto the navigator to move, copy or link its object there.
+ * Choosing a header, or Enter or Space on one, which Up from the first row reaches, sorts by its column, and again
+ * reverses the order; the document doesn't change. A row's label can be dragged onto the navigator to move, copy or link its object there.
  */
 
 import type { DocumentChange } from "../document.ts";
 import type { EClass, EObject } from "@emf-sapwood/core";
 
 import { Column } from "../columns.ts";
+import { objectCell, type SortKey } from "../sorting.ts";
 import { el, moveIndex, VernacularElement } from "./base.ts";
 import { CELL_STYLE, Cells, fit } from "./cells.ts";
 import { endDrag, startDrag } from "./drag.ts";
 
 export class TableElement extends VernacularElement {
   #rows: readonly EObject[] = [];
+  /** The rows in the order they are shown in. */
+  #shown: readonly EObject[] = [];
   #caption = "";
+  /** Where the focus's row was last shown, and its object, which stays the focus's when it is sorted elsewhere. */
   #row = 0;
+  #current: EObject | null = null;
   readonly #cells: Cells;
 
   constructor() {
@@ -38,8 +44,9 @@ export class TableElement extends VernacularElement {
       },
       root: this.root,
       columns: () => this.#columns(),
+      columnsClass: () => this.#rowType(),
       choose: (object) => {
-        this.#row = this.#rows.indexOf(object);
+        this.#current = object;
         if (!(this.selection.length === 1 && this.selection[0] === object)) {
           this.select([object]);
         }
@@ -56,7 +63,7 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
 `;
   }
 
-  /** The objects shown, one per row. */
+  /** The objects shown, one per row, in their list's order; {@link shownRows} has them as sorted. */
   get rows(): readonly EObject[] {
     return this.#rows;
   }
@@ -68,9 +75,37 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
     if (editing !== null && !this.#rows.includes(editing.object)) {
       this.#cells.cancel();
     }
-    this.#row = editing !== null && this.#rows.includes(editing.object) ? this.#rows.indexOf(editing.object)
-      : Math.min(this.#row, Math.max(0, rows.length - 1));
     this.render();
+  }
+
+  /** The objects shown, top to bottom. */
+  get shownRows(): readonly EObject[] {
+    return this.#shown;
+  }
+
+  /** The columns the rows are sorted by, most significant first: their ids and directions. None is the list's own order. */
+  get sortOrder(): readonly SortKey[] {
+    return this.#cells.order.keys;
+  }
+
+  set sortOrder(keys: readonly SortKey[]) {
+    this.#cells.order.keys = keys;
+    this.render();
+  }
+
+  /** Puts the rows in the order to show them in, and finds the focus's row again: its object's, or else the nearest. */
+  #sort(): void {
+    const model = this.model;
+    this.#shown = model === null ? this.#rows
+      : this.#cells.order.sort(this.#rows, this.#columns(), (column, row) => objectCell(column, row, model.presentation));
+    const index = this.#current === null ? -1 : this.#shown.indexOf(this.#current);
+    this.#focusOn(index >= 0 ? index : Math.min(this.#row, Math.max(0, this.#shown.length - 1)));
+  }
+
+  /** Makes a row the one that has the focus. */
+  #focusOn(row: number): void {
+    this.#row = row;
+    this.#current = this.#shown[row] ?? null;
   }
 
   /** What the table is announced as, such as "Books". */
@@ -109,6 +144,7 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
   protected render(): void {
     const model = this.model;
     const type = this.#rowType();
+    this.#sort();
     if (model === null || type === null) {
       this.replace(el("div", { class: "empty" }, this.#caption === "" ? "Nothing to show" : `No ${this.#caption}`));
       return;
@@ -123,7 +159,7 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
     fit(table, columns);
     table.append(cells.header(columns, type));
     const body = el("tbody");
-    this.#rows.forEach((row, r) => {
+    this.#shown.forEach((row, r) => {
       const tr = el("tr", { role: "row", "aria-selected": String(this.selection.includes(row)), "data-row": r });
       columns.forEach((column, c) => {
         const td = cells.cell(column, c, row, r === this.#row && c === cells.column);
@@ -137,8 +173,9 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
           td.addEventListener("dragend", () => endDrag());
         }
         td.addEventListener("click", () => {
-          this.#row = r;
+          this.#focusOn(r);
           cells.column = c;
+          cells.onHeader = false;
           this.select([row]);
         });
         td.addEventListener("dblclick", () => this.edit(r, c));
@@ -159,44 +196,50 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
   /** The cell being edited, as its row and column, or null. */
   get editing(): { row: number; column: number } | null {
     const editing = this.#cells.editing;
-    return editing === null ? null : { row: this.#rows.indexOf(editing.object), column: editing.column };
+    return editing === null ? null : { row: this.#shown.indexOf(editing.object), column: editing.column };
   }
 
   /**
-   * Starts editing a cell, if it can be edited. Returns whether it started; if not, the status line says why.
+   * Starts editing a cell, by its row as shown and its column, if it can be edited. Returns whether it started; if not, the status line says why.
    */
   edit(row: number, column: number): boolean {
-    const object = this.#rows[row];
+    const object = this.#shown[row];
     return object !== undefined && this.#cells.edit(object, column);
   }
 
   #focusCell(): void {
+    if (this.#cells.onHeader) {
+      this.#cells.focusHeader();
+      return;
+    }
     this.root.querySelector<HTMLElement>(`tr[data-row="${this.#row}"] td[data-column="${this.#cells.column}"]`)?.focus();
   }
 
   #key(event: KeyboardEvent, r: number, c: number, columns: number): void {
-    const row = moveIndex(event.key, r, this.#rows.length);
+    const row = moveIndex(event.key, r, this.#shown.length);
     const column = moveIndex(event.key, c, columns, "ArrowLeft", "ArrowRight");
-    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-      this.#row = row!;
+    if (event.key === "ArrowUp" && r === 0) {
+      this.#cells.onHeader = true;
+    } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      this.#focusOn(row!);
     } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       this.#cells.column = column!;
     } else if (event.key === "Home" || event.key === "End") {
       if (event.ctrlKey) {
-        this.#row = row!;
+        this.#focusOn(row!);
       } else {
         this.#cells.column = column!;
       }
     } else if (event.key === "Enter" || event.key === "F2") {
       event.preventDefault();
       if (!this.edit(r, c)) {
-        this.select([this.#rows[r]]);
+        this.select([this.#shown[r]]);
         this.#focusCell();
       }
       return;
     } else if (event.key === " ") {
       event.preventDefault();
-      this.select([this.#rows[r]]);
+      this.select([this.#shown[r]]);
       this.#focusCell();
       return;
     } else {

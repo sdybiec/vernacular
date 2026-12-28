@@ -47,6 +47,7 @@ import org.eclipse.emf.edit.command.PasteFromClipboardCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TreeItem;
@@ -293,6 +294,18 @@ class LibrarianAgreementTest {
 						.collect(Collectors.joining(" | ")));
 			}
 
+			// The rows as sorted by each column, as their places in the list; ties keep the order of the sort before.
+			lines.add("# Table sorted: Book");
+			for (Column column : columns) {
+				for (int click = 0; click < 2; click++) {
+					table.sortBy(column);
+					lines.add(sorted(table.getTableColumn(column).getText(), click) + Stream
+							.of(table.getViewer().getTable().getItems())
+							.map(item -> String.valueOf(((List<?>) root.eGet(Library.LIBRARY_BOOKS)).indexOf(item.getData())))
+							.collect(Collectors.joining(" ")));
+				}
+			}
+
 			// Each column shows a row's own feature of its name, whatever the row's class.
 			lines.add("# Tree-table: Library");
 			List<Column> treeColumns = TableColumns.fromAnnotations().getTreeColumns(root.eClass());
@@ -303,6 +316,18 @@ class LibrarianAgreementTest {
 			for (EObject object : objects) {
 				lines.add(treeColumns.stream().map(column -> nonNull(tree.getText(column, object)))
 						.collect(Collectors.joining(" | ")));
+			}
+
+			// The children of each node, from the top, as sorted by each column.
+			lines.add("# Tree-table sorted: Library");
+			ITreeContentProvider content = (ITreeContentProvider) tree.getViewer().getContentProvider();
+			for (Column column : treeColumns) {
+				for (int click = 0; click < 2; click++) {
+					tree.sortBy(column);
+					List<String> labels = new ArrayList<>();
+					labels(tree, content, content.getElements(root), labels);
+					lines.add(sorted(tree.getTreeColumn(column).getText(), click) + String.join("; ", labels));
+				}
 			}
 		} finally {
 			shell.dispose();
@@ -561,6 +586,19 @@ class LibrarianAgreementTest {
 	private static String imageName(Object image) {
 		String text = String.valueOf(image);
 		return text.substring(text.lastIndexOf('/') + 1);
+	}
+
+	private static String sorted(String header, int click) {
+		return header + (click == 0 ? " up | " : " down | ");
+	}
+
+	/** The labels of nodes and of everything below them, top to bottom, sorted as the tree is. */
+	private static void labels(ModelTreeTable tree, ITreeContentProvider content, Object[] nodes, List<String> labels) {
+		tree.getViewer().getComparator().sort(tree.getViewer(), nodes);
+		for (Object node : nodes) {
+			labels.add(nonNull(tree.getText(tree.getColumns().get(0), node)));
+			labels(tree, content, content.getChildren(node), labels);
+		}
 	}
 
 	/** A style's values in a fixed order, with - for what is unset, as the TypeScript report writes them. */

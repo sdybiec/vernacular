@@ -2750,6 +2750,11 @@ view's own: it changes nothing in the document. The agreement report compares so
 
 **Group icons.** The browser shows the icon that a group declares, but nothing for one that declares none. It gets the folder that the desktop shows.
 
+Built: both as designed. Partitions with no icon of their own get the desktop's stack of rows too. Comparing sorted columns in the
+agreement report found two mistakes on the desktop, which are fixed: an enumeration sorted by its text unless its classes were
+generated, and a tree-table collapsed the partitions of a group that sorting moved. Spaces at the ends of a text, which Java and
+the browser order differently, count on neither.
+
 **Accessibility.** The target is WCAG 2.2, level AA.
 
 - **Checked automatically.** The Chromium tests run axe-core over every view, menu and dialog, in both themes. A violation fails
