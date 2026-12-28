@@ -25,6 +25,8 @@ import {
 } from "./base.ts";
 import { cutSelection, deleteSelection } from "./delete.ts";
 import { mayHoldOthers, pastedText, putOnClipboard, readClipboard } from "./system-clipboard.ts";
+import type { DropPlan } from "../drag-and-drop.ts";
+import { some } from "../deletion.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { GROUP_ICON, PARTITION_ICON } from "./icons.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
@@ -81,6 +83,8 @@ export class NavigatorElement extends VernacularElement {
   readonly #shownRoots = new WeakSet<EObject>();
   #focused: string | null = null;
   #selectedKey: string | null = null;
+  /** The objects Move To… puts at the next row chosen, or null. */
+  #moving: readonly EObject[] | null = null;
   #tab = 0;
   #shownTab: NavigatorTab | null = null;
   #rows: TreeRow[] = [];
@@ -90,6 +94,12 @@ export class NavigatorElement extends VernacularElement {
     super();
     this.kept.add(this.wizard);
     this.root.append(this.wizard);
+    this.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && this.#moving !== null && !event.defaultPrevented) {
+        event.preventDefault();
+        this.cancelMove();
+      }
+    });
   }
 
   protected css(): string {
@@ -297,6 +307,21 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
 
   /** Makes a row's element choose and expand the row, handle its keys, open its menu, and take part in dragging. */
   protected wire(item: HTMLElement, row: TreeRow, index: number): void {
+    // While Move To… waits for a place, choosing a row chooses it; the arrow keys and the twisties work as always.
+    item.addEventListener("click", (event) => {
+      if (this.#moving !== null && !(event.composedPath()[0] as Element).classList.contains("twisty")) {
+        event.stopImmediatePropagation();
+        this.#choosePlace(row, event.clientX, event.clientY);
+      }
+    }, true);
+    item.addEventListener("keydown", (event) => {
+      if (this.#moving !== null && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const box = item.getBoundingClientRect();
+        this.#choosePlace(row, box.left + 16, box.bottom);
+      }
+    }, true);
     item.addEventListener("click", () => this.#choose(row));
     item.addEventListener("dblclick", () => row.expandable && this.#toggle(row));
     item.addEventListener("keydown", (event) => this.key(event, row, index));
@@ -542,20 +567,87 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         this.status(`Can't drop here: ${decided.reason ?? "it isn't allowed"}.`);
         return;
       }
-      attempt(() => {
-        const dropped = model.drop(decided);
-        if (decided.operation !== "link" && dropped.length > 0) {
-          this.reveal(dropped[0]);
-          this.#selectedKey = nodeKey({ kind: "object", object: dropped[0] });
-          this.select(dropped.slice(0, 1));
-        } else {
-          this.#focused = row.key;
-        }
-        this.status("");
-        // Keys go to the tree once it has rendered again, so Undo is a key away.
-        queueMicrotask(() => this.focusRow(this.#focused));
-      }, (message) => this.status(message));
+      this.#drop(decided, row);
     });
+  }
+
+  /** Carries out an allowed drop on a row, and shows what was dropped. */
+  #drop(decided: DropPlan, row: TreeRow): void {
+    attempt(() => {
+      const dropped = this.model!.drop(decided);
+      if (decided.operation !== "link" && dropped.length > 0) {
+        this.reveal(dropped[0]);
+        this.#selectedKey = nodeKey({ kind: "object", object: dropped[0] });
+        this.select(dropped.slice(0, 1));
+      } else {
+        this.#focused = row.key;
+      }
+      this.status("");
+      // Keys go to the tree once it has rendered again, so Undo is a key away.
+      queueMicrotask(() => this.focusRow(this.#focused));
+    }, (message) => this.status(message));
+  }
+
+  /** Whether Move To… is waiting for the row where the objects go. */
+  get isMoving(): boolean {
+    return this.#moving !== null;
+  }
+
+  /**
+   * Move To…: does what dragging the selected objects does, without dragging. The next row chosen, with Enter or a click,
+   * offers what can be done with them there: moving, copying or linking them, on, before or after it. Escape cancels.
+   * Returns whether it started.
+   */
+  startMove(): boolean {
+    const model = this.model;
+    const objects = this.selection;
+    if (model === null || model.isReadOnly || objects.length === 0) {
+      return false;
+    }
+    this.#moving = objects;
+    this.status(`Choose where to put ${some(objects, model.presentation)}: press Enter on a row, or click it. Escape cancels.`);
+    this.focusRow(this.#focused);
+    return true;
+  }
+
+  /** Forgets the objects Move To… was given. */
+  cancelMove(): void {
+    if (this.#moving !== null) {
+      this.#moving = null;
+      this.status("");
+    }
+  }
+
+  /** Offers what can be done at a row with the objects Move To… was given, or says why nothing can. */
+  #choosePlace(row: TreeRow, x: number, y: number): void {
+    const model = this.model;
+    const objects = this.#moving;
+    if (model === null || objects === null) {
+      return;
+    }
+    this.#focused = row.key;
+    this.render();
+    this.focusRow(row.key);
+    if (objects.some((object) => object.eResource() === null)) {
+      this.cancelMove(); // deleted meanwhile
+      return;
+    }
+    const choices = model.dropChoices(row.node, objects);
+    if (choices.length === 0) {
+      this.status(`Can't drop here: ${model.planDrop(row.node, objects).reason ?? "it isn't allowed"}.`);
+      return;
+    }
+    this.#showMenu(x, y, [
+      ...choices.map(({ label, plan }) => ({
+        label,
+        reason: null,
+        run: () => {
+          this.#moving = null;
+          this.#drop(plan, row);
+        },
+      })),
+      { label: "Cancel", reason: null, run: () => this.cancelMove() },
+    ]);
   }
 
   /** Takes the drop indicators off every row but `except`. */
@@ -685,21 +777,7 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
     const children = parent === null ? [] : model.newChildren(parent)
       .filter((child) => node.kind === "object" ? this.#offers(node.object, child) : child.reference === node.reference);
     const diagrams = node.kind === "object" && objects.length === 1 ? model.diagrams.diagramsOf(objects[0].eClass()) : [];
-    this.root.querySelector('[role="menu"]')?.remove();
-    const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
-    let open = true;
-    const close = (refocus: boolean) => {
-      // Removing the menu takes focus from it, and its focusout handler closes it again: close only once.
-      if (!open) {
-        return;
-      }
-      open = false;
-      menu.remove();
-      if (refocus) {
-        this.focusRow(this.#focused);
-      }
-    };
-    const entries: { label: string; image?: string | null; reason: string | null; run: () => void }[] = [
+    this.#showMenu(x, y, [
       ...children.map((child) => ({
         label: `New ${child.label}`,
         image: model.presentation.classImage(child.eClass),
@@ -745,12 +823,33 @@ dialog ul.deletion { margin: 4px 0; padding-left: 1.2em; max-height: 40vh; overf
         reason: sentence(this.pasteRefusal),
         run: () => void this.paste(),
       },
+      ...(node.kind !== "object" ? [] : [this.#moving !== null
+        ? { label: "Cancel Move", reason: null, run: () => this.cancelMove() }
+        : { label: "Move To…", reason: model.isReadOnly ? "The document is read-only." : null, run: () => void this.startMove() }]),
       {
         label: "Delete",
         reason: model.isReadOnly ? "The document is read-only." : null,
         run: () => this.#delete(node),
       },
-    ];
+    ]);
+  }
+
+  /** Shows a menu at a point of the page, with the focus on its first item. */
+  #showMenu(x: number, y: number, entries: readonly { label: string; image?: string | null; reason: string | null; run: () => void }[]): void {
+    this.root.querySelector('[role="menu"]')?.remove();
+    const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
+    let open = true;
+    const close = (refocus: boolean) => {
+      // Removing the menu takes focus from it, and its focusout handler closes it again: close only once.
+      if (!open) {
+        return;
+      }
+      open = false;
+      menu.remove();
+      if (refocus) {
+        this.focusRow(this.#focused);
+      }
+    };
     const icons = entries.some((entry) => entry.image);
     const items = entries.map((entry) => {
       const reason = entry.reason;

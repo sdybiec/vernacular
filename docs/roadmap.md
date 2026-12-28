@@ -632,7 +632,7 @@ pointer. The design is in [customization.md](customization.md#stage-39-history-b
 | ✅ | The History view, past versions and Compare for every engine that keeps history |
 | ✅ | Sorting by the headers in the browser's tables and tree-tables, and the folder icon on groups |
 | ✅ | The dark theme |
-| ⬜ | Accessibility: checked in the tests, usable by keyboard, and steps for trying a screen reader |
+| ✅ | Accessibility: checked in the tests, usable by keyboard, and steps for trying a screen reader |
 
 ## Stage 40: A larger example
 

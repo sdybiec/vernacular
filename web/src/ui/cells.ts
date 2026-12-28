@@ -205,6 +205,7 @@ export class Cells {
     const editing = this.#editing;
     if (editing !== null && editing.object === object && editing.column === c) {
       td.classList.add("editing");
+      td.removeAttribute("tabindex"); // the editor has the focus, not the cell around it
       td.append(this.#editor(editing));
       return td;
     }

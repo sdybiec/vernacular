@@ -34,7 +34,7 @@ import { Navigator, type TreeNode } from "./navigator.ts";
 import { OperationArguments } from "./operations.ts";
 import { ChangeCommand, changeRefusal, Clipboard, type EditingContext, type PastePlan } from "./clipboard.ts";
 import { DeletionPlan, DeletionRules, deletionLabel, safeDeleteCommand, selectionLabel } from "./deletion.ts";
-import { planDrop, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
+import { dropChoices, planDrop, type DropChoice, type DropOptions, type DropPlan } from "./drag-and-drop.ts";
 import { isEObject } from "./path.ts";
 import type { EditGuard } from "./policies.ts";
 import { onVernacularFilesChange } from "./file.ts";
@@ -442,6 +442,11 @@ export class VernacularDocument {
    */
   planDrop(target: EObject | TreeNode, objects: readonly EObject[], options: DropOptions = {}): DropPlan {
     return planDrop(this.#editing, target, objects, options);
+  }
+
+  /** What can be done with objects at a target without dragging them, for a menu: each choice's plan goes to {@link drop}. */
+  dropChoices(target: EObject | TreeNode, objects: readonly EObject[]): DropChoice[] {
+    return dropChoices(this.#editing, target, objects);
   }
 
   /**

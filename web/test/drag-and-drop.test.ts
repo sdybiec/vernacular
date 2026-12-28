@@ -209,3 +209,17 @@ test("an edit guard makes its objects read-only and refuses changes to them", as
   s.document.removeGuard(guard);
   assert.equal(s.document.planDrop(s.b, [s.dune]).reason, null);
 });
+
+test("without dragging, an object offers moving, copying and linking on, before and after it, those that aren't refused", async () => {
+  const s = await shelves();
+  const labels = (target: Parameters<typeof s.document.dropChoices>[0], ...objects: Parameters<typeof s.document.dropChoices>[1]) =>
+    s.document.dropChoices(target, objects).map((choice) => choice.label);
+  const messiah = s.document.presentation.labelText(s.messiah);
+  assert.deepEqual(labels(s.messiah, s.emma),
+    [`Move Before ${messiah}`, `Move After ${messiah}`, `Copy Before ${messiah}`, `Copy After ${messiah}`, "Link Here"]);
+  const group = { kind: "group", owner: s.b, reference: s.reference("Shelf", "books"), label: "Books" } as const;
+  assert.deepEqual(labels(group, s.dune), ["Move Here", "Copy Here"]);
+  const [first] = s.document.dropChoices(s.messiah, [s.emma]);
+  assert.deepEqual(s.document.drop(first.plan), [s.emma]);
+  assert.deepEqual(s.titles(s.a), ["Dune", "Emma", "Dune Messiah"]);
+});

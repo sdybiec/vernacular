@@ -46,7 +46,7 @@ import { type Theme, THEME_STYLE } from "./theme.ts";
 import { TreeTableElement } from "./tree-table.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
-  | "cut" | "copy" | "paste"
+  | "cut" | "copy" | "paste" | "move-to"
   | "preferences" | "open-tree-table" | "close-tree-table" | "open-diagram" | "arrange-all" | "close-diagram"
   | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve" | "history";
 
@@ -76,7 +76,7 @@ interface Writable {
 export type BottomTab = "problems" | "find" | "history";
 
 /** The commands that act on the past version shown, when one is, and otherwise on the document. */
-const VIEW_COMMANDS: ReadonlySet<AppCommand> = new Set<AppCommand>(["undo", "redo", "cut", "copy", "paste", "delete", "find", "history",
+const VIEW_COMMANDS: ReadonlySet<AppCommand> = new Set<AppCommand>(["undo", "redo", "cut", "copy", "paste", "move-to", "delete", "find", "history",
   "open-tree-table", "close-tree-table", "open-diagram", "arrange-all", "close-diagram"]);
 
 interface MenuItem {
@@ -721,6 +721,9 @@ export class AppElement extends HTMLElement {
       case "paste":
         await this.#tree.paste();
         return;
+      case "move-to":
+        this.#tree.startMove();
+        return;
       case "delete":
         if (model !== null && !model.isReadOnly && (this.shownDiagram?.selectedLines.length ?? 0) > 0) {
           await this.shownDiagram!.deleteSelected();
@@ -1245,6 +1248,8 @@ export class AppElement extends HTMLElement {
         { command: "copy", label: () => "Copy", enabled: () => this.#tree.selectedNode !== null, shortcut: "Ctrl+C" },
         { command: "paste", label: () => "Paste", enabled: () => this.#model !== null && this.#tree.pasteRefusal === null,
           shortcut: "Ctrl+V" },
+        { command: "move-to", label: () => "Move To…", shortcut: null,
+          enabled: () => this.#model !== null && !this.#model.isReadOnly && this.#tree.selection.length > 0 },
         { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,

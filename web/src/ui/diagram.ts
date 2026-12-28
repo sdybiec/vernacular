@@ -77,10 +77,11 @@ const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 /** A palette tool: one that creates objects, or one that connects nodes. */
 export type DiagramTool = CreationTool | ConnectionTool;
 
-/** What waits for the user to choose a node: the end of a new line, or where a line's end moves to. */
+/** What waits for the user: the end of a new line, where a line's end moves to, or where a node goes. */
 type Pending =
   | { readonly kind: "connect"; readonly tool: ConnectionTool; readonly source: EObject }
-  | { readonly kind: "reconnect"; readonly edge: DiagramEdge; readonly end: "source" | "target" };
+  | { readonly kind: "reconnect"; readonly edge: DiagramEdge; readonly end: "source" | "target" }
+  | { readonly kind: "place"; readonly object: EObject; readonly from: Point };
 
 /** What a context menu is for. */
 type MenuTarget =
@@ -212,7 +213,7 @@ export class DiagramElement extends VernacularElement {
 [role="menuitem"]:focus { background: var(--_selection); outline: none; }
 [role="separator"] { border-top: 1px solid var(--_border); margin: 4px 0; }
 svg { display: block; font: ${FONT}; user-select: none; }
-svg:focus { outline: none; }
+svg:focus:not(:focus-visible) { outline: none; }
 .node { cursor: default; }
 .node > .shape { stroke-width: 1; }
 .node[aria-selected="true"] > .shape { stroke: var(--_focus); stroke-width: 2; }
@@ -333,8 +334,12 @@ svg:focus { outline: none; }
 
   /** Chooses a palette tool, or Select for null; a line half drawn is dropped. */
   chooseTool(tool: DiagramTool | null): void {
+    const pending = this.#pending;
     this.#tool = tool;
     this.#pending = null;
+    if (pending?.kind === "place") {
+      this.moveNode(pending.object, pending.from);
+    }
     this.#showTools();
     this.#say(this.#guidance());
   }
@@ -623,14 +628,30 @@ svg:focus { outline: none; }
       }
     });
     if (content.nodes.length === 0) {
-      picture.append(svg("text", { x: MARGIN, y: MARGIN + FONT_SIZE }, "Nothing to show"));
+      picture.append(svg("text", { x: MARGIN, y: MARGIN + FONT_SIZE, "aria-hidden": "true" }, "Nothing to show"));
+      // Without a node to take the focus, the drawing does: a tool makes the first one there.
+      picture.setAttribute("tabindex", "0");
+      picture.addEventListener("keydown", (event) => {
+        if (event.target !== picture) {
+          return;
+        }
+        if ((event.key === "Enter" || event.key === " ") && this.#use(null, { x: MARGIN, y: MARGIN })) {
+          event.preventDefault();
+        } else if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
+          event.preventDefault();
+          const box = picture.getBoundingClientRect();
+          this.#menu(box.left + MARGIN, box.top + 2 * MARGIN, { kind: "canvas" }, { x: MARGIN, y: MARGIN });
+        }
+      });
     }
     const canvas = el("div", { class: "canvas" }, picture);
     this.#canvas = canvas;
     const palette = this.palette;
     if (palette === null) {
       this.#tool = null;
-      this.#pending = null;
+      if (this.#pending?.kind !== "place") {
+        this.#pending = null; // where nodes are is the user's own, even in a document that can't be changed
+      }
     }
     const toolbar = el("div", { role: "toolbar", "aria-label": "Diagram" });
     const button = (text: string, title: string, run: () => void) => {
@@ -643,7 +664,7 @@ svg:focus { outline: none; }
     button("−", "Zoom out", () => this.zoom(-1)).setAttribute("aria-label", "Zoom out");
     toolbar.append(el("span", { class: "zoom", "aria-live": "polite" }, `${Math.round(this.#zoom * 100)}%`));
     button("+", "Zoom in", () => this.zoom(1)).setAttribute("aria-label", "Zoom in");
-    button("100%", "Actual size", () => this.zoom(0)).setAttribute("aria-label", "Actual size");
+    button("Actual Size", "Zoom to 100%", () => this.zoom(0));
     const scroll = this.root.querySelector(".canvas");
     const [left, top] = scroll === null ? [0, 0] : [scroll.scrollLeft, scroll.scrollTop];
     this.#status = el("div", { role: "status" }, this.#message);
@@ -820,6 +841,22 @@ svg:focus { outline: none; }
       event.preventDefault();
       event.stopPropagation();
     };
+    const pending = this.#pending;
+    if (pending?.kind === "place") {
+      const step = event.shiftKey ? 1 : 10;
+      const by = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+      const at = this.#placed.get(pending.object);
+      if (by !== undefined && at !== undefined) {
+        consume();
+        this.moveNode(pending.object, { x: Math.max(0, at.x + by[0]), y: Math.max(0, at.y + by[1]) });
+        return;
+      }
+      if (event.key === "Enter" || event.key === " ") {
+        consume();
+        this.#placeAt(null);
+        return;
+      }
+    }
     if ((event.key === "Enter" || event.key === " ") && object !== null && (this.#tool !== null || this.#pending !== null)) {
       consume();
       const box = this.#boxes.get(object);
@@ -929,25 +966,28 @@ svg:focus { outline: none; }
     const presentation = model.presentation;
     const pending = this.#pending;
     if (pending?.kind === "connect") {
-      return `Click the ${presentation.nameOf(pending.tool.edge.target)} to connect ${presentation.labelText(pending.source)} to. Escape cancels.`;
+      return `Choose the ${presentation.nameOf(pending.tool.edge.target)} to connect ${presentation.labelText(pending.source)} to. Escape cancels.`;
     }
     if (pending?.kind === "reconnect") {
       const definition = pending.edge.definition;
       const eClass = pending.end === "source" ? definition.source : definition.target;
-      return `Click the ${presentation.nameOf(eClass)} the line's ${pending.end === "source" ? "start" : "end"} moves to. Escape cancels.`;
+      return `Choose the ${presentation.nameOf(eClass)} the line's ${pending.end === "source" ? "start" : "end"} moves to. Escape cancels.`;
+    }
+    if (pending?.kind === "place") {
+      return `Click where ${presentation.labelText(pending.object)} goes, or move it with the arrow keys and press Enter. Escape puts it back.`;
     }
     const tool = this.#tool;
     if (tool === null) {
       return "";
     }
     if ("edge" in tool) {
-      return `Click the ${presentation.nameOf(tool.edge.source)} the line starts at. Escape cancels.`;
+      return `Choose the ${presentation.nameOf(tool.edge.source)} the line starts at. Escape cancels.`;
     }
     const top = this.#diagram?.nodes.includes(tool.node) ?? false;
     const owner = tool.node.creationReference()!.eContainingClass!;
     return top
-      ? `Click where the new ${presentation.nameOf(tool.node.objectClass)} goes. Escape cancels.`
-      : `Click the ${presentation.nameOf(owner)} to make the ${presentation.nameOf(tool.node.objectClass)} in. Escape cancels.`;
+      ? `Click where the new ${presentation.nameOf(tool.node.objectClass)} goes, or press Enter in the diagram. Escape cancels.`
+      : `Choose the ${presentation.nameOf(owner)} to make the ${presentation.nameOf(tool.node.objectClass)} in. Escape cancels.`;
   }
 
   /**
@@ -965,6 +1005,10 @@ svg:focus { outline: none; }
     const presentation = model.presentation;
     const domain = model.document.editingDomain;
     const pending = this.#pending;
+    if (pending?.kind === "place") {
+      this.#placeAt(point);
+      return true;
+    }
     if (pending !== null) {
       if (object === null) {
         this.#say(this.#guidance());
@@ -1060,6 +1104,34 @@ svg:focus { outline: none; }
     this.positions?.put(diagram, root, object, point);
     this.#placed.set(object, point);
     this.render();
+  }
+
+  /** Waits for where a top-level node goes, as dragging it there does: a click, or the arrow keys and Enter. */
+  #startPlacing(object: EObject): void {
+    const from = this.#placed.get(object);
+    if (from === undefined) {
+      return;
+    }
+    this.chooseTool(null);
+    this.#pending = { kind: "place", object, from };
+    this.#showTools();
+    this.#say(this.#guidance());
+    this.#focusNode(object);
+  }
+
+  /** Ends placing a node: at a point, or for null where the arrow keys put it. */
+  #placeAt(point: Point | null): void {
+    const pending = this.#pending;
+    if (pending?.kind !== "place") {
+      return;
+    }
+    this.#pending = null;
+    this.#showTools();
+    this.#say("");
+    if (point !== null) {
+      this.moveNode(pending.object, point);
+    }
+    this.#focusNode(pending.object);
   }
 
   /** Waits for the node a line's end moves to, as dragging the end there does. */
@@ -1182,6 +1254,8 @@ svg:focus { outline: none; }
             : null),
           run: () => this.startRename(target.object),
         },
+        ...(this.#placed.has(target.object)
+          ? [{ label: "Move Node…", reason: null, run: () => this.#startPlacing(target.object) }] : []),
         { label: "Delete", reason: readOnly, run: () => void this.deleteSelected() },
       );
     }

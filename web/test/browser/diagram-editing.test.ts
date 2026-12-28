@@ -52,9 +52,9 @@ test("the Author tool connects a book to a writer, and Ctrl+Z disconnects it", a
   const page = await librarianPage();
   const diagram = await openDiagram(page);
   await page.getByRole("toolbar", { name: "Palette" }).getByRole("button", { name: "Author" }).click();
-  assert.match(await status(page).textContent() ?? "", /Click the Book the line starts at/);
+  assert.match(await status(page).textContent() ?? "", /Choose the Book the line starts at/);
   await diagram.getByRole("option", { name: "Evolution", exact: true }).click();
-  assert.match(await status(page).textContent() ?? "", /Click the Writer to connect Evolution to/);
+  assert.match(await status(page).textContent() ?? "", /Choose the Writer to connect Evolution to/);
   // A book can't be the end of an author line: the tool waits for a writer.
   await diagram.getByRole("option", { name: "Emma by Austen", exact: true }).click();
   assert.match(await status(page).textContent() ?? "", /can't end at Emma by Austen/);
@@ -105,7 +105,7 @@ test("Move Start… in a line's menu moves the line to another book, as one undo
   const diagram = await openDiagram(page);
   await diagram.getByRole("option", { name: "Author: Emma by Austen to Austen" }).locator(".hit").click({ button: "right", force: true });
   await page.getByRole("menuitem", { name: "Move Start…" }).click();
-  assert.match(await status(page).textContent() ?? "", /Click the Book the line's start moves to/);
+  assert.match(await status(page).textContent() ?? "", /Choose the Book the line's start moves to/);
   await diagram.getByRole("option", { name: "Evolution", exact: true }).click();
   await diagram.getByRole("option", { name: "Evolution by Austen", exact: true }).waitFor();
   await diagram.getByRole("option", { name: "Emma", exact: true }).waitFor();

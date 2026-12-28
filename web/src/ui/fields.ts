@@ -98,7 +98,7 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
       editor.setAttribute("aria-invalid", "true");
     }
   }
-  if (field.required) {
+  if (field.required && editor === shown && !(editor instanceof HTMLOutputElement)) {
     editor.setAttribute("aria-required", "true");
   }
   row.append(label, shown);
@@ -115,7 +115,7 @@ export function fieldRow(field: Field, id: string, presentation: Presentation, o
 export function fieldEditor(field: Field, id: string, presentation: Presentation, changed: () => void): HTMLElement {
   const feature = field.feature;
   if (feature === null || !field.editable) {
-    return el("output", { id, "aria-readonly": "true" }, field.text);
+    return el("output", { id }, field.text);
   }
   if (field.many) {
     return valuesEditor(field, id, changed);
@@ -172,7 +172,8 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
 function valuesEditor(field: Field, id: string, changed: () => void): HTMLElement {
   // The row's label names the values; the button says what it edits.
   const text = el("output", { id, "aria-live": "polite" }, field.text);
-  const edit = el("button", { id: `${id}-edit`, type: "button", "aria-label": `Edit ${field.label}` }, "Edit\u2026");
+  const edit = el("button", { id: `${id}-edit`, type: "button", "aria-label": `Edit ${field.label}`,
+    title: field.required ? "Required" : null }, "Edit\u2026");
   edit.addEventListener("click", () => {
     void editValues(edit.getRootNode() as ParentNode, field).then((set) => {
       if (set || field.error !== null) {

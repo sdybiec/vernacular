@@ -361,10 +361,10 @@ await app.open("opfs:/City.library");
 - **Selection.** Each view sends a bubbling `vn-select` event with the chosen `objects`; `<vn-app>` passes it to
   the other views. Choosing a group or partition fills the table with its objects.
 - **Commands.** Every menu command first sends a cancelable `vn-command` event with its `command` name (`new`,
-  `open`, `save`, `save-as`, `import`, `export`, `close`, `undo`, `redo`, `delete`, `find`, `preferences`), so a page can replace Open with its own file chooser.
+  `open`, `save`, `save-as`, `import`, `export`, `close`, `undo`, `redo`, `move-to`, `delete`, `find`, `preferences`), so a page can replace Open with its own file chooser.
   Open, New and Save As use the File System Access pickers where the browser has them.
 - **Keyboard and screen readers.** The views follow the WAI-ARIA tree, grid, tabs and menu patterns: arrow keys,
-  Home and End, Enter or Space to choose, Shift+F10 for the context menu, Delete in the navigator, and Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+O and
+  Home and End, Enter or Space to choose, Shift+F10 for the context menu, Move To… and Move Node… in place of dragging, Delete in the navigator, and Ctrl+S, Ctrl+Z, Ctrl+Y, Ctrl+O and
   Ctrl+F in `<vn-app>`. A refused value stays in its field, marked invalid, with the reason read out.
 - **Styling.** Colors and fonts come from `--vn-*` custom properties (`--vn-font`, `--vn-text`,
   `--vn-background`, `--vn-border`, `--vn-selection`, `--vn-accent`, `--vn-error`, `--vn-warning` and others),

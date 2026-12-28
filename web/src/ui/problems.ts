@@ -24,7 +24,7 @@ export class ProblemsElement extends VernacularElement {
   protected css(): string {
     return `
 table { border-collapse: collapse; width: 100%; }
-caption { text-align: left; font-weight: 600; padding: 4px 6px; }
+.summary { font-weight: 600; padding: 4px 6px; }
 th, td { text-align: left; padding: 3px 8px; border-bottom: 1px solid var(--_border-soft); }
 th { font-weight: 600; background: var(--_header); }
 tr { cursor: default; }
@@ -58,7 +58,6 @@ tr { cursor: default; }
     }
     this.#focused = Math.min(this.#focused, problems.length - 1);
     const table = el("table", { role: "grid", "aria-label": "Problems" },
-      el("caption", { role: "status" }, summary),
       el("thead", {}, el("tr", { role: "row" },
         el("th", { role: "columnheader", scope: "col" }, "Severity"),
         el("th", { role: "columnheader", scope: "col" }, "Problem"),
@@ -85,7 +84,7 @@ tr { cursor: default; }
       body.append(row);
     });
     table.append(body);
-    this.replace(table);
+    this.replace(el("div", { class: "summary", role: "status" }, summary), table);
   }
 
   #choose(index: number, problem: Problem): void {

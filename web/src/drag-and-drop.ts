@@ -56,6 +56,14 @@ export interface DropPlan {
   readonly label: string;
   /** The command that carries the drop out, or null when it is refused. */
   readonly command: Command | null;
+  /** Whether the drop policy of the target's class decided, rather than Vernacular. */
+  readonly byPolicy?: true;
+}
+
+/** Something a drop on a target can do: what its menu item says, and the plan that does it. */
+export interface DropChoice {
+  readonly label: string;
+  readonly plan: DropPlan;
 }
 
 const VERBS: Record<DropOperation, string> = { move: "Move", copy: "Copy", link: "Link" };
@@ -121,12 +129,37 @@ export function planDrop(context: EditingContext, target: EObject | TreeNode, ob
   })();
 }
 
+/**
+ * What can be done with objects at a target without dragging them: moving, copying and linking them on it, before it and
+ * after it, those that aren't refused. A policy that decides the same wherever the drop lands gives one choice.
+ */
+export function dropChoices(context: EditingContext, target: EObject | TreeNode, objects: readonly EObject[]): DropChoice[] {
+  const choices: DropChoice[] = [];
+  const object = isEObject(target) ? target : target.kind === "object" ? target.object : null;
+  const label = object === null ? "" : context.names.labelText(object) || context.names.nameOf(object.eClass());
+  for (const operation of ["move", "copy", "link"] as const) {
+    const decided = new Set<string>();
+    for (const location of object === null ? [0.5] : [0.5, 0, 1]) {
+      const plan = planDrop(context, target, objects, { location, operation, operations: [operation] });
+      const place = placeAt(location);
+      if (plan.operation !== operation || plan.place !== place || (plan.byPolicy && decided.has(plan.label))) {
+        continue;
+      }
+      if (plan.byPolicy) {
+        decided.add(plan.label);
+      }
+      choices.push({ plan, label: `${VERBS[operation]} ${place === "on" ? "Here" : `${place === "before" ? "Before" : "After"} ${label}`}` });
+    }
+  }
+  return choices;
+}
+
 function fromPolicy(drop: Drop, place: DropPlace, objects: readonly EObject[], context: EditingContext): DropPlan {
   if (!drop.isAllowed || drop.operation === null) {
-    return { operation: null, place, reason: drop.reason ?? "they can't be dropped here", label: "", command: null };
+    return { operation: null, place, reason: drop.reason ?? "they can't be dropped here", label: "", command: null, byPolicy: true };
   }
   const label = drop.command!.label || selectionLabel(VERBS[drop.operation], objects, context.names);
-  return { operation: drop.operation, place, reason: null, label, command: drop.command };
+  return { operation: drop.operation, place, reason: null, label, command: drop.command, byPolicy: true };
 }
 
 /** A drop on the target: into its reference that can hold or refer to the objects; a move that can't is a copy. */
