@@ -23,6 +23,8 @@ import java.util.concurrent.TimeUnit;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ComposedAdapterFactory;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.StructuredSelection;
@@ -50,6 +52,7 @@ import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.examples.athenaeum.AthenaeumPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.Library;
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book;
+import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogFactory;
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.CirculationPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage;
@@ -60,8 +63,7 @@ import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
 /**
  * How long a library of 33,900 objects keeps its user waiting. Each time ends when every view has followed, and is
- * reported whether or not it passes. A time fails at twice its limit, since machines vary; one that is over its limit
- * today fails at what it was measured to need, doubled, until the work to meet the limit is done.
+ * reported whether or not it passes. A time fails at twice its limit, since machines vary.
  */
 class SpeedTest {
 
@@ -69,13 +71,14 @@ class SpeedTest {
 
 	/** What is measured: the limit to aim for, and where it fails, in milliseconds. */
 	private enum Measure {
-		OPEN("Opening the document until the navigator shows", 5000, 12000),
-		EXPAND("Expanding a list", 500, 3100),
-		EXPAND_LARGEST("Expanding the largest partition, books under T", 500, 3100),
-		TABLE("Opening a table of every book", 500, 12000),
-		SELECT("Selecting a book until the form shows it", 500, 69000),
-		TYPE("Typing in a form, with the navigator and form open", 100, 12000),
-		TYPE_ALL("Typing in a form, with the table, Find and Problems open too", 100, 12500),
+		OPEN("Opening the document until the navigator shows", 5000, 10000),
+		EXPAND("Expanding a list", 500, 1000),
+		EXPAND_LARGEST("Expanding the largest partition, books under T", 500, 1000),
+		TABLE("Opening a table of every book", 500, 1000),
+		SELECT("Selecting a book until the form shows it", 500, 1000),
+		TYPE("Typing in a form, with the navigator and form open", 100, 200),
+		TYPE_ALL("Typing in a form, with the table, Find and Problems open too", 100, 200),
+		ADD("Adding a book, and undoing it", 500, 1000),
 		FIND("Finding text through the whole document", 2000, 4000),
 		FIND_MANY("Finding a word that thousands of books have", 2000, 4000),
 		CHECK("Checking the whole document", 5000, 10000);
@@ -150,6 +153,17 @@ class SpeedTest {
 			settle();
 			type(Measure.TYPE_ALL, form, book);
 
+			EditingDomain domain = document.getEditingDomain();
+			for (int i = 0; i < 3; i++) {
+				Book added = CatalogFactory.eINSTANCE.createBook();
+				added.setTitle("The Added Book " + i);
+				time(Measure.ADD, () -> domain.getCommandStack().execute(
+						AddCommand.create(domain, library, AthenaeumPackage.Literals.LIBRARY__BOOKS, added)));
+				assertEquals(22566, library.getBooks().size());
+				time(Measure.ADD, () -> domain.getCommandStack().undo());
+				assertEquals(22565, library.getBooks().size());
+			}
+
 			library.getBorrowers().get(1).setCardNumber(library.getBorrowers().get(0).getCardNumber());
 			time(Measure.CHECK, () -> {
 				validation.getTracker().untrack(validation.getScope());
@@ -180,11 +194,11 @@ class SpeedTest {
 		assertEquals(List.of(), slow);
 	}
 
-	/** Changes a book's title three times, as typing and leaving the field does. */
+	/** Changes a book's title five times, as typing and leaving the field does. */
 	private void type(Measure measure, FormView form, Book book) throws Exception {
 		Text title = (Text) form.getFormControl().getValueField(form.getForm().getFields().stream()
 				.filter(field -> field.getFeature() == CatalogPackage.Literals.WORK__TITLE).findFirst().orElseThrow()).getControl();
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < 5; i++) {
 			String typed = "The Title Typed " + measure + i;
 			title.setText(typed);
 			time(measure, () -> title.notifyListeners(SWT.DefaultSelection, new Event()));

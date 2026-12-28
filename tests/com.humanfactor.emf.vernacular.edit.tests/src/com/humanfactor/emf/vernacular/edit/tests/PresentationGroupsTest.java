@@ -475,7 +475,7 @@ class PresentationGroupsTest {
 		libraries().partition(m.libraryBooks, 2);
 		addBooks(library, "A", "B", "C");
 		FeatureGroup group = group(library, 1);
-		List<Object> partitions = children(group);
+		children(group);
 		List<Object> refreshed = new ArrayList<>();
 		factory.addListener(n -> {
 			if (n instanceof IViewerNotification viewer && viewer.isContentRefresh()) {
@@ -483,8 +483,9 @@ class PresentationGroupsTest {
 			}
 		});
 		addBooks(library, "D");
-		assertTrue(refreshed.contains(group), String.valueOf(refreshed));
-		assertTrue(refreshed.containsAll(partitions), String.valueOf(refreshed));
+		assertTrue(refreshed.contains(library), "the second partition is another, from 3 to 4: " + refreshed);
+		assertEquals(group.getPartitions(), children(group));
+		assertEquals(List.of("1\u20132", "3\u20134"), group.getPartitions().stream().map(each -> each.getText(each)).toList());
 	}
 
 	@Test

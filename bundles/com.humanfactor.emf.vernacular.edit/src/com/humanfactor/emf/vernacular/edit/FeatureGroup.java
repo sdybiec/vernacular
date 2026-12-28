@@ -12,9 +12,13 @@ package com.humanfactor.emf.vernacular.edit;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.command.CommandWrapper;
@@ -58,6 +62,43 @@ public class FeatureGroup extends ItemProviderAdapter
 	private final EObject owner;
 	private final EReference reference;
 	private final Map<Object, Partition> partitions = new LinkedHashMap<>();
+	/** The arrangement made last, or {@code null} if something that decides it has changed since. */
+	private Arrangement arrangement;
+	/** Values whose places in it may have changed since. */
+	private final Set<EObject> displaced = Collections.newSetFromMap(new IdentityHashMap<>());
+	/** With more of them than this, all the values are arranged afresh. */
+	private static final int FEW = 50;
+
+	/**
+	 * What viewers show, or are about to since they were told to: it can differ
+	 * from the arrangement made last, as others ask for that too, in the middle
+	 * of a change.
+	 */
+	private Told told;
+
+	private record Told(List<Object> nodes, Map<Partition, List<EObject>> members) {
+	}
+
+	/**
+	 * What the reference's values were arranged into, and from what. It can be kept
+	 * only if every change to what decided it is followed.
+	 */
+	private record Arrangement(List<EObject> values, Grouping grouping, List<EObject> shown, List<Object> nodes,
+			boolean followed) {
+
+		boolean isOf(List<EObject> now, Grouping grouping) {
+			if (values.size() != now.size() || !Objects.equals(this.grouping, grouping)) {
+				return false;
+			}
+			int i = 0;
+			for (EObject value : now) {
+				if (values.get(i++) != value) {
+					return false;
+				}
+			}
+			return true;
+		}
+	}
 
 	FeatureGroup(PresentationAdapterFactory factory, EObject owner, EReference reference) {
 		super(factory);
@@ -103,8 +144,102 @@ public class FeatureGroup extends ItemProviderAdapter
 	 * themselves.
 	 */
 	public List<Object> getNodes() {
-		List<EObject> values = factory.shownValues(owner, reference, getValues());
+		return new ArrayList<>(arrange().nodes());
+	}
+
+	/** The reference's values that are shown, in order, in partitions or not. */
+	List<EObject> getShownValues() {
+		return arrange().shown();
+	}
+
+	/** Has the values arranged afresh when they are next asked for, since something that decides their places changed. */
+	void forgetArrangement() {
+		arrangement = null;
+		displaced.clear();
+	}
+
+	/** Has one value placed afresh when the arrangement is next asked for. */
+	void forgetPlace(EObject value) {
+		if (arrangement != null) {
+			displaced.add(value);
+			if (displaced.size() > FEW) {
+				forgetArrangement();
+			}
+		}
+	}
+
+	private Arrangement arrange() {
+		List<EObject> now = getValues();
 		Grouping grouping = getGrouping();
+		boolean sameValues = arrangement != null && arrangement.followed() && arrangement.isOf(now, grouping);
+		if (!sameValues || !displaced.isEmpty() || grouping != null
+				&& grouping.partitioning() instanceof Classified classified && !classified.classifier().isByLabel()) {
+			List<EObject> values = sameValues ? arrangement.values() : List.copyOf(now);
+			List<EObject> shown = sameValues && !displaced.isEmpty()
+					? factory.replaceValues(reference, values, arrangement.shown(), displaced)
+					: null;
+			if (shown == null) {
+				shown = factory.shownValues(owner, reference, values);
+			}
+			displaced.clear();
+			arrangement = new Arrangement(values, grouping, shown, partition(shown, grouping),
+					factory.arePlacesFollowed(values));
+			if (told == null) {
+				told = new Told(arrangement.nodes(), members());
+			}
+		}
+		return arrangement;
+	}
+
+	/**
+	 * Arranges the values afresh, and has viewers follow what changed since they
+	 * were last told: only in the partitions whose values or order changed, if
+	 * the partitions are the same.
+	 */
+	void rearrange() {
+		Told before = told;
+		if (before == null) {
+			return; // no viewer has asked for them
+		}
+		told = new Told(arrange().nodes(), members());
+		if (!isSame(before.nodes(), told.nodes())) {
+			factory.fireContentRefresh(owner);
+			return;
+		}
+		told.members().forEach((partition, values) -> {
+			if (!isSame(before.members().get(partition), values)) {
+				factory.fireContentRefresh(partition);
+			}
+		});
+	}
+
+	/**
+	 * Whether viewers show the values in partitions, so that they are told of only
+	 * those that values come to or go from, and not to refresh the owner.
+	 */
+	boolean isFollowingPartitions() {
+		return told != null && !told.members().isEmpty();
+	}
+
+	private Map<Partition, List<EObject>> members() {
+		Map<Partition, List<EObject>> members = new IdentityHashMap<>();
+		partitions.values().forEach(partition -> members.put(partition, partition.getValues()));
+		return members;
+	}
+
+	private static boolean isSame(List<?> before, List<?> after) {
+		if (before.size() != after.size()) {
+			return false;
+		}
+		for (int i = 0; i < before.size(); i++) {
+			if (before.get(i) != after.get(i)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	private List<Object> partition(List<EObject> values, Grouping grouping) {
 		Partitioning partitioning = grouping == null ? Partitioning.NONE : grouping.partitioning();
 		Map<Object, Partition> kept = new LinkedHashMap<>();
 		List<EObject> outside = new ArrayList<>();
@@ -117,7 +252,7 @@ public class FeatureGroup extends ItemProviderAdapter
 		} else if (partitioning instanceof Classified classified) {
 			PartitionClassifier classifier = classified.classifier();
 			PartitionClassifier.Context context = new PartitionClassifier.Context(owner, reference,
-					factory::getText);
+					factory::getPlaceLabel);
 			for (Object key : classifier.getPartitions(context, values)) {
 				partition(kept, key, classifier.getText(key));
 			}
@@ -161,9 +296,9 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	/** Returns the node a value appears under: a partition, or this group, or the owner. */
 	Object parentOf(EObject value) {
-		getNodes();
+		arrange();
 		for (Partition partition : partitions.values()) {
-			if (partition.getValues().contains(value)) {
+			if (partition.contains(value)) {
 				return partition;
 			}
 		}
@@ -205,7 +340,7 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	@Override
 	public boolean hasChildren(Object object) {
-		return !getNodes().isEmpty();
+		return !arrange().nodes().isEmpty();
 	}
 
 	@Override
@@ -283,11 +418,18 @@ public class FeatureGroup extends ItemProviderAdapter
 
 	@Override
 	public void notifyChanged(Notification notification) {
-		if (notification.getFeature() == reference && !notification.isTouch()) {
+		if (notification.getFeature() != reference || notification.isTouch()) {
+			return;
+		}
+		if (isFollowingPartitions()) {
+			fireNotifyChanged(new ViewerNotification(notification, this, false, true));
+			factory.rearrange(this);
+		} else {
 			fireNotifyChanged(new ViewerNotification(notification, this, true, true));
 			for (Partition partition : new ArrayList<>(partitions.values())) {
 				fireNotifyChanged(new ViewerNotification(notification, partition, true, true));
 			}
+			told = null; // everything is asked for again
 		}
 	}
 

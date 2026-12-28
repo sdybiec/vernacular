@@ -144,8 +144,8 @@ book"):
 - An operation without parameters runs on any number of selected objects, once on each.
 - An operation with parameters runs on one object. Before it runs, a dialog asks for the
   arguments with the same kinds of field as the new-object wizard: text converted to the
-  parameter's type, a check box for a boolean, and a drop-down for an enumeration or for the
-  objects of a class in the model. A parameter with a lower bound of one, or of a primitive
+  parameter's type, a check box for a boolean, and a drop-down, or a field that
+  [searches](properties.md#many-choices) if there are many, for an enumeration or for the objects of a class in the model. A parameter with a lower bound of one, or of a primitive
   type, is required. In code, `ObjectAction.createCommand(domain, objects, arguments)` passes
   the arguments directly.
 - An operation with a many-valued parameter, or one of a data type without a Java class, can't

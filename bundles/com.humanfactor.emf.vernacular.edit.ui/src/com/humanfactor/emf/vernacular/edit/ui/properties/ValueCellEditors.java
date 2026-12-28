@@ -10,7 +10,9 @@
 package com.humanfactor.emf.vernacular.edit.ui.properties;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Objects;
+import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -22,6 +24,7 @@ import org.eclipse.jface.viewers.DialogCellEditor;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.KeyEvent;
+import org.eclipse.swt.events.SelectionEvent;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.graphics.Rectangle;
@@ -32,7 +35,9 @@ import org.eclipse.swt.widgets.Layout;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
+import com.humanfactor.emf.vernacular.edit.ui.ChoiceText;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields;
+import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -48,8 +53,8 @@ public final class ValueCellEditors {
 
 	/**
 	 * Returns a new cell editor for one property of one object, or
-	 * {@code null} for the editor EMF would use: for check boxes and
-	 * drop-downs, and for text shown as it is stored.
+	 * {@code null} for the editor EMF would use: for check boxes,
+	 * drop-downs that aren't too long, and text shown as it is stored.
 	 *
 	 * @throws IllegalArgumentException if a model file or annotation names an
 	 *                                  editor nobody registered
@@ -94,7 +99,12 @@ public final class ValueCellEditors {
 		case PASSWORD -> new FormattedTextCellEditor(parent, edited, descriptor.getDisplayName(object),
 				SWT.SINGLE | SWT.PASSWORD);
 		case FILE, FOLDER -> new PathCellEditor(parent, edited);
-		case CHECK_BOX, DROP_DOWN -> null;
+		case DROP_DOWN -> {
+			Collection<?> choices = feature.isMany() ? null : descriptor.getChoiceOfValues(object);
+			yield choices == null || !ChoiceSearch.isLong(choices) ? null
+					: new ChoiceCellEditor(parent, choices, descriptor.getLabelProvider(object)::getText);
+		}
+		case CHECK_BOX -> null;
 		};
 	}
 
@@ -293,6 +303,87 @@ public final class ValueCellEditors {
 		@Override
 		protected void keyReleaseOccured(KeyEvent event) {
 			if (!assist.isOpen()) {
+				super.keyReleaseOccured(event);
+			}
+		}
+
+		@Override
+		protected boolean dependsOnExternalFocusListener() {
+			return false;
+		}
+	}
+
+	/** Text that finds one of many choices; picking one applies it. */
+	static final class ChoiceCellEditor extends TextCellEditor {
+
+		private final Collection<?> choices;
+		private final Function<Object, String> labels;
+		private ChoiceText choice;
+		private Object value;
+
+		ChoiceCellEditor(Composite parent, Collection<?> choices, Function<Object, String> labels) {
+			super();
+			setStyle(SWT.SINGLE);
+			this.choices = choices;
+			this.labels = labels;
+			create(parent);
+		}
+
+		@Override
+		protected Control createControl(Composite parent) {
+			Control control = super.createControl(parent);
+			choice = ChoiceText.on(text, () -> choices, labels, () -> value, picked -> {
+				value = picked;
+				markDirty();
+			}, () -> {
+				if (isActivated()) {
+					super.focusLost();
+				}
+			}).onPicked(() -> {
+				if (isActivated()) {
+					fireApplyEditorValue();
+					deactivate();
+				}
+			});
+			return control;
+		}
+
+		ChoiceText getChoice() {
+			return choice;
+		}
+
+		@Override
+		protected Object doGetValue() {
+			return value;
+		}
+
+		@Override
+		protected void doSetValue(Object newValue) {
+			value = newValue;
+			choice.show();
+		}
+
+		/** Enter and leaving the cell pick what the text says; the list takes the focus when it is clicked. */
+		@Override
+		protected void handleDefaultSelection(SelectionEvent event) {
+			if (!choice.isOpen()) {
+				choice.settle();
+				super.handleDefaultSelection(event);
+			}
+		}
+
+		@Override
+		protected void focusLost() {
+			if (!choice.isOpen()) {
+				choice.settle();
+				super.focusLost();
+			}
+		}
+
+		/** Escape closes only the list. */
+		@Override
+		protected void keyReleaseOccured(KeyEvent event) {
+			if (!choice.isOpen()) {
 				super.keyReleaseOccured(event);
 			}
 		}

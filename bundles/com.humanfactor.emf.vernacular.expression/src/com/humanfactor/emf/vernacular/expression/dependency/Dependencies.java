@@ -147,6 +147,9 @@ public final class Dependencies {
 
 		/** Whether an object that a path ended at, for want of a container, has one now. */
 		boolean isOutOfDate() {
+			if (tops.isEmpty()) {
+				return false; // nearly always, and asked for every value of a long list
+			}
 			for (EObject top : tops) {
 				if (isPlaced(top)) {
 					return true;
@@ -156,13 +159,26 @@ public final class Dependencies {
 		}
 
 		/**
+		 * Whether every path was followed to its end, so that the call back runs
+		 * whenever what they reach changes. It may not where one ended at an object
+		 * for want of a container: then {@link #update()} is needed.
+		 */
+		public boolean isComplete() {
+			return !stopped && tops.isEmpty();
+		}
+
+		/**
 		 * Follows the paths again if an object they ended at, for want of a
 		 * container, has one now. It doesn't call back.
+		 *
+		 * @return whether it did, so what the paths reach may have changed unnoticed
 		 */
-		public void update() {
-			if (!stopped && isOutOfDate()) {
-				rewatch(ChangeBatches.of(owner));
+		public boolean update() {
+			if (stopped || !isOutOfDate()) {
+				return false;
 			}
+			rewatch(ChangeBatches.of(owner));
+			return true;
 		}
 
 		/** Whether a top object has a container now, or is in a model where one was missed. */

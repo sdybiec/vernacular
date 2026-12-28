@@ -40,6 +40,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeColumn;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
 
@@ -113,7 +114,7 @@ public class ModelTreeTable {
 		if (this.columns.isEmpty()) {
 			throw new IllegalArgumentException("A tree table needs a column");
 		}
-		viewer = new TreeViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
+		viewer = new ModelTreeViewer(parent, SWT.BORDER | SWT.MULTI | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
 		Tree tree = viewer.getTree();
 		cells.showIn(viewer);
 		tree.setHeaderVisible(true);

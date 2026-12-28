@@ -50,6 +50,7 @@ import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
@@ -301,6 +302,7 @@ class LibrarianAgreementTest {
 					table.sortBy(column);
 					lines.add(sorted(table.getTableColumn(column).getText(), click) + Stream
 							.of(table.getViewer().getTable().getItems())
+							.peek(TableItem::getText) // makes the row
 							.map(item -> String.valueOf(((List<?>) root.eGet(Library.LIBRARY_BOOKS)).indexOf(item.getData())))
 							.collect(Collectors.joining(" ")));
 				}

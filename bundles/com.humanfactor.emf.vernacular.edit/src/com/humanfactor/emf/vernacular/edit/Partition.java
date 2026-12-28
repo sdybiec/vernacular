@@ -10,7 +10,10 @@
 package com.humanfactor.emf.vernacular.edit;
 
 import java.util.Collection;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.ecore.EObject;
@@ -35,6 +38,7 @@ public class Partition extends ItemProviderAdapter
 	private final Object key;
 	private String text;
 	private List<EObject> values = List.of();
+	private Set<EObject> members;
 
 	Partition(FeatureGroup group, Object key) {
 		super(group.getAdapterFactory());
@@ -64,6 +68,16 @@ public class Partition extends ItemProviderAdapter
 
 	void setValues(List<EObject> values) {
 		this.values = List.copyOf(values);
+		members = null;
+	}
+
+	/** Whether a value is in this partition: quicker than looking through {@link #getValues()}. */
+	boolean contains(EObject value) {
+		if (members == null) {
+			members = Collections.newSetFromMap(new IdentityHashMap<>());
+			members.addAll(values);
+		}
+		return members.contains(value);
 	}
 
 	@Override

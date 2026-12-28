@@ -34,6 +34,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.Partition;
+import com.humanfactor.emf.vernacular.edit.PartitionClassifier;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
@@ -125,10 +127,15 @@ class NavigatorTreeTest {
 		use(Presentation.empty().label(m.book, "{title}[ by {author}]").order(m.libraryBooks, "label"));
 		EObject austen = m.newWriter("Austen");
 		m.writers(library).add(austen);
+		emma.eSet(m.bookTitle, "Zen");
 		bookTitles();
 		refreshed.clear();
 		zen.eSet(m.bookAuthor, austen);
+		assertEquals(List.of(), refreshed, "it stays the last");
+		emma.eSet(m.bookAuthor, austen);
+		zen.eSet(m.bookAuthor, null);
 		assertTrue(refreshed.contains(library), "a label change reorders: " + refreshed);
+		assertEquals(List.of("dune", "Zen", "Zen by Writer Austen"), bookTitles());
 	}
 
 	@Test
@@ -172,6 +179,119 @@ class NavigatorTreeTest {
 		assertEquals(List.of("Anna", "dune"), titles(partitions.get(0)));
 		assertEquals(List.of("Emma"), titles(partitions.get(1)));
 		assertEquals(4, books.getValues().size(), "deleting the group still sees every book");
+	}
+
+	/** The titles in each partition of the library's books. */
+	private List<Object> partitioned() {
+		List<Object> all = new ArrayList<>();
+		for (Object node : children(factory.getGroup(library, m.libraryBooks))) {
+			all.add(node instanceof Partition partition ? List.of(partition.getText(partition), titles(partition)) : node);
+		}
+		return all;
+	}
+
+	@Test
+	void aChangeRefreshesOnlyThePartitionsItMovesAnObjectIn() {
+		use(Presentation.empty().label(m.book, "{title}").group(m.libraryBooks, "Books")
+				.partition(m.libraryBooks, PartitionClassifier.byFirstLetter(1)).order(m.libraryBooks, "title"));
+		EObject dawn = m.newBook("Dawn");
+		EObject eden = m.newBook("Eden");
+		m.books(library).addAll(List.of(dawn, eden));
+		assertEquals(List.of(List.of("D", List.of("Dawn", "dune")), List.of("E", List.of("Eden", "Emma")),
+				List.of("Z", List.of("Zen"))), partitioned());
+		List<Partition> partitions = factory.getGroup(library, m.libraryBooks).getPartitions();
+
+		refreshed.clear();
+		dawn.eSet(m.bookTitle, "Dye");
+		assertEquals(List.of(partitions.get(0)), refreshed);
+		refreshed.clear();
+		dawn.eSet(m.bookTitle, "Dying");
+		assertEquals(List.of(), refreshed, "it stays where it is");
+		dawn.eSet(m.bookTitle, "Echo");
+		assertEquals(java.util.Set.of(partitions.get(0), partitions.get(1)), java.util.Set.copyOf(refreshed));
+		refreshed.clear();
+		zen.eSet(m.bookTitle, "Dust");
+		assertEquals(List.of(library), refreshed, "a letter went");
+		assertEquals(List.of(List.of("D", List.of("dune", "Dust")), List.of("E", List.of("Echo", "Eden", "Emma"))),
+				partitioned());
+	}
+
+	@Test
+	void anObjectThatComesOrGoesRefreshesOnlyItsPartition() {
+		use(Presentation.empty().label(m.book, "{title}").group(m.libraryBooks, "Books").partition(m.libraryBooks,
+				PartitionClassifier.byFirstLetter(1)));
+		assertEquals(3, partitioned().size());
+		children(library);
+		List<Partition> partitions = factory.getGroup(library, m.libraryBooks).getPartitions();
+		EObject dawn = m.newBook("Dawn");
+		refreshed.clear();
+		m.books(library).add(dawn);
+		assertEquals(List.of(partitions.get(0)), refreshed);
+		assertEquals(List.of("dune", "Dawn"), titles(partitions.get(0)));
+		refreshed.clear();
+		m.books(library).remove(dawn);
+		assertEquals(List.of(partitions.get(0)), refreshed);
+		refreshed.clear();
+		m.books(library).remove(zen);
+		assertEquals(List.of(library), refreshed, "a letter went");
+		refreshed.clear();
+		m.writers(library).add(m.newWriter("Austen"));
+		assertTrue(refreshed.contains(library), "a list without partitions: " + refreshed);
+	}
+
+	@Test
+	void placingWhatChangedGivesTheSameTreeAsArrangingItAfresh() {
+		java.util.Random random = new java.util.Random(40);
+		for (String order : List.of("title", "label descending")) {
+			for (int size : new int[] { 0, 3 }) {
+				m.books(library).clear();
+				for (int i = 0; i < 40; i++) {
+					m.books(library).add(i % 7 == 0 ? m.newNovel(title(random)) : m.newBook(title(random)));
+				}
+				Presentation presentation = Presentation.empty().label(m.book, "{title}").group(m.libraryBooks, "Books")
+						.order(m.libraryBooks, order).filter(m.book, "Hide Untitled", "no title", true);
+				use(size == 0 ? presentation.partition(m.libraryBooks, PartitionClassifier.byFirstLetter(1))
+						: presentation.partition(m.libraryBooks, size));
+				partitioned();
+				for (int i = 0; i < 60; i++) {
+					for (int changes = random.nextInt(4); changes >= 0; changes--) {
+						m.books(library).get(random.nextInt(m.books(library).size())).eSet(m.bookTitle, title(random));
+					}
+					if (random.nextInt(10) == 0) {
+						m.books(library).add(random.nextInt(m.books(library).size()), m.newBook(title(random)));
+						m.books(library).remove(random.nextInt(m.books(library).size()));
+					}
+					List<Object> placed = partitioned();
+					List<Object> objects = new ArrayList<>(factory.getGroup(library, m.libraryBooks).getPartitions().stream()
+							.flatMap(partition -> partition.getValues().stream()).toList());
+					PresentationAdapterFactory followed = factory;
+					use(presentation);
+					assertEquals(partitioned(), placed, order + " " + i);
+					assertEquals(factory.getGroup(library, m.libraryBooks).getPartitions().stream()
+							.flatMap(partition -> partition.getValues().stream()).toList(), objects,
+							"those with one title stay in the model's order");
+					factory.dispose();
+					factory = followed;
+				}
+				factory.dispose();
+			}
+		}
+	}
+
+	@Test
+	void anObjectsPlaceFollowsWhatGetsAContainerLater() {
+		use(Presentation.empty().label(m.book, "{title}").order(m.libraryBooks, "author.^(Library).name descending"));
+		EObject austen = m.newWriter("Austen");
+		zen.eSet(m.bookAuthor, austen);
+		assertEquals(List.of("Emma", "Zen", "dune"), bookTitles());
+		m.writers(library).add(austen);
+		assertEquals(List.of("Emma", "dune", "Zen"), bookTitles(), "its author is in a library now");
+	}
+
+	/** Few enough that many books share one, and some have none. */
+	private static String title(java.util.Random random) {
+		int letter = random.nextInt(6);
+		return letter == 0 ? "" : "" + (char) ((random.nextBoolean() ? 'A' : 'a') + letter) + random.nextInt(3);
 	}
 
 	@Test

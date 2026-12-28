@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.edit.ui.table;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -238,6 +240,34 @@ class ModelTableTest {
 	static boolean isTables(Object adapter) {
 		String name = adapter.getClass().getName();
 		return name.contains("ModelTable") || name.contains("ModelGrid") || name.contains("ListRows");
+	}
+
+	@Test
+	void theFocusMovesOntoRowsNotDrawnYet() {
+		for (int i = 0; i < 300; i++) {
+			m.books(library).add(m.newBook("Book " + i));
+		}
+		ModelTable table = table();
+		Table control = table.getViewer().getTable();
+		shell.setLayout(new org.eclipse.swt.layout.FillLayout());
+		shell.setSize(600, 200);
+		shell.open();
+		while (shell.getDisplay().readAndDispatch()) {
+			// draws the first rows
+		}
+		assertNull(itemData(control, 299), "made as it is drawn");
+		int drawn = 0;
+		while (itemData(control, drawn) != null) {
+			drawn++;
+		}
+		table.getViewer().editElement(m.books(library).get(drawn - 1), 1);
+		assertTrue(table.getViewer().isCellEditorActive());
+		assertSame(m.books(library).get(drawn), itemData(control, drawn), "Tab finds a row with its object");
+	}
+
+	/** A row's object without having it made. */
+	private static Object itemData(Table table, int row) {
+		return table.getItem(row).getData();
 	}
 
 	@Test

@@ -54,6 +54,16 @@ public interface PartitionClassifier {
 	 */
 	Object classify(Context context, EObject value);
 
+	/**
+	 * Whether a value's partition, and which partitions there are, depend on
+	 * nothing but the values and their labels. If so, they are asked for again
+	 * only when one of those changes. By default they may depend on anything, and
+	 * are asked for each time the list is shown.
+	 */
+	default boolean isByLabel() {
+		return false;
+	}
+
 	/** Returns a partition's label. By default, the key as text. */
 	default String getText(Object partition) {
 		return String.valueOf(partition);
@@ -95,6 +105,11 @@ public interface PartitionClassifier {
 			@Override
 			public Object classify(Context context, EObject value) {
 				return initial(context.getText(value));
+			}
+
+			@Override
+			public boolean isByLabel() {
+				return true;
 			}
 
 			@Override
