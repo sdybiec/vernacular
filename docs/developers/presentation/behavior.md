@@ -44,6 +44,13 @@ DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
 
 `DerivedFeatures.empty().dependsOn(feature, "...")` declares the dependencies in code instead.
 
+### Values that aren't in the model
+
+Some values depend on something outside the model as well, such as today's date: a loan is overdue once its day has passed. Declare what
+such a value reads from the model with `dependsOn` as usual. A desktop application's windows compute every value that has a `dependsOn`
+again when the day changes, and show those that differ. For anything else, call `document.recomputeDerivedFeatures()` when it changes.
+This isn't an edit: the document isn't marked as changed, and there is nothing to undo.
+
 ### What refers to an object
 
 A loan may know its book when the book doesn't know its loans: `Loan.item` has no opposite.

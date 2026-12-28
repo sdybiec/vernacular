@@ -87,7 +87,8 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 			}
 		}
 		return super.hasChildren(object) && !(object instanceof EObject owner
-				&& factory.getPresentation().isHidingEmptyGroups(owner.eClass()) && getChildren(object).isEmpty());
+				&& (factory.getPresentation().isHidingEmptyGroups(owner.eClass()) || FeatureMaps.refersInMap(owner.eClass()))
+				&& getChildren(object).isEmpty());
 	}
 
 	@Override
@@ -108,6 +109,8 @@ class PresentationItemProvider extends ItemProviderDecorator implements IEditing
 		if (!(object instanceof EObject owner)) {
 			return descriptors;
 		}
+		descriptors = descriptors.stream().filter(each -> !(each instanceof CommandParameter parameter
+				&& FeatureMaps.isReferredTo(parameter.getValue()))).toList();
 		if (sibling != null) {
 			descriptors = descriptors.stream().filter(each -> !(each instanceof CommandParameter parameter
 					&& parameter.getEStructuralFeature() instanceof EReference reference && isGrouped(owner, reference)))

@@ -315,6 +315,24 @@ class PresentationGroupsTest {
 	}
 
 	@Test
+	void theUsersLanguageSaysWhetherAnAccentMakesAnotherLetter() {
+		java.util.Locale before = java.util.Locale.getDefault();
+		try {
+			java.util.Locale.setDefault(java.util.Locale.ENGLISH);
+			libraries().partition(m.libraryBooks, PartitionClassifier.byFirstLetter(0));
+			addBooks(library, "Émile", "Emma", "Zadig", "Ångström", "Йога", "Идиот");
+			assertEquals(List.of("A", "E", "Z", "И", "Й"), texts(children(group(library, 1))));
+			assertEquals(List.of("Émile", "Emma"), texts(children(children(group(library, 1)).get(1))));
+
+			java.util.Locale.setDefault(java.util.Locale.forLanguageTag("sv"));
+			libraries().partition(m.libraryBooks, PartitionClassifier.byFirstLetter(0));
+			assertEquals(List.of("E", "Z", "Å", "И", "Й"), texts(children(group(library, 1))), "after Z in Swedish");
+		} finally {
+			java.util.Locale.setDefault(before);
+		}
+	}
+
+	@Test
 	void partitionsWithoutAGroupNodeSitUnderTheOwner() {
 		libraries().ungroup(m.libraryBooks).partition(m.libraryBooks, 2);
 		List<EObject> books = addBooks(library, "A", "B", "C");

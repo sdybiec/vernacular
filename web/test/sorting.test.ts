@@ -9,6 +9,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Column } from "../src/columns.ts";
+import { byFirstLetter } from "../src/presentation.ts";
 import { SORT_DEPTH, SortOrder, type SortedCell } from "../src/sorting.ts";
 
 type Row = Record<string, unknown>;
@@ -65,4 +66,10 @@ test("a column that is no longer shown is passed over", () => {
   const order = new SortOrder();
   order.keys = [{ column: "gone", ascending: true }, { column: "a", ascending: false }];
   assert.deepEqual(sorted(order, [{ a: 1 }, { a: 2 }], "a"), [2, 1]);
+});
+
+test("a letter with an accent is filed under the one without", () => {
+  const letters = byFirstLetter();
+  const filed = (text: string) => letters.classify(null as never, () => text);
+  assert.deepEqual(["Émile", "emma", " Ångström", "Йога", "Идиот", "1984", ""].map(filed), ["E", "E", "A", "Й", "И", "#", "#"]);
 });

@@ -84,6 +84,19 @@ public class DerivedFeatureNotifier extends EContentAdapter {
 		return null;
 	}
 
+	/**
+	 * Gets every derived feature's value again, and notifies those that differ.
+	 * For what they read that isn't in the model, such as today's date.
+	 */
+	public void recompute() {
+		ChangeBatches batches = ChangeBatches.of(root);
+		batches.run(() -> {
+			for (List<Tracker> tracked : new ArrayList<>(trackers.values())) {
+				tracked.forEach(Tracker::changed);
+			}
+		});
+	}
+
 	/** Whether any object's feature is being tracked: for tests. */
 	boolean isTracking() {
 		return !trackers.isEmpty() || dependencies.isWatching();

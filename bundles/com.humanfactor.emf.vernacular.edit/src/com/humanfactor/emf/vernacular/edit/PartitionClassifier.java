@@ -10,8 +10,9 @@
 package com.humanfactor.emf.vernacular.edit;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
-import java.util.TreeSet;
+import java.util.Set;
 import java.util.function.Function;
 
 import org.eclipse.emf.ecore.EObject;
@@ -72,23 +73,25 @@ public interface PartitionClassifier {
 	/**
 	 * A classifier by the first letter of each value's label, in alphabetical
 	 * order, with "#" last for labels that do not start with a letter. Only the
-	 * letters in use are shown, and only once there are more than
+	 * letters in use are shown, a letter with an accent under the one without
+	 * unless the user's language has them as two letters, and only once there are more than
 	 * {@code threshold} values.
 	 */
 	static PartitionClassifier byFirstLetter(int threshold) {
 		if (threshold < 0) {
 			throw new IllegalArgumentException("Threshold must not be negative: " + threshold);
 		}
+		Initials initials = new Initials();
 		return new PartitionClassifier() {
 			@Override
 			public List<?> getPartitions(Context context, List<? extends EObject> values) {
 				if (values.size() <= threshold) {
 					return List.of();
 				}
-				TreeSet<String> letters = new TreeSet<>();
+				Set<String> letters = new HashSet<>();
 				boolean other = false;
 				for (EObject value : values) {
-					String letter = initial(context.getText(value));
+					String letter = initials.of(context.getText(value));
 					if (letter.equals(OTHER)) {
 						other = true;
 					} else {
@@ -96,6 +99,7 @@ public interface PartitionClassifier {
 					}
 				}
 				List<String> partitions = new ArrayList<>(letters);
+				partitions.sort(initials); // only the letters: comparing by language is slow
 				if (other) {
 					partitions.add(OTHER);
 				}
@@ -104,7 +108,7 @@ public interface PartitionClassifier {
 
 			@Override
 			public Object classify(Context context, EObject value) {
-				return initial(context.getText(value));
+				return initials.of(context.getText(value));
 			}
 
 			@Override
@@ -121,15 +125,4 @@ public interface PartitionClassifier {
 
 	/** The key {@link #byFirstLetter} uses for labels that do not start with a letter. */
 	String OTHER = "#";
-
-	private static String initial(String text) {
-		String trimmed = text == null ? "" : text.strip();
-		if (!trimmed.isEmpty()) {
-			int first = trimmed.codePointAt(0);
-			if (Character.isLetter(first)) {
-				return new String(Character.toChars(Character.toUpperCase(first)));
-			}
-		}
-		return OTHER;
-	}
 }

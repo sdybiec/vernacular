@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <extension id="application" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="com.humanfactor.emf.vernacular.examples.athenaeum.app.AthenaeumApplication"/>
+      </application>
+   </extension>
+   <extension point="org.eclipse.ui.perspectives">
+      <perspective
+            id="com.humanfactor.emf.vernacular.examples.athenaeum.perspective"
+            name="Athenaeum"
+            class="com.humanfactor.emf.vernacular.examples.athenaeum.app.AthenaeumPerspective"/>
+   </extension>
+   <extension point="org.eclipse.ui.views">
+      <view
+            id="com.humanfactor.emf.vernacular.examples.athenaeum.navigator"
+            name="Library"
+            class="com.humanfactor.emf.vernacular.examples.athenaeum.app.AthenaeumNavigator"/>
+   </extension>
+</plugin>

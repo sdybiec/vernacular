@@ -52,18 +52,27 @@ export interface PartitionClassifier {
 /** The text of a value with no letter to go by. */
 export const OTHER = "#";
 
-/** A classifier by the first letter of each value's label, once there are more than `threshold` values. */
+/**
+ * A classifier by the first letter of each value's label, once there are more than `threshold` values. A letter with an
+ * accent goes under the one without, unless the user's language has them as two letters.
+ */
 export function byFirstLetter(threshold = 0): PartitionClassifier {
   if (threshold < 0) {
     throw new Error(`Threshold must not be negative: ${threshold}`);
   }
   const letters = new Map<number, string>();
+  const base = new Intl.Collator(undefined, { sensitivity: "base" });
+  const filedAs = (character: string) => {
+    const letter = character.toUpperCase();
+    const plain = String.fromCodePoint(letter.normalize("NFD").codePointAt(0)!);
+    return base.compare(letter, plain) === 0 ? plain : letter;
+  };
   const initial = (text: string) => {
     const first = text.trimStart().codePointAt(0) ?? 0;
     let letter = letters.get(first);
     if (letter === undefined) {
       const character = String.fromCodePoint(first);
-      letters.set(first, (letter = /\p{L}/u.test(character) ? character.toUpperCase() : OTHER));
+      letters.set(first, (letter = /\p{L}/u.test(character) ? filedAs(character) : OTHER));
     }
     return letter;
   };

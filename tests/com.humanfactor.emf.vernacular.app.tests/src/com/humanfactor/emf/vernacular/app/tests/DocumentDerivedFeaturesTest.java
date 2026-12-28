@@ -194,6 +194,35 @@ class DocumentDerivedFeaturesTest {
 		assertEquals("Changed", ann.eGet(m.personLast));
 	}
 
+	/** As a loan does that is overdue once its day has passed. */
+	@Test
+	void valuesFromOutsideTheModelAreNotifiedWhenAskedFor() {
+		int[] year = { 2026 };
+		document.recomputeDerivedFeatures(); // with nothing open
+		document.setBehavior(Behavior.create().derived(m.personInitials,
+				p -> initial(p.eGet(m.personFirst)) + year[0], "first"));
+		EObject team = m.newTeam("Crew");
+		EObject ann = m.newPerson("Ann", "Lee", 30);
+		m.members(team).add(ann);
+		ok(document.createNew(file("crew.team"), team));
+		ok(document.save());
+		List<String> changes = new ArrayList<>();
+		ann.eAdapters().add(new AdapterImpl() {
+			@Override
+			public void notifyChanged(Notification notification) {
+				if (!notification.isTouch()) {
+					changes.add(notification.getOldStringValue() + " -> " + notification.getNewStringValue());
+				}
+			}
+		});
+		document.recomputeDerivedFeatures();
+		assertEquals(List.of(), changes, "nothing differs");
+		year[0] = 2027;
+		document.recomputeDerivedFeatures();
+		assertEquals(List.of("A2026 -> A2027"), changes);
+		org.junit.jupiter.api.Assertions.assertFalse(document.isDirty(), "it isn't a change to the model");
+	}
+
 	private static String initial(Object name) {
 		return name instanceof String text && !text.isEmpty() ? text.substring(0, 1) : "";
 	}

@@ -4,4 +4,78 @@
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/athenaeum/people" modelVersion="1.0.0">
   <language name="Person" label="{lastName}[, {firstName}]"/>
+  <language name="Borrower" label="{lastName}[, {firstName}]" tooltip="Card {cardNumber}[, {profession}][, since {joined}]">
+    <features name="joined" displayName="Member since"/>
+  </language>
+  <language name="Employee" label="{lastName}[, {firstName}][&lt;qualifier>, {jobTitle}&lt;/qualifier>]"
+      tooltip="{jobTitle}[, since {hired}]">
+    <features name="hired" displayName="Employed since"/>
+  </language>
+  <icons name="Borrower" image="icons/Borrower.svg">
+    <decorators condition="blocked" image="icons/blocked.svg" corner="bottomRight">
+      <icon>
+        <shape fill="red"/>
+        <figure figure="fontawesome/ban" scale="1.2"/>
+      </icon>
+    </decorators>
+    <icon margin="4.0">
+      <shape fill="purple" tint="-0.3"/>
+      <figure figure="fontawesome/user"/>
+    </icon>
+  </icons>
+  <icons name="Employee" image="icons/Employee.svg">
+    <icon margin="4.0">
+      <shape fill="purple" tint="0.35"/>
+      <figure figure="fontawesome/briefcase"/>
+    </icon>
+  </icons>
+  <forms name="Employee">
+    <wizard>
+      <features>firstName</features>
+      <features>lastName</features>
+      <sections title="Work" columns="2">
+        <fields feature="jobTitle"/>
+        <fields feature="hired"/>
+        <fields feature="manager"/>
+      </sections>
+    </wizard>
+  </forms>
+  <forms name="Borrower">
+    <wizard>
+      <features>firstName</features>
+      <features>lastName</features>
+      <features>profession</features>
+      <sections title="Card" columns="2">
+        <fields feature="cardNumber"/>
+        <fields feature="joined"/>
+      </sections>
+    </wizard>
+    <form>
+      <features>firstName</features>
+      <features>lastName</features>
+      <features>profession</features>
+      <sections title="Card" columns="2">
+        <fields feature="cardNumber"/>
+        <fields feature="joined"/>
+        <fields feature="blocked"/>
+      </sections>
+    </form>
+  </forms>
+  <tables name="Employee">
+    <columns xsi:type="vernacular:LabelColumn" width="220"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="jobTitle" width="160"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="hired" width="120"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="manager" width="200"/>
+  </tables>
+  <tables name="Borrower">
+    <columns xsi:type="vernacular:LabelColumn" width="220"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="cardNumber" width="120"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="profession" width="140"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="joined" width="120"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="blocked" width="80"/>
+  </tables>
+  <actions name="Borrower">
+    <actions label="Block" values="blocked = true" condition="not blocked"/>
+    <actions label="Unblock" values="blocked = false" condition="blocked"/>
+  </actions>
 </vernacular:VernacularModel>

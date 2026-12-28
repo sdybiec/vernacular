@@ -111,6 +111,60 @@
       </sections>
     </form>
   </forms>
+  <forms name="FeatureLanguage">
+    <form title="Feature">
+      <sections>
+        <fields feature="target" label="Feature"/>
+        <fields feature="displayName"/>
+        <fields feature="description" widget="multiLine"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="ClassIcons">
+    <form title="Class">
+      <sections>
+        <fields feature="target" label="Class"/>
+        <fields feature="image"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="FeatureIcons">
+    <form title="Feature">
+      <sections>
+        <fields feature="target" label="Feature"/>
+        <fields feature="image"/>
+        <fields feature="partitionImage"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="ClassNavigation">
+    <form title="Class">
+      <sections>
+        <fields feature="target" label="Class"/>
+        <fields feature="hidden"/>
+        <fields feature="groupReferences"/>
+        <fields feature="hideEmptyGroups"/>
+        <fields feature="showRoot"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="FeatureNavigation">
+    <form title="Feature">
+      <sections>
+        <fields feature="target" label="Feature"/>
+        <fields feature="order"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="FeatureForms">
+    <form title="Feature">
+      <sections>
+        <fields feature="target" label="Feature"/>
+        <fields feature="editor"/>
+        <fields feature="readOnlyWhen" label="Read-only when"/>
+      </sections>
+    </form>
+  </forms>
   <forms name="EnumLanguage">
     <wizard title="Enumeration">
       <features>target</features>

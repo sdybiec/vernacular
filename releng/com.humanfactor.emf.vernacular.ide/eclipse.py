@@ -25,7 +25,7 @@ It generates, and checks are up to date:
   on GitHub Pages, since Maven takes Bindery from a local build the IDE can't see;
 - a launch configuration in each test bundle, running its tests as JUnit plug-in tests as Tycho does, and,
   where the Maven build runs a bundle's tests again in transactional domains, a second one doing the same;
-- Librarian.launch in the Librarian example, running it as an Eclipse application.
+- Librarian.launch and Athenaeum.launch in the examples, running each as an Eclipse application.
 
 It also checks that Vernacular.setup's target platform task names vernacular-ide.target's target.
 """
@@ -39,7 +39,10 @@ IDE = Path("releng/com.humanfactor.emf.vernacular.ide")
 BUILD_TARGET = Path("releng/com.humanfactor.emf.vernacular.target/com.humanfactor.emf.vernacular.target.target")
 IDE_TARGET = IDE / "vernacular-ide.target"
 SETUP = IDE / "Vernacular.setup"
-LIBRARIAN = "com.humanfactor.emf.vernacular.examples.library"
+APPLICATIONS = {
+    "com.humanfactor.emf.vernacular.examples.library": "Librarian",
+    "com.humanfactor.emf.vernacular.examples.athenaeum": "Athenaeum",
+}
 TRANSACTION = "com.humanfactor.emf.vernacular.transaction"
 
 JRE = "org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"
@@ -296,9 +299,9 @@ def test_settings(module: Path) -> dict[str, str]:
     return settings
 
 
-def librarian_launch() -> str:
-    attributes = common_attributes("Librarian", "runtime") + bundles_attributes(False) + [
-        attribute("string", "application", f"{LIBRARIAN}.application"),
+def application_launch(bundle: str) -> str:
+    attributes = common_attributes(APPLICATIONS[bundle], "runtime") + bundles_attributes(False) + [
+        attribute("string", "application", f"{bundle}.application"),
         attribute("boolean", "clearws", False),
         attribute("string", "org.eclipse.jdt.launching.VM_ARGUMENTS", ""),
     ]
@@ -313,8 +316,8 @@ def generated(root: Path) -> dict[Path, str]:
             files[module / f"{module.name}.launch"] = test_launch(module.name, settings, False)
             if settings["transactional"] == "true":
                 files[module / f"{module.name} (transactional).launch"] = test_launch(module.name, settings, True)
-        if module.name == LIBRARIAN:
-            files[module / "Librarian.launch"] = librarian_launch()
+        if module.name in APPLICATIONS:
+            files[module / f"{APPLICATIONS[module.name]}.launch"] = application_launch(module.name)
     return files
 
 

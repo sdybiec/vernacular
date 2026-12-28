@@ -26,8 +26,8 @@ see. Bindery projects imported into the workspace take precedence over the targe
 
 Each test bundle has a launch configuration of its own name, under **Run > Run Configurations > JUnit
 Plug-in Test**, that runs its tests as `mvn verify` does; the bundles whose tests the build runs again
-in transactional domains also have a `(transactional)` one. `Librarian.launch`, in the Librarian
-example, runs Librarian as an Eclipse application.
+in transactional domains also have a `(transactional)` one. `Librarian.launch` and
+`Athenaeum.launch`, in the examples, run each as an Eclipse application.
 
 `releng/com.humanfactor.emf.vernacular.ide/eclipse.py` keeps all this in step with the Maven build, and
 CI runs it. It checks that every module has the project files Eclipse imports, with the source folders
