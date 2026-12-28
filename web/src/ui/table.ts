@@ -131,8 +131,9 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
   }
 
   /**
-   * Shows other rows under another caption, with some selected, as setting {@link rows}, {@link caption} and
-   * {@link selection} does one after another, but drawing once.
+   * Shows other rows under another caption, with some selected, as setting {@link TableElement.rows | rows},
+   * {@link TableElement.caption | caption} and {@link TableElement.selection | selection} does one after another,
+   * but drawing once.
    */
   show(rows: readonly EObject[], caption: string, selection: readonly EObject[] = this.selection): void {
     this.#holding = true;
