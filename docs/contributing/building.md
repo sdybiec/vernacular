@@ -25,7 +25,8 @@ mvn verify -Dvernacular.updateSnapshots=true
 
 The Java code in `com.humanfactor.emf.vernacular.model` and `com.humanfactor.emf.vernacular.model.edit` is generated from
 `bundles/com.humanfactor.emf.vernacular.model/model/vernacular.genmodel`, and the `design` packages of
-`com.humanfactor.emf.vernacular.workbench` from its `model/workbench.genmodel`. After changing either Ecore file,
+`com.humanfactor.emf.vernacular.workbench` from its `model/workbench.genmodel`. That of the Athenaeum example is generated from its
+`model/athenaeum.genmodel`. After changing an Ecore file,
 reload its GenModel in Eclipse (Reload in its editor) and regenerate the code,
 in Eclipse or with [ModelForge](https://github.com/sdybiec/ModelForge), which runs EMF's
 generator in plain Maven:
@@ -152,3 +153,4 @@ releng/browser-check/check.sh
 | `tests/com.humanfactor.emf.vernacular.workbench.tests` | The application as a domain: what it shows, Customize, its icons and palette, and large models |
 | `tests/com.humanfactor.emf.vernacular.workbench.ui.tests` | The model file editor on Librarian's file in a workspace: editing, saving, and files and models that change, move or can't be read; the preview, the icon designer, the palette and the icon library |
 | `tests/com.humanfactor.emf.vernacular.examples.library.tests` | Librarian, driven inside its own workbench |
+| `tests/com.humanfactor.emf.vernacular.examples.athenaeum.tests` | The Athenaeum example's model, and the script that makes its data, which needs Python 3 |

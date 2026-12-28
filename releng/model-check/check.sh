@@ -9,7 +9,7 @@
 #
 # Checks that the code generated from Vernacular's own GenModels is up to date: vernacular.genmodel, for
 # com.humanfactor.emf.vernacular.model and com.humanfactor.emf.vernacular.model.edit, and workbench.genmodel, for
-# com.humanfactor.emf.vernacular.workbench. Regenerates them with ModelForge (EMF's generator in plain Maven,
+# com.humanfactor.emf.vernacular.workbench, and athenaeum.genmodel, for the example of that name. Regenerates them with ModelForge (EMF's generator in plain Maven,
 # no Eclipse needed) over copies of the bundles, and fails if anything differs from what is checked in. JMerge keeps methods marked @generated NOT, and EMF leaves an
 # existing MANIFEST.MF and build.properties alone, so only generated code is compared.
 #
@@ -21,7 +21,14 @@ set -euo pipefail
 root=$(pwd)
 check="$root/releng/model-check"
 bundles=(com.humanfactor.emf.vernacular.model com.humanfactor.emf.vernacular.model.edit
-	com.humanfactor.emf.vernacular.workbench)
+	com.humanfactor.emf.vernacular.workbench com.humanfactor.emf.vernacular.examples.athenaeum.model)
+# Where a bundle is: an example's model is in examples/.
+folder() {
+	case "$1" in
+		*.examples.*) echo "$root/examples/$1" ;;
+		*) echo "$root/bundles/$1" ;;
+	esac
+}
 # What EMF writes for each bundle, besides the code in src/.
 files=(plugin.xml plugin.properties build.properties META-INF icons)
 
@@ -37,15 +44,19 @@ python3 -I "$check/genmodel-in-step.py" "$model/vernacular.genmodel" "$model/ver
 workbench="$root/bundles/com.humanfactor.emf.vernacular.workbench/model"
 python3 -I "$check/genmodel-in-step.py" "$workbench/workbench.genmodel" "$workbench/workbench.ecore"
 python3 -I "$check/genmodel-in-step.py" "$workbench/workbench.genmodel" "$workbench/rules.ecore"
+athenaeum="$(folder com.humanfactor.emf.vernacular.examples.athenaeum.model)/model"
+for package in athenaeum catalog people circulation; do
+	python3 -I "$check/genmodel-in-step.py" "$athenaeum/athenaeum.genmodel" "$athenaeum/$package.ecore"
+done
 
 rm -rf "$check/target"
 for bundle in "${bundles[@]}"; do
 	copy="$check/target/$bundle"
 	mkdir -p "$copy"
-	cp -r "$root/bundles/$bundle/src/." "$copy/"
+	cp -r "$(folder "$bundle")/src/." "$copy/"
 	for file in "${files[@]}"; do
-		if [ -e "$root/bundles/$bundle/$file" ]; then
-			cp -r "$root/bundles/$bundle/$file" "$copy/"
+		if [ -e "$(folder "$bundle")/$file" ]; then
+			cp -r "$(folder "$bundle")/$file" "$copy/"
 		fi
 	done
 done
@@ -64,15 +75,15 @@ for bundle in "${bundles[@]}"; do
 		fi
 	done
 	if $update; then
-		rm -rf "$root/bundles/$bundle/src"
-		cp -r "$copy" "$root/bundles/$bundle/src"
-		cp -r "$plugin/." "$root/bundles/$bundle/"
+		rm -rf "$(folder "$bundle")/src"
+		cp -r "$copy" "$(folder "$bundle")/src"
+		cp -r "$plugin/." "$(folder "$bundle")/"
 		continue
 	fi
-	diff -r "$copy" "$root/bundles/$bundle/src" || status=1
+	diff -r "$copy" "$(folder "$bundle")/src" || status=1
 	for file in "${files[@]}"; do
 		if [ -e "$plugin/$file" ]; then
-			diff -r "$plugin/$file" "$root/bundles/$bundle/$file" || status=1
+			diff -r "$plugin/$file" "$(folder "$bundle")/$file" || status=1
 		fi
 	done
 done
