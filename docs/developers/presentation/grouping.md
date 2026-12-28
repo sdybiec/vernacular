@@ -57,7 +57,8 @@ presentation.classifier("decade", new PartitionClassifier() {
 ```
 
 `PartitionClassifier.byFirstLetter(n)` is built in. It is registered as
-`classifier:firstLetter`, and its partitions use the labels the tree shows.
+`classifier:firstLetter`, and its partitions use the labels the tree shows. A letter with an accent goes under the one without, unless the
+user's language has them as two letters: "Émile" is under E, and "Ångström" is under A in English and after Z in Swedish.
 
 With thousands of values, a change moves only the rows it affects, if the classifier's answers depend on nothing but the
 values' labels. A classifier of your own that is like that says so by returning `true` from `isByLabel()`; any other is asked about every value again after

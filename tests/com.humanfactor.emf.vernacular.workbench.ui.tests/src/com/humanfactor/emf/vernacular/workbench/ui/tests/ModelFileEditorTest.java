@@ -27,6 +27,7 @@ import org.eclipse.core.resources.IResource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EObject;
@@ -391,8 +392,12 @@ class ModelFileEditorTest extends EditorTestCase {
 	}
 
 	@Test
-	void formsWithPickersHideNoSetting() {
-		for (EClass eClass : List.of(P.getNavigatorTab(), P.getWizardPage(), P.getNodeSettings(), P.getEdgeSettings())) {
+	void formsHideNoSetting() {
+		List<String> hidden = new ArrayList<>();
+		for (EClassifier classifier : P.getEClassifiers()) {
+			if (!(classifier instanceof EClass eClass) || eClass.isAbstract()) {
+				continue;
+			}
 			EObject settings = EcoreUtil.create(eClass);
 			ObjectForm fields = ObjectForm.of(settings, document.getEditingDomain(), Initialization.fromAnnotations(),
 					document.getLabelAdapterFactory());
@@ -401,10 +406,13 @@ class ModelFileEditorTest extends EditorTestCase {
 						&& fields.getField(reference) != null
 						&& Behavior.storedIn(settings, reference).contains(feature));
 				boolean child = feature instanceof EReference reference && reference.isContainment();
-				assertTrue(child || picked || feature.isDerived() || fields.getField(feature) != null,
-						eClass.getName() + "." + feature.getName());
+				if (!child && !picked && !feature.isDerived() && fields.getField(feature) == null) {
+					hidden.add(eClass.getName() + "." + feature.getName());
+				}
 			}
 			fields.dispose();
 		}
+		assertEquals(List.of(), hidden);
 	}
+
 }

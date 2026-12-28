@@ -3,14 +3,123 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/athenaeum/catalog" modelVersion="1.0.0">
-  <language name="Work" label="{title}[ by {writer}]"/>
-  <language name="Writer" label="{lastName}[, {firstName}]"/>
-  <language name="ReadingList" label="{title}"/>
+  <language name="Work" label="{title}[ &lt;qualifier>by {writer}&lt;/qualifier>]" tooltip="{title}[ by {writer}][, {year}] ({category})"/>
+  <language name="Writer" label="{lastName}[, {firstName}]" tooltip="{firstName} {lastName}, {workCount} works"/>
+  <language name="ReadingList" label="{title}" tooltip="{books#} books, {recordings#} recordings[, compiled by {compiler}]"/>
+  <enums name="Category">
+    <literals name="ScienceFiction" displayName="Science fiction"/>
+  </enums>
+  <icons name="Work">
+    <decorators condition="referenceOnly" image="icons/reference-only.svg" corner="bottomRight">
+      <icon>
+        <shape fill="gray"/>
+        <figure figure="fontawesome/lock" scale="1.2"/>
+      </icon>
+    </decorators>
+  </icons>
+  <icons name="Book" image="icons/Book.svg">
+    <icon margin="4.0">
+      <shape kind="hexagon" fill="orange"/>
+      <figure figure="fontawesome/book"/>
+    </icon>
+  </icons>
+  <icons name="Recording" image="icons/Recording.svg">
+    <icon margin="4.0">
+      <shape kind="hexagon" fill="orange" tint="0.35"/>
+      <figure figure="fontawesome/music"/>
+    </icon>
+  </icons>
+  <icons name="Writer" image="icons/Writer.svg">
+    <icon margin="4.0">
+      <shape fill="purple"/>
+      <figure figure="fontawesome/pencil"/>
+    </icon>
+  </icons>
+  <icons name="ReadingList" image="icons/ReadingList.svg">
+    <icon margin="4.0">
+      <shape fill="pink"/>
+      <figure figure="fontawesome/list-ol"/>
+    </icon>
+  </icons>
+  <forms name="Book">
+    <wizard>
+      <features>title</features>
+      <features>writer</features>
+      <sections title="Details" columns="2">
+        <fields feature="category"/>
+        <fields feature="year"/>
+        <fields feature="pages"/>
+        <fields feature="referenceOnly"/>
+      </sections>
+    </wizard>
+  </forms>
+  <forms name="Recording">
+    <wizard>
+      <features>title</features>
+      <features>writer</features>
+      <sections title="Details" columns="2">
+        <fields feature="category"/>
+        <fields feature="year"/>
+        <fields feature="medium"/>
+        <fields feature="minutes"/>
+        <fields feature="referenceOnly"/>
+      </sections>
+    </wizard>
+  </forms>
+  <forms name="Writer">
+    <wizard>
+      <features>firstName</features>
+      <features>lastName</features>
+      <sections title="Life" columns="2">
+        <fields feature="born"/>
+        <fields feature="died"/>
+      </sections>
+    </wizard>
+    <form>
+      <features>firstName</features>
+      <features>lastName</features>
+      <sections title="Life" columns="2">
+        <fields feature="born"/>
+        <fields feature="died"/>
+        <fields feature="workCount"/>
+      </sections>
+    </form>
+  </forms>
+  <forms name="ReadingList">
+    <wizard>
+      <features>title</features>
+      <features>compiler</features>
+    </wizard>
+    <form>
+      <features>title</features>
+      <features>compiler</features>
+      <features>books</features>
+      <features>recordings</features>
+    </form>
+  </forms>
   <tables name="Book">
-    <columns xsi:type="vernacular:FeatureColumn" feature="title"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="writer"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="year"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="category"/>
-    <columns xsi:type="vernacular:FeatureColumn" feature="pages"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="title" width="260"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="writer" width="200"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="year" width="70" alignment="right"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="category" width="130"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="pages" width="70" alignment="right"/>
+  </tables>
+  <tables name="Recording">
+    <columns xsi:type="vernacular:FeatureColumn" feature="title" width="260"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="writer" width="200"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="year" width="70" alignment="right"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="category" width="130"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="minutes" width="80" alignment="right"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="medium" width="90"/>
+  </tables>
+  <tables name="Writer">
+    <columns xsi:type="vernacular:LabelColumn" width="220"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="born" width="70" alignment="right"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="died" width="70" alignment="right"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="workCount" width="80" alignment="right"/>
+  </tables>
+  <tables name="ReadingList">
+    <columns xsi:type="vernacular:FeatureColumn" feature="title" width="260"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="compiler" width="240"/>
   </tables>
 </vernacular:VernacularModel>

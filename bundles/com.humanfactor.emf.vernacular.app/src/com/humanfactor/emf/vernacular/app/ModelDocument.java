@@ -634,6 +634,24 @@ public class ModelDocument {
 	}
 
 	/**
+	 * Gets the values of the model's derived features again, and notifies those
+	 * that differ. Changes to the model do that by themselves; this is for what
+	 * the values read elsewhere, such as today's date. An application's windows
+	 * do it when the day changes.
+	 */
+	public void recomputeDerivedFeatures() {
+		if (derivedFeatureNotifier != null) {
+			// Not an edit, but a transactional domain accepts no notification without a transaction.
+			Runnable allowed = domains.allowChanges(domain);
+			try {
+				derivedFeatureNotifier.recompute();
+			} finally {
+				allowed.run();
+			}
+		}
+	}
+
+	/**
 	 * Sets the behavior written in code, such as derived values and
 	 * operations, and installs it for the root's package. Each model opened
 	 * from then on also notifies changes to the derived values it registered

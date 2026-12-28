@@ -114,17 +114,20 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 		return tab.showsRoot() && element != null && element == root;
 	}
 
-	/** What the tab shows of the root. */
+	/** What the tab shows of the root: its references' values and groups, in the order the tab lists them. */
 	private Object[] contents(Object input) {
 		if (!(input instanceof EObject)) {
 			return new Object[0];
 		}
-		List<Object> shown = new ArrayList<>();
+		List<List<Object>> byReference = new ArrayList<>();
+		tab.references().forEach(reference -> byReference.add(new ArrayList<>()));
 		for (Object child : super.getChildren(input)) {
-			if (inTab(input, child)) {
-				shown.add(child);
+			int place = placeInTab(input, child);
+			if (place >= 0) {
+				byReference.get(place).add(child);
 			}
 		}
+		List<Object> shown = byReference.stream().flatMap(List::stream).toList();
 		if (shown.size() == 1 && tab.references().size() == 1 && shown.get(0) instanceof FeatureGroup group) {
 			return super.getChildren(group);
 		}
@@ -145,18 +148,23 @@ public class TabContentProvider extends AdapterFactoryContentProvider {
 		return treeParent.apply(element, parent);
 	}
 
-	/** Whether a child of the root belongs in this tab. */
-	private boolean inTab(Object input, Object child) {
+	/** Which of the tab's references a child of the root belongs to, or -1 if it isn't in this tab. */
+	private int placeInTab(Object input, Object child) {
 		Object value = AdapterFactoryEditingDomain.unwrap(child);
-		EReference reference = null;
+		EReference reference;
 		if (value instanceof FeatureGroup group) {
 			reference = group.getReference();
 		} else if (value instanceof Partition partition) {
 			reference = partition.getGroup().getReference();
 		} else {
-			return tab.references().stream().anyMatch(shown -> holds((EObject) input, shown, value));
+			for (int i = 0; i < tab.references().size(); i++) {
+				if (holds((EObject) input, tab.references().get(i), value)) {
+					return i;
+				}
+			}
+			return -1;
 		}
-		return reference != null && tab.references().contains(reference);
+		return tab.references().indexOf(reference);
 	}
 
 	/** Whether an object's reference has a value: contains it, or for a reference that contains nothing, refers to it. */

@@ -9,11 +9,17 @@
  */
 package com.humanfactor.emf.vernacular.edit.ui;
 
+import java.util.Arrays;
+
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.emf.edit.ui.provider.DelegatingStyledCellLabelProvider;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ColumnViewerToolTipSupport;
+import org.eclipse.jface.viewers.StyledString;
+import org.eclipse.jface.viewers.ViewerCell;
+import org.eclipse.swt.custom.StyleRange;
+import org.eclipse.swt.graphics.Color;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 
 /**
@@ -55,6 +61,40 @@ public class ModelLabelProvider extends DelegatingStyledCellLabelProvider {
 	/** The plain label provider underneath, for code that needs EMF's own type. */
 	public AdapterFactoryLabelProvider getAdapterFactoryLabelProvider() {
 		return labels;
+	}
+
+	/**
+	 * Sets only the colors that changed. Where a tree has thousands of rows open
+	 * below the one updated, GTK may measure all of them for each color set, even
+	 * one that the row has already.
+	 */
+	@Override
+	public void update(ViewerCell cell) {
+		Object element = cell.getElement();
+		StyledString label = getStyledText(element);
+		StyleRange[] styles = isOwnerDrawEnabled() ? label.getStyleRanges() : null;
+		if (!Arrays.equals(cell.getStyleRanges(), styles)) {
+			cell.setStyleRanges(styles);
+			if (cell.getText().equals(label.getString())) {
+				cell.setText(""); // so that setting the text draws it with its new styles
+			}
+		}
+		cell.setText(label.getString());
+		cell.setImage(getImage(element));
+		cell.setFont(getFont(element));
+		Color foreground = getForeground(element);
+		if (!isShown(foreground, cell.getForeground(), cell.getControl().getForeground())) {
+			cell.setForeground(foreground);
+		}
+		Color background = getBackground(element);
+		if (!isShown(background, cell.getBackground(), cell.getControl().getBackground())) {
+			cell.setBackground(background);
+		}
+	}
+
+	/** Whether a row has a color already, {@code null} meaning its viewer's own. */
+	private static boolean isShown(Color color, Color shown, Color usual) {
+		return (color != null ? color : usual).equals(shown);
 	}
 
 	@Override

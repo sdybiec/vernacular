@@ -4,6 +4,66 @@
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/athenaeum" modelVersion="1.0.0">
   <language name="Library" label="{name}"/>
+  <icons name="Library" image="icons/Library.svg">
+    <icon margin="4.0">
+      <shape kind="pentagon" fill="teal"/>
+      <figure figure="fontawesome/bank"/>
+    </icon>
+    <features name="books" image="icons/Library-books.svg" partitionImage="icons/Library-books-partition.svg">
+      <icon generated="true">
+        <shape kind="square" fill="orange"/>
+        <figure figure="fontawesome/book"/>
+      </icon>
+      <partitionIcon generated="true">
+        <shape kind="square" fill="orange" tint="0.5"/>
+        <figure figure="fontawesome/book"/>
+      </partitionIcon>
+    </features>
+    <features name="recordings" image="icons/Library-recordings.svg">
+      <icon generated="true">
+        <shape kind="square" fill="orange" tint="0.35"/>
+        <figure figure="fontawesome/music"/>
+      </icon>
+    </features>
+    <features name="writers" image="icons/Library-writers.svg" partitionImage="icons/Library-writers-partition.svg">
+      <icon generated="true">
+        <shape kind="square" fill="purple"/>
+        <figure figure="fontawesome/pencil"/>
+      </icon>
+      <partitionIcon generated="true">
+        <shape kind="square" fill="purple" tint="0.5"/>
+        <figure figure="fontawesome/pencil"/>
+      </partitionIcon>
+    </features>
+    <features name="readingLists" image="icons/Library-readingLists.svg">
+      <icon generated="true">
+        <shape kind="square" fill="pink"/>
+        <figure figure="fontawesome/list-ol"/>
+      </icon>
+    </features>
+    <features name="employees" image="icons/Library-employees.svg">
+      <icon generated="true">
+        <shape kind="square" fill="purple" tint="0.35"/>
+        <figure figure="fontawesome/briefcase"/>
+      </icon>
+    </features>
+    <features name="borrowers" image="icons/Library-borrowers.svg" partitionImage="icons/Library-borrowers-partition.svg">
+      <icon generated="true">
+        <shape kind="square" fill="purple" tint="-0.3"/>
+        <figure figure="fontawesome/user"/>
+      </icon>
+      <partitionIcon generated="true">
+        <shape kind="square" fill="purple" tint="0.2"/>
+        <figure figure="fontawesome/user"/>
+      </partitionIcon>
+    </features>
+    <features name="branches" image="icons/Library-branches.svg">
+      <icon generated="true">
+        <shape kind="square" fill="green"/>
+        <figure figure="fontawesome/building"/>
+      </icon>
+    </features>
+  </icons>
   <navigation name="Library">
     <tabs title="Catalog">
       <references>books</references>
@@ -24,5 +84,29 @@
     <features name="writers" order="lastName">
       <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
     </features>
+    <features name="recordings" order="title"/>
+    <features name="readingLists" order="title"/>
+    <features name="borrowers" order="lastName">
+      <partitioning xsi:type="vernacular:ClassifiedPartitions" classifier="firstLetter"/>
+    </features>
+    <features name="employees" order="lastName"/>
+    <features name="branches" order="name"/>
   </navigation>
+  <diagrams name="Library">
+    <diagrams name="Staff">
+      <nodes path="employees"/>
+      <edges source="Employee" reference="manager"/>
+    </diagrams>
+  </diagrams>
+  <palette>
+    <colors name="teal" value="#1b9e77"/>
+    <colors name="orange" value="#d95f02"/>
+    <colors name="purple" value="#7570b3"/>
+    <colors name="pink" value="#e7298a"/>
+    <colors name="green" value="#66a61e"/>
+    <colors name="yellow" value="#e6ab02"/>
+    <colors name="brown" value="#a6761d"/>
+    <colors name="red" value="#b42318"/>
+    <colors name="gray" value="#666666"/>
+  </palette>
 </vernacular:VernacularModel>

@@ -3,7 +3,126 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/athenaeum/circulation" modelVersion="1.0.0">
-  <language name="Branch" label="{name}"/>
-  <language name="Copy" label="{barcode}[ {work}]"/>
-  <language name="Loan" label="{copy}[ to {borrower}]"/>
+  <language name="Branch" label="{name}" tooltip="{address}[, managed by {manager}]"/>
+  <language name="Copy" label="{work}[ &lt;qualifier>{barcode}&lt;/qualifier>]"/>
+  <language name="Loan" label="{copy.work.title}[ &lt;qualifier>to {borrower}&lt;/qualifier>]" tooltip="Borrowed {borrowed}, due {due}[, returned {returned}]"/>
+  <icons name="Loan" image="icons/Loan.svg">
+    <decorators condition="overdue" image="icons/overdue.svg" corner="bottomRight">
+      <icon>
+        <shape fill="red"/>
+        <figure figure="fontawesome/clock-o" scale="1.2"/>
+      </icon>
+    </decorators>
+    <icon margin="4.0">
+      <shape fill="brown"/>
+      <figure figure="fontawesome/exchange"/>
+    </icon>
+  </icons>
+  <icons name="Copy" image="icons/Copy.svg">
+    <decorators condition="onLoan" image="icons/on-loan.svg" corner="bottomRight">
+      <icon>
+        <shape fill="teal"/>
+        <figure figure="fontawesome/sign-out" scale="1.2"/>
+      </icon>
+    </decorators>
+    <icon margin="4.0">
+      <shape fill="yellow"/>
+      <figure figure="fontawesome/barcode"/>
+    </icon>
+  </icons>
+  <icons name="Branch" image="icons/Branch.svg">
+    <decorators condition="any loans: overdue" image="icons/overdue.svg" corner="bottomRight">
+      <icon>
+        <shape fill="red"/>
+        <figure figure="fontawesome/clock-o" scale="1.2"/>
+      </icon>
+    </decorators>
+    <icon margin="4.0">
+      <shape kind="pentagon" fill="green"/>
+      <figure figure="fontawesome/building"/>
+    </icon>
+    <features name="copies" image="icons/Branch-copies.svg">
+      <icon generated="true">
+        <shape kind="square" fill="yellow"/>
+        <figure figure="fontawesome/barcode"/>
+      </icon>
+    </features>
+    <features name="loans" image="icons/Branch-loans.svg">
+      <icon generated="true">
+        <shape kind="square" fill="brown"/>
+        <figure figure="fontawesome/exchange"/>
+      </icon>
+    </features>
+  </icons>
+  <navigation name="Loan">
+    <filters name="Hide Returned Loans" condition="returned"/>
+  </navigation>
+  <forms name="Branch">
+    <wizard>
+      <features>name</features>
+      <features>address</features>
+      <features>manager</features>
+    </wizard>
+    <form>
+      <features>name</features>
+      <features>address</features>
+      <features>manager</features>
+      <features>staff</features>
+    </form>
+  </forms>
+  <forms name="Copy">
+    <wizard>
+      <features>work</features>
+      <features>barcode</features>
+      <features>condition</features>
+    </wizard>
+    <form>
+      <features>work</features>
+      <features>barcode</features>
+      <features>condition</features>
+      <features>onLoan</features>
+    </form>
+  </forms>
+  <forms name="Loan">
+    <wizard>
+      <features>copy</features>
+      <features>borrower</features>
+      <sections title="Days" columns="2">
+        <fields feature="borrowed"/>
+        <fields feature="due"/>
+      </sections>
+    </wizard>
+    <form>
+      <features>copy</features>
+      <features>borrower</features>
+      <sections title="Days" columns="2">
+        <fields feature="borrowed"/>
+        <fields feature="due"/>
+        <fields feature="returned"/>
+        <fields feature="overdue"/>
+      </sections>
+    </form>
+  </forms>
+  <tables name="Branch">
+    <columns xsi:type="vernacular:LabelColumn" width="220"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="address" width="240"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="manager" width="200"/>
+  </tables>
+  <tables name="Copy">
+    <columns xsi:type="vernacular:FeatureColumn" feature="barcode" width="110"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="work" width="320"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="condition" width="100"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="onLoan" width="80"/>
+  </tables>
+  <tables name="Loan">
+    <columns xsi:type="vernacular:FeatureColumn" feature="copy" width="320"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="borrower" width="180"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="borrowed" width="110"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="due" width="110"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="returned" width="110"/>
+    <columns xsi:type="vernacular:FeatureColumn" feature="overdue" width="80"/>
+  </tables>
+  <actions name="Copy">
+    <actions label="Mark as Damaged" values="condition = Damaged" condition="not condition = Damaged"/>
+  </actions>
 </vernacular:VernacularModel>

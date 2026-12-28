@@ -2811,7 +2811,7 @@ each context and `athenaeum.ecore` for the library that holds them. What differs
   other in one direction only: Catalog to People, and Circulation to both. A borrower's loans are found by going back from the loans.
 - **Rules across packages** are conditions: a loan's `not copy.work.referenceOnly`, and `returned or not borrower.blocked`.
 - **Derived values** are written by hand in the generated code: a writer's `workCount`, a copy's `onLoan` and a loan's `overdue`. That one
-  changes overnight, without any change to the model, which nothing notices yet.
+  changes overnight, without any change to the model.
 
 **The data.** Cambium's test data has 22,565 books and 7,204 writers from Project Gutenberg's catalog. Project Gutenberg's pages offer that
 catalog for reuse but name no license for it, and other sources contradict each other, so **it doesn't go in this repository**:
@@ -2935,6 +2935,27 @@ table's columns. The application is designed from them in the workbench.
 
 **Finding the gaps.** Each one found is listed here with what was done, as stage 31's prototype did for the workbench. A small one is fixed in the
 pull request that met it, a large one gets its own or waits for a later stage.
+
+Built: the desktop application, in `examples/com.humanfactor.emf.vernacular.examples.athenaeum`. Its names, tabs, icons, forms, wizards,
+tables, filter, simple actions and staff diagram are in the four model files. They were made in the workbench's editor and designers, and then the
+icons' pictures, the columns' widths and a few details were written in the files. One class, `Athenaeum`, has what model files can't say: that a loan
+starts today, what may be lent and to whom, Return and Renew, and what dropping a work does.
+
+| Found | What was done |
+|---|---|
+| Twelve settings had no field in the workbench's editor, such as a feature's name and whether to hide empty groups. Their classes showed another's form | They have forms, and a test checks that every setting is in one |
+| A tab showed its lists in the model's order on the desktop, not in the tab's, which the browser follows and the Navigator Designer changes | The desktop follows the tab's order |
+| A reading list showed the works it only refers to as its children on the desktop, and offered to create some in it, because they are in a feature map | Only what a feature map contains is shown and created, as in the browser |
+| A loan becomes overdue at midnight, but nothing in the model changes, so nothing was refreshed | On the desktop, computed values are computed again when the day changes ([Values that aren't in the model](developers/presentation/behavior.md#values-that-arent-in-the-model)) |
+| É had a letter of its own after Z | An accented letter goes under the plain one, unless the user's language has two letters, on both platforms |
+| Adding a book could take four seconds on Linux, in some runs and not in others. Each label update set the row's colors again, and GTK then measured every row open below it. What makes GTK do so in one run and not in another wasn't found | Only colors that changed are set |
+
+These wait:
+
+- **The browser at midnight.** It comes with Athenaeum's browser application.
+- **The order of a reading list.** Its form edits its books and its recordings as two lists. The one order they share can be neither seen nor changed.
+- **Yes and no in tables** are shown as `true` and `false` on the desktop. A check mark would be easier to read.
+- **A number nobody knows**, such as a writer's year of birth, is stored as 0, and forms and tables show it as 0.
 
 **Documentation.** A guide follows the design of the application from its model to both platforms, and a page gives the measured times and
 how to keep an application fast.

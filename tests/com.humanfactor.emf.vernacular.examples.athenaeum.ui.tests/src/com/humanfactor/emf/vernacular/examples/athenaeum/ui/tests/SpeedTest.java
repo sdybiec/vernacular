@@ -154,6 +154,8 @@ class SpeedTest {
 			type(Measure.TYPE_ALL, form, book);
 
 			EditingDomain domain = document.getEditingDomain();
+			navigator.getViewer().getTree().setTopItem(largest); // a row in view that has thousands open below it
+			settle();
 			for (int i = 0; i < 3; i++) {
 				Book added = CatalogFactory.eINSTANCE.createBook();
 				added.setTitle("The Added Book " + i);

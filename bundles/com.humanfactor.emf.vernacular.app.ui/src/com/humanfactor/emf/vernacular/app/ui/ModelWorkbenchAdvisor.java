@@ -45,6 +45,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	public static final String RELOAD_PROPERTY = "com.humanfactor.emf.vernacular.reload";
 
 	private FileReloader reloader;
+	private DayWatch dayWatch;
 	private final ModelDocument document;
 	private final String applicationName;
 	private final String perspectiveId;
@@ -181,6 +182,10 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		PreferencePages.useWorkbenchStore(preferenceQualifier(applicationName));
 		// Other users' commits to a shared model reach the views on the display thread.
 		DocumentHost.deliverOn(document, configurer.getWorkbench().getDisplay());
+		dayWatch = DayWatch.start(configurer.getWorkbench().getDisplay(), () -> {
+			document.recomputeDerivedFeatures();
+			windowDocuments.values().forEach(ModelDocument::recomputeDerivedFeatures);
+		});
 		if (reloadsFiles()) {
 			reloader = FileReloader.start(configurer.getWorkbench().getDisplay()::asyncExec,
 					problem -> ILog.of(ModelWorkbenchAdvisor.class).warn("Model file: " + problem));
@@ -228,6 +233,9 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	@Override
 	public void postShutdown() {
 		documentActions.dispose();
+		if (dayWatch != null) {
+			dayWatch.stop();
+		}
 		if (reloader != null) {
 			reloader.close();
 		}

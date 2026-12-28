@@ -645,7 +645,7 @@ Goal: a library of 30,000 objects in three bounded contexts, to find what a real
 | ✅ | Times measured on both platforms, with limits checked in CI |
 | ✅ | Lists, trees, Find and validation made fast enough on the desktop |
 | ✅ | The same in the browser |
-| ⬜ | The application, designed in the workbench, and the gaps it finds |
+| ✅ | The application, designed in the workbench, and the gaps it finds |
 | ⬜ | The application in the browser, its demo, and the documentation |
 
 ## Stage 41: Combining duplicates
