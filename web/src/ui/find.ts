@@ -75,7 +75,8 @@ form { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; paddin
 form input[type="search"] { font: inherit; flex: 1 1 200px; min-width: 120px; padding: 2px 6px; }
 form button { font: inherit; }
 .options { display: flex; flex-wrap: wrap; gap: 4px 12px; flex-basis: 100%; }
-.options span { display: inline-flex; align-items: center; gap: 4px; }
+.options span { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
+.options input { width: 16px; height: 16px; margin: 4px; }
 .options input:disabled + label { color: var(--_muted); }
 .summary { padding: 4px 8px; font-weight: 600; }
 .summary:empty { display: none; }

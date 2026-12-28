@@ -1,0 +1,59 @@
+# Accessibility
+
+This page is about applications in the browser: what can be done with the keyboard alone, what is checked, and what a
+person still has to try with a screen reader. The target is WCAG 2.2, level AA.
+
+## With the keyboard
+
+Tab moves between the menu bar, the views and the fields. Inside a view, the arrow keys, Home and End move.
+
+| Where | Keys |
+|---|---|
+| Menu bar | Left and Right between menus, Down or Enter to open one, Escape to close it |
+| Navigator | Right expands and Left collapses, Enter chooses, Shift+F10 opens the menu, Delete deletes |
+| Tables | Up from the first row reaches the headers, where Enter sorts; Enter or F2 on a cell edits it, Space chooses its row |
+| A cell being edited | Enter keeps the value, Tab keeps it and moves on, Escape gives it up |
+| Diagrams | Arrow keys move through the nodes and then the lines, F2 renames, Shift+F10 opens the menu |
+| Anywhere | Ctrl+Z, Ctrl+Y, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+S, Ctrl+O and Ctrl+F, as the menus show |
+
+Everything that can be dragged can also be done without dragging, with keys or with clicks:
+
+- **Moving, copying or linking an object.** Choose **Move To…** in its menu or in Edit. Then go to the row where it should go,
+  in any tab, and press Enter or click it. A menu offers what can be done there, such as *Move Here* or *Move After Darwin*.
+  If nothing can, the status line says why. Escape cancels.
+- **Moving a node in a diagram.** Choose **Move Node…** in its menu, then press the arrow keys (with Shift for a finer step) and
+  Enter, or click where it goes. Escape puts it back.
+- **Drawing a line.** Choose its tool in the palette, press Enter on the node where it starts, then on the one where it ends.
+- **Moving a line's end.** Choose **Move Start…** or **Move End…** in the line's menu, then the node.
+
+## What is checked
+
+The tests run on every change, in Chromium:
+
+- **[axe-core](https://github.com/dequelabs/axe-core)** looks for what breaks WCAG's rules in Librarian's views, menus and
+  dialogs, in the light and the dark theme. A violation fails the build.
+- **A keyboard test** makes, edits, moves and deletes books, resolves a conflict, and draws a line in a diagram, without a
+  pointer. It fails if the focus can't be seen.
+
+An application's own pages, icons and colors aren't part of these tests. An application that changes the colors should check their contrast.
+
+## What to try with a screen reader
+
+A tool can't tell whether what a screen reader says makes sense. **None of these steps has been tried yet**, with either
+screen reader. They use [Librarian on this site](../developers/librarian.md#try-it-in-your-browser). Try them with NVDA on Windows, in Firefox or
+Chrome, and with VoiceOver on a Mac, in Safari.
+
+| Step | What you should hear |
+|---|---|
+| Tab to the menu bar, open **Edit** | The menu's name, then each item, and which ones are unavailable |
+| Tab to the navigator, go to **Holdings**, expand a letter | The tab and that it is selected; each row's name, level, and whether it is expanded |
+| Go to a book in the table, then move across its cells | The column's name with each value; which cells are read-only |
+| Go up to a header and press Enter twice | The column and its sort order, changed each time |
+| Edit **Pages** in a cell, type `many`, press Enter | That the value is invalid, and why |
+| In the form, give a book another book's ISBN | The warning, along with the field |
+| Choose **Move To…** for a book, then a writer in **People** | The request to choose a place, then the choices there |
+| Choose **New Book** from a letter's menu, and finish | The dialog's name, each field's label, and where the focus goes afterwards |
+| Open the diagram and move through it | Each node's name and what it is connected to; each line's two ends |
+
+If something is missing, unclear or said twice, [open an issue](https://github.com/sdybiec/vernacular/issues) with the step, the
+screen reader and the browser.

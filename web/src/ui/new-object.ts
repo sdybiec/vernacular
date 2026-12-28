@@ -111,6 +111,9 @@ export class NewObjectElement extends VernacularElement {
   #page = 0;
   #message: string | null = null;
   #touched = new Set<FormPage>();
+  /** Whether a pointer is down on the buttons, and whether a change waits for it to be drawn. */
+  #pressing = false;
+  #waiting = false;
   #replaced = new Map<string, ReplacementPage>();
   #whole: ReplacementPage | null = null;
   #frame: Frame | null = null;
@@ -243,11 +246,29 @@ ${VALUES_STYLE}`;
     next.addEventListener("click", () => this.#go(1));
     finish.addEventListener("click", () => this.#finish());
     cancel.addEventListener("click", () => this.cancel());
-    const dialog = el("dialog", { "aria-labelledby": headingId },
-      el("header", {}, heading, pageTitle), body, status, el("footer", {}, back, next, finish, cancel));
+    const footer = el("footer", {}, back, next, finish, cancel);
+    const dialog = el("dialog", { "aria-labelledby": headingId }, el("header", {}, heading, pageTitle), body, status, footer);
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       this.cancel();
+    });
+    // Pressing a button takes the focus from a changed field, whose message would move the button from under the pointer
+    // before the click: what changes is drawn once the pointer is up and the click has landed.
+    footer.addEventListener("pointerdown", () => {
+      this.#pressing = true;
+      const up = () => {
+        document.removeEventListener("pointerup", up, true);
+        document.removeEventListener("pointercancel", up, true);
+        setTimeout(() => {
+          this.#pressing = false;
+          if (this.#waiting) {
+            this.#waiting = false;
+            this.render();
+          }
+        });
+      };
+      document.addEventListener("pointerup", up, true);
+      document.addEventListener("pointercancel", up, true);
     });
     dialog.addEventListener("input", () => this.#refreshButtons());
     dialog.addEventListener("change", () => this.#refreshButtons());
@@ -315,7 +336,11 @@ ${VALUES_STYLE}`;
       changed: () => {
         this.#touched.add(page);
         this.#message = null;
-        this.render();
+        if (this.#pressing) {
+          this.#waiting = true;
+        } else {
+          this.render();
+        }
       },
     });
   }

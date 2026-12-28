@@ -71,6 +71,7 @@ nav:
       - guide/index.md
       - A tour of Librarian: guide/tour.md
       - Desktop and browser: guide/platforms.md
+      - Accessibility: guide/accessibility.md
   - Developers:
       - developers/index.md
       - Get started: developers/get-started.md

@@ -229,7 +229,7 @@ test("problems list the declared rules, and choosing one reveals its book", asyn
   const page = await librarianPage();
   const problems = page.getByRole("grid", { name: "Problems" });
   await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).waitFor();
-  assert.match(await problems.locator("caption").textContent() ?? "", /2 warnings/);
+  assert.match(await page.locator("vn-problems").getByRole("status").textContent() ?? "", /2 warnings/);
   await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).click();
   const selected = page.getByRole("tree").locator('[aria-selected="true"]');
   assert.match(await selected.textContent() ?? "", /Persuasion/);
@@ -343,6 +343,19 @@ test("Cancel and Escape in the wizard leave the model as it was", async () => {
     assert.equal(await bookValue(page, "Daniel Deronda", "title"), null, close);
   }
   assert.equal(await page.locator("vn-app .title").textContent(), "City");
+});
+
+test("Finish right after typing lands, though what was typed brings a message that moves the buttons", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "New Book" }).click();
+  const wizard = page.getByRole("dialog", { name: "New Book" });
+  await wizard.getByRole("textbox", { name: "Title" }).fill("Emma again");
+  await wizard.getByRole("textbox", { name: "ISBN" }).fill("9780141439587"); // Emma's: a warning
+  await wizard.getByRole("button", { name: "Finish" }).click();
+  await wizard.waitFor({ state: "detached" });
+  assert.equal(await bookValue(page, "Emma again", "isbn"), "9780141439587");
 });
 
 test("a page the application replaces is shown in the wizard, and Finish waits for it", async () => {
@@ -821,6 +834,27 @@ test("dragging a book with Ctrl onto its partition copies it, and a link where i
   await page.keyboard.up("Control");
   await page.getByRole("status").filter({ hasText: "Can't drop here: Emma by Austen can't refer to Evolution." }).waitFor();
   assert.deepEqual(await names(), ["E", "Emma by Austen", "Evolution", "P"]);
+});
+
+test("Move To… works by clicking: a place that is refused says why, and Cancel changes nothing", async () => {
+  const page = await librarianPage();
+  await page.getByRole("tab", { name: "People" }).click();
+  const writers = page.getByRole("treeitem");
+  await writers.filter({ hasText: "Austen" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move To…" }).click();
+  await writers.filter({ hasText: "Darwin" }).click();
+  await page.getByRole("menuitem", { name: "Cancel", exact: true }).click();
+  assert.deepEqual(await writers.allTextContents(), ["Austen", "Darwin"]);
+  await writers.filter({ hasText: "Austen" }).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move To…" }).click();
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.getByRole("status").filter({ hasText: /^Can't drop here: / }).waitFor();
+  assert.equal(await page.getByRole("menu").count(), 0);
+  await page.getByRole("tab", { name: "People" }).click();
+  await writers.filter({ hasText: "Darwin" }).click();
+  await page.getByRole("menuitem", { name: "Move After Darwin" }).click();
+  assert.deepEqual(await writers.allTextContents(), ["Darwin", "Austen"]);
 });
 
 test("a book dragged from the table onto a writer becomes theirs, as Librarian's drop policy says", async () => {

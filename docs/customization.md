@@ -2773,6 +2773,19 @@ own, so in the dark theme a diagram keeps a light canvas unless its colors are d
 Built: as designed, in `web/src/ui/theme.ts`. A test checks the contrast of text on every background it is used on, in both
 themes. It found three light colors too faint on a selected row, which are now a little darker.
 
+Built: as designed. The first run of axe-core found these mistakes, now fixed:
+
+- the Problems table held its summary, which a grid can't
+- two attributes were set on elements that can't have them, for read-only fields and for fields with several values
+- the diagram's 100% button had a name that differed from its text
+- Find's check box and radio buttons were too small a target
+- a table cell being edited was a second stop for Tab, around its own editor
+
+Writing the tests found another: clicking Finish right after typing did nothing if the value brought a message, which moved the button
+from under the pointer. What could only be dragged, an object in the navigator and a node in a diagram, has the commands
+**Move To…** and **Move Node…**, which work with clicks too. The first node of an empty diagram can be made from the keyboard. The
+steps for a screen reader are in the [user guide](guide/accessibility.md). They haven't been tried.
+
 ### Stage 40: a larger example
 
 Librarian is small on purpose: three classes and a few books. This example is a public library with branches, staff and loans, and about
