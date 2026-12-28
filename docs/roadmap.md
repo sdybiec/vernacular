@@ -621,7 +621,7 @@ Goal: tree-tables, pasting between documents and business keys in the browser. T
 | ✅ | Business keys in forms, wizards and the conflict dialog, and in the agreement report |
 | ✅ | Librarian in the browser, and the documentation |
 
-## Stage 39: History beyond CDO, and the browser
+## Stage 39: History beyond CDO, and the browser (done)
 
 Goal: history on Vellum and EMFStore on the desktop, and a browser version that sorts, has a dark theme and can be used without a
 pointer. The design is in [customization.md](customization.md#stage-39-history-beyond-cdo-and-the-browser).
