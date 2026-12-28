@@ -9,39 +9,12 @@
 // What a tool can tell about accessibility (docs/customization.md, Stage 39): axe-core, for WCAG 2.2 level AA, over
 // every view, menu and dialog, in both themes. keyboard.test.ts does Librarian's tasks without a pointer.
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
 import { after, test } from "node:test";
-import type { AxeResults, RunOptions } from "axe-core";
 import type { Page } from "playwright";
+import { check } from "./axe.ts";
 import { closeBrowser, librarianPage } from "./page.ts";
 
 after(closeBrowser);
-
-const AXE = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const OPTIONS: RunOptions = {
-  runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"],
-  // Level AA's least size of a target, which axe-core leaves off unless it is asked for.
-  rules: { "target-size": { enabled: true } },
-  resultTypes: ["violations"],
-};
-
-type Axe = { axe: { run(context: Document, options: RunOptions): Promise<AxeResults> } };
-
-/** Fails with what axe-core finds wrong on the page as it is, in each theme. */
-async function check(page: Page, what: string): Promise<void> {
-  if (!await page.evaluate(() => "axe" in window)) {
-    await page.evaluate(AXE);
-  }
-  const found: string[] = [];
-  for (const colorScheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme });
-    const { violations } = await page.evaluate((options) => (window as unknown as Axe).axe.run(document, options), OPTIONS);
-    found.push(...violations.flatMap(({ id, nodes }) => nodes.map((node) =>
-      `${what}, ${colorScheme}: ${id}: ${node.target.flat().join(" >> ")}: ${node.failureSummary?.split("\n").slice(1).join("; ").trim()}`)));
-  }
-  assert.deepEqual(found, []);
-}
 
 async function menu(page: Page, title: string, item: string | RegExp): Promise<void> {
   await page.getByRole("menuitem", { name: title, exact: true }).click();

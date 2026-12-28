@@ -29,6 +29,7 @@ import type { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
+import { isDay, storedDay } from "./days.ts";
 import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
 import { KeyChecks, type KeyProblem, type KeyTarget } from "./keys.ts";
 import { isEObject, ModelPath, reachedBy } from "./path.ts";
@@ -658,7 +659,23 @@ export class Field {
         return this.form.presentation.enumerator(type, value) ?? String(value);
       }
     }
-    return this.form.presentation.text(value) ?? "";
+    return this.form.presentation.text(value, feature?.eType) ?? "";
+  }
+
+  /** One value of the field's attribute as {@link setText} and {@link parseValue} read it: a day as in 2026-03-14, a password as it is. */
+  typedText(value: unknown): string {
+    if (value === null || value === undefined) {
+      return "";
+    }
+    if (value instanceof Date && this.isDay) {
+      return storedDay(value);
+    }
+    return this.feature !== null && this.form.presentation.isPassword(this.feature) ? String(value) : this.textOf(value);
+  }
+
+  /** Whether the values are days, which a date field edits. */
+  get isDay(): boolean {
+    return isDay(this.feature?.eType);
   }
 
   /** Sets the value. A refusal is kept as the field's error rather than thrown. */

@@ -64,7 +64,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
     const filter = el("input", { id: `${id}-filter`, type: "search", placeholder: "Type to filter",
       "aria-label": "Filter choices" });
     const choiceList = el("select", { id: `${id}-choices`, multiple: "", "aria-label": "Choices" });
-    const typed = el("input", { id: `${id}-value`, type: "text", "aria-describedby": `${id}-problem` });
+    const typed = el("input", { id: `${id}-value`, type: field.isDay ? "date" : "text", "aria-describedby": `${id}-problem` });
     const problem = el("div", { id: `${id}-problem`, class: "problem", role: "status" });
     const left = offered !== null
       ? el("div", { class: "column" }, el("label", { for: `${id}-choices` }, "Choices:"), filter, choiceList)
@@ -123,7 +123,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       }
       try {
         const value = field.parseValue(text);
-        if (unique && values.includes(value)) {
+        if (unique && values.some((each) => each === value || (field.isDay && Number(each) === Number(value)))) {
           problem.textContent = `${field.label} already has ${field.textOf(value)}.`;
         } else {
           parsed = { value };
@@ -182,7 +182,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
         values.splice(i, 1);
       }
       if (offered === null && removed.length === 1) {
-        typed.value = field.textOf(removed[0]);
+        typed.value = field.typedText(removed[0]);
         check();
       } else {
         refreshChoices();

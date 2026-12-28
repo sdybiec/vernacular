@@ -20,7 +20,7 @@ import type { Presentation } from "../presentation.ts";
 import { attempt, el } from "./base.ts";
 import { ChoiceSearch } from "../choice-search.ts";
 import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
-import { chosen, edits, setChoices, settled } from "./update.ts";
+import { chosen, edits, setChoices, settled, settledText } from "./update.ts";
 import { editValues } from "./values.ts";
 
 export const FIELD_STYLE = `
@@ -154,6 +154,9 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
       }).element;
     }
     const select = el("select", { id });
+    if (field.value == null && !choices.includes(null)) {
+      choices.unshift(null); // or the list would show its first choice, which nobody has made
+    }
     choices.forEach((choice, i) => {
       const text = choice === null ? "" : presentation.text(choice) ?? "";
       const option = el("option", { value: String(i) }, text);
@@ -169,22 +172,58 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
   }
   const input = el("input", {
     id,
-    type: presentation.isPassword(feature) ? "password" : "text",
+    type: presentation.isPassword(feature) ? "password" : field.isDay ? "date" : "text",
     autocomplete: presentation.isPassword(feature) ? "off" : null,
   });
-  input.value = presentation.isPassword(feature) ? String(field.value ?? "") : field.text;
+  const text = () => field.typedText(field.value);
+  input.value = text();
   settled(input);
-  input.addEventListener("change", () => {
+  const set = () => {
     settled(input);
     attempt(() => field.setText(input.value), () => undefined);
     changed();
-  });
+  };
+  if (field.isDay) {
+    whenDayGiven(input, set);
+  } else {
+    input.addEventListener("change", set);
+  }
   input.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
-      input.value = field.text;
+      input.value = text();
     }
   });
   return input;
+}
+
+/**
+ * Calls `set` when the user picks a day in a date field's calendar, or has typed one and leaves the field or presses Enter.
+ * The browser tells of a change at each digit that makes a day, such as the year 2 on the way to 2026. A day that is only
+ * partly typed is forgotten.
+ */
+function whenDayGiven(input: HTMLInputElement, set: () => void): void {
+  let typing = false;
+  const done = () => {
+    typing = false;
+    if (input.validity.badInput) {
+      input.value = settledText(input);
+    } else if (input.value !== settledText(input)) {
+      set();
+    }
+  };
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      done();
+    } else {
+      typing = true;
+    }
+  });
+  input.addEventListener("change", () => {
+    if (!typing) {
+      done();
+    }
+  });
+  input.addEventListener("blur", done);
 }
 
 /** A many-valued field: its values as text, and Edit…, which opens the values dialog. */

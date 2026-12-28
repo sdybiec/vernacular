@@ -9,6 +9,7 @@
 // Vernacular's headless core for the browser.
 export * from "./annotations.ts";
 export * from "./behavior.ts";
+export { dayText, isDay, onDayChange, parseDay, storedDay, today } from "./days.ts";
 export * from "./operations.ts";
 export * from "./reactions.ts";
 export * from "./columns.ts";

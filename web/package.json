@@ -29,6 +29,7 @@
     "check": "tsc --noEmit -p .",
     "embed": "node scripts/embed-metamodel.mjs",
     "librarian": "node examples/librarian/build.mjs",
+    "athenaeum": "node examples/athenaeum/build.mjs",
     "docs": "typedoc",
     "embed:genmodel": "node scripts/embed-genmodel.mjs"
   },

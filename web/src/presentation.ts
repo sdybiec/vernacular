@@ -21,9 +21,11 @@ import {
   type EModelElement,
   type ENamedElement,
   type EObject,
+  type EClassifier,
 } from "@emf-sapwood/core";
 import { items, presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
+import { dayText, isDay } from "./days.ts";
 import { Decorator, type Corner, type Decoration } from "./decorators.ts";
 import { FileSettings, vernacularFilesRevision, type PartitioningSettings } from "./file.ts";
 import { groupTemplate, isGroupTemplate, LabelTemplate, PASSWORD_MASK, type LabelSegment } from "./label.ts";
@@ -276,8 +278,11 @@ export class Presentation {
     return label instanceof LabelTemplate ? label.paths.map(String) : (label?.paths ?? []);
   }
 
-  /** The text shown for a value: an object by its label, an enumeration value by its name, a list joined. */
-  text(value: unknown): string | null {
+  /**
+   * The text shown for a value: an object by its label, an enumeration value by its name, a list joined. With its data
+   * type, a day (a `java.time.LocalDate`) is written as the user's language writes one.
+   */
+  text(value: unknown, type: EClassifier | null = null): string | null {
     if (value === null || value === undefined) {
       return null;
     }
@@ -289,10 +294,10 @@ export class Presentation {
       return this.labelText(value);
     }
     if (typeof value === "object" && Symbol.iterator in value && typeof value !== "string") {
-      return [...(value as Iterable<unknown>)].map((each) => this.text(each) ?? "").join(", ");
+      return [...(value as Iterable<unknown>)].map((each) => this.text(each, type) ?? "").join(", ");
     }
     if (value instanceof Date) {
-      return value.toISOString();
+      return isDay(type) ? dayText(value) : value.toISOString();
     }
     return String(value);
   }
@@ -328,7 +333,7 @@ export class Presentation {
       this.#rendering.add(object);
       try {
         if (label instanceof LabelTemplate) {
-          return label.renderStyled(object, (value) => this.text(value), this.#labelFeatures());
+          return label.renderStyled(object, (value, type) => this.text(value, type), this.#labelFeatures());
         }
         const text = label(object);
         return text === null ? [] : [{ text }];
@@ -346,7 +351,7 @@ export class Presentation {
       return null;
     }
     const text = tooltip instanceof LabelTemplate
-      ? tooltip.render(object, (value) => this.text(value), this.#labelFeatures())
+      ? tooltip.render(object, (value, type) => this.text(value, type), this.#labelFeatures())
       : tooltip(object);
     return text === null || text.trim() === "" ? null : text;
   }
@@ -375,7 +380,7 @@ export class Presentation {
     const value = feature === null ? null : object.eGet(feature);
     const text = value === null || value === undefined || value === ""
       ? ""
-      : this.isPassword(feature!) ? PASSWORD_MASK : (this.text(value) ?? "");
+      : this.isPassword(feature!) ? PASSWORD_MASK : (this.text(value, feature!.eType) ?? "");
     return text === "" ? this.nameOf(eClass) : `${this.nameOf(eClass)} ${text}`;
   }
 
@@ -686,7 +691,7 @@ export class Presentation {
     const label = this.grouping(owner.eClass(), reference)?.label ?? null;
     const template = groupTemplate(label, reference.eContainingClass!);
     return template !== null
-      ? template.renderStyled(owner, (value) => this.text(value), this.#labelFeatures())
+      ? template.renderStyled(owner, (value, type) => this.text(value, type), this.#labelFeatures())
       : label === null ? [] : [{ text: label }];
   }
 

@@ -21,6 +21,7 @@
 import { EReference, type EObject } from "@emf-sapwood/core";
 import { EDocumentException, type EDocumentCommit, type EDocumentEngines } from "@humanfactor/bindery-web";
 
+import { onDayChange } from "../days.ts";
 import { VernacularDocument, type Customizations, type DocumentChange } from "../document.ts";
 import { commitTime } from "../history.ts";
 import { LocalPreferenceStore, Preferences } from "../preferences.ts";
@@ -37,7 +38,7 @@ import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./di
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
 import { COMPARE_COMMIT_EVENT, HistoryElement, OPEN_COMMIT_EVENT, type CommitDetail } from "./history.ts";
-import { NavigatorElement } from "./navigator.ts";
+import { NavigatorElement, nodeKey } from "./navigator.ts";
 import type { WizardReplacements } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
@@ -123,7 +124,7 @@ const STYLE = `${THEME_STYLE}
 [role="menuitem"] .lead { display: inline-flex; align-items: center; gap: 6px; }
 [role="menuitem"] .lead img { width: 16px; height: 16px; }
 dialog label { display: grid; gap: 4px; }
-dialog input[type="text"], dialog input[type="password"] { font: inherit; min-width: 320px; }
+dialog input[type="text"], dialog input[type="date"], dialog input[type="password"] { font: inherit; min-width: 320px; }
 .shortcut { color: var(--_muted); }
 vn-navigator { grid-area: nav; border-right: 1px solid var(--_border); }
 .main { grid-area: main; display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
@@ -234,8 +235,11 @@ export class AppElement extends HTMLElement {
   readonly #status: HTMLElement;
   #model: VernacularDocument | null = null;
   #bottomTab: BottomTab = "problems";
+  #stopDays: (() => void) | null = null;
   #stop: (() => void) | null = null;
   #openMenu: HTMLElement | null = null;
+  /** The group or partition whose values the table shows, or null if it shows a selected object's. */
+  #rowsNode: Exclude<TreeNode, { kind: "object" }> | null = null;
 
   constructor() {
     super();
@@ -301,6 +305,8 @@ export class AppElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.#stopDays?.();
+    this.#stopDays = onDayChange(() => this.#model?.recomputeDerivedFeatures());
     if (this.embedded) {
       return;
     }
@@ -309,6 +315,11 @@ export class AppElement extends HTMLElement {
     if (!(store instanceof LocalPreferenceStore) || (key !== undefined && store.key !== key)) {
       Preferences.default.useLocalStorage({ key });
     }
+  }
+
+  disconnectedCallback(): void {
+    this.#stopDays?.();
+    this.#stopDays = null;
   }
 
   /** The document shown. */
@@ -1133,8 +1144,8 @@ export class AppElement extends HTMLElement {
     }
     // A settings change leaves the rows as they are when none is selected: the table shows its new columns by itself.
     if (change === "model" || change === "preferences" || (change === "settings" && this.table.selection.length > 0)) {
-      // Rows may have gone or come; show the selection's reference again.
-      this.#rowsFor(this.table.rows.length > 0 ? this.table.selection : []);
+      // Rows may have gone or come: show the group's again, or the selection's reference.
+      this.#rowsAgain();
     }
     this.#refresh();
   }
@@ -1160,8 +1171,32 @@ export class AppElement extends HTMLElement {
     }
   }
 
+  /**
+   * Shows the table's group or partition as it is now, with the selected rows still in it. If it has gone, or the selected
+   * object has left it, as a book does whose new title starts with another letter, shows the reference that holds the object.
+   */
+  #rowsAgain(): void {
+    const model = this.#model;
+    const node = this.#rowsNode;
+    const selection = this.table.selection;
+    if (model !== null && node !== null && node.owner.eResource() !== null) {
+      const key = nodeKey(node);
+      const now = node.kind === "group" ? node : model.navigator.children({ ...node, kind: "group" }).find((each) => nodeKey(each) === key);
+      if (now !== undefined && now.kind !== "object") {
+        const values = new Set(selection.length === 0 ? [] : this.#valuesOf(now));
+        const kept = selection.filter((each) => values.has(each));
+        if (kept.length > 0 || selection.length === 0) {
+          this.#rowsForNode(now, kept);
+          return;
+        }
+      }
+    }
+    this.#rowsFor(this.table.rows.length > 0 ? selection : []);
+  }
+
   /** Shows in the table the values of the reference that holds the selected object. */
   #rowsFor(objects: readonly EObject[]): void {
+    this.#rowsNode = null;
     const model = this.#model;
     const object = objects[0];
     const owner = object?.eContainer() ?? null;
@@ -1175,9 +1210,13 @@ export class AppElement extends HTMLElement {
     this.table.show(model.navigator.shownValues(owner, reference), model.presentation.nameOf(reference), objects);
   }
 
-  #rowsForNode(node: Exclude<TreeNode, { kind: "object" }>): void {
-    const model = this.#model!;
-    this.table.show(node.kind === "partition" ? node.values : model.navigator.shownValues(node.owner, node.reference), node.label);
+  #rowsForNode(node: Exclude<TreeNode, { kind: "object" }>, selection: readonly EObject[] = []): void {
+    this.#rowsNode = node;
+    this.table.show(this.#valuesOf(node), node.label, selection);
+  }
+
+  #valuesOf(node: Exclude<TreeNode, { kind: "object" }>): readonly EObject[] {
+    return node.kind === "partition" ? node.values : this.#model!.navigator.shownValues(node.owner, node.reference);
   }
 
   #refresh(): void {

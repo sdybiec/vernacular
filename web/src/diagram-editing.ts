@@ -178,7 +178,7 @@ export function nameAttribute(presentation: Presentation, object: EObject): EAtt
 export function nameText(presentation: Presentation, object: EObject): string {
   const attribute = nameAttribute(presentation, object);
   const value = attribute === null ? null : object.eGet(attribute);
-  return presentation.text(value) ?? "";
+  return presentation.text(value, attribute?.eType) ?? "";
 }
 
 /**

@@ -48,7 +48,8 @@ DerivedFeatures.fromAnnotations().attach(editingDomain.getResourceSet());
 
 Some values depend on something outside the model as well, such as today's date: a loan is overdue once its day has passed. Declare what
 such a value reads from the model with `dependsOn` as usual. A desktop application's windows compute every value that has a `dependsOn`
-again when the day changes, and show those that differ. For anything else, call `document.recomputeDerivedFeatures()` when it changes.
+again when the day changes, and show those that differ. In the browser, `<vn-app>` does the same; a page without it calls
+`onDayChange(() => document.recomputeDerivedFeatures())`. For anything else, call `document.recomputeDerivedFeatures()` when it changes, on either platform.
 This isn't an edit: the document isn't marked as changed, and there is nothing to undo.
 
 ### What refers to an object
@@ -240,7 +241,8 @@ Behavior.create().conversion(ID, UUID::fromString, UUID::toString);
 
 Once installed, EMF's factory uses them for `createFromString` and `convertToString`, so
 saving, loading, the property sheet and wizards all do. `null` stays `null`, and a value of the
-wrong type is refused. A generated model's factory calls them too, unless its
+wrong type is refused. The browser reads and writes a `java.time.LocalDate` without a conversion, as a JavaScript `Date` at midnight
+where the user is; its other types that aren't Ecore's need one. A generated model's factory calls them too, unless its
 `createXFromString` or `convertXToString` was edited by hand; enumerations keep their literals.
 
 The stored text goes into the model file, so it must not depend on the locale: a format for

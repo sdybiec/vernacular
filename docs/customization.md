@@ -2952,13 +2952,26 @@ starts today, what may be lent and to whom, Return and Renew, and what dropping 
 
 These wait:
 
-- **The browser at midnight.** It comes with Athenaeum's browser application.
+- **Where a new object will go.** A new loan's wizard offers the copies of every branch, on both platforms, since code that narrows the choices isn't told
+  which branch the loan is for. Code that gives initial values is.
 - **The order of a reading list.** Its form edits its books and its recordings as two lists. The one order they share can be neither seen nor changed.
 - **Yes and no in tables** are shown as `true` and `false` on the desktop. A check mark would be easier to read.
 - **A number nobody knows**, such as a writer's year of birth, is stored as 0, and forms and tables show it as 0.
 
+Built: the application in the browser, in `web/examples/athenaeum`, from the same four model files. One script, `behavior.ts`, has what the class `Athenaeum`
+has, and the three derived values. It found more:
+
+| Found in the browser | What was done |
+|---|---|
+| A loan became overdue at midnight only once something else changed | `<vn-app>` follows the day, as the desktop does |
+| A day was shown as `2026-12-03T00:00:00.000Z` and typed as text, and needed a conversion in code | A `LocalDate` is read, shown in the user's language and edited with a date field, without code |
+| A required choice that nobody had made showed the first one as if it were chosen, and choosing that one did nothing | The list starts empty |
+| The table went blank after a change while a group was selected, and a letter's table showed the whole list after an edit | It stays on the group or letter |
+
 **Documentation.** A guide follows the design of the application from its model to both platforms, and a page gives the measured times and
 how to keep an application fast.
+
+Built: [Athenaeum](developers/athenaeum.md), with the demo, and [Keeping an application fast](developers/application/speed.md).
 
 ### Stage 41: combining duplicates
 

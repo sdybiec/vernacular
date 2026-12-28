@@ -25,4 +25,5 @@ releng/site/javadoc.sh "$out/api/java"
 
 (cd web && npx typedoc --out "$out/api/typescript" --logLevel Warn)
 (cd web && node examples/librarian/build.mjs "$out/demo/librarian")
+(cd web && node examples/athenaeum/build.mjs "$out/demo/athenaeum")
 echo "The site is in $out"

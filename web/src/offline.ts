@@ -359,5 +359,5 @@ export function conflictText(model: VernacularDocument, feature: EStructuralFeat
   if (feature instanceof EAttribute && model.presentation.isPassword(feature)) {
     return PASSWORD_MASK;
   }
-  return model.presentation.text(value) ?? String(value);
+  return model.presentation.text(value, feature.eType) ?? String(value);
 }

@@ -1,7 +1,8 @@
 # Developers
 
 Start with [Get started](get-started.md), which takes a model to a running application, and
-[Librarian](librarian.md), the example that uses most of what's here.
+[Librarian](librarian.md), the example that uses most of what's here, or with
+[Athenaeum](athenaeum.md), which follows the design of a larger one.
 
 ## How Vernacular fits together
 

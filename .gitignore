@@ -9,4 +9,5 @@ pom.tycho
 .DS_Store
 .tycho-consumer-pom.xml
 web/examples/librarian/dist/
+web/examples/athenaeum/dist/
 /site/

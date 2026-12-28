@@ -8,7 +8,7 @@
 
 // Label templates, as the desktop's LabelTemplate: `{title}[ by {author}]`, `{books#} books`, `^.name`,
 // `{$currency}`, and style tags `<bold>`, `<italic>`, `<qualifier>`, `<counter>` and `<decorations>`.
-import { EEnum, type EClass, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { EEnum, type EClass, type EClassifier, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import { items } from "./annotations.ts";
 import { accepts, follow, isEObject, isMany, ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences } from "./preferences.ts";
@@ -26,8 +26,8 @@ export interface LabelSegment {
 
 /** How values in a label are shown. */
 export interface LabelValueText {
-  /** Turns a value into text: an object by its own label, a number, a date and so on. */
-  (value: unknown): string | null;
+  /** Turns a value into text: an object by its own label, a number, a date and so on. `type` is its feature's, if known. */
+  (value: unknown, type?: EClassifier | null): string | null;
 }
 
 /** What a template asks about the features it shows; the presentation supplies it. */
@@ -260,6 +260,7 @@ function valueOf(
     if (last.feature.eType instanceof EEnum && !last.feature.many) {
       return features.enumText?.(last.feature.eType, resolved) ?? valueText(resolved);
     }
+    return valueText(resolved, last.feature.eType);
   }
   return valueText(resolved);
 }
