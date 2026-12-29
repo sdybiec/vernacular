@@ -11,6 +11,7 @@ import { EPackage, globalRegistry, PackageRegistry, ResourceSet, type EObject } 
 import { loadXmi } from "@emf-sapwood/xmi";
 import { items } from "./annotations.ts";
 import { isEObject } from "./path.ts";
+import { installConversions } from "./days.ts";
 import { connectPackages } from "./packages.ts";
 
 /** The text or bytes of an `.ecore` file, and the URI it is read from. */
@@ -21,7 +22,8 @@ export interface EcoreSource {
 
 /**
  * Reads `.ecore` files, resolves their references to one another and to Ecore's own types, and registers their packages
- * in `registry` (Sapwood's global registry unless another is given). Returns the root package of each file, in order.
+ * in `registry` (Sapwood's global registry unless another is given). Returns the root package of each file, in order. Days,
+ * data types whose Java class is `java.time.LocalDate`, are read and written without a conversion of the application's.
  * @throws Error naming the file and what Sapwood reported, if one can't be read
  */
 export async function loadEcore(sources: readonly EcoreSource[], registry: PackageRegistry = globalRegistry): Promise<EPackage[]> {
@@ -56,6 +58,7 @@ export async function loadEcore(sources: readonly EcoreSource[], registry: Packa
   packages.forEach((ePackage) => {
     registry.register(ePackage);
     connectPackages(ePackage);
+    installConversions(ePackage);
   });
   return packages;
 }

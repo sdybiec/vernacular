@@ -22,6 +22,7 @@ import type {
 } from "@humanfactor/bindery-web";
 import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
+import { arrangeAgain } from "./arrangement.ts";
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { cellTarget, TableColumns, type Column } from "./columns.ts";
@@ -86,7 +87,7 @@ export interface NewChild {
 }
 
 /**
- * What changed: the model, through a command, undo or redo; the problems; the document's saved state; a
+ * What changed: the model, through a command, undo or redo, or its computed values when the day changed; the problems; the document's saved state; a
  * preference, which labels, decorators and conditions may read; or `settings`, when Vernacular model files were
  * loaded again or removed, so anything may look different. For a document kept on a server: `incoming`, when
  * Update, Sync or resolving conflicts brought other users' changes in (with one `model` after it); `server`, when
@@ -768,6 +769,17 @@ export class VernacularDocument {
     if (this.canRedo) {
       this.document.commandStack.redo();
     }
+  }
+
+  /**
+   * Works out the computed values again, wherever they are shown, ordered or filtered by, and validates the model: for
+   * when they read something that isn't in the model, such as the date. It is no change to the document. `<vn-app>` does it
+   * when the day changes.
+   */
+  recomputeDerivedFeatures(): void {
+    arrangeAgain(this.document.editingDomain.resourceSet);
+    this.#fire("model");
+    void this.validate();
   }
 
   /**

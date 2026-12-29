@@ -76,6 +76,7 @@ nav:
       - developers/index.md
       - Get started: developers/get-started.md
       - Librarian: developers/librarian.md
+      - Athenaeum: developers/athenaeum.md
       - Building against a release: developers/against-a-release.md
       - Validation: developers/validation.md
       - Presentation:
@@ -106,6 +107,7 @@ nav:
           - Shared models: developers/application/shared-models.md
           - Working offline: developers/application/offline.md
           - In the browser: developers/application/browser.md
+          - Keeping it fast: developers/application/speed.md
       - Reference:
           - Where customizations go: developers/customizations.md
           - API: api.md

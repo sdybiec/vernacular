@@ -15,6 +15,7 @@
 import { EClass, EDataType, EEnum, EEnumLiteral, type EObject, type EOperation, type EParameter } from "@emf-sapwood/core";
 import { RecordingCommand } from "@emf-sapwood/edit";
 import { parseText } from "./layouts.ts";
+import { isDay, storedDay } from "./days.ts";
 import { Presentation } from "./presentation.ts";
 
 /** An operation's name as messages give it: `Class.operation()`. */
@@ -175,6 +176,16 @@ export class Argument {
     return this.textOf(this.#value);
   }
 
+  /** Whether the value is a day, which a date field edits. */
+  get isDay(): boolean {
+    return isDay(this.parameter.eType);
+  }
+
+  /** The value as {@link setText} reads it: a day as in 2026-03-14. */
+  get typedText(): string {
+    return this.isDay && this.#value instanceof Date ? storedDay(this.#value) : this.text;
+  }
+
   /** Reads the value from text; empty text clears it. Returns the error, or null. */
   setText(text: string | null): string | null {
     if (!this.isText) {
@@ -236,6 +247,6 @@ export class Argument {
     if (choice instanceof EEnumLiteral) {
       return this.owner.presentation.nameOf(choice);
     }
-    return this.owner.presentation.text(choice) ?? "";
+    return this.owner.presentation.text(choice, this.parameter.eType) ?? "";
   }
 }

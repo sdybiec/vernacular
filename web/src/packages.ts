@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: EPL-2.0
 
 // The packages a model is made of, as the desktop's ModelPackages: nested in one Ecore file, or in files of their own.
-import { EClass, EcorePackage, EPackage, type EObject } from "@emf-sapwood/core";
+import { type EFactory, EClass, EcorePackage, EPackage, type EObject } from "@emf-sapwood/core";
 import { items } from "./annotations.ts";
 
 /** For each package, those known to use it, which it can't tell itself. */
@@ -192,4 +192,8 @@ function isNewer(version: readonly number[], than: readonly number[]): boolean {
     }
   }
   return false;
+}
+
+export function factoryOf(ePackage: EPackage): EFactory | null {
+  return (ePackage.eGet("eFactoryInstance") as EFactory | null) ?? null;
 }

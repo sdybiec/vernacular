@@ -48,9 +48,9 @@ model and its rules, not on controller and view code.
 
     ---
 
-    Librarian, the example application, running in your browser.
+    Librarian and Athenaeum, the example applications, running in your browser.
 
-    [Librarian](developers/librarian.md#try-it-in-your-browser) · [API reference](api.md#reference-documentation)
+    [Librarian](developers/librarian.md#try-it-in-your-browser) · [Athenaeum](developers/athenaeum.md#on-both-platforms) · [API reference](api.md#reference-documentation)
 
 </div>
 

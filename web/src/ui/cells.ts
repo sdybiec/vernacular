@@ -253,7 +253,7 @@ export class Cells {
     this.column = c;
     this.onHeader = false;
     this.#host.choose(object);
-    this.#editing = { object, column: c, field, draft: textOf(field), error: null };
+    this.#editing = { object, column: c, field, draft: field.typedText(field.value), error: null };
     this.#host.render();
     return true;
   }
@@ -324,6 +324,9 @@ export class Cells {
         return choice.element;
       }
       const select = el("select", { id, "aria-label": label });
+      if (field.value == null && !choices.includes(null)) {
+        choices.unshift(null); // or the list would show its first choice, which nobody has made
+      }
       choices.forEach((choice, i) => {
         const text = choice === null ? "" : presentation.text(choice) ?? "";
         const option = el("option", { value: String(i) }, text);
@@ -337,7 +340,7 @@ export class Cells {
     }
     const input = el("input", {
       id,
-      type: presentation.isPassword(feature) ? "password" : "text",
+      type: presentation.isPassword(feature) ? "password" : field.isDay ? "date" : "text",
       autocomplete: presentation.isPassword(feature) ? "off" : null,
       "aria-label": label,
     });
@@ -346,7 +349,7 @@ export class Cells {
       editing.draft = input.value;
     });
     const apply = () => {
-      if (input.value !== textOf(field)) {
+      if (!input.validity.badInput && input.value !== field.typedText(field.value)) {
         field.setText(input.value);
       }
     };
@@ -432,13 +435,4 @@ function shape(cell: HTMLElement, column: Column, tree: boolean): void {
     const width = `${column.width}px`;
     Object.assign(cell.style, { boxSizing: "border-box", width, minWidth: width, maxWidth: width, overflow: "hidden", textOverflow: "ellipsis" });
   }
-}
-
-/** A field's value as text to edit: its text, but a password's own value. */
-function textOf(field: Field): string {
-  const feature = field.feature;
-  if (feature !== null && field.form.presentation.isPassword(feature)) {
-    return String(field.value ?? "");
-  }
-  return field.text;
 }

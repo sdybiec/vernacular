@@ -973,7 +973,7 @@ ${CHOICE_STYLE}`;
       const label = el("label", { for: id }, argument.required ? `${argument.label} *` : argument.label);
       let input: HTMLInputElement | HTMLSelectElement;
       if (argument.isText) {
-        input = el("input", { id, type: "text", value: argument.text, title: argument.description,
+        input = el("input", { id, type: argument.isDay ? "date" : "text", value: argument.typedText, title: argument.description,
           "aria-required": argument.required ? "true" : null });
         input.addEventListener("change", () => {
           argument.setText((input as HTMLInputElement).value);
@@ -993,6 +993,9 @@ ${CHOICE_STYLE}`;
           inputs.push(choice.input);
           fields.push(label, choice.element);
           return;
+        }
+        if (argument.value == null && !choices.includes(null)) {
+          choices.unshift(null); // or the list would show its first choice, which nobody has made
         }
         input = el("select", { id, title: argument.description, "aria-required": argument.required ? "true" : null },
           ...choices.map((choice, at) => el("option", { value: at, selected: choice === argument.value },

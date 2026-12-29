@@ -339,6 +339,11 @@ type Listener = (object: EObject | null, feature: EStructuralFeature | null) => 
 
 const installed = new WeakMap<ResourceSet, ModelChanges>();
 
+/** Has the kept lists of a resource set look at every value again, as when something else than the model has changed. @internal */
+export function arrangeAgain(resourceSet: ResourceSet): void {
+  installed.get(resourceSet)?.changedAll();
+}
+
 /** Tells of each change to the objects of a resource set. */
 class ModelChanges extends EContentAdapter {
   readonly #resourceSet: ResourceSet;
@@ -360,6 +365,10 @@ class ModelChanges extends EContentAdapter {
 
   listen(listener: Listener): void {
     this.#listeners.add(listener);
+  }
+
+  changedAll(): void {
+    this.#tell(null, null);
   }
 
   /** Listens to the resources added since: a resource set doesn't say. */

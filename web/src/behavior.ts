@@ -19,7 +19,6 @@ import {
   EOperation,
   EPackage,
   setInstanceConstructor,
-  type EFactory,
   type EList,
   type EObject,
   type EStructuralFeature,
@@ -28,9 +27,10 @@ import {
 import type { Command, EditingDomain } from "@emf-sapwood/edit";
 import { ObjectAction } from "./actions.ts";
 import { domainAnnotation } from "./annotations.ts";
+import { builtInConversion } from "./days.ts";
 import { canAskFor, operationName } from "./operations.ts";
 import { ModelPath } from "./path.ts";
-import { classesIn, connectPackages, modelPackages, superPackage } from "./packages.ts";
+import { classesIn, connectPackages, factoryOf, modelPackages, superPackage } from "./packages.ts";
 
 /** How a data type's values are stored as text: parsed from and formatted to the text saved in a model file. */
 export interface Conversion {
@@ -413,7 +413,7 @@ export class Behavior {
     const factory = factoryOf(ePackage);
     for (const type of dataTypesOf(ePackage)) {
       if (conversionsInstalled.has(type)) {
-        factory?.setConversion(type, null);
+        factory?.setConversion(type, builtInConversion(type));
         conversionsInstalled.delete(type);
       }
     }
@@ -497,7 +497,7 @@ export class Behavior {
         });
         conversionsInstalled.add(type);
       } else if (conversionsInstalled.has(type)) {
-        factory?.setConversion(type, null);
+        factory?.setConversion(type, builtInConversion(type));
         conversionsInstalled.delete(type);
       }
     }
@@ -661,10 +661,6 @@ function isConvertible(classifier: unknown): classifier is EDataType {
 
 function isConcrete(eClass: EClass): boolean {
   return !eClass.abstract && !eClass.interface;
-}
-
-function factoryOf(ePackage: EPackage): EFactory | null {
-  return (ePackage.eGet("eFactoryInstance") as EFactory | null) ?? null;
 }
 
 function name(feature: EStructuralFeature): string {

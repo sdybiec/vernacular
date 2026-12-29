@@ -479,6 +479,13 @@ the worker (`vellum-worker.js`), Vellum's engine (`engine/`) and Bindery's icons
 a server, nothing changes, so the documentation site's demo needs none. `test/server/` runs the built Librarian
 against a real server.
 
+## Athenaeum in the browser
+
+`examples/athenaeum/` is the desktop's [Athenaeum example](https://sdybiec.github.io/vernacular/developers/athenaeum/) as a browser app: `npm run athenaeum`
+builds it into `examples/athenaeum/dist/`. The page loads the model's four packages and their model files, and starts with the small library beside it.
+`examples/athenaeum/behavior.ts` has what the Java example's class `Athenaeum` has, and the derived values that the desktop has in generated code.
+`test/browser/athenaeum.test.ts` runs the built app in Chromium, past midnight too.
+
 ## One model, two platforms
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each

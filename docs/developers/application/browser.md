@@ -47,6 +47,9 @@ A form shows many-valued features as their values with an **Edit** button, which
 dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,
 Up and Down. OK sets them as one undoable change.
 
+A day, a data type whose Java class is `java.time.LocalDate`, is shown as the user's language writes it and edited with the browser's date field, in forms,
+wizards, table cells and the dialogs that ask for an operation's arguments. Code gets a `Date` at midnight, and `today()`, `parseDay` and `storedDay` help with those.
+
 Business keys are checked as on the desktop: a [taken key](../validation.md#business-keys) shows beside its
 field in forms and the wizard and in Problems, and after an Update, or when Commit is refused, the user
 chooses which of the objects to keep.

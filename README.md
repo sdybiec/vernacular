@@ -37,7 +37,7 @@ mkdocs serve
 ```
 
 `mkdocs serve` shows the pages only. `releng/site/build.sh` builds the whole site into `site/`, with the Java
-and TypeScript APIs and Librarian running in the browser, after Bindery is built beside this repository and
+and TypeScript APIs and the examples running in the browser, after Bindery is built beside this repository and
 `npm ci` has run in `web/`.
 
 ## Where each customization goes

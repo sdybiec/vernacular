@@ -376,5 +376,5 @@ export function cellText(column: Column, row: EObject, presentation: Presentatio
   if (target !== null && target.feature.eType instanceof EEnum && !target.feature.many) {
     return presentation.enumerator(target.feature.eType, value) ?? "";
   }
-  return presentation.text(value) ?? "";
+  return presentation.text(value, column.computed === null ? column.feature?.eType : null) ?? "";
 }
