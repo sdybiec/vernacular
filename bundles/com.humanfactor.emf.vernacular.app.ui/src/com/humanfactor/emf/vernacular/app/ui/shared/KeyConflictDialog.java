@@ -89,6 +89,7 @@ public class KeyConflictDialog extends TitleAreaDialog {
 			case KEEP_ALL -> "All";
 			case KEEP_MINE -> "Mine";
 			case KEEP_THEIRS -> "Theirs";
+			case COMBINE -> "Combined";
 			};
 		}, feature -> "");
 

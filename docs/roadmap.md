@@ -655,8 +655,8 @@ Goal: make one object of two that are the same, without losing what either has. 
 
 | | |
 |---|---|
-| ⬜ | Bindery: the specification, and Combine in its Java engines |
-| ⬜ | Bindery: the same in its browser packages |
+| ✅ | Bindery: the specification, and Combine in its Java engines |
+| ✅ | Bindery: the same in its browser packages |
 | ⬜ | Combine in the desktop's dialog |
 | ⬜ | Combine in the browser's dialog, the agreement report, Librarian and the documentation |
 

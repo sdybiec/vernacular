@@ -17,12 +17,12 @@ are the ones operators meet most:
 | EDOC-206 | Changes not carried | The project was upgraded, and the user's uncommitted changes couldn't move with it: open the copy read-only and Save As... to keep them |
 | EDOC-501 | Sign-in needed | The user's name and password for the EMFStore server |
 | EDOC-502 | Access denied | The user's rights on the server; on Vellum and EMFStore, a project's administrators change its users' roles with File > Access... |
-| EDOC-503 | Session expired | Nothing: the next call signs in again |
+| EDOC-503 | Session expired | Whether the user's password changed. A session that ends is signed in again without asking; this means that the server refused the password it was given before. The next call asks for the new one |
 | EDOC-504 | Last administrator | Make someone else an administrator first |
 | EDOC-505 | Unknown user | The name, or add the user on the EMFStore server |
 | EDOC-506 | Access not changed | The message gives the server's reason |
 | EDOC-601 | Server unreachable | The server is running, its host and port, firewalls (CDO's port is 2036, EMFStore's and Vellum's 8080) |
-| EDOC-602 | Connection lost | The network; the user's uncommitted changes stay open |
+| EDOC-602 | Connection lost | The network, or whether the user's password changed; the user's uncommitted changes stay open. The next call connects again |
 | EDOC-604 | In maintenance | The server isn't taking changes to the project; the message gives the reason. Changes stay in the local copy |
 | EDOC-701 | Commit refused | Another user committed conflicting changes; the user resolves them in the conflict dialog |
 | EDOC-702 | Merge needed | Update or Sync found conflicts; the user resolves them with Resolve Conflicts.... It may be only that several objects have the same key; the user chooses which to keep |
