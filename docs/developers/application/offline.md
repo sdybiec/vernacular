@@ -21,7 +21,9 @@ reaches the server for either:
   keeping theirs or mine for each element, as one change batch. My kept changes stay to commit.
 - Objects that share a [business key](../validation.md#business-keys), when its policy is `conflict` or `reject`, stop a Commit
   with EDOC-708, and an Update or Sync with EDOC-702 once their changes are in. The document's `getKeyConflicts()` lists
-  them, and `document.resolveKeys(choices)` keeps all of them, mine or theirs, as one command that Undo takes back.
+  them, and `document.resolveKeys(choices)` keeps all of them, mine or theirs, or combines them, as one
+  command that Undo takes back. To combine objects that differ, call `document.resolveKeys(choices, values)`, which says whose value
+  to take for each of `document.getKeyDifferences(duplicate)`.
 - `getAccess(document)` returns each user's role on the model, and `grant(document, user, role)` and
   `revoke(document, user)` change it, on Vellum and EMFStore (`hasAccess(document)`). Only the
   model's administrators may; the server refuses anyone else with EDOC-502.
@@ -81,8 +83,14 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   object, then commit; Cancel leaves the conflicts for Resolve Conflicts.... Replace the dialog
   with `setConflictResolver`.
 - **Duplicate keys.** After that, or when a Commit is refused for them, a second dialog lists each key that several objects
-  share, the list they are in and what differs between them. The user keeps all of them, mine or theirs, or cancels and gives
-  one another key. Nothing is chosen to begin with. `ConflictResolver.resolveKeys` replaces this dialog.
+  share, the list they are in and what differs between them. The user keeps all of them, mine or theirs, combines them, or
+  cancels and gives one another key. Nothing is chosen to begin with. `ConflictResolver.resolveKeys` replaces this dialog.
+- **Combining duplicates.** Combine makes one object: theirs, or the first if all are mine. It gets what only the others have, their
+  lists are joined, and references to the others then point to it. Below the duplicate, the dialog lists the values that differ. The
+  user takes mine or theirs for each, and Resolve waits until all are chosen. A value that can't be changed is listed too, since the
+  others' is lost. Combining can bring together two objects inside those combined that share a key; the dialog asks about those next.
+  Lists that only refer to their objects don't offer Combine. A resolver of your own gets the values from
+  `KeyConflictChoices.getValues` and answers with `take`.
 
 **Offline against a CDO server.** Add the optional `com.humanfactor.emf.vernacular.cdo.offline.feature` beside
 `com.humanfactor.emf.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps

@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.app.ui.shared;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,6 +19,7 @@ import java.util.Set;
 import java.util.StringJoiner;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
@@ -25,6 +27,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Difference;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Resolution;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentKeyConflictChoices;
 
@@ -35,9 +38,9 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 /**
  * What the duplicate keys dialog shows and what the user chooses in it: each
  * key that several objects share, the list they are in, what differs between
- * my objects and theirs, and whether to keep all of them, mine or theirs.
- * Nothing is chosen to begin with, since equal keys don't prove that two
- * objects are the same thing; a duplicate left undecided stays.
+ * my objects and theirs, and whether to keep all of them, mine or theirs, or
+ * to combine them, with whose value to take where they differ. Nothing is chosen to begin with, since equal keys don't
+ * prove that two objects are the same thing; a duplicate left undecided stays.
  */
 public final class KeyConflictChoices {
 
@@ -58,18 +61,39 @@ public final class KeyConflictChoices {
 			List<Feature> features) {
 	}
 
+	/**
+	 * Something the objects of a duplicate differ in when they are combined.
+	 *
+	 * @param name     the feature's name, with the key for an entry of a map
+	 * @param mine     my objects' values as text
+	 * @param theirs   the value of the one of theirs that is kept
+	 * @param readOnly whether there is nothing to choose, because the value
+	 *                 kept can't be changed; the others are lost
+	 */
+	public record Value(Difference difference, String name, String mine, String theirs, boolean readOnly) {
+	}
+
 	private final List<Row> rows;
+	private final Map<Row, List<Value>> values = new HashMap<>();
 	private final EDocumentKeyConflictChoices choices;
+	private final Function<Object, String> labels;
+	private final ValueEditors editors;
 
 	/**
 	 * @param conflicts    the duplicates Bindery reports
 	 * @param documentName the document's name, for keys compared in all of it
 	 * @param labels       each object's label, as the views show it
 	 * @param editors      the value editors that turn values into text
+	 * @param differences  what combining a duplicate has to ask, as
+	 *                     {@code ModelDocument.getKeyDifferences} says; asked
+	 *                     once the user wants to combine it
 	 */
 	public KeyConflictChoices(List<EDocumentKeyConflict> conflicts, String documentName,
-			Function<Object, String> labels, ValueEditors editors) {
+			Function<Object, String> labels, ValueEditors editors,
+			Function<EDocumentKeyConflict, List<Difference>> differences) {
 		Objects.requireNonNull(documentName, "documentName");
+		this.labels = Objects.requireNonNull(labels, "labels");
+		this.editors = Objects.requireNonNull(editors, "editors");
 		List<Row> made = new ArrayList<>();
 		for (EDocumentKeyConflict conflict : conflicts) {
 			EObject first = conflict.mine().get(0);
@@ -91,7 +115,7 @@ public final class KeyConflictChoices {
 					List.copyOf(features)));
 		}
 		rows = List.copyOf(made);
-		choices = new EDocumentKeyConflictChoices(conflicts);
+		choices = new EDocumentKeyConflictChoices(conflicts, differences);
 	}
 
 	private static String values(List<EObject> objects, EStructuralFeature feature, Function<Object, String> labels,
@@ -147,7 +171,8 @@ public final class KeyConflictChoices {
 	 * Whether a choice would work. Keeping all doesn't where the key policy
 	 * rejects duplicates; keeping mine or theirs doesn't where all of the
 	 * objects are mine, or where the one to keep is inside one that would be
-	 * deleted.
+	 * deleted. Combining doesn't there either, nor in a list that only refers
+	 * to its objects.
 	 */
 	public boolean canChoose(Row row, Resolution resolution) {
 		return choices.canChoose(row.conflict(), resolution);
@@ -165,11 +190,101 @@ public final class KeyConflictChoices {
 		}
 	}
 
+	/**
+	 * What the objects of a duplicate differ in when they are combined. What
+	 * only one of them has isn't here: it is kept without asking.
+	 */
+	public List<Value> getValues(Row row) {
+		return values.computeIfAbsent(row, each -> choices.getDifferences(each.conflict()).stream()
+				.map(difference -> value(each, difference)).toList());
+	}
+
+	private Value value(Row row, Difference difference) {
+		String name = DisplayNames.name(difference.feature());
+		if (difference.key() != null) {
+			name += " " + text(difference.elements().get(0), key(difference), difference.key());
+		}
+		List<EObject> theirs = row.conflict().theirs();
+		return new Value(difference, name,
+				row.conflict().mine().stream().map(object -> text(object, difference)).collect(Collectors.joining(BETWEEN)),
+				theirs.isEmpty() ? "" : text(theirs.get(0), difference), difference.readOnly());
+	}
+
+	private String text(EObject object, Difference difference) {
+		if (!has(object, difference.feature())) {
+			return "";
+		}
+		Object value = object.eGet(difference.feature());
+		if (difference.key() == null) {
+			return text(object, difference.feature(), value);
+		}
+		EStructuralFeature key = key(difference);
+		return ((List<?>) value).stream().map(EObject.class::cast)
+				.filter(entry -> difference.key().equals(entry.eGet(key))).findFirst().map(entry -> {
+					EStructuralFeature held = entry.eClass().getEStructuralFeature("value");
+					return text(entry, held, entry.eGet(held));
+				}).orElseGet(() -> text(object, difference.feature(), null));
+	}
+
+	private String text(EObject object, EStructuralFeature feature, Object value) {
+		return ConflictChoices.text(object, feature, value, labels, editors);
+	}
+
+	private static EStructuralFeature key(Difference difference) {
+		return ((EReference) difference.feature()).getEReferenceType().getEStructuralFeature("key");
+	}
+
+	/** The object whose value the user takes, or {@code null} while that is undecided. */
+	public EObject getTaken(Row row, Value value) {
+		return choices.getValue(row.conflict(), value.difference());
+	}
+
+	/** Whether an object has a value of its own to take. */
+	public boolean canTake(Value value, EObject object) {
+		return !value.readOnly() && value.difference().elements().contains(object);
+	}
+
+	/**
+	 * Takes an object's value when the duplicate is combined.
+	 *
+	 * @throws IllegalArgumentException where {@link #canTake} says no
+	 */
+	public void take(Row row, Value value, EObject object) {
+		if (!choices.take(row.conflict(), value.difference(), object)) {
+			throw new IllegalArgumentException("There is no " + value.name() + " to take from " + object);
+		}
+	}
+
+	/** The objects that have a value the user can take, mine first. */
+	public List<EObject> getSources(Row row) {
+		return Stream.concat(row.conflict().mine().stream(), row.conflict().theirs().stream())
+				.filter(object -> getValues(row).stream().anyMatch(value -> canTake(value, object))).toList();
+	}
+
+	/** Whose an object is: "Mine" or "Theirs", numbered where there are several. */
+	public String getWhose(Row row, EObject object) {
+		boolean mine = row.conflict().mine().contains(object);
+		List<EObject> side = mine ? row.conflict().mine() : row.conflict().theirs();
+		// Of several of theirs only the first is combined, so there is no other to tell it from.
+		return !mine ? "Theirs" : side.size() > 1 ? "Mine " + (side.indexOf(object) + 1) : "Mine";
+	}
+
+	/** Whether a duplicate is to be combined and a value is still to be chosen. */
+	public boolean isIncomplete(Row row) {
+		return choices.isIncomplete(row.conflict());
+	}
+
+	/** Whether there is a choice to apply, and none lacks a value. */
+	public boolean canResolve() {
+		return choices.canResolve();
+	}
+
 	/** What each choice would do to a duplicate, and why one can't be made. */
 	public String getNote(Row row) {
 		EDocumentKeyConflict conflict = row.conflict();
 		boolean mine = canChoose(row, Resolution.KEEP_MINE);
 		boolean theirs = canChoose(row, Resolution.KEEP_THEIRS);
+		boolean combined = canChoose(row, Resolution.COMBINE);
 		StringJoiner note = new StringJoiner(" ");
 		if (conflict.theirs().isEmpty()) {
 			note.add("All of them are yours.");
@@ -183,7 +298,14 @@ public final class KeyConflictChoices {
 					? keep + " deletes the others with everything in them. References to them will point to the one kept,"
 							+ " but those in documents that aren't open will break."
 					: keep + " takes the others out of this list. They stay in the document.");
-		} else {
+		}
+		if (combined) {
+			note.add(conflict.theirs().isEmpty()
+					? "Combine makes one of them: the first gets what only the others have, and the others are deleted."
+					: "Combine makes one of them: theirs gets what only yours has, and yours is deleted.");
+			note.add("Where they differ, you choose whose value to take.");
+		}
+		if (!mine && !theirs && !combined) {
 			note.add(conflict.rejected() ? "Cancel, and give one of them another key."
 					: "Keep them all, or cancel and give one of them another key.");
 		}
@@ -194,6 +316,11 @@ public final class KeyConflictChoices {
 			note.add("One of them is inside another, which can't be deleted without it.");
 		}
 		return note.toString();
+	}
+
+	/** The values taken for the duplicates to combine, to hand to the document's {@code resolveKeys}. */
+	public Map<EDocumentKeyConflict, Map<Difference, EObject>> getTakenValues() {
+		return choices.getValues();
 	}
 
 	/** The choices made, to hand to the document's {@code resolveKeys}. */

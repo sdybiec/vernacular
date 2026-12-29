@@ -15,9 +15,16 @@ import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
 import com.humanfactor.emf.bindery.keys.EDocumentKeySettings;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
+import com.humanfactor.emf.vernacular.app.ui.shared.DuplicateKeys;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictDialog;
+import org.eclipse.emf.ecore.EAnnotation;
+import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.EcoreFactory;
+import org.eclipse.emf.ecore.EcorePackage;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.dialogs.IDialogConstants;
@@ -781,6 +788,283 @@ class OfflineActionsTest {
 		ok(document.resolveKeys(choices.getChoices()));
 		assertEquals(List.of(List.of("Bo", "Ray")),
 				document.getKeyConflicts().stream().map(EDocumentKeyConflict::values).toList(), "the other is left");
+	}
+
+	/** Dana's Eve has a buddy and mine scores, and their ages differ; she is mine and hers in one. */
+	@Test
+	void combiningTakesWhatOnlyOneHasAndAsksWhereTheyDiffer() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		EObject ann = shareAnn();
+		EObject eve = bothAddEve();
+		set(eve, M.personScores, List.of(7));
+		set(eve, M.personBuddy, ann);
+		set(ann, M.personBuddy, eve);
+		keysAnswer = choices -> {
+			KeyConflictChoices.Row row = choices.getRows().get(0);
+			assertEquals(List.of("Age 41 40", "Buddy Person Ann (none)", "Scores 7 (none)"),
+					row.features().stream().map(f -> f.name() + " " + f.mine() + " " + f.theirs()).toList());
+			assertEquals(List.of("Age 41 40"),
+					choices.getValues(row).stream().map(v -> v.name() + " " + v.mine() + " " + v.theirs()).toList(),
+					"what only mine has isn't asked about");
+			choices.choose(row, EDocumentKeyConflict.Resolution.COMBINE);
+			assertTrue(choices.isIncomplete(row));
+			assertFalse(choices.canResolve());
+			choices.take(row, choices.getValues(row).get(0), eve);
+			return choices.canResolve();
+		};
+
+		offline.getUpdateAction().run();
+		drain();
+
+		assertEquals(1, keysAsked.size());
+		assertEquals(List.of(), asked);
+		assertEquals(2, members());
+		EObject one = M.members(document.getRoot()).get(1);
+		assertFalse(one == eve, "theirs is kept");
+		assertEquals(41, one.eGet(M.personAge));
+		assertEquals(List.of(7), one.eGet(M.personScores));
+		assertSame(ann, one.eGet(M.personBuddy));
+		assertSame(one, ann.eGet(M.personBuddy));
+		document.getEditingDomain().getCommandStack().undo();
+		assertEquals(3, members(), "one command");
+		document.getEditingDomain().getCommandStack().redo();
+		offline.getCommitAction().run();
+		assertEquals(List.of(), asked);
+		assertFalse(OfflineModels.isCommitNeeded(document));
+	}
+
+	@Test
+	void combiningWithoutEveryValueChosenChangesNothing() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		bothAddEve();
+		keysAnswer = choices -> {
+			choices.choose(choices.getRows().get(0), EDocumentKeyConflict.Resolution.COMBINE);
+			return true;
+		};
+		offline.getUpdateAction().run();
+		drain();
+		assertEquals(List.of("error Resolve Failed"), asked);
+		assertEquals(3, members());
+	}
+
+	@Test
+	void theDuplicateKeysDialogCombinesOnceEveryValueIsTaken() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		EObject ann = shareAnn();
+		EObject theirEve = M.newPerson("Eve", "Fox", 40);
+		theirEve.eSet(M.personBuddy, M.members(other.getRoot()).get(0));
+		other.getCommandStack().execute(
+				AddCommand.create(other.getEditingDomain(), other.getRoot(), M.teamMembers, theirEve));
+		((VellumDocument) other).commit(VellumTestServer.signedIn(), null);
+		EObject eve = add("Eve", "Fox", 41);
+		set(eve, M.personBuddy, eve);
+		set(eve, M.personScores, List.of(7));
+		EObject bo = add("Bo", "Ray", 20);
+		EObject secondBo = add("Bo", "Ray", 21);
+		offline.getUpdateAction().run();
+		KeyConflictChoices choices = keysAsked.get(0);
+
+		KeyConflictDialog dialog = new KeyConflictDialog(null, choices, "Crew");
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		try {
+			Shell shell = dialog.getShell();
+			Tree tree = first(shell, Tree.class);
+			Button resolve = find(shell, Button.class, "Resolve");
+			assertEquals(3, tree.getItem(0).getItemCount(), "age, buddy and scores differ");
+			assertTrue(says(shell, "theirs gets what only yours has"));
+			find(shell, Button.class, "&Combine").notifyListeners(SWT.Selection, null);
+
+			assertEquals("Values undecided", tree.getItem(0).getText(4));
+			assertFalse(resolve.isEnabled());
+			assertEquals(List.of("Age", "Buddy"),
+					Arrays.stream(tree.getItem(0).getItems()).map(TreeItem::getText).toList(), "only mine has scores");
+			assertSame(tree.getItem(0).getItem(0), tree.getSelection()[0], "goes on to what is to be chosen");
+			assertEquals("Undecided", tree.getSelection()[0].getText(4));
+			find(shell, Button.class, "Take Mine").notifyListeners(SWT.Selection, null);
+			assertEquals("Mine", tree.getItem(0).getItem(0).getText(4));
+			assertSame(tree.getItem(0).getItem(1), tree.getSelection()[0], "goes on to the next");
+			assertEquals("Values undecided", tree.getItem(0).getText(4));
+			assertFalse(resolve.isEnabled());
+			find(shell, Button.class, "Take Theirs").notifyListeners(SWT.Selection, null);
+			assertEquals("Theirs", tree.getItem(0).getItem(1).getText(4));
+			assertEquals("Combined", tree.getItem(0).getText(4));
+			assertTrue(resolve.isEnabled());
+			tree.setSelection(tree.getItem(0).getItem(0));
+			tree.notifyListeners(SWT.Selection, new Event());
+			find(shell, Button.class, "Take Theirs").notifyListeners(SWT.Selection, null);
+			assertEquals("Theirs", tree.getItem(0).getItem(0).getText(4), "a value can be chosen again");
+
+			tree.setSelection(tree.getItem(1));
+			tree.notifyListeners(SWT.Selection, new Event());
+			assertTrue(says(shell, "the first gets what only the others have"));
+			find(shell, Button.class, "&Combine").notifyListeners(SWT.Selection, null);
+			assertFalse(resolve.isEnabled(), "the second lacks a value");
+			assertEquals("20 / 21", tree.getItem(1).getItem(0).getText(2));
+			find(shell, Button.class, "Take Mine 2").notifyListeners(SWT.Selection, null);
+			assertEquals("Mine 2", tree.getItem(1).getItem(0).getText(4));
+
+			find(shell, Button.class, "Keep &All").notifyListeners(SWT.Selection, null);
+			assertEquals("All", tree.getItem(1).getText(4));
+			assertEquals("Age", tree.getItem(1).getItem(0).getText());
+			assertEquals("", tree.getItem(1).getItem(0).getText(4), "all that differs again");
+			assertNull(find(shell, Button.class, "Take Mine 2"), "nothing to take");
+			find(shell, Button.class, "&Combine").notifyListeners(SWT.Selection, null);
+			assertEquals("Combined", tree.getItem(1).getText(4), "what was taken is remembered");
+			resolve.notifyListeners(SWT.Selection, null);
+			assertEquals(IDialogConstants.OK_ID, dialog.getReturnCode());
+		} finally {
+			dialog.close();
+		}
+		ok(document.resolveKeys(choices.getChoices(), choices.getTakenValues()));
+		assertEquals(List.of(), document.getKeyConflicts());
+		assertEquals(3, members());
+		assertEquals(21, bo.eGet(M.personAge));
+		assertFalse(M.members(document.getRoot()).contains(secondBo));
+		EObject one = M.members(document.getRoot()).stream().filter(p -> "Eve".equals(p.eGet(M.personFirst)))
+				.findFirst().orElseThrow();
+		assertEquals(40, one.eGet(M.personAge));
+		assertSame(ann, one.eGet(M.personBuddy));
+		assertEquals(List.of(7), one.eGet(M.personScores));
+	}
+
+	/** Both boxes named A hold a pen, so combining the boxes leaves two pens in one. */
+	@Test
+	void combiningAsksNextAboutWhatItBringsTogether() throws Exception {
+		EcoreFactory f = EcoreFactory.eINSTANCE;
+		EPackage shelves = f.createEPackage();
+		shelves.setName("shelves");
+		shelves.setNsPrefix("shelves");
+		shelves.setNsURI("http://www.humanfactor.com/vernacular/test/shelves");
+		EClass shelf = thing(shelves, "Shelf");
+		EClass box = thing(shelves, "Box");
+		EClass item = thing(shelves, "Item");
+		EReference boxes = holds(shelf, "boxes", box);
+		EReference items = holds(box, "items", item);
+		EPackage.Registry.INSTANCE.put(shelves.getNsURI(), shelves);
+		ModelDocument shelfDocument = new ModelDocument(shelf, new ReflectiveItemProviderAdapterFactory(),
+				DeletionRules.fromAnnotations());
+		try {
+			shelfDocument.setEngines(engines);
+			shelfDocument.getOptions().put(EDocument.OPTION_CREDENTIAL_PROVIDER, VellumTestServer.admin());
+			shelfDocument.getOptions().put(EDocumentKeyPolicies.OPTION_KEY_SETTINGS,
+					(Function<EReference, EDocumentKeySettings>) reference -> new EDocumentKeySettings(
+							List.of("name"), null, null, null, OnDuplicate.CONFLICT));
+			EObject root = thing(shelf, "Shelf", 0);
+			ok(shelfDocument.createNew(uri, root));
+			for (int i = 1; i <= 2; i++) {
+				EObject one = thing(box, "A", 5);
+				held(one, items).add(thing(item, "Pen", i));
+				shelfDocument.getEditingDomain().getCommandStack().execute(
+						AddCommand.create(shelfDocument.getEditingDomain(), shelfDocument.getRoot(), boxes, one));
+			}
+			for (int i = 0; i < 2; i++) {
+				shelfDocument.getEditingDomain().getCommandStack().execute(AddCommand.create(
+						shelfDocument.getEditingDomain(), shelfDocument.getRoot(), boxes, thing(box, "B", 0)));
+			}
+			assertEquals(List.of(), shelfDocument.getKeyConflicts(), "until a Commit is refused for them");
+			assertEquals(Diagnostic.ERROR, OfflineModels.commit(shelfDocument, null).getSeverity());
+			List<List<String>> shown = new ArrayList<>();
+			ConflictResolver answers = new ConflictResolver() {
+				@Override
+				public Outcome resolve(Shell shell, ConflictChoices choices, String name) {
+					throw new AssertionError("nothing is in conflict by itself");
+				}
+
+				@Override
+				public boolean resolveKeys(Shell shell, KeyConflictChoices choices, String name) {
+					shown.add(choices.getRows().stream().map(KeyConflictChoices.Row::key).toList());
+					KeyConflictChoices.Row row = choices.getRows().get(0);
+					choices.choose(row, EDocumentKeyConflict.Resolution.COMBINE);
+					for (KeyConflictChoices.Value value : choices.getValues(row)) {
+						choices.take(row, value, row.conflict().mine().get(1));
+					}
+					return true;
+				}
+			};
+
+			ok(DuplicateKeys.resolve(shelfDocument, "Shelf", null, answers, String::valueOf,
+					shelfDocument.getValueEditors()));
+
+			assertEquals(List.of(List.of("A", "B"), List.of("Pen")), shown, "B, left undecided, isn't asked about again");
+			EObject one = held(shelfDocument.getRoot(), boxes).get(0);
+			assertEquals(List.of(2), held(one, items).stream().map(pen -> pen.eGet(item.getEStructuralFeature("size")))
+					.toList());
+			assertEquals(3, held(shelfDocument.getRoot(), boxes).size());
+		} finally {
+			shelfDocument.close();
+			EPackage.Registry.INSTANCE.remove(shelves.getNsURI());
+		}
+	}
+
+	@Test
+	void aMapsEntriesAreTakenByKeyAndWhatCantBeChangedIsOnlyShown() {
+		EAnnotation yours = EcoreFactory.eINSTANCE.createEAnnotation();
+		yours.setSource("note");
+		yours.getDetails().put("color", "red");
+		EAnnotation theirs = EcoreFactory.eINSTANCE.createEAnnotation();
+		theirs.setSource("note");
+		theirs.getDetails().put("size", "big");
+		theirs.getDetails().put("color", "blue");
+		EDocumentKeyConflict conflict = new EDocumentKeyConflict(EcorePackage.Literals.EMODEL_ELEMENT__EANNOTATIONS, null,
+				List.of(EcorePackage.Literals.EANNOTATION__SOURCE), List.of("note"), List.of(yours), List.of(theirs), false);
+		List<EObject> both = List.of(theirs, yours);
+		KeyConflictChoices choices = new KeyConflictChoices(List.of(conflict), "Notes", String::valueOf,
+				document.getValueEditors(),
+				asked -> List.of(
+						new EDocumentKeyConflict.Difference(EcorePackage.Literals.EANNOTATION__DETAILS, "color", both, false),
+						new EDocumentKeyConflict.Difference(EcorePackage.Literals.EANNOTATION__SOURCE, null, both, true)));
+		KeyConflictChoices.Row row = choices.getRows().get(0);
+		choices.choose(row, EDocumentKeyConflict.Resolution.COMBINE);
+
+		KeyConflictChoices.Value color = choices.getValues(row).get(0);
+		KeyConflictChoices.Value source = choices.getValues(row).get(1);
+		assertEquals(List.of("Details color", "red", "blue"), List.of(color.name(), color.mine(), color.theirs()));
+		assertTrue(source.readOnly());
+		assertFalse(choices.canTake(source, yours));
+		assertThrows(IllegalArgumentException.class, () -> choices.take(row, source, yours));
+		assertTrue(choices.isIncomplete(row));
+		choices.take(row, color, yours);
+		assertFalse(choices.isIncomplete(row), "what can't be changed isn't waited for");
+		assertSame(yours, choices.getTaken(row, color));
+		assertEquals("Mine", choices.getWhose(row, yours));
+		assertTrue(choices.canResolve());
+	}
+
+	private static EClass thing(EPackage owner, String name) {
+		EClass made = EcoreFactory.eINSTANCE.createEClass();
+		made.setName(name);
+		for (String attribute : List.of("name", "size")) {
+			EAttribute each = EcoreFactory.eINSTANCE.createEAttribute();
+			each.setName(attribute);
+			each.setEType("name".equals(attribute) ? EcorePackage.Literals.ESTRING : EcorePackage.Literals.EINT);
+			made.getEStructuralFeatures().add(each);
+		}
+		owner.getEClassifiers().add(made);
+		return made;
+	}
+
+	private static EReference holds(EClass owner, String name, EClass type) {
+		EReference made = EcoreFactory.eINSTANCE.createEReference();
+		made.setName(name);
+		made.setEType(type);
+		made.setContainment(true);
+		made.setUpperBound(-1);
+		owner.getEStructuralFeatures().add(made);
+		return made;
+	}
+
+	private static EObject thing(EClass type, String name, int size) {
+		EObject made = EcoreUtil.create(type);
+		made.eSet(type.getEStructuralFeature("name"), name);
+		made.eSet(type.getEStructuralFeature("size"), size);
+		return made;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static List<EObject> held(EObject owner, EReference reference) {
+		return (List<EObject>) owner.eGet(reference);
 	}
 
 	private static boolean says(Composite parent, String text) {

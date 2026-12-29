@@ -25,11 +25,11 @@ are the ones operators meet most:
 | EDOC-602 | Connection lost | The network, or whether the user's password changed; the user's uncommitted changes stay open. The next call connects again |
 | EDOC-604 | In maintenance | The server isn't taking changes to the project; the message gives the reason. Changes stay in the local copy |
 | EDOC-701 | Commit refused | Another user committed conflicting changes; the user resolves them in the conflict dialog |
-| EDOC-702 | Merge needed | Update or Sync found conflicts; the user resolves them with Resolve Conflicts.... It may be only that several objects have the same key; the user chooses which to keep |
+| EDOC-702 | Merge needed | Update or Sync found conflicts; the user resolves them with Resolve Conflicts.... It may be only that several objects have the same key; the user chooses which to keep, or combines them |
 | EDOC-703 | Out of date | The local copy is behind the server; Update or Sync first |
 | EDOC-704 | Locked | Another user holds a lock; the message names them |
 | EDOC-707 | Busy | Other users were syncing the same EMFStore or Vellum project the whole time; the user tries again. If it lasts, a client holds the project, which the server frees after 30 seconds |
-| EDOC-708 | Duplicate key | Nothing was sent, because several objects have the same key and the model's key policy doesn't let that through; the user chooses which to keep, or changes a key, and commits again |
+| EDOC-708 | Duplicate key | Nothing was sent, because several objects have the same key and the model's key policy doesn't let that through; the user chooses which to keep, combines them or changes a key, and commits again |
 
 If an application can't reach an EMFStore server that is running, check that it was given the server's
 certificate: see [Certificates](emfstore.md#certificates).

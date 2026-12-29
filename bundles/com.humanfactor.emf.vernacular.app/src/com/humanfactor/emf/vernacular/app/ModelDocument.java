@@ -454,21 +454,50 @@ public class ModelDocument {
 	}
 
 	/**
-	 * Decides duplicates of {@link #getKeyConflicts()}: keeps all of the
-	 * objects, or mine or theirs, with references to the others then pointing
-	 * to the one kept. One command that Undo takes back; the change stays to
-	 * be committed. A duplicate that {@code choices} doesn't name stays.
+	 * What the objects of a duplicate differ in when they are combined: the
+	 * values the user has to choose, and those that would be lost because they
+	 * can't be changed. What only one of them has, and what their lists gain,
+	 * isn't asked about and isn't listed.
 	 *
-	 * @return OK, or an error if a choice isn't possible; nothing is changed then
+	 * @param conflict one of {@link #getKeyConflicts()}
+	 * @return the differences, in the order of the features; empty if there
+	 *         are none or the duplicate is settled by now
+	 */
+	public List<EDocumentKeyConflict.Difference> getKeyDifferences(EDocumentKeyConflict conflict) {
+		return isOpen() && isShared() ? edocument.getConflicts().getKeyDifferences(conflict) : List.of();
+	}
+
+	/**
+	 * Decides duplicates as {@link #resolveKeys(Map, Map)} does. Those whose
+	 * objects differ in a value to choose can't be combined this way.
 	 */
 	public Diagnostic resolveKeys(Map<EDocumentKeyConflict, EDocumentKeyConflict.Resolution> choices) {
+		return resolveKeys(choices, Map.of());
+	}
+
+	/**
+	 * Decides duplicates of {@link #getKeyConflicts()}: keeps all of the
+	 * objects, or mine or theirs, or combines mine into theirs, with references
+	 * to the others then pointing to the one kept. One command that Undo takes
+	 * back; the change stays to be committed. A duplicate that {@code choices}
+	 * doesn't name stays. Combining can bring together objects inside those
+	 * combined that share a key: {@link #getKeyConflicts()} lists them next.
+	 *
+	 * @param values for each duplicate to combine, the object whose value to
+	 *               take for each of its {@linkplain #getKeyDifferences
+	 *               differences} that isn't read-only
+	 * @return OK, or an error if a choice isn't possible; nothing is changed then
+	 */
+	public Diagnostic resolveKeys(Map<EDocumentKeyConflict, EDocumentKeyConflict.Resolution> choices,
+			Map<EDocumentKeyConflict, Map<EDocumentKeyConflict.Difference, EObject>> values) {
 		Objects.requireNonNull(choices, "choices");
+		Objects.requireNonNull(values, "values");
 		if (!isOpen() || !isShared()) {
 			return error("No shared model is open.");
 		}
 		if (!choices.isEmpty()) {
 			try {
-				edocument.getConflicts().resolveKeys(choices);
+				edocument.getConflicts().resolveKeys(choices, values);
 			} catch (IllegalArgumentException e) {
 				return error("Another change made that choice impossible. Resolve the conflicts again.");
 			}

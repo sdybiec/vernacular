@@ -33,13 +33,12 @@ import com.humanfactor.emf.vernacular.app.OfflineEngine;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictResolver;
-import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.shared.DuplicateKeys;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
-import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
@@ -544,15 +543,8 @@ public final class OfflineActions {
 
 	/** Asks which to keep of the objects that share a key, if any do. */
 	private void resolveKeys(EDocument open) {
-		List<EDocumentKeyConflict> duplicates = document.getKeyConflicts();
-		if (duplicates.isEmpty()) {
-			return;
-		}
-		KeyConflictChoices choices = new KeyConflictChoices(duplicates, open.getDisplayName(), this::label,
-				valueEditors());
-		if (resolver.resolveKeys(actions.getShellProvider().getShell(), choices, open.getDisplayName())) {
-			report("Resolve Failed", document.resolveKeys(choices.getChoices()));
-		}
+		report("Resolve Failed", DuplicateKeys.resolve(document, open.getDisplayName(),
+				actions.getShellProvider().getShell(), resolver, this::label, valueEditors()));
 	}
 
 	private ValueEditors valueEditors() {
