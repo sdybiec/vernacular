@@ -714,7 +714,7 @@ Goal: everything an application's users see can be translated, with German as th
 
 ## Stage 46: CDO made easy
 
-Goal: a developer keeps a model in a CDO repository without learning CDO, and a large one opens as quickly as a file. The design, a draft, is in
+Goal: a developer keeps a model in a CDO repository without learning CDO, and a large one opens as quickly as a file. The rest of it comes after stage 45. The design is in
 [customization.md](customization.md#stage-46-cdo-made-easy).
 
 | | |

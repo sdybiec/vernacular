@@ -3138,8 +3138,6 @@ on it. The documentation says how to add another language.
 
 ## Models in a CDO repository
 
-*Draft. The points under [Open questions](#open-questions) aren't decided yet.*
-
 ### Stage 46: CDO made easy
 
 CDO leaves much to its developers: sessions, transactions, conflicts, locks, offline copies, the state of each object. An application on Vernacular gets these
@@ -3311,13 +3309,12 @@ The other steps take about as long as they did.
 
 - **The large example's data isn't in the repository.** Project Gutenberg's pages name no license for its catalog, so a script
   converts a developer's own copy, and CI uses made-up data of the same size and shape.
+- **CDO's limits are named, not hidden** (stage 46). Bindery refuses a model with feature maps before it sends anything, with an error that names the feature. Storing them another way
+  would leave data in the repository that other CDO clients don't understand. A command that a repository can't serve is shown disabled, with the reason, so users learn what
+  their server could do.
+- **A CDO document is loaded whole** (stage 46). Models larger than memory are for a later stage, when an application needs them.
+- **The rest of stage 46 comes after stage 45.** Only opening a large model came first, since CDO could hardly be used for one without it.
 
 ## Open questions
 
-All are about [stage 46](#stage-46-cdo-made-easy):
-
-- **When?** Opening is built. Proposed: the rest after stage 45, or before stage 43 if CDO matters more now than the desktop's dark theme.
-- **Feature maps.** Refuse them, as proposed, or have Bindery store them another way, such as an ordinary list of entries, which would hide the limit but keep a form
-  of the data in the repository that other CDO clients don't understand?
-- **Missing commands.** Show them disabled with the reason, as proposed, or go on leaving them out? Users see more, but learn what their server could do.
-- **Models larger than memory.** Leave them for a later stage, as proposed, or is there an application that needs them?
+None at present.
