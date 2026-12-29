@@ -50,6 +50,7 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.part.ISetSelectionTarget;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -575,7 +576,9 @@ class LibrarianOfflineTest {
 		try {
 			IViewPart navigator = page().showView(LibraryNavigator.ID);
 			EObject dune = books(document.getRoot()).get(0);
-			navigator.getSite().getSelectionProvider().setSelection(new StructuredSelection(dune));
+			// On the tab that has it, whichever another test left showing.
+			((ISetSelectionTarget) navigator).selectReveal(new StructuredSelection(dune));
+			assertFalse(navigator.getSite().getSelectionProvider().getSelection().isEmpty());
 			waitForSelection();
 			assertSame(document, view.getDocument());
 			assertNull(view.getElement(), "the whole library's history");

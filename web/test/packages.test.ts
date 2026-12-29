@@ -127,12 +127,19 @@ test("each list of a feature map is grouped and partitioned", async () => {
 test("a book dropped on the other list moves there", async () => {
   const m = await books();
   const book = m.values("returnedBooks")[70];
+  const order = () => (["borrowedBooks", "returnedBooks"] as const).map((name) => [...m.values(name)]);
+  const before = order();
   const plan = planDrop(m.context, { kind: "group", owner: m.root, reference: m.reference("borrowedBooks"), label: "Borrowed" }, [book]);
   assert.equal(plan.reason, null);
   m.domain.commandStack.execute(plan.command!);
   assert.equal(m.sizes(), "14 borrowed, 104 returned");
   assert.ok(m.values("borrowedBooks").includes(book));
-  // Undo isn't checked: Sapwood 0.5.1 can't undo a change to a list that a feature map keeps.
+  const after = order();
+  m.domain.commandStack.undo();
+  assert.equal(m.sizes(), "13 borrowed, 105 returned");
+  assert.deepEqual(order(), before, "each book is where it was");
+  m.domain.commandStack.redo();
+  assert.deepEqual(order(), after);
 });
 
 test("copying a library copies its feature map's books, and leaves the original's where they are", async () => {

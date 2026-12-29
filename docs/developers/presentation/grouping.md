@@ -75,9 +75,8 @@ A feature map keeps several lists in one order. A library's `books`, for example
 
 Ecore marks such lists `derived`, but Vernacular doesn't treat them as computed, since users change them.
 
-Two limits come from the libraries underneath:
+One limit comes from the libraries underneath:
 
 - **Slow opening of large files.** EMF finds each reference such as `//@returnedBooks.4404` by counting through
   the map. A library of 22,565 books took 6 to 8 seconds to load, against 0.3 seconds or less with an
   ordinary `books` list. IDs (`xmi:id` or an ID attribute) avoid it, and the browser isn't affected.
-- **No undo in the browser.** Sapwood 0.5.1 can't undo a change to a list that a feature map keeps.
