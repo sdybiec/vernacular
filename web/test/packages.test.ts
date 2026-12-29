@@ -154,11 +154,15 @@ test("copying a library copies its feature map's books, and leaves the original'
   assert.equal((copied[0].eGet("author") as EObject).eContainer(), copy, "a copied book's author is the copied writer");
 });
 
-test("the feature map itself is never shown", async () => {
+test("a feature map of contained books is never shown", async () => {
   const m = await books();
   const map = m.libraryClass.getEStructuralFeature("books")!;
   assert.equal(inForms(map), false);
   assert.equal(shownOnForms(map), false);
+  assert.deepEqual(vernacularFileProblems(m.library, await file(m.library,
+    `<forms name="Library"><form><features>books</features></form></forms>`)).map((each) => each.message),
+    ["Library's form: 'books' cannot be shown on a form: a feature map can only if its lists refer to objects without"
+      + " containing them, or hold enumeration values"]);
   assert.equal(DiagramDefinition.on(m.libraryClass, "Books").node("returnedBooks").build().nodes[0].creationReference(),
     m.reference("returnedBooks"));
 });

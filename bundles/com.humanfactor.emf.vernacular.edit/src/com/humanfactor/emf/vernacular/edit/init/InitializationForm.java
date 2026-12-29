@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -31,6 +32,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.util.FeatureMap;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
@@ -38,6 +40,7 @@ import org.eclipse.emf.edit.provider.IItemPropertySource;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -151,7 +154,8 @@ public final class InitializationForm {
 				for (FieldLayout layout : section.fields()) {
 					EStructuralFeature feature = layout.feature();
 					if (feature != null) {
-						original.put(feature, object.eGet(feature));
+						original.put(feature, FeatureMaps.isFeatureMap(feature) ? List.copyOf((Collection<?>) object.eGet(feature))
+								: object.eGet(feature));
 						originallySet.put(feature, object.eIsSet(feature));
 					}
 					String label = layout.label() != null ? layout.label()
@@ -488,7 +492,8 @@ public final class InitializationForm {
 
 		/** Whether the field needs a value; one that can't be changed never does. */
 		public boolean isRequired() {
-			return feature != null && feature.isChangeable() && lowerBound() >= 1;
+			return feature != null && feature.isChangeable() && (lowerBound() >= 1
+					|| getLists().stream().anyMatch(list -> list.getLowerBound() >= 1));
 		}
 
 		/**
@@ -511,6 +516,10 @@ public final class InitializationForm {
 			}
 			if (presentation != null && presentation.isReadOnly(object, feature)
 					|| VernacularCommands.refusalFor(object) != null) {
+				return false;
+			}
+			if (isMixed() && (!FeatureMaps.isChosen(object.eClass(), feature)
+					|| !getLists().stream().allMatch(this::canChange))) {
 				return false;
 			}
 			Behavior behavior = Behavior.of(object);
@@ -540,6 +549,35 @@ public final class InitializationForm {
 			return InitializationForm.this.getObject();
 		}
 
+		/** Whether one of a mixed list's lists can be changed; if one can't, neither can their order. */
+		private boolean canChange(EStructuralFeature list) {
+			Behavior behavior = Behavior.of(object);
+			return list.isChangeable() && changeable.test(list)
+					&& (presentation == null || !presentation.isReadOnly(object, list))
+					&& (behavior == null || behavior.canEdit(object, list));
+		}
+
+		/**
+		 * Whether the field shows a feature map: several lists in their one
+		 * order. Its {@link #getValues() values} are the map's entries, each a
+		 * value and the list that it is in.
+		 */
+		public boolean isMixed() {
+			return feature != null && FeatureMaps.isFeatureMap(feature);
+		}
+
+		/** The lists that a mixed field shows in one; empty for any other field. */
+		public List<EStructuralFeature> getLists() {
+			return isMixed() ? FeatureMaps.listsOf(object.eClass(), feature) : List.of();
+		}
+
+		/** The values to choose from for each of a mixed field's lists, narrowed by the object's behavior. */
+		public Map<EStructuralFeature, List<Object>> getListChoices() {
+			Map<EStructuralFeature, List<Object>> choices = new LinkedHashMap<>();
+			getLists().forEach(list -> choices.put(list, choicesOf(list, new ArrayList<>())));
+			return choices;
+		}
+
 		/** Whether the field shows a many-valued feature, edited as a list in a values dialog. */
 		public boolean isMany() {
 			return feature != null && feature.isMany();
@@ -563,7 +601,7 @@ public final class InitializationForm {
 		 * than typed one by one.
 		 */
 		public boolean choosesValues() {
-			return feature != null && (feature.getEType() instanceof EEnum
+			return feature != null && (isMixed() || feature.getEType() instanceof EEnum
 					|| feature instanceof EReference reference && !reference.isContainment());
 		}
 
@@ -626,7 +664,8 @@ public final class InitializationForm {
 		}
 
 		/** How one value of the field's feature is shown, as {@link #getText()} shows it. */
-		public String getText(Object value) {
+		public String getText(Object shown) {
+			Object value = FeatureMaps.valueOf(shown);
 			if (value == null) {
 				return "";
 			}
@@ -671,7 +710,10 @@ public final class InitializationForm {
 				return false;
 			}
 			if (isMany()) {
-				return getValues().size() < lowerBound();
+				List<Object> values = getValues();
+				return values.size() < lowerBound() || getLists().stream().anyMatch(list -> values.stream()
+						.filter(value -> ((FeatureMap.Entry) value).getEStructuralFeature() == list).count() < list
+								.getLowerBound());
 			}
 			Object value = getValue();
 			return value == null || value instanceof String string && string.isBlank();
@@ -680,13 +722,21 @@ public final class InitializationForm {
 		/**
 		 * The values to choose from, with {@code null} first if the field is
 		 * optional (never for a many-valued field, whose values are chosen one by
-		 * one), narrowed by the object's behavior.
+		 * one), narrowed by the object's behavior; for a mixed field, those of
+		 * all its lists.
 		 */
 		public List<Object> getChoices() {
+			if (isMixed()) {
+				return new ArrayList<>(getListChoices().values().stream().flatMap(List::stream).distinct().toList());
+			}
 			List<Object> choices = new ArrayList<>();
 			if (!isRequired() && !isMany()) {
 				choices.add(null);
 			}
+			return choicesOf(feature, choices);
+		}
+
+		private List<Object> choicesOf(EStructuralFeature feature, List<Object> choices) {
 			if (feature.getEType() instanceof EEnum eEnum) {
 				eEnum.getELiterals().forEach(literal -> choices.add(literal.getInstance()));
 			} else if (feature instanceof EReference reference) {

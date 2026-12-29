@@ -22,6 +22,7 @@ import { librarianBehavior, librarianInteraction } from "../../examples/libraria
 import { Behavior } from "../../src/behavior.ts";
 import type { FormElement, TableElement } from "../../src/ui/index.ts";
 import { club } from "../club.ts";
+import { reading } from "../reading.ts";
 import { people } from "../people.ts";
 
 export interface Sources {
@@ -208,6 +209,17 @@ async function showTeam(): Promise<void> {
   Object.assign(window, { club: { document: made.document, values: text } });
 }
 
+/** Puts a form on a reading list, which mixes books and recordings in one order, in place of Librarian. */
+async function showReading(ecore: string): Promise<void> {
+  const made = await reading(ecore);
+  document.body.replaceChildren();
+  const form = document.createElement("vn-form") as FormElement;
+  form.model = made.document;
+  form.object = made.list;
+  document.body.append(form);
+  Object.assign(window, { reading: { document: made.document, contents: made.contents } });
+}
+
 /** Puts a table of a town's people, and a form on Ann, in place of Librarian, for values nobody knows and yes or no. */
 async function showPeople(): Promise<void> {
   const made = await people();
@@ -230,4 +242,4 @@ async function openOther(): Promise<void> {
   await app.create("mem:/Branch.library", root);
 }
 
-Object.assign(window, { harness: { addMany, openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showPeople, showTeam } });
+Object.assign(window, { harness: { addMany, openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showPeople, showReading, showTeam } });

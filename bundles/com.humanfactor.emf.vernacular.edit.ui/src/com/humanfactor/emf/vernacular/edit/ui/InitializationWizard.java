@@ -249,6 +249,11 @@ public class InitializationWizard extends Wizard {
 			}
 
 			@Override
+			public Map<EStructuralFeature, List<Object>> getListChoices() {
+				return field.getListChoices();
+			}
+
+			@Override
 			public EObject getOwner() {
 				return field.isMany() ? field.getObject() : null;
 			}

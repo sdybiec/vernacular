@@ -9,10 +9,12 @@
 // What a tool can tell about accessibility (docs/customization.md, Stage 39): axe-core, for WCAG 2.2 level AA, over
 // every view, menu and dialog, in both themes. keyboard.test.ts does Librarian's tasks without a pointer.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
 import type { Page } from "playwright";
 import { check } from "./axe.ts";
 import { closeBrowser, librarianPage } from "./page.ts";
+import { READING } from "../reading.ts";
 
 after(closeBrowser);
 
@@ -141,6 +143,18 @@ test("a many-valued field and its dialog", async () => {
     await check(page, `the dialog of ${name}`);
     await page.keyboard.press("Escape");
   }
+});
+
+test("a mixed list's dialog, and the choice of a list", async () => {
+  const page = await librarianPage();
+  await page.evaluate((ecore) => (window as unknown as { harness: { showReading(ecore: string): Promise<void> } }).harness.showReading(ecore),
+    readFileSync(new URL(`../${READING}`, import.meta.url), "utf8"));
+  await page.getByRole("button", { name: "Edit Items" }).click();
+  await check(page, "the dialog");
+  await page.getByRole("listbox", { name: "Choices" }).selectOption({ label: "Book Ulysses" });
+  await page.getByRole("button", { name: "Add \u203a" }).click();
+  await page.getByRole("dialog", { name: /^Which list/ }).waitFor();
+  await check(page, "the choice of a list");
 });
 
 test("a tree-table", async () => {

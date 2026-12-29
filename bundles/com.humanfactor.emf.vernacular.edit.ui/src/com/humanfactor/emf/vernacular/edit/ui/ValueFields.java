@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -47,6 +48,7 @@ import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
@@ -91,6 +93,14 @@ public final class ValueFields {
 		/** For a many-valued feature's field: the feature; {@code null} by default. */
 		default EStructuralFeature getFeature() {
 			return null;
+		}
+
+		/**
+		 * For a feature map's field: the lists that it keeps in one order, each
+		 * with the values to choose from; empty by default.
+		 */
+		default Map<EStructuralFeature, List<Object>> getListChoices() {
+			return Map.of();
 		}
 
 		/** For a many-valued feature's field: its label, the values dialog's title; {@code null} by default. */
@@ -800,12 +810,17 @@ public final class ValueFields {
 			boolean choose = feature.getEType() instanceof EEnum
 					|| feature instanceof EReference reference && !reference.isContainment();
 			Collection<?> current = binding.getValue() instanceof Collection<?> values ? values : List.of();
-			FeatureValuesDialog dialog = new FeatureValuesDialog(parent.getShell(), new LabelProvider() {
+			LabelProvider labels = new LabelProvider() {
 				@Override
 				public String getText(Object element) {
 					return nonNull(choiceText.apply(element));
 				}
-			}, owner, feature, label, current, choose ? binding.getChoices() : null);
+			};
+			FeatureValuesDialog dialog = FeatureMaps.isFeatureMap(feature)
+					? FeatureValuesDialog.forLists(parent.getShell(), labels, owner, feature, label, current,
+							binding.getListChoices())
+					: new FeatureValuesDialog(parent.getShell(), labels, owner, feature, label, current,
+							choose ? binding.getChoices() : null);
 			if (dialog.open() == Window.OK) {
 				binding.setValue(dialog.getValues());
 				show(text, binding.getText());

@@ -43,7 +43,7 @@ import { isPreferenceName, Preferences, preference, type Preference, type Prefer
 import { setValues, type SetValuesAction } from "./set-values.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
 import type { ModelCheck } from "./validation.ts";
-import { isFeatureMap } from "./feature-maps.ts";
+import { isChosen, isFeatureMap } from "./feature-maps.ts";
 import { descendants, findClass, modelClasses } from "./packages.ts";
 
 /** The extension of Vernacular model files. */
@@ -1412,7 +1412,7 @@ class FileChecker {
     }
     if (kind === "form" ? !shownOnForms(feature) : !fillsInPage(feature)) {
       this.#error(about, setting, kind === "form"
-        ? `${eClass.name}'s form: ${quote(name)} cannot be shown on a form: only attributes and non-containment references can`
+        ? `${eClass.name}'s form: ${quote(name)} cannot be shown on a form: ${whyNotOnForms(feature)}`
         : `${eClass.name}'s ${kind}: ${quote(name)} cannot be filled in: only changeable, single-valued attributes and references can`);
       return false;
     }
@@ -1568,9 +1568,19 @@ export function fillsInPage(feature: EStructuralFeature): boolean {
 
 /**
  * Whether a form page may name a feature: not a containment or container. One that can't be changed, such as a computed
- * one, is only shown; a changeable derived one is edited if the behavior has a function to set it.
+ * one, is only shown; a changeable derived one is edited if the behavior has a function to set it. A feature map can be
+ * named if all that it keeps is chosen: objects it refers to, or enumeration values.
  */
 export function shownOnForms(feature: EStructuralFeature): boolean {
-  return !isFeatureMap(feature)
-    && !(feature instanceof EReference && (feature.containment || feature.container));
+  if (isFeatureMap(feature)) {
+    return isChosen(feature.eContainingClass!, feature);
+  }
+  return !(feature instanceof EReference && (feature.containment || feature.container));
+}
+
+/** Which features a form page may name, for one that it may not. */
+export function whyNotOnForms(feature: EStructuralFeature): string {
+  return isFeatureMap(feature)
+    ? "a feature map can only if its lists refer to objects without containing them, or hold enumeration values"
+    : "only attributes and non-containment references can";
 }

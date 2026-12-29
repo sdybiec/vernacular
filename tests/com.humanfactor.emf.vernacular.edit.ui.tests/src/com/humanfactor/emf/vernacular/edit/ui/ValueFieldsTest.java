@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.BiFunction;
 
+import org.eclipse.emf.common.command.BasicCommandStack;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
@@ -32,6 +33,7 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EcorePackage;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.ExtendedMetaData;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -48,10 +50,14 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields.Commit;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
@@ -59,6 +65,7 @@ import com.humanfactor.emf.vernacular.edit.ui.ValueFields.ValueField;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.validation.tests.ReadingModel;
 
 class ValueFieldsTest {
 
@@ -194,6 +201,67 @@ class ValueFieldsTest {
 			}
 		}
 		throw new AssertionError("no button");
+	}
+
+	/** The Edit button of a field for a feature map, whose dialog the test drives as the user does. */
+	@Test
+	void aMixedListIsEditedInItsOneOrder() {
+		ReadingModel m = new ReadingModel();
+		ReflectiveItemProviderAdapterFactory items = new ReflectiveItemProviderAdapterFactory();
+		AdapterFactoryEditingDomain domain = new AdapterFactoryEditingDomain(items, new BasicCommandStack());
+		ObjectForm form = ObjectForm.of(m.list, domain, Initialization.empty().form(m.readingList, "items"), items);
+		ValueField field = ValueFields.create(shell, InitializationWizard.binding(form.getField(m.items)), form::getText,
+				() -> changes++, Commit.ON_LEAVE);
+		Text text = assertInstanceOf(Text.class, field.getControl());
+		assertEquals("Book Emma, Recording Aida, Book Persuasion", text.getText());
+		List<String> shown = new java.util.ArrayList<>();
+		shell.getDisplay().asyncExec(() -> {
+			Shell dialog = java.util.Arrays.stream(shell.getDisplay().getShells())
+					.filter(each -> each.getText().startsWith("Items")).findFirst().orElseThrow();
+			try {
+				List<Table> tables = all(dialog, Table.class);
+				Table values = tables.get(1);
+				for (TableItem item : values.getItems()) {
+					shown.add(item.getText());
+				}
+				values.setSelection(1);
+				values.notifyListeners(SWT.Selection, new Event());
+				press(dialog, "&Up");
+				press(dialog, "OK");
+			} finally {
+				if (!dialog.isDisposed()) {
+					dialog.close();
+				}
+			}
+		});
+		pickButton(field.getLayoutControl()).notifyListeners(SWT.Selection, new Event());
+		assertEquals(List.of("Book Emma (Books)", "Recording Aida", "Book Persuasion (Books)"), shown);
+		assertEquals(List.of("recordings Aida", "books Emma", "books Persuasion"), m.contents());
+		assertEquals("Recording Aida, Book Emma, Book Persuasion", text.getText());
+		assertEquals(1, changes);
+		domain.getCommandStack().undo();
+		field.refresh();
+		assertEquals("Book Emma, Recording Aida, Book Persuasion", text.getText());
+		form.dispose();
+		items.dispose();
+	}
+
+	private static void press(Shell dialog, String button) {
+		all(dialog, Button.class).stream().filter(each -> each.getText().equals(button)).findFirst().orElseThrow()
+				.notifyListeners(SWT.Selection, new Event());
+	}
+
+	private static <T> List<T> all(Composite parent, Class<T> type) {
+		List<T> found = new java.util.ArrayList<>();
+		for (Control child : parent.getChildren()) {
+			if (type.isInstance(child)) {
+				found.add(type.cast(child));
+			}
+			if (child instanceof Composite composite) {
+				found.addAll(all(composite, type));
+			}
+		}
+		return found;
 	}
 
 	@Test

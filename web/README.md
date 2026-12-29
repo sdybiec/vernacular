@@ -445,7 +445,8 @@ value in, beside its values in order, with Add, Remove, Up and Down. A unique fe
 again, a typed value is checked as it is typed, Add stops at the upper bound and OK waits for the lower one. OK calls
 `Field.setValues`, which sets them as one undoable change and does nothing if they haven't changed. Forms show such
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
-(`fillsIn`). A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
+(`fillsIn`). A layout may name a feature map whose lists refer to objects without containing them, too: `Field.mixed` is
+then true, its values are the map's entries in their one order, and `Field.listChoices` has the choices of each list. A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
 
 ## Librarian in the browser
 

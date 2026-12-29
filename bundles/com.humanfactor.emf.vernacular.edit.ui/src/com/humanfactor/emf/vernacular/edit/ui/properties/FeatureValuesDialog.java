@@ -12,19 +12,28 @@ package com.humanfactor.emf.vernacular.edit.ui.properties;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.function.BiFunction;
 
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.ETypedElement;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.ecore.util.FeatureMap;
+import org.eclipse.emf.ecore.util.FeatureMapUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
@@ -45,6 +54,8 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 
 /**
@@ -61,6 +72,10 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
  * <li>Double-clicking a choice adds it; double-clicking a value removes it.
  * Removing a typed value puts it back in the field, to correct it.</li>
  * </ul>
+ * For a feature map, the values are those of all its lists in their one order,
+ * and the choices those of every list. A value that fits several lists is
+ * added to the one that the user picks, and shown with its list's name.
+ * <p>
  * The values are not changed until the caller applies {@link #getResult()}:
  * the property sheet and table cells set them as one undoable command.
  */
@@ -72,6 +87,9 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 	private final String displayName;
 	private final List<Object> values;
 	private final List<?> choices;
+	/** For a feature map, whose values are entries: what each of its lists can hold; {@code null} for a feature. */
+	private final Map<EStructuralFeature, Set<Object>> lists;
+	private BiFunction<Object, List<EStructuralFeature>, EStructuralFeature> listChooser = this::askForList;
 	private List<Object> result;
 
 	private TableViewer valuesViewer;
@@ -91,7 +109,14 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 	 */
 	public FeatureValuesDialog(Shell parent, ILabelProvider labels, EObject object, EStructuralFeature feature,
 			String displayName, Collection<?> currentValues, List<?> choices) {
+		this(parent, labels, object, feature, displayName, currentValues, choices, null);
+	}
+
+	private FeatureValuesDialog(Shell parent, ILabelProvider labels, EObject object, EStructuralFeature feature,
+			String displayName, Collection<?> currentValues, List<?> choices,
+			Map<EStructuralFeature, Set<Object>> lists) {
 		super(parent);
+		this.lists = lists;
 		setShellStyle(getShellStyle() | SWT.RESIZE | SWT.MAX);
 		this.labels = Objects.requireNonNull(labels);
 		this.object = object;
@@ -102,6 +127,117 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		if (choices == null && !(feature.getEType() instanceof EDataType)) {
 			throw new IllegalArgumentException(feature.getName() + " needs values to choose from");
 		}
+	}
+
+	/**
+	 * A dialog for a feature map: the lists that it keeps, in one order.
+	 *
+	 * @param entries what the map holds, as {@link FeatureMap.Entry entries};
+	 *                the {@linkplain #getResult() result} is entries too
+	 * @param choices the values to choose from for each of its lists
+	 */
+	public static FeatureValuesDialog forLists(Shell parent, ILabelProvider labels, EObject object,
+			EStructuralFeature map, String displayName, Collection<?> entries,
+			Map<EStructuralFeature, List<Object>> choices) {
+		Map<EStructuralFeature, Set<Object>> lists = new LinkedHashMap<>();
+		choices.forEach((list, offered) -> lists.put(list, new HashSet<>(offered)));
+		return new FeatureValuesDialog(parent, new LabelProvider() {
+			@Override
+			public String getText(Object element) {
+				String text = labels.getText(FeatureMaps.valueOf(element));
+				return element instanceof FeatureMap.Entry entry
+						&& choices.keySet().stream().filter(list -> list.getEType().isInstance(entry.getValue())).count() > 1
+								? text + " (" + DisplayNames.name(entry.getEStructuralFeature()) + ")"
+								: text;
+			}
+
+			@Override
+			public Image getImage(Object element) {
+				return labels.getImage(FeatureMaps.valueOf(element));
+			}
+		}, object, map, displayName, entries,
+				choices.values().stream().flatMap(List::stream).filter(Objects::nonNull).distinct().toList(),
+				lists);
+	}
+
+	/**
+	 * How a list is picked for a value that fits several: given the value and
+	 * the lists, returns one, or {@code null} to add nothing. By default the
+	 * user is asked.
+	 */
+	public void setListChooser(BiFunction<Object, List<EStructuralFeature>, EStructuralFeature> listChooser) {
+		this.listChooser = Objects.requireNonNull(listChooser);
+	}
+
+	private EStructuralFeature askForList(Object value, List<EStructuralFeature> fitting) {
+		List<String> buttons = new ArrayList<>(fitting.stream().map(DisplayNames::name).toList());
+		buttons.add(IDialogConstants.CANCEL_LABEL);
+		int picked = new MessageDialog(getShell(), displayName, null,
+				"Which list does " + labels.getText(value) + " go in?", MessageDialog.QUESTION, 0,
+				buttons.toArray(String[]::new)).open();
+		return picked >= 0 && picked < fitting.size() ? fitting.get(picked) : null;
+	}
+
+	/** The lists of a feature map that can take a value beside those held. */
+	private List<EStructuralFeature> listsFor(Object value, List<Object> held) {
+		return lists.entrySet().stream().filter(each -> each.getValue().contains(value)).map(Map.Entry::getKey)
+				.filter(list -> !(list.isUnique() && held.contains(FeatureMapUtil.createEntry(list, value))))
+				.filter(list -> list.getUpperBound() < 0 || countOf(list, held) < list.getUpperBound()).toList();
+	}
+
+	private static long countOf(EStructuralFeature list, List<Object> held) {
+		return held.stream().filter(each -> ((FeatureMap.Entry) each).getEStructuralFeature() == list).count();
+	}
+
+	/** Whether a choice can be added to what there is. */
+	private boolean isOffered(Object choice) {
+		return lists != null ? !listsFor(choice, values).isEmpty() : !feature.isUnique() || !values.contains(choice);
+	}
+
+	/** The entries that add chosen values to the feature map; empty if the user picks no list for one. */
+	private List<Object> entriesFor(List<?> chosen) {
+		List<Object> held = new ArrayList<>(values);
+		List<Object> adding = new ArrayList<>();
+		// Several values that fit the same lists go in the same one: the user is asked once.
+		Map<List<EStructuralFeature>, EStructuralFeature> answers = new HashMap<>();
+		for (Object value : chosen) {
+			List<EStructuralFeature> fitting = listsFor(value, held);
+			if (fitting.isEmpty()) {
+				continue;
+			}
+			EStructuralFeature list = fitting.size() == 1 ? fitting.get(0) : answers.get(fitting);
+			if (list == null) {
+				list = listChooser.apply(value, fitting);
+				if (list == null) {
+					return List.of();
+				}
+				answers.put(fitting, list);
+			}
+			Object entry = FeatureMapUtil.createEntry(list, value);
+			held.add(entry);
+			adding.add(entry);
+		}
+		return adding;
+	}
+
+	/** What the values are too few of, or {@code null} if there are enough. */
+	private String shortage() {
+		int lower = object == null ? feature.getLowerBound()
+				: Behavior.storedIn(object, feature).stream().mapToInt(EStructuralFeature::getLowerBound).max()
+						.orElse(feature.getLowerBound());
+		if (values.size() < lower) {
+			return needs(displayName, lower);
+		}
+		for (EStructuralFeature list : lists == null ? List.<EStructuralFeature>of() : lists.keySet()) {
+			if (countOf(list, values) < list.getLowerBound()) {
+				return needs(DisplayNames.name(list), list.getLowerBound());
+			}
+		}
+		return null;
+	}
+
+	private static String needs(String name, int lower) {
+		return name + " needs at least " + lower + (lower == 1 ? " value." : " values.");
 	}
 
 	/**
@@ -159,7 +295,7 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 				@Override
 				public boolean select(Viewer viewer, Object parentElement, Object element) {
 					String pattern = filterText.getText().strip().toLowerCase(Locale.ROOT);
-					return (!feature.isUnique() || !values.contains(element)) && (pattern.isEmpty()
+					return isOffered(element) && (pattern.isEmpty()
 							|| labels.getText(element).toLowerCase(Locale.ROOT).contains(pattern));
 				}
 			});
@@ -237,7 +373,10 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 	public void add() {
 		List<Object> adding = new ArrayList<>();
 		if (choicesViewer != null) {
-			for (Object choice : choicesViewer.getStructuredSelection()) {
+			if (lists != null) {
+				adding.addAll(entriesFor(choicesViewer.getStructuredSelection().toList()));
+			}
+			for (Object choice : lists != null ? List.of() : choicesViewer.getStructuredSelection().toList()) {
 				if (!feature.isUnique() || !values.contains(choice) && !adding.contains(choice)) {
 					adding.add(choice);
 				}
@@ -281,7 +420,7 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		}
 		if (choicesViewer != null) {
 			choicesViewer.refresh();
-			choicesViewer.setSelection(new StructuredSelection(removing));
+			choicesViewer.setSelection(new StructuredSelection(removing.stream().map(FeatureMaps::valueOf).toList()));
 		} else {
 			valueText.setText(EcoreUtil.convertToString((EDataType) feature.getEType(), removing.get(0)));
 		}
@@ -365,15 +504,13 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		upButton.setEnabled(selected > 0 && !valuesViewer.getStructuredSelection().toList().contains(values.get(0)));
 		downButton.setEnabled(selected > 0
 				&& !valuesViewer.getStructuredSelection().toList().contains(values.get(values.size() - 1)));
-		int lower = object == null ? feature.getLowerBound()
-				: Behavior.storedIn(object, feature).stream().mapToInt(EStructuralFeature::getLowerBound).max()
-						.orElse(feature.getLowerBound());
+		String shortage = shortage();
 		Button ok = getButton(IDialogConstants.OK_ID);
 		if (ok != null) {
-			ok.setEnabled(values.size() >= lower);
+			ok.setEnabled(shortage == null);
 		}
-		if (error == null && values.size() < lower) {
-			error = displayName + " needs at least " + lower + (lower == 1 ? " value." : " values.");
+		if (error == null) {
+			error = shortage;
 		}
 		setErrorMessage(error);
 		if (error == null) {

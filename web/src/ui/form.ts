@@ -151,7 +151,9 @@ ${VALUES_STYLE}`;
   #field(field: Field): HTMLElement {
     const model = this.model!;
     const form = this.#form!;
-    const problem = field.feature === null ? null : model.problems.problem(form.object, field.feature);
+    const problem = field.feature === null ? null
+      : [field.feature, ...field.lists].map((each) => model.problems.problem(form.object, each))
+        .find((each) => each !== null) ?? null;
     const key = field.error === null && problem === null ? form.keyProblem(field) : null;
     return fieldRow(field, `${this.#id}-field-${form.fields.indexOf(field)}`, model.presentation, {
       message: field.error ?? problem?.message ?? key?.message ?? null,

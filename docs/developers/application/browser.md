@@ -45,7 +45,8 @@ or of the whole document. `app.openTreeTable(object)` does the same from code.
 
 A form shows many-valued features as their values with an **Edit** button, which opens the values
 dialog: choices or a typed value on one side, the values in order on the other, with Add, Remove,
-Up and Down. OK sets them as one undoable change.
+Up and Down. OK sets them as one undoable change. A form that names a [feature map](../presentation/grouping.md#feature-maps) shows
+all its lists' values in their one order, and the dialog asks which list takes a value that fits several.
 
 A day, a data type whose Java class is `java.time.LocalDate`, is shown as the user's language writes it and edited with the browser's date field, in forms,
 wizards, table cells and the dialogs that ask for an operation's arguments. Code gets a `Date` at midnight, and `today()`, `parseDay` and `storedDay` help with those.

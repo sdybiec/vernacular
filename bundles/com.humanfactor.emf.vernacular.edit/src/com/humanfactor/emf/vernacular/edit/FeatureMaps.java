@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
@@ -33,7 +34,7 @@ public final class FeatureMaps {
 	private FeatureMaps() {
 	}
 
-	/** Whether a feature is a feature map, which users never see as such. */
+	/** Whether a feature is a feature map, which users see only where a form names it. */
 	public static boolean isFeatureMap(EStructuralFeature feature) {
 		return FeatureMapUtil.isFeatureMap(feature);
 	}
@@ -46,6 +47,28 @@ public final class FeatureMaps {
 	/** Whether a feature's value is computed: it is derived, and not one whose values a feature map keeps. */
 	public static boolean isComputed(EStructuralFeature feature) {
 		return feature.isDerived() && !isInFeatureMap(feature);
+	}
+
+	/** The features of a class whose values a feature map keeps, in the class's order. */
+	public static List<EStructuralFeature> listsOf(EClass eClass, EStructuralFeature map) {
+		return eClass.getEAllStructuralFeatures().stream()
+				.filter(each -> isInFeatureMap(each) && ExtendedMetaData.INSTANCE.getGroup(each) == map).toList();
+	}
+
+	/**
+	 * Whether a form can show a feature map of a class as one list: all that it
+	 * keeps is chosen from what there is, objects that it refers to or
+	 * enumeration values, and is neither contained nor typed.
+	 */
+	public static boolean isChosen(EClass eClass, EStructuralFeature map) {
+		List<EStructuralFeature> lists = listsOf(eClass, map);
+		return isFeatureMap(map) && !lists.isEmpty() && lists.stream().allMatch(each -> each.getEType() instanceof EEnum
+				|| each instanceof EReference reference && !reference.isContainment() && !reference.isContainer());
+	}
+
+	/** The value of a feature map's entry, or any other value as it is. */
+	public static Object valueOf(Object value) {
+		return value instanceof org.eclipse.emf.ecore.util.FeatureMap.Entry entry ? entry.getValue() : value;
 	}
 
 	/**
