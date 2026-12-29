@@ -51,6 +51,8 @@
     <vernacular.generatedApplication></vernacular.generatedApplication>
     <!-- Test bundles that need a running workbench set this in build.properties. -->
     <vernacular.uiHarness>false</vernacular.uiHarness>
+    <!-- Further arguments of the workbench that a bundle's tests run in, such as its theme. -->
+    <vernacular.uiArguments></vernacular.uiArguments>
     <!-- Test bundles whose tests also run with transactional domains set this to false. -->
     <vernacular.skipTransactional>true</vernacular.skipTransactional>
     <!-- Bindery is built from source until it is released: by default from a checkout beside this one. -->
@@ -214,6 +216,7 @@
         <version>${tycho.version}</version>
         <configuration>
           <useUIHarness>${vernacular.uiHarness}</useUIHarness>
+          <appArgLine>${vernacular.uiArguments}</appArgLine>
           <trimStackTrace>false</trimStackTrace>
           <bundleStartLevel>
             <bundle>

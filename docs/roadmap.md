@@ -681,7 +681,7 @@ Goal: desktop applications that follow the dark theme and can be used without a 
 
 | | |
 |---|---|
-| ⬜ | A trial of the dark theme, and colors by name in every view |
+| ✅ | A trial of the dark theme, and colors by name in every view |
 | ⬜ | Diagram colors for the dark theme, on both platforms, and the preference |
 | ⬜ | Names for every control, checked in the tests |
 | ⬜ | Everything by keyboard, with Move To and Move Node |

@@ -16,7 +16,6 @@ import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.swt.SWT;
-import org.eclipse.swt.graphics.RGB;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -97,10 +96,9 @@ final class PictureDialog extends Dialog {
 	/** Shows the pictures with the text in their names; the one chosen stays chosen while it shows. */
 	private void show() {
 		String text = filter.getText().strip().toLowerCase(Locale.ROOT);
-		RGB color = filter.getDisplay().getSystemColor(SWT.COLOR_LIST_FOREGROUND).getRGB();
 		gallery.setItems(ModelFileValueEditors.pictures().stream().filter(name -> name.contains(text))
 				.map(name -> new IconGallery.Item(name, name.substring(name.indexOf('/') + 1), name,
-						() -> drawing(name, ValueCellEditors.toHex(color))))
+						() -> drawing(name, ValueCellEditors.toHex(gallery.getControl().getForeground().getRGB()))))
 				.toList());
 		gallery.select(picture);
 		updateOk();

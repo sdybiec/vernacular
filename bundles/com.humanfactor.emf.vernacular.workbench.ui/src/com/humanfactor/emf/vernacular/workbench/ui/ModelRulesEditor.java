@@ -13,7 +13,6 @@ import org.eclipse.core.resources.IFile;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
@@ -25,6 +24,7 @@ import org.eclipse.ui.ide.ResourceUtil;
 import org.eclipse.ui.part.FileEditorInput;
 
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledElement;
 import com.humanfactor.emf.vernacular.workbench.rules.RuledPackage;
 import com.humanfactor.emf.vernacular.workbench.rules.RulesPackage;
@@ -92,7 +92,7 @@ public class ModelRulesEditor extends DocumentEditor<RulesDocument> {
 	@Override
 	void configure(TreeViewer viewer, AdapterFactory labels) {
 		viewer.setLabelProvider(
-				new DelegatingStyledCellLabelProvider(new AdapterFactoryLabelProvider.StyledLabelProvider(labels, viewer)));
+				new DelegatingStyledCellLabelProvider(new ModelStyledLabelProvider(labels, viewer)));
 	}
 
 	@Override

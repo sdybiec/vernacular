@@ -278,6 +278,9 @@ def test_launch(bundle: str, settings: dict[str, str], transactional: bool) -> s
     ]
     if ui:
         attributes.append(attribute("string", "testApplication", settings.get("application", "org.eclipse.ui.ide.workbench")))
+        if settings["arguments"]:
+            attributes.append(attribute("string", "org.eclipse.jdt.launching.PROGRAM_ARGUMENTS",
+                                        f"-os ${{target.os}} -ws ${{target.ws}} -arch ${{target.arch}} {settings['arguments']}"))
     return launch_xml("org.eclipse.pde.ui.JunitLaunchConfig", attributes, [favorites()])
 
 
@@ -285,6 +288,7 @@ def test_settings(module: Path) -> dict[str, str]:
     """What the Maven build sets for a test bundle: build.properties' pom.model.property lines, or its pom."""
     build = properties(module / "build.properties")
     settings = {"ui": build.get("pom.model.property.vernacular.uiHarness", "false"),
+                "arguments": build.get("pom.model.property.vernacular.uiArguments", ""),
                 "transactional": str(build.get("pom.model.property.vernacular.skipTransactional") == "false").lower()}
     pom = module / "pom.xml"
     if pom.is_file():
@@ -293,6 +297,7 @@ def test_settings(module: Path) -> dict[str, str]:
             settings["transactional"] = "true"
         if root.findtext(f".//{POM}useUIHarness") == "true":
             settings["ui"] = "true"
+        settings["arguments"] = root.findtext(f".//{POM}properties/{POM}vernacular.uiArguments") or settings["arguments"]
         application = root.findtext(f".//{POM}application")
         if application:
             settings["application"] = application

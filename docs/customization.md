@@ -3067,8 +3067,14 @@ diagrams and the workbench.
 
 - **First, a trial** of Librarian and Athenaeum with Eclipse's dark theme and theming bundles, to list what doesn't follow. Linux's own dark
   theme, which SWT follows without Eclipse's, is tried too.
+  What the trial found: views, forms, tables, wizards and preferences follow both dark themes on their own. The workbench's icon galleries stayed
+  white, and in Eclipse's dark theme qualifiers and counts in labels had a contrast of 3.4:1 or less. Diagrams keep their nodes' light colors on a dark
+  canvas. Where Linux is dark and an application has no Eclipse themes, the tool selected in a diagram's palette can't be read; with
+  Eclipse's themes in the application, they turn dark with Linux, and it can.
 - **Colors by name.** What the views draw themselves takes its colors from Eclipse's color registry, with a value for each theme, so
   an application can change them. System colors stay system colors.
+  Built as `ModelColors`: the qualifier, count and decorations of a label, and errors, with a contrast of at least 4.5:1 in Eclipse's light and
+  dark themes. They are Vernacular's own names, not JFace's, so that the workbench doesn't change the rest of an IDE. A diagram's are to come.
 - **Icons** drawn from designs are checked for contrast on both backgrounds, as in the browser.
 - **Diagrams.** An application's declared colors were chosen for a light canvas. A color can be declared for the dark theme as well, on both
   platforms. A diagram with a declared color that has no dark value keeps its light canvas in the dark theme, as the browser's do now.

@@ -30,6 +30,7 @@ import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.swt.graphics.Image;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 
 /**
@@ -89,7 +90,7 @@ public class ReferencesView extends ModelSelectionView {
 			public StyledString getStyledText(Object element) {
 				if (element instanceof Referrers group) {
 					StyledString text = new StyledString(group.name());
-					text.append(" (" + group.referrers().size() + ")", StyledString.COUNTER_STYLER);
+					text.append(" (" + group.referrers().size() + ")", ModelColors.COUNTER_STYLER);
 					return text;
 				}
 				return objects.getStyledText(element);

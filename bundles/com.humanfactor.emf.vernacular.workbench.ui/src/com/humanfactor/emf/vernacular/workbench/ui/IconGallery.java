@@ -242,7 +242,7 @@ final class IconGallery {
 		GC gc = e.gc;
 		Display display = canvas.getDisplay();
 		Rectangle area = canvas.getClientArea();
-		gc.setBackground(display.getSystemColor(SWT.COLOR_LIST_BACKGROUND));
+		gc.setBackground(canvas.getBackground());
 		gc.fillRectangle(area);
 		int cell = cellHeight();
 		int columns = columns();
@@ -262,7 +262,7 @@ final class IconGallery {
 					gc.drawFocus(x + 2, y + 2, WIDTH - 4, cell - 4);
 				}
 			}
-			gc.setForeground(display.getSystemColor(chosen ? SWT.COLOR_LIST_SELECTION_TEXT : SWT.COLOR_LIST_FOREGROUND));
+			gc.setForeground(chosen ? display.getSystemColor(SWT.COLOR_LIST_SELECTION_TEXT) : canvas.getForeground());
 			Image image = images.get(item.drawing().get(), ICON);
 			int left = x + (WIDTH - ICON) / 2;
 			if (image != null) {

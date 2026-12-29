@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<!--
+  Copyright (c) 2026 Vernacular contributors.
+
+  This program and the accompanying materials are made available under the
+  terms of the Eclipse Public License 2.0 which is available at
+  https://www.eclipse.org/legal/epl-2.0.
+
+  SPDX-License-Identifier: EPL-2.0
+-->
+<plugin>
+   <!-- The colors in ModelColors. The values here hold without Eclipse's themes; css/ has each theme's. -->
+   <extension point="org.eclipse.ui.themes">
+      <themeElementCategory
+            id="com.humanfactor.emf.vernacular.colors"
+            label="%colors"/>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.qualifier"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:102,102,107;158,158,164"
+            label="%color.qualifier">
+         <description>%color.qualifier.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.counter"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:11,99,206;124,192,255"
+            label="%color.counter">
+         <description>%color.counter.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.decorations"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:127,100,0;227,192,79"
+            label="%color.decorations">
+         <description>%color.decorations.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.error"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:196,22,28;255,157,148"
+            label="%color.error">
+         <description>%color.error.description</description>
+      </colorDefinition>
+   </extension>
+   <extension point="org.eclipse.e4.ui.css.swt.theme">
+      <stylesheet uri="css/light.css">
+         <themeid refid="org.eclipse.e4.ui.css.theme.e4_default"/>
+         <themeid refid="org.eclipse.e4.ui.css.theme.e4_classic"/>
+      </stylesheet>
+      <stylesheet uri="css/dark.css">
+         <themeid refid="org.eclipse.e4.ui.css.theme.e4_dark"/>
+      </stylesheet>
+   </extension>
+</plugin>

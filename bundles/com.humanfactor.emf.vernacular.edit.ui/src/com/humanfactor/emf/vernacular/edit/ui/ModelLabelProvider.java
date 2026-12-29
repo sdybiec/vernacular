@@ -37,7 +37,8 @@ public class ModelLabelProvider extends DelegatingStyledCellLabelProvider {
 	private final AdapterFactoryLabelProvider.StyledLabelProvider labels;
 
 	public ModelLabelProvider(AdapterFactory adapterFactory, ColumnViewer viewer) {
-		this(adapterFactory, new AdapterFactoryLabelProvider.StyledLabelProvider(adapterFactory, viewer));
+		this(adapterFactory, new ModelStyledLabelProvider(adapterFactory, viewer));
+		ModelColors.followIn(viewer);
 	}
 
 	private ModelLabelProvider(AdapterFactory adapterFactory, AdapterFactoryLabelProvider.StyledLabelProvider labels) {

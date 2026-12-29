@@ -59,6 +59,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.NodeSettings;
@@ -365,7 +366,7 @@ public class DiagramDesignerView extends ModelFileView {
 		@Override
 		public Color getForeground(Object element) {
 			return element == NOT_SHOWN
-					? outline.getControl().getDisplay().getSystemColor(SWT.COLOR_WIDGET_DISABLED_FOREGROUND)
+					? ModelColors.get(ModelColors.QUALIFIER)
 					: null;
 		}
 	}

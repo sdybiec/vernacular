@@ -51,6 +51,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IActionBars;
 
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.model.ClassForms;
 import com.humanfactor.emf.vernacular.model.Field;
@@ -375,7 +376,7 @@ public class FormDesignerView extends ModelFileView {
 		@Override
 		public Color getForeground(Object element) {
 			return element.equals(cut) || element == NOT_PLACED
-					? outline.getControl().getDisplay().getSystemColor(SWT.COLOR_WIDGET_DISABLED_FOREGROUND)
+					? ModelColors.get(ModelColors.QUALIFIER)
 					: null;
 		}
 
