@@ -104,7 +104,7 @@ The downloadable guide was written against commit `1955968`. Since then:
   Eclipse Installer setup, an IDE target with Bindery in it, project files for every project and a
   checked-in `Librarian.launch`; see [Working in Eclipse](../contributing/eclipse.md).
   `docs/vernacular.target` remains the target for building an application against a release.
-- **The browser uses Sapwood 0.5.1**, not 0.4.0 as section 15 says.
+- **The browser uses Sapwood 0.5.2**, not 0.4.0 as section 15 says.
 - **The browser works offline on a Vellum server.** The guide says the browser has no shared or
   offline models; it now has Checkout, Commit, Update, Sync, conflicts and history on a
   [Vellum server](../operators/vellum.md#browser-applications). It still has no CDO or EMFStore.

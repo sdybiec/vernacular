@@ -1275,7 +1275,7 @@ Cambium (SPI-05). Vernacular supports it as a third offline engine: `com.humanfa
 contributes its `OfflineEngine` binding, with Share and Checkout as for Vellum, and the optional
 `com.humanfactor.emf.vernacular.emfstore.feature` installs the engine, its migrator and the binding. EMFStore
 1.9.0's client isn't shipped; Vernacular's repository references EMFStore's own site for it. Bindery has since
-moved to EMFStore 2.10.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
+moved to EMFStore 2.11.0, from a [fork](https://github.com/sdybiec/org.eclipse.emf.emfstore.core) that maintains it
 on Java 21, and Vernacular with it: the repository references the fork's site, and servers have to be the fork's
 too. The migrator is now the fork's as well, `org.eclipse.emf.emfstore.migration.cambium`. It keeps upgraders of its own, so
 `ModelEvolution.register` tells the offline bindings of the model's versions (`OfflineEngine.registerUpgrader`), and the EMFStore
@@ -1422,12 +1422,12 @@ model-driven application from the model and its Vernacular model file.
 
 **Packages.** A `web/` folder in this repository holds `@humanfactor/vernacular-web`, which stage 28
 makes ready to publish on npm, with Bindery's web packages. Its main entry is headless; `@humanfactor/vernacular-web/ui` is the
-user interface. It depends on Sapwood 0.5.1 and on Bindery's web package, built from the Bindery
+user interface. It depends on Sapwood 0.5.2 and on Bindery's web package, built from the Bindery
 commit CI pins. Both use one copy of Sapwood: Bindery's web packages and Vellum's binding move to a
 new Sapwood release before Vernacular does. 0.4.0 is the first to read a single-valued reference
 whose many-valued opposite is transient, such as Librarian's `Book.author`, and 0.5.1 the first to
 undo setting it from one writer to another, which puts back `Writer.books`, a list that can't be
-changed.
+changed. 0.5.2 is the first to undo a change to a list that a feature map keeps.
 
 **The headless core.** It ports what the desktop's headless bundles do, in TypeScript, for
 models Sapwood reads:
@@ -3019,7 +3019,7 @@ shows that order.
   moves them up and down, removes them, and adds from the choices of every list. A value that fits several lists asks which.
 - **Opt-in.** A form that doesn't name the map is laid out as before, and a map that isn't named still shows only through its lists.
 - **Undo in the browser** needs Sapwood 0.5.2, which undoes changes to lists that a feature map keeps. Vernacular and Bindery's browser packages
-  are on 0.5.1 and have to use one version, so Bindery moves first.
+  have to use one version, so Bindery moved first, and then Vernacular (built).
 
 **Yes and no in tables.** A Boolean column shows a check mark or nothing, centered, on both platforms, instead of `true` and `false`.
 In the browser, assistive technology is told yes, no or unknown. On the desktop it gets the cell's text, so a no is an empty cell, until

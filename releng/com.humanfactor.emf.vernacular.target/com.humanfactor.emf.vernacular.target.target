@@ -220,11 +220,11 @@
         </dependency>
       </dependencies>
     </location>
-    <!-- EMFStore 2.10.0, for Bindery's EMFStore engine (com.humanfactor.emf.vernacular.emfstore): its client,
+    <!-- EMFStore 2.11.0, for Bindery's EMFStore engine (com.humanfactor.emf.vernacular.emfstore): its client,
          its Cambium migrator, and the server the tests start, from the p2 site of the fork Bindery uses. Their
          dependencies come from the Eclipse release. -->
     <location includeAllPlatforms="false" includeConfigurePhase="false" includeMode="planner" includeSource="true" type="InstallableUnit">
-      <repository location="https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.10.0/"/>
+      <repository location="https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.11.0/"/>
       <repository location="https://download.eclipse.org/releases/2025-09/"/>
       <unit id="org.eclipse.emf.emfstore.client" version="0.0.0"/>
       <unit id="org.eclipse.emf.emfstore.server" version="0.0.0"/>

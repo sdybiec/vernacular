@@ -50,7 +50,7 @@ ships these:
 
 `com.humanfactor.emf.vernacular.emfstore.feature`, which only applications working offline on an EMFStore server install,
 ships these. EMFStore's client and its Cambium migrator aren't shipped: they install from the site of the EMFStore fork Bindery uses
-(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.10.0/`), which the repository references, under their
+(`https://sdybiec.github.io/org.eclipse.emf.emfstore.core/releases/2.11.0/`), which the repository references, under their
 own licenses.
 
 | Bundles | Project | Provider | License |
@@ -103,7 +103,7 @@ these npm packages into its scripts, and ships elkjs's worker script unmodified 
 | Package | Project | Provider | License |
 |---|---|---|---|
 | `elkjs` 0.12.2 | Eclipse Layout Kernel for JavaScript | Eclipse Layout Kernel contributors | EPL-2.0 OR GPL-3.0-or-later; used under EPL-2.0 |
-| `@emf-sapwood/core`, `edit`, `change`, `xmi`, `validation`, `storage` 0.5.1 | Sapwood | Human Factor | EPL-2.0 |
+| `@emf-sapwood/core`, `edit`, `change`, `xmi`, `validation`, `storage` 0.5.2 | Sapwood | Human Factor | EPL-2.0 |
 | `@humanfactor/bindery-web` 0.1.0 | Bindery | Bindery contributors | EPL-2.0 |
 
 ### Tests
