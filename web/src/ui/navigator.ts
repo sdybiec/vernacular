@@ -21,7 +21,7 @@ import type { Presentation } from "../presentation.ts";
 import type { ObjectAction } from "../actions.ts";
 import type { DocumentChange, NewChild } from "../document.ts";
 import {
-  attempt, decoratedIcon, el, isTextField, menuItemContent, moveIndex, objectLabel, plainIcon, styledText, VernacularElement,
+  attempt, decoratedIcon, el, isTextField, moveIndex, objectLabel, plainIcon, styledText, VernacularElement,
 } from "./base.ts";
 import { ChoiceSearch } from "../choice-search.ts";
 import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
@@ -31,6 +31,7 @@ import type { DropPlan } from "../drag-and-drop.ts";
 import { some } from "../deletion.ts";
 import { draggedObjects, endDrag, locationIn, operationOf, startDrag } from "./drag.ts";
 import { GROUP_ICON, PARTITION_ICON } from "./icons.ts";
+import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { LONG_LIST, RowWindow } from "./rows.ts";
 import { NewObjectElement } from "./new-object.ts";
@@ -120,12 +121,7 @@ export class NavigatorElement extends VernacularElement {
 [role="tree"] { list-style: none; margin: 0; padding: 2px 0; }
 [role="treeitem"] { display: flex; align-items: center; gap: 2px; padding: 1px 6px; cursor: default; white-space: nowrap; }
 .twisty { display: inline-block; width: 14px; text-align: center; color: var(--_muted); flex: none; }
-[role="menu"] { position: fixed; z-index: 10; background: var(--_background); border: 1px solid var(--_border);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%); padding: 4px 0; min-width: 160px; }
-[role="menuitem"] { padding: 4px 12px; cursor: default; }
-[role="menuitem"][aria-disabled="true"] { color: var(--_muted); }
-[role="menuitem"]:focus { background: var(--_selection); outline: none; }
-[role="status"] { color: var(--_error); padding: 2px 6px; }
+${MENU_STYLE}[role="status"] { color: var(--_error); padding: 2px 6px; }
 [data-key][data-drop="on"] { outline: 2px solid var(--_accent); outline-offset: -2px; }
 [data-key][data-drop="before"] { box-shadow: inset 0 2px 0 var(--_accent); }
 [data-key][data-drop="after"] { box-shadow: inset 0 -2px 0 var(--_accent); }
@@ -860,62 +856,8 @@ ${CHOICE_STYLE}`;
   }
 
   /** Shows a menu at a point of the page, with the focus on its first item. */
-  #showMenu(x: number, y: number, entries: readonly { label: string; image?: string | null; reason: string | null; run: () => void }[]): void {
-    this.root.querySelector('[role="menu"]')?.remove();
-    const menu = el("div", { role: "menu", "aria-label": "Actions", style: `left: ${x}px; top: ${y}px` });
-    let open = true;
-    const close = (refocus: boolean) => {
-      // Removing the menu takes focus from it, and its focusout handler closes it again: close only once.
-      if (!open) {
-        return;
-      }
-      open = false;
-      menu.remove();
-      if (refocus) {
-        this.focusRow(this.#focused);
-      }
-    };
-    const icons = entries.some((entry) => entry.image);
-    const items = entries.map((entry) => {
-      const reason = entry.reason;
-      const item = el("div", {
-        role: "menuitem",
-        tabindex: -1,
-        "aria-disabled": reason !== null ? "true" : null,
-        title: reason,
-      }, ...menuItemContent(entry.label, entry.image ?? null, reason, icons));
-      const run = () => {
-        if (reason !== null) {
-          return;
-        }
-        close(true);
-        entry.run();
-      };
-      item.addEventListener("click", run);
-      item.addEventListener("keydown", (event) => {
-        const index = items.indexOf(item);
-        const to = moveIndex(event.key, index, items.length);
-        if (to !== null) {
-          event.preventDefault();
-          items[to].focus();
-        } else if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          run();
-        } else if (event.key === "Escape" || event.key === "Tab") {
-          event.preventDefault();
-          close(true);
-        }
-      });
-      return item;
-    });
-    menu.append(...items);
-    menu.addEventListener("focusout", (event) => {
-      if (!menu.contains(event.relatedTarget as Node | null)) {
-        close(false);
-      }
-    });
-    this.root.append(menu);
-    items[0].focus();
+  #showMenu(x: number, y: number, entries: readonly MenuEntry[]): void {
+    showMenu(this.root, "Actions", x, y, entries, () => this.focusRow(this.#focused));
   }
 
   /** Asks for an operation's arguments in a dialog, then runs it; Cancel runs nothing. */

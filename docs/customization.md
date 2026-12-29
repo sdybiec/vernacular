@@ -1459,7 +1459,7 @@ framework can host them:
 | `vn-table` | Objects as rows, with the declared columns |
 | `vn-tree-table` | Everything below an object as a tree with columns, since [stage 38](#stage-38-the-browser-catches-up) |
 | `vn-form` | The selected object, laid out as its layout says, with value editors |
-| `vn-problems` | The model's problems; choosing one selects the object |
+| `vn-problems` | The model's problems; choosing one selects the object, and its context menu offers its quick fixes |
 
 They follow the WAI-ARIA tree, grid and form patterns, so they work from the keyboard and with
 screen readers, and are styled through CSS custom properties.
@@ -3048,6 +3048,10 @@ Athenaeum's `born` and `died` become unsettable, its script stops writing 0 for 
 **Quick fixes in the browser.** A rule in TypeScript can report fixes with a problem, as one in Java can: a label, and the changes to make.
 `Rules.inRange` offers the bound that was crossed, as on the desktop. `<vn-problems>` offers a problem's fixes in its context menu, which also
 opens from the keyboard, and each runs as one undoable command. The agreement report compares the fixes' labels and what they change.
+
+Built: `Fix` and `ModelChanges` as on the desktop, a fourth argument to a rule's `report`, and `document.fix(problem, fix)`. In the browser a
+fix also asks the document's guards about each object it changes. The navigator, diagrams and Problems now share one context menu, which
+moves to fit in the window. The agreement report is part of the stage's last item.
 
 ### Stage 43: the desktop's dark theme and accessibility
 

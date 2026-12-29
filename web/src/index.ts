@@ -27,6 +27,7 @@ export * from "./diagrams.ts";
 export * from "./feature-maps.ts";
 export * from "./file.ts";
 export * from "./find.ts";
+export { Fix, type ModelChanges } from "./fixes.ts";
 export * from "./known.ts";
 export * from "./label.ts";
 export * from "./metamodels.ts";

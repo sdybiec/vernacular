@@ -15,7 +15,7 @@ below is current.*
 | Capability | Desktop (Java, Eclipse RCP) | Browser (TypeScript) |
 |---|---|---|
 | Model file, labels, names, icons, decorators, dependencies | Yes, for generated or dynamic EMF models | Yes, from the same files, on Sapwood |
-| Validation and problems | Yes, as EMF diagnostics, with quick fixes | Yes: structural checks and declared or coded rules, with a problems list |
+| Validation and problems | Yes, as EMF diagnostics, with quick fixes | Yes: structural checks and declared or coded rules, with a problems list and quick fixes |
 | Business keys | Yes: in Problems, forms and wizards, and when changes merge | Yes, the same |
 | Navigator and object actions | Yes, with groups, filters and editing policies | Yes, with context menus, operations and safe deletion |
 | Behavior and new-object wizards | Yes, with setting delegates, initializers and layouts | Yes; install Behavior before reading or creating objects |
