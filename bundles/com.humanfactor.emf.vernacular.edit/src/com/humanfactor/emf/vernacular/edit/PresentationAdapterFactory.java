@@ -218,7 +218,7 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 
 	/**
 	 * When a preference changes, labels, images, decorations and the tree's
-	 * filters may read it, so every object shown is refreshed.
+	 * filters may read it, so everything shown is refreshed.
 	 */
 	private final java.util.function.Consumer<String> preferenceListener = name -> refreshAll();
 
@@ -238,23 +238,23 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 		labelDependents.clear();
 		showsLabelsOf.clear();
 		forgetPlaces();
-		fireNotifyChanged(new ViewerNotification(new NotificationImpl(Notification.SET, null, null), null, true, true));
+		fireCompleteRefresh();
 	};
 
+	/**
+	 * Refreshes viewers completely, once. Telling them of each object shown takes
+	 * minutes for a large model: every label's change is passed on to the labels
+	 * that show it, and EMF's viewers compare each change with all that wait.
+	 */
 	private void refreshAll() {
 		forgetPlaces();
-		Set<Object> shown = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-		shown.addAll(labelWatches.keySet());
-		shown.addAll(imageWatches.keySet());
-		shown.addAll(treeWatches.keySet());
-		Set<EObject> roots = java.util.Collections.newSetFromMap(new IdentityHashMap<>());
-		for (Object node : shown) {
-			fireLabelUpdate(node);
-			roots.add(org.eclipse.emf.ecore.util.EcoreUtil.getRootContainer(ownerOf(node)));
+		if (!labelWatches.isEmpty() || !imageWatches.isEmpty() || !treeWatches.isEmpty()) {
+			fireCompleteRefresh();
 		}
-		for (EObject root : roots) {
-			fireContentRefresh(root);
-		}
+	}
+
+	private void fireCompleteRefresh() {
+		fireNotifyChanged(new ViewerNotification(new NotificationImpl(Notification.SET, null, null), null, true, true));
 	}
 
 	/** The object a labelled node is about: itself, or for a group node the object that has its reference. */

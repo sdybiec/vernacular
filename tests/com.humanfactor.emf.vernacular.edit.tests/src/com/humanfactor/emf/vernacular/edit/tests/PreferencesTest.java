@@ -152,10 +152,12 @@ class PreferencesTest {
 		});
 		try {
 			EObject dune = m.newBook("Dune");
+			EObject emma = m.newBook("Emma");
 			IItemLabelProvider labels = (IItemLabelProvider) factory.adapt(dune, IItemLabelProvider.class);
 			assertEquals("Dune (EUR)", labels.getText(dune));
+			assertEquals("Emma (EUR)", ((IItemLabelProvider) factory.adapt(emma, IItemLabelProvider.class)).getText(emma));
 			preferences.set("currency", "GBP");
-			assertTrue(updated.contains(dune), updated.toString());
+			assertEquals(java.util.Collections.singletonList(null), updated, "one refresh of everything, however many are shown");
 			assertEquals("Dune (GBP)", labels.getText(dune));
 		} finally {
 			factory.dispose();
@@ -185,12 +187,12 @@ class PreferencesTest {
 				resource.getContents().add(book);
 				((IItemLabelProvider) factory.adapt(book, IItemLabelProvider.class)).getText(book);
 			}
+			factory.forget(emma.eResource().getResourceSet());
 			factory.forget(dune.eResource().getResourceSet());
 			assertEquals("Dune (EUR)", ((IItemLabelProvider) factory.adapt(dune, IItemLabelProvider.class)).getText(dune));
 			updated.clear();
 			preferences.set("currency", "GBP");
-			assertTrue(updated.contains(emma), "the open model is still refreshed");
-			assertFalse(updated.contains(dune), "the closed one isn't");
+			assertEquals(List.of(), updated, "nothing is followed, so nothing is refreshed");
 		} finally {
 			factory.dispose();
 			itemProviders.dispose();
