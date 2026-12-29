@@ -19,6 +19,7 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
@@ -72,6 +73,9 @@ public final class EditedValue {
 	 * slider without both bounds is a spinner.
 	 */
 	public Widget getWidget() {
+		if (feature != null && FeatureMaps.isFeatureMap(feature)) {
+			return Widget.VALUES;
+		}
 		Widget widget = editor.getWidget();
 		return switch (widget) {
 		case DATE -> format != null && isDate(type.getInstanceClass()) ? Widget.DATE : Widget.TEXT;

@@ -3017,9 +3017,14 @@ shows that order.
 
 - **In a form**, a field can name the feature map itself, `items`, where today only its lists can be named. It shows all the values in their one order. Its dialog
   moves them up and down, removes them, and adds from the choices of every list. A value that fits several lists asks which.
+- **What is chosen, not contained.** The map can be named if its lists refer to objects without containing them, or hold enumeration values.
+  Contained objects are ordered in the navigator, and there would be nothing to add them from.
 - **Opt-in.** A form that doesn't name the map is laid out as before, and a map that isn't named still shows only through its lists.
 - **Undo in the browser** needs Sapwood 0.5.2, which undoes changes to lists that a feature map keeps. Vernacular and Bindery's browser packages
   have to use one version, so Bindery moved first, and then Vernacular (built).
+
+Built: `Field.isMixed()` and `FeatureValuesDialog.forLists` on the desktop, `Field.mixed` and the values dialog in the browser. The value of
+a list that isn't the only one to fit is shown with its list's name, each list's bounds are kept, and a list that can't be changed keeps the order from changing.
 
 **Yes and no in tables.** A Boolean column shows a check mark or nothing, centered, on both platforms, instead of `true` and `false`.
 In the browser, assistive technology is told yes, no or unknown. On the desktop it gets the cell's text, so a no is an empty cell, until

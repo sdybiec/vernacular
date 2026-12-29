@@ -246,6 +246,11 @@ EMF's dialog:
 - several values move up or down together, and removing a typed value puts it back in the field
   so you can correct it.
 
+A **mixed list**, a [feature map](grouping.md#feature-maps) that a form names, is edited in the same dialog, with the values of all
+its lists in their one order and the choices of every list. A value that fits several lists asks which one it goes in, and is shown
+with its list's name, as in "Emma (Extras)". Each list's own bounds hold, and if one list can't be changed, neither can the order.
+In code, `Field.isMixed()` tells such a field, `getLists()` gives its lists and `getValues()` the map's entries.
+
 Nothing changes until OK, and then the new list is set as one undoable command. The property
 sheet and table cells open the dialog from a `FeatureValuesCellEditor`. To use it elsewhere:
 

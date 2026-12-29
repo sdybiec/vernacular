@@ -486,11 +486,21 @@ public class Initialization {
 	 * Whether a form page may name a feature: no containment or container. A
 	 * feature that can't be changed, such as a computed one, is only shown. A
 	 * changeable derived feature's field can be edited if the object's behavior
-	 * can set it, and is otherwise only shown.
+	 * can set it, and is otherwise only shown. A feature map can be named if all
+	 * that it keeps is chosen: objects it refers to, or enumeration values.
 	 */
 	public static boolean shownOnForms(EStructuralFeature feature) {
-		return !FeatureMaps.isFeatureMap(feature)
-				&& !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
+		if (FeatureMaps.isFeatureMap(feature)) {
+			return FeatureMaps.isChosen(feature.getEContainingClass(), feature);
+		}
+		return !(feature instanceof EReference reference && (reference.isContainment() || reference.isContainer()));
+	}
+
+	/** Which features a form page may name, for one that it may not. */
+	public static String whyNotOnForms(EStructuralFeature feature) {
+		return FeatureMaps.isFeatureMap(feature)
+				? "a feature map can only if its lists refer to objects without containing them, or hold enumeration values"
+				: "only attributes and non-containment references can";
 	}
 
 	private static String category(EObject object, EStructuralFeature feature, IItemPropertySource source) {
@@ -663,8 +673,7 @@ public class Initialization {
 			throw problem(kind, spec, eClass, "no feature named '" + name + "'");
 		}
 		if ("Form".equals(kind) ? !shownOnForms(feature) : !fillsInPage(feature)) {
-			throw problem(kind, spec, eClass, "Form".equals(kind)
-					? "'" + name + "' cannot be shown on a form: only attributes and non-containment references can"
+			throw problem(kind, spec, eClass, "Form".equals(kind) ? "'" + name + "' cannot be shown on a form: " + whyNotOnForms(feature)
 					: "'" + name + "' cannot be filled in: only changeable, single-valued attributes and references can");
 		}
 		return feature;

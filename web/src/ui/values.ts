@@ -19,9 +19,14 @@
  * - Double-clicking a choice adds it, and double-clicking a value removes it. Removing a typed value puts it back in
  *   the field, to correct it.
  *
+ * For a feature map, the values are those of all its lists in their one order, and the choices those of every list. A
+ * value that fits several lists is added to the one that the user picks, and shown with its list's name.
+ *
  * OK sets the values as one undoable change.
  */
 
+import { createFeatureMapEntry, isFeatureMapEntry, type EStructuralFeature } from "@emf-sapwood/core";
+import { sameValue } from "../feature-maps.ts";
 import type { Field } from "../layouts.ts";
 import { el } from "./base.ts";
 
@@ -33,7 +38,7 @@ dialog.values select[multiple] { min-height: 10em; width: 100%; font: inherit; }
 dialog.values input { font: inherit; padding: 3px 6px; }
 dialog.values .moves { display: grid; gap: 4px; align-self: center; }
 dialog.values .problem { color: var(--_error); min-height: 1.2em; font-size: 0.9em; }
-dialog.values .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
+dialog.values .buttons, dialog.which-list .buttons { display: flex; justify-content: flex-end; gap: 6px; margin-top: 8px; }
 `;
 
 let nextId = 1;
@@ -54,6 +59,20 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
   const unique = feature.unique;
   const values = field.values;
   const original = [...values];
+  const lists = field.mixed ? new Map([...field.listChoices].map(([list, each]) => [list, new Set(each)])) : null;
+  const countOf = (list: EStructuralFeature, held: readonly unknown[]) =>
+    held.filter((each) => isFeatureMapEntry(each) && each.eStructuralFeature === list).length;
+  /** The lists of a feature map that can take a value beside those held. */
+  const listsFor = (value: unknown, held: readonly unknown[]) => [...lists!.keys()].filter((list) =>
+    lists!.get(list)!.has(value)
+    && !(list.unique && held.some((each) => isFeatureMapEntry(each) && each.eStructuralFeature === list && each.value === value))
+    && (list.upperBound < 0 || countOf(list, held) < list.upperBound));
+  /** A value as the dialog lists it: with its list's name, if another list could hold it. */
+  const textOfValue = (value: unknown) => {
+    const text = field.textOf(value);
+    return isFeatureMapEntry(value) && field.lists.filter((list) => list.eType?.isInstance(value.value) === true).length > 1
+      ? `${text} (${presentation.nameOf(value.eStructuralFeature)})` : text;
+  };
   const offered = field.choosesValues ? field.choices.filter((choice) => choice !== null) : null;
 
   return new Promise((resolve) => {
@@ -89,7 +108,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
 
     const full = () => upper > 0 && values.length >= upper;
     const shown = () => (offered ?? []).filter((choice) =>
-      !(unique && values.includes(choice))
+      (lists !== null ? listsFor(choice, values).length > 0 : !(unique && values.includes(choice)))
       && field.textOf(choice).toLowerCase().includes(filter.value.trim().toLowerCase()));
     let showing: unknown[] = [];
     let parsed: { value: unknown } | null = null;
@@ -108,7 +127,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
     };
     const refreshValues = (select: readonly number[] = selected(valueList)) => {
       valueList.replaceChildren(...values.map((value, i) => {
-        const option = el("option", { value: String(i) }, field.textOf(value));
+        const option = el("option", { value: String(i) }, textOfValue(value));
         option.selected = select.includes(i);
         return option;
       }));
@@ -141,7 +160,8 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       remove.disabled = chosen.length === 0;
       up.disabled = chosen.length === 0 || chosen.includes(0);
       down.disabled = chosen.length === 0 || chosen.includes(values.length - 1);
-      ok.disabled = values.length < lower;
+      const short = [...(lists?.keys() ?? [])].filter((list) => countOf(list, values) < list.lowerBound);
+      ok.disabled = values.length < lower || short.length > 0;
       const limits: string[] = [];
       if (lower > 0) {
         limits.push(`at least ${lower}`);
@@ -149,15 +169,42 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       if (upper > 0) {
         limits.push(`at most ${upper}`);
       }
-      bounds.textContent = limits.length === 0 ? "" : `${field.label} takes ${limits.join(" and ")} values.`;
+      bounds.textContent = [
+        ...(limits.length === 0 ? [] : [`${field.label} takes ${limits.join(" and ")} values.`]),
+        ...short.map((list) => `${presentation.nameOf(list)} needs at least ${list.lowerBound} ${list.lowerBound === 1 ? "value" : "values"}.`),
+      ].join(" ");
     };
 
-    const doAdd = () => {
+    /** The entries that add chosen values to the feature map; none if the user picks no list for one. */
+    const entriesFor = async (chosen: readonly unknown[]) => {
+      const adding: unknown[] = [];
+      // Several values that fit the same lists go in the same one: the user is asked once.
+      const answers = new Map<string, EStructuralFeature>();
+      for (const value of chosen) {
+        const fitting = listsFor(value, [...values, ...adding]);
+        if (fitting.length === 0) {
+          continue;
+        }
+        const key = fitting.map((list) => list.name).join();
+        const list = fitting.length === 1 ? fitting[0] : answers.get(key)
+          ?? await askForList(dialog, field.textOf(value), fitting.map((each) => [each, presentation.nameOf(each) ?? ""]));
+        if (list === null) {
+          return [];
+        }
+        if (fitting.length > 1) {
+          answers.set(key, list);
+        }
+        adding.push(createFeatureMapEntry(list, value));
+      }
+      return adding;
+    };
+    const doAdd = async () => {
       if (full()) {
         return;
       }
       if (offered !== null) {
-        const picks = selected(choiceList).map((i) => showing[i]);
+        const chosen = selected(choiceList).map((i) => showing[i]);
+        const picks = lists === null ? chosen : await entriesFor(chosen);
         const room = upper > 0 ? upper - values.length : picks.length;
         const start = values.length;
         values.push(...picks.slice(0, room));
@@ -213,11 +260,11 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       update();
     });
     choiceList.addEventListener("change", update);
-    choiceList.addEventListener("dblclick", doAdd);
+    choiceList.addEventListener("dblclick", () => void doAdd());
     choiceList.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
-        doAdd();
+        void doAdd();
       }
     });
     typed.addEventListener("input", () => {
@@ -227,7 +274,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
     typed.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
         event.preventDefault();
-        doAdd();
+        void doAdd();
       }
     });
     valueList.addEventListener("change", update);
@@ -238,15 +285,15 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
         doRemove();
       }
     });
-    add.addEventListener("click", doAdd);
+    add.addEventListener("click", () => void doAdd());
     remove.addEventListener("click", doRemove);
     up.addEventListener("click", () => move(-1));
     down.addEventListener("click", () => move(1));
     ok.addEventListener("click", () => {
-      if (values.length < lower) {
+      if (ok.disabled) {
         return;
       }
-      const same = values.length === original.length && values.every((value, i) => value === original[i]);
+      const same = values.length === original.length && values.every((value, i) => sameValue(value, original[i]));
       if (!same) {
         field.setValues(values);
       }
@@ -264,5 +311,36 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
     host.append(dialog);
     dialog.showModal();
     (offered !== null ? filter : typed).focus();
+  });
+}
+
+/** Asks which of several lists a value goes in; resolves null if the user cancels. */
+function askForList(
+  host: ParentNode,
+  value: string,
+  lists: readonly (readonly [EStructuralFeature, string])[],
+): Promise<EStructuralFeature | null> {
+  const id = `vn-values-${nextId++}`;
+  return new Promise((resolve) => {
+    const dialog = el("dialog", { class: "which-list", role: "dialog", "aria-labelledby": `${id}-title` },
+      el("p", { id: `${id}-title` }, `Which list does ${value} go in?`));
+    const finish = (list: EStructuralFeature | null) => {
+      dialog.close();
+      dialog.remove();
+      resolve(list);
+    };
+    const button = (text: string, list: EStructuralFeature | null) => {
+      const made = el("button", { type: "button" }, text);
+      made.addEventListener("click", () => finish(list));
+      return made;
+    };
+    dialog.append(el("div", { class: "buttons" }, ...lists.map(([list, name]) => button(name, list)), button("Cancel", null)));
+    dialog.addEventListener("cancel", (event) => {
+      event.preventDefault();
+      event.stopPropagation(); // the values dialog around it stays open
+      finish(null);
+    });
+    host.append(dialog);
+    dialog.showModal();
   });
 }

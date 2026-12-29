@@ -20,6 +20,7 @@ import {
   EEnum,
   EEnumLiteral,
   EReference,
+  isFeatureMapEntry,
   type EClassifier,
   type EObject,
   type EStructuralFeature,
@@ -31,11 +32,11 @@ import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
 import { isDay, storedDay } from "./days.ts";
-import { FileSettings, fillsInPage, shownOnForms, type PageSettings } from "./file.ts";
+import { FileSettings, fillsInPage, shownOnForms, whyNotOnForms, type PageSettings } from "./file.ts";
 import { KeyChecks, type KeyProblem, type KeyTarget } from "./keys.ts";
 import { isEObject, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
-import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
+import { isChosen, isComputed, isFeatureMap, isInFeatureMap, listsOf, sameValue, valueOf } from "./feature-maps.ts";
 
 export const WIZARD = "wizard";
 export const FORM = "form";
@@ -357,7 +358,7 @@ function feature(spec: string, eClass: EClass, name: string, kind: string): EStr
   }
   if (kind === "Form" ? !shownOnForms(found) : !fillsInPage(found)) {
     throw problem(kind, spec, eClass, kind === "Form"
-      ? `'${name}' cannot be shown on a form: only attributes and non-containment references can`
+      ? `'${name}' cannot be shown on a form: ${whyNotOnForms(found)}`
       : `'${name}' cannot be filled in: only changeable, single-valued attributes and references can`);
   }
   return found;
@@ -550,7 +551,7 @@ export class Field {
 
   /** Whether the field needs a value; one that can't be changed never does. */
   get required(): boolean {
-    return this.lowerBound > 0 && (this.feature?.changeable ?? false);
+    return (this.lowerBound > 0 || this.lists.some((list) => list.lowerBound > 0)) && (this.feature?.changeable ?? false);
   }
 
   /** How many values the field needs: its feature's, or for a derived one that can be set, what it is stored in. */
@@ -592,6 +593,16 @@ export class Field {
     if (this.form.presentation.isReadOnly(object, feature)) {
       return "it is read-only";
     }
+    if (this.mixed) {
+      const fixed = this.lists.find((list) => !list.changeable || !this.form.changeable(list)
+        || this.form.presentation.isReadOnly(object, list) || !(Behavior.of(object)?.canEdit(object, list) ?? true));
+      if (fixed !== undefined) {
+        return `its ${this.form.presentation.nameOf(fixed)} can't be changed`;
+      }
+      if (!isChosen(object.eClass(), feature)) {
+        return "it holds values that aren't chosen";
+      }
+    }
     if (!this.form.holds(this.layout.enabledWhen) || !(Behavior.of(object)?.canEdit(object, feature) ?? true)) {
       return "the application doesn't allow it now";
     }
@@ -601,6 +612,24 @@ export class Field {
   /** The widget the layout names, or null to let the view choose. */
   get widget(): string | null {
     return this.layout.widget;
+  }
+
+  /**
+   * Whether the field shows a feature map: several lists in their one order. Its {@link values} are the map's entries,
+   * each a value and the list that it is in.
+   */
+  get mixed(): boolean {
+    return this.feature !== null && isFeatureMap(this.feature);
+  }
+
+  /** The lists that a mixed field shows in one; empty for any other field. */
+  get lists(): EStructuralFeature[] {
+    return this.mixed ? listsOf(this.form.object.eClass(), this.feature!) : [];
+  }
+
+  /** The values to choose from for each of a mixed field's lists, narrowed by the object's behavior. */
+  get listChoices(): Map<EStructuralFeature, unknown[]> {
+    return new Map(this.lists.map((list) => [list, this.#choicesOf(list, [])]));
   }
 
   /** Whether the field shows a many-valued feature, edited as a list in a values dialog. */
@@ -623,7 +652,7 @@ export class Field {
    */
   get choosesValues(): boolean {
     const feature = this.feature;
-    return feature !== null && (feature.eType instanceof EEnum || (feature instanceof EReference && !feature.containment));
+    return feature !== null && (this.mixed || feature.eType instanceof EEnum || (feature instanceof EReference && !feature.containment));
   }
 
   get value(): unknown {
@@ -653,11 +682,13 @@ export class Field {
   }
 
   /** How one value of the field's feature is shown, as {@link text} shows it. */
-  textOf(value: unknown): string {
+  textOf(shown: unknown): string {
+    const value = valueOf(shown);
     if (value === null || value === undefined) {
       return "";
     }
-    const feature = this.feature;
+    const feature = isFeatureMapEntry(shown) ? shown.eStructuralFeature
+      : this.lists.find((list) => list.eType instanceof EEnum && [...list.eType.eLiterals].includes(value as EEnumLiteral)) ?? this.feature;
     if (feature instanceof EAttribute) {
       if (this.form.presentation.isPassword(feature)) {
         return value === "" ? "" : "\u2022".repeat(8);
@@ -709,7 +740,7 @@ export class Field {
       throw new Error(`${this.label} has one value: set it with setValue`);
     }
     const current = this.values;
-    if (current.length === values.length && current.every((value, i) => value === values[i])) {
+    if (current.length === values.length && current.every((value, i) => sameValue(value, values[i]))) {
       this.#error = null;
       return;
     }
@@ -763,7 +794,9 @@ export class Field {
       return false;
     }
     if (this.many) {
-      return this.values.length < this.lowerBound;
+      const values = this.values;
+      return values.length < this.lowerBound || this.lists.some((list) =>
+        values.filter((each) => isFeatureMapEntry(each) && each.eStructuralFeature === list).length < list.lowerBound);
     }
     const value = this.value;
     return value === null || value === undefined || (typeof value === "string" && value.trim() === "");
@@ -771,11 +804,17 @@ export class Field {
 
   /**
    * The values an enumeration or reference field can take, with null first when it isn't required (never for a
-   * many-valued field, whose values are chosen one by one), narrowed by the object's behavior.
+   * many-valued field, whose values are chosen one by one), narrowed by the object's behavior; for a mixed field, those
+   * of all its lists.
    */
   get choices(): unknown[] {
-    const feature = this.feature;
-    const choices: unknown[] = this.required || this.many ? [] : [null];
+    if (this.mixed) {
+      return [...new Set([...this.listChoices.values()].flat())];
+    }
+    return this.#choicesOf(this.feature, this.required || this.many ? [] : [null]);
+  }
+
+  #choicesOf(feature: EStructuralFeature | null, choices: unknown[]): unknown[] {
     const type = feature?.eType ?? null;
     if (type instanceof EEnum) {
       choices.push(...type.eLiterals);

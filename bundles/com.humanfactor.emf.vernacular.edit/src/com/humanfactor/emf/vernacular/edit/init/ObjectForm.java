@@ -188,6 +188,9 @@ public final class ObjectForm {
 			return null;
 		}
 		String problem = problems.getProblem(object, field.getFeature());
+		for (EStructuralFeature list : problem == null ? field.getLists() : List.<EStructuralFeature>of()) {
+			problem = problem == null ? problems.getProblem(object, list) : problem;
+		}
 		KeyProblem key = problem == null ? form.getKeyProblem(field) : null;
 		return key == null ? problem : key.message();
 	}

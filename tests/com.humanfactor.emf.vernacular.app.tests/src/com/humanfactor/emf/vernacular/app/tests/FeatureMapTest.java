@@ -166,8 +166,13 @@ class FeatureMapTest {
 	}
 
 	@Test
-	void theMapItselfIsNeverShown() {
+	void aMapOfContainedBooksIsNeverShown() {
 		assertFalse(Initialization.shownOnForms(m.libraryClass.getEStructuralFeature("books")));
+		assertEquals(List.of("Library's form: 'books' cannot be shown on a form: a feature map can only if its lists refer"
+				+ " to objects without containing them, or hold enumeration values"),
+				VernacularFiles.problems(m.library, List.of(file(m.library,
+						"<forms name=\"Library\"><form><features>books</features></form></forms>"))).stream()
+						.map(problem -> problem.message()).toList());
 		assertEquals(List.of(), VernacularFiles.problems(m.library, List.of(file(m.library,
 				"<navigation name=\"Library\"><tabs title=\"Catalog\" references=\"borrowedBooks returnedBooks\"/>"
 						+ "<tabs title=\"People\" references=\"writers patrons\"/><features name=\"returnedBooks\">"

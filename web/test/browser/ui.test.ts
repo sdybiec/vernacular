@@ -8,10 +8,12 @@
 
 // The user interface in Chromium, driven the way people use it: by role and name, with the mouse and the keyboard.
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { after, test } from "node:test";
 import type { EObject } from "@emf-sapwood/core";
 import type { Locator, Page } from "playwright";
 import type { AppElement } from "../../src/ui/index.ts";
+import { READING } from "../reading.ts";
 import { closeBrowser, librarianPage } from "./page.ts";
 
 after(closeBrowser);
@@ -753,6 +755,51 @@ test("the values dialog checks typed values, keeps OK off below the lower bound,
   await page.keyboard.press("Escape");
   await membersDialog.waitFor({ state: "detached" });
   assert.deepEqual(await values("members"), ["Ann"]);
+});
+
+test("a mixed list's Edit orders the values of all its lists, and asks which list takes a value that fits several", async () => {
+  const page = await librarianPage();
+  await page.evaluate((ecore) => (window as unknown as { harness: { showReading(ecore: string): Promise<void> } }).harness.showReading(ecore),
+    readFileSync(new URL(`../${READING}`, import.meta.url), "utf8"));
+  const contents = () => page.evaluate(() => (window as unknown as { reading: { contents(): string[] } }).reading.contents());
+  const row = page.locator("vn-form .field").filter({ hasText: "Items" });
+  assert.equal(await row.locator("output").textContent(), "Book Emma, Recording Aida, Book Persuasion");
+  await row.getByRole("button", { name: "Edit Items" }).click();
+  const dialog = page.getByRole("dialog", { name: "Items of Reading List Summer" });
+  const list = dialog.getByRole("listbox", { name: "Items" });
+  const shown = () => list.locator("option").allTextContents();
+  assert.deepEqual(await shown(), ["Book Emma (Books)", "Recording Aida", "Book Persuasion (Books)"]);
+  await list.selectOption({ label: "Recording Aida" });
+  await dialog.getByRole("button", { name: "Up" }).click();
+  // Only one list takes a recording; two take a book, and Escape there leaves the values dialog open.
+  const choices = dialog.getByRole("listbox", { name: "Choices" });
+  await choices.selectOption({ label: "Recording Tosca" });
+  await dialog.getByRole("button", { name: "Add \u203a" }).click();
+  assert.deepEqual(await shown(), ["Recording Aida", "Book Emma (Books)", "Book Persuasion (Books)", "Recording Tosca"]);
+  await choices.selectOption({ label: "Book Ulysses" });
+  await dialog.getByRole("button", { name: "Add \u203a" }).click();
+  const which = page.getByRole("dialog", { name: "Which list does Book Ulysses go in?" });
+  assert.deepEqual(await which.getByRole("button").allTextContents(), ["Books", "Extras", "Cancel"]);
+  await page.keyboard.press("Escape");
+  await which.waitFor({ state: "detached" });
+  assert.equal((await shown()).length, 4, "no list was picked");
+  await dialog.getByRole("button", { name: "Add \u203a" }).click();
+  await which.getByRole("button", { name: "Extras" }).click();
+  assert.equal((await shown())[4], "Book Ulysses (Extras)");
+  // The lists need a book.
+  await list.selectOption([{ label: "Book Emma (Books)" }, { label: "Book Persuasion (Books)" }]);
+  await dialog.getByRole("button", { name: "\u2039 Remove" }).click();
+  assert.equal(await dialog.getByRole("button", { name: "OK" }).isDisabled(), true);
+  assert.equal(await dialog.getByText("Books needs at least 1 value.").count(), 1);
+  await choices.selectOption({ label: "Book Emma" });
+  await dialog.getByRole("button", { name: "Add \u203a" }).click();
+  assert.equal((await contents())[0], "books Emma", "nothing changes before OK");
+  await dialog.getByRole("button", { name: "OK" }).click();
+  await dialog.waitFor({ state: "detached" });
+  assert.deepEqual(await contents(), ["recordings Aida", "recordings Tosca", "extras Ulysses", "books Emma"]);
+  assert.equal(await row.locator("output").textContent(), "Recording Aida, Recording Tosca, Book Ulysses, Book Emma");
+  await page.evaluate(() => (window as unknown as { reading: { document: { undo(): void } } }).reading.document.undo());
+  assert.deepEqual(await contents(), ["books Emma", "recordings Aida", "books Persuasion"], "OK was one change");
 });
 
 /** The Holdings tab with its E partition open, and the tree's row names. */

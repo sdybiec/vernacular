@@ -17,7 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.command.BasicCommandStack;
@@ -32,6 +34,7 @@ import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.ItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.swt.widgets.Control;
@@ -41,6 +44,7 @@ import org.eclipse.swt.widgets.TableItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import com.humanfactor.emf.vernacular.validation.tests.ReadingModel;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
@@ -226,6 +230,84 @@ class FeatureValuesDialogTest {
 		Object openDialog() {
 			return openDialogBox((Control) shell);
 		}
+	}
+
+	private FeatureValuesDialog openMixed(ReadingModel r) {
+		Map<EStructuralFeature, List<Object>> choices = new LinkedHashMap<>();
+		choices.put(r.books, List.of(r.emma, r.persuasion, r.ulysses));
+		choices.put(r.recordings, List.of(r.aida, r.tosca));
+		choices.put(r.extras, List.of(r.emma, r.persuasion, r.ulysses));
+		dialog = FeatureValuesDialog.forLists(shell, new LabelProvider() {
+			@Override
+			public String getText(Object element) {
+				return String.valueOf(((EObject) element).eGet(((EObject) element).eClass().getEStructuralFeature("title")));
+			}
+		}, null, r.items, "Items", new ArrayList<>(r.map()), choices);
+		dialog.setBlockOnOpen(false);
+		dialog.open();
+		return dialog;
+	}
+
+	private void choose(Object... chosen) {
+		dialog.getChoicesViewer().setSelection(new StructuredSelection(chosen));
+		dialog.add();
+	}
+
+	@Test
+	void aMixedListIsOrderedAcrossItsLists() {
+		ReadingModel r = new ReadingModel();
+		FeatureValuesDialog dialog = openMixed(r);
+		assertEquals(List.of("Emma (Books)", "Aida", "Persuasion (Books)"), texts(dialog.getValuesViewer()),
+				"a book could be in two lists, a recording in one");
+		dialog.getValuesViewer().setSelection(new StructuredSelection(ReadingModel.entry(r.recordings, r.aida)));
+		dialog.move(-1);
+		assertEquals(List.of("Aida", "Emma (Books)", "Persuasion (Books)"), texts(dialog.getValuesViewer()));
+		dialog.setListChooser((value, lists) -> {
+			throw new AssertionError("only one list fits");
+		});
+		choose(r.tosca);
+		assertEquals(List.of("Aida", "Tosca", "Emma (Books)", "Persuasion (Books)"), texts(dialog.getValuesViewer()),
+				"added after the selected value");
+		assertFalse(texts(dialog.getChoicesViewer()).contains("Tosca"), "no list takes it twice");
+		assertEquals(List.of("books Emma", "recordings Aida", "books Persuasion"), r.contents(), "not set until OK");
+		dialog.okPressed();
+		assertEquals(ReadingModel.entry(r.recordings, r.aida), dialog.getResult().get(0));
+	}
+
+	@Test
+	void aValueThatFitsSeveralListsAsksWhich() {
+		ReadingModel r = new ReadingModel();
+		FeatureValuesDialog dialog = openMixed(r);
+		List<Object> asked = new ArrayList<>();
+		dialog.setListChooser((value, lists) -> {
+			asked.add(value);
+			asked.addAll(lists);
+			return null;
+		});
+		choose(r.ulysses);
+		assertEquals(List.of(r.ulysses, r.books, r.extras), asked);
+		assertEquals(3, dialog.getValues().size(), "nothing is added if no list is picked");
+		dialog.setListChooser((value, lists) -> r.extras);
+		choose(r.ulysses);
+		assertTrue(texts(dialog.getValuesViewer()).contains("Ulysses (Extras)"));
+		dialog.setListChooser((value, lists) -> {
+			throw new AssertionError("extras is full, so only books fits");
+		});
+		choose(r.ulysses);
+		assertTrue(texts(dialog.getValuesViewer()).contains("Ulysses (Books)"));
+	}
+
+	@Test
+	void eachListsBoundsAreKept() {
+		ReadingModel r = new ReadingModel();
+		FeatureValuesDialog dialog = openMixed(r);
+		dialog.getValuesViewer().setSelection(new StructuredSelection(
+				List.of(ReadingModel.entry(r.books, r.emma), ReadingModel.entry(r.books, r.persuasion))));
+		dialog.remove();
+		assertEquals("Books needs at least 1 value.", dialog.getErrorMessage());
+		assertFalse(dialog.canFinish());
+		assertEquals(List.of(r.emma, r.persuasion), dialog.getChoicesViewer().getStructuredSelection().toList(),
+				"offered again, and selected");
 	}
 
 	@Test

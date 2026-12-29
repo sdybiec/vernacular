@@ -67,11 +67,15 @@ each change. In the browser, a classifier lists what it reads besides the label 
 ## Feature maps
 
 A feature map keeps several lists in one order. A library's `books`, for example, can hold the values of
-`borrowedBooks` and `returnedBooks`. Vernacular shows the lists and never the map:
+`borrowedBooks` and `returnedBooks`. Vernacular shows the lists, and the map only on a form that names it:
 
 - Each list is grouped, partitioned, put on a navigator tab, created in, dropped on and deleted from
   like any other containment reference. Dropping a book on the other list moves it there.
-- The map itself isn't a field, a column or a Find result.
+- A form can show the map as **one list in its one order**, if the form names it, as in `items` for a reading list that
+  mixes `books` and `recordings`. Its field shows the values of every list, and its
+  [dialog](properties.md#editing-a-list-of-values) orders, adds and removes them. This works for a map whose lists
+  refer to objects without containing them, or hold enumeration values. A form that doesn't name the map shows its lists.
+- The map itself isn't a column or a Find result, and a wizard can't name it.
 
 Ecore marks such lists `derived`, but Vernacular doesn't treat them as computed, since users change them.
 
