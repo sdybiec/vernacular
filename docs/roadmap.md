@@ -648,7 +648,7 @@ Goal: a library of 30,000 objects in three bounded contexts, to find what a real
 | ✅ | The application, designed in the workbench, and the gaps it finds |
 | ✅ | The application in the browser, its demo, and the documentation |
 
-## Stage 41: Combining duplicates
+## Stage 41: Combining duplicates (done)
 
 Goal: make one object of two that are the same, without losing what either has. The design is in
 [customization.md](customization.md#stage-41-combining-duplicates).
