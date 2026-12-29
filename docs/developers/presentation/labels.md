@@ -8,7 +8,7 @@ including another object's label, once per command however much it changed.
 
 Templates can style their text: `<bold>{title}</bold>[ <qualifier>by {author}</qualifier>]`.
 The styles are `bold`, `italic`, `qualifier`, `counter` and `decorations`, the last three
-being the platform's colors for qualifiers, counts and decorations. Bold and italic nest; a
+being [colors](#colors) for qualifiers, counts and decorations. Bold and italic nest; a
 color can't be combined with another style. The navigator, the selection views and the
 tables' label column show the styles; anything that wants plain text gets the text without
 the tags. Write `\<` for a `<` that is followed by a letter.
@@ -51,3 +51,16 @@ presentation.tooltip(LOAN, loan -> "Due " + format(loan.getDue()), "due");
 
 Tooltips are computed when they are shown, so they never need refreshing. Subclasses inherit
 them, and a function that returns `null` shows none.
+
+## Colors
+
+On the desktop, the colors of a label's styles have a value for Eclipse's light themes and one for its dark theme, which can be read on both.
+`ModelColors` names them, and the color of errors in what is typed. Use them in views of your own too:
+
+```java
+text.append("  not lent yet", ModelColors.QUALIFIER_STYLER);
+message.setForeground(ModelColors.get(ModelColors.ERROR));
+```
+
+Users find them under **Vernacular** in the workbench's **Colors and Fonts** preferences. An application without Eclipse's themes gets the
+light values, or the dark ones where the system is dark. Viewers with a `ModelLabelProvider` draw their labels again when the theme changes.

@@ -13,7 +13,6 @@ import java.util.List;
 
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.layout.GridDataFactory;
@@ -41,6 +40,8 @@ import org.eclipse.swt.widgets.Text;
 
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
 import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
+import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -282,7 +283,7 @@ final class ExpressionDialog extends Dialog {
 	}
 
 	/** What the text comes to for each sample. */
-	private final class Results extends AdapterFactoryLabelProvider.StyledLabelProvider {
+	private final class Results extends ModelStyledLabelProvider {
 
 		Results() {
 			super(composer.getAdapterFactory(), samples);
@@ -300,7 +301,7 @@ final class ExpressionDialog extends Dialog {
 			var made = composer.render(shown, sample);
 			return made.getString().isBlank()
 					? new org.eclipse.jface.viewers.StyledString("(no text)",
-							org.eclipse.jface.viewers.StyledString.QUALIFIER_STYLER)
+							ModelColors.QUALIFIER_STYLER)
 					: toJFaceStyledString(made);
 		}
 
@@ -327,7 +328,7 @@ final class ExpressionDialog extends Dialog {
 			composer.apply(composed);
 		}
 		message.setText(problem != null ? problem : describe());
-		message.setForeground(problem == null ? null : message.getDisplay().getSystemColor(SWT.COLOR_RED));
+		message.setForeground(problem == null ? null : ModelColors.get(ModelColors.ERROR));
 		samples.refresh();
 		Button ok = getButton(IDialogConstants.OK_ID);
 		if (ok != null) {

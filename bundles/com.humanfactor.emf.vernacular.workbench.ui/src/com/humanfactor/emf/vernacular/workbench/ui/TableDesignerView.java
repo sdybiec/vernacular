@@ -57,6 +57,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IActionBars;
 
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 import com.humanfactor.emf.vernacular.model.ClassTables;
@@ -369,7 +370,7 @@ public class TableDesignerView extends ModelFileView {
 		@Override
 		public Color getForeground(Object element) {
 			return element == NOT_SHOWN
-					? outline.getControl().getDisplay().getSystemColor(SWT.COLOR_WIDGET_DISABLED_FOREGROUND)
+					? ModelColors.get(ModelColors.QUALIFIER)
 					: null;
 		}
 	}

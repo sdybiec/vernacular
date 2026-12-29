@@ -23,7 +23,6 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.MenuManager;
@@ -64,6 +63,8 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
+import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
 import com.humanfactor.emf.vernacular.model.NavigatorTab;
@@ -425,7 +426,7 @@ public class NavigatorDesignerView extends ModelFileView {
 	/** The application's own labels, gray for what it leaves out, which the label says too. */
 	private final class Labels implements IStyledLabelProvider, IColorProvider {
 
-		private final AdapterFactoryLabelProvider.StyledLabelProvider labels = new AdapterFactoryLabelProvider.StyledLabelProvider(
+		private final ModelStyledLabelProvider labels = new ModelStyledLabelProvider(
 				preview.getAdapterFactory(), tree);
 
 		@Override
@@ -445,7 +446,7 @@ public class NavigatorDesignerView extends ModelFileView {
 				text.append(labels.getStyledText(element));
 				more = whyHidden(element) != null ? "hidden" : null;
 			}
-			return more == null ? text : text.append("  (" + more + ")", StyledString.QUALIFIER_STYLER);
+			return more == null ? text : text.append("  (" + more + ")", ModelColors.QUALIFIER_STYLER);
 		}
 
 		@Override
@@ -458,7 +459,7 @@ public class NavigatorDesignerView extends ModelFileView {
 		@Override
 		public Color getForeground(Object element) {
 			return element.equals(cut) || isLeftOut(element)
-					? tree.getControl().getDisplay().getSystemColor(SWT.COLOR_WIDGET_DISABLED_FOREGROUND)
+					? ModelColors.get(ModelColors.QUALIFIER)
 					: null;
 		}
 

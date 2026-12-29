@@ -16,7 +16,6 @@ import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
-import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.viewers.DelegatingStyledCellLabelProvider;
 import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.TreeViewer;
@@ -29,6 +28,8 @@ import org.eclipse.ui.ide.ResourceUtil;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
+import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
@@ -133,7 +134,7 @@ public class ModelFileEditor extends DocumentEditor<ModelFileDocument> {
 	}
 
 	/** An entry's label is its context, since what it is about is above it. */
-	private final class Labels extends AdapterFactoryLabelProvider.StyledLabelProvider {
+	private final class Labels extends ModelStyledLabelProvider {
 
 		Labels(AdapterFactory adapterFactory, TreeViewer viewer) {
 			super(adapterFactory, viewer);
@@ -149,7 +150,7 @@ public class ModelFileEditor extends DocumentEditor<ModelFileDocument> {
 				}
 				StyledString text = super.getStyledText(element);
 				text.append(entry instanceof FeatureEntry ? "  not in the model" : "  " + context + ", not in the model",
-						StyledString.QUALIFIER_STYLER);
+						ModelColors.QUALIFIER_STYLER);
 				return text;
 			}
 			return super.getStyledText(element);
