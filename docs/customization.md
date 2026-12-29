@@ -3000,6 +3000,121 @@ combining, both ask about the duplicates it brought together, and not again abou
 keeps its default. Derived features are left out, as they are computed again. An unchangeable one that differs keeps theirs, and the
 dialog shows that mine is lost. Lists that only refer to their objects don't offer Combine.
 
+## Closing gaps, the desktop's look, branches and translation
+
+Four stages. The first closes what Athenaeum found and left waiting, and gives the browser quick fixes. The second does for the desktop
+what stage 39 did for the browser: a dark theme and accessibility. The third brings branches to Vellum documents. The fourth makes Vernacular's own
+text translatable, and comes last so that it covers the others' text too.
+
+### Stage 42: Athenaeum's gaps, and quick fixes in the browser
+
+**Where a new object will go.** `Behavior.parentOf(object)` on the desktop already gives the object that a new one will be created in, to code that
+narrows its choices. Athenaeum was written without it, and asks the loan for a container that it doesn't have yet. The browser has no
+such function. It gets the same one, set by the new-object form, and Athenaeum uses it on both platforms: a new loan offers the copies of its branch.
+
+**One order for a mixed list.** A feature map keeps several lists in one order, such as a reading list's books and recordings, and nothing
+shows that order.
+
+- **In a form**, a field can name the feature map itself, `items`, where today only its lists can be named. It shows all the values in their one order. Its dialog
+  moves them up and down, removes them, and adds from the choices of every list. A value that fits several lists asks which.
+- **Opt-in.** A form that doesn't name the map is laid out as before, and a map that isn't named still shows only through its lists.
+- **Undo in the browser** needs Sapwood 0.5.2, which undoes changes to lists that a feature map keeps. Vernacular and Bindery's browser packages
+  are on 0.5.1 and have to use one version, so Bindery moves first.
+
+**Yes and no in tables.** A Boolean column shows a check mark or nothing, centered, on both platforms, instead of `true` and `false`.
+Assistive technology is told yes or no. Find and export keep what they have now. An attribute that can also be unknown
+shows a dash for that.
+
+**Numbers nobody knows.** A model says that a value can be unknown by declaring its attribute *unsettable*, which is EMF's own setting:
+
+- An unsettable attribute that isn't set is empty in forms, tables, labels and exports, whatever its default is.
+- Clearing its field unsets it. Typing 0 sets it to 0.
+- Conditions and rules see an unset value as missing, so `born` alone is false for it, and a range isn't checked.
+- Sorting puts unset values first, as it does empty cells.
+- Attributes that aren't unsettable behave as now. There is no setting in the model file for this.
+
+Athenaeum's `born` and `died` become unsettable, its script stops writing 0 for them, and its small library is made again.
+
+**Quick fixes in the browser.** A rule in TypeScript can report fixes with a problem, as one in Java can: a label, and the changes to make.
+`Rules.inRange` offers the bound that was crossed, as on the desktop. `<vn-problems>` offers a problem's fixes in its context menu, which also
+opens from the keyboard, and each runs as one undoable command. The agreement report compares the fixes' labels and what they change.
+
+### Stage 43: the desktop's dark theme and accessibility
+
+**The dark theme.** Vernacular's applications don't include Eclipse's theming, and the views set about 30 colors of their own, most of them in
+diagrams and the workbench.
+
+- **First, a trial** of Librarian and Athenaeum with Eclipse's dark theme and theming bundles, to list what doesn't follow. Linux's own dark
+  theme, which SWT follows without Eclipse's, is tried too.
+- **Colors by name.** What the views draw themselves takes its colors from Eclipse's color registry, with a value for each theme, so
+  an application can change them. System colors stay system colors.
+- **Icons** drawn from designs are checked for contrast on both backgrounds, as in the browser.
+- **Diagrams.** An application's declared colors were chosen for a light canvas. A color can be declared for the dark theme as well, on both
+  platforms. A diagram with a declared color that has no dark value keeps its light canvas in the dark theme, as the browser's do now.
+- **Choosing.** Preferences offer Light, Dark and the system's setting. Generated applications include what this needs.
+
+**Accessibility.** There is no axe for SWT, so the tests do what they can:
+
+- **Names.** A test opens every view, editor, wizard and dialog, goes through its controls and fails on one that a screen reader would find without a
+  name. Views that draw themselves, such as the diagram, report their contents through SWT's `Accessible`.
+- **By keyboard.** A test does the same tasks as the browser's without a pointer. **Move To…** and **Move Node…** come to the desktop, for what
+  can only be dragged there.
+- **Contrast** is measured for the named colors in both themes.
+- **What needs a person.** The tests run on Linux only. The user guide gets the steps to try with NVDA, VoiceOver and Orca, and for looking at the dark theme
+  on Windows and macOS, and says which haven't been tried.
+
+### Stage 44: branches of Vellum documents
+
+New Branch, Switch Branch and Merge Branch work on CDO models today, through Bindery's `EDocumentBranches`. Vellum's server has branches, but its
+clients don't offer what that interface promises, so the work starts there:
+
+| Where | What is missing |
+|---|---|
+| Vellum, Java | Its workspace updates from and commits to `trunk` only |
+| Vellum, browser | A workspace can be on any branch, but merging commits at once. Bindery's `merge` leaves the result uncommitted, so that the user can look at it first |
+| Bindery | Both Vellum engines follow `trunk`, and the browser's API has no branches |
+| Vernacular | The commands are in `cdo.ui`, and the browser has none |
+
+- **Local copies.** Each branch has its own on the user's machine, with its own uncommitted changes. Switching keeps those of the branch that is left,
+  so nothing has to be committed or thrown away first. On CDO, switching still asks for that. Working on a branch already opened doesn't need the server.
+- **New Branch** starts from the version that the local copy has, or from a commit chosen in History, and switches to it. The user is told that
+  uncommitted changes stay on the branch they were made on.
+- **Merge Branch** brings in what the other branch did since the two parted, as uncommitted changes. Where both changed the same value the user decides, with the
+  dialogs that Update uses, also for duplicate keys. Commit then records which version was merged, so that merging again brings only what is new.
+- **Names.** Vellum's branches are a flat list beginning with `trunk`, not paths under `MAIN`. The dialogs show what the engine gives.
+- **History** shows the branch the document is on, and says which commits are merges.
+- **In Vernacular**, the commands move from `cdo.ui` to `app.ui` and show for any document that has branches. The browser gets them in its File menu,
+  and the branch's name beside the document's.
+- **EMFStore** stays without branches.
+
+Two repositories have to change before Vernacular can, and Bindery's part needs a published version of Vellum with the first. Vellum's and Bindery's own specifications settle the details.
+
+### Stage 45: translation
+
+An application's own names can be translated already, with keys such as `%book` in its model file. Vernacular's menus, dialogs, buttons and messages
+are English in the code: roughly 850 on the desktop, of which more than a third are in the workbench, and 260 in the browser.
+
+**What is covered.** Everything that an application's users see, on both platforms. The workbench and the generators, which only developers see,
+stay in English. So do logs and the messages of mistakes in a program. Eclipse's own dialogs have Eclipse's language packs.
+
+- **On the desktop**, each bundle keeps its text in `messages.properties` and reads it through Eclipse's `NLS`. Names in `plugin.xml` go to
+  `plugin.properties`. The language is the one Eclipse was started in.
+- **In the browser**, the text is in one catalog per language, a module that is loaded only if it is needed. The page's `lang` decides, or else the browser's
+  setting, and `lang` on `<vn-app>` fixes it. An application can add a language, or replace a text, without changing Vernacular.
+- **Whole sentences.** A text has numbered places for what is filled in, and is never put together from parts, since word order differs. One that counts
+  something has a form for one and a form for several. Languages with more forms than two aren't covered yet.
+- **A missing text** falls back to English.
+- **Rule messages.** A message in the Ecore model may be a key too, `%isbn.pattern`, found in the properties files beside the model. Bindery's messages stay
+  in English, with their codes, until Bindery translates them.
+- **Dates, numbers and sorting** follow the user's language already.
+
+**Checks.** A made-up language, used only in tests, puts accents on every text and makes it a third longer. A test opens every view in it and fails on any text without
+accents that isn't the model's, which finds what was missed, and shows where a longer text doesn't fit. Another compares the languages' keys and
+numbered places. The desktop and the browser use the same words: the agreement report is written in German as well.
+
+**German** is the sample language, for Vernacular's text and for Librarian's names. It is written with this stage, and a native speaker should read it before anyone relies
+on it. The documentation says how to add another language.
+
 ## Decisions
 
 - **Object actions are headless, with two user interface layers**: JFace actions in context
