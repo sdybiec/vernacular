@@ -49,6 +49,9 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
+import com.humanfactor.emf.vernacular.edit.preference.Preference;
+import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
+import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.examples.athenaeum.AthenaeumPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.Library;
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book;
@@ -79,6 +82,7 @@ class SpeedTest {
 		TYPE("Typing in a form, with the navigator and form open", 100, 200),
 		TYPE_ALL("Typing in a form, with the table, Find and Problems open too", 100, 200),
 		ADD("Adding a book, and undoing it", 500, 1000),
+		PREFERENCE("Changing a preference", 2000, 4000),
 		FIND("Finding text through the whole document", 2000, 4000),
 		FIND_MANY("Finding a word that thousands of books have", 2000, 4000),
 		CHECK("Checking the whole document", 5000, 10000);
@@ -93,6 +97,8 @@ class SpeedTest {
 			this.fails = fails;
 		}
 	}
+
+	private static final String PREFERENCE = "athenaeumSpeed";
 
 	@TempDir
 	Path folder;
@@ -114,6 +120,7 @@ class SpeedTest {
 		ModelDocument document = new ModelDocument(AthenaeumPackage.Literals.LIBRARY, factory, DeletionRules.fromAnnotations());
 		EditorValidation validation = document.enableValidation(new VernacularValidator(ModelRules.registry(
 				AthenaeumPackage.eINSTANCE, CatalogPackage.eINSTANCE, PeoplePackage.eINSTANCE, CirculationPackage.eINSTANCE)));
+		Preferences.getDefault().declare(Preference.of(PREFERENCE, PreferenceType.INTEGER, "0"));
 		AthenaeumNavigator.document = document;
 		page = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getActivePage();
 		DocumentActions actions = new DocumentActions(document, () -> page.getWorkbenchWindow().getShell(),
@@ -164,6 +171,11 @@ class SpeedTest {
 				assertEquals(22566, library.getBooks().size());
 				time(Measure.ADD, () -> domain.getCommandStack().undo());
 				assertEquals(22565, library.getBooks().size());
+			}
+
+			for (int i = 0; i < 3; i++) {
+				String changed = Integer.toString(i + 1);
+				time(Measure.PREFERENCE, () -> Preferences.getDefault().set(PREFERENCE, changed));
 			}
 
 			library.getBorrowers().get(1).setCardNumber(library.getBorrowers().get(0).getCardNumber());

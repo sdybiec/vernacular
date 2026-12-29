@@ -12,6 +12,7 @@ a cloud machine with 4 cores, in milliseconds. The limit is what we aim for, and
 | Types in a form, until the navigator follows | 100 | 70 | 80 |
 | Types in a form with the table, Find and Problems open too | 100 | 55 | 90 |
 | Adds a book, or undoes that | 500 | 115 | 130 |
+| Changes a preference | 2,000 | 980 | not measured |
 | Shows a table of every book | 500 | 175 | 40 |
 | Finds text in the whole document | 2,000 | 365 | 180 |
 | Finds a word that thousands of books have | 2,000 | 215 | 135 |
