@@ -242,6 +242,51 @@ test("problems list the declared rules, and choosing one reveals its book", asyn
   assert.equal(await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).count(), 0);
 });
 
+test("a problem's context menu applies its quick fix as one undoable change, from the mouse and the keyboard", async () => {
+  const page = await librarianPage();
+  const problems = page.getByRole("grid", { name: "Problems" });
+  await page.getByRole("tab", { name: "Holdings" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.getByRole("treeitem", { name: "Emma by Austen" }).click();
+  await page.locator("vn-form").getByRole("tab", { name: "Details" }).click();
+  await page.locator("vn-form").getByRole("textbox", { name: "Pages" }).fill("20000");
+  await page.locator("vn-form").getByRole("textbox", { name: "Pages" }).press("Tab");
+  const tooLong = problems.getByRole("gridcell", { name: /^Pages must be between/ });
+  await tooLong.waitFor();
+  assert.equal(await tooLong.getAttribute("aria-haspopup"), "menu");
+  await tooLong.click({ button: "right" });
+  const menu = page.getByRole("menu", { name: "Quick fixes" });
+  assert.deepEqual(await menu.getByRole("menuitem").allTextContents(), ["Set Pages to 10000"]);
+  const box = (await menu.boundingBox())!;
+  const window = page.viewportSize()!;
+  assert.ok(box.y + box.height <= window.height && box.x + box.width <= window.width, "the menu fits in the window");
+  await menu.getByRole("menuitem").click();
+  assert.equal(await bookValue(page, "Emma", "pages"), "10000");
+  await tooLong.waitFor({ state: "detached" });
+  // The focus stays in the list, on the problem that took its place, and Undo takes the fix back.
+  const active = () => page.locator("vn-problems").evaluate((view) => view.shadowRoot!.activeElement?.textContent ?? null);
+  assert.ok(await active());
+  await page.keyboard.press("Control+z");
+  assert.equal(await bookValue(page, "Emma", "pages"), "20000");
+  await tooLong.waitFor();
+  // Errors come first: Home reaches it.
+  await page.keyboard.press("Home");
+  assert.match(await active() ?? "", /^Pages must be between/);
+  await page.keyboard.press("Shift+F10");
+  await menu.waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.count(), 0);
+  assert.match(await active() ?? "", /^Pages must be between/);
+  await page.keyboard.press("Shift+F10");
+  await page.keyboard.press("Enter");
+  assert.equal(await bookValue(page, "Emma", "pages"), "10000");
+  // A problem whose rule offers nothing says so.
+  await problems.getByRole("gridcell", { name: "ISBN should be 13 digits." }).click({ button: "right" });
+  const none = menu.getByRole("menuitem", { name: "No quick fixes available" });
+  assert.equal(await none.getAttribute("aria-disabled"), "true");
+});
+
 test("the context menu runs the file's action, and Save clears the dirty mark", async () => {
   const page = await librarianPage();
   await page.getByRole("tab", { name: "Holdings" }).click();

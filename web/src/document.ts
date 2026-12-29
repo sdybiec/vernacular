@@ -15,7 +15,7 @@
  */
 
 import { type EAttribute, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
-import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
+import { AddCommand, CompoundCommand, DeleteCommand, RemoveCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type {
   EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeyDifference, EDocumentKeySettingsProvider,
   EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
@@ -26,6 +26,7 @@ import { arrangeAgain } from "./arrangement.ts";
 import { Interaction, type ObjectAction } from "./actions.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { cellTarget, TableColumns, type Column } from "./columns.ts";
+import type { Fix } from "./fixes.ts";
 import { Finder, FindQuery, type FindResult } from "./find.ts";
 import { compareWithPast, type ChangedObject } from "./history.ts";
 import { Initialization, NewObjectForm } from "./initialization.ts";
@@ -43,7 +44,7 @@ import { Preferences } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
 import type { Exporter, Importer, ImportSource } from "./transfer.ts";
-import { ProblemTracker, Validator } from "./validation.ts";
+import { ProblemTracker, Validator, type Problem } from "./validation.ts";
 import { isComputed } from "./feature-maps.ts";
 import { packagesAround, withSubclasses } from "./packages.ts";
 
@@ -535,21 +536,75 @@ export class VernacularDocument {
     if (unset ? !storedIn(object, feature).some((each) => object.eIsSet(each)) : object.eIsSet(feature) && object.eGet(feature) === value) {
       return;
     }
-    const refusal = this.refusal(object);
-    if (refusal !== null) {
-      throw new Error(`${this.presentation.labelText(object)} is ${refusal}.`);
-    }
-    const command = isAssignable(object, feature)
-      ? new ChangeCommand(this.document.editingDomain, "Set", () => true, () => {
-        setValue(object, feature, value);
-        return [object];
-      })
-      : new SetCommand(this.document.editingDomain, object, feature, unset ? UNSET_VALUE : value);
+    this.#requireChangeable(object);
+    const command = this.#setCommand(object, feature, value);
     if (!command.canExecute()) {
       command.dispose();
       throw new Error(`${this.presentation.nameOf(feature)} can't be changed.`);
     }
     this.execute(command);
+  }
+
+  /** @throws Error if a guard refuses changes to an object */
+  #requireChangeable(object: EObject): void {
+    const refusal = this.refusal(object);
+    if (refusal !== null) {
+      throw new Error(`${this.presentation.labelText(object)} is ${refusal}.`);
+    }
+  }
+
+  /** The command that sets a feature's value, or unsets it for null. */
+  #setCommand(object: EObject, feature: EStructuralFeature, value: unknown): Command {
+    return isAssignable(object, feature)
+      ? new ChangeCommand(this.document.editingDomain, "Set", () => true, () => {
+        setValue(object, feature, value);
+        return [object];
+      })
+      : new SetCommand(this.document.editingDomain, object, feature, value === null || value === undefined ? UNSET_VALUE : value);
+  }
+
+  /**
+   * Applies one of a problem's quick fixes as one undoable command, labelled as the fix is.
+   * @throws Error if the document is read-only, a guard refuses an object, or the model has changed so it can't be applied
+   */
+  fix(problem: Problem, fix: Fix): void {
+    if (this.isReadOnly) {
+      throw new Error(`${this.displayName} is read-only.`);
+    }
+    const domain = this.document.editingDomain;
+    const commands: Command[] = [];
+    const command = () => new CompoundCommand(commands, fix.label, fix.label);
+    const add = (object: EObject, make: () => Command) => {
+      this.#requireChangeable(object);
+      commands.push(make());
+    };
+    try {
+      // The object is out of the model if it was deleted since the problem was found.
+      if (problem.object.eResource() !== null) {
+        fix.apply({
+          set: (object, feature, value) => add(object, () => this.#setCommand(object, feature, value)),
+          unset: (object, feature) => add(object, () => this.#setCommand(object, feature, null)),
+          add: (owner, feature, value) => add(owner, () => new AddCommand(domain, owner, feature, [value])),
+          remove: (owner, feature, value) => add(owner, () => new RemoveCommand(domain, owner, feature, [value])),
+          delete: (object) => {
+            const container = object.eContainer();
+            if (container !== null) {
+              this.#requireChangeable(container);
+            }
+            add(object, () => new DeleteCommand(domain, [object]));
+          },
+        });
+      }
+    } catch (e) {
+      command().dispose();
+      throw e;
+    }
+    const whole = command();
+    if (commands.length === 0 || !whole.canExecute()) {
+      whole.dispose();
+      throw new Error(`"${fix.label}" can't be applied. The model may have changed.`);
+    }
+    this.execute(whole);
   }
 
   /** The actions offered for a selection. */

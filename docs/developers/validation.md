@@ -170,6 +170,18 @@ Rule.<Book>of("book.author", (book, problems) -> {
 `Rules.inRange` offers to set the value to the bound it crossed. In the Model Problems view,
 the fixes for a problem are in its context menu, and run on the editor's command stack.
 
+In the browser, the fixes are the fourth argument of `report`, and a problem's context menu in Problems offers
+them too, also with Shift+F10 or the menu key. `document.fix(problem, fix)` applies one from code:
+
+```ts
+Rule.of("book.author", "Completeness", "Requires a writer.", (book, reporter) => {
+  if (book.eGet("author") === null) {
+    reporter.report("error", "Choose who wrote this book.", author,
+      [Fix.set("Mark as anonymous", book, author, anonymous(book))]);
+  }
+});
+```
+
 ## Rules in the model
 
 Simple rules can be declared on the Ecore model and generated. Add an annotation with source

@@ -34,6 +34,7 @@ import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 import { knownValue } from "./known.ts";
 import { items } from "./annotations.ts";
 import { Condition } from "./condition.ts";
+import { Fix } from "./fixes.ts";
 import { KeyProblems, replacesStructuralCheck } from "./keys.ts";
 import { isEObject } from "./path.ts";
 import { humanize } from "./preferences.ts";
@@ -63,6 +64,8 @@ export interface Problem {
   readonly feature: EStructuralFeature | null;
   /** The rule's ID, or for a business key its list's (`library.Library.books.key`); null for Sapwood's structural checks. */
   readonly rule: string | null;
+  /** Changes that would solve it, for the user to choose from (`VernacularDocument.fix`); none if absent. */
+  readonly fixes?: readonly Fix[];
 }
 
 /**
@@ -74,7 +77,8 @@ export type ModelCheck = (root: EObject) => readonly Problem[];
 /** What a rule reports through. */
 export interface Reporter {
   readonly object: EObject;
-  report(severity: Severity, message: string, feature?: EStructuralFeature | null): void;
+  /** Reports a problem, with the quick fixes to offer for it, if any. */
+  report(severity: Severity, message: string, feature?: EStructuralFeature | null, fixes?: readonly Fix[]): void;
   /** A feature's name as users see it, for messages. */
   label(feature: EStructuralFeature): string;
   /** An object's label as users see it, for messages. */
@@ -155,6 +159,29 @@ function requireSingle(feature: EStructuralFeature): void {
   }
 }
 
+/** A number written out in full, without grouping or an exponent. */
+function plain(number: number): string {
+  return Number.isInteger(number) ? BigInt(number).toString()
+    : number.toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 20 });
+}
+
+/** Offers to set a single-valued attribute to the bound it crossed, when the attribute can hold the bound. */
+function rangeFixes(object: EObject, attribute: EAttribute, bound: number, reporter: Reporter): Fix[] {
+  const type = attribute.eType;
+  if (attribute.many || !attribute.changeable || !(type instanceof EDataType)) {
+    return [];
+  }
+  let value: unknown;
+  try {
+    value = type.createFromString(plain(bound));
+  } catch {
+    return [];
+  }
+  // An int's reading of 0.5, say, isn't the bound.
+  return value === null || value === undefined || Number(value) !== bound ? []
+    : [Fix.set(`Set ${reporter.label(attribute)} to ${plain(bound)}`, object, attribute, value)];
+}
+
 /** Rules for common checks, with the desktop's default messages. */
 export const Rules = {
   notBlank(id: string, attribute: EAttribute, severity: Severity = "error", message: string | null = null): Rule {
@@ -201,8 +228,10 @@ export const Rules = {
         if (Number.isNaN(number)) {
           continue;
         }
-        if ((min !== null && number < min) || (max !== null && number > max)) {
-          reporter.report(severity, formatMessage(pattern, reporter.label(attribute), value, min, max), attribute);
+        const bound = min !== null && number < min ? min : max !== null && number > max ? max : null;
+        if (bound !== null) {
+          reporter.report(severity, formatMessage(pattern, reporter.label(attribute), value, min, max), attribute,
+            rangeFixes(object, attribute, bound, reporter));
         }
       }
     });
@@ -662,8 +691,8 @@ export class Validator {
     for (const rule of this.rules.rulesFor(object.eClass())) {
       const reporter: Reporter = {
         object,
-        report: (severity, message, feature = null) =>
-          problems.push({ severity, message, object, feature: feature ?? null, rule: rule.id }),
+        report: (severity, message, feature = null, fixes = []) =>
+          problems.push({ severity, message, object, feature: feature ?? null, rule: rule.id, fixes }),
         label: (feature) => this.presentation.nameOf(feature),
         objectLabel: (other) => this.#objectLabel(other),
       };

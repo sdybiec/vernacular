@@ -52,6 +52,7 @@ import type { DiagramContent, DiagramDefinition, DiagramEdge, DiagramNode, NodeS
 import type { DocumentChange, NewChild, VernacularDocument } from "../document.ts";
 import { decorationsOf } from "../offline.ts";
 import { attempt, el, menuItemContent, moveIndex, VernacularElement } from "./base.ts";
+import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { deleteSelection } from "./delete.ts";
 import { NewObjectElement } from "./new-object.ts";
 
@@ -88,13 +89,6 @@ type MenuTarget =
   | { readonly kind: "node"; readonly object: EObject }
   | { readonly kind: "line"; readonly edge: DiagramEdge }
   | { readonly kind: "canvas" };
-
-interface MenuEntry {
-  readonly label: string;
-  readonly image?: string | null;
-  readonly reason: string | null;
-  readonly run: () => void;
-}
 
 /** A node's box, in diagram coordinates, and how it is drawn. */
 interface Box {
@@ -206,13 +200,7 @@ export class DiagramElement extends VernacularElement {
 .handle { fill: #ffffff; stroke: var(--_focus); stroke-width: 1.5; cursor: crosshair; }
 .rubber { stroke: var(--_focus); stroke-dasharray: 4 3; pointer-events: none; }
 .rename { position: absolute; z-index: 2; font: inherit; padding: 1px 4px; box-sizing: border-box; }
-[role="menu"] { position: fixed; z-index: 10; background: var(--_background); border: 1px solid var(--_border);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 15%); padding: 4px 0; min-width: 160px; }
-[role="menuitem"] { padding: 4px 12px; cursor: default; }
-[role="menuitem"][aria-disabled="true"] { color: var(--_muted); }
-[role="menuitem"]:focus { background: var(--_selection); outline: none; }
-[role="separator"] { border-top: 1px solid var(--_border); margin: 4px 0; }
-svg { display: block; font: ${FONT}; user-select: none; }
+${MENU_STYLE}svg { display: block; font: ${FONT}; user-select: none; }
 svg:focus:not(:focus-visible) { outline: none; }
 .node { cursor: default; }
 .node > .shape { stroke-width: 1; }
@@ -1269,66 +1257,12 @@ svg:focus:not(:focus-visible) { outline: none; }
     if (entries[0] === null) {
       entries.shift();
     }
-    this.root.querySelector('[role="menu"]')?.remove();
     const opener = this.root.activeElement as HTMLElement | SVGElement | null;
-    const menu = el("div", { role: "menu", "aria-label": "Diagram actions", style: `left: ${x}px; top: ${y}px` });
-    let open = true;
-    const close = (refocus: boolean) => {
-      if (!open) {
-        return;
-      }
-      open = false;
-      menu.remove();
-      if (refocus && opener !== null && opener.isConnected) {
+    showMenu(this.root, "Diagram actions", x, y, entries, () => {
+      if (opener !== null && opener.isConnected) {
         opener.focus();
       }
-    };
-    const items: HTMLElement[] = [];
-    const icons = entries.some((entry) => entry?.image);
-    for (const entry of entries) {
-      if (entry === null) {
-        menu.append(el("div", { role: "separator" }));
-        continue;
-      }
-      const reason = entry.reason;
-      const item = el("div", {
-        role: "menuitem",
-        tabindex: -1,
-        "aria-disabled": reason !== null ? "true" : null,
-        title: reason,
-      }, ...menuItemContent(entry.label, entry.image ?? null, reason, icons));
-      const run = () => {
-        if (reason !== null) {
-          return;
-        }
-        close(true);
-        entry.run();
-      };
-      item.addEventListener("click", run);
-      item.addEventListener("keydown", (event) => {
-        event.stopPropagation();
-        const to = moveIndex(event.key, items.indexOf(item), items.length);
-        if (to !== null) {
-          event.preventDefault();
-          items[to].focus();
-        } else if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          run();
-        } else if (event.key === "Escape" || event.key === "Tab") {
-          event.preventDefault();
-          close(true);
-        }
-      });
-      items.push(item);
-      menu.append(item);
-    }
-    menu.addEventListener("focusout", (event) => {
-      if (!menu.contains(event.relatedTarget as Node | null)) {
-        close(false);
-      }
     });
-    this.root.append(menu);
-    items[0]?.focus();
   }
 
   /** Lets a top-level node be dragged; where it is dropped is kept. */

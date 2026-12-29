@@ -50,6 +50,11 @@ test("the navigator, table, form and problems", async () => {
   await editor.fill("many");
   await editor.press("Enter");
   await check(page, "a cell with a refused value");
+  await editor.fill("20000");
+  await editor.press("Enter");
+  await page.getByRole("gridcell", { name: /^Pages must be between/ }).click({ button: "right" });
+  await page.getByRole("menu", { name: "Quick fixes" }).waitFor();
+  await check(page, "a problem's quick fixes");
 });
 
 test("long lists, and the field that finds a choice", async () => {
