@@ -31,6 +31,7 @@ import {
 } from "@emf-sapwood/validation";
 import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
+import { knownValue } from "./known.ts";
 import { items } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { KeyProblems, replacesStructuralCheck } from "./keys.ts";
@@ -141,7 +142,7 @@ export function formatMessage(pattern: string, ...args: unknown[]): string {
 }
 
 function values(object: EObject, feature: EStructuralFeature): unknown[] {
-  const value = object.eGet(feature);
+  const value = knownValue(object, feature);
   if (feature.many) {
     return [...(value as Iterable<unknown>)];
   }
@@ -160,7 +161,7 @@ export const Rules = {
     requireSingle(attribute);
     const pattern = message ?? "{0} must not be blank.";
     return Rule.of(id, "Completeness", `Requires ${attribute.name} to have a value.`, (object, reporter) => {
-      const value = object.eGet(attribute);
+      const value = knownValue(object, attribute);
       if (value === null || value === undefined || String(value).trim() === "") {
         reporter.report(severity, formatMessage(pattern, reporter.label(attribute)), attribute);
       }
@@ -214,7 +215,7 @@ export const Rules = {
     }
     const keyOf = typeof key === "function"
       ? key
-      : (element: EObject) => (element.eClass().eAllStructuralFeatures.includes(key) ? element.eGet(key) : null);
+      : (element: EObject) => (element.eClass().eAllStructuralFeatures.includes(key) ? knownValue(element, key) : null);
     const pattern = message ?? "{0}: ''{1}'' is used {2} times; it must be unique.";
     const rule = Rule.of(id, "Uniqueness", `Requires ${reference.name} to have unique keys.`, (object, reporter) => {
       const counts = new Map<unknown, number>();

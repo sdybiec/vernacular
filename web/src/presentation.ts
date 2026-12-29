@@ -23,6 +23,7 @@ import {
   type EObject,
   type EClassifier,
 } from "@emf-sapwood/core";
+import { knownValue } from "./known.ts";
 import { items, presentationAnnotation } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { dayText, isDay } from "./days.ts";
@@ -377,7 +378,7 @@ export class Presentation {
   #defaultLabel(object: EObject): string {
     const eClass = object.eClass();
     const feature = this.defaultLabelFeature(eClass);
-    const value = feature === null ? null : object.eGet(feature);
+    const value = feature === null ? null : knownValue(object, feature);
     const text = value === null || value === undefined || value === ""
       ? ""
       : this.isPassword(feature!) ? PASSWORD_MASK : (this.text(value, feature!.eType) ?? "");

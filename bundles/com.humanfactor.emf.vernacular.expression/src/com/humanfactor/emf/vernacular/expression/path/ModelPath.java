@@ -329,7 +329,7 @@ public record ModelPath(List<Step> steps) {
 		}
 		Object value;
 		try {
-			value = from.eGet(featureStep.feature());
+			value = KnownValues.get(from, featureStep.feature());
 		} catch (RuntimeException e) {
 			return;
 		}

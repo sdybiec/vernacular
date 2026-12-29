@@ -49,6 +49,7 @@ import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
@@ -566,13 +567,13 @@ public final class InitializationForm {
 					|| feature instanceof EReference reference && !reference.isContainment());
 		}
 
-		/** The value: the feature's, or the first the path reaches. */
+		/** The value: the feature's, or the first the path reaches; {@code null} if it is unknown. */
 		public Object getValue() {
 			if (feature == null) {
 				List<Object> reached = layout.path().reach(object);
 				return reached.isEmpty() ? null : reached.get(0);
 			}
-			return object.eGet(feature);
+			return KnownValues.get(object, feature);
 		}
 
 		/**

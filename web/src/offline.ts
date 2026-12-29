@@ -15,6 +15,7 @@
  * give them.
  */
 import { EAttribute, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { knownValue } from "./known.ts";
 import type { Corner, Decoration } from "./decorators.ts";
 import type {
   Conflict, KeyConflict, KeyDifference, KeyResolution, KeyValues, Resolution, VernacularDocument,
@@ -461,7 +462,7 @@ function has(object: EObject, feature: EStructuralFeature): boolean {
 }
 
 function valueOf(object: EObject, feature: EStructuralFeature): unknown {
-  const value = object.eGet(feature);
+  const value = knownValue(object, feature);
   return feature.many ? [...(value as Iterable<unknown>)] : value ?? null;
 }
 

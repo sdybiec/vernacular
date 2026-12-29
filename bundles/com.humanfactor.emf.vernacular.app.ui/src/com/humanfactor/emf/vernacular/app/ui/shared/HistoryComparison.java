@@ -27,6 +27,7 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * What changed in a shared model between a past commit and now, for the
@@ -96,8 +97,8 @@ public final class HistoryComparison {
 				if (!compared(feature)) {
 					continue;
 				}
-				Object nowValue = now.eGet(feature);
-				Object thenValue = then.eGet(feature);
+				Object nowValue = KnownValues.get(now, feature);
+				Object thenValue = KnownValues.get(then, feature);
 				if (!same(feature, thenValue, nowValue, past, present)) {
 					features.add(new Feature(feature, DisplayNames.name(feature),
 							ConflictChoices.text(then, feature, thenValue, labels, editors),

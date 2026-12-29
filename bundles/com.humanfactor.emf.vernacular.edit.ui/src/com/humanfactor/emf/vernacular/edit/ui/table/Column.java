@@ -108,9 +108,9 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 		return new Column(LABEL, null);
 	}
 
-	/** A column of one feature's values. */
+	/** A column of one feature's values; one of check marks, for a feature that is yes or no, is centered. */
 	public static Column of(EStructuralFeature feature) {
-		return new Column(feature.getName(), feature);
+		return new Column(feature.getName(), feature, null, null, null, alignmentFor(feature));
 	}
 
 	/**
@@ -130,7 +130,12 @@ public record Column(String id, EStructuralFeature feature, ModelPath path, Comp
 		if (path.steps().size() == 1) {
 			return of(last.feature());
 		}
-		return new Column(path.toString(), last.feature(), path, null, null);
+		return new Column(path.toString(), last.feature(), path, null, null,
+				path.isSingleBeforeLast() ? alignmentFor(last.feature()) : SWT.LEFT);
+	}
+
+	private static int alignmentFor(EStructuralFeature feature) {
+		return Cells.isYesOrNo(feature) ? SWT.CENTER : SWT.LEFT;
 	}
 
 	/**

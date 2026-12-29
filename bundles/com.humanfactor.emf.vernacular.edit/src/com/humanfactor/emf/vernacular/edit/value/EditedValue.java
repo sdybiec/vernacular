@@ -21,6 +21,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * How one value is edited: a feature of an object, or a value of a type
@@ -135,10 +136,14 @@ public final class EditedValue {
 	}
 
 	/**
-	 * Whether the value always has one: a primitive, or a required feature.
-	 * Such a value can't be emptied, so it can be edited without text.
+	 * Whether the value always has one: a primitive, or a required feature, but
+	 * not an unsettable attribute, whose value can be unknown. Such a value
+	 * can't be emptied, so it can be edited without text.
 	 */
 	public boolean alwaysHasValue() {
+		if (KnownValues.canBeUnknown(feature)) {
+			return false;
+		}
 		Class<?> instance = type.getInstanceClass();
 		return instance != null && instance.isPrimitive() || feature != null && feature.getLowerBound() >= 1;
 	}

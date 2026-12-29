@@ -8,6 +8,7 @@
 
 // Paths through a model, as the desktop's ModelPath: `author.name`, `^.name`, `^(Library).name`, `parent*`, `^*`, `~item`.
 import { EClass, EcorePackage, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { knownValue } from "./known.ts";
 import { hasFeature, items } from "./annotations.ts";
 import { IncomingReferences } from "./incoming.ts";
 import { classesIn, packagesAround } from "./packages.ts";
@@ -202,7 +203,7 @@ export function follow(step: Step, from: EObject, into: Set<unknown>, seen: Set<
   }
   let value: unknown;
   try {
-    value = from.eGet(step.feature);
+    value = knownValue(from, step.feature);
   } catch {
     return;
   }

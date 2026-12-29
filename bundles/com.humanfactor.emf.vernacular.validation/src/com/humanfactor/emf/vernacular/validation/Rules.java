@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 
 import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
 
 /**
@@ -56,7 +57,7 @@ public final class Rules {
 		String pattern = message != null ? message : "{0} must not be blank.";
 		return Rule.of(id, "Completeness", "Requires " + attribute.getName() + " to have a value.",
 				(object, reporter) -> {
-					Object value = object.eGet(attribute);
+					Object value = KnownValues.get(object, attribute);
 					if (value == null || value.toString().isBlank()) {
 						reporter.report(severity, format(pattern, reporter.label(attribute)), attribute);
 					}
@@ -181,7 +182,7 @@ public final class Rules {
 		requireSingle(keyAttribute);
 		Rule<T> rule = uniqueBy(id, reference,
 				element -> element.eClass().getEAllStructuralFeatures().contains(keyAttribute)
-						? element.eGet(keyAttribute)
+						? KnownValues.get(element, keyAttribute)
 						: null,
 				severity, message);
 		return new Rule<>() {
@@ -263,7 +264,7 @@ public final class Rules {
 	}
 
 	private static Collection<?> values(EObject object, EStructuralFeature feature) {
-		Object value = object.eGet(feature, false);
+		Object value = KnownValues.isUnknown(object, feature) ? null : object.eGet(feature, false);
 		if (feature.isMany()) {
 			return (Collection<?>) value;
 		}

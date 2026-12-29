@@ -10,10 +10,12 @@
 package com.humanfactor.emf.vernacular.edit.ui.properties;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Objects;
 import java.util.function.Function;
 
+import org.eclipse.emf.common.ui.celleditor.ExtendedComboBoxCellEditor;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.EcorePackage;
@@ -21,6 +23,7 @@ import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.ColorCellEditor;
 import org.eclipse.jface.viewers.DialogCellEditor;
+import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.jface.viewers.TextCellEditor;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.KeyEvent;
@@ -41,6 +44,7 @@ import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * Shows {@link ValueEditors}' choices as cell editors, in the property sheet
@@ -90,9 +94,9 @@ public final class ValueCellEditors {
 		// A slider is typed in its display format in a cell.
 		case TEXT, MULTI_LINE, SLIDER -> edited.hasAssist() && !feature.isMany()
 				? new AssistedCellEditor(parent, edited, descriptor.getDisplayName(object))
-				: edited.isStoredText() || feature.isMany() ? null
+				: feature.isMany() || edited.isStoredText() && !KnownValues.canBeUnknown(feature) ? null
 				: text(parent, edited, descriptor.getDisplayName(object));
-		case DATE -> edited.isStoredText() || feature.isMany() ? null
+		case DATE -> feature.isMany() || edited.isStoredText() && !KnownValues.canBeUnknown(feature) ? null
 				: new DateCellEditor(parent, edited, descriptor.getDisplayName(object));
 		case SPINNER -> feature.isMany() ? null : new SpinnerCellEditor(parent, edited);
 		case CHECKLIST -> new FeatureValuesCellEditor(parent, object, descriptor);
@@ -104,7 +108,14 @@ public final class ValueCellEditors {
 			yield choices == null || !ChoiceSearch.isLong(choices) ? null
 					: new ChoiceCellEditor(parent, choices, descriptor.getLabelProvider(object)::getText);
 		}
-		case CHECK_BOX -> null;
+		// EMF's list has only true and false.
+		case CHECK_BOX -> feature.isMany() || edited.alwaysHasValue() ? null
+				: new ExtendedComboBoxCellEditor(parent, Arrays.asList(null, true, false), new LabelProvider() {
+					@Override
+					public String getText(Object element) {
+						return element == null ? "" : element.toString();
+					}
+				}, false);
 		};
 	}
 

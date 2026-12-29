@@ -92,6 +92,27 @@ public class MyFormView extends FormView {
 `ObjectFormControl`, in `com.humanfactor.emf.vernacular.edit.ui`, lays out an `ObjectForm` in any composite, for
 an application that shows forms in a view or editor of its own.
 
+## Values nobody knows
+
+A writer's year of birth isn't always known, and 0 is a wrong answer. Declare such an attribute *unsettable* in the Ecore model, which
+is EMF's own way to tell a value that nobody set from one set to the default:
+
+```xml
+<eStructuralFeatures xsi:type="ecore:EAttribute" name="born" unsettable="true" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+```
+
+On the desktop and in the browser, while it isn't set:
+
+- Its field and its cells are empty, whatever its default. Typing 0 sets it to 0, and emptying the field unsets it.
+- A [label](labels.md) leaves it out: `{name}[, born {born}]` ends after the name.
+- A [condition](icons.md) sees no value, so `born` is false, and so are both `alive = true` and `alive = false`. A range isn't checked,
+  and a rule that needs a value reports that there is none.
+- It sorts first, with the empty cells.
+- A check box, for a yes or no, is neither on nor off. Pressing it goes to yes, then no, then back to unknown.
+
+The generated getter, and `eGet`, still return the default. In code, `KnownValues.get(object, feature)` returns `null` for an unknown
+value, as `knownValue(object, feature)` does in the browser; or ask `eIsSet`, or the generated `isSetBorn()`.
+
 ## Value editors
 
 `ValueEditors` (in `com.humanfactor.emf.vernacular.edit.value`) chooses how each value is edited, without any

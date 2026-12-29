@@ -21,6 +21,7 @@ import java.util.function.Supplier;
 
 import org.eclipse.emf.common.util.Enumerator;
 import org.eclipse.emf.common.notify.AdapterFactory;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
@@ -32,6 +33,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.viewers.TextCellEditor;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.DecoratorAdapterFactory;
@@ -180,7 +182,7 @@ final class Cells {
 		}
 		Target target = target(column, row);
 		if (target != null) {
-			return target.object().eGet(target.feature());
+			return KnownValues.get(target.object(), target.feature());
 		}
 		return column.isPath() && !column.path().isSingleBeforeLast() ? column.path().reach(object) : null;
 	}
@@ -221,7 +223,13 @@ final class Cells {
 		}
 		EObject object = target.object();
 		EStructuralFeature feature = target.feature();
-		Object value = object.eGet(feature);
+		Object value = KnownValues.get(object, feature);
+		if (isYesOrNo(feature)) {
+			return value == null ? UNKNOWN : textOf(value);
+		}
+		if (value == null) {
+			return "";
+		}
 		// A dynamic model's enumeration values are EEnumLiterals, which are objects but shown by name.
 		if (value instanceof EObject eObject && !(feature.getEType() instanceof EEnum)) {
 			return labels.getText(eObject);
@@ -243,10 +251,28 @@ final class Cells {
 		if (descriptor != null) {
 			return descriptor.getLabelProvider(object).getText(value);
 		}
-		return value == null ? "" : value.toString();
+		return value.toString();
 	}
 
-	/** A value's text: objects' labels, lists' items separated by commas, or {@code toString}. */
+	/** What a table shows for a yes; a no is empty. */
+	static final String YES = "\u2713";
+
+	/** What a table shows where nobody knows whether it is yes or no. */
+	static final String UNKNOWN = "\u2013";
+
+	/** Whether a feature's cells show a check mark or nothing, rather than text. */
+	static boolean isYesOrNo(EStructuralFeature feature) {
+		if (!(feature instanceof EAttribute) || feature.isMany() || feature.getEType() == null) {
+			return false;
+		}
+		Class<?> type = feature.getEType().getInstanceClass();
+		return type == boolean.class || type == Boolean.class;
+	}
+
+	/**
+	 * A value's text: objects' labels, lists' items separated by commas, a
+	 * check mark or nothing for yes or no, or {@code toString}.
+	 */
 	private String textOf(Object value) {
 		if (value == null) {
 			return "";
@@ -255,7 +281,11 @@ final class Cells {
 			return labels.getText(object);
 		}
 		if (value instanceof Collection<?> values) {
-			return String.join(", ", values.stream().map(this::textOf).toList());
+			return String.join(", ",
+					values.stream().map(each -> each instanceof Boolean ? each.toString() : textOf(each)).toList());
+		}
+		if (value instanceof Boolean yes) {
+			return yes ? YES : "";
 		}
 		return value.toString();
 	}
@@ -649,7 +679,7 @@ final class Cells {
 					return getText(column, element);
 				}
 				Target target = target(column, element);
-				return target.object().eGet(target.feature());
+				return KnownValues.get(target.object(), target.feature());
 			}
 
 			@Override
@@ -664,9 +694,12 @@ final class Cells {
 					return;
 				}
 				Target target = target(column, element);
-				if (target != null && !Objects.equals(target.object().eGet(target.feature()), value)) {
+				if (target != null && !Objects.equals(KnownValues.get(target.object(), target.feature()), value)) {
 					ModelAccess.of(domain).execute(
-							AssignCommand.create(domain, target.object(), target.feature(), value));
+							AssignCommand.create(domain, target.object(), target.feature(),
+									value == null && KnownValues.canBeUnknown(target.feature())
+											? SetCommand.UNSET_VALUE
+											: value));
 				}
 			}
 		};

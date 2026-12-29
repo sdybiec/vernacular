@@ -18,6 +18,7 @@ import {
   type EObject,
   type EStructuralFeature,
 } from "@emf-sapwood/core";
+import { isYesOrNo, knownValue } from "./known.ts";
 import { items, presentationAnnotation } from "./annotations.ts";
 import { type ColumnAlignment, FileSettings, type ColumnSettings } from "./file.ts";
 import { isEObject, isPath, ModelPath, reachedBy } from "./path.ts";
@@ -355,12 +356,18 @@ export function cellValue(column: Column, row: EObject): unknown {
   }
   const target = cellTarget(column, row);
   if (target !== null) {
-    return target.object.eGet(target.feature);
+    return knownValue(target.object, target.feature);
   }
   return column.path === null ? null : column.path.reach(row);
 }
 
-/** A cell's text. */
+/** What a table shows for a yes; a no is empty. */
+export const YES = "\u2713";
+
+/** What a table shows where nobody knows whether it is yes or no. */
+export const UNKNOWN = "\u2013";
+
+/** A cell's text: a check mark or nothing for yes or no, and a dash where that is unknown. */
 export function cellText(column: Column, row: EObject, presentation: Presentation): string {
   if (column.feature === null && column.computed === null) {
     return presentation.labelText(row);
@@ -370,6 +377,12 @@ export function cellText(column: Column, row: EObject, presentation: Presentatio
     return column.computed.text(value);
   }
   const target = column.computed === null ? cellTarget(column, row) : null;
+  if (typeof value === "boolean") {
+    return value ? YES : "";
+  }
+  if (target !== null && isYesOrNo(target.feature)) {
+    return UNKNOWN;
+  }
   if (target !== null && presentation.isPassword(target.feature)) {
     return value === null || value === undefined || value === "" ? "" : "\u2022".repeat(8);
   }

@@ -94,11 +94,14 @@ test("a loan is overdue once its day has passed, without the page being loaded a
   const page = await open();
   await showLoans(page);
   const loan = page.locator("vn-table").getByRole("row", { name: /^Letters from Madeira.*Conler, Hannah/ });
-  assert.match(await loan.innerText(), /Nov 12, 2026\s+Dec 3, 2026\s+false/);
+  assert.match(await loan.innerText(), /Nov 12, 2026\s+Dec 3, 2026\s*$/);
+  const overdue = loan.getByRole("gridcell").last().getByRole("img");
+  assert.equal(await overdue.getAttribute("aria-label"), "No");
   const icon = page.getByRole("treeitem", { name: "Harborside", exact: true }).locator("img.decoration");
   assert.equal(await icon.count(), 0);
   await page.clock.fastForward("10:00");
-  await loan.getByText("true").waitFor();
+  await loan.getByText("\u2713").waitFor();
+  assert.equal(await overdue.getAttribute("aria-label"), "Yes");
   assert.equal(await icon.count(), 1, "the branch is marked too");
   assert.equal(await page.evaluate(() => (window as unknown as { athenaeum: AppElement }).athenaeum.model!.isSaveNeeded), false);
 });

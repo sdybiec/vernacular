@@ -352,15 +352,28 @@ public final class ValueFields {
 		return field;
 	}
 
+	/** A check box; for a value that can be unknown, it goes from unknown to yes, to no and back to unknown. */
 	private static ValueField checkBox(Composite parent, Binding binding, Runnable changed) {
 		Button button = new Button(parent, SWT.CHECK);
-		button.setSelection(Boolean.TRUE.equals(binding.getValue()));
+		boolean canBeUnknown = binding.getEditing().getFeature() != null && !binding.getEditing().alwaysHasValue();
+		Runnable show = () -> {
+			Object value = binding.getValue();
+			// A grayed check mark is one that is neither on nor off.
+			button.setGrayed(canBeUnknown && value == null);
+			button.setSelection(canBeUnknown && value == null || Boolean.TRUE.equals(value));
+		};
+		show.run();
 		button.addListener(SWT.Selection, e -> {
-			binding.setValue(button.getSelection());
+			if (canBeUnknown) {
+				Object value = binding.getValue();
+				binding.setValue(value == null ? Boolean.TRUE : Boolean.TRUE.equals(value) ? Boolean.FALSE : null);
+				show.run();
+			} else {
+				binding.setValue(button.getSelection());
+			}
 			changed.run();
 		});
-		return new ValueField(button, button)
-				.onRefresh(() -> button.setSelection(Boolean.TRUE.equals(binding.getValue())));
+		return new ValueField(button, button).onRefresh(show);
 	}
 
 	private static ValueField dropDown(Composite parent, Binding binding, Function<Object, String> choiceText,

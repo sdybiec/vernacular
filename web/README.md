@@ -80,6 +80,8 @@ const document = await VernacularDocument.open(engines, uri, { file, behavior })
 - `initial(feature, (object, parent) => value)` gives a new object a value it doesn't have yet, from it and the
   object it is made in. New in the navigator's menu uses it, and `behavior.initialize(object, parent)` applies it
   to an object an application makes.
+- `Behavior.parentOf(object)` gives the object that contains another or, for a new one still being filled in, that it will be created
+  in, so that its choices can depend on where it goes.
 - `editable(feature, (object) => boolean)` lets a field in the form be changed only while every condition for its
   feature holds.
 - `choices(feature, (object, offered) => values)` narrows what a field in the form offers, such as only the

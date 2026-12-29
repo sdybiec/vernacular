@@ -27,6 +27,7 @@ import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.StyledString.Style;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath.ContainerStep;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath.FeatureStep;
@@ -318,7 +319,7 @@ public final class LabelTemplate implements ComputedText {
 					ModelPath.follow(step, eObject, sources, Collections.newSetFromMap(new IdentityHashMap<>()));
 					current = sources;
 				} else {
-					current = eObject.eGet(((FeatureStep) step).feature());
+					current = KnownValues.get(eObject, ((FeatureStep) step).feature());
 				}
 			}
 			if (count) {

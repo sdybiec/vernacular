@@ -152,7 +152,12 @@ public final class TableColumns {
 					: rowClasses.stream().map(c -> c.getEStructuralFeature(name)).filter(Objects::nonNull).findFirst()
 							.map(Column::of).orElse(null);
 		}
-		return found == null ? null : found.withWidth(Math.max(0, column.getWidth())).withAlignment(switch (column.getAlignment()) {
+		if (found == null) {
+			return null;
+		}
+		int own = found.alignment();
+		return found.withWidth(Math.max(0, column.getWidth())).withAlignment(switch (column.getAlignment()) {
+		case AUTO -> own;
 		case CENTER -> SWT.CENTER;
 		case RIGHT -> SWT.RIGHT;
 		default -> SWT.LEFT;
