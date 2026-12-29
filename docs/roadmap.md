@@ -634,7 +634,7 @@ pointer. The design is in [customization.md](customization.md#stage-39-history-b
 | ✅ | The dark theme |
 | ✅ | Accessibility: checked in the tests, usable by keyboard, and steps for trying a screen reader |
 
-## Stage 40: A larger example
+## Stage 40: A larger example (done)
 
 Goal: a library of 30,000 objects in three bounded contexts, to find what a real application still lacks. The design is in
 [customization.md](customization.md#stage-40-a-larger-example).
