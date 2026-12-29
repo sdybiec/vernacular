@@ -16,6 +16,10 @@ nothing more:
   committing user's application already ran them, and they put nothing on the command stack or
   mark the document dirty. `DocumentListener.changedByOthers` follows each, on the display thread
   in a workbench application (`setSharedEventExecutor` elsewhere).
+- **Loading.** Opening loads the whole model into memory, whatever its size, since Vernacular follows
+  every object to keep labels and derived values up to date. Bindery fetches it in a few requests, so
+  distance to the server matters little: a library of 33,900 objects opens in 2 to 3 seconds, also when
+  each request takes 20 ms ([Keeping an application fast](speed.md)).
 - **Conflicts.** While any object is in conflict, Undo and Redo are off and
   `DocumentListener.conflictsChanged` says so; resolving the conflicts through Bindery's
   `getConflicts()` turns them back on.
