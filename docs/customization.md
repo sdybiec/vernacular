@@ -3144,9 +3144,9 @@ on it. The documentation says how to add another language.
 
 CDO leaves much to its developers: sessions, transactions, conflicts, locks, offline copies, the state of each object. An application on Vernacular gets these
 from Bindery's CDO engine and Vernacular's commands and dialogs, and has no CDO code of its own ([Shared models](developers/application/shared-models.md)).
-What is left is opening a large model, setting up a server, and an example that shows it.
+Opening a large model was slow and is solved. What is left is setting up a server, saying what one lacks, and an example that shows it.
 
-**Measured.** Athenaeum's made-up library, 33,900 objects, on a CDO 4.28 server that keeps history and branches in an H2 database on disk, reached over TCP on the
+**Measured before the change.** Athenaeum's made-up library, 33,900 objects, on a CDO 4.28 server that keeps history and branches in an H2 database on disk, reached over TCP on the
 same machine, through a relay that counts requests and can delay them. One run each, on a cloud machine with 4 cores:
 
 | Step | Time | Requests |
@@ -3161,10 +3161,10 @@ same machine, through a relay that counts requests and can delay them. One run e
 | Commit | about 0.05 to 0.12 seconds | 2 |
 | Another user's commit until the views show it | about 0.05 seconds | 2 |
 
-Opening is the problem, and the only one: once a model is open, it is about as quick as a file. Validation adds almost nothing to it. The cause is below Vernacular:
+Opening was the problem, and the only one: once a model is open, it is about as quick as a file. Validation adds almost nothing to it. The cause was below Vernacular:
 
 - **CDO loads plain EMF objects all at once.** A model's generated classes are plain EMF unless its GenModel was set up for CDO. CDO wraps such an object, and
-  filling its containment lists loads each child, and so on down, one request each. Bindery's specification says that objects load as they are reached (ON-04). That
+  filling its containment lists loads each child, and so on down, one request each. Bindery's specification said that objects load as they are reached (ON-04). That
   is true only of CDO's own object classes.
 - **Asking for everything first solves it.** CDO's `cdoPrefetch` fetches a whole document in one go:
 
@@ -3179,8 +3179,19 @@ Opening is the problem, and the only one: once a model is open, it is about as q
 | CDO's own classes, the same in chunks of 1,000, 2 ms | 1.4 seconds | 28 |
 
   The run with 20 ms came second, with the program warmed up, so the two show that delay hardly matters any more. It transfers 5.3 MB, so a slow line matters more than a distant server: about 4 seconds at 10 Mbit/s.
-- **CDO's own classes don't help Vernacular today.** With them, opening still made 33,900 requests. The notifier for derived features attaches to every object, and it is
+- **CDO's own classes don't help Vernacular by themselves.** With them, opening still made 33,900 requests. The notifier for derived features attaches to every object, and it is
   the first of several that do: validation, reactions and the index of references that `~` follows back are others.
+
+**Measured after it.** Bindery now fetches the document first. The same library, server and kind of machine, one run for each number:
+
+| Opening until the navigator shows | Before | After |
+|---|---|---|
+| No delay | 13 seconds | 2.2 to 2.8 seconds |
+| Round trip of 2 ms | 106 seconds | 2.3 seconds |
+| Round trip of 20 ms | not measured | 2.1 seconds |
+| Requests | 33,900 | 13 |
+
+The other steps take about as long as they did.
 
 **Two more things turned up:**
 
@@ -3190,8 +3201,9 @@ Opening is the problem, and the only one: once a model is open, it is about as q
 
 #### The design
 
-- **Opening** (Bindery). The engine fetches a document's objects in one go before it reads them if any of the document's packages has plain EMF classes. With CDO's own classes it
-  leaves loading to CDO, in chunks. The same goes for a past version and for another branch. ON-04 is corrected to say which models load as they are reached.
+- **Opening** (Bindery, built). The engine fetches the whole document in one go before it reads it, if the class of its root is a plain EMF one. With CDO's own classes it
+  leaves loading to CDO, which fetches up to 1,000 elements of a list at a time. The same goes for a past version and an offline copy; a switch of branches already fetched what differs in one go.
+  Bindery's specification and guides say which models load as they are reached. In Vernacular, `SharedLoadingTest` allows 30 requests for opening 300 objects.
 - **Feature maps** (Bindery). New, Save As... and Save On... refuse such a model before anything is sent, with an error of its own that names the feature. The documentation shows what to use
   instead: one ordinary list of a common supertype, as `Work` is to books and recordings, which also keeps one order.
 - **What a repository offers.** Bindery tells an application whether a repository keeps history and branches, and whether it can be worked on offline. Vernacular shows the commands disabled, with
@@ -3204,7 +3216,7 @@ Opening is the problem, and the only one: once a model is open, it is about as q
   offline work. It warns about feature maps.
 - **Librarian, live.** Librarian gets shared editing beside its offline work, and the documentation walks through two librarians editing one library: a change arriving, a lock, a conflict and a merge.
 - **Speed is checked in CI**, as for files: Athenaeum on the development server with a round trip of 2 ms, without its reading lists. Opening should take 5 seconds, the other steps what they may take on a file, and each
-  fails at twice that. A test also fails if opening takes more than 100 requests, which no slow machine can disturb.
+  fails at twice that. `SharedLoadingTest` counts requests already, which no slow machine can disturb.
 
 #### Left out
 
@@ -3304,8 +3316,7 @@ Opening is the problem, and the only one: once a model is open, it is about as q
 
 All are about [stage 46](#stage-46-cdo-made-easy):
 
-- **When?** Proposed: Bindery's part, opening and feature maps, right away, since a large model on CDO can hardly be used without it. The rest after stage 45, or before
-  stage 43 if CDO matters more now than the desktop's dark theme.
+- **When?** Opening is built. Proposed: the rest after stage 45, or before stage 43 if CDO matters more now than the desktop's dark theme.
 - **Feature maps.** Refuse them, as proposed, or have Bindery store them another way, such as an ordinary list of entries, which would hide the limit but keep a form
   of the data in the repository that other CDO clients don't understand?
 - **Missing commands.** Show them disabled with the reason, as proposed, or go on leaving them out? Users see more, but learn what their server could do.
