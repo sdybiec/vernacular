@@ -15,13 +15,15 @@
 
 import { EAttribute, EClass, EEnum, EReference, type EObject } from "@emf-sapwood/core";
 
-import { cellText, columnHeader, Column } from "../columns.ts";
+import { cellText, cellValue, columnHeader, Column, UNKNOWN, YES } from "../columns.ts";
 import type { VernacularDocument } from "../document.ts";
+import { isYesOrNo } from "../known.ts";
 import type { Field } from "../layouts.ts";
 import { SortOrder } from "../sorting.ts";
 import { ChoiceSearch } from "../choice-search.ts";
 import { el, moveIndex, objectLabel, severityText } from "./base.ts";
 import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
+import { checkBox } from "./fields.ts";
 
 let nextId = 1;
 
@@ -228,7 +230,12 @@ export class Cells {
       }
     }
     const text = cellText(column, object, model.presentation);
-    td.textContent = text;
+    const spoken = spokenMark(cellValue(column, object), text);
+    if (spoken === null) {
+      td.textContent = text;
+    } else {
+      td.append(el("span", { role: "img", "aria-label": spoken }, text));
+    }
     if (!tree && column.alignment === undefined && text !== "" && /^-?[\d.,]+$/.test(text)) {
       td.classList.add("number");
     }
@@ -284,12 +291,9 @@ export class Cells {
     const id = `${this.#id}-editor`;
     const label = field.label;
     const type = feature.eType;
-    if (feature instanceof EAttribute && type !== null && /^(boolean|java\.lang\.Boolean)$/.test(type.instanceClassName ?? "")
-      && field.widget !== "text") {
-      const box = el("input", { id, type: "checkbox", "aria-label": label });
-      box.checked = field.value === true;
-      box.addEventListener("change", () => this.#commit(() => field.setValue(box.checked), null));
-      box.addEventListener("keydown", (event) => this.#editorKey(event, () => field.setValue(box.checked)));
+    if (isYesOrNo(feature) && field.widget !== "text") {
+      const box = checkBox(field, { id, "aria-label": label }, () => this.#commit(() => undefined, null));
+      box.addEventListener("keydown", (event) => this.#editorKey(event, () => undefined));
       return box;
     }
     if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
@@ -426,10 +430,24 @@ export function fit(table: HTMLElement, columns: readonly Column[]): void {
   }
 }
 
+/** What assistive technology is told for a cell that shows a check mark, nothing or a dash for yes, no or unknown; null for others. */
+function spokenMark(value: unknown, text: string): string | null {
+  if (typeof value === "boolean" && text === (value ? YES : "")) {
+    return value ? "Yes" : "No";
+  }
+  return text === UNKNOWN && (value === null || value === undefined) ? "Unknown" : null;
+}
+
+/** Whether a column's cells show a check mark or nothing: its feature is one yes or no. */
+function showsMark(column: Column): boolean {
+  return column.computed === null && isYesOrNo(column.feature) && (column.path?.isSingleBeforeLast ?? true);
+}
+
 /** Gives a header or cell its column's width and alignment (but a tree's cell only its width), cutting off what doesn't fit. */
 function shape(cell: HTMLElement, column: Column, tree: boolean): void {
-  if (column.alignment !== undefined && !tree) {
-    cell.style.textAlign = column.alignment;
+  const alignment = column.alignment ?? (showsMark(column) ? "center" : undefined);
+  if (alignment !== undefined && !tree) {
+    cell.style.textAlign = alignment;
   }
   if (column.width !== undefined) {
     const width = `${column.width}px`;

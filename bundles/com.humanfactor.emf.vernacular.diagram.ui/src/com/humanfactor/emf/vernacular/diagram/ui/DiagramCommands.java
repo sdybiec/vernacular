@@ -33,6 +33,7 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * The model commands a diagram's editing makes: connecting two nodes with a
@@ -130,19 +131,21 @@ public final class DiagramCommands {
 		}
 		Object value;
 		try {
-			value = text.isEmpty() && !attribute.getEAttributeType().getInstanceClass().isPrimitive() ? null
+			value = text.isEmpty() && KnownValues.canBeUnknown(attribute) ? SetCommand.UNSET_VALUE
+					: text.isEmpty() && !attribute.getEAttributeType().getInstanceClass().isPrimitive() ? null
 					: EcoreUtil.createFromString(attribute.getEAttributeType(), text);
 		} catch (RuntimeException e) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		return java.util.Objects.equals(value, object.eGet(attribute)) ? UnexecutableCommand.INSTANCE
+		Object current = KnownValues.isUnknown(object, attribute) ? SetCommand.UNSET_VALUE : object.eGet(attribute);
+		return java.util.Objects.equals(value, current) ? UnexecutableCommand.INSTANCE
 				: SetCommand.create(domain, object, attribute, value);
 	}
 
 	/** The text a node's name attribute is edited as. */
 	public static String nameText(EditingDomain domain, EObject object) {
 		EAttribute attribute = nameAttribute(domain, object);
-		Object value = attribute == null ? null : object.eGet(attribute);
+		Object value = attribute == null ? null : KnownValues.get(object, attribute);
 		return value == null ? "" : EcoreUtil.convertToString(attribute.getEAttributeType(), value);
 	}
 

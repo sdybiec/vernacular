@@ -668,7 +668,7 @@ Goal: close what the larger example found and left waiting, and offer quick fixe
 | | |
 |---|---|
 | ✅ | Design note and roadmap for stages 42 to 45 |
-| ⬜ | Choices that know where a new object will go, check marks in tables, and values nobody knows, on both platforms |
+| ✅ | Choices that know where a new object will go, check marks in tables, and values nobody knows, on both platforms |
 | ⬜ | Bindery's and Vernacular's browser packages on Sapwood 0.5.2 |
 | ⬜ | A mixed list seen and ordered in its one order, on both platforms |
 | ⬜ | Quick fixes in the browser |

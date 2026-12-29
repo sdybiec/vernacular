@@ -84,6 +84,9 @@ A column's cells and header can be centered or right-aligned:
 `Column.of(PAGES).withAlignment(SWT.CENTER)`. In a tree table the first column, which holds the
 tree, stays left-aligned.
 
+A column of a yes or no, such as `referenceOnly`, shows a check mark for yes and nothing for no, and is centered unless its
+alignment says otherwise. Where [nobody knows](properties.md#values-nobody-knows), it shows a dash.
+
 ## Tree tables
 
 `ModelTreeTable` shows everything below one object as a tree, the way the navigator does (with its

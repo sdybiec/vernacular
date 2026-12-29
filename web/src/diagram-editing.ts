@@ -22,6 +22,7 @@ import {
   type Command,
   type EditingDomain,
 } from "@emf-sapwood/edit";
+import { knownValue } from "./known.ts";
 import { Behavior } from "./behavior.ts";
 import type { DiagramDefinition, DiagramEdge, EdgeDefinition, NodeDefinition } from "./diagrams.ts";
 import { LabelTemplate } from "./label.ts";
@@ -177,7 +178,7 @@ export function nameAttribute(presentation: Presentation, object: EObject): EAtt
 /** The text a node's name attribute is edited as; empty when it has none. */
 export function nameText(presentation: Presentation, object: EObject): string {
   const attribute = nameAttribute(presentation, object);
-  const value = attribute === null ? null : object.eGet(attribute);
+  const value = attribute === null ? null : knownValue(object, attribute);
   return presentation.text(value, attribute?.eType) ?? "";
 }
 
@@ -192,7 +193,7 @@ export function rename(domain: EditingDomain, presentation: Presentation, object
     return null;
   }
   const value = text === "" ? null : parseText(attribute.eAttributeType, text, presentation.nameOf(attribute), presentation);
-  if (value === null ? !object.eIsSet(attribute) : object.eGet(attribute) === value) {
+  if (value === null ? !object.eIsSet(attribute) : knownValue(object, attribute) === value) {
     return null;
   }
   return new SetCommand(domain, object, attribute, value === null ? UNSET_VALUE : value);

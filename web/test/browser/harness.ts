@@ -20,8 +20,9 @@ import { AppElement } from "../../src/ui/index.ts";
 import { StandInServer } from "./stand-in-server.ts";
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import { Behavior } from "../../src/behavior.ts";
-import type { FormElement } from "../../src/ui/index.ts";
+import type { FormElement, TableElement } from "../../src/ui/index.ts";
 import { club } from "../club.ts";
+import { people } from "../people.ts";
 
 export interface Sources {
   readonly ecore: string;
@@ -207,6 +208,20 @@ async function showTeam(): Promise<void> {
   Object.assign(window, { club: { document: made.document, values: text } });
 }
 
+/** Puts a table of a town's people, and a form on Ann, in place of Librarian, for values nobody knows and yes or no. */
+async function showPeople(): Promise<void> {
+  const made = await people();
+  document.body.replaceChildren();
+  const table = document.createElement("vn-table") as TableElement;
+  const form = document.createElement("vn-form") as FormElement;
+  document.body.append(table, form);
+  table.model = made.document;
+  table.show([made.ann, made.bob], "People");
+  form.model = made.document;
+  form.object = made.ann;
+  Object.assign(window, { town: (name: string) => (made.ann.eIsSet(name) ? made.ann.eGet(name) : "unknown") });
+}
+
 /** Opens a second, empty library in the same page, in place of the first. */
 async function openOther(): Promise<void> {
   const { app, ePackage } = window as unknown as { app: AppElement; ePackage: EPackage };
@@ -215,4 +230,4 @@ async function openOther(): Promise<void> {
   await app.create("mem:/Branch.library", root);
 }
 
-Object.assign(window, { harness: { addMany, openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showTeam } });
+Object.assign(window, { harness: { addMany, openOther, start, settings, bookValue, lock, addTransfers, declarePreferences, preferenceState, serverChanges, serverCommits, showPeople, showTeam } });

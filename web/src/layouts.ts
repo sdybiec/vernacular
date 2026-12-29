@@ -26,6 +26,7 @@ import {
 } from "@emf-sapwood/core";
 import type { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 
+import { canBeUnknown, isYesOrNo, knownValue } from "./known.ts";
 import { category, presentationAnnotation } from "./annotations.ts";
 import { Behavior, isAssignable, setValue, storedIn } from "./behavior.ts";
 import { Condition } from "./condition.ts";
@@ -630,7 +631,14 @@ export class Field {
       const reached = this.path!.reach(this.form.object);
       return reached.length === 0 ? null : reached[0];
     }
-    return this.form.object.eGet(this.feature);
+    return knownValue(this.form.object, this.feature);
+  }
+
+  /** Whether the value can be neither yes nor no, or no number: the model lets nobody know it. */
+  get canBeUnknown(): boolean {
+    const feature = this.feature;
+    return canBeUnknown(feature)
+      || (isYesOrNo(feature) && !this.required && feature!.eType?.instanceClassName === "java.lang.Boolean");
   }
 
   /**

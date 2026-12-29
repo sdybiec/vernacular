@@ -3022,8 +3022,8 @@ shows that order.
   are on 0.5.1 and have to use one version, so Bindery moves first.
 
 **Yes and no in tables.** A Boolean column shows a check mark or nothing, centered, on both platforms, instead of `true` and `false`.
-Assistive technology is told yes or no. Find and export keep what they have now. An attribute that can also be unknown
-shows a dash for that.
+In the browser, assistive technology is told yes, no or unknown. On the desktop it gets the cell's text, so a no is an empty cell, until
+stage 43 looks at names. Find and export keep what they have now. An attribute that can also be unknown shows a dash for that.
 
 **Numbers nobody knows.** A model says that a value can be unknown by declaring its attribute *unsettable*, which is EMF's own setting:
 
@@ -3032,6 +3032,11 @@ shows a dash for that.
 - Conditions and rules see an unset value as missing, so `born` alone is false for it, and a range isn't checked.
 - Sorting puts unset values first, as it does empty cells.
 - Attributes that aren't unsettable behave as now. There is no setting in the model file for this.
+- A check box for a yes or no that can be unknown goes from neither on nor off to yes, to no and back.
+
+Built: `KnownValues` on the desktop and `knownValue` in the browser read a value, or null if it is unknown, and forms, tables, the property
+sheet, labels, conditions, paths, rules, Compare and the Duplicate Keys dialog use them. `Behavior.parentOf` is in the browser.
+Athenaeum doesn't use any of this yet: that is the stage's last item.
 
 Athenaeum's `born` and `died` become unsettable, its script stops writing 0 for them, and its small library is made again.
 

@@ -67,6 +67,8 @@ const installed = new Map<EPackage, Behavior>();
 
 /** The conversions a behavior gave a factory, so installing another removes only those. */
 const conversionsInstalled = new WeakSet<object>();
+/** What each new object still being filled in will be created in. */
+const parents = new WeakMap<EObject, WeakRef<EObject>>();
 
 /**
  * Behavior that the model runs, written in code: derived values and conversions.
@@ -180,6 +182,9 @@ export class Behavior {
    */
   initialize(object: EObject, parent: EObject | null = null): EStructuralFeature[] {
     const set: EStructuralFeature[] = [];
+    if (parent !== null) {
+      parents.set(object, new WeakRef(parent));
+    }
     for (const feature of object.eClass().eAllStructuralFeatures) {
       const initial = this.#initials.get(feature);
       if (initial === undefined || object.eIsSet(feature)) {
@@ -351,6 +356,15 @@ export class Behavior {
    */
   isComputedBy(object: EObject): boolean {
     return object instanceof BehaviorEObject || Object.getPrototypeOf(object) !== BasicEObject.prototype;
+  }
+
+  /**
+   * The object that contains another or, for a new one still being filled in, that it will be created in: what
+   * {@link initialize} was last given. Null if there is none. {@link Choices} and derived values of a new object use it
+   * to find where the object will be.
+   */
+  static parentOf(object: EObject): EObject | null {
+    return object.eContainer() ?? parents.get(object)?.deref() ?? null;
   }
 
   /** The behavior installed for an object's class, or null. */

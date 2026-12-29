@@ -637,6 +637,49 @@ async function teamPage(): Promise<{ page: Page; values(feature: string): Promis
   };
 }
 
+test("a yes is a check mark, read as Yes, and a value nobody knows is empty, or a dash for yes or no", async () => {
+  const page = await librarianPage();
+  await page.evaluate(() => (window as unknown as { harness: { showPeople(): Promise<void> } }).harness.showPeople());
+  const known = (name: string) => page.evaluate((n) => (window as unknown as { town(name: string): unknown }).town(n), name);
+  const table = page.locator("vn-table");
+  const cells = (row: string) => table.locator("tbody tr").filter({ hasText: row }).getByRole("gridcell");
+  assert.deepEqual((await table.getByRole("columnheader").allTextContents()).slice(1), ["Name", "Born", "Rank", "Height", "Alive", "Member"]);
+  assert.deepEqual((await cells("Ann").allTextContents()).slice(1), ["Ann", "", "", "0", "\u2013", ""]);
+  assert.deepEqual((await cells("Bob").allTextContents()).slice(1), ["Bob", "0", "", "0", "\u2713", "\u2713"]);
+  const spoken = (row: string) => cells(row).getByRole("img").evaluateAll((marks) => marks.map((mark) => mark.getAttribute("aria-label")));
+  assert.deepEqual([await spoken("Ann"), await spoken("Bob")], [["Unknown", "No"], ["Yes", "Yes"]]);
+  assert.equal(await cells("Bob").nth(6).evaluate((cell) => getComputedStyle(cell).textAlign), "center");
+
+  // A cell that can be unknown opens neither on nor off, and Enter leaves it so.
+  await cells("Ann").nth(5).dblclick();
+  const box = table.getByRole("checkbox", { name: "Alive" });
+  assert.equal(await box.evaluate((input: HTMLInputElement) => input.indeterminate), true);
+  await box.press("Enter");
+  assert.equal(await known("alive"), "unknown");
+  await cells("Ann").nth(5).dblclick();
+  await box.press("Space");
+  assert.equal(await known("alive"), true);
+
+  // The form's check box goes from yes to no, to unknown and back.
+  const alive = page.locator("vn-form").getByRole("checkbox", { name: "Alive" });
+  const states: unknown[] = [];
+  for (let i = 0; i < 3; i++) {
+    await alive.press("Space");
+    states.push(await known("alive"), await alive.evaluate((input: HTMLInputElement) => input.indeterminate));
+  }
+  assert.deepEqual(states, [false, false, "unknown", true, true, false]);
+
+  const born = page.locator("vn-form").getByLabel("Born");
+  assert.equal(await born.inputValue(), "");
+  await born.fill("0");
+  await born.press("Enter");
+  assert.equal(await known("born"), 0);
+  await born.fill("");
+  await born.press("Enter");
+  assert.equal(await known("born"), "unknown");
+  assert.equal(await cells("Ann").nth(2).textContent(), "");
+});
+
 test("a many-valued field's Edit opens the values dialog: choices are added, ordered and removed, and OK is one undoable change", async () => {
   const { page, values, undo } = await teamPage();
   const form = page.locator("vn-form");

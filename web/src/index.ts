@@ -27,6 +27,7 @@ export * from "./diagrams.ts";
 export * from "./feature-maps.ts";
 export * from "./file.ts";
 export * from "./find.ts";
+export * from "./known.ts";
 export * from "./label.ts";
 export * from "./metamodels.ts";
 export * from "./navigator.ts";

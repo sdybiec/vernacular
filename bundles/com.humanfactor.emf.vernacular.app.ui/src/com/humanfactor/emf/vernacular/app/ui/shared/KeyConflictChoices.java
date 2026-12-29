@@ -34,6 +34,7 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentKeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Feature;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * What the duplicate keys dialog shows and what the user chooses in it: each
@@ -122,7 +123,7 @@ public final class KeyConflictChoices {
 			ValueEditors editors) {
 		return objects.stream()
 				.map(object -> has(object, feature)
-						? ConflictChoices.text(object, feature, object.eGet(feature), labels, editors)
+						? ConflictChoices.text(object, feature, KnownValues.get(object, feature), labels, editors)
 						: "")
 				.collect(Collectors.joining(BETWEEN));
 	}
@@ -148,8 +149,8 @@ public final class KeyConflictChoices {
 		if (!has(one, feature) || !has(other, feature)) {
 			return false;
 		}
-		Object left = one.eGet(feature);
-		Object right = other.eGet(feature);
+		Object left = KnownValues.get(one, feature);
+		Object right = KnownValues.get(other, feature);
 		if (!(feature instanceof EReference reference) || !reference.isContainment()) {
 			return Objects.equals(left, right);
 		}
@@ -214,7 +215,7 @@ public final class KeyConflictChoices {
 		if (!has(object, difference.feature())) {
 			return "";
 		}
-		Object value = object.eGet(difference.feature());
+		Object value = KnownValues.get(object, difference.feature());
 		if (difference.key() == null) {
 			return text(object, difference.feature(), value);
 		}

@@ -14,6 +14,7 @@
  */
 import { EAttribute, type EFactory, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import type { EDocumentCommit } from "@humanfactor/bindery-web";
+import { knownValue } from "./known.ts";
 import type { VernacularDocument } from "./document.ts";
 import { conflictText } from "./offline.ts";
 import { isFeatureMap } from "./feature-maps.ts";
@@ -112,7 +113,7 @@ function isCompared(feature: EStructuralFeature): boolean {
 
 /** A feature's values as a list; a single value is a list of one, null when there is none. */
 function valuesOf(object: EObject, feature: EStructuralFeature): unknown[] {
-  const value = object.eGet(feature);
+  const value = knownValue(object, feature);
   return feature.many ? [...(value as Iterable<unknown>)] : [value ?? null];
 }
 

@@ -15,6 +15,7 @@
 
 import { EAttribute, EClass, EEnum, EReference } from "@emf-sapwood/core";
 
+import { isYesOrNo } from "../known.ts";
 import type { Field, FormPage, ObjectForm } from "../layouts.ts";
 import type { Presentation } from "../presentation.ts";
 import { attempt, el } from "./base.ts";
@@ -128,15 +129,8 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
   }
   const type = feature.eType;
   const widget = field.widget;
-  if (feature instanceof EAttribute && type !== null && /^(boolean|java\.lang\.Boolean)$/.test(type.instanceClassName ?? "")
-    && widget !== "text") {
-    const box = el("input", { id, type: "checkbox" });
-    box.checked = field.value === true;
-    box.addEventListener("change", () => {
-      field.setValue(box.checked);
-      changed();
-    });
-    return box;
+  if (isYesOrNo(feature) && widget !== "text") {
+    return checkBox(field, { id }, changed);
   }
   if (type instanceof EEnum || (feature instanceof EReference && type instanceof EClass)) {
     const choices = searchedFields.has(field) ? null : field.choices;
@@ -194,6 +188,23 @@ export function fieldEditor(field: Field, id: string, presentation: Presentation
     }
   });
   return input;
+}
+
+/** The check box for a yes or no; if it can be unknown, it goes from unknown, neither on nor off, to yes, to no and back. */
+export function checkBox(field: Field, attributes: Record<string, string>, changed: () => void): HTMLInputElement {
+  const box = el("input", { ...attributes, type: "checkbox" });
+  const show = () => {
+    box.checked = field.value === true;
+    box.indeterminate = field.canBeUnknown && (field.value ?? null) === null;
+  };
+  show();
+  box.addEventListener("change", () => {
+    const value = field.value ?? null;
+    field.setValue(!field.canBeUnknown ? box.checked : value === null ? true : value === true ? false : null);
+    show();
+    changed();
+  });
+  return box;
 }
 
 /**

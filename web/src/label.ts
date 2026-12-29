@@ -9,6 +9,7 @@
 // Label templates, as the desktop's LabelTemplate: `{title}[ by {author}]`, `{books#} books`, `^.name`,
 // `{$currency}`, and style tags `<bold>`, `<italic>`, `<qualifier>`, `<counter>` and `<decorations>`.
 import { EEnum, type EClass, type EClassifier, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { knownValue } from "./known.ts";
 import { items } from "./annotations.ts";
 import { accepts, follow, isEObject, isMany, ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences } from "./preferences.ts";
@@ -230,7 +231,7 @@ function resolve(part: { path: ModelPath; count: boolean }, object: EObject): un
       follow(step, current, sources, new Set());
       current = [...sources];
     } else {
-      current = current.eGet(step.feature);
+      current = knownValue(current, step.feature);
     }
   }
   if (part.count) {

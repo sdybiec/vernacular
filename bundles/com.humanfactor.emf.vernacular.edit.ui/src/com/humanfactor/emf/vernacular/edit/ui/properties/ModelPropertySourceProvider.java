@@ -33,6 +33,7 @@ import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
 /**
  * Property sources for a model's objects whose editors come from
@@ -57,6 +58,30 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 			@Override
 			protected IPropertyDescriptor createPropertyDescriptor(IItemPropertyDescriptor itemPropertyDescriptor) {
 				return new ModelPropertyDescriptor(object, itemPropertyDescriptor, editors);
+			}
+
+			/** An unknown value is shown empty, not as its type's default. */
+			@Override
+			public Object getPropertyValue(Object propertyId) {
+				return canBeUnknown(propertyId) && !isPropertySet(propertyId) ? null : super.getPropertyValue(propertyId);
+			}
+
+			/** Emptying a value that can be unknown unsets it. */
+			@Override
+			public void setPropertyValue(Object propertyId, Object value) {
+				if (value == null && canBeUnknown(propertyId)) {
+					if (isPropertySet(propertyId)) {
+						resetPropertyValue(propertyId);
+					}
+				} else {
+					super.setPropertyValue(propertyId, value);
+				}
+			}
+
+			private boolean canBeUnknown(Object propertyId) {
+				IItemPropertyDescriptor descriptor = itemPropertySource.getPropertyDescriptor(object, propertyId);
+				return descriptor != null && descriptor.getFeature(object) instanceof EStructuralFeature feature
+						&& KnownValues.canBeUnknown(feature);
 			}
 		};
 	}
