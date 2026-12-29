@@ -37,12 +37,15 @@ public interface Recording extends Work {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * How long it plays. 0 if it isn't known.
+	 * How long it plays. Empty if it isn't known.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Minutes</em>' attribute.
+	 * @see #isSetMinutes()
+	 * @see #unsetMinutes()
 	 * @see #setMinutes(int)
 	 * @see com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage#getRecording_Minutes()
-	 * @model annotation="http://www.humanfactor.com/vernacular/validation min='0' max='10000'"
+	 * @model unsettable="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/validation min='0' max='10000'"
 	 * @generated
 	 */
 	int getMinutes();
@@ -52,10 +55,35 @@ public interface Recording extends Work {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Minutes</em>' attribute.
+	 * @see #isSetMinutes()
+	 * @see #unsetMinutes()
 	 * @see #getMinutes()
 	 * @generated
 	 */
 	void setMinutes(int value);
+
+	/**
+	 * Unsets the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Recording#getMinutes <em>Minutes</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetMinutes()
+	 * @see #getMinutes()
+	 * @see #setMinutes(int)
+	 * @generated
+	 */
+	void unsetMinutes();
+
+	/**
+	 * Returns whether the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Recording#getMinutes <em>Minutes</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Minutes</em>' attribute is set.
+	 * @see #unsetMinutes()
+	 * @see #getMinutes()
+	 * @see #setMinutes(int)
+	 * @generated
+	 */
+	boolean isSetMinutes();
 
 	/**
 	 * Returns the value of the '<em><b>Medium</b></em>' attribute.

@@ -13,7 +13,7 @@ import { create, type EClass, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { elkEngine, loadVernacularFiles, setDefaultLayoutEngine, translationsBeside, Validator } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
-import { athenaeumBehavior, athenaeumInteraction, loadPackages, PACKAGES } from "./behavior.ts";
+import { athenaeumBehavior, athenaeumInteraction, athenaeumRules, loadPackages, PACKAGES } from "./behavior.ts";
 
 /** The library the app opens first, in the browser's private file system. */
 export const LIBRARY = "opfs:/Town.athenaeum";
@@ -65,7 +65,7 @@ export async function start(): Promise<AppElement> {
   app.style.height = "100%";
   app.setAttribute("preferences-key", "athenaeum");
   app.engines = engines;
-  app.customizations = { validator: Validator.fromAnnotations(packages), behavior, interaction: athenaeumInteraction(packages) };
+  app.customizations = { validator: new Validator({ rules: athenaeumRules(packages) }), behavior, interaction: athenaeumInteraction(packages) };
   app.newRoot = () => {
     const library = create(packages[0].getEClassifier("Library") as EClass);
     library.eSet("name", "New Library");

@@ -55,6 +55,15 @@ public class RecordingImpl extends WorkImpl implements Recording {
 	protected int minutes = MINUTES_EDEFAULT;
 
 	/**
+	 * This is true if the Minutes attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean minutesESet;
+
+	/**
 	 * The default value of the '{@link #getMedium() <em>Medium</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -112,8 +121,35 @@ public class RecordingImpl extends WorkImpl implements Recording {
 	public void setMinutes(int newMinutes) {
 		int oldMinutes = minutes;
 		minutes = newMinutes;
+		boolean oldMinutesESet = minutesESet;
+		minutesESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.RECORDING__MINUTES, oldMinutes, minutes));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.RECORDING__MINUTES, oldMinutes, minutes, !oldMinutesESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetMinutes() {
+		int oldMinutes = minutes;
+		boolean oldMinutesESet = minutesESet;
+		minutes = MINUTES_EDEFAULT;
+		minutesESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.RECORDING__MINUTES, oldMinutes, MINUTES_EDEFAULT, oldMinutesESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetMinutes() {
+		return minutesESet;
 	}
 
 	/**
@@ -182,7 +218,7 @@ public class RecordingImpl extends WorkImpl implements Recording {
 	public void eUnset(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.RECORDING__MINUTES:
-				setMinutes(MINUTES_EDEFAULT);
+				unsetMinutes();
 				return;
 			case CatalogPackage.RECORDING__MEDIUM:
 				setMedium(MEDIUM_EDEFAULT);
@@ -200,7 +236,7 @@ public class RecordingImpl extends WorkImpl implements Recording {
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.RECORDING__MINUTES:
-				return minutes != MINUTES_EDEFAULT;
+				return isSetMinutes();
 			case CatalogPackage.RECORDING__MEDIUM:
 				return medium != MEDIUM_EDEFAULT;
 		}
@@ -218,7 +254,7 @@ public class RecordingImpl extends WorkImpl implements Recording {
 
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (minutes: ");
-		result.append(minutes);
+		if (minutesESet) result.append(minutes); else result.append("<unset>");
 		result.append(", medium: ");
 		result.append(medium);
 		result.append(')');

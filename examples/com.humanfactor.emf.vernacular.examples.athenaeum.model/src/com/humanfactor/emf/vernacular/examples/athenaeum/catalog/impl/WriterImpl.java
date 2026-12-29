@@ -66,6 +66,15 @@ public class WriterImpl extends PersonImpl implements Writer {
 	protected int born = BORN_EDEFAULT;
 
 	/**
+	 * This is true if the Born attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean bornESet;
+
+	/**
 	 * The default value of the '{@link #getDied() <em>Died</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -84,6 +93,15 @@ public class WriterImpl extends PersonImpl implements Writer {
 	 * @ordered
 	 */
 	protected int died = DIED_EDEFAULT;
+
+	/**
+	 * This is true if the Died attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean diedESet;
 
 	/**
 	 * The cached value of the '{@link #getWorks() <em>Works</em>}' reference list.
@@ -143,8 +161,35 @@ public class WriterImpl extends PersonImpl implements Writer {
 	public void setBorn(int newBorn) {
 		int oldBorn = born;
 		born = newBorn;
+		boolean oldBornESet = bornESet;
+		bornESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WRITER__BORN, oldBorn, born));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WRITER__BORN, oldBorn, born, !oldBornESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetBorn() {
+		int oldBorn = born;
+		boolean oldBornESet = bornESet;
+		born = BORN_EDEFAULT;
+		bornESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.WRITER__BORN, oldBorn, BORN_EDEFAULT, oldBornESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetBorn() {
+		return bornESet;
 	}
 
 	/**
@@ -166,8 +211,35 @@ public class WriterImpl extends PersonImpl implements Writer {
 	public void setDied(int newDied) {
 		int oldDied = died;
 		died = newDied;
+		boolean oldDiedESet = diedESet;
+		diedESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WRITER__DIED, oldDied, died));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WRITER__DIED, oldDied, died, !oldDiedESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetDied() {
+		int oldDied = died;
+		boolean oldDiedESet = diedESet;
+		died = DIED_EDEFAULT;
+		diedESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.WRITER__DIED, oldDied, DIED_EDEFAULT, oldDiedESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetDied() {
+		return diedESet;
 	}
 
 	/**
@@ -269,10 +341,10 @@ public class WriterImpl extends PersonImpl implements Writer {
 	public void eUnset(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.WRITER__BORN:
-				setBorn(BORN_EDEFAULT);
+				unsetBorn();
 				return;
 			case CatalogPackage.WRITER__DIED:
-				setDied(DIED_EDEFAULT);
+				unsetDied();
 				return;
 		}
 		super.eUnset(featureID);
@@ -287,9 +359,9 @@ public class WriterImpl extends PersonImpl implements Writer {
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.WRITER__BORN:
-				return born != BORN_EDEFAULT;
+				return isSetBorn();
 			case CatalogPackage.WRITER__DIED:
-				return died != DIED_EDEFAULT;
+				return isSetDied();
 			case CatalogPackage.WRITER__WORKS:
 				return works != null && !works.isEmpty();
 			case CatalogPackage.WRITER__WORK_COUNT:
@@ -309,9 +381,9 @@ public class WriterImpl extends PersonImpl implements Writer {
 
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (born: ");
-		result.append(born);
+		if (bornESet) result.append(born); else result.append("<unset>");
 		result.append(", died: ");
-		result.append(died);
+		if (diedESet) result.append(died); else result.append("<unset>");
 		result.append(')');
 		return result.toString();
 	}

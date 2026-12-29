@@ -93,8 +93,7 @@
     <form>
       <features>title</features>
       <features>compiler</features>
-      <features>books</features>
-      <features>recordings</features>
+      <features>items</features>
     </form>
   </forms>
   <tables name="Book">

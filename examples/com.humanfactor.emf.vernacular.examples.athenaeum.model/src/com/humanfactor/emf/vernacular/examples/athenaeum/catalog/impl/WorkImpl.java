@@ -82,6 +82,15 @@ public abstract class WorkImpl extends MinimalEObjectImpl.Container implements W
 	protected int year = YEAR_EDEFAULT;
 
 	/**
+	 * This is true if the Year attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean yearESet;
+
+	/**
 	 * The default value of the '{@link #getCategory() <em>Category</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -192,8 +201,35 @@ public abstract class WorkImpl extends MinimalEObjectImpl.Container implements W
 	public void setYear(int newYear) {
 		int oldYear = year;
 		year = newYear;
+		boolean oldYearESet = yearESet;
+		yearESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WORK__YEAR, oldYear, year));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.WORK__YEAR, oldYear, year, !oldYearESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetYear() {
+		int oldYear = year;
+		boolean oldYearESet = yearESet;
+		year = YEAR_EDEFAULT;
+		yearESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.WORK__YEAR, oldYear, YEAR_EDEFAULT, oldYearESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetYear() {
+		return yearESet;
 	}
 
 	/**
@@ -396,7 +432,7 @@ public abstract class WorkImpl extends MinimalEObjectImpl.Container implements W
 				setTitle(TITLE_EDEFAULT);
 				return;
 			case CatalogPackage.WORK__YEAR:
-				setYear(YEAR_EDEFAULT);
+				unsetYear();
 				return;
 			case CatalogPackage.WORK__CATEGORY:
 				setCategory(CATEGORY_EDEFAULT);
@@ -422,7 +458,7 @@ public abstract class WorkImpl extends MinimalEObjectImpl.Container implements W
 			case CatalogPackage.WORK__TITLE:
 				return TITLE_EDEFAULT == null ? title != null : !TITLE_EDEFAULT.equals(title);
 			case CatalogPackage.WORK__YEAR:
-				return year != YEAR_EDEFAULT;
+				return isSetYear();
 			case CatalogPackage.WORK__CATEGORY:
 				return category != CATEGORY_EDEFAULT;
 			case CatalogPackage.WORK__REFERENCE_ONLY:
@@ -446,7 +482,7 @@ public abstract class WorkImpl extends MinimalEObjectImpl.Container implements W
 		result.append(" (title: ");
 		result.append(title);
 		result.append(", year: ");
-		result.append(year);
+		if (yearESet) result.append(year); else result.append("<unset>");
 		result.append(", category: ");
 		result.append(category);
 		result.append(", referenceOnly: ");

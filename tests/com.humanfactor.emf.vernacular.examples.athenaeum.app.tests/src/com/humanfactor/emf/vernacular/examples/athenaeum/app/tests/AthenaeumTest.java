@@ -12,6 +12,8 @@ package com.humanfactor.emf.vernacular.examples.athenaeum.app.tests;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Files;
@@ -19,6 +21,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
@@ -33,6 +36,7 @@ import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.command.DragAndDropCommand;
 import org.eclipse.emf.edit.command.DragAndDropFeedback;
 import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.swt.widgets.Display;
@@ -50,6 +54,9 @@ import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
+import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.examples.athenaeum.AthenaeumPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.Library;
 import com.humanfactor.emf.vernacular.examples.athenaeum.app.Athenaeum;
@@ -59,6 +66,7 @@ import com.humanfactor.emf.vernacular.examples.athenaeum.app.AthenaeumPerspectiv
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book;
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage;
 import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.ReadingList;
+import com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Writer;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Branch;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.CirculationFactory;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.CirculationPackage;
@@ -66,6 +74,10 @@ import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Copy;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Loan;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.Borrower;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage;
+import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
+import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.edit.FixCommands;
+import com.humanfactor.emf.vernacular.validation.fix.Fix;
 
 /** Athenaeum, the application, with the small library that is kept with its model. */
 class AthenaeumTest {
@@ -191,11 +203,13 @@ class AthenaeumTest {
 		Loan loan = created(CirculationPackage.Literals.LOAN, branch, Loan.class);
 		assertEquals(LocalDate.now(), loan.getBorrowed());
 		assertEquals(LocalDate.now().plusDays(Athenaeum.LOAN_DAYS), loan.getDue());
-		run(AddCommand.create(domain, branch, CirculationPackage.Literals.BRANCH__LOANS, loan));
 		List<Copy> copies = library.getBranches().stream().flatMap(each -> each.getCopies().stream()).toList();
+		List<?> inWizard = List.copyOf(Behavior.of(loan).getChoices(loan, CirculationPackage.Literals.LOAN__COPY, copies));
+		run(AddCommand.create(domain, branch, CirculationPackage.Literals.BRANCH__LOANS, loan));
 		List<?> offered = List.copyOf(Behavior.of(loan).getChoices(loan, CirculationPackage.Literals.LOAN__COPY, copies));
 		assertFalse(offered.isEmpty());
 		assertTrue(branch.getCopies().containsAll(offered), "only the branch's own copies");
+		assertEquals(offered, inWizard, "before the loan is in the branch too");
 		Copy copy = (Copy) offered.get(0);
 		assertFalse(copy.isOnLoan());
 		assertFalse(copy.getWork().isReferenceOnly());
@@ -224,6 +238,60 @@ class AthenaeumTest {
 		assertTrue(borrower.isBlocked());
 		assertFalse(Athenaeum.createBehavior().getChoices(loan, feature, List.of(borrower)).contains(borrower));
 		assertEquals(List.of("Unblock"), actions(borrower));
+	}
+
+	private ObjectForm form(EObject object) {
+		return ObjectForm.of(object, domain, Initialization.fromAnnotations(),
+				((AdapterFactoryEditingDomain) domain).getAdapterFactory());
+	}
+
+	@Test
+	void aLoanDueBeforeItWasBorrowedHasAFix() {
+		Loan loan = openLoan();
+		LocalDate borrowed = loan.getBorrowed();
+		assertEquals(List.of(), problems(loan));
+		set(loan, CirculationPackage.Literals.LOAN__DUE, borrowed.minusDays(1));
+		RuleDiagnostic problem = problems(loan).get(0);
+		assertEquals("The loan is due before it was borrowed.", problem.getMessage());
+		assertEquals(List.of("Make It Due 21 Days After"), problem.getFixes().stream().map(Fix::getLabel).toList());
+		assertTrue(FixCommands.execute(domain, problem.getFixes().get(0)));
+		assertEquals(borrowed.plusDays(Athenaeum.LOAN_DAYS), loan.getDue());
+		assertEquals(List.of(), problems(loan));
+		domain.getCommandStack().undo();
+		assertEquals(borrowed.minusDays(1), loan.getDue(), "one step");
+	}
+
+	private static List<RuleDiagnostic> problems(Loan loan) {
+		return List.copyOf(RuleDiagnostic.collect(new VernacularValidator(Athenaeum.createRules()).validate(loan)));
+	}
+
+	@Test
+	void aYearNobodyKnowsIsEmpty() {
+		Writer various = library.getWriters().get(0);
+		assertFalse(various.isSetBorn());
+		Field born = form(various).getField(CatalogPackage.Literals.WRITER__BORN);
+		assertEquals("", born.getText());
+		assertNull(born.setText("1812"));
+		assertEquals(1812, various.getBorn());
+		assertNull(born.setText(""));
+		assertFalse(various.isSetBorn(), "cleared, it is unknown again, not 0");
+		Book book = library.getBooks().stream().filter(each -> !each.isSetYear()).findFirst().orElseThrow();
+		assertEquals("", form(book).getField(CatalogPackage.Literals.WORK__YEAR).getText());
+	}
+
+	@Test
+	void aReadingListShowsItsOneOrder() {
+		ReadingList list = library.getReadingLists().get(0);
+		Field items = form(list).getField(CatalogPackage.Literals.READING_LIST__ITEMS);
+		assertTrue(items.isMixed());
+		assertNull(form(list).getField(CatalogPackage.Literals.READING_LIST__BOOKS), "not once more by kind");
+		List<Object> turned = new ArrayList<>(items.getValues());
+		Collections.reverse(turned);
+		EObject last = list.getItems().getValue(list.getItems().size() - 1) instanceof EObject each ? each : null;
+		items.setValues(turned);
+		assertSame(last, list.getItems().getValue(0));
+		domain.getCommandStack().undo();
+		assertSame(last, list.getItems().getValue(list.getItems().size() - 1));
 	}
 
 	@Test

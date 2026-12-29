@@ -36,12 +36,15 @@ public interface Book extends Work {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * How many pages it has. 0 if it isn't known.
+	 * How many pages it has. Empty if it isn't known.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Pages</em>' attribute.
+	 * @see #isSetPages()
+	 * @see #unsetPages()
 	 * @see #setPages(int)
 	 * @see com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage#getBook_Pages()
-	 * @model annotation="http://www.humanfactor.com/vernacular/validation min='0' max='10000'"
+	 * @model unsettable="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/validation min='0' max='10000'"
 	 * @generated
 	 */
 	int getPages();
@@ -51,9 +54,34 @@ public interface Book extends Work {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Pages</em>' attribute.
+	 * @see #isSetPages()
+	 * @see #unsetPages()
 	 * @see #getPages()
 	 * @generated
 	 */
 	void setPages(int value);
+
+	/**
+	 * Unsets the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book#getPages <em>Pages</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetPages()
+	 * @see #getPages()
+	 * @see #setPages(int)
+	 * @generated
+	 */
+	void unsetPages();
+
+	/**
+	 * Returns whether the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Book#getPages <em>Pages</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Pages</em>' attribute is set.
+	 * @see #unsetPages()
+	 * @see #getPages()
+	 * @see #setPages(int)
+	 * @generated
+	 */
+	boolean isSetPages();
 
 } // Book

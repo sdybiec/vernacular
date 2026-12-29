@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ResourceSet, type EObject } from "@emf-sapwood/core";
 import { loadXmi, saveXmi } from "@emf-sapwood/xmi";
-import { Behavior, modelPackages, Validator } from "../src/index.ts";
+import { Behavior, modelPackages, resolveFeatureMaps, Validator } from "../src/index.ts";
 import { loadAthenaeum, PACKAGES, values } from "./athenaeum.ts";
 
 const EXAMPLE = new URL("../../examples/com.humanfactor.emf.vernacular.examples.athenaeum.model/", import.meta.url);
@@ -48,4 +48,31 @@ test("Athenaeum's packages and small library load, validate and save in the brow
   ((loan.eGet("copy") as EObject).eGet("work") as EObject).eSet("referenceOnly", false);
   assert.equal(saveXmi(resource).trim(), small.trim());
   Behavior.uninstall(library);
+});
+
+test("what a file's reading lists link to is found when it is opened, and what isn't there stays a link", async () => {
+  const { packages: [library] } = await loadAthenaeum(PACKAGES.map((name) => text(`model/${name}.ecore`)));
+  const file = (last: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<athenaeum:Library xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:athenaeum="${library.nsURI}">
+  <books title="Emma"/>
+  <recordings title="Aida"/>
+  <readingLists title="All">
+    <recordings href="#//@recordings.0"/>
+    <books href="#//@books.0"/>
+    ${last}
+  </readingLists>
+</athenaeum:Library>`;
+  for (const last of ["<books href=\"#//@books.7\"/>", "<books href=\"other.athenaeum#//@books.0\"/>", "<books href=\"#//@recordings.0\"/>"]) {
+    const set = new ResourceSet();
+    modelPackages(library).forEach((each) => set.packageRegistry.register(each));
+    const resource = set.createResource("mem:/links.athenaeum");
+    loadXmi(resource, file(last));
+    const root = resource.contents.get(0);
+    resolveFeatureMaps(set, root);
+    const items = [...values(root, "readingLists")[0].eGet("items") as Iterable<{ value: EObject }>].map((each) => each.value);
+    assert.equal(items[0], values(root, "recordings")[0]);
+    assert.equal(items[1], values(root, "books")[0], last);
+    assert.equal(items[2].eIsProxy(), true, last);
+    assert.equal([...set.resources].length, 1, "nothing was loaded for it");
+  }
 });

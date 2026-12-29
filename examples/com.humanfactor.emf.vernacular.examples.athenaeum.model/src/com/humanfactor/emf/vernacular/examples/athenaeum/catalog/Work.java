@@ -66,12 +66,15 @@ public interface Work extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * The year it first came out. 0 if it isn't known.
+	 * The year it first came out. Empty if it isn't known.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Year</em>' attribute.
+	 * @see #isSetYear()
+	 * @see #unsetYear()
 	 * @see #setYear(int)
 	 * @see com.humanfactor.emf.vernacular.examples.athenaeum.catalog.CatalogPackage#getWork_Year()
-	 * @model annotation="http://www.humanfactor.com/vernacular/validation min='0' max='2100'"
+	 * @model unsettable="true"
+	 *        annotation="http://www.humanfactor.com/vernacular/validation min='0' max='2100'"
 	 * @generated
 	 */
 	int getYear();
@@ -81,10 +84,35 @@ public interface Work extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @param value the new value of the '<em>Year</em>' attribute.
+	 * @see #isSetYear()
+	 * @see #unsetYear()
 	 * @see #getYear()
 	 * @generated
 	 */
 	void setYear(int value);
+
+	/**
+	 * Unsets the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Work#getYear <em>Year</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #isSetYear()
+	 * @see #getYear()
+	 * @see #setYear(int)
+	 * @generated
+	 */
+	void unsetYear();
+
+	/**
+	 * Returns whether the value of the '{@link com.humanfactor.emf.vernacular.examples.athenaeum.catalog.Work#getYear <em>Year</em>}' attribute is set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return whether the value of the '<em>Year</em>' attribute is set.
+	 * @see #unsetYear()
+	 * @see #getYear()
+	 * @see #setYear(int)
+	 * @generated
+	 */
+	boolean isSetYear();
 
 	/**
 	 * Returns the value of the '<em><b>Category</b></em>' attribute.

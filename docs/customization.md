@@ -3041,9 +3041,11 @@ stage 43 looks at names. Find and export keep what they have now. An attribute t
 
 Built: `KnownValues` on the desktop and `knownValue` in the browser read a value, or null if it is unknown, and forms, tables, the property
 sheet, labels, conditions, paths, rules, Compare and the Duplicate Keys dialog use them. `Behavior.parentOf` is in the browser.
-Athenaeum doesn't use any of this yet: that is the stage's last item.
 
 Athenaeum's `born` and `died` become unsettable, its script stops writing 0 for them, and its small library is made again.
+
+Built, and `year`, `pages` and `minutes` too, which said "0 if it isn't known" as well. The script already left out what it doesn't know, so the
+small library is the same file as before.
 
 **Quick fixes in the browser.** A rule in TypeScript can report fixes with a problem, as one in Java can: a label, and the changes to make.
 `Rules.inRange` offers the bound that was crossed, as on the desktop. `<vn-problems>` offers a problem's fixes in its context menu, which also
@@ -3051,7 +3053,12 @@ opens from the keyboard, and each runs as one undoable command. The agreement re
 
 Built: `Fix` and `ModelChanges` as on the desktop, a fourth argument to a rule's `report`, and `document.fix(problem, fix)`. In the browser a
 fix also asks the document's guards about each object it changes. The navigator, diagrams and Problems now share one context menu, which
-moves to fit in the window. The agreement report is part of the stage's last item.
+moves to fit in the window. The agreement report makes each fix
+and undoes it on both platforms.
+
+**What Athenaeum showed.** Its loans have a rule with a fix, for one due before it was borrowed, and a reading list's form shows its one order. That
+form showed a bug: in the browser, a library opened from a file had links in its reading lists instead of the books. EMF follows such links
+as it loads a file, and Sapwood leaves them. A document now follows those of its feature maps when it opens, without loading anything for it.
 
 ### Stage 43: the desktop's dark theme and accessibility
 

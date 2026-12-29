@@ -14,8 +14,10 @@ import { AddCommand, CompoundCommand, SetCommand, type Command, type EditingDoma
 import { Interaction, ObjectAction } from "../../src/actions.ts";
 import { Behavior } from "../../src/behavior.ts";
 import { today } from "../../src/days.ts";
+import { Fix } from "../../src/fixes.ts";
 import { loadEcore } from "../../src/metamodels.ts";
 import { CopyPolicy, Drop } from "../../src/policies.ts";
+import { ModelRules, Rule, type RuleRegistry } from "../../src/validation.ts";
 
 /** The model's packages, the library's first: each has files of its own. */
 export const PACKAGES = ["athenaeum", "catalog", "people", "circulation"] as const;
@@ -64,7 +66,24 @@ const isOut = (loan: EObject) => loan.eGet("returned") == null;
 function canLend(copy: EObject, loan: EObject): boolean {
   const work = copy.eGet("work") as EObject | null;
   return copy === loan.eGet("copy") || (copy.eGet("onLoan") !== true && work !== null && work.eGet("referenceOnly") !== true
-    && (loan.eContainer() === null || loan.eContainer() === copy.eContainer()));
+    && Behavior.parentOf(loan) === copy.eContainer());
+}
+
+/**
+ * The rules the packages declare, and one that needs to count days: a loan isn't due before it was borrowed. Its fix gives
+ * it the usual time.
+ */
+export function athenaeumRules(packages: readonly EPackage[]): RuleRegistry {
+  const due = features(packages)("Loan", "due");
+  return ModelRules.registry(...packages).add(eClass(packages, "Loan"),
+    Rule.of("circulation.Loan.dueAfterBorrowed", "General", "A loan isn't due before it was borrowed.", (loan, reporter) => {
+      const [borrowed, ends] = [loan.eGet("borrowed") as Date | null, loan.eGet("due") as Date | null];
+      if (borrowed && ends && ends < borrowed) {
+        const usual = new Date(borrowed.getFullYear(), borrowed.getMonth(), borrowed.getDate() + LOAN_DAYS);
+        reporter.report("error", "The loan is due before it was borrowed.", due,
+          [Fix.set(`Make It Due ${LOAN_DAYS} Days After`, loan, due, usual)]);
+      }
+    }));
 }
 
 /**

@@ -111,6 +111,8 @@ Error | City Library | books | Books: '9780141439587' is used 2 times; it must b
 Error |  | name | Name must not be blank.
 Warning | Persuasion by Jane Austen | isbn | ISBN should be 13 digits.
 Error | On the Origin of Species by Charles Darwin | pages | Pages must be between 0 and 10,000; it is 20,000.
+- Set Pages to 10000 | pages = 10000 | Undo Set Pages to 10000
+- undone | pages = 20000
 Warning | Pride and Prejudice by Jane Austen | isbn | ISBN should be 13 digits.
 Warning |  | author | Choose who wrote Book, or file it under another category.
 Error |  | title | Title must not be blank.

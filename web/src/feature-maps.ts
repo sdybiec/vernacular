@@ -9,7 +9,9 @@
 // Feature maps, as the desktop's FeatureMaps: one list, such as a library's `books`, that keeps the values of several
 // features in one order. Ecore marks those features, such as `borrowedBooks` and `returnedBooks`, derived, though they
 // are where users see and change the values. The list itself is shown only where a form names it, to order them all.
-import { EAttribute, EcorePackage, EEnum, EReference, isFeatureMapEntry, type EClass, type EStructuralFeature } from "@emf-sapwood/core";
+import {
+  EAttribute, EcorePackage, EEnum, EReference, isFeatureMapEntry, type EClass, type EObject, type EStructuralFeature, type ResourceSet,
+} from "@emf-sapwood/core";
 import { annotation } from "./annotations.ts";
 
 const EXTENDED_META_DATA = "http:///org/eclipse/emf/ecore/util/ExtendedMetaData";
@@ -58,4 +60,28 @@ export function sameValue(one: unknown, other: unknown): boolean {
 /** Whether a feature's value is computed: it is derived, and not one whose values a feature map keeps. */
 export function isComputed(feature: EStructuralFeature): boolean {
   return feature.derived && !isInFeatureMap(feature);
+}
+
+/**
+ * Puts the objects that feature maps refer to in place of the proxies a file is read with. A file names each of them by
+ * a link, even in the same file, and Sapwood leaves links as proxies until it is asked, where EMF on the desktop follows
+ * them. Nothing is loaded for it: what isn't there, or isn't what the list takes, stays a proxy.
+ */
+export function resolveFeatureMaps(resourceSet: ResourceSet, root: EObject): void {
+  const listsOfClass = new Map<EClass, EStructuralFeature[]>();
+  for (const object of [root, ...root.eAllContents()]) {
+    const eClass = object.eClass();
+    let lists = listsOfClass.get(eClass);
+    if (lists === undefined) {
+      lists = [...eClass.eAllReferences].filter((each) => !each.containment && isInFeatureMap(each));
+      listsOfClass.set(eClass, lists);
+    }
+    for (const list of lists) {
+      try {
+        resourceSet.resolveLoaded(object, list);
+      } catch {
+        // It names an object of another class. The file can still be opened, as it could be before.
+      }
+    }
+  }
 }

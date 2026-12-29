@@ -245,7 +245,8 @@ class AthenaeumDataTest {
 		assertEquals(1817, emma.getWriter().getDied());
 		Writer homer = library.getWriters().get(1);
 		assertNull(homer.getFirstName());
-		assertEquals(0, homer.getBorn());
+		assertFalse(homer.isSetBorn(), "nobody knows");
+		assertFalse(library.getBooks().get(1).isSetPages());
 		assertEquals("Wardrobe Assistant", library.getBorrowers().get(0).getProfession());
 		assertEquals(List.of(), problems(library));
 	}
