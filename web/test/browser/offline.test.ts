@@ -150,13 +150,43 @@ test("a Commit refused for books with the same ISBN asks which to keep", async (
   const keep = dialog.getByRole("combobox", { name: "Keep for 9780141439587" });
   assert.equal(await keep.inputValue(), "", "nothing is chosen to begin with");
   assert.ok(await dialog.getByRole("button", { name: "Resolve" }).isDisabled());
-  assert.match(await dialog.getByRole("cell", { name: /^Keeping Mine or Theirs deletes the others/ }).textContent() ?? "", /point to the one kept\.$/);
+  assert.match(await dialog.getByRole("cell", { name: /^Keeping Mine or Theirs deletes the others/ }).textContent() ?? "", /point to the one kept\. Combining makes one of them/);
 
   // Cancel leaves it for later, and Resolve Conflicts… asks again.
   await dialog.getByRole("button", { name: "Cancel" }).click();
   assert.match(await status(page) ?? "", /still have the same key/);
   await file(page, "Resolve Conflicts…");
-  await keep.selectOption("Theirs");
+  await keep.selectOption("Combine");
+  const resolve = dialog.getByRole("button", { name: "Resolve" });
+  assert.ok(await resolve.isDisabled(), "a value is undecided");
+  const take = dialog.getByRole("combobox", { name: "Take Title for 9780141439587" });
+  assert.deepEqual(await take.locator("option").allTextContents(), ["Undecided", "Mine", "Theirs"]);
+  await take.selectOption("Mine");
+  assert.ok(await resolve.isEnabled());
+  await keep.selectOption("All");
+  assert.equal(await take.count(), 0, "all that differs is listed again");
+  await keep.selectOption("Combine");
+  assert.equal(await take.inputValue(), "0", "what was taken is remembered");
+  await resolve.click();
+  assert.match(await status(page) ?? "", /^Resolved the conflicts in City/);
+  assert.equal(await harness(page).bookValue("Emma", "title"), null, "one book, with my title");
+  assert.equal(await harness(page).bookValue("Emma again", "title"), "Emma again");
+  await commit();
+  assert.deepEqual(await harness(page).serverCommits(), ["Another Emma"]);
+});
+
+test("a Commit refused for books with the same ISBN can keep theirs", async () => {
+  const page = await librarianPage({ offline: true });
+  await secondEmma(page);
+  const commit = async () => {
+    await file(page, "Commit…");
+    const dialog = page.getByRole("dialog", { name: "Commit" });
+    await dialog.getByRole("textbox", { name: "Message" }).fill("Another Emma");
+    await dialog.getByRole("button", { name: "Commit" }).click();
+  };
+  await commit();
+  const dialog = page.getByRole("dialog", { name: "Duplicate Keys" });
+  await dialog.getByRole("combobox", { name: "Keep for 9780141439587" }).selectOption("Theirs");
   await dialog.getByRole("button", { name: "Resolve" }).click();
   assert.match(await status(page) ?? "", /^Resolved the conflicts in City/);
   assert.equal(await harness(page).bookValue("Emma again", "title"), null);

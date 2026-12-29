@@ -17,7 +17,7 @@
 import { type EAttribute, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type {
-  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeySettingsProvider,
+  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeyDifference, EDocumentKeySettingsProvider,
   EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
 } from "@humanfactor/bindery-web";
 import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
@@ -121,8 +121,20 @@ export interface Conflict {
   readonly features: readonly ConflictFeature[];
 }
 
-/** What to do with objects that share a business key: keep all of them, mine or theirs. */
-export type KeyResolution = "KEEP_ALL" | "KEEP_MINE" | "KEEP_THEIRS";
+/**
+ * What to do with objects that share a business key: keep all of them, mine or theirs, or combine them: theirs, or the
+ * first if all are mine, gets what only the others have, and the others are deleted.
+ */
+export type KeyResolution = "KEEP_ALL" | "KEEP_MINE" | "KEEP_THEIRS" | "COMBINE";
+
+/**
+ * A value in which objects to combine differ: its feature, the key for an entry of a map, the objects to choose from, the
+ * one kept first, and whether the kept one's can't be changed, so there is nothing to choose.
+ */
+export type KeyDifference = EDocumentKeyDifference;
+
+/** For each value in which objects to combine differ, the object whose value to take. */
+export type KeyValues = ReadonlyMap<KeyDifference, EObject>;
 
 /**
  * Objects that have the same business key because of this user's changes, which the user has to decide before the next
@@ -163,7 +175,9 @@ export interface OfflineEDocument {
   resolve(choices: Resolution | ReadonlyMap<EObject, Resolution>): Promise<void>;
   /** The objects that share a business key, once Commit, Update or Sync found some; an engine may not look for them. */
   keyConflicts?(): readonly KeyConflict[];
-  resolveKeys?(choices: ReadonlyMap<KeyConflict, KeyResolution>): void;
+  /** What the objects of a duplicate differ in when they are combined. */
+  keyDifferences?(conflict: KeyConflict): readonly KeyDifference[];
+  resolveKeys?(choices: ReadonlyMap<KeyConflict, KeyResolution>, values?: ReadonlyMap<KeyConflict, KeyValues>): void;
 }
 
 /** An engine that checks a model out of a server into a local copy, replacing any copy already there. */
@@ -896,13 +910,26 @@ export class VernacularDocument {
   }
 
   /**
-   * Decides objects that share a business key as `choices` says; the others stay to be decided. Keeping mine or theirs
-   * takes the others away and points the references to them at the first one kept, as one undoable command. Objects all
-   * kept aren't asked about again until they are committed.
-   * @throws RangeError if a choice would leave no object with the key, or delete the one to keep; nothing changes
+   * What the objects of a duplicate differ in when they are combined, for the user to choose. What only one of them has,
+   * and what their lists gain, isn't asked about and isn't listed. Empty once the duplicate is settled.
    */
-  resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>): void {
-    this.#offline("Resolve").resolveKeys?.(choices);
+  keyDifferences(conflict: KeyConflict): readonly KeyDifference[] {
+    return isOfflineDocument(this.document) ? this.document.keyDifferences?.(conflict) ?? [] : [];
+  }
+
+  /**
+   * Decides objects that share a business key as `choices` says; the others stay to be decided. Keeping mine or theirs, or
+   * combining them, takes the others away and points the references to them at the one kept, as one undoable command.
+   * Objects all kept aren't asked about again until they are committed. Combining can bring together objects inside those
+   * combined that share a key: {@link keyConflicts} lists them next.
+   * @param values for each duplicate to combine, whose value to take for each of its {@link keyDifferences} that isn't
+   *     read-only
+   * @throws RangeError if a choice would leave no object with the key, or delete the one to keep, or a value to choose is
+   *     missing; nothing changes
+   */
+  resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>,
+    values: ReadonlyMap<KeyConflict, KeyValues> = new Map()): void {
+    this.#offline("Resolve").resolveKeys?.(choices, values);
   }
 
   /** Whether an Update, Sync or Commit left something for the user to decide: conflicts, or shared business keys. */

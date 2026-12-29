@@ -14,11 +14,12 @@
  * theirs; an object another user deleted can only keep theirs. Keep All Mine and Keep All Theirs choose for every
  * object, Resolve brings the server's versions in as chosen, and Cancel leaves the conflicts for later. There is no
  * Roll Back, as on the desktop for Vellum. `openKeys` is the desktop's KeyConflictDialog: the business keys that several
- * objects share, what differs between them, and whether to keep all of them, mine or theirs.
+ * objects share, what differs between them, and whether to keep all of them, mine or theirs, or to combine them, with
+ * whose value to take where they differ.
  */
 import type { EObject } from "@emf-sapwood/core";
-import { ConflictChoices, KeyConflictChoices, type KeyConflictRow } from "../offline.ts";
-import type { KeyConflict, KeyResolution, Resolution, VernacularDocument } from "../document.ts";
+import { ConflictChoices, decideKeys, type KeyConflictChoices, type KeyConflictRow, type KeyValueRow } from "../offline.ts";
+import type { KeyResolution, Resolution, VernacularDocument } from "../document.ts";
 import { BASE_STYLE, el } from "./base.ts";
 
 const STYLE = `
@@ -41,7 +42,14 @@ tr.note td { padding-left: 28px; font-size: 0.9em; color: var(--_muted); }
 button, select { font: inherit; }
 `;
 
-const KEEP: readonly (readonly [KeyResolution, string])[] = [["KEEP_ALL", "All"], ["KEEP_MINE", "Mine"], ["KEEP_THEIRS", "Theirs"]];
+const KEEP: readonly (readonly [KeyResolution, string])[] = [["KEEP_ALL", "All"], ["KEEP_MINE", "Mine"], ["KEEP_THEIRS", "Theirs"],
+  ["COMBINE", "Combine"]];
+
+/** A row below a duplicate: what differs, mine and theirs, and what to do about it. */
+function differenceRow({ name, mine, theirs }: { name: string; mine: string; theirs: string }, choice: HTMLElement | string): HTMLElement {
+  return el("tr", { class: "feature" }, el("th", { scope: "row" }, name), el("td"), el("td", {}, mine), el("td", {}, theirs),
+    el("td", {}, choice));
+}
 
 /** The `<vn-conflicts>` element; vn-app opens one when an Update or Sync conflicts, and from Resolve Conflicts…. */
 export class ConflictsElement extends HTMLElement {
@@ -72,27 +80,23 @@ export class ConflictsElement extends HTMLElement {
   }
 
   /**
-   * Shows the business keys that objects of the document share, and keeps all of them, mine or theirs as the user
-   * chooses; those not decided stay. Resolves to true if any were decided, false if the user cancelled or there were none.
+   * Shows the business keys that objects of the document share, and keeps all of them, mine or theirs, or combines them,
+   * as the user chooses; those not decided stay. Combining two objects can bring together two inside them that share a
+   * key; those are asked about next. Resolves to true if any were decided, false if the user cancelled or there were none.
    */
-  async openKeys(model: VernacularDocument): Promise<boolean> {
-    const conflicts = model.keyConflicts();
-    if (conflicts.length === 0) {
-      return false;
-    }
-    const chosen = await this.#askKeys(model, new KeyConflictChoices(model, conflicts));
-    if (chosen === null) {
-      return false;
-    }
-    model.resolveKeys(chosen);
-    return true;
+  openKeys(model: VernacularDocument): Promise<boolean> {
+    return decideKeys(model, (choices) => this.#askKeys(model, choices));
   }
 
-  #askKeys(model: VernacularDocument, choices: KeyConflictChoices): Promise<ReadonlyMap<KeyConflict, KeyResolution> | null> {
+  /** Lets the user fill in `choices`; false if they cancel. */
+  #askKeys(model: VernacularDocument, choices: KeyConflictChoices): Promise<boolean> {
     return new Promise((resolve) => {
       const table = el("table", { "aria-label": "Objects with the same key" },
         el("thead", {}, el("tr", {}, ...["Key", "In", "Mine", "Theirs", "Keep"].map((each) => el("th", { scope: "col" }, each)))));
       const ok = el("button", { type: "button", disabled: true }, "Resolve");
+      const enable = () => {
+        ok.disabled = !choices.canResolve;
+      };
       const selects = choices.rows.map((row, i) => {
         const select = el("select", { "aria-label": `Keep for ${row.key}`, "aria-describedby": `vn-key-note-${i}` },
           el("option", { value: "" }, "Undecided"),
@@ -100,28 +104,41 @@ export class ConflictsElement extends HTMLElement {
             el("option", { value: resolution, disabled: !choices.canChoose(row, resolution) }, text)));
         select.addEventListener("change", () => {
           choices.choose(row, select.value === "" ? null : select.value as KeyResolution);
-          ok.disabled = choices.choices().size === 0;
+          showDifferences();
+          enable();
         });
-        table.append(this.#keyRows(row, i, select, choices.note(row)));
+        const note = el("tr", { class: "note" }, el("td", { id: `vn-key-note-${i}`, colspan: 5 }, choices.note(row)));
+        const body = el("tbody", { class: "object" },
+          el("tr", {}, el("th", { scope: "row" }, row.key), el("td", {}, row.in), el("td", {}, row.mine),
+            el("td", {}, row.theirs), el("td", {}, select)), note);
+        // While they are to be combined, only what the user has to choose, or would lose, is listed.
+        const showDifferences = () => {
+          body.querySelectorAll("tr.feature").forEach((each) => each.remove());
+          note.before(...choices.choice(row) === "COMBINE"
+            ? choices.values(row).map((value) => this.#valueRow(choices, row, value, enable))
+            : row.features.map((feature) => differenceRow(feature, "")));
+        };
+        showDifferences();
+        table.append(body);
         return select;
       });
       const cancel = el("button", { type: "button" }, "Cancel");
       const dialog = el("dialog", { "aria-labelledby": "vn-keys-title", "aria-describedby": "vn-keys-message" },
         el("h2", { id: "vn-keys-title" }, "Duplicate Keys"),
         el("p", { id: "vn-keys-message" }, `Some objects in ${model.displayName} have the same key. Choose which to keep, `
-          + "then commit again. Or cancel, and give one of them another key."),
+          + "or combine them, then commit again. Or cancel, and give one of them another key."),
         el("div", { class: "list" }, table),
         el("div", { class: "buttons" }, el("span", { class: "spacer" }), ok, cancel));
-      const finish = (result: ReadonlyMap<KeyConflict, KeyResolution> | null) => {
+      const finish = (result: boolean) => {
         dialog.close();
         dialog.remove();
         resolve(result);
       };
-      ok.addEventListener("click", () => finish(choices.choices()));
-      cancel.addEventListener("click", () => finish(null));
+      ok.addEventListener("click", () => finish(true));
+      cancel.addEventListener("click", () => finish(false));
       dialog.addEventListener("cancel", (event) => {
         event.preventDefault();
-        finish(null);
+        finish(false);
       });
       this.root.append(dialog);
       dialog.showModal();
@@ -129,13 +146,23 @@ export class ConflictsElement extends HTMLElement {
     });
   }
 
-  #keyRows(row: KeyConflictRow, i: number, select: HTMLSelectElement, note: string): HTMLElement {
-    return el("tbody", { class: "object" },
-      el("tr", {}, el("th", { scope: "row" }, row.key), el("td", {}, row.in), el("td", {}, row.mine),
-        el("td", {}, row.theirs), el("td", {}, select)),
-      ...row.features.map((feature) => el("tr", { class: "feature" }, el("th", { scope: "row" }, feature.name), el("td"),
-        el("td", {}, feature.mine), el("td", {}, feature.theirs), el("td"))),
-      el("tr", { class: "note" }, el("td", { id: `vn-key-note-${i}`, colspan: 5 }, note)));
+  /** A value in which objects to combine differ, with whose to take. */
+  #valueRow(choices: KeyConflictChoices, row: KeyConflictRow, value: KeyValueRow, changed: () => void): HTMLElement {
+    if (value.readOnly) {
+      return differenceRow(value, "Can't be changed");
+    }
+    const sources = choices.sources(row);
+    const taken = choices.taken(value);
+    const select = el("select", { "aria-label": `Take ${value.name} for ${row.key}` },
+      el("option", { value: "" }, "Undecided"),
+      ...sources.map((source, i) =>
+        el("option", { value: String(i), disabled: !choices.canTake(value, source) }, choices.whose(row, source))));
+    select.value = taken === null ? "" : String(sources.indexOf(taken));
+    select.addEventListener("change", () => {
+      choices.take(value, select.value === "" ? null : sources[Number(select.value)]);
+      changed();
+    });
+    return differenceRow(value, select);
   }
 
   #ask(model: VernacularDocument, choices: ConflictChoices): Promise<ReadonlyMap<EObject, Resolution> | null> {

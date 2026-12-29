@@ -12,7 +12,8 @@ import { readFileSync } from "node:fs";
 import {
   create, type EAnnotation, EClass, EReference, MemoryURIHandler, type EModelElement, type EObject, type EPackage,
 } from "@emf-sapwood/core";
-import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
+import { type EditingDomain, RecordingCommand } from "@emf-sapwood/edit";
+import { EDocumentEngines, EDocumentKeyCheck, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { Behavior } from "../../src/behavior.ts";
 import { cellText, columnHeader } from "../../src/columns.ts";
 import { DeletionPlan, DeletionRules } from "../../src/deletion.ts";
@@ -21,6 +22,7 @@ import { VernacularDocument } from "../../src/document.ts";
 import { FindQuery } from "../../src/find.ts";
 import { loadVernacularFiles } from "../../src/file.ts";
 import { Navigator, nodeLabel, type TreeNode } from "../../src/navigator.ts";
+import { KeyConflictChoices } from "../../src/offline.ts";
 import { isEObject } from "../../src/path.ts";
 import { nodeCell, objectCell, SortOrder } from "../../src/sorting.ts";
 import { Presentation } from "../../src/presentation.ts";
@@ -32,6 +34,24 @@ import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
 
 export const FIXTURE = new URL("City.library", import.meta.url);
 export const SNAPSHOT = new URL("librarian.txt", import.meta.url);
+
+/** Combines two books, as one command that can be undone. */
+class Combining extends RecordingCommand {
+  readonly #change: () => void;
+
+  constructor(domain: EditingDomain, change: () => void) {
+    super(domain, "Combine");
+    this.#change = change;
+  }
+
+  protected override prepare(): boolean {
+    return true;
+  }
+
+  protected override doExecute(): void {
+    this.#change();
+  }
+}
 
 /** The searches both cores run: text in labels and values, and conditions, one of which applies to nothing. */
 export const QUERIES = [
@@ -342,6 +362,31 @@ export async function typeScriptReport(): Promise<string> {
       }
       lines.push(`${description} | pasted | ${changed(model.paste(target))}`);
       model.undo();
+    }
+
+    // What the dialog for a duplicate key shows, and what combining the books that share one gives: the last is the one
+    // kept, as if it alone were committed, and takes what only the others have.
+    lines.push("# Combining");
+    for (const duplicate of new EDocumentKeyCheck(model.keyPolicies).check([model.root])) {
+      const kept = duplicate.elements.at(-1)!;
+      const mine = duplicate.elements.slice(0, -1);
+      const { reference, keys, onDuplicate } = duplicate.policy;
+      const conflict = { reference, owner: duplicate.owner, keys, values: duplicate.values, mine, theirs: [kept],
+        rejected: onDuplicate === "reject" };
+      const choices = new KeyConflictChoices(model, [conflict], () => duplicate.getDifferences(kept, mine));
+      const [row] = choices.rows;
+      lines.push([row.key, row.in, row.mine, row.theirs].join(" | "));
+      row.features.forEach((each) => lines.push(`- differs | ${each.name} | ${each.mine} | ${each.theirs}`));
+      choices.values(row).forEach((each) =>
+        lines.push(`- ${each.readOnly ? "lost" : "choose"} | ${each.name} | ${each.mine} | ${each.theirs}`));
+      for (const source of choices.sources(row)) {
+        const { commandStack, editingDomain } = model.document;
+        commandStack.execute(new Combining(editingDomain, () =>
+          duplicate.combine(kept, mine, () => source, [model.root])));
+        const count = [...model.root.eGet("books") as Iterable<EObject>].length;
+        lines.push(`- take ${choices.whose(row, source)} | ${changed([kept])} | ${kept.eGet("pages")} pages | ${count} books`);
+        model.undo();
+      }
     }
 
     lines.push("# Export: Books as CSV");

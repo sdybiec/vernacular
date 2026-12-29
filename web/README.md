@@ -263,8 +263,11 @@ which):
   keys, and what a duplicate means, comes from the model (`eKeys` and the `http://humanfactor.com/emf/conflict` annotation),
   and `keySettings` in the customizations can make it stricter. `keyConflicts()` lists each duplicate: its list, its
   key, and the objects, mine and theirs. `resolveKeys(map)` settles them in one undoable change, `"KEEP_ALL"`,
-  `"KEEP_MINE"` or `"KEEP_THEIRS"` each; giving an object another key does too. `KeyConflictChoices` keeps a dialog's
-  choices, none to begin with.
+  `"KEEP_MINE"`, `"KEEP_THEIRS"` or `"COMBINE"` each; giving an object another key does too. Combining leaves one object:
+  theirs, or the first if all are mine, with what only the others have. `keyDifferences(duplicate)` lists the values that
+  differ, and `resolveKeys(map, values)` takes whose value to use for each. `KeyConflictChoices` keeps a dialog's
+  choices, none to begin with. `decideKeys(model, ask)` asks and applies them, then asks about duplicates that combining
+  brought together.
 
 - **History.** With the engine's `history`, a shared document has one (`keepsHistory`): `commits()` lists its commits,
   newest first, each with its `time`, `user` and `comment`, and `commits(object)` those that added or changed an
@@ -335,7 +338,7 @@ others can be placed on any page, each given a `VernacularDocument` as its `mode
 | `<vn-problems>` | The document's problems, errors first; choosing one selects its object |
 | `<vn-find>` | Finds objects by text in their labels and values, or by a condition, in the document or only in the selected object, and lists the matches, which follow changes to the model; choosing one selects its object |
 | `<vn-preferences>` | The declared preferences on pages: one titled `pageTitle` ("General") for those without a category, then one per category, with Restore Defaults. A value is kept as soon as it is changed and valid; one of the wrong kind stays in its field, marked invalid, with the reason read out. It needs no document |
-| `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it. `openKeys(model)` shows the objects that share a business key instead, with All, Mine or Theirs to keep and nothing chosen. `<vn-app>` has one as `conflictsView` |
+| `<vn-conflicts>` | The conflicts an Update or Sync found: each object with its values, mine and theirs, and a Keep choice (Mine or Theirs, only Theirs for an object another user deleted); Keep All Mine, Keep All Theirs, Resolve, and Cancel (or Escape), which leaves them for later. `open(model)` shows it. `openKeys(model)` shows the objects that share a business key instead, with All, Mine or Theirs to keep, or Combine, and nothing chosen. Combine lists the values that differ, each with whose to take, and Resolve waits until all are chosen. `<vn-app>` has one as `conflictsView` |
 | `<vn-history>` | A shared document's commits, newest first, with each one's time, user and comment: those of the selected object, or of the whole model when none is selected or Whole model is checked. Open and Compare with Now send `vn-open-commit` and `vn-compare-commit`, which `<vn-app>` answers. Turn `active` off while it is hidden, so it doesn't ask the server |
 | `<vn-comparison>` | The dialog Compare with Now shows: each object added, deleted or changed since a commit, with its values then and now. `open(changes, what)` shows it and gives the object the user chose; `<vn-app>` has one as `comparisonView` |
 

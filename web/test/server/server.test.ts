@@ -316,6 +316,30 @@ test("two users share a library through a real Vellum server: Checkout, Commit, 
   await commit(bob, "One Sanditon");
   await update(ana);
   assert.deepEqual((await titles(ana)).slice(2), ["Sanditon, unfinished"]);
+
+  // Again, each with something the other lacks: Bob combines them, with his title, and Ana gets one book with both.
+  await addBook(ana, "Lady Susan", "9780140431026");
+  const pages = ana.locator("vn-form").getByLabel("Pages").and(ana.locator("input")); // New Book selects the book it made
+  await ana.locator("vn-form").getByRole("tab", { name: "Details" }).click();
+  await pages.fill("104");
+  await pages.press("Tab");
+  await commit(ana, "Ana's Lady Susan");
+  await addBook(bob, "Lady Susan (Bob's)", "9780140431026");
+  await file(bob, "Update");
+  await keys.waitFor({ timeout: 60_000 });
+  await keys.getByRole("combobox", { name: "Keep for 9780140431026" }).selectOption("Combine");
+  await keys.getByRole("combobox", { name: "Take Title for 9780140431026" }).selectOption("Mine");
+  await keys.getByRole("button", { name: "Resolve" }).click();
+  await said(bob, /^Resolved the conflicts/);
+  assert.deepEqual((await titles(bob)).slice(3), ["Lady Susan (Bob's)"]);
+  await commit(bob, "One Lady Susan");
+  await update(ana);
+  assert.deepEqual((await titles(ana)).slice(3), ["Lady Susan (Bob's)"]);
+  await ana.getByRole("tab", { name: "Holdings" }).click();
+  await ana.getByRole("treeitem", { name: "L", exact: true }).click();
+  await ana.getByRole("gridcell", { name: "Lady Susan (Bob's)" }).first().click();
+  await ana.locator("vn-form").getByRole("tab", { name: "Details" }).click();
+  assert.equal(await pages.inputValue(), "104");
   assert.ok(schemasAsked > 0, "the workers knew the books' key");
 });
 

@@ -40,6 +40,7 @@ import org.eclipse.emf.ecore.EcoreFactory;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.emf.edit.command.ChangeCommand;
 import org.eclipse.emf.edit.command.CopyToClipboardCommand;
 import org.eclipse.emf.edit.command.DragAndDropCommand;
 import org.eclipse.emf.edit.command.DragAndDropFeedback;
@@ -57,8 +58,14 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
+import com.humanfactor.emf.bindery.keys.EDocumentDuplicateKey;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyCheck;
+import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
+
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.Presentation;
@@ -103,7 +110,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
  * The Java core shows Librarian's agreement library as the snapshot says, which the TypeScript core
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
  * decorators, navigator, table, tree-table, derived values, initial values, choices, taken keys, problems, Find results,
- * deletion plans, drops and pastes, the books CSV export and diagrams on the desktop and in the
+ * deletion plans, drops and pastes, combined duplicates, the books CSV export and diagrams on the desktop and in the
  * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
  */
@@ -524,6 +531,41 @@ class LibrarianAgreementTest {
 			domain.getCommandStack().undo();
 		}
 		domain.setClipboard(null);
+
+		// What the dialog for a duplicate key shows, and what combining the books that share one gives: the last is
+		// the one kept, as if it alone were committed, and takes what only the others have.
+		lines.add("# Combining");
+		EStructuralFeature pages = Library.LIBRARY_BOOKS.getEReferenceType().getEStructuralFeature("pages");
+		for (EDocumentDuplicateKey duplicate : new EDocumentKeyCheck(VernacularCommands.keyPoliciesOf(domain))
+				.check(List.of(root))) {
+			int last = duplicate.elements().size() - 1;
+			EObject kept = duplicate.elements().get(last);
+			List<EObject> mine = List.copyOf(duplicate.elements().subList(0, last));
+			EDocumentKeyConflict conflict = new EDocumentKeyConflict(duplicate.policy().reference(), duplicate.owner(),
+					duplicate.policy().keys(), duplicate.values(), mine, List.of(kept),
+					duplicate.policy().onDuplicate() == OnDuplicate.REJECT);
+			KeyConflictChoices choices = new KeyConflictChoices(List.of(conflict), document.getDisplayName(),
+					object -> label(adapterFactory, (EObject) object), document.getValueEditors(),
+					asked -> duplicate.getDifferences(kept, mine).stream().map(each -> new EDocumentKeyConflict.Difference(
+							each.feature(), each.key(), each.elements(), each.readOnly())).toList());
+			KeyConflictChoices.Row row = choices.getRows().get(0);
+			lines.add(String.join(" | ", row.key(), row.in(), row.mine(), row.theirs()));
+			row.features().forEach(
+					each -> lines.add(String.join(" | ", "- differs", each.name(), each.mine(), each.theirs())));
+			choices.getValues(row).forEach(each -> lines.add(
+					String.join(" | ", each.readOnly() ? "- lost" : "- choose", each.name(), each.mine(), each.theirs())));
+			for (EObject source : choices.getSources(row)) {
+				domain.getCommandStack().execute(new ChangeCommand(root) {
+					@Override
+					protected void doExecute() {
+						duplicate.combine(kept, mine, difference -> source, List.of(root));
+					}
+				});
+				lines.add("- take " + choices.getWhose(row, source) + " | " + changed(adapterFactory, List.of(kept)) + " | "
+						+ kept.eGet(pages) + " pages | " + objects(root, Library.LIBRARY_BOOKS).size() + " books");
+				domain.getCommandStack().undo();
+			}
+		}
 
 		lines.add("# Export: Books as CSV");
 		Path csv = folder.resolve("books.csv");

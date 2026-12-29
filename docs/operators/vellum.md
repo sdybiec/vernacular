@@ -72,7 +72,8 @@ needs none. Open it once with the server's address, such as
 reached over HTTPS), and it keeps the address as its "Vellum server" preference for later visits; Edit >
 Preferences changes or clears it, from the next visit. With a server, File offers Checkout… and, for a
 library in the browser, Save On Server…, which shares a copy as a new project, and then Commit…, Update,
-Sync… and Resolve Conflicts…. A library on the server also has a History tab (File > History): its commits
+Sync… and Resolve Conflicts…. When two people add a book with the same ISBN, the second is asked which to keep, or to
+combine them. A library on the server also has a History tab (File > History): its commits
 with their users and comments, past versions opened read-only, and Compare with Now.
 
 ### History

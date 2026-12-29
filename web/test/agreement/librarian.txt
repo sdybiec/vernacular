@@ -185,6 +185,14 @@ No matches for "overdue"
 - drop Jane Austen on Charles Darwin, move | move | Jane Austen
 - paste Persuasion by Jane Austen into City Library | pasted | Persuasion (isbn -)
 - paste Persuasion by Jane Austen into Emma by Jane Austen | refused
+# Combining
+9780141439587 | City Library, Books | Emma by Jane Austen | Pride and Prejudice by Jane Austen
+- differs | Title | Emma | Pride and Prejudice
+- differs | ISBN | 9780141439587 |  9780141439587
+- differs | Pages | 474 | 0
+- choose | Title | Emma | Pride and Prejudice
+- take Mine | Emma by Jane Austen (isbn  9780141439587) | 474 pages | 6 books
+- take Theirs | Pride and Prejudice by Jane Austen (isbn  9780141439587) | 474 pages | 6 books
 # Export: Books as CSV
 title,isbn,pages,category,author
 Emma,9780141439587,474,Fiction,Jane Austen

@@ -2992,6 +2992,10 @@ Vernacular shows Combine in the desktop's and the browser's dialog, with the val
 editors are the application's. The agreement report compares what combining two of Librarian's books gives, and Librarian's test on
 a Vellum server has two people add the same book, each with something the other lacks.
 
+Built: on the desktop, `ModelDocument.getKeyDifferences` and `resolveKeys(choices, values)`, `KeyConflictChoices` and the Duplicate Keys
+dialog; in the browser, `keyDifferences`, `resolveKeys(map, values)`, a `KeyConflictChoices` of its own and `<vn-conflicts>`. After
+combining, both ask about the duplicates it brought together, and not again about those left undecided.
+
 **Settled in Bindery's specification:** EMF decides whether a feature set to its default counts as unset, so only an unsettable feature
 keeps its default. Derived features are left out, as they are computed again. An unchangeable one that differs keeps theirs, and the
 dialog shows that mine is lost. Lists that only refer to their objects don't offer Combine.

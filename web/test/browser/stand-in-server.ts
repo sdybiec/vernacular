@@ -11,7 +11,7 @@
 // page. The tests tell it what the server holds: a newer version, or one whose change to a book's title conflicts with
 // the user's. Vellum's real engine is tested in Node (test/vellum.test.ts) and against a real server in CI.
 import type { EObject } from "@emf-sapwood/core";
-import { RemoveCommand } from "@emf-sapwood/edit";
+import { type EditingDomain, RecordingCommand, RemoveCommand } from "@emf-sapwood/edit";
 import { copyOf } from "@humanfactor/bindery-web-vellum";
 import {
   type EDocument,
@@ -26,12 +26,30 @@ import {
   type EDocumentObjectState,
   type EDocumentOptions,
 } from "@humanfactor/bindery-web";
-import type { Conflict, KeyConflict, KeyResolution, Resolution } from "../../src/document.ts";
+import type { Conflict, KeyConflict, KeyDifference, KeyResolution, KeyValues, Resolution } from "../../src/document.ts";
 
 /** What the server holds that the page's copy doesn't: another user's title for a book. */
 interface Incoming {
   readonly title: string;
   readonly theirs: string;
+}
+
+/** A change to the model, as one command that can be undone. */
+class Change extends RecordingCommand {
+  readonly #change: () => void;
+
+  constructor(domain: EditingDomain, change: () => void) {
+    super(domain, "Resolve Duplicate Keys");
+    this.#change = change;
+  }
+
+  protected override prepare(): boolean {
+    return true;
+  }
+
+  protected override doExecute(): void {
+    this.#change();
+  }
 }
 
 /** One `server:` document's state on the stand-in server. */
@@ -191,6 +209,10 @@ export class StandInServer implements EDocumentEngine {
         theirs: elements.filter((each) => state.committed.has(each)),
         rejected: false,
       })).filter((each) => each.mine.some((book) => !state.kept.has(book)));
+    const duplicateOf = ({ mine }: KeyConflict) => new EDocumentKeyCheck(new EDocumentKeyPolicies()).check([file.root])
+      .find((each) => each.elements.includes(mine[0]))!;
+    const keptOf = ({ mine, theirs }: KeyConflict) => theirs[0] ?? mine[0];
+    const droppedOf = (conflict: KeyConflict) => conflict.mine.filter((each) => each !== keptOf(conflict));
     const offline = {
       get isShared() {
         return state.shared;
@@ -245,10 +267,16 @@ export class StandInServer implements EDocumentEngine {
         tell("statesChanged");
       },
       keyConflicts,
-      resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>) {
-        choices.forEach((choice, { owner, reference, mine, theirs }) => {
+      keyDifferences: (conflict: KeyConflict): readonly KeyDifference[] =>
+        duplicateOf(conflict).getDifferences(keptOf(conflict), droppedOf(conflict)),
+      resolveKeys(choices: ReadonlyMap<KeyConflict, KeyResolution>, values: ReadonlyMap<KeyConflict, KeyValues>) {
+        choices.forEach((choice, conflict) => {
+          const { owner, reference, mine, theirs } = conflict;
           if (choice === "KEEP_ALL") {
             mine.forEach((each) => state.kept.add(each));
+          } else if (choice === "COMBINE") {
+            file.commandStack.execute(new Change(file.editingDomain, () => duplicateOf(conflict).combine(keptOf(conflict),
+              droppedOf(conflict), (now) => [...values.get(conflict)!].find(([each]) => each.isAbout(now))?.[1], [file.root])));
           } else {
             file.commandStack.execute(new RemoveCommand(file.editingDomain, owner!, reference,
               [...choice === "KEEP_MINE" ? theirs : mine]));
