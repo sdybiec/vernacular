@@ -660,7 +660,7 @@ Goal: make one object of two that are the same, without losing what either has. 
 | ✅ | Combine in the desktop's dialog |
 | ✅ | Combine in the browser's dialog, the agreement report, Librarian and the documentation |
 
-## Stage 42: Athenaeum's gaps, and quick fixes in the browser
+## Stage 42: Athenaeum's gaps, and quick fixes in the browser (done)
 
 Goal: close what the larger example found and left waiting, and offer quick fixes in the browser too. The design is in
 [customization.md](customization.md#stage-42-athenaeums-gaps-and-quick-fixes-in-the-browser).
