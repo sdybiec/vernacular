@@ -660,6 +660,58 @@ Goal: make one object of two that are the same, without losing what either has. 
 | ✅ | Combine in the desktop's dialog |
 | ✅ | Combine in the browser's dialog, the agreement report, Librarian and the documentation |
 
+## Stage 42: Athenaeum's gaps, and quick fixes in the browser
+
+Goal: close what the larger example found and left waiting, and offer quick fixes in the browser too. The design is in
+[customization.md](customization.md#stage-42-athenaeums-gaps-and-quick-fixes-in-the-browser).
+
+| | |
+|---|---|
+| ✅ | Design note and roadmap for stages 42 to 45 |
+| ⬜ | Choices that know where a new object will go, check marks in tables, and values nobody knows, on both platforms |
+| ⬜ | Bindery's and Vernacular's browser packages on Sapwood 0.5.2 |
+| ⬜ | A mixed list seen and ordered in its one order, on both platforms |
+| ⬜ | Quick fixes in the browser |
+| ⬜ | Athenaeum using them all, the agreement report, and the documentation |
+
+## Stage 43: The desktop's dark theme and accessibility
+
+Goal: desktop applications that follow the dark theme and can be used without a pointer. The design is in
+[customization.md](customization.md#stage-43-the-desktops-dark-theme-and-accessibility).
+
+| | |
+|---|---|
+| ⬜ | A trial of the dark theme, and colors by name in every view |
+| ⬜ | Diagram colors for the dark theme, on both platforms, and the preference |
+| ⬜ | Names for every control, checked in the tests |
+| ⬜ | Everything by keyboard, with Move To and Move Node |
+| ⬜ | Generated applications, both examples, and the steps that need a person |
+
+## Stage 44: Branches of Vellum documents
+
+Goal: New, Switch and Merge Branch for Vellum documents on both platforms. The design is in
+[customization.md](customization.md#stage-44-branches-of-vellum-documents).
+
+| | |
+|---|---|
+| ⬜ | Vellum: a Java workspace on any branch, and a merge that can be looked at before it is committed |
+| ⬜ | Bindery: the specification, and branches in its Java Vellum engine |
+| ⬜ | Bindery: the same in its browser packages |
+| ⬜ | The commands on the desktop, for every engine with branches |
+| ⬜ | The commands in the browser, Librarian on a Vellum server, and the documentation |
+
+## Stage 45: Translation
+
+Goal: everything an application's users see can be translated, with German as the sample. The design is in
+[customization.md](customization.md#stage-45-translation).
+
+| | |
+|---|---|
+| ⬜ | The desktop's text in properties files, and the made-up language that finds what was missed |
+| ⬜ | The browser's text in catalogs, with the same check |
+| ⬜ | Rule messages as keys |
+| ⬜ | German for Vernacular and Librarian, compared in the agreement report, and the documentation |
+
 ## Decisions
 
 - **The repository includes Bindery.** Vernacular's p2 repository ships Bindery, Cambium and
