@@ -38,9 +38,10 @@
         <details key="notBlank" value="true"/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="year" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="year" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
+        unsettable="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="The year it first came out. 0 if it isn't known."/>
+        <details key="documentation" value="The year it first came out. Empty if it isn't known."/>
       </eAnnotations>
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="min" value="0"/>
@@ -71,9 +72,10 @@
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="A work to read."/>
     </eAnnotations>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="pages" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="pages" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
+        unsettable="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="How many pages it has. 0 if it isn't known."/>
+        <details key="documentation" value="How many pages it has. Empty if it isn't known."/>
       </eAnnotations>
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="min" value="0"/>
@@ -85,9 +87,10 @@
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="A work to listen to."/>
     </eAnnotations>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="minutes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="minutes" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
+        unsettable="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="How long it plays. 0 if it isn't known."/>
+        <details key="documentation" value="How long it plays. Empty if it isn't known."/>
       </eAnnotations>
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="min" value="0"/>
@@ -104,14 +107,16 @@
     <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
       <details key="documentation" value="Somebody who wrote a work in the catalog."/>
     </eAnnotations>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="born" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="born" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
+        unsettable="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="The year of birth. 0 if it isn't known."/>
+        <details key="documentation" value="The year of birth. Empty if it isn't known."/>
       </eAnnotations>
     </eStructuralFeatures>
-    <eStructuralFeatures xsi:type="ecore:EAttribute" name="died" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="died" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"
+        unsettable="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
-        <details key="documentation" value="The year of death. 0 if the writer is alive or it isn't known."/>
+        <details key="documentation" value="The year of death. Empty if the writer is alive or it isn't known."/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="works" eType="#//Work"

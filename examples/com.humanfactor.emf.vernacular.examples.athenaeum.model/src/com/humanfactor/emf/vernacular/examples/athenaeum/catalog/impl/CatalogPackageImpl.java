@@ -508,21 +508,21 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		// Initialize classes, features, and operations; add parameters
 		initEClass(workEClass, Work.class, "Work", IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getWork_Title(), ecorePackage.getEString(), "title", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getWork_Year(), ecorePackage.getEInt(), "year", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWork_Year(), ecorePackage.getEInt(), "year", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getWork_Category(), this.getCategory(), "category", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getWork_ReferenceOnly(), ecorePackage.getEBoolean(), "referenceOnly", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getWork_Writer(), this.getWriter(), this.getWriter_Works(), "writer", null, 0, 1, Work.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(bookEClass, Book.class, "Book", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getBook_Pages(), ecorePackage.getEInt(), "pages", null, 0, 1, Book.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getBook_Pages(), ecorePackage.getEInt(), "pages", null, 0, 1, Book.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(recordingEClass, Recording.class, "Recording", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getRecording_Minutes(), ecorePackage.getEInt(), "minutes", null, 0, 1, Recording.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getRecording_Minutes(), ecorePackage.getEInt(), "minutes", null, 0, 1, Recording.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getRecording_Medium(), this.getMedium(), "medium", null, 0, 1, Recording.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(writerEClass, Writer.class, "Writer", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
-		initEAttribute(getWriter_Born(), ecorePackage.getEInt(), "born", null, 0, 1, Writer.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
-		initEAttribute(getWriter_Died(), ecorePackage.getEInt(), "died", null, 0, 1, Writer.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWriter_Born(), ecorePackage.getEInt(), "born", null, 0, 1, Writer.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getWriter_Died(), ecorePackage.getEInt(), "died", null, 0, 1, Writer.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getWriter_Works(), this.getWork(), this.getWork_Writer(), "works", null, 0, -1, Writer.class, IS_TRANSIENT, !IS_VOLATILE, !IS_CHANGEABLE, !IS_COMPOSITE, IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getWriter_WorkCount(), ecorePackage.getEInt(), "workCount", null, 0, 1, Writer.class, IS_TRANSIENT, IS_VOLATILE, !IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, IS_DERIVED, IS_ORDERED);
 
@@ -606,7 +606,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		  (getWork_Year(),
 		   source,
 		   new String[] {
-			   "documentation", "The year it first came out. 0 if it isn\'t known."
+			   "documentation", "The year it first came out. Empty if it isn\'t known."
 		   });
 		addAnnotation
 		  (getWork_Category(),
@@ -636,7 +636,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		  (getBook_Pages(),
 		   source,
 		   new String[] {
-			   "documentation", "How many pages it has. 0 if it isn\'t known."
+			   "documentation", "How many pages it has. Empty if it isn\'t known."
 		   });
 		addAnnotation
 		  (recordingEClass,
@@ -648,7 +648,7 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		  (getRecording_Minutes(),
 		   source,
 		   new String[] {
-			   "documentation", "How long it plays. 0 if it isn\'t known."
+			   "documentation", "How long it plays. Empty if it isn\'t known."
 		   });
 		addAnnotation
 		  (getRecording_Medium(),
@@ -666,13 +666,13 @@ public class CatalogPackageImpl extends EPackageImpl implements CatalogPackage {
 		  (getWriter_Born(),
 		   source,
 		   new String[] {
-			   "documentation", "The year of birth. 0 if it isn\'t known."
+			   "documentation", "The year of birth. Empty if it isn\'t known."
 		   });
 		addAnnotation
 		  (getWriter_Died(),
 		   source,
 		   new String[] {
-			   "documentation", "The year of death. 0 if the writer is alive or it isn\'t known."
+			   "documentation", "The year of death. Empty if the writer is alive or it isn\'t known."
 		   });
 		addAnnotation
 		  (getWriter_Works(),

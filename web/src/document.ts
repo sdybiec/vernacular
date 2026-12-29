@@ -45,7 +45,7 @@ import { Presentation } from "./presentation.ts";
 import { Reactions } from "./reactions.ts";
 import type { Exporter, Importer, ImportSource } from "./transfer.ts";
 import { ProblemTracker, Validator, type Problem } from "./validation.ts";
-import { isComputed } from "./feature-maps.ts";
+import { isComputed, resolveFeatureMaps } from "./feature-maps.ts";
 import { packagesAround, withSubclasses } from "./packages.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
@@ -240,6 +240,7 @@ export class VernacularDocument {
   private constructor(document: EDocument, customizations: Customizations, behaviorProblems: readonly string[],
     past: { readonly present: VernacularDocument; readonly commit: EDocumentCommit } | null = null) {
     this.document = document;
+    resolveFeatureMaps(document.editingDomain.resourceSet, document.root);
     this.asOf = past?.commit ?? null;
     this.present = past?.present ?? this;
     this.#customizations = customizations;

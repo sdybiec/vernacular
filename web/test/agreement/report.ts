@@ -307,6 +307,17 @@ export async function typeScriptReport(): Promise<string> {
     for (const problem of problems) {
       lines.push([SEVERITIES[problem.severity], presentation.labelText(problem.object), problem.feature?.name ?? "-",
         problem.message].join(" | "));
+      // Each fix it offers, and what the feature is after it: made, and undone.
+      for (const fix of problem.fixes ?? []) {
+        const before = problem.object.eGet(problem.feature!);
+        model.fix(problem, fix);
+        lines.push(`- ${fix.label} | ${problem.feature!.name} = ${String(problem.object.eGet(problem.feature!))} | ${model.undoLabel}`);
+        model.undo();
+        lines.push(`- undone | ${problem.feature!.name} = ${String(problem.object.eGet(problem.feature!))}`);
+        if (problem.object.eGet(problem.feature!) !== before) {
+          throw new Error(`Undoing "${fix.label}" didn't restore what was there.`);
+        }
+      }
     }
     lines.push("# Declared rules", ...declaredRules(ePackage, objects, presentation));
     lines.push("# Find");

@@ -42,8 +42,12 @@ import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Copy;
 import com.humanfactor.emf.vernacular.examples.athenaeum.circulation.Loan;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.Borrower;
 import com.humanfactor.emf.vernacular.examples.athenaeum.people.PeoplePackage;
+import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
+import com.humanfactor.emf.vernacular.validation.Rule;
+import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.fix.Fix;
 
 /**
  * The application's one document, and what its model files can't say: what day a
@@ -89,7 +93,24 @@ public final class Athenaeum {
 
 	private static boolean canLend(Copy copy, Loan loan) {
 		return copy == loan.getCopy() || !copy.isOnLoan() && copy.getWork() != null && !copy.getWork().isReferenceOnly()
-				&& (loan.eContainer() == null || loan.eContainer() == copy.eContainer());
+				&& Behavior.parentOf(loan) == copy.eContainer();
+	}
+
+	/**
+	 * The rules the packages declare, and one that needs to count days: a loan
+	 * isn't due before it was borrowed. Its fix gives it the usual time.
+	 */
+	public static ValidatorRegistry createRules() {
+		return ModelRules.registry(PACKAGES.toArray(EPackage[]::new))
+				.register(ClassValidator.of(CirculationPackage.Literals.LOAN,
+						Rule.<Loan>of("circulation.Loan.dueAfterBorrowed", (loan, problems) -> {
+							LocalDate borrowed = loan.getBorrowed();
+							if (borrowed != null && loan.getDue() != null && loan.getDue().isBefore(borrowed)) {
+								problems.error("The loan is due before it was borrowed.", CirculationPackage.Literals.LOAN__DUE,
+										Fix.set("Make It Due %d Days After".formatted(LOAN_DAYS), loan,
+												CirculationPackage.Literals.LOAN__DUE, borrowed.plusDays(LOAN_DAYS)));
+							}
+						})));
 	}
 
 	/**
@@ -157,7 +178,7 @@ public final class Athenaeum {
 		}
 		ModelDocument created = new ModelDocument(AthenaeumPackage.Literals.LIBRARY, new PresentationAdapterFactory(
 				new ReflectiveItemProviderAdapterFactory(), Presentation.fromAnnotations()), DeletionRules.fromAnnotations());
-		created.enableValidation(new VernacularValidator(ModelRules.registry(PACKAGES.toArray(EPackage[]::new))));
+		created.enableValidation(new VernacularValidator(createRules()));
 		created.setBehavior(createBehavior());
 		created.setInteraction(createInteraction());
 		return created;

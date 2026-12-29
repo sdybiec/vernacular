@@ -53,6 +53,15 @@ public class BookImpl extends WorkImpl implements Book {
 	protected int pages = PAGES_EDEFAULT;
 
 	/**
+	 * This is true if the Pages attribute has been set.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	protected boolean pagesESet;
+
+	/**
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
@@ -90,8 +99,35 @@ public class BookImpl extends WorkImpl implements Book {
 	public void setPages(int newPages) {
 		int oldPages = pages;
 		pages = newPages;
+		boolean oldPagesESet = pagesESet;
+		pagesESet = true;
 		if (eNotificationRequired())
-			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.BOOK__PAGES, oldPages, pages));
+			eNotify(new ENotificationImpl(this, Notification.SET, CatalogPackage.BOOK__PAGES, oldPages, pages, !oldPagesESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void unsetPages() {
+		int oldPages = pages;
+		boolean oldPagesESet = pagesESet;
+		pages = PAGES_EDEFAULT;
+		pagesESet = false;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.UNSET, CatalogPackage.BOOK__PAGES, oldPages, PAGES_EDEFAULT, oldPagesESet));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public boolean isSetPages() {
+		return pagesESet;
 	}
 
 	/**
@@ -132,7 +168,7 @@ public class BookImpl extends WorkImpl implements Book {
 	public void eUnset(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.BOOK__PAGES:
-				setPages(PAGES_EDEFAULT);
+				unsetPages();
 				return;
 		}
 		super.eUnset(featureID);
@@ -147,7 +183,7 @@ public class BookImpl extends WorkImpl implements Book {
 	public boolean eIsSet(int featureID) {
 		switch (featureID) {
 			case CatalogPackage.BOOK__PAGES:
-				return pages != PAGES_EDEFAULT;
+				return isSetPages();
 		}
 		return super.eIsSet(featureID);
 	}
@@ -163,7 +199,7 @@ public class BookImpl extends WorkImpl implements Book {
 
 		StringBuilder result = new StringBuilder(super.toString());
 		result.append(" (pages: ");
-		result.append(pages);
+		if (pagesESet) result.append(pages); else result.append("<unset>");
 		result.append(')');
 		return result.toString();
 	}

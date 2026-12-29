@@ -103,6 +103,8 @@ import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.edit.FixCommands;
+import com.humanfactor.emf.vernacular.validation.fix.Fix;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 
@@ -447,6 +449,18 @@ class LibrarianAgreementTest {
 			for (Problem problem : sorted) {
 				lines.add(String.join(" | ", SEVERITIES.get(problem.severity()), label(adapterFactory, problem.object()),
 						problem.feature() == null ? "-" : problem.feature().getName(), problem.message()));
+				// Each fix it offers, and what the feature is after it: made, and undone.
+				for (Fix fix : problem.fixes()) {
+					Object before = problem.object().eGet(problem.feature());
+					FixCommands.execute(document.getEditingDomain(), fix);
+					lines.add("- " + fix.getLabel() + " | " + problem.feature().getName() + " = "
+							+ problem.object().eGet(problem.feature()) + " | "
+							+ "Undo " + document.getEditingDomain().getCommandStack().getUndoCommand().getLabel());
+					document.getEditingDomain().getCommandStack().undo();
+					lines.add("- undone | " + problem.feature().getName() + " = "
+							+ problem.object().eGet(problem.feature()));
+					assertEquals(before, problem.object().eGet(problem.feature()), fix.getLabel());
+				}
 			}
 		} finally {
 			problems.dispose();

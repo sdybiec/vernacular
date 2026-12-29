@@ -672,7 +672,7 @@ Goal: close what the larger example found and left waiting, and offer quick fixe
 | ✅ | Bindery's and Vernacular's browser packages on Sapwood 0.5.2 |
 | ✅ | A mixed list seen and ordered in its one order, on both platforms |
 | ✅ | Quick fixes in the browser |
-| ⬜ | Athenaeum using them all, the agreement report, and the documentation |
+| ✅ | Athenaeum using them all, the agreement report, and the documentation |
 
 ## Stage 43: The desktop's dark theme and accessibility
 

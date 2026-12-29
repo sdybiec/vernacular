@@ -497,7 +497,7 @@ builds it into `examples/athenaeum/dist/`. The page loads the model's four packa
 
 `test/agreement/` holds a library, `City.library`, and a text snapshot of what Librarian shows for it: each
 object's label, tooltip and decorators, each navigator tab, the label and decorators of a group for each list, the books table and the tree-table, also as sorted by each column, each derived value, the initial
-values of each kind of object the library can hold, the choices each reference field offers, the problems, the
+values of each kind of object the library can hold, the choices each reference field offers, the problems with what each quick fix does, the
 results of a few searches by text and by condition, the books exported as CSV, and the nodes and edges of each of
 the library's diagrams, with their styles. The TypeScript core
 (`test/agreement.test.ts`) and the Java core (`LibrarianAgreementTest`, in Librarian's test bundle) each write that

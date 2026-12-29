@@ -28,6 +28,10 @@ References between packages go in one direction only, so `people` can be used wi
 that would make `people` refer to `circulation`. Where they are needed, a path [follows the loan's reference back](presentation/behavior.md#what-refers-to-an-object),
 as in `~borrower`.
 
+Many years, page counts and playing times aren't known. Those attributes are `unsettable`, so one that nobody set is
+[shown empty](presentation/properties.md#values-nobody-knows), and not as 0. A reading list keeps its books and recordings in one feature map, `items`, and its form
+names that, so users see and change the one order.
+
 What always holds is a [rule in the model](validation.md#rules-in-the-model), so every application of the model has it. This one, on Loan, reads
 through two packages:
 
@@ -58,7 +62,8 @@ Most of the application is in its model and model files. One class on the deskto
 | What | Why it can't be in a file |
 |---|---|
 | A loan starts today and is due in 21 days | It reads the calendar |
-| A loan offers only copies that can be lent, and borrowers who aren't blocked | It chooses among other objects |
+| A loan offers only copies of its branch that can be lent, and borrowers who aren't blocked | It chooses among other objects |
+| A loan isn't due before it was borrowed; if it is, a [quick fix](validation.md#quick-fixes) gives it 21 days | It counts days |
 | Return and Renew | They set a day that depends on today |
 | Works dropped on a reading list are added to it, and on a writer become theirs | What a drop means is the application's to say |
 | A copied borrower has no card number, and a copied copy no barcode | Those name one thing |
@@ -77,6 +82,9 @@ Behavior.create()
   .initial(feature("Loan", "due"), () => today(LOAN_DAYS))
 ```
 
+A new loan isn't in its branch until its wizard is finished. `Behavior.parentOf(loan)` gives the branch before that too, so the wizard
+[offers only that branch's copies](presentation/behavior.md).
+
 Three values are computed: a writer's `workCount`, a copy's `onLoan` and a loan's `overdue`. The desktop's generated classes compute them. The browser
 reads the model without generated code, so `behavior.ts` computes them there, each with the paths it reads.
 
@@ -92,7 +100,8 @@ Some things to try:
 
 - **Lend a book.** In Circulation, right-click a branch and choose New Loan.
 - **Renew a loan.** Expand a branch and its Loans, right-click one that is out, and choose Renew. If it was overdue, the marks on it and on its branch go.
-- **Fill a reading list.** Drag a book from Books, in Catalog, onto a reading list.
+- **Fill a reading list.** Drag a book from Books, in Catalog, onto a reading list. Then choose the list, and Edit… beside Items to change the order.
+- **Fix a problem.** Set a loan's due day to one before it was borrowed, then right-click the problem in Problems.
 - **See who manages whom**, with Diagram > Open Diagram.
 
 <iframe src="../../demo/athenaeum/" title="Athenaeum in the browser" loading="lazy"

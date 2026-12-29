@@ -155,12 +155,13 @@ test("what may be lent, to whom, and what a new loan starts with", async () => {
     const others = choices(model!.form(out).fields.find((each) => each.feature?.name === "copy")!);
     return {
       days: [field("borrowed").text, field("due").text],
-      copies: [copies.length > 0, copies.every((each) => !each.eGet("onLoan") && !(each.eGet("work") as EObject).eGet("referenceOnly"))],
+      copies: [copies.length > 0, copies.every((each) => !each.eGet("onLoan") && !(each.eGet("work") as EObject).eGet("referenceOnly")),
+        copies.every((each) => each.eContainer() === branch)],
       others: [others.length > 1, others.includes(out.eGet("copy") as EObject), others.every((each) => each.eContainer() === branch)],
       borrowers: allowed.length > 0 && borrowers.length === allowed.length && !borrowers.includes(blocked),
     };
   });
-  assert.deepEqual(result, { days: ["Dec 3, 2026", "Dec 24, 2026"], copies: [true, true], others: [true, true, true],
+  assert.deepEqual(result, { days: ["Dec 3, 2026", "Dec 24, 2026"], copies: [true, true, true], others: [true, true, true],
     borrowers: true });
 });
 
@@ -174,17 +175,80 @@ test("works dropped on a reading list are added to it, and on a writer become th
     const recording = list(model!.root, "recordings").find((each) => !list(reading, "recordings").includes(each))!;
     const writer = list(model!.root, "writers").at(-1)!;
     const count = list(reading, "items").length;
+    // What the file says is on it, as the library's own objects.
+    const known = [...list(reading, "books"), ...list(reading, "recordings")]
+      .filter((each) => each.eContainer() === model!.root).length;
+    const { isSaveNeeded } = model!;
     const drop = (target: EObject, objects: EObject[]) => {
       const planned = model!.planDrop(target, objects);
       model!.drop(planned);
       return model!.undoLabel;
     };
     const labels = [drop(reading, [book, recording]), drop(writer, [book, recording])];
-    return { labels, added: list(reading, "items").length - count, works: writer.eGet("workCount"), theirs: book.eGet("writer") === writer };
+    return { labels, added: list(reading, "items").length - count, works: writer.eGet("workCount"), theirs: book.eGet("writer") === writer,
+      known: known === count, isSaveNeeded };
   });
   assert.deepEqual(result.labels, ["Undo Add 2 Works to List", "Undo Change Writer of 2 Works"]);
   assert.equal(result.added, 2);
+  assert.equal(result.known, true);
+  assert.equal(result.isSaveNeeded, false, "finding them changes nothing");
   assert.equal(result.theirs, true);
+});
+
+test("a year that nobody knows is empty, and stays unknown when it is cleared", async () => {
+  const page = await open();
+  await row(page, "Writers").click();
+  const cells = page.locator("vn-table").getByRole("row", { name: /^Various/ }).getByRole("gridcell");
+  assert.deepEqual((await cells.allInnerTexts()).slice(1, 3).map((each) => each.trim()), ["", ""]);
+  await cells.first().click();
+  const born = page.locator("vn-form").getByLabel("Born", { exact: true });
+  assert.equal(await born.inputValue(), "");
+  await born.fill("1812");
+  await born.press("Tab");
+  await cells.getByText("1812").or(cells.getByText("1,812")).waitFor();
+  await born.fill("");
+  await born.press("Tab");
+  assert.equal(await page.evaluate(() => {
+    const [various] = (window as unknown as { athenaeum: AppElement }).athenaeum.model!.root.eGet("writers") as Iterable<EObject>;
+    return various.eIsSet("born");
+  }), false);
+});
+
+test("a reading list's form shows its books and recordings in their one order", async () => {
+  const page = await open();
+  await row(page, "Reading lists").click();
+  await page.locator("vn-table").getByRole("gridcell").first().click();
+  const form = page.locator("vn-form");
+  assert.equal(await form.getByText("Recordings", { exact: true }).count(), 0, "not once more by kind");
+  await form.getByRole("button", { name: /Items/ }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.waitFor();
+  const shown = (await dialog.getByRole("option").allInnerTexts()).join();
+  const kinds = await page.evaluate(() => {
+    const [list] = (window as unknown as { athenaeum: AppElement }).athenaeum.model!.root.eGet("readingLists") as Iterable<EObject>;
+    return [...list.eGet("items") as Iterable<{ value: EObject }>].map((each) => each.value.eGet("title") as string);
+  });
+  assert.ok(kinds.length > 3);
+  let at = -1;
+  for (const title of kinds) {
+    const next = shown.indexOf(title);
+    assert.ok(next > at, `${title} in ${shown}`);
+    at = next;
+  }
+  await check(page, "a reading list's items");
+});
+
+test("a loan due before it was borrowed is a problem with a fix", async () => {
+  const page = await open();
+  await showLoans(page);
+  await page.locator("vn-table").getByRole("gridcell", { name: /^Letters from Madeira/ }).click();
+  const due = page.getByLabel("Due", { exact: true });
+  await due.fill("2026-11-01");
+  await due.press("Enter");
+  await page.locator("vn-problems").getByText("The loan is due before it was borrowed.").click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Make It Due 21 Days After" }).click();
+  await page.locator("vn-table").getByRole("row", { name: /^Letters from Madeira/ }).getByText("Dec 3, 2026").waitFor();
+  await page.locator("vn-app").getByText("No problems").waitFor();
 });
 
 test("the tables and the staff diagram are as the model files say", async () => {
