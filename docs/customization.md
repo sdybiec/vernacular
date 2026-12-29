@@ -2992,8 +2992,9 @@ Vernacular shows Combine in the desktop's and the browser's dialog, with the val
 editors are the application's. The agreement report compares what combining two of Librarian's books gives, and Librarian's test on
 a Vellum server has two people add the same book, each with something the other lacks.
 
-**To settle in Bindery's specification:** whether a feature that is set to its default counts as unset, and what becomes of a derived or
-unchangeable feature that differs, which can't be written.
+**Settled in Bindery's specification:** EMF decides whether a feature set to its default counts as unset, so only an unsettable feature
+keeps its default. Derived features are left out, as they are computed again. An unchangeable one that differs keeps theirs, and the
+dialog shows that mine is lost. Lists that only refer to their objects don't offer Combine.
 
 ## Decisions
 

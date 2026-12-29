@@ -32,7 +32,8 @@ public interface ConflictResolver {
 	 * Shows the keys that several objects share and records the user's choices
 	 * in {@code choices}. Asked after conflicts are resolved, since that
 	 * brings in other users' changes, which can make duplicates. By default
-	 * with a {@link KeyConflictDialog}.
+	 * with a {@link KeyConflictDialog}. Combining a duplicate can bring
+	 * together others inside its objects, which are asked about next.
 	 *
 	 * @return whether to apply the choices; otherwise the duplicates are left
 	 *         for later

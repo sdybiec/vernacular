@@ -491,6 +491,32 @@ class SharedModelsTest {
 	}
 
 	@Test
+	void duplicatesInASharedModelCanBeCombined() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		EObject second = add("Ann", "Lee", 31);
+		set(second, M.personBuddy, second);
+		keysAnswer = choices -> {
+			KeyConflictChoices.Row row = choices.getRows().get(0);
+			choices.choose(row, EDocumentKeyConflict.Resolution.COMBINE);
+			assertEquals(List.of("Age"), choices.getValues(row).stream().map(KeyConflictChoices.Value::name).toList());
+			choices.take(row, choices.getValues(row).get(0), second);
+			return choices.canResolve();
+		};
+
+		shared.getCommitAction().run();
+
+		assertEquals(1, keysAsked.size());
+		assertEquals(List.of(), asked);
+		EObject one = M.members(document.getRoot()).get(0);
+		assertEquals(1, members());
+		assertEquals(31, one.eGet(M.personAge));
+		assertSame(one, one.eGet(M.personBuddy), "what referred to the other refers to the one kept");
+		assertTrue(actions.saveDocument());
+		assertFalse(document.isDirty());
+	}
+
+	@Test
 	void anotherFailedSaveIsStillShown() throws Exception {
 		shareAnn();
 		add("Ann", "Lee", 31);
