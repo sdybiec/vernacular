@@ -15,6 +15,9 @@ this page lists what Vernacular applications need from it.
 - A server that can't be reached fails with EDOC-601; a connection lost while a document is open with
   EDOC-602, and the user's uncommitted changes stay open.
 
+- Opening a model loads all of it, so the client needs memory for the whole model. A library of 33,900
+  objects sends about 5 MB.
+
 ## Repository setup
 
 What the repository keeps decides what users can do:
