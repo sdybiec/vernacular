@@ -16,7 +16,9 @@
  */
 import { EAttribute, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import type { Corner, Decoration } from "./decorators.ts";
-import type { Conflict, KeyConflict, KeyResolution, Resolution, VernacularDocument } from "./document.ts";
+import type {
+  Conflict, KeyConflict, KeyDifference, KeyResolution, KeyValues, Resolution, VernacularDocument,
+} from "./document.ts";
 import { PASSWORD_MASK } from "./label.ts";
 import { isEObject } from "./path.ts";
 
@@ -195,20 +197,41 @@ export interface KeyConflictRow {
   readonly features: readonly ConflictFeatureRow[];
 }
 
+/** Something the objects of a duplicate differ in when they are combined. */
+export interface KeyValueRow {
+  readonly difference: KeyDifference;
+  /** The feature's name, with the key for an entry of a map. */
+  readonly name: string;
+  /** My objects' values. */
+  readonly mine: string;
+  /** The value of the one of theirs that is kept. */
+  readonly theirs: string;
+  /** Whether there is nothing to choose, because the value kept can't be changed; the others are lost. */
+  readonly readOnly: boolean;
+}
+
 /** Between the values of several objects that are all mine, or all theirs. */
 const BETWEEN = " / ";
 
 /**
  * What the duplicate keys dialog shows and what the user chose, as the desktop's KeyConflictChoices: each key that several
  * objects share, the list they are in, what differs between mine and theirs, and whether to keep all of them, mine or
- * theirs. Nothing is chosen to begin with, since equal keys don't prove that two objects are the same thing; one left
- * undecided stays.
+ * theirs, or to combine them, with whose value to take where they differ. Nothing is chosen to begin with, since equal
+ * keys don't prove that two objects are the same thing; one left undecided stays.
  */
 export class KeyConflictChoices {
   readonly rows: readonly KeyConflictRow[];
   readonly #choices = new Map<KeyConflict, KeyResolution>();
+  readonly #model: VernacularDocument;
+  readonly #differences: (conflict: KeyConflict) => readonly KeyDifference[];
+  readonly #values = new Map<KeyConflict, readonly KeyValueRow[]>();
+  readonly #taken = new Map<KeyDifference, EObject>();
 
-  constructor(model: VernacularDocument, conflicts: readonly KeyConflict[]) {
+  /** @param differences what combining a duplicate has to ask, if not what the document says */
+  constructor(model: VernacularDocument, conflicts: readonly KeyConflict[],
+    differences = (conflict: KeyConflict): readonly KeyDifference[] => model.keyDifferences(conflict)) {
+    this.#model = model;
+    this.#differences = differences;
     const { presentation } = model;
     const labels = (objects: readonly EObject[]) => objects.map((each) => presentation.labelText(each)).join(BETWEEN);
     const texts = (objects: readonly EObject[], feature: EStructuralFeature) => objects.map((each) =>
@@ -236,14 +259,18 @@ export class KeyConflictChoices {
 
   /**
    * Whether a choice would work. Keeping all doesn't where the key policy rejects duplicates; keeping mine or theirs
-   * doesn't where all of the objects are mine, or where the one to keep is inside one that would be deleted.
+   * doesn't where all of the objects are mine, or where the one to keep is inside one that would be deleted. Combining
+   * doesn't there either, nor in a list that only refers to its objects.
    */
   canChoose({ conflict }: KeyConflictRow, resolution: KeyResolution): boolean {
     if (resolution === "KEEP_ALL") {
       return !conflict.rejected;
     }
-    if (conflict.theirs.length === 0) {
+    if (resolution === "COMBINE" && !conflict.reference.containment) {
       return false;
+    }
+    if (conflict.theirs.length === 0) {
+      return resolution === "COMBINE" && !conflict.mine.slice(1).some((each) => contains(each, conflict.mine[0]));
     }
     const [kept, dropped] = resolution === "KEEP_MINE" ? [conflict.mine, conflict.theirs] : [conflict.theirs, conflict.mine];
     return !conflict.reference.containment || !dropped.some((each) => contains(each, kept[0]));
@@ -264,11 +291,96 @@ export class KeyConflictChoices {
     this.#choices.set(row.conflict, resolution);
   }
 
+  /**
+   * What the objects of a duplicate differ in when they are combined. What only one of them has isn't here: it is kept
+   * without asking.
+   */
+  values(row: KeyConflictRow): readonly KeyValueRow[] {
+    let rows = this.#values.get(row.conflict);
+    if (rows === undefined) {
+      const { mine, theirs } = row.conflict;
+      rows = this.#differences(row.conflict).map((difference) => {
+        const text = (object: EObject) => this.#text(object, difference);
+        const name = this.#model.presentation.nameOf(difference.feature);
+        return {
+          difference,
+          name: difference.key === null ? name : `${name} ${difference.key}`,
+          mine: mine.map(text).join(BETWEEN),
+          theirs: theirs.length === 0 ? "" : text(theirs[0]),
+          readOnly: difference.readOnly,
+        };
+      });
+      this.#values.set(row.conflict, rows);
+    }
+    return rows;
+  }
+
+  #text(object: EObject, { feature, key }: KeyDifference): string {
+    if (!has(object, feature)) {
+      return "";
+    }
+    const value = valueOf(object, feature);
+    if (key === null) {
+      return conflictText(this.#model, feature, value);
+    }
+    const entry = (value as readonly EObject[]).find((each) => each.eGet("key") === key);
+    return entry === undefined ? conflictText(this.#model, feature, null)
+      : conflictText(this.#model, entry.eClass().getEStructuralFeature("value")!, entry.eGet("value") ?? null);
+  }
+
+  /** The object whose value the user takes, or null while that is undecided. */
+  taken(value: KeyValueRow): EObject | null {
+    return this.#taken.get(value.difference) ?? null;
+  }
+
+  /** Whether an object has a value of its own to take. */
+  canTake(value: KeyValueRow, object: EObject): boolean {
+    return !value.readOnly && value.difference.elements.includes(object);
+  }
+
+  /**
+   * Takes an object's value when the duplicate is combined; null leaves it undecided.
+   * @throws Error where {@link canTake} says no
+   */
+  take(value: KeyValueRow, object: EObject | null): void {
+    if (object === null) {
+      this.#taken.delete(value.difference);
+      return;
+    }
+    if (!this.canTake(value, object)) {
+      throw new Error(`There is no ${value.name} to take from that object.`);
+    }
+    this.#taken.set(value.difference, object);
+  }
+
+  /** The objects that have a value the user can take, mine first. */
+  sources(row: KeyConflictRow): readonly EObject[] {
+    return [...row.conflict.mine, ...row.conflict.theirs]
+      .filter((object) => this.values(row).some((value) => this.canTake(value, object)));
+  }
+
+  /** Whose an object is: "Mine" or "Theirs", my objects numbered where there are several. */
+  whose({ conflict: { mine } }: KeyConflictRow, object: EObject): string {
+    // Of several of theirs only the first is combined, so there is no other to tell it from.
+    return !mine.includes(object) ? "Theirs" : mine.length > 1 ? `Mine ${mine.indexOf(object) + 1}` : "Mine";
+  }
+
+  /** Whether a duplicate is to be combined and a value is still to be chosen. */
+  isIncomplete(row: KeyConflictRow): boolean {
+    return this.choice(row) === "COMBINE" && this.values(row).some((value) => !value.readOnly && this.taken(value) === null);
+  }
+
+  /** Whether there is a choice to apply, and none lacks a value. */
+  get canResolve(): boolean {
+    return this.#choices.size > 0 && !this.rows.some((row) => this.isIncomplete(row));
+  }
+
   /** What each choice would do to a duplicate, and why one can't be made. */
   note(row: KeyConflictRow): string {
     const { conflict } = row;
     const mine = this.canChoose(row, "KEEP_MINE");
     const theirs = this.canChoose(row, "KEEP_THEIRS");
+    const combined = this.canChoose(row, "COMBINE");
     const notes: string[] = [];
     if (conflict.theirs.length === 0) {
       notes.push("All of them are yours.");
@@ -281,7 +393,14 @@ export class KeyConflictChoices {
       notes.push(conflict.reference.containment
         ? `Keeping ${keep} deletes the others with everything in them. References to them will point to the one kept.`
         : `Keeping ${keep} takes the others out of this list. They stay in the document.`);
-    } else {
+    }
+    if (combined) {
+      notes.push(conflict.theirs.length === 0
+        ? "Combining makes one of them: the first gets what only the others have, and the others are deleted."
+        : "Combining makes one of them: theirs gets what only yours has, and yours is deleted.");
+      notes.push("Where they differ, you choose whose value to take.");
+    }
+    if (!mine && !theirs && !combined) {
       notes.push(conflict.rejected ? "Cancel, and give one of them another key."
         : "Keep them all, or cancel and give one of them another key.");
     }
@@ -298,6 +417,43 @@ export class KeyConflictChoices {
   choices(): ReadonlyMap<KeyConflict, KeyResolution> {
     return new Map(this.#choices);
   }
+
+  /** The values taken for the duplicates to combine, to hand to the document's `resolveKeys`. */
+  takenValues(): ReadonlyMap<KeyConflict, KeyValues> {
+    return new Map(this.rows.filter((row) => this.choice(row) === "COMBINE").map((row) => [row.conflict,
+      new Map(this.values(row).map((value) => [value.difference, this.taken(value)] as const)
+        .filter((each): each is readonly [KeyDifference, EObject] => each[1] !== null))]));
+  }
+}
+
+/**
+ * Asks about a document's duplicate keys and does as the user chose, as the desktop's DuplicateKeys. Combining two objects
+ * can bring together two inside them that share a key; those are asked about next. What the user leaves undecided isn't
+ * asked about again.
+ * @param ask fills in the choices; false if the user cancels
+ * @returns whether anything was decided
+ */
+export async function decideKeys(model: VernacularDocument, ask: (choices: KeyConflictChoices) => Promise<boolean>): Promise<boolean> {
+  const asked: KeyConflict[] = [];
+  for (let decided = false; ; decided = true) {
+    const conflicts = model.keyConflicts().filter((each) => !asked.some((other) => isSameDuplicate(each, other)));
+    if (conflicts.length === 0) {
+      return decided;
+    }
+    asked.push(...conflicts);
+    const choices = new KeyConflictChoices(model, conflicts);
+    if (!await ask(choices)) {
+      return decided;
+    }
+    model.resolveKeys(choices.choices(), choices.takenValues());
+  }
+}
+
+/** Whether two answers of `keyConflicts` are about the same objects sharing a key. */
+function isSameDuplicate(one: KeyConflict, other: KeyConflict): boolean {
+  const same = (a: readonly EObject[], b: readonly EObject[]) => a.length === b.length && a.every((each, i) => each === b[i]);
+  return one.reference === other.reference && one.owner === other.owner && same(one.mine, other.mine)
+    && same(one.theirs, other.theirs);
 }
 
 function has(object: EObject, feature: EStructuralFeature): boolean {

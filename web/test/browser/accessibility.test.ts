@@ -230,4 +230,7 @@ test("the dialogs of conflicts, duplicate keys and Checkout", async () => {
   await page.getByRole("dialog", { name: "Commit" }).getByRole("button", { name: "Commit" }).click();
   await page.getByRole("dialog", { name: "Duplicate Keys" }).waitFor();
   await check(page, "duplicate keys");
+  await page.getByRole("combobox", { name: "Keep for 9780141439587" }).selectOption("Combine");
+  await page.getByRole("combobox", { name: /^Take / }).first().waitFor();
+  await check(page, "combining duplicate keys");
 });

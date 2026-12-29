@@ -38,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
@@ -331,6 +332,61 @@ class LibrarianOfflineTest {
 		assertFalse(OfflineModels.isCommitNeeded(document));
 		((VellumDocument) other).update(signedIn(), null);
 		assertEquals(List.of("Dune"), books(other.getRoot()).stream().map(b -> b.eGet(title())).toList(), "Dana has Sam's");
+	}
+
+	/** Dana knows the pages and Sam the category; each has a title of their own. */
+	@Test
+	void combinesTheBookThatTwoLibrariansAdd() throws Exception {
+		start();
+		URI uri = URI.createURI("vellum://localhost:" + port + "/both/both");
+		other = theirs.create(uri, EcoreUtil.create(Library.LIBRARY), signedIn(), null);
+		ok(OfflineModels.checkout(document, uri));
+		settle();
+		EStructuralFeature pages = Library.BOOK.getEStructuralFeature("pages");
+		EStructuralFeature category = Library.BOOK.getEStructuralFeature("category");
+		Object science = ((EEnum) category.getEType()).getEEnumLiteral("Science").getInstance();
+		add(other.getEditingDomain(), other.getRoot(), "Dune (Dana's)", "978 0441013593");
+		other.getCommandStack().execute(
+				SetCommand.create(other.getEditingDomain(), books(other.getRoot()).get(0), pages, 612));
+		((VellumDocument) other).commit(signedIn(), null);
+		add(document.getEditingDomain(), document.getRoot(), "Dune", "978  0441013593");
+		EObject dune = books(document.getRoot()).get(0);
+		document.getEditingDomain().getCommandStack().execute(
+				SetCommand.create(document.getEditingDomain(), dune, category, science));
+		ok(document.save());
+
+		OfflineActions offline = OfflineActions.of(document);
+		List<String> asked = new ArrayList<>();
+		offline.setConflictResolver(new ConflictResolver() {
+			@Override
+			public ConflictChoices.Outcome resolve(Shell shell, ConflictChoices choices, String documentName) {
+				throw new AssertionError("no object was changed twice");
+			}
+
+			@Override
+			public boolean resolveKeys(Shell shell, KeyConflictChoices choices, String documentName) {
+				KeyConflictChoices.Row row = choices.getRows().get(0);
+				choices.choose(row, Resolution.COMBINE);
+				for (KeyConflictChoices.Value value : choices.getValues(row)) {
+					asked.add(value.name() + ": " + value.mine() + " or " + value.theirs());
+					choices.take(row, value, dune);
+				}
+				return choices.canResolve();
+			}
+		});
+		offline.getSyncAction().run();
+		settle();
+
+		assertEquals(List.of("Title: Dune or Dune (Dana's)"), asked);
+		offline.getCommitAction().run();
+		settle();
+		assertFalse(OfflineModels.isCommitNeeded(document));
+		((VellumDocument) other).update(signedIn(), null);
+		assertEquals(1, books(other.getRoot()).size());
+		EObject one = books(other.getRoot()).get(0);
+		assertEquals("Dune", one.eGet(title()));
+		assertEquals(612, one.eGet(pages));
+		assertEquals("Science", String.valueOf(one.eGet(category)), "Dana's book has what each of them knew");
 	}
 
 	private static void add(EditingDomain domain, EObject library, String title, String isbn) {

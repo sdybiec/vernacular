@@ -11,14 +11,15 @@
 // and other users' changes come in as one batch.
 import assert from "node:assert/strict";
 import { after, before, test } from "node:test";
-import { create, type EObject, type EPackage } from "@emf-sapwood/core";
+import { create, type EList, type EObject, type EPackage } from "@emf-sapwood/core";
 import { AddCommand, RemoveCommand } from "@emf-sapwood/edit";
 import { EDocumentException } from "@humanfactor/bindery-web";
 import { Behavior } from "../src/behavior.ts";
-import { type Customizations, type DocumentChange, VernacularDocument } from "../src/document.ts";
+import { type Customizations, type DocumentChange, type KeyDifference, VernacularDocument } from "../src/document.ts";
 import { FileSettings, loadVernacularFiles } from "../src/file.ts";
+import { loadEcore } from "../src/metamodels.ts";
 import {
-  ConflictChoices, conflictText, decorationsOf, KeyConflictChoices, setOfflineIcons, stateDecorations,
+  ConflictChoices, conflictText, decideKeys, decorationsOf, KeyConflictChoices, setOfflineIcons, stateDecorations,
 } from "../src/offline.ts";
 import { company } from "./company.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
@@ -264,7 +265,8 @@ test("objects that share a business key after an Update are listed, and nothing 
   assert.equal(choices.choice(row), null);
   assert.equal(choices.choices().size, 0);
   assert.equal(choices.note(row), "Keeping Mine or Theirs deletes the others with everything in them. "
-    + "References to them will point to the one kept.");
+    + "References to them will point to the one kept. Combining makes one of them: theirs gets what only yours has, and "
+    + "yours is deleted. Where they differ, you choose whose value to take.");
   await assert.rejects(bob.commit("Bob's book"), (e) => e instanceof EDocumentException && e.code === "EDOC-708");
 
   choices.choose(row, "KEEP_THEIRS");
@@ -296,7 +298,7 @@ test("all of the objects can be kept, unless the application's key settings reje
   assert.match(choices.note(row), /^They can't be committed with the same key\. Keeping Mine or Theirs/);
 });
 
-test("objects that are all mine can only be kept, or given another key", async () => {
+test("objects that are all mine can be kept or combined, or given another key", async () => {
   const { bob } = await setUp();
   addBook(bob, "One", "1");
   addBook(bob, "Two", "1");
@@ -304,9 +306,114 @@ test("objects that are all mine can only be kept, or given another key", async (
   const choices = new KeyConflictChoices(bob, bob.keyConflicts());
   const [row] = choices.rows;
   assert.deepEqual([row.mine, row.theirs], ["One / Two", ""]);
-  assert.deepEqual((["KEEP_ALL", "KEEP_MINE", "KEEP_THEIRS"] as const).map((each) => choices.canChoose(row, each)),
-    [true, false, false]);
-  assert.equal(choices.note(row), "All of them are yours. Keep them all, or cancel and give one of them another key.");
+  assert.deepEqual((["KEEP_ALL", "KEEP_MINE", "KEEP_THEIRS", "COMBINE"] as const).map((each) => choices.canChoose(row, each)),
+    [true, false, false, true]);
+  assert.equal(choices.note(row), "All of them are yours. Combining makes one of them: the first gets what only the others "
+    + "have, and the others are deleted. Where they differ, you choose whose value to take.");
+  choices.choose(row, "COMBINE");
+  const [title] = choices.values(row);
+  assert.deepEqual([title.name, title.mine, title.theirs], ["Title", "One / Two", ""]);
+  assert.deepEqual(choices.sources(row).map((each) => choices.whose(row, each)), ["Mine 1", "Mine 2"]);
+  choices.take(title, row.conflict.mine[1]);
+  bob.resolveKeys(choices.choices(), choices.takenValues());
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")), ["Emma", "Two"]);
+});
+
+test("combining gives theirs what only mine has, and asks whose value to take where they differ", async () => {
+  const { ana, bob, mine } = await sameIsbn();
+  const book = mine.eClass();
+  bob.set(mine, book.getEStructuralFeature("pages")!, 249);
+  const choices = new KeyConflictChoices(bob, bob.keyConflicts());
+  const [row] = choices.rows;
+  const theirs = row.conflict.theirs[0];
+  assert.equal(choices.canResolve, false, "nothing is chosen");
+  assert.ok(row.features.some((each) => each.feature.name === "pages"));
+  assert.deepEqual(choices.values(row).map((each) => [each.name, each.mine, each.theirs, each.readOnly]),
+    [["Title", "Persuasion (Bob's)", "Persuasion", false]], "neither the pages only mine has nor the key is asked about");
+  choices.choose(row, "COMBINE");
+  assert.equal(choices.isIncomplete(row), true);
+  assert.equal(choices.canResolve, false);
+  assert.throws(() => bob.resolveKeys(choices.choices(), choices.takenValues()), RangeError);
+  assert.equal(books(bob).length, 3, "nothing changed");
+  const [title] = choices.values(row);
+  assert.throws(() => choices.take(title, bob.root), /no Title to take/);
+  choices.take(title, mine);
+  assert.equal(choices.taken(title), mine);
+  assert.equal(choices.canResolve, true);
+
+  bob.resolveKeys(choices.choices(), choices.takenValues());
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")), ["Emma", "Persuasion (Bob's)"]);
+  assert.equal(books(bob)[1], theirs, "theirs is kept");
+  assert.deepEqual([theirs.eGet("pages"), theirs.eGet("isbn")], [249, "978-X"]);
+  bob.undo();
+  assert.equal(books(bob).length, 3, "one undoable command");
+  bob.redo();
+  await bob.commit("One Persuasion");
+  await ana.update();
+  assert.equal(books(ana).length, 2);
+  assert.deepEqual([books(ana)[1].eGet("title"), books(ana)[1].eGet("pages")], ["Persuasion (Bob's)", 249]);
+});
+
+test("a map's entries are taken by key, and what can't be changed is only shown", async () => {
+  const { bob } = await sameIsbn();
+  const [conflict] = bob.keyConflicts();
+  const text = 'xsi:type="ecore:EAttribute" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"';
+  const [notes] = await loadEcore([{ uri: "mem:/notes.ecore", contents: `<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="notes" nsURI="http://test/notes" nsPrefix="notes">
+  <eClassifiers xsi:type="ecore:EClass" name="Note">
+    <eStructuralFeatures xsi:type="ecore:EReference" name="details" upperBound="-1" eType="#//Detail" containment="true"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Detail" instanceClassName="java.util.Map$Entry">
+    <eStructuralFeatures name="key" ${text}/>
+    <eStructuralFeatures name="value" ${text}/>
+  </eClassifiers>
+</ecore:EPackage>` }]);
+  const feature = eClass(notes, "Note").getEStructuralFeature("details")!;
+  const note = (color: string) => {
+    const made = create(eClass(notes, "Note"));
+    const entry = create(eClass(notes, "Detail"));
+    entry.eSet("key", "color");
+    entry.eSet("value", color);
+    (made.eGet(feature) as EList<EObject>).add(entry);
+    return made;
+  };
+  const [mine, theirs] = [note("red"), note("blue")];
+  const difference = (key: string, readOnly: boolean): KeyDifference =>
+    ({ feature, key, elements: [theirs, mine], readOnly, isAbout: () => false });
+  const choices = new KeyConflictChoices(bob, [{ ...conflict, mine: [mine], theirs: [theirs] }],
+    () => [difference("color", false), difference("size", true)]);
+  const [row] = choices.rows;
+  choices.choose(row, "COMBINE");
+  const [color, size] = choices.values(row);
+  assert.deepEqual([color.name, color.mine, color.theirs], ["Details color", "red", "blue"]);
+  assert.deepEqual([size.mine, size.readOnly, choices.canTake(size, mine)], ["(none)", true, false]);
+  choices.take(color, mine);
+  assert.equal(choices.isIncomplete(row), false, "what can't be changed isn't waited for");
+});
+
+test("combining asks next about the duplicates it brings together", async () => {
+  const m = await company({ departments: { key: "name", "key.onDuplicate": "conflict" },
+    employees: { "key.onDuplicate": "conflict" } });
+  const uri = `vellum://${SERVER}/staff/staff`;
+  const engines = new Browser(new Map([[SERVER, newServer()]]), "ana").engines(m.ePackage.nsURI!);
+  const ana = await VernacularDocument.create(engines, uri, m.company());
+  for (const department of [m.department("Sales", m.employee("Ann", "Lee")), m.department("Sales", m.employee("Ann", "Lee")),
+    m.department("IT"), m.department("IT")]) {
+    ana.document.commandStack.execute(new AddCommand(ana.document.editingDomain, ana.root,
+      m.reference("Company", "departments"), [department]));
+  }
+  await assert.rejects(ana.commit("Departments"), (e) => e instanceof EDocumentException && e.code === "EDOC-708");
+  const asked: string[][] = [];
+  assert.equal(await decideKeys(ana, async (choices) => {
+    asked.push(choices.rows.map((each) => each.key));
+    choices.choose(choices.rows[0], "COMBINE");
+    return true;
+  }), true);
+  assert.deepEqual(asked, [["Sales", "IT"], ["Ann, Lee"]], "IT, left undecided, isn't asked about again");
+  const departments = m.list(ana.root, "departments");
+  assert.deepEqual([departments.size, m.list(departments.get(0), "employees").size], [3, 1]);
+  assert.equal(await decideKeys(ana, async () => false), false, "cancelled");
 });
 
 test("a list with eKeys whose policy only warns is merged without asking", async () => {
