@@ -3083,6 +3083,9 @@ diagrams and the workbench.
 - **Choosing.** Preferences offer Light, Dark and the system's setting. Generated applications include what this needs.
   The choice is Eclipse's own, kept where its Appearance page keeps it, so the theme is in place before the first window opens. It is offered only
   where an application has Eclipse's themes and starts with one. On Linux, SWT learns whether the system is dark only as it starts.
+  Built into the generator: the product it writes starts in Eclipse's light theme, and so do Librarian's and Athenaeum's, which had no product before.
+  `app.ui` requires the bundle with the themes, so an application written by hand needs only the product property. CI starts the generated application in
+  both themes.
 
 **Accessibility.** There is no axe for SWT, so the tests do what they can:
 
@@ -3102,6 +3105,7 @@ diagrams and the workbench.
 - **Contrast** is measured for the named colors in both themes.
 - **What needs a person.** The tests run on Linux only. The user guide gets the steps to try with NVDA, VoiceOver and Orca, and for looking at the dark theme
   on Windows and macOS, and says which haven't been tried.
+  Built into its [accessibility page](guide/accessibility.md#what-to-try-with-a-screen-reader). So far none has been tried.
 
 ### Stage 44: branches of Vellum documents
 

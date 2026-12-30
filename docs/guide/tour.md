@@ -101,7 +101,7 @@ A Brief History of Time,,256,Science,Stephen Hawking
 
 **Preferences.** In Window > Preferences (Edit > Preferences in the browser), turn off Mark books
 without an author. The decorator changes at once and the setting is kept between sessions; it
-changes no books and doesn't turn off the warning before saving books without an author. In the browser, **Theme**
+changes no books and doesn't turn off the warning before saving books without an author. **Theme**
 chooses between light, dark and the system's setting.
 
 ## Next

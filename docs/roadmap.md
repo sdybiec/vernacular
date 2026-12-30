@@ -685,7 +685,7 @@ Goal: desktop applications that follow the dark theme and can be used without a 
 | ✅ | Diagram colors for the dark theme, on both platforms, and the preference |
 | ✅ | Names for every control, checked in the tests |
 | ✅ | Everything by keyboard, with Move To and Move Node |
-| ⬜ | Generated applications, both examples, and the steps that need a person |
+| ✅ | Generated applications, both examples, and the steps that need a person |
 
 ## Stage 44: Branches of Vellum documents
 

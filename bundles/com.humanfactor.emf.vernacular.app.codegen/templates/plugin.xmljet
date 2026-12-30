@@ -14,7 +14,11 @@
    <extension id="product" point="org.eclipse.core.runtime.products">
       <product
             application="<%=ApplicationNames.applicationId(genModel)%>"
-            name="<%=name%>"/>
+            name="<%=name%>">
+         <property
+               name="cssTheme"
+               value="org.eclipse.e4.ui.css.theme.e4_default"/>
+      </product>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective

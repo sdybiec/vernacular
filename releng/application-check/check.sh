@@ -32,21 +32,45 @@ sed "s|$placeholder|file:$repository|" "$root/docs/vernacular.target" > "$check/
 
 mvn -B -ntp -f "$check/pom.xml" clean verify
 
-# Start the product and expect it to keep running without logging errors. A missing bundle or a
-# failing application either stops it or logs an error (with a dialog that keeps it open).
-product="$check/product/target/products/librarian.app.product/linux/gtk/x86_64"
-log="$check/product/target/run.log"
-set +e
-timeout 45 "$product/eclipse" -nosplash -consoleLog -data "$check/product/target/workspace" > "$log" 2>&1
-status=$?
-set -e
-# Errors in the log.
-errors=$(awk '/^!ENTRY / { error = ($3 == 4); next }
-	/^!MESSAGE / && error { print }
-	{ error = 0 }' "$log")
-if [ "$status" -ne 124 ] || [ -n "$errors" ] || grep -q "could not be found" "$log"; then
-	echo "The application failed (exit $status, 124 means it kept running):" >&2
-	cat "$log" >&2
+# Start the product, in the light theme and as a user who chose the dark one, and expect it to keep
+# running without logging errors. A missing bundle or a failing application either stops it or logs
+# an error (with a dialog that keeps it open).
+target="$check/product/target"
+product="$target/products/librarian.app.product/linux/gtk/x86_64"
+if ! compgen -G "$product/plugins/org.eclipse.ui.themes_*" > /dev/null; then
+	echo "The product has no themes" >&2
 	exit 1
 fi
-echo "The generated application built against $repository, and ran for 45 seconds without errors."
+chosen="$target/dark/.metadata/.plugins/org.eclipse.core.runtime/.settings"
+mkdir -p "$chosen"
+printf 'eclipse.preferences.version=1\nthemeid=org.eclipse.e4.ui.css.theme.e4_dark\n' \
+	> "$chosen/org.eclipse.e4.ui.css.swt.theme.prefs"
+
+start() { # <theme, naming its workspace, configuration and log>
+	local log="$target/$1.log" status errors
+	set +e
+	timeout 45 "$product/eclipse" -nosplash -consoleLog -data "$target/$1" \
+		-configuration "$target/$1-configuration" > "$log" 2>&1
+	status=$?
+	set -e
+	# Errors in the log.
+	errors=$(awk '/^!ENTRY / { error = ($3 == 4); next }
+		/^!MESSAGE / && error { print }
+		{ error = 0 }' "$log")
+	if [ "$status" -ne 124 ] || [ -n "$errors" ] || grep -q "could not be found" "$log"; then
+		echo "The application failed in the $1 theme (exit $status, 124 means it kept running):" >&2
+		cat "$log" >&2
+		return 1
+	fi
+}
+start light &
+light=$!
+start dark &
+dark=$!
+failed=0
+wait "$light" || failed=1
+wait "$dark" || failed=1
+if [ "$failed" -ne 0 ]; then
+	exit 1
+fi
+echo "The generated application built against $repository, and ran for 45 seconds in each theme without errors."

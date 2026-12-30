@@ -26,7 +26,7 @@ a product, a perspective and a navigator, with a starter Vernacular model file i
 
 ## 4. Run it
 
-Launch an Eclipse Application with the generated application. The window has the navigator, the
+Launch an Eclipse Application with the generated product, `<model plug-in>.app.product`. The window has the navigator, the
 Problems, Properties and Form views, and File > New, Open, Save and Close.
 
 ## 5. Make it speak the users' language

@@ -56,12 +56,13 @@ jobs:
           distribution: temurin
           java-version: '21'
       # As in build.yml: a cache of this job's own, and Maven offline after an exact hit.
+      # This job resolves only what the bundles require, so a new dependency in a manifest needs a new cache.
       - name: Cache what Maven and Tycho download
         id: maven-cache
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-docs-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/.mvn/*') }}
+          key: maven-${{ runner.os }}-docs-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/**/MANIFEST.MF', 'vernacular/**/build.properties', 'vernacular/**/feature.xml', 'vernacular/.mvn/*') }}
           restore-keys: maven-${{ runner.os }}-docs-
       - name: Run Maven offline after an exact cache hit
         run: |

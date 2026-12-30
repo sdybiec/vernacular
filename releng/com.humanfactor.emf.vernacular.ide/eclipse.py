@@ -240,7 +240,7 @@ def bundles_attributes(transactional: bool) -> list[str]:
             f'    <setAttribute key="selected_workspace_bundles"><setEntry value="{TRANSACTION}@4:true"/></setAttribute>']
 
 
-def common_attributes(name: str, data: str) -> list[str]:
+def common_attributes(name: str, data: str, product: bool = False) -> list[str]:
     return [
         attribute("boolean", "askclear", False),
         attribute("boolean", "automaticValidate", True),
@@ -256,7 +256,7 @@ def common_attributes(name: str, data: str) -> list[str]:
         attribute("boolean", "useCustomFeatures", False),
         attribute("boolean", "useDefaultConfig", True),
         attribute("boolean", "useDefaultConfigArea", True),
-        attribute("boolean", "useProduct", False),
+        attribute("boolean", "useProduct", product),
     ]
 
 
@@ -305,8 +305,8 @@ def test_settings(module: Path) -> dict[str, str]:
 
 
 def application_launch(bundle: str) -> str:
-    attributes = common_attributes(APPLICATIONS[bundle], "runtime") + bundles_attributes(False) + [
-        attribute("string", "application", f"{bundle}.application"),
+    attributes = common_attributes(APPLICATIONS[bundle], "runtime", True) + bundles_attributes(False) + [
+        attribute("string", "product", f"{bundle}.product"),
         attribute("boolean", "clearws", False),
         attribute("string", "org.eclipse.jdt.launching.VM_ARGUMENTS", ""),
     ]

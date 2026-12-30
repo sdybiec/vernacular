@@ -9,7 +9,11 @@
    <extension id="product" point="org.eclipse.core.runtime.products">
       <product
             application="snapshot.library.app.application"
-            name="Library"/>
+            name="Library">
+         <property
+               name="cssTheme"
+               value="org.eclipse.e4.ui.css.theme.e4_default"/>
+      </product>
    </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective

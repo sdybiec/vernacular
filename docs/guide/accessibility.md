@@ -63,12 +63,17 @@ Everything can be done without a pointer:
 - **A table's columns.** **Column** in a cell's menu sorts by its column, moves it left or right, and makes it wider or narrower.
 - **Conflicts.** **Keep Mine** and **Keep Theirs** choose for the objects selected in the list.
 
-A test does this in Librarian on every change. **No one has tried the desktop with a screen reader yet**, and the tests run on Linux only.
+A test does this in Librarian on every change. **No one has tried the desktop with a screen reader yet**, and the tests run on Linux only. The steps to try are
+[below](#on-the-desktop-with-a-screen-reader).
 
 ## What to try with a screen reader
 
-A tool can't tell whether what a screen reader says makes sense. **None of these steps has been tried yet**, with either
-screen reader. They use [Librarian on this site](../developers/librarian.md#try-it-in-your-browser). Try them with NVDA on Windows, in Firefox or
+A tool can't tell whether what a screen reader says makes sense. **None of the steps below has been tried yet**, in the browser or on
+the desktop, with any screen reader.
+
+### In the browser with a screen reader
+
+These steps use [Librarian on this site](../developers/librarian.md#try-it-in-your-browser). Try them with NVDA on Windows, in Firefox or
 Chrome, and with VoiceOver on a Mac, in Safari.
 
 | Step | What you should hear |
@@ -84,5 +89,41 @@ Chrome, and with VoiceOver on a Mac, in Safari.
 | Choose **New Book** from a letter's menu, and finish | The dialog's name, each field's label, and where the focus goes afterwards |
 | Open the diagram and move through it | Each node's name and what it is connected to; each line's two ends |
 
-If something is missing, unclear or said twice, [open an issue](https://github.com/sdybiec/vernacular/issues) with the step, the
-screen reader and the browser.
+### On the desktop with a screen reader
+
+These steps use Librarian, started from Eclipse with `Librarian.launch` ([Working in Eclipse](../contributing/eclipse.md)). Start the screen
+reader first. Try them with NVDA on Windows, VoiceOver on a Mac, and Orca on Linux.
+
+First choose File > New, and add a writer and two books.
+
+| Step | What you should hear |
+|---|---|
+| Open the **Edit** menu and move through it | Each item, its shortcut, and which ones are unavailable |
+| Go to the navigator, change to **Holdings**, expand a letter | The tab's name; each row's name, and whether it is expanded |
+| Select a book and go to the **Form** view | Each field's name, then its value |
+| Give a book a second book's ISBN | The warning, along with the field |
+| Choose **Open in Table**, move across a book's cells, press Enter on one | The column's name with each value, then the editor and its value |
+| Go to the **Model Problems** view | Each problem's description, and the object it is about |
+| Choose **Move To...** for a book, then a writer in **People** | The request to choose a place, then the choices there |
+| Choose **New Book** from a letter's menu, and finish | The dialog's name, each field's name, and where the focus goes afterwards |
+| Choose Window > Open Diagram, and move through it | Each node's name and what it is connected to; each line's two ends |
+| Go to the diagram's palette and pick a tool | Each tool's name, and the one picked |
+
+## What to look at in the dark theme
+
+The tests measure the contrast of Vernacular's own colors in both themes, on Linux. **No one has looked at the dark theme on Windows or macOS
+yet.** In Librarian there:
+
+| Step | What you should see |
+|---|---|
+| In Window > Preferences, on Librarian's page, set **Theme** to **Dark** and apply | Every open view, toolbar and menu turns dark, with nothing left white |
+| Open the form, a table, the New Book wizard and a confirmation, such as deleting a book | Text, field borders, check boxes and the selected row can be told apart |
+| Leave a book without an author, and give another a wrong ISBN | The marks on icons, and the errors in the form and Model Problems, can be read |
+| Open the diagram and pick a tool in its palette | The nodes, their text, the lines and the picked tool can be read |
+| Set **Theme** to **System**, then change the system between light and dark | The application changes with it, without a restart |
+| Quit and start again with **Dark** chosen | The window is dark from the start |
+
+## Reporting a problem
+
+If something is missing, unclear, said twice or can't be read, [open an issue](https://github.com/sdybiec/vernacular/issues) with the step, the
+system, and the screen reader or browser you used. If a step works, that is worth reporting too, since no one has tried it.
