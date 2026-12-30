@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.eclipse.draw2d.ColorConstants;
 import org.eclipse.draw2d.geometry.Point;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
@@ -27,6 +28,8 @@ import org.eclipse.swt.graphics.RGB;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
+import com.humanfactor.emf.vernacular.edit.diagram.Style;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 
 /**
  * What a diagram shows: the diagram's content now, where its top-level
@@ -86,8 +89,49 @@ final class DiagramModel {
 				: null;
 	}
 
+	/**
+	 * Whether the diagram is dark now: the theme is, and the diagram's own colors
+	 * all have a value for it.
+	 */
+	boolean isDark() {
+		Color canvas = ModelColors.get(ModelColors.DIAGRAM_BACKGROUND);
+		return canvas != null && isDark(canvas) && diagram.isForDarkTheme();
+	}
+
+	private static boolean isDark(Color color) {
+		return color.getRed() * 299 + color.getGreen() * 587 + color.getBlue() * 114 < 128_000;
+	}
+
+	/**
+	 * One of a diagram's {@link ModelColors}: the theme's, or the one here for a
+	 * diagram that stays light in a dark theme.
+	 */
+	Color color(String name) {
+		Color canvas = ModelColors.get(ModelColors.DIAGRAM_BACKGROUND);
+		Color color = ModelColors.get(name);
+		if (color != null && canvas != null && isDark(canvas) == isDark()) {
+			return color;
+		}
+		return switch (name) {
+		case ModelColors.DIAGRAM_BACKGROUND, ModelColors.DIAGRAM_NODE -> ColorConstants.white;
+		case ModelColors.DIAGRAM_TEXT -> ColorConstants.darkGray;
+		default -> ColorConstants.gray;
+		};
+	}
+
+	/** The color of a node's text and outline, or of a line: its own, or the named one. */
+	Color foreground(Style style, String name) {
+		return color(isDark() && style.darkForeground() != null ? style.darkForeground() : style.foreground(), color(name));
+	}
+
+	/** What fills a node: its own color, or the theme's. */
+	Color background(Style style) {
+		return color(isDark() && style.darkBackground() != null ? style.darkBackground() : style.background(),
+				color(ModelColors.DIAGRAM_NODE));
+	}
+
 	/** A color written #rrggbb, or the default when there is none. */
-	Color color(String hex, Color otherwise) {
+	private Color color(String hex, Color otherwise) {
 		if (hex == null) {
 			return otherwise;
 		}

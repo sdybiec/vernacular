@@ -70,7 +70,9 @@ public class StyleSettingsItemProvider
 			addConditionPropertyDescriptor(object);
 			addShapePropertyDescriptor(object);
 			addForegroundPropertyDescriptor(object);
+			addDarkForegroundPropertyDescriptor(object);
 			addBackgroundPropertyDescriptor(object);
+			addDarkBackgroundPropertyDescriptor(object);
 			addLineStylePropertyDescriptor(object);
 			addLineWidthPropertyDescriptor(object);
 		}
@@ -144,6 +146,28 @@ public class StyleSettingsItemProvider
 	}
 
 	/**
+	 * This adds a property descriptor for the Dark Foreground feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDarkForegroundPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_StyleSettings_darkForeground_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_StyleSettings_darkForeground_feature", "_UI_StyleSettings_type"),
+				 VernacularPackage.Literals.STYLE_SETTINGS__DARK_FOREGROUND,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
 	 * This adds a property descriptor for the Background feature.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -157,6 +181,28 @@ public class StyleSettingsItemProvider
 				 getString("_UI_StyleSettings_background_feature"),
 				 getString("_UI_PropertyDescriptor_description", "_UI_StyleSettings_background_feature", "_UI_StyleSettings_type"),
 				 VernacularPackage.Literals.STYLE_SETTINGS__BACKGROUND,
+				 true,
+				 false,
+				 false,
+				 ItemPropertyDescriptor.GENERIC_VALUE_IMAGE,
+				 null,
+				 null));
+	}
+
+	/**
+	 * This adds a property descriptor for the Dark Background feature.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected void addDarkBackgroundPropertyDescriptor(Object object) {
+		itemPropertyDescriptors.add
+			(createItemPropertyDescriptor
+				(((ComposeableAdapterFactory)adapterFactory).getRootAdapterFactory(),
+				 getResourceLocator(),
+				 getString("_UI_StyleSettings_darkBackground_feature"),
+				 getString("_UI_PropertyDescriptor_description", "_UI_StyleSettings_darkBackground_feature", "_UI_StyleSettings_type"),
+				 VernacularPackage.Literals.STYLE_SETTINGS__DARK_BACKGROUND,
 				 true,
 				 false,
 				 false,
@@ -250,7 +296,9 @@ public class StyleSettingsItemProvider
 			case VernacularPackage.STYLE_SETTINGS__CONDITION:
 			case VernacularPackage.STYLE_SETTINGS__SHAPE:
 			case VernacularPackage.STYLE_SETTINGS__FOREGROUND:
+			case VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND:
 			case VernacularPackage.STYLE_SETTINGS__BACKGROUND:
+			case VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND:
 			case VernacularPackage.STYLE_SETTINGS__LINE_STYLE:
 			case VernacularPackage.STYLE_SETTINGS__LINE_WIDTH:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), false, true));

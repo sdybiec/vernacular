@@ -43,6 +43,41 @@
             label="%color.error">
          <description>%color.error.description</description>
       </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.diagram.background"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:255,255,255;42,42,44"
+            label="%color.diagram.background">
+         <description>%color.diagram.background.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.diagram.node"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:255,255,255;58,58,60"
+            label="%color.diagram.node">
+         <description>%color.diagram.node.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.diagram.text"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:64,64,64;229,229,234"
+            label="%color.diagram.text">
+         <description>%color.diagram.text.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.diagram.line"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:128,128,128;161,161,166"
+            label="%color.diagram.line">
+         <description>%color.diagram.line.description</description>
+      </colorDefinition>
+      <colorDefinition
+            id="com.humanfactor.emf.vernacular.diagram.readonly"
+            categoryId="com.humanfactor.emf.vernacular.colors"
+            colorFactory="com.humanfactor.emf.vernacular.edit.ui.ThemeColorFactory:128,128,128;152,152,157"
+            label="%color.diagram.readonly">
+         <description>%color.diagram.readonly.description</description>
+      </colorDefinition>
    </extension>
    <extension point="org.eclipse.e4.ui.css.swt.theme">
       <stylesheet uri="css/light.css">

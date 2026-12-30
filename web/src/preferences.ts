@@ -10,6 +10,12 @@
 // declares them, values live in a store, and `<vn-preferences>` shows them on pages. `useLocalStorage` keeps the
 // values in the browser's local storage, so they stay between visits.
 
+/** The theme a user chose: `null` follows the system's setting. */
+export type Theme = "light" | "dark" | null;
+
+/** The name the chosen theme is kept under, which no preference can have. */
+const THEME = "vn-theme";
+
 /** The kinds of value a preference has, as the model file's `PreferenceKind`. */
 export type PreferenceKind = "boolean" | "string" | "integer" | "choice";
 
@@ -213,6 +219,7 @@ export class Preferences {
 
   readonly #declared = new Map<string, Preference>();
   readonly #listeners = new Set<(name: string) => void>();
+  readonly #themeListeners = new Set<() => void>();
   readonly #warned = new Set<string>();
   #store: PreferenceStore = memoryStore();
   #stopWatching: (() => void) | null = null;
@@ -355,16 +362,39 @@ export class Preferences {
     }
   }
 
+  /** The theme the user chose, which `<vn-app>` shows itself in; null, until they choose, follows the system's setting. */
+  get theme(): Theme {
+    const theme = this.#store.get(THEME);
+    return theme === "light" || theme === "dark" ? theme : null;
+  }
+
+  set theme(theme: Theme) {
+    if (theme !== this.theme) {
+      this.#store.put(THEME, theme);
+      this.#themeListeners.forEach((listener) => listener());
+    }
+  }
+
+  /** Calls `listener` whenever the theme chosen changes; returns a function that stops it. */
+  listenTheme(listener: () => void): () => void {
+    this.#themeListeners.add(listener);
+    return () => this.#themeListeners.delete(listener);
+  }
+
   /** Calls `listener` with a preference's name whenever its value changes; returns a function that stops it. */
   listen(listener: (name: string) => void): () => void {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
   }
 
-  /** Runs `change`, then tells listeners of every declared preference whose value it changed. */
+  /** Runs `change`, then tells listeners of every declared preference whose value it changed, and of the theme. */
   #changing(change: () => void): void {
     const before = new Map([...this.#declared.keys()].map((name) => [name, this.get(name)]));
+    const theme = this.theme;
     change();
+    if (theme !== this.theme) {
+      this.#themeListeners.forEach((listener) => listener());
+    }
     for (const [name, value] of before) {
       if (value !== this.get(name)) {
         this.#fire(name);

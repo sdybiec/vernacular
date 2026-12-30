@@ -80,6 +80,7 @@ import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.edit.ui.InitializingCreateChildAction;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 
 /**
  * One diagram of one object with its palette, for an editor such as
@@ -153,6 +154,7 @@ public class DiagramPane {
 		labels.addListener(labelListener);
 		control = new SashForm(parent, SWT.HORIZONTAL);
 		PaletteViewer paletteViewer = new PaletteViewer();
+		paletteViewer.setColorProvider(new PaletteColors());
 		paletteViewer.createControl(control);
 		viewer = new ScrollingGraphicalViewer();
 		viewer.createControl(control);
@@ -174,7 +176,19 @@ public class DiagramPane {
 		viewer.addSelectionChangedListener(selection);
 		FilesFollower.follow(control, () -> root.eClass().getEPackage(), this::filesChanged);
 		stack.addCommandStackListener(commandStackListener);
+		ModelColors.follow(control, this::themeChanged);
 		control.addDisposeListener(event -> dispose());
+	}
+
+	/** The palette's parts take their colors when they are made, so they are made again, with the same tool in use. */
+	private void themeChanged() {
+		PaletteViewer paletteViewer = getPaletteViewer();
+		ToolEntry tool = paletteViewer.getActiveTool();
+		paletteViewer.setColorProvider(new PaletteColors());
+		paletteViewer.setContents(palette);
+		paletteViewer.setActiveTool(null);
+		paletteViewer.setActiveTool(tool);
+		refresh();
 	}
 
 	private void dispose() {

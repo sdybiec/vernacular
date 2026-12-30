@@ -209,15 +209,16 @@ test("Librarian's diagram is laid out in elkjs's worker, edited, saved, and open
   };
   const diagram = await openDiagram(first);
   assert.deepEqual(workers, ["http://localhost/elk-worker.js"], "laid out in the worker served beside the page");
-  const stroke = (name: string) => diagram.getByRole("option", { name, exact: true }).locator(".shape").getAttribute("stroke");
+  const stroke = (name: string) => diagram.getByRole("option", { name, exact: true }).locator(".shape")
+    .evaluate((shape) => getComputedStyle(shape).stroke);
   // A book without an author is drawn in the color its declared style gives it.
-  assert.equal(await stroke("Beowulf"), "#b42318");
+  assert.equal(await stroke("Beowulf"), "rgb(180, 35, 24)");
   // The palette's Author line gives Beowulf an author, and the style follows.
   await first.getByRole("toolbar", { name: "Palette" }).getByRole("button", { name: "Author" }).click();
   await diagram.getByRole("option", { name: "Beowulf", exact: true }).click();
   await diagram.getByRole("option", { name: "Jane Austen", exact: true }).click();
   await diagram.getByRole("option", { name: "Beowulf by Jane Austen", exact: true }).waitFor();
-  assert.notEqual(await stroke("Beowulf by Jane Austen"), "#b42318");
+  assert.notEqual(await stroke("Beowulf by Jane Austen"), "rgb(180, 35, 24)");
   // A writer dragged to a new place stays there.
   const before = await diagram.getByRole("option", { name: "Charles Darwin", exact: true }).getAttribute("transform");
   const box = (await diagram.getByRole("option", { name: "Charles Darwin", exact: true }).boundingBox())!;

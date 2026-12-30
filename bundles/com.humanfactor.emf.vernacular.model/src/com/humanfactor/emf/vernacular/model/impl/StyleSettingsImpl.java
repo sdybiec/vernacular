@@ -32,7 +32,9 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getCondition <em>Condition</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getShape <em>Shape</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getDarkForeground <em>Dark Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getBackground <em>Background</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getDarkBackground <em>Dark Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getLineStyle <em>Line Style</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.StyleSettingsImpl#getLineWidth <em>Line Width</em>}</li>
  * </ul>
@@ -110,6 +112,26 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 	protected String foreground = FOREGROUND_EDEFAULT;
 
 	/**
+	 * The default value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DARK_FOREGROUND_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected String darkForeground = DARK_FOREGROUND_EDEFAULT;
+
+	/**
 	 * The default value of the '{@link #getBackground() <em>Background</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -128,6 +150,26 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 	 * @ordered
 	 */
 	protected String background = BACKGROUND_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDarkBackground() <em>Dark Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkBackground()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DARK_BACKGROUND_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDarkBackground() <em>Dark Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkBackground()
+	 * @generated
+	 * @ordered
+	 */
+	protected String darkBackground = DARK_BACKGROUND_EDEFAULT;
 
 	/**
 	 * The default value of the '{@link #getLineStyle() <em>Line Style</em>}' attribute.
@@ -299,6 +341,29 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 	 * @generated
 	 */
 	@Override
+	public String getDarkForeground() {
+		return darkForeground;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDarkForeground(String newDarkForeground) {
+		String oldDarkForeground = darkForeground;
+		darkForeground = newDarkForeground;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND, oldDarkForeground, darkForeground));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getBackground() {
 		return background;
 	}
@@ -314,6 +379,29 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 		background = newBackground;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.STYLE_SETTINGS__BACKGROUND, oldBackground, background));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getDarkBackground() {
+		return darkBackground;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDarkBackground(String newDarkBackground) {
+		String oldDarkBackground = darkBackground;
+		darkBackground = newDarkBackground;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND, oldDarkBackground, darkBackground));
 	}
 
 	/**
@@ -403,8 +491,12 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 				return getShape();
 			case VernacularPackage.STYLE_SETTINGS__FOREGROUND:
 				return getForeground();
+			case VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND:
+				return getDarkForeground();
 			case VernacularPackage.STYLE_SETTINGS__BACKGROUND:
 				return getBackground();
+			case VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND:
+				return getDarkBackground();
 			case VernacularPackage.STYLE_SETTINGS__LINE_STYLE:
 				return getLineStyle();
 			case VernacularPackage.STYLE_SETTINGS__LINE_WIDTH:
@@ -430,8 +522,14 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 			case VernacularPackage.STYLE_SETTINGS__FOREGROUND:
 				setForeground((String)newValue);
 				return;
+			case VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground((String)newValue);
+				return;
 			case VernacularPackage.STYLE_SETTINGS__BACKGROUND:
 				setBackground((String)newValue);
+				return;
+			case VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND:
+				setDarkBackground((String)newValue);
 				return;
 			case VernacularPackage.STYLE_SETTINGS__LINE_STYLE:
 				setLineStyle((LineStyle)newValue);
@@ -460,8 +558,14 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 			case VernacularPackage.STYLE_SETTINGS__FOREGROUND:
 				setForeground(FOREGROUND_EDEFAULT);
 				return;
+			case VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground(DARK_FOREGROUND_EDEFAULT);
+				return;
 			case VernacularPackage.STYLE_SETTINGS__BACKGROUND:
 				setBackground(BACKGROUND_EDEFAULT);
+				return;
+			case VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND:
+				setDarkBackground(DARK_BACKGROUND_EDEFAULT);
 				return;
 			case VernacularPackage.STYLE_SETTINGS__LINE_STYLE:
 				unsetLineStyle();
@@ -487,8 +591,12 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 				return isSetShape();
 			case VernacularPackage.STYLE_SETTINGS__FOREGROUND:
 				return FOREGROUND_EDEFAULT == null ? foreground != null : !FOREGROUND_EDEFAULT.equals(foreground);
+			case VernacularPackage.STYLE_SETTINGS__DARK_FOREGROUND:
+				return DARK_FOREGROUND_EDEFAULT == null ? darkForeground != null : !DARK_FOREGROUND_EDEFAULT.equals(darkForeground);
 			case VernacularPackage.STYLE_SETTINGS__BACKGROUND:
 				return BACKGROUND_EDEFAULT == null ? background != null : !BACKGROUND_EDEFAULT.equals(background);
+			case VernacularPackage.STYLE_SETTINGS__DARK_BACKGROUND:
+				return DARK_BACKGROUND_EDEFAULT == null ? darkBackground != null : !DARK_BACKGROUND_EDEFAULT.equals(darkBackground);
 			case VernacularPackage.STYLE_SETTINGS__LINE_STYLE:
 				return isSetLineStyle();
 			case VernacularPackage.STYLE_SETTINGS__LINE_WIDTH:
@@ -513,8 +621,12 @@ public class StyleSettingsImpl extends MinimalEObjectImpl.Container implements S
 		if (shapeESet) result.append(shape); else result.append("<unset>");
 		result.append(", foreground: ");
 		result.append(foreground);
+		result.append(", darkForeground: ");
+		result.append(darkForeground);
 		result.append(", background: ");
 		result.append(background);
+		result.append(", darkBackground: ");
+		result.append(darkBackground);
 		result.append(", lineStyle: ");
 		if (lineStyleESet) result.append(lineStyle); else result.append("<unset>");
 		result.append(", lineWidth: ");

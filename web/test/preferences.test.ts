@@ -13,7 +13,7 @@ import { test } from "node:test";
 import { create, MemoryURIHandler } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { VernacularDocument, type DocumentChange } from "../src/document.ts";
-import { LocalPreferenceStore, preference, Preferences } from "../src/preferences.ts";
+import { LocalPreferenceStore, memoryStore, preference, Preferences } from "../src/preferences.ts";
 import { shop } from "./shop.ts";
 
 /** A Storage in memory, as the browser's local storage. */
@@ -155,4 +155,24 @@ test("a document tells its views when a preference changes", async () => {
   } finally {
     Preferences.setDefault(saved);
   }
+});
+
+test("the theme chosen is kept beside the values, and anything else kept there is the system's", () => {
+  const preferences = new Preferences();
+  const store = memoryStore();
+  let heard = 0;
+  const stop = preferences.listenTheme(() => heard++);
+  assert.equal(preferences.theme, null);
+  preferences.theme = "dark";
+  preferences.theme = "dark";
+  assert.equal(heard, 1);
+  preferences.setStore(store);
+  assert.equal(preferences.theme, null);
+  assert.equal(heard, 2, "another store has another theme");
+  stop();
+  preferences.theme = "light";
+  assert.equal(heard, 2);
+  assert.equal(store.get("vn-theme"), "light");
+  store.put("vn-theme", "purple");
+  assert.equal(preferences.theme, null);
 });

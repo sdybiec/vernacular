@@ -19,6 +19,11 @@ the preference pages from them, under Window > Preferences.
   with `{$currency}`.
 - **Changing a preference refreshes** every label, icon, decorator, filter and enablement in
   open views, so the tree shows the new setting at once.
+- **Light and dark.** The application's page also has **Theme**: System, Light or Dark, without anything
+  declared. In the browser it is there unless the page fixes `<vn-app>`'s `theme`. On the desktop it is there when
+  the application includes Eclipse's themes (`org.eclipse.ui.themes`) and its product starts with one (the
+  product property `cssTheme`, such as `org.eclipse.e4.ui.css.theme.e4_default`). System follows the
+  operating system while the application runs, except on Linux, where it takes effect at the next start.
 - **Code** reads and sets values through `Preferences.getDefault()` (`getBoolean`, `getInteger`,
   `getString`, `set`, `reset`) and hears changes with `addListener`. `declare(Preference.of(...))`
   adds a preference from code.

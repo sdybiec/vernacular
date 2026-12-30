@@ -10,6 +10,7 @@
 package com.humanfactor.emf.vernacular.edit.tests;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -204,6 +205,34 @@ class DiagramsTest {
 	}
 
 	@Test
+	void aColorAndItsValueForTheDarkThemeGoTogether() {
+		Style books = Style.of().background("#fff0c0").darkBackground("#403000");
+		assertEquals("#403000", Style.of().foreground("#c00000").over(books).darkBackground());
+		assertNull(Style.of().background("#eeeeee").over(books).darkBackground(), "the other color's isn't taken");
+		Style dark = Style.of().darkBackground("#222222").over(books);
+		assertEquals("#fff0c0", dark.background());
+		assertEquals("#222222", dark.darkBackground());
+		assertEquals("the dark foreground 'red' is not a color written #rrggbb",
+				message(() -> Style.of().darkForeground("red")));
+	}
+
+	@Test
+	void aDiagramIsForTheDarkThemeOnlyIfAllItsColorsAre() {
+		assertFalse(writersAndBooks().isForDarkTheme());
+		assertTrue(DiagramDefinition.on(library, "Plain").node("writers").build().isForDarkTheme(), "no colors");
+		Style books = Style.of().background("#fff0c0").darkBackground("#403000");
+		assertTrue(DiagramDefinition.on(library, "D").node("books", node -> node.style(books)).build().isForDarkTheme());
+		assertFalse(DiagramDefinition.on(library, "D")
+				.node("books", node -> node.style(books).when("lost", Style.of().foreground("#c00000"))).build()
+				.isForDarkTheme(), "a condition's color");
+		assertFalse(DiagramDefinition.on(library, "D").node("books", node -> node.node("chapters", nested -> nested
+				.style(Style.of().foreground("#c00000")))).build().isForDarkTheme(), "a nested node's");
+		assertFalse(DiagramDefinition.on(library, "D").node("writers").node("books")
+				.edge(book, "author", edge -> edge.style(Style.of().foreground("#c00000"))).build().isForDarkTheme(),
+				"a line's");
+	}
+
+	@Test
 	void aTypeShowsOnlyItsObjectsAndEachObjectOnce() {
 		DiagramDefinition novels = DiagramDefinition.on(library, "Novels")
 				.node("books", node -> node.type(novel))
@@ -338,9 +367,12 @@ class DiagramsTest {
 		booksNode.setShape(com.humanfactor.emf.vernacular.model.NodeShape.ROUNDED);
 		booksNode.setWidth(120);
 		booksNode.setBackground("#fff0c0");
+		booksNode.setDarkBackground("#403000");
 		StyleSettings lostStyle = FILES.createStyleSettings();
 		lostStyle.setCondition("lost");
 		lostStyle.setForeground("#c00000");
+		lostStyle.setDarkForeground("#ff9090");
+		lostStyle.setDarkBackground("#502020");
 		lostStyle.setShape(com.humanfactor.emf.vernacular.model.NodeShape.ELLIPSE);
 		booksNode.getStyles().add(lostStyle);
 		booksNode.getNodes().add(node("chapters"));
@@ -348,6 +380,8 @@ class DiagramsTest {
 		EdgeSettings authorEdge = FILES.createEdgeSettings();
 		authorEdge.setSource("Book");
 		authorEdge.setReference("author");
+		authorEdge.setForeground("#808080");
+		authorEdge.setDarkForeground("#a0a0a0");
 		authorEdge.setLineStyle(com.humanfactor.emf.vernacular.model.LineStyle.DOTTED);
 		authorEdge.setArrow(com.humanfactor.emf.vernacular.model.ArrowStyle.NONE);
 		diagram.getEdges().add(authorEdge);
@@ -364,7 +398,12 @@ class DiagramsTest {
 		assertEquals(NodeShape.ROUNDED, duneStyle.shape());
 		assertEquals(120, duneStyle.width());
 		assertEquals(NodeShape.ELLIPSE, content.node(emma).style().shape());
+		assertEquals("#403000", duneStyle.darkBackground());
 		assertEquals("#c00000", content.node(emma).style().foreground());
+		assertEquals("#ff9090", content.node(emma).style().darkForeground());
+		assertEquals("#502020", content.node(emma).style().darkBackground());
+		assertEquals("#a0a0a0", content.edges().get(0).style().darkForeground());
+		assertTrue(found.isForDarkTheme());
 		assertEquals(LineStyle.DOTTED, content.edges().get(0).style().lineStyle());
 		assertEquals(Arrow.NONE, content.edges().get(0).style().arrow());
 		assertEquals(List.of("books", "chapters"),

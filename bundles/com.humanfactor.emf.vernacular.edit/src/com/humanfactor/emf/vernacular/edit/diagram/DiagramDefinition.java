@@ -84,6 +84,20 @@ public record DiagramDefinition(String name, EClass rootClass, DiagramLayout lay
 		}
 	}
 
+	/**
+	 * Whether the diagram can be shown on a dark canvas: every color its nodes and
+	 * edges declare, conditional ones included, has a value for the dark theme. One
+	 * that can't keeps its light canvas in the dark theme.
+	 */
+	public boolean isForDarkTheme() {
+		return allNodes().stream().allMatch(node -> isForDarkTheme(node.style(), node.styles()))
+				&& edges.stream().allMatch(edge -> isForDarkTheme(edge.style(), edge.styles()));
+	}
+
+	private static boolean isForDarkTheme(Style style, List<ConditionalStyle> styles) {
+		return style.isForDarkTheme() && styles.stream().allMatch(each -> each.style().isForDarkTheme());
+	}
+
 	/** The nodes the palette has a creation tool for. */
 	public List<NodeDefinition> creationTools() {
 		return allNodes().stream().filter(node -> node.creationReference() != null).toList();

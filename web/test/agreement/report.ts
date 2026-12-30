@@ -76,8 +76,8 @@ function libraryClass(ePackage: { getEClassifier(name: string): unknown }): ECla
 
 /** A style's values in a fixed order, with - for what is unset. */
 function styleText(style: Style): string {
-  return [style.shape, style.width, style.height, style.foreground, style.background, style.lineStyle, style.lineWidth,
-    style.arrow].map((value) => value ?? "-").join(" ");
+  return [style.shape, style.width, style.height, style.foreground, style.background, style.darkForeground,
+    style.darkBackground, style.lineStyle, style.lineWidth, style.arrow].map((value) => value ?? "-").join(" ");
 }
 
 /** What the rules in rules.txt find, and the mistakes in them. */

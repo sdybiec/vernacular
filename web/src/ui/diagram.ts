@@ -55,6 +55,7 @@ import { attempt, el, menuItemContent, moveIndex, VernacularElement } from "./ba
 import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { deleteSelection } from "./delete.ts";
 import { NewObjectElement } from "./new-object.ts";
+import { pair } from "./theme.ts";
 
 /** Sent when the user asks to open a diagram of an object, as the navigator's context menu does; it bubbles out. */
 export const OPEN_DIAGRAM_EVENT = "vn-open-diagram";
@@ -71,8 +72,12 @@ const ROW = 20;
 const ICON = 16;
 const SPACING = 4;
 const INDENT = 6;
-const FOREGROUND = "#444444";
-const BACKGROUND = "#ffffff";
+const FOREGROUND = "var(--_diagram-text)";
+const BACKGROUND = "var(--_diagram-node)";
+
+/** A color a style declares, with its value for the dark theme if it has one, or else `otherwise`. */
+const paintOf = (light: string | null, dark: string | null, otherwise: string) =>
+  light !== null ? pair({ light, dark: dark ?? light }) : dark !== null ? `light-dark(${otherwise}, ${dark})` : otherwise;
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
 
 /** A palette tool: one that creates objects, or one that connects nodes. */
@@ -189,7 +194,8 @@ export class DiagramElement extends VernacularElement {
 .palette button { font: inherit; text-align: left; width: 100%; padding: 3px 8px; border: 1px solid transparent;
   border-radius: 4px; background: none; }
 .palette button[aria-pressed="true"] { background: var(--_selection); border-color: var(--_focus); }
-.canvas { flex: 1; position: relative; overflow: auto; color-scheme: light; color: var(--_text); background: var(--_diagram-background); }
+.canvas { flex: 1; position: relative; overflow: auto; color: var(--_text); background: var(--_diagram-background); }
+.canvas.light { color-scheme: light; }
 .canvas.using svg, .canvas.using .node, .canvas.using .top { cursor: crosshair; }
 .node.source > .shape { stroke: var(--_focus); stroke-width: 2; stroke-dasharray: 2 2; }
 .edge { cursor: pointer; }
@@ -197,7 +203,7 @@ export class DiagramElement extends VernacularElement {
 .edge[aria-selected="true"] > :not(.hit):not(.handle) { stroke: var(--_focus); }
 .edge:focus, .edge:focus-visible { outline: none; }
 .edge:focus-visible > .hit { stroke: var(--_focus); stroke-opacity: 0.25; }
-.handle { fill: #ffffff; stroke: var(--_focus); stroke-width: 1.5; cursor: crosshair; }
+.handle { fill: var(--_background); stroke: var(--_focus); stroke-width: 1.5; cursor: crosshair; }
 .rubber { stroke: var(--_focus); stroke-dasharray: 4 3; pointer-events: none; }
 .rename { position: absolute; z-index: 2; font: inherit; padding: 1px 4px; box-sizing: border-box; }
 ${MENU_STYLE}svg { display: block; font: ${FONT}; user-select: none; }
@@ -632,7 +638,7 @@ svg:focus:not(:focus-visible) { outline: none; }
         }
       });
     }
-    const canvas = el("div", { class: "canvas" }, picture);
+    const canvas = el("div", { class: content.diagram.isForDarkTheme() ? "canvas" : "canvas light" }, picture);
     this.#canvas = canvas;
     const palette = this.palette;
     if (palette === null) {
@@ -703,8 +709,8 @@ svg:focus:not(:focus-visible) { outline: none; }
       transform: `translate(${point.x} ${point.y})`,
     });
     (group as unknown as { object: EObject }).object = object;
-    const foreground = style.foreground ?? FOREGROUND;
-    const background = style.background ?? BACKGROUND;
+    const foreground = paintOf(style.foreground, style.darkForeground, FOREGROUND);
+    const background = paintOf(style.background, style.darkBackground, BACKGROUND);
     const paint = { fill: background, stroke: foreground, class: "shape" };
     group.append(shape === "ellipse"
       ? svg("ellipse", { ...paint, cx: width / 2, cy: height / 2, rx: width / 2 - 0.5, ry: height / 2 - 0.5 })
@@ -1456,7 +1462,7 @@ svg:focus:not(:focus-visible) { outline: none; }
   }
 
   #edge(from: Box, to: Box, style: Style): { parts: SVGElement[]; start: Point; end: Point } {
-    const color = style.foreground ?? FOREGROUND;
+    const color = paintOf(style.foreground, style.darkForeground, FOREGROUND);
     const width = style.lineWidth ?? 1;
     const dash = style.lineStyle === "dashed" ? "6 4" : style.lineStyle === "dotted" ? "1 3" : null;
     const line = { stroke: color, "stroke-width": width, fill: "none", "stroke-dasharray": dash,

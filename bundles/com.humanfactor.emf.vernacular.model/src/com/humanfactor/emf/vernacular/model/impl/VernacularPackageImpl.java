@@ -2029,7 +2029,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getNodeSettings_Background() {
+	public EAttribute getNodeSettings_DarkForeground() {
 		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(8);
 	}
 
@@ -2039,8 +2039,28 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getNodeSettings_Background() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getNodeSettings_DarkBackground() {
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(10);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getNodeSettings_Styles() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(9);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
 	/**
@@ -2050,7 +2070,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EReference getNodeSettings_Nodes() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(10);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(12);
 	}
 
 	/**
@@ -2060,7 +2080,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EAttribute getNodeSettings_ToolLabel() {
-		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(11);
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(13);
 	}
 
 	/**
@@ -2070,7 +2090,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EAttribute getNodeSettings_ToolImage() {
-		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(12);
+		return (EAttribute)nodeSettingsEClass.getEStructuralFeatures().get(14);
 	}
 
 	/**
@@ -2080,7 +2100,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EReference getNodeSettings_ToolIcon() {
-		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(13);
+		return (EReference)nodeSettingsEClass.getEStructuralFeatures().get(15);
 	}
 
 	/**
@@ -2189,8 +2209,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getEdgeSettings_DarkForeground() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(9);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getEdgeSettings_Styles() {
-		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(9);
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(10);
 	}
 
 	/**
@@ -2200,16 +2230,6 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 */
 	@Override
 	public EAttribute getEdgeSettings_ToolLabel() {
-		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(10);
-	}
-
-	/**
-	 * <!-- begin-user-doc -->
-	 * <!-- end-user-doc -->
-	 * @generated
-	 */
-	@Override
-	public EAttribute getEdgeSettings_ToolImage() {
 		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(11);
 	}
 
@@ -2219,8 +2239,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
+	public EAttribute getEdgeSettings_ToolImage() {
+		return (EAttribute)edgeSettingsEClass.getEStructuralFeatures().get(12);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EReference getEdgeSettings_ToolIcon() {
-		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(12);
+		return (EReference)edgeSettingsEClass.getEStructuralFeatures().get(13);
 	}
 
 	/**
@@ -2269,7 +2299,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getStyleSettings_Background() {
+	public EAttribute getStyleSettings_DarkForeground() {
 		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(3);
 	}
 
@@ -2279,7 +2309,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getStyleSettings_LineStyle() {
+	public EAttribute getStyleSettings_Background() {
 		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(4);
 	}
 
@@ -2289,8 +2319,28 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EAttribute getStyleSettings_LineWidth() {
+	public EAttribute getStyleSettings_DarkBackground() {
 		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(5);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineStyle() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(6);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getStyleSettings_LineWidth() {
+		return (EAttribute)styleSettingsEClass.getEStructuralFeatures().get(7);
 	}
 
 	/**
@@ -2957,7 +3007,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__WIDTH);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__HEIGHT);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__FOREGROUND);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__DARK_FOREGROUND);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__BACKGROUND);
+		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__DARK_BACKGROUND);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__STYLES);
 		createEReference(nodeSettingsEClass, NODE_SETTINGS__NODES);
 		createEAttribute(nodeSettingsEClass, NODE_SETTINGS__TOOL_LABEL);
@@ -2974,6 +3026,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__LINE_WIDTH);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__ARROW);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__FOREGROUND);
+		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__DARK_FOREGROUND);
 		createEReference(edgeSettingsEClass, EDGE_SETTINGS__STYLES);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL_LABEL);
 		createEAttribute(edgeSettingsEClass, EDGE_SETTINGS__TOOL_IMAGE);
@@ -2983,7 +3036,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__CONDITION);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__SHAPE);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__FOREGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__DARK_FOREGROUND);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__BACKGROUND);
+		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__DARK_BACKGROUND);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_STYLE);
 		createEAttribute(styleSettingsEClass, STYLE_SETTINGS__LINE_WIDTH);
 
@@ -3273,7 +3328,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getNodeSettings_Width(), ecorePackage.getEIntegerObject(), "width", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Height(), ecorePackage.getEIntegerObject(), "height", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_DarkForeground(), ecorePackage.getEString(), "darkForeground", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getNodeSettings_DarkBackground(), ecorePackage.getEString(), "darkBackground", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getNodeSettings_Nodes(), this.getNodeSettings(), null, "nodes", null, 0, -1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getNodeSettings_ToolLabel(), ecorePackage.getEString(), "toolLabel", null, 0, 1, NodeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -3290,6 +3347,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getEdgeSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Arrow(), this.getArrowStyle(), "arrow", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getEdgeSettings_DarkForeground(), ecorePackage.getEString(), "darkForeground", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getEdgeSettings_Styles(), this.getStyleSettings(), null, "styles", null, 0, -1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_ToolLabel(), ecorePackage.getEString(), "toolLabel", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getEdgeSettings_ToolImage(), ecorePackage.getEString(), "toolImage", null, 0, 1, EdgeSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -3299,7 +3357,9 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEAttribute(getStyleSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_Shape(), this.getNodeShape(), "shape", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_Foreground(), ecorePackage.getEString(), "foreground", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_DarkForeground(), ecorePackage.getEString(), "darkForeground", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_Background(), ecorePackage.getEString(), "background", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEAttribute(getStyleSettings_DarkBackground(), ecorePackage.getEString(), "darkBackground", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_LineStyle(), this.getLineStyle(), "lineStyle", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEAttribute(getStyleSettings_LineWidth(), ecorePackage.getEIntegerObject(), "lineWidth", null, 0, 1, StyleSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -4168,10 +4228,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The color of the text and outline, as #rrggbb."
 		   });
 		addAnnotation
+		  (getNodeSettings_DarkForeground(),
+		   source,
+		   new String[] {
+			   "documentation", "The foreground in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there."
+		   });
+		addAnnotation
 		  (getNodeSettings_Background(),
 		   source,
 		   new String[] {
 			   "documentation", "The fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getNodeSettings_DarkBackground(),
+		   source,
+		   new String[] {
+			   "documentation", "The background in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there."
 		   });
 		addAnnotation
 		  (getNodeSettings_Styles(),
@@ -4264,6 +4336,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The line\'s color, as #rrggbb."
 		   });
 		addAnnotation
+		  (getEdgeSettings_DarkForeground(),
+		   source,
+		   new String[] {
+			   "documentation", "The foreground in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there."
+		   });
+		addAnnotation
 		  (getEdgeSettings_Styles(),
 		   source,
 		   new String[] {
@@ -4312,10 +4390,22 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "The color of a node\'s text and outline, or an edge\'s line, as #rrggbb."
 		   });
 		addAnnotation
+		  (getStyleSettings_DarkForeground(),
+		   source,
+		   new String[] {
+			   "documentation", "The foreground in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there."
+		   });
+		addAnnotation
 		  (getStyleSettings_Background(),
 		   source,
 		   new String[] {
 			   "documentation", "A node\'s fill color, as #rrggbb."
+		   });
+		addAnnotation
+		  (getStyleSettings_DarkBackground(),
+		   source,
+		   new String[] {
+			   "documentation", "The background in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there."
 		   });
 		addAnnotation
 		  (getStyleSettings_LineStyle(),

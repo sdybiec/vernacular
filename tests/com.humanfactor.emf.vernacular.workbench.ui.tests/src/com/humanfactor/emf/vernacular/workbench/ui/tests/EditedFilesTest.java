@@ -383,8 +383,8 @@ class EditedFilesTest extends EditorTestCase {
 		select(designer, outline, "Writers", "writers");
 		choose(designer.getSettings(), P.getNodeSettings_Shape(), "rectangle");
 		type(designer.getSettings(), P.getNodeSettings_ToolLabel(), "New Writer");
-		expected = replace(expected, "<nodes path=\"writers\" shape=\"ellipse\" background=\"#e6eefc\"/>",
-				"<nodes path=\"writers\" background=\"#e6eefc\" toolLabel=\"New Writer\"/>");
+		expected = replace(expected, "<nodes path=\"writers\" shape=\"ellipse\" background=\"#e6eefc\" darkBackground=\"#1f3354\"/>",
+				"<nodes path=\"writers\" background=\"#e6eefc\" darkBackground=\"#1f3354\" toolLabel=\"New Writer\"/>");
 
 		// The books: another style, and an icon for their tool, which is drawn as the file is saved.
 		inDialog("Compose", () -> choose(select(designer, outline, "Writers", "books"), "New Style..."), dialog -> {
@@ -399,11 +399,11 @@ class EditedFilesTest extends EditorTestCase {
 		settle();
 		page().hideView(page().findView(IconDesignerView.ID));
 		expected = replace(expected, """
-				      <nodes path="books" shape="rounded" background="#fff6d8">
-				        <styles condition="no author" foreground="#b42318"/>
+				      <nodes path="books" shape="rounded" background="#fff6d8" darkBackground="#453a12">
+				        <styles condition="no author" foreground="#b42318" darkForeground="#ff9d94"/>
 				""", """
-				      <nodes path="books" shape="rounded" background="#fff6d8" toolImage="icons/Library-books-tool.svg">
-				        <styles condition="no author" foreground="#b42318"/>
+				      <nodes path="books" shape="rounded" background="#fff6d8" darkBackground="#453a12" toolImage="icons/Library-books-tool.svg">
+				        <styles condition="no author" foreground="#b42318" darkForeground="#ff9d94"/>
 				        <styles condition="no isbn" background="#eeeeee"/>
 				        <toolIcon margin="4.0">
 				          <shape kind="hexagon" fill="amber"/>

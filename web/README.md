@@ -376,9 +376,9 @@ await app.open("opfs:/City.library");
 - **Styling.** Colors and fonts come from `--vn-*` custom properties (`--vn-font`, `--vn-text`,
   `--vn-background`, `--vn-border`, `--vn-selection`, `--vn-accent`, `--vn-error`, `--vn-warning` and others),
   set on the elements or any ancestor. `COLORS` in `src/ui/theme.ts` lists the colors with their light and dark values.
-- **Light and dark.** `<vn-app>` follows the system's setting; `theme="light"` or `theme="dark"` fixes it. Elements on a page
+- **Light and dark.** `<vn-app>` follows the system's setting, or the **Theme** the user chooses in Preferences; `theme="light"` or `theme="dark"` fixes it, and then there is no choice. Elements on a page
   of their own follow the page's `color-scheme`. A property the page sets holds in both themes, and `light-dark(…, …)` gives
-  one for each. A diagram's canvas stays light, because its nodes' colors are the application's. The themes use CSS's
+  one for each. A diagram is dark too if each color it declares has a value for the dark theme (`darkForeground`, `darkBackground`); otherwise it stays light. The themes use CSS's
   `light-dark()`, which needs Chrome 123, Firefox 120 or Safari 17.5.
 - **Text only.** Labels, values and messages are put in as text, never as HTML, so a model can't inject markup.
 

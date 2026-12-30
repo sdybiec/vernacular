@@ -29,6 +29,11 @@ const TEXT: readonly Name[] = ["text", "muted", "label", "error", "warning", "in
 const PAIRS: readonly [Name, Name, number][] = [
   ...TEXT.flatMap((name) => (["background", "header", "selection"] as const).map((on): [Name, Name, number] => [name, on, 4.5])),
   ["text", "input", 4.5],
+  ["diagram-text", "diagram-node", 4.5],
+  ["diagram-text", "diagram-background", 4.5],
+  // A half-drawn line, and the outline of what is selected.
+  ["focus", "diagram-background", 3],
+  ["focus", "diagram-node", 3],
   ...(["focus", "accent"] as const).flatMap((name) => (["background", "header", "input", "selection"] as const)
     .map((on): [Name, Name, number] => [name, on, 3])),
 ];
@@ -46,7 +51,5 @@ test("the elements take their colors from the theme", () => {
   const own = readdirSync(folder).filter((name) => !["theme.ts", "icons.ts"].includes(name)).flatMap((name) =>
     readFileSync(new URL(name, folder), "utf8").split("\n").filter((line) => /^[^/]*[:\s"]#([0-9a-f]{3}|[0-9a-f]{6})\b/i.test(line))
       .map((line) => `${name}: ${line.trim()}`));
-  // A diagram's canvas is light in both themes, so its nodes and handles have colors of their own.
-  assert.deepEqual(own.filter((line) => !line.startsWith("diagram.ts: ")), []);
-  assert.equal(own.length, 3, own.join("\n"));
+  assert.deepEqual(own, []);
 });

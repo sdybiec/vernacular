@@ -180,6 +180,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		running = this;
 		configurer.setSaveAndRestore(true);
 		PreferencePages.useWorkbenchStore(preferenceQualifier(applicationName));
+		ThemeChoice.followSystem(configurer.getWorkbench().getDisplay());
 		// Other users' commits to a shared model reach the views on the display thread.
 		DocumentHost.deliverOn(document, configurer.getWorkbench().getDisplay());
 		dayWatch = DayWatch.start(configurer.getWorkbench().getDisplay(), () -> {

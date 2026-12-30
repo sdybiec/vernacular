@@ -643,6 +643,8 @@ function styleOf(entry: EObject): Style {
   return Style.of({
     foreground: str(entry, "foreground"),
     background: str(entry, "background"),
+    darkForeground: str(entry, "darkForeground"),
+    darkBackground: str(entry, "darkBackground"),
     lineWidth: number(entry, "lineWidth"),
     shape: entry.eIsSet("shape") ? oneOf(NODE_SHAPES, literal(entry, "shape")) : null,
     lineStyle: entry.eIsSet("lineStyle") ? oneOf(LINE_STYLES, literal(entry, "lineStyle")) : null,
@@ -1188,6 +1190,8 @@ class FileChecker {
       height: number(entry, "height"),
       foreground: str(entry, "foreground"),
       background: str(entry, "background"),
+      darkForeground: str(entry, "darkForeground"),
+      darkBackground: str(entry, "darkBackground"),
     }));
     for (const style of list(entry, "styles")) {
       this.#reading(style, null);
@@ -1214,6 +1218,7 @@ class FileChecker {
       lineWidth: number(entry, "lineWidth"),
       arrow: oneOf(ARROWS, literal(entry, "arrow")) ?? "open",
       foreground: str(entry, "foreground"),
+      darkForeground: str(entry, "darkForeground"),
     }));
     for (const style of list(entry, "styles")) {
       this.#reading(style, null);

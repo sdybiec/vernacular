@@ -8,8 +8,7 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
-/** The colors of a theme: `null` follows what the element is in, which for `<vn-app>` is the system's setting. */
-export type Theme = "light" | "dark" | null;
+export type { Theme } from "../preferences.ts";
 
 /** A color in the light theme and in the dark one. */
 export interface ThemeColor {
@@ -42,8 +41,12 @@ export const COLORS = {
   qualifier: { light: "#66666b", dark: "#b4b4ba" },
   counter: { light: "#0b63ce", dark: "#7cc0ff" },
   decorations: { light: "#7f6400", dark: "#e3c04f" },
-  /** Behind a diagram, which is light in both themes: its nodes' colors are the application's, made for a light one. */
-  "diagram-background": { light: "#fafafa", dark: "#fafafa" },
+  /** Behind a diagram. One that declares a color without a value for the dark theme is light in both themes. */
+  "diagram-background": { light: "#fafafa", dark: "#1c1c1e" },
+  /** What fills a node that declares no color. */
+  "diagram-node": { light: "#ffffff", dark: "#2c2c2e" },
+  /** The names, outlines and lines of a diagram that declare no color. */
+  "diagram-text": { light: "#444444", dark: "#e5e5ea" },
 } as const satisfies Record<string, ThemeColor>;
 
 /** Borders that are lighter or stronger than others, unless the page sets `--vn-border`, which is then all of them. */
@@ -52,7 +55,8 @@ const BORDERS = {
   "border-strong": { light: "#c7c7cc", dark: "#636366" },
 } as const satisfies Record<string, ThemeColor>;
 
-const pair = ({ light, dark }: ThemeColor) => light === dark ? light : `light-dark(${light}, ${dark})`;
+/** A color as CSS: the value of the theme the element is in. */
+export const pair = ({ light, dark }: ThemeColor) => light === dark ? light : `light-dark(${light}, ${dark})`;
 
 /** Gives an element's own CSS the theme's colors and font, as `var(--_text)` and so on. */
 export const THEME_STYLE = `

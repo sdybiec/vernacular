@@ -26,7 +26,6 @@ import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.actions.ActionFactory.IWorkbenchAction;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
-import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 
 /**
  * The application's menus and tool bar: File with the document's actions,
@@ -112,7 +111,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		window.add(showView);
 		window.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
 		ActionContributionItem preferencesItem = new ActionContributionItem(preferences);
-		preferencesItem.setVisible(!Preferences.getDefault().getDeclared().isEmpty());
+		preferencesItem.setVisible(PreferencePages.areAny());
 		window.add(new Separator());
 		window.add(preferencesItem);
 		menuBar.add(window);

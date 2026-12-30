@@ -38,6 +38,10 @@ export interface StyleValues {
   readonly height?: number | null;
   readonly foreground?: string | null;
   readonly background?: string | null;
+  /** The foreground in the dark theme. */
+  readonly darkForeground?: string | null;
+  /** The background in the dark theme. */
+  readonly darkBackground?: string | null;
   readonly lineStyle?: LineStyle | null;
   readonly lineWidth?: number | null;
   readonly arrow?: Arrow | null;
@@ -58,6 +62,8 @@ export class Style {
   readonly height: number | null;
   readonly foreground: string | null;
   readonly background: string | null;
+  readonly darkForeground: string | null;
+  readonly darkBackground: string | null;
   readonly lineStyle: LineStyle | null;
   readonly lineWidth: number | null;
   readonly arrow: Arrow | null;
@@ -68,6 +74,8 @@ export class Style {
     this.height = positive("height", values.height);
     this.foreground = color("foreground", values.foreground);
     this.background = color("background", values.background);
+    this.darkForeground = color("dark foreground", values.darkForeground);
+    this.darkBackground = color("dark background", values.darkBackground);
     this.lineStyle = values.lineStyle ?? null;
     this.lineWidth = positive("line width", values.lineWidth);
     this.arrow = values.arrow ?? null;
@@ -92,10 +100,17 @@ export class Style {
       height: this.height ?? below.height,
       foreground: this.foreground ?? below.foreground,
       background: this.background ?? below.background,
+      darkForeground: this.foreground !== null ? this.darkForeground : this.darkForeground ?? below.darkForeground,
+      darkBackground: this.background !== null ? this.darkBackground : this.darkBackground ?? below.darkBackground,
       lineStyle: this.lineStyle ?? below.lineStyle,
       lineWidth: this.lineWidth ?? below.lineWidth,
       arrow: this.arrow ?? below.arrow,
     });
+  }
+
+  /** Whether each color this style sets has a value for the dark theme. */
+  isForDarkTheme(): boolean {
+    return (this.foreground === null || this.darkForeground !== null) && (this.background === null || this.darkBackground !== null);
   }
 
   /** This style with some values changed. */
@@ -105,8 +120,8 @@ export class Style {
 
   /** The values this style sets. */
   values(): StyleValues {
-    const { shape, width, height, foreground, background, lineStyle, lineWidth, arrow } = this;
-    return { shape, width, height, foreground, background, lineStyle, lineWidth, arrow };
+    const { shape, width, height, foreground, background, darkForeground, darkBackground, lineStyle, lineWidth, arrow } = this;
+    return { shape, width, height, foreground, background, darkForeground, darkBackground, lineStyle, lineWidth, arrow };
   }
 }
 
@@ -328,6 +343,15 @@ export class DiagramDefinition {
     };
     collect(this.nodes);
     return all;
+  }
+
+  /**
+   * Whether the diagram can be shown on a dark canvas: every color its nodes and edges declare, conditional ones
+   * included, has a value for the dark theme. One that can't keeps its light canvas in the dark theme.
+   */
+  isForDarkTheme(): boolean {
+    return [...this.allNodes(), ...this.edges].every((each) =>
+      each.style.isForDarkTheme() && each.styles.every((conditional) => conditional.style.isForDarkTheme()));
   }
 
   /** The nodes the palette can create. */

@@ -77,13 +77,14 @@ public final class PreferencePages {
 
 	/**
 	 * Adds the pages to a preference manager, such as the workbench's; adds
-	 * nothing if no preference is declared.
+	 * nothing if there is nothing to choose: no preference is declared, and the
+	 * application has no {@linkplain ThemeChoice themes}.
 	 *
 	 * @return whether pages were added
 	 */
 	public static boolean addTo(PreferenceManager manager, String applicationName) {
 		List<Preference> declared = Preferences.getDefault().getDeclared();
-		if (declared.isEmpty()) {
+		if (!areAny()) {
 			return false;
 		}
 		Set<String> categories = new LinkedHashSet<>();
@@ -96,11 +97,17 @@ public final class PreferencePages {
 		return true;
 	}
 
+	/** Whether there are preferences for the user to set. */
+	static boolean areAny() {
+		return !Preferences.getDefault().getDeclared().isEmpty() || ThemeChoice.isOffered();
+	}
+
 	/** One page: the declared preferences of one category, or of none. */
 	public static final class Page extends PreferencePage {
 
 		private final String category;
 		private final Map<Preference, Control> controls = new HashMap<>();
+		private Combo theme;
 
 		public Page(String title, String category) {
 			super(title);
@@ -122,6 +129,14 @@ public final class PreferencePages {
 		protected Control createContents(Composite parent) {
 			Composite area = new Composite(parent, SWT.NONE);
 			GridLayoutFactory.fillDefaults().numColumns(2).applyTo(area);
+			if (category == null && ThemeChoice.isOffered()) {
+				new Label(area, SWT.NONE).setText("Theme:");
+				theme = new Combo(area, SWT.READ_ONLY | SWT.DROP_DOWN);
+				for (ThemeChoice choice : ThemeChoice.values()) {
+					theme.add(choice.getLabel());
+				}
+				theme.select(ThemeChoice.get().ordinal());
+			}
 			for (Preference preference : getPreferences()) {
 				Object value = Preferences.getDefault().get(preference.name());
 				switch (preference.type()) {
@@ -149,7 +164,7 @@ public final class PreferencePages {
 				}
 				}
 			}
-			if (controls.isEmpty()) {
+			if (controls.isEmpty() && theme == null) {
 				new Label(area, SWT.NONE).setText("There are no preferences here.");
 			}
 			return area;
@@ -183,6 +198,9 @@ public final class PreferencePages {
 
 		@Override
 		protected void performDefaults() {
+			if (theme != null) {
+				theme.select(ThemeChoice.SYSTEM.ordinal());
+			}
 			for (Map.Entry<Preference, Control> entry : controls.entrySet()) {
 				Object value = entry.getKey().getDefault();
 				Control control = entry.getValue();
@@ -199,6 +217,9 @@ public final class PreferencePages {
 
 		@Override
 		public boolean performOk() {
+			if (theme != null) {
+				ThemeChoice.values()[theme.getSelectionIndex()].choose();
+			}
 			for (Map.Entry<Preference, Control> entry : controls.entrySet()) {
 				Preferences.getDefault().set(entry.getKey().name(), text(entry.getValue()));
 			}
