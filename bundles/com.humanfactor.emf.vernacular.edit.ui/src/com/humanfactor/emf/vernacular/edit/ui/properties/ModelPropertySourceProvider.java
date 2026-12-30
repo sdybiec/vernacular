@@ -30,6 +30,7 @@ import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -110,7 +111,13 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 			CellEditor editor = object instanceof EObject eObject
 					? ValueCellEditors.create(composite, editors, eObject, itemPropertyDescriptor)
 					: null;
-			return editor != null ? editor : super.createPropertyEditor(composite);
+			if (editor == null) {
+				editor = super.createPropertyEditor(composite);
+				if (editor != null && editor.getControl() != null) {
+					ControlNames.setAll(editor.getControl(), getDisplayName());
+				}
+			}
+			return editor;
 		}
 
 		@Override

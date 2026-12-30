@@ -36,6 +36,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
@@ -45,6 +46,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.HistoryComparison.Change;
 import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
@@ -56,6 +58,7 @@ import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
  * A shared model's history (ON-06) in Vernacular: commit comments, the model
  * as a past commit left it in a document of its own, and Compare with Now.
  */
+@ExtendWith(NamedControls.class)
 class SharedHistoryTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

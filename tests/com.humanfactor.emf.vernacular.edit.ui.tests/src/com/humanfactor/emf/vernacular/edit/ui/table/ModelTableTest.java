@@ -55,6 +55,7 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -65,8 +66,10 @@ import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class ModelTableTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

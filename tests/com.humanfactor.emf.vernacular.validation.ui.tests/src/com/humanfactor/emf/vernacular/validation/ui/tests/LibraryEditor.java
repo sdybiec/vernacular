@@ -36,6 +36,7 @@ import org.eclipse.ui.IEditorSite;
 import org.eclipse.ui.IPersistableElement;
 import org.eclipse.ui.part.EditorPart;
 import org.eclipse.ui.part.ISetSelectionTarget;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 
@@ -103,6 +104,7 @@ public class LibraryEditor extends EditorPart implements IEditingDomainProvider,
 	@Override
 	public void createPartControl(Composite parent) {
 		viewer = new TreeViewer(parent, SWT.MULTI);
+		ControlNames.set(viewer.getControl(), "Library");
 		viewer.setContentProvider(new AdapterFactoryContentProvider(validation.getAdapterFactory()));
 		viewer.setLabelProvider(new AdapterFactoryLabelProvider(validation.getAdapterFactory()));
 		viewer.setInput(domain.getResourceSet().getResources().get(0));

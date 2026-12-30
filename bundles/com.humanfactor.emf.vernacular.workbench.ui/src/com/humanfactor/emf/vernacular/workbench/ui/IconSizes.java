@@ -18,6 +18,8 @@ import org.eclipse.swt.widgets.Canvas;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Event;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+
 /** One icon at 16, 32 and 48 pixels, and disabled, on a light and on a dark background. */
 final class IconSizes {
 
@@ -35,6 +37,7 @@ final class IconSizes {
 	IconSizes(Composite parent, SvgImages images) {
 		this.images = images;
 		canvas = new Canvas(parent, SWT.BORDER | SWT.DOUBLE_BUFFERED);
+		ControlNames.set(canvas, "The selected icon in each size, on light and dark");
 		canvas.setToolTipText("At 16, 32 and 48 pixels, and disabled at 16");
 		canvas.addListener(SWT.Paint, this::paint);
 	}

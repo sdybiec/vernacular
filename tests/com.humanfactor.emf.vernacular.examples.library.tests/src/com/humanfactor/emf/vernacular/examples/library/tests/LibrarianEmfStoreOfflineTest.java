@@ -48,6 +48,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.humanfactor.emf.vernacular.app.DocumentDomains;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -59,6 +60,7 @@ import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentCredentialProvider;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocumentEngine;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /**
  * Librarian working offline on a library from an EMFStore server started in
@@ -67,6 +69,7 @@ import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocumentEngine;
  * works through EMFStore's own client on a second local copy, since EMFStore
  * has one client workspace per runtime.
  */
+@ExtendWith(NamedControls.class)
 class LibrarianEmfStoreOfflineTest {
 
 	private static final NullProgressMonitor MONITOR = new NullProgressMonitor();

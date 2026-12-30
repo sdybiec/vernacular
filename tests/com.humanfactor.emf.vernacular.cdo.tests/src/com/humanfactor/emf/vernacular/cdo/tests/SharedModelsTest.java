@@ -67,6 +67,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
@@ -80,6 +81,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory.Ov
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.decorate.DecoratedImage;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocument;
@@ -91,6 +93,7 @@ import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** The overlays, Commit, Rollback and Open Shared... of {@link SharedModels}. */
+@ExtendWith(NamedControls.class)
 class SharedModelsTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

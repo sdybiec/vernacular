@@ -57,6 +57,7 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.dialogs.ElementListSelectionDialog;
 import org.osgi.framework.FrameworkUtil;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.icons.IconFilter;
 import com.humanfactor.emf.vernacular.icons.IconLibrary;
 import com.humanfactor.emf.vernacular.icons.IconTarget;
@@ -146,6 +147,7 @@ public class IconLibraryView extends ModelFileView implements ISaveablePart {
 		folder.addListener(SWT.Selection, e -> filter());
 		search = new Text(area, SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL | SWT.BORDER);
 		search.setMessage("Name, category or tag");
+		ControlNames.set(search, "Search");
 		search.addListener(SWT.Modify, e -> filter());
 		GridDataFactory.fillDefaults().span(2, 1).grab(true, false).applyTo(search);
 		categories = checks(area, "Categories");
@@ -166,6 +168,7 @@ public class IconLibraryView extends ModelFileView implements ISaveablePart {
 		GridLayoutFactory.fillDefaults().applyTo(group);
 		GridDataFactory.fillDefaults().span(2, 1).grab(true, true).applyTo(group);
 		Table table = new Table(group, SWT.CHECK | SWT.V_SCROLL);
+		ControlNames.set(table, title);
 		table.addListener(SWT.Selection, e -> {
 			if (e.detail == SWT.CHECK) {
 				filter();

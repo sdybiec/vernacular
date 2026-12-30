@@ -39,6 +39,7 @@ import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Resolution;
 
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices.Row;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices.Value;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
  * Lists each key that several objects share, with the features in which they
@@ -89,6 +90,7 @@ public class KeyConflictDialog extends TitleAreaDialog {
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(body);
 		GridLayoutFactory.swtDefaults().numColumns(2).applyTo(body);
 		viewer = new TreeViewer(body, SWT.BORDER | SWT.FULL_SELECTION | SWT.MULTI);
+		ControlNames.set(viewer.getTree(), "Duplicates");
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(660, 260).applyTo(viewer.getTree());

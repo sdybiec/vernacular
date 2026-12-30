@@ -35,6 +35,7 @@ import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
@@ -47,12 +48,14 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.find.FindMatch;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Edit > Find, the Find view, and opening a match in the navigator. */
+@ExtendWith(NamedControls.class)
 class FindViewTest {
 
 	private static final String NAVIGATOR = "com.humanfactor.emf.vernacular.app.ui.tests.navigator";

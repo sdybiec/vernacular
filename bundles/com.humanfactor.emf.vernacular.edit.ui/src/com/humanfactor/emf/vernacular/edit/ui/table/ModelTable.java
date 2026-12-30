@@ -111,6 +111,7 @@ public class ModelTable {
 			createColumn(column);
 		}
 		createEditor();
+		Cells.name(table, rows::getName);
 		table.addDisposeListener(e -> {
 			rows.dispose();
 			cells.dispose();

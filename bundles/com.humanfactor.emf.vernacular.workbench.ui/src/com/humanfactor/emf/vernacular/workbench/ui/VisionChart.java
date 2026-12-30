@@ -21,6 +21,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Event;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.icons.Vision;
 
 /** A palette's colors as people see them, in a row for each way of seeing. */
@@ -39,6 +40,7 @@ final class VisionChart {
 				return new Point(width == SWT.DEFAULT ? 240 : width, Vision.values().length * ROW + 2 * GAP);
 			}
 		};
+		ControlNames.set(canvas, "The palette's colors as people with each kind of color blindness see them");
 		canvas.setToolTipText("The colors as people with each kind of color blindness see them, and in grays");
 		canvas.addListener(SWT.Paint, this::paint);
 	}

@@ -40,6 +40,7 @@ import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
  * Lists who may use the open model on its server, and lets its
@@ -101,12 +102,14 @@ public class AccessDialog extends TitleAreaDialog {
 		viewer.getTable().setHeaderVisible(true);
 		viewer.getTable().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).span(3, 1).hint(440, 180).applyTo(viewer.getTable());
+		ControlNames.set(viewer.getTable(), "Users");
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
 		column("User", 240, name -> name);
 		column("Role", 160, name -> ROLES[access.get(name).ordinal()]).setEditingSupport(new EditingSupport(viewer) {
 			@Override
 			protected CellEditor getCellEditor(Object element) {
 				ComboBoxCellEditor editor = new ComboBoxCellEditor(viewer.getTable(), ROLES, SWT.READ_ONLY);
+				ControlNames.setAll(editor.getControl(), "Role");
 				editor.setActivationStyle(ComboBoxCellEditor.DROP_DOWN_ON_MOUSE_ACTIVATION);
 				return editor;
 			}
@@ -140,6 +143,7 @@ public class AccessDialog extends TitleAreaDialog {
 		GridDataFactory.fillDefaults().grab(true, false).align(SWT.FILL, SWT.CENTER).applyTo(user);
 		user.addListener(SWT.Modify, event -> update());
 		role = new Combo(body, SWT.READ_ONLY);
+		ControlNames.set(role, "Role");
 		role.setItems(ROLES);
 		role.select(Role.READER.ordinal());
 		give = new Button(body, SWT.PUSH);

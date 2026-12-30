@@ -55,6 +55,7 @@ import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.DocumentDomains;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
@@ -75,6 +76,7 @@ import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
 import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
 import com.humanfactor.emf.bindery.engine.xmi.XmiDocumentEngine;
 import com.humanfactor.emf.repository.launch.ServerLauncher;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /**
  * Librarian working offline, inside its own window: a library on a Vellum
@@ -85,6 +87,7 @@ import com.humanfactor.emf.repository.launch.ServerLauncher;
  * Offline libraries need the standard domains; transactional ones refuse
  * them, as they refuse any shared model.
  */
+@ExtendWith(NamedControls.class)
 class LibrarianOfflineTest {
 
 	private static final AtomicInteger DATABASES = new AtomicInteger();

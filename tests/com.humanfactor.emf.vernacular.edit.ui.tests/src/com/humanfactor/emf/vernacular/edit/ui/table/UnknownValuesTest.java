@@ -40,12 +40,14 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.views.properties.IPropertyDescriptor;
 import org.eclipse.ui.views.properties.IPropertySource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -53,17 +55,20 @@ import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.label.LabelTemplate;
+import com.humanfactor.emf.vernacular.edit.ui.NameCheckTest;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /**
  * Values nobody knows: an unsettable attribute that isn't set is no value,
  * whatever its default, in tables, forms, the property sheet, labels and
  * conditions. Tables show a check mark for yes.
  */
+@ExtendWith(NamedControls.class)
 class UnknownValuesTest {
 
 	private static final EPackage TOWN = EcoreFactory.eINSTANCE.createEPackage();
@@ -189,6 +194,19 @@ class UnknownValuesTest {
 		assertEquals("", table.getText(tall, ann));
 		ann.eSet(HEIGHT, 2);
 		assertEquals("\u2713", table.getText(tall, ann), "a computed yes");
+	}
+
+	@Test
+	void aTableIsNamedAsItsListOrTheCellThatHasTheFocus() {
+		ModelTable table = table();
+		Table control = table.getViewer().getTable();
+		assertEquals("People", NameCheckTest.name(control));
+		table.getViewer().editElement(ann, 0);
+		assertEquals("Ann", NameCheckTest.name(control));
+		table.getViewer().editElement(ann, 1);
+		assertEquals("People", NameCheckTest.name(control), "an unknown value is empty");
+		table.getViewer().editElement(bob, 4);
+		assertEquals("People: \u2713", NameCheckTest.name(control));
 	}
 
 	@Test

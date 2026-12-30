@@ -48,6 +48,7 @@ import org.eclipse.swt.widgets.Scale;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
@@ -103,7 +104,11 @@ public final class ValueFields {
 			return Map.of();
 		}
 
-		/** For a many-valued feature's field: its label, the values dialog's title; {@code null} by default. */
+		/**
+		 * The field's label, which screen readers say and which is the title of a
+		 * many-valued feature's values dialog; {@code null} by default, for the
+		 * feature's own name.
+		 */
 		default String getLabel() {
 			return null;
 		}
@@ -126,6 +131,12 @@ public final class ValueFields {
 			marker.setImage(FieldDecorationRegistry.getDefault()
 					.getFieldDecoration(FieldDecorationRegistry.DEC_ERROR).getImage());
 			marker.hide();
+			ControlNames.describe(control, () -> problem != null ? problem : control.getToolTipText());
+		}
+
+		/** Names the field for screen readers, with the button beside it. */
+		void setName(String label) {
+			ControlNames.setAll(layout, label);
 		}
 
 		/** The control that edits the value. */
@@ -221,6 +232,14 @@ public final class ValueFields {
 	 * @param commit     when typed text is handed to the binding
 	 */
 	public static ValueField create(Composite parent, Binding binding, Function<Object, String> choiceText,
+			Runnable changed, Commit commit) {
+		ValueField field = make(parent, binding, choiceText, changed, commit);
+		EStructuralFeature feature = binding.getEditing().getFeature();
+		field.setName(binding.getLabel() != null ? binding.getLabel() : feature == null ? null : DisplayNames.name(feature));
+		return field;
+	}
+
+	private static ValueField make(Composite parent, Binding binding, Function<Object, String> choiceText,
 			Runnable changed, Commit commit) {
 		EditedValue editing = binding.getEditing();
 		return switch (editing.getWidget()) {
@@ -525,6 +544,7 @@ public final class ValueFields {
 		dialog.setText("Pick a Day");
 		GridLayoutFactory.swtDefaults().applyTo(dialog);
 		DateTime calendar = new DateTime(dialog, SWT.CALENDAR);
+		ControlNames.set(calendar, "Day");
 		LocalDate shown = start != null ? start : LocalDate.now();
 		calendar.setDate(shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth());
 		Composite buttons = new Composite(dialog, SWT.NONE);

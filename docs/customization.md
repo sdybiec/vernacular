@@ -3088,6 +3088,10 @@ diagrams and the workbench.
 
 - **Names.** A test opens every view, editor, wizard and dialog, goes through its controls and fails on one that a screen reader would find without a
   name. Views that draw themselves, such as the diagram, report their contents through SWT's `Accessible`.
+  Built as `ControlNames`, which gives a control a name, and `NameCheck`, which applications can use in their own tests too. Vernacular's UI tests
+  open its views, editors, wizards and dialogs already, so the check runs in them, and looks at each window as it closes. The most common cause
+  of a missing name was a label that wasn't right beside its control: a list below a toolbar, or a text with a button. What Eclipse makes itself, such as a window's
+  toolbars, is left out.
 - **By keyboard.** A test does the same tasks as the browser's without a pointer. **Move To…** and **Move Node…** come to the desktop, for what
   can only be dragged there.
 - **Contrast** is measured for the named colors in both themes.

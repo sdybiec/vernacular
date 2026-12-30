@@ -35,6 +35,7 @@ import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -51,8 +52,10 @@ import com.humanfactor.emf.vernacular.model.ClassNavigation;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /** Changes Librarian's model file while its views are open, and looks at the views. */
+@ExtendWith(NamedControls.class)
 class LiveSettingsTest {
 
 	private static final URI FILE = URI.createPlatformPluginURI(

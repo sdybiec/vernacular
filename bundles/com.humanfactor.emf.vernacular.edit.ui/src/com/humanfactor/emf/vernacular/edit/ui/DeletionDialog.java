@@ -61,6 +61,7 @@ public class DeletionDialog extends MessageDialog {
 	@Override
 	protected Control createCustomArea(Composite parent) {
 		effectList = new org.eclipse.swt.widgets.List(parent, SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL);
+		ControlNames.set(effectList, "Details");
 		effectList.setItems(effects.toArray(String[]::new));
 		GridDataFactory.fillDefaults().grab(true, true).hint(SWT.DEFAULT, Math.min(effects.size(), 10) * 20 + 10)
 				.applyTo(effectList);

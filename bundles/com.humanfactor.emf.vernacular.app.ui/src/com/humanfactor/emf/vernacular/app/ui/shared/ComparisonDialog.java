@@ -22,6 +22,8 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+
 /**
  * Lists what changed in a shared model between a past commit and now: each
  * object added, deleted or changed since, and for a changed object each
@@ -57,6 +59,7 @@ public class ComparisonDialog extends TitleAreaDialog {
 				: "What changed between " + what + ".");
 
 		TreeViewer viewer = new TreeViewer(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
+		ControlNames.set(viewer.getTree(), "Changes");
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(620, 300).applyTo(viewer.getTree());

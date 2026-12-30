@@ -74,6 +74,7 @@ import com.humanfactor.emf.vernacular.app.ui.PartActions;
 import com.humanfactor.emf.vernacular.app.ui.TabContentProvider;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 
@@ -229,6 +230,7 @@ abstract class DocumentEditor<D extends WorkspaceDocument> extends EditorPart
 
 	private void createTree(Composite parent) {
 		viewer = new TreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+		ControlNames.set(viewer.getControl(), "Contents");
 		AdapterFactory labels = getDocument().getLabelAdapterFactory();
 		configure(viewer, labels);
 		viewer.addDoubleClickListener(event -> {

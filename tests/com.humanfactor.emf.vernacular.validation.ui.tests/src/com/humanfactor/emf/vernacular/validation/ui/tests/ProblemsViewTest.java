@@ -34,6 +34,8 @@ import org.eclipse.ui.XMLMemento;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.Rules;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
@@ -44,6 +46,7 @@ import com.humanfactor.emf.vernacular.validation.ui.ProblemsTable.Grouping;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
 /** Runs the Model Problems view with an editor in a real workbench. */
+@ExtendWith(NamedControls.class)
 class ProblemsViewTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

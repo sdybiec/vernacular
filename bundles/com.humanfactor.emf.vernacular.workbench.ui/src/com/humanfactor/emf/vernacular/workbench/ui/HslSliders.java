@@ -21,6 +21,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Scale;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.icons.Hsl;
 
 /**
@@ -50,6 +51,7 @@ final class HslSliders {
 		area = new Composite(parent, SWT.NONE);
 		GridLayoutFactory.swtDefaults().margins(8, 6).numColumns(4).applyTo(area);
 		swatch = new Canvas(area, SWT.BORDER);
+		ControlNames.set(swatch, () -> value == null ? "Color" : "Color " + (moving ? chosen().toColor() : value));
 		GridDataFactory.fillDefaults().hint(56, 56).span(1, 3).align(SWT.CENTER, SWT.CENTER).applyTo(swatch);
 		hue = new Slider("Hue:", 360, "°");
 		saturation = new Slider("Saturation:", 100, "%");

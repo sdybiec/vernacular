@@ -316,7 +316,7 @@ def application_launch(bundle: str) -> str:
 def generated(root: Path) -> dict[Path, str]:
     files = {root / IDE_TARGET: ide_target(root)}
     for module in modules(root):
-        if module.parent.name == "tests" and is_plugin(module):
+        if module.parent.name == "tests" and module.name.endswith(".tests"):
             settings = test_settings(module)
             files[module / f"{module.name}.launch"] = test_launch(module.name, settings, False)
             if settings["transactional"] == "true":

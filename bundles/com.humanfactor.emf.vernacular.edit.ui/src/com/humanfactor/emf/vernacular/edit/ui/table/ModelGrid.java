@@ -212,6 +212,7 @@ public class ModelGrid {
 				ColumnViewerEditor.TABBING_HORIZONTAL | ColumnViewerEditor.TABBING_MOVE_TO_ROW_NEIGHBOR
 						| ColumnViewerEditor.TABBING_VERTICAL | ColumnViewerEditor.KEYBOARD_ACTIVATION
 						| GridViewerEditor.SELECTION_FOLLOWS_EDITOR);
+		Cells.name(grid, rows::getName);
 		grid.addDisposeListener(e -> {
 			rows.dispose();
 			cells.dispose();

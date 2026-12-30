@@ -34,6 +34,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
@@ -43,6 +44,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
@@ -51,6 +53,7 @@ import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Switch Branch..., New Branch... and Merge Branch... on a shared model (ON-06). */
+@ExtendWith(NamedControls.class)
 class SharedBranchesTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

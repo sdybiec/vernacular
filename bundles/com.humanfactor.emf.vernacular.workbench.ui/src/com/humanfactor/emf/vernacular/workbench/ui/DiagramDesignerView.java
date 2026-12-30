@@ -59,6 +59,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.model.DiagramSettings;
 import com.humanfactor.emf.vernacular.model.EdgeSettings;
@@ -167,6 +168,7 @@ public class DiagramDesignerView extends ModelFileView {
 		GridLayoutFactory.fillDefaults().applyTo(content);
 		Composite choices = new Composite(content, SWT.NONE);
 		names = new Combo(choices, SWT.READ_ONLY | SWT.DROP_DOWN);
+		ControlNames.set(names, "Diagram");
 		names.setToolTipText("The diagram that shows, after the class whose objects can be opened as it");
 		names.addListener(SWT.Selection, e -> show(designs.get(names.getSelectionIndex())));
 		GridLayoutFactory.swtDefaults().margins(5, 2).applyTo(choices);
@@ -188,6 +190,7 @@ public class DiagramDesignerView extends ModelFileView {
 		GridLayoutFactory.fillDefaults().applyTo(side);
 		outline = new TreeViewer(side, SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(outline.getControl());
+		ControlNames.set(outline.getControl(), "Outline");
 		outline.setContentProvider(new Outline());
 		outline.setLabelProvider(new OutlineLabels());
 		outline.setAutoExpandLevel(TreeViewer.ALL_LEVELS);

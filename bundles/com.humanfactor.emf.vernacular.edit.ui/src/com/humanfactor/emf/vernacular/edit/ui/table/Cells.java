@@ -33,6 +33,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.viewers.TextCellEditor;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -57,8 +58,12 @@ import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerComparator;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.accessibility.ACC;
+import org.eclipse.swt.accessibility.AccessibleAdapter;
+import org.eclipse.swt.accessibility.AccessibleEvent;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.TreeItem;
@@ -432,6 +437,25 @@ final class Cells {
 	 * A column's header, for rows of a class: a computed column's own, a
 	 * path's display names one after another, or the feature's display name.
 	 */
+	/**
+	 * Names a table for screen readers. JFace gives the text of the cell that has
+	 * the focus as its name, so the table's own is for when there is none, or it is
+	 * empty or a mark such as a check mark; this comes after the table's editor is
+	 * made.
+	 */
+	static void name(Control table, Supplier<String> name) {
+		table.getAccessible().addAccessibleListener(new AccessibleAdapter() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				if (e.childID == ACC.CHILDID_SELF) {
+					e.result = e.result == null || e.result.isBlank() ? name.get()
+							: e.result.codePoints().anyMatch(Character::isLetterOrDigit) ? e.result
+							: name.get() + ": " + e.result;
+				}
+			}
+		});
+	}
+
 	String getHeader(Column column, EClass rowType) {
 		if (column.isComputed()) {
 			return column.computed().header();
@@ -664,6 +688,7 @@ final class Cells {
 				}
 				if (column.isComputed()) {
 					editor = new TextCellEditor((Composite) viewer.getControl());
+					ControlNames.setAll(editor.getControl(), column.computed().header());
 					return editor;
 				}
 				Target target = target(column, element);

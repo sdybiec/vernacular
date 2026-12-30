@@ -26,6 +26,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
 import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
  * Lists each object in conflict, with each feature both users changed and
@@ -69,6 +70,7 @@ public class ConflictDialog extends TitleAreaDialog {
 				+ documentName + ". Choose what to keep for each, then commit again.");
 
 		TreeViewer viewer = new TreeViewer(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
+		ControlNames.set(viewer.getTree(), "Conflicts");
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(560, 260).applyTo(viewer.getTree());
@@ -81,7 +83,9 @@ public class ConflictDialog extends TitleAreaDialog {
 		keep.setEditingSupport(new EditingSupport(viewer) {
 			@Override
 			protected CellEditor getCellEditor(Object element) {
-				return new ComboBoxCellEditor(viewer.getTree(), KEEP, SWT.READ_ONLY);
+				ComboBoxCellEditor editor = new ComboBoxCellEditor(viewer.getTree(), KEEP, SWT.READ_ONLY);
+				ControlNames.setAll(editor.getControl(), "Keep");
+				return editor;
 			}
 
 			@Override

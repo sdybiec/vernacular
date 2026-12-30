@@ -37,6 +37,7 @@ import org.eclipse.swt.widgets.Composite;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.icons.IconHolder;
 import com.humanfactor.emf.vernacular.model.BadgeDesign;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
@@ -168,6 +169,7 @@ final class IconDesignPane {
 				GridDataFactory.fillDefaults().grab(true, false).applyTo(buttons);
 				several = reference.isMany() ? new Combo(buttons, SWT.READ_ONLY | SWT.DROP_DOWN) : null;
 				if (several != null) {
+					ControlNames.set(several, "Badge");
 					several.setToolTipText("The badge shown below");
 					several.addListener(SWT.Selection, e -> {
 						index = several.getSelectionIndex();

@@ -39,6 +39,7 @@ import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
 import com.humanfactor.emf.vernacular.edit.ui.ChoiceText;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
@@ -64,6 +65,15 @@ public final class ValueCellEditors {
 	 *                                  editor nobody registered
 	 */
 	public static CellEditor create(Composite parent, ValueEditors editors, EObject object,
+			IItemPropertyDescriptor descriptor) {
+		CellEditor editor = make(parent, editors, object, descriptor);
+		if (editor != null && editor.getControl() != null) {
+			ControlNames.setAll(editor.getControl(), descriptor.getDisplayName(object));
+		}
+		return editor;
+	}
+
+	private static CellEditor make(Composite parent, ValueEditors editors, EObject object,
 			IItemPropertyDescriptor descriptor) {
 		Objects.requireNonNull(editors);
 		if (descriptor == null || !descriptor.canSetProperty(object)) {

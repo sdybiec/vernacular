@@ -54,15 +54,18 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.ide.IDE;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 import com.humanfactor.emf.vernacular.app.ui.DocumentHost;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.workbench.ui.ModelFileEditor;
 import com.humanfactor.emf.vernacular.workbench.ui.NavigatorDesignerView;
 
 /** A project in the workspace, and what opening and changing its files in the IDE takes. */
+@ExtendWith(NamedControls.class)
 abstract class EditorTestCase {
 
 	private static final String LIBRARIAN = "/com.humanfactor.emf.vernacular.examples.library/model/";

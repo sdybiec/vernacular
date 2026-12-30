@@ -45,6 +45,7 @@ import org.eclipse.swt.widgets.Text;
 import org.eclipse.ui.IActionBars;
 
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.icons.ColorNames;
 import com.humanfactor.emf.vernacular.icons.Hsl;
 import com.humanfactor.emf.vernacular.icons.KnownPalette;
@@ -114,6 +115,7 @@ public class PaletteView extends ModelFileView {
 		chart = new VisionChart(right);
 		GridDataFactory.fillDefaults().grab(true, false).hint(200, SWT.DEFAULT).applyTo(chart.getControl());
 		advice = new Text(right, SWT.MULTI | SWT.READ_ONLY | SWT.WRAP | SWT.V_SCROLL);
+		ControlNames.set(advice, "Advice");
 		GridDataFactory.fillDefaults().grab(true, true).hint(200, 60).applyTo(advice);
 		content.setWeights(3, 3, 3);
 		createActions(bars);
@@ -136,6 +138,7 @@ public class PaletteView extends ModelFileView {
 		count.setToolTipText("How many colors Generate Palette makes, with those it keeps");
 		table = new Table(area, SWT.CHECK | SWT.FULL_SELECTION | SWT.BORDER | SWT.SINGLE);
 		table.setHeaderVisible(true);
+		ControlNames.set(table, "Colors");
 		table.setToolTipText("Checked colors are kept when a palette is generated");
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(table);
 		int[] widths = { 130, 80, 60 };

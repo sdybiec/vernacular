@@ -38,6 +38,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
@@ -49,6 +50,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.cdo.ui.CdoOffline;
 import com.humanfactor.emf.vernacular.cdo.ui.SharedModels;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocument;
@@ -65,6 +67,7 @@ import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
  * repository (the offline mode of Bindery's CDO engine), with Vernacular's
  * offline actions, which it shares with Vellum, and not the online ones.
  */
+@ExtendWith(NamedControls.class)
 class OfflineCdoModelsTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

@@ -56,6 +56,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
@@ -98,6 +99,7 @@ import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
 import com.humanfactor.emf.vernacular.examples.library.BooksCsv;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
@@ -116,6 +118,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
  * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
  */
+@ExtendWith(NamedControls.class)
 class LibrarianAgreementTest {
 
 	/** The agreement files, beside the TypeScript test in this repository's {@code web/}. */

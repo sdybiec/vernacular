@@ -43,11 +43,14 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /** Asking for an operation's arguments before its action runs. */
+@ExtendWith(NamedControls.class)
 class OperationArgumentsUiTest {
 
 	private EClass person;

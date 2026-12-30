@@ -25,6 +25,7 @@ import org.eclipse.jface.resource.ResourceManager;
 import org.eclipse.swt.graphics.Color;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.graphics.RGB;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
@@ -74,6 +75,16 @@ final class DiagramModel {
 		return labels.adapt(object, IItemLabelProvider.class) instanceof IItemLabelProvider provider
 				? provider.getText(object)
 				: null;
+	}
+
+	/** The diagram's name. */
+	String name() {
+		return diagram.name();
+	}
+
+	/** A line as screen readers say it, such as {@code Author: Emma to Jane Austen}. */
+	String describe(DiagramContent.Edge edge) {
+		return DisplayNames.name(edge.definition().reference()) + ": " + text(edge.source()) + " to " + text(edge.target());
 	}
 
 	Image image(EObject object) {

@@ -38,11 +38,14 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.ui.IEditorReference;
+import org.eclipse.ui.IViewReference;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.views.IViewDescriptor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
@@ -57,6 +60,7 @@ import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryApplication;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
 import com.humanfactor.emf.vernacular.examples.library.LibraryPerspective;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
 import com.humanfactor.emf.bindery.core.EDocument;
@@ -64,6 +68,7 @@ import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** Runs inside Librarian itself: its own advisor, window, menus and perspective. */
+@ExtendWith(NamedControls.class)
 class LibrarianTest {
 
 	private final ModelDocument document = Library.getDocument();
@@ -104,6 +109,27 @@ class LibrarianTest {
 			menus.add(item.getText());
 		}
 		assertEquals(List.of("&File", "&Edit", "&Window", "&Help"), menus);
+	}
+
+	/** {@link NamedControls} then checks what each view shows. */
+	@Test
+	void everyViewOpens() throws Exception {
+		// What was open before the test isn't checked.
+		for (IViewReference view : page().getViewReferences()) {
+			if (view.getId().startsWith("com.humanfactor.emf.vernacular.")) {
+				page().hideView(view);
+			}
+		}
+		settle();
+		List<String> opened = new ArrayList<>();
+		for (IViewDescriptor view : PlatformUI.getWorkbench().getViewRegistry().getViews()) {
+			if (view.getId().startsWith("com.humanfactor.emf.vernacular.")) {
+				assertNotNull(page().showView(view.getId()), view.getId());
+				settle();
+				opened.add(view.getId());
+			}
+		}
+		assertFalse(opened.isEmpty());
 	}
 
 	@Test

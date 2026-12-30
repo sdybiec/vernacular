@@ -40,6 +40,7 @@ import org.eclipse.swt.widgets.Text;
 
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
 import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
@@ -199,6 +200,7 @@ final class ExpressionDialog extends Dialog {
 	private void createParts(Composite parent) {
 		parts = new TreeViewer(parent, SWT.BORDER | SWT.SINGLE | SWT.V_SCROLL | SWT.H_SCROLL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(parts.getControl());
+		ControlNames.set(parts.getControl(), "What Can Be Inserted");
 		parts.setContentProvider(new ITreeContentProvider() {
 			@Override
 			public Object[] getElements(Object input) {
@@ -257,6 +259,7 @@ final class ExpressionDialog extends Dialog {
 
 	private void createSamples(Composite parent) {
 		samples = new TableViewer(parent, SWT.BORDER | SWT.FULL_SELECTION | SWT.V_SCROLL | SWT.H_SCROLL);
+		ControlNames.set(samples.getControl(), "Result");
 		samples.getTable().setHeaderVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(samples.getControl());
 		samples.setContentProvider(ArrayContentProvider.getInstance());
