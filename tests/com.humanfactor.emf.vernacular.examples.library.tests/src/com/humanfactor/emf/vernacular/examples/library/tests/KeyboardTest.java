@@ -370,6 +370,21 @@ class KeyboardTest {
 	}
 
 	@Test
+	void aDoubleClickOpensNothingWhileARowIsChosen() {
+		row(1, evolution);
+		org.eclipse.swt.widgets.TreeItem partition = tree().getItem(0);
+		Event twice = new Event();
+		twice.item = partition;
+		navigator.getMoveToAction().run();
+		navigator.getViewer().setSelection(new org.eclipse.jface.viewers.StructuredSelection(partition.getData()));
+		tree().notifyListeners(SWT.DefaultSelection, twice);
+		assertTrue(partition.getExpanded(), "only chosen");
+		navigator.getMoveToAction().cancel();
+		tree().notifyListeners(SWT.DefaultSelection, twice);
+		assertFalse(partition.getExpanded(), "closed, as usual");
+	}
+
+	@Test
 	void aBookIsMadeInTheWizardWhichGivesTheFocusBack() {
 		row(1, evolution);
 		inDialog(() -> choose(newMenu(tree().getMenu(), "N&ew Sibling"), "Books Book"), dialog -> {
