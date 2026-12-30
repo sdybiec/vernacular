@@ -674,7 +674,7 @@ Goal: close what the larger example found and left waiting, and offer quick fixe
 | ✅ | Quick fixes in the browser |
 | ✅ | Athenaeum using them all, the agreement report, and the documentation |
 
-## Stage 43: The desktop's dark theme and accessibility
+## Stage 43: The desktop's dark theme and accessibility (done)
 
 Goal: desktop applications that follow the dark theme and can be used without a pointer. The design is in
 [customization.md](customization.md#stage-43-the-desktops-dark-theme-and-accessibility).
