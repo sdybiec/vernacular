@@ -79,6 +79,7 @@
     <module>bundles/com.humanfactor.emf.vernacular.edit</module>
     <module>bundles/com.humanfactor.emf.vernacular.edit.ui</module>
     <module>bundles/com.humanfactor.emf.vernacular.app</module>
+    <module>bundles/com.humanfactor.emf.vernacular.report</module>
     <module>bundles/com.humanfactor.emf.vernacular.app.ui</module>
     <module>bundles/com.humanfactor.emf.vernacular.transaction</module>
     <module>bundles/com.humanfactor.emf.vernacular.cdo.ui</module>

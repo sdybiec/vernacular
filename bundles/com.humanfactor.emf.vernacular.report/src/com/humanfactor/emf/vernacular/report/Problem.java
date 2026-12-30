@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.app.report;
+package com.humanfactor.emf.vernacular.report;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -18,6 +18,7 @@ import java.time.Instant;
 import java.util.HexFormat;
 import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import org.eclipse.core.runtime.CoreException;
 import org.eclipse.core.runtime.IStatus;
@@ -38,8 +39,8 @@ public record Problem(String fingerprint, Instant first, Instant last, int count
 		return new Problem(fingerprint(status), time, time, 1, details(status));
 	}
 
-	Problem masked(PrivateValues values) {
-		return new Problem(fingerprint, first, last, count, values.mask(details));
+	Problem masked(UnaryOperator<String> mask) {
+		return new Problem(fingerprint, first, last, count, mask.apply(details));
 	}
 
 	Problem again(Instant time) {

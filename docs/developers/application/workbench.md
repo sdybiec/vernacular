@@ -63,5 +63,15 @@ Pass `false` for a part that can be private, so that it is left out at first. A 
 While users mustn't be distracted, such as while something is being timed, call `reports.setHeldBack(true)`: the status line stays as it is,
 and shows the note after `setHeldBack(false)`.
 
+To take something else out of every part, such as a password, add a filter. It changes the errors, the error log and your own parts, last of all:
+
+```java
+reports.addFilter(text -> text.replaceAll("password=\\S+", "password=[removed]"));
+```
+
+A workbench application that isn't built on `ModelWorkbenchAdvisor` can have the same reports from the bundle `com.humanfactor.emf.vernacular.report`, which
+needs only the Eclipse workbench. Make a `ProblemReports` in your own workbench advisor, call `start` as it initializes, `watchCommands` before startup and `stop`
+after shutdown, show `getNotice()` where your users look, and call `open` from a command.
+
 An error that you show in a dialog without logging it isn't noticed: log it too. To have no reports at all, override
 `ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as sending.

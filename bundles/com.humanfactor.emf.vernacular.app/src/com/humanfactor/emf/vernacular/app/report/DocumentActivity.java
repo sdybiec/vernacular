@@ -9,11 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.app.report;
 
-import java.time.Clock;
-import java.time.Instant;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 import org.eclipse.emf.common.command.Command;
@@ -25,32 +23,22 @@ import org.eclipse.emf.edit.command.AddCommand;
 import org.eclipse.emf.edit.command.MoveCommand;
 import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
-
 import com.humanfactor.emf.bindery.core.EDocumentCommandStack;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 
 /**
- * The last things done in the application, for a problem report. Commands are
- * noted by their type and the feature they change, such as
- * {@code Set Book.title}: never with a value, a label or a file's name.
- * Safe to use from any thread.
+ * Tells what is done to a document, for a problem report. Commands are named
+ * by their type and the feature they change, such as {@code Set Book.title}:
+ * never with a value, a label or a file's name.
  */
-public final class RecentActions {
-
-	/** How many actions are kept. */
-	public static final int MOST = 50;
+public final class DocumentActivity {
 
 	/** How many parts of a compound command are named. */
 	private static final int MOST_PARTS = 3;
 	private static final int DEEPEST = 5;
 
-	/** Something done, and when. */
-	public record Action(Instant time, String what) {
-	}
-
-	private final Deque<Action> actions = new ArrayDeque<>();
-	private final Clock clock;
+	private final Consumer<String> notes;
 
 	private final EDocumentCommandStack.ExecutionListener commands = new EDocumentCommandStack.ExecutionListener() {
 		@Override
@@ -93,13 +81,13 @@ public final class RecentActions {
 		}
 	};
 
-	public RecentActions() {
-		this(Clock.systemDefaultZone());
+	/** @param notes told what is done, on the thread that does it */
+	public DocumentActivity(Consumer<String> notes) {
+		this.notes = Objects.requireNonNull(notes, "notes");
 	}
 
-	/** For tests: with a clock of their own. */
-	public RecentActions(Clock clock) {
-		this.clock = clock;
+	private void add(String what) {
+		notes.accept(what);
 	}
 
 	/** Notes what is done to a document from now on. */
@@ -122,19 +110,6 @@ public final class RecentActions {
 		EDocumentCommandStack stack = document.getEDocument().getCommandStack();
 		stack.removeExecutionListener(commands);
 		stack.addExecutionListener(commands);
-	}
-
-	/** Notes something else that was done. Leave out names and values from the model. */
-	public synchronized void add(String what) {
-		if (actions.size() == MOST) {
-			actions.removeFirst();
-		}
-		actions.addLast(new Action(clock.instant(), what));
-	}
-
-	/** The last actions, oldest first. */
-	public synchronized List<Action> getActions() {
-		return List.copyOf(actions);
 	}
 
 	private static String name(EDocumentCommandStack.Execution execution, Command command) {

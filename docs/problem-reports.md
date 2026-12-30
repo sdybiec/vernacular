@@ -45,6 +45,8 @@ around the error moves. Two different faults can share one, and one fault can ha
 
 ## Stage 1: The report file (built)
 
+- All of it is in a bundle of its own, `com.humanfactor.emf.vernacular.report`, for applications with no Vernacular model too. What concerns a
+  `ModelDocument` stays in `app.report` and `app.ui`.
 - `ProblemLog` keeps the session's errors, grouped by fingerprint. `RecentActions` keeps the last actions.
 - `ProblemReport` is the report, in parts. `ReportContributor`s add, replace or remove parts.
 - `ProblemReports`, in the workbench, listens to the platform's log and shows the status line's note.
