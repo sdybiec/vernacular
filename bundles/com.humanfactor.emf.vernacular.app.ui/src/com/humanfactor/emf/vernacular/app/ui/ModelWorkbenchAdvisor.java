@@ -47,6 +47,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	private FileReloader reloader;
 	private DevelopmentIcons icons;
 	private DayWatch dayWatch;
+	private ProblemReports problemReports;
 	private final ModelDocument document;
 	private final String applicationName;
 	private final String perspectiveId;
@@ -184,6 +185,10 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		ThemeChoice.followSystem(configurer.getWorkbench().getDisplay());
 		// Other users' commits to a shared model reach the views on the display thread.
 		DocumentHost.deliverOn(document, configurer.getWorkbench().getDisplay());
+		if (reportsProblems()) {
+			problemReports = new ProblemReports(applicationName, document);
+			problemReports.start(configurer.getWorkbench().getDisplay());
+		}
 		dayWatch = DayWatch.start(configurer.getWorkbench().getDisplay(), () -> {
 			document.recomputeDerivedFeatures();
 			windowDocuments.values().forEach(ModelDocument::recomputeDerivedFeatures);
@@ -207,6 +212,26 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		return set == null ? Platform.inDevelopmentMode() : Boolean.parseBoolean(set);
 	}
 
+	/**
+	 * Whether the application notices its errors and has Help &gt; Report a
+	 * Problem: by default, yes. Override it to have neither.
+	 */
+	protected boolean reportsProblems() {
+		return true;
+	}
+
+	/** Makes the application's problem reports; {@code null} before the workbench starts, or if it has none. */
+	public ProblemReports getProblemReports() {
+		return problemReports;
+	}
+
+	/** Help &gt; Report a Problem for a window, or {@code null} if the running application has none. */
+	static org.eclipse.jface.action.IAction createReportAction(IWorkbenchWindow window) {
+		ModelWorkbenchAdvisor advisor = running;
+		return advisor == null || advisor.problemReports == null ? null
+				: advisor.problemReports.createAction(window);
+	}
+
 	/** The preference node an application's values are kept under. */
 	static String preferenceQualifier(String applicationName) {
 		return "com.humanfactor.emf.vernacular.preferences." + applicationName.replaceAll("[^A-Za-z0-9]+", "-");
@@ -216,6 +241,9 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	@Override
 	public void preStartup() {
 		PreferencePages.addTo(PlatformUI.getWorkbench().getPreferenceManager(), applicationName);
+		if (problemReports != null) {
+			problemReports.watchCommands();
+		}
 	}
 
 	/**
@@ -240,6 +268,9 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		documentActions.dispose();
 		if (dayWatch != null) {
 			dayWatch.stop();
+		}
+		if (problemReports != null) {
+			problemReports.stop();
 		}
 		if (reloader != null) {
 			reloader.close();
@@ -334,6 +365,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 				}
 			};
 			private final Runnable titleRefresher = this::updateTitle;
+			private final Runnable noticeUpdater = this::showNotice;
 
 			@Override
 			public ActionBarAdvisor createActionBarAdvisor(IActionBarConfigurer actionBars) {
@@ -350,17 +382,35 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 				window.setTitle(getTitle());
 				document.addListener(titleUpdater);
 				titleUpdaters.add(titleRefresher);
+				if (problemReports != null) {
+					problemReports.addNoticeListener(noticeUpdater);
+				}
 			}
 
 			@Override
 			public void postWindowOpen() {
 				updateTitle();
+				if (problemReports != null && problemReports.getNotice() != null) {
+					showNotice();
+				}
 			}
 
 			@Override
 			public void postWindowClose() {
 				document.removeListener(titleUpdater);
 				titleUpdaters.remove(titleRefresher);
+				if (problemReports != null) {
+					problemReports.removeNoticeListener(noticeUpdater);
+				}
+			}
+
+			/** Says in the status line that something went wrong, or stops saying it. */
+			private void showNotice() {
+				org.eclipse.jface.action.IStatusLineManager status = getWindowConfigurer().getActionBarConfigurer()
+						.getStatusLineManager();
+				if (status != null) {
+					status.setErrorMessage(problemReports.getNotice());
+				}
 			}
 
 			private void updateTitle() {

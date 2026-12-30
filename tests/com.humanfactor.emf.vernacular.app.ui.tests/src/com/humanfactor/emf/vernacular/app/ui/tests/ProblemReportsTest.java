@@ -1,0 +1,263 @@
+/*
+ * Copyright (c) 2026 Vernacular contributors.
+ *
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ */
+package com.humanfactor.emf.vernacular.app.ui.tests;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.lang.reflect.Proxy;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.BooleanSupplier;
+
+import org.eclipse.core.runtime.ILog;
+import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.jface.action.MenuManager;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.dnd.Clipboard;
+import org.eclipse.swt.dnd.TextTransfer;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
+import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.Table;
+import org.eclipse.swt.widgets.TableItem;
+import org.eclipse.swt.widgets.Text;
+import org.eclipse.ui.IWorkbenchActionConstants;
+import org.eclipse.ui.IWorkbenchWindow;
+import org.eclipse.ui.PlatformUI;
+import org.eclipse.ui.application.ActionBarAdvisor;
+import org.eclipse.ui.application.IActionBarConfigurer;
+import org.eclipse.ui.application.IWorkbenchConfigurer;
+import org.eclipse.ui.application.IWorkbenchWindowConfigurer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+
+import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.report.ProblemReport;
+import com.humanfactor.emf.vernacular.app.ui.ModelActionBarAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.ProblemReports;
+import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
+import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
+
+@ExtendWith(NamedControls.class)
+class ProblemReportsTest {
+
+	private static final String SECRET = "Zebediah";
+
+	private final LibraryModel m = LibraryModel.INSTANCE;
+	private ReflectiveItemProviderAdapterFactory itemProviders;
+	private ModelDocument document;
+	private ModelWorkbenchAdvisor advisor;
+
+	@TempDir
+	Path folder;
+
+	private static IWorkbenchConfigurer configurer() {
+		return (IWorkbenchConfigurer) Proxy.newProxyInstance(ProblemReportsTest.class.getClassLoader(),
+				new Class<?>[] { IWorkbenchConfigurer.class },
+				(proxy, method, args) -> method.getName().equals("getWorkbench") ? PlatformUI.getWorkbench() : null);
+	}
+
+	@BeforeEach
+	void setUp() {
+		itemProviders = new ReflectiveItemProviderAdapterFactory();
+		document = new ModelDocument(m.library, itemProviders, DeletionRules.clearAll());
+		advisor = new ModelWorkbenchAdvisor(document, "Librarian", TestPerspective.class.getName(), List.of("library"));
+		advisor.initialize(configurer());
+	}
+
+	@AfterEach
+	void tearDown() {
+		Shell open = reportShell();
+		if (open != null) {
+			open.close();
+		}
+		advisor.postShutdown();
+		document.close();
+		itemProviders.dispose();
+	}
+
+	private static void waitFor(BooleanSupplier done) {
+		Display display = Display.getCurrent();
+		long end = System.currentTimeMillis() + 10_000;
+		while (!done.getAsBoolean()) {
+			assertTrue(System.currentTimeMillis() < end, "timed out");
+			if (!display.readAndDispatch()) {
+				display.timerExec(20, () -> {
+				});
+				display.sleep();
+			}
+		}
+	}
+
+	private static Shell reportShell() {
+		return Arrays.stream(Display.getCurrent().getShells()).filter(shell -> shell.getText().equals("Report a Problem"))
+				.findFirst().orElse(null);
+	}
+
+	private static <T extends Control> List<T> all(Composite parent, Class<T> type) {
+		List<T> found = new ArrayList<>();
+		for (Control child : parent.getChildren()) {
+			if (type.isInstance(child)) {
+				found.add(type.cast(child));
+			}
+			if (child instanceof Composite composite) {
+				found.addAll(all(composite, type));
+			}
+		}
+		return found;
+	}
+
+	private static void logError(String message) {
+		ILog.of(ProblemReportsTest.class).error(message, new IllegalStateException("Expected by the test"));
+	}
+
+	@Test
+	void anErrorOnAnotherThreadLeavesANoticeUntilAReportIsLookedAt() throws Exception {
+		ProblemReports reports = advisor.getProblemReports();
+		ILog.of(getClass()).warn("Only a warning, expected by the test");
+		assertNull(reports.getNotice());
+		Thread thread = new Thread(() -> logError("In the background"));
+		thread.start();
+		thread.join();
+		assertEquals(ProblemReports.NOTICE, reports.getNotice());
+		assertEquals(1, reports.getProblems().size());
+		reports.open(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell());
+		assertNull(reports.getNotice());
+		assertNotNull(reportShell());
+		assertTrue((reportShell().getStyle() & (SWT.APPLICATION_MODAL | SWT.PRIMARY_MODAL | SWT.SYSTEM_MODAL)) == 0,
+				"the other windows can still be used");
+	}
+
+	@Test
+	void anErrorInTheEventLoopIsNoticed() {
+		advisor.eventLoopException(new IllegalStateException("Expected by the test"));
+		waitFor(() -> advisor.getProblemReports().getNotice() != null);
+	}
+
+	@Test
+	void theReportHasNoValuesFromTheModel() {
+		document.createNew(URI.createFileURI(folder.resolve(SECRET + ".library").toString()));
+		EditingDomain domain = document.getEditingDomain();
+		domain.getCommandStack().execute(SetCommand.create(domain, document.getRoot(), m.libraryName, SECRET));
+		logError("Something");
+		ProblemReport report = advisor.getProblemReports().createReport();
+		assertEquals(List.of(ProblemReport.WHAT_HAPPENED, ProblemReport.ERRORS, ProblemReport.ACTIONS, ProblemReport.STATE,
+				ProblemReport.SYSTEM, ProblemReport.BUNDLES), report.getParts().stream().map(ProblemReport.Part::getId)
+						.filter(id -> !id.equals(ProblemReport.LOG)).toList());
+		String text = report.toText();
+		assertTrue(text.contains("Set Library.name"), text);
+		assertTrue(text.contains("Open model: Library (.library), unsaved changes"), text);
+		assertTrue(text.contains("Expected by the test"), text);
+		assertTrue(text.contains("com.humanfactor.emf.vernacular.app.ui 0."), text);
+		assertFalse(text.contains(SECRET), text);
+		ProblemReport.Part log = report.getPart(ProblemReport.LOG);
+		assertTrue(log == null || !log.isIncluded(), "the log can hold names");
+	}
+
+	@Test
+	void whatIsShownIsWhatIsCopied() {
+		advisor.getProblemReports().addContributor(report -> report.put("loans", "Loans", SECRET + " has three", true));
+		advisor.getProblemReports().open(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell());
+		Shell shell = reportShell();
+		Table parts = all(shell, Table.class).get(0);
+		List<String> titles = Arrays.stream(parts.getItems()).map(TableItem::getText).toList();
+		assertEquals("Errors", titles.get(0));
+		List<Text> texts = all(shell, Text.class).stream().filter(text -> (text.getStyle() & SWT.READ_ONLY) == 0).toList();
+		Text words = texts.get(0);
+		Text preview = texts.get(1);
+		words.setText("I pressed Save and nothing happened");
+
+		// Change one part's text, and leave another out.
+		int loans = titles.indexOf("Loans");
+		select(parts, loans);
+		assertEquals(SECRET + " has three", preview.getText());
+		preview.setText("Someone has three");
+		int bundles = titles.indexOf("Installed bundles");
+		parts.getItem(bundles).setChecked(false);
+		Event check = new Event();
+		check.item = parts.getItem(bundles);
+		check.detail = SWT.CHECK;
+		parts.notifyListeners(SWT.Selection, check);
+
+		all(shell, Button.class).stream().filter(button -> button.getText().equals("&Copy")).findFirst().orElseThrow()
+				.notifyListeners(SWT.Selection, new Event());
+		Clipboard clipboard = new Clipboard(shell.getDisplay());
+		try {
+			String copied = (String) clipboard.getContents(TextTransfer.getInstance());
+			assertTrue(copied.contains("== What happened ==") && copied.contains("nothing happened"), copied);
+			assertTrue(copied.contains("Someone has three"), copied);
+			assertFalse(copied.contains(SECRET), copied);
+			assertFalse(copied.contains("Installed bundles"), copied);
+		} finally {
+			clipboard.dispose();
+		}
+	}
+
+	private static void select(Table table, int index) {
+		table.setSelection(index);
+		Event event = new Event();
+		event.item = table.getItem(index);
+		table.notifyListeners(SWT.Selection, event);
+	}
+
+	@Test
+	void helpHasTheCommandUnlessTheApplicationSaysNo() {
+		assertEquals(1, reportItems());
+		advisor.postShutdown();
+		advisor = new ModelWorkbenchAdvisor(document, "Librarian", TestPerspective.class.getName(), List.of("library")) {
+			@Override
+			protected boolean reportsProblems() {
+				return false;
+			}
+		};
+		advisor.initialize(configurer());
+		assertNull(advisor.getProblemReports());
+		assertEquals(0, reportItems());
+	}
+
+	private int reportItems() {
+		IWorkbenchWindow window = PlatformUI.getWorkbench().getActiveWorkbenchWindow();
+		MenuManager menuBar = new MenuManager();
+		IWorkbenchWindowConfigurer windowConfigurer = (IWorkbenchWindowConfigurer) Proxy.newProxyInstance(
+				getClass().getClassLoader(), new Class<?>[] { IWorkbenchWindowConfigurer.class },
+				(proxy, method, args) -> method.getName().equals("getWindow") ? window : null);
+		IActionBarConfigurer actionBarConfigurer = (IActionBarConfigurer) Proxy.newProxyInstance(getClass().getClassLoader(),
+				new Class<?>[] { IActionBarConfigurer.class }, (proxy, method, args) -> switch (method.getName()) {
+				case "getWindowConfigurer" -> windowConfigurer;
+				case "getMenuManager" -> menuBar;
+				default -> null;
+				});
+		ModelActionBarAdvisor actionBars = new ModelActionBarAdvisor(actionBarConfigurer, advisor.getDocumentActions());
+		actionBars.fillActionBars(ActionBarAdvisor.FILL_MENU_BAR);
+		try {
+			MenuManager help = (MenuManager) menuBar.find(IWorkbenchActionConstants.M_HELP);
+			return help.find(ProblemReports.ACTION_ID) == null ? 0 : 1;
+		} finally {
+			actionBars.dispose();
+		}
+	}
+}

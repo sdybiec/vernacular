@@ -115,6 +115,7 @@ nav:
           - Java API: https://sdybiec.github.io/vernacular/api/java/
           - TypeScript API: https://sdybiec.github.io/vernacular/api/typescript/
           - Design: customization.md
+          - "Design: problem reports": problem-reports.md
   - Operators:
       - operators/index.md
       - Installing: operators/installing.md

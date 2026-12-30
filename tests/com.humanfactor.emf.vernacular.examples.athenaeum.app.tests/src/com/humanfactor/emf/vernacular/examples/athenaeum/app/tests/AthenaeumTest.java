@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -39,7 +40,13 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.custom.CLabel;
+import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.TreeItem;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
@@ -50,6 +57,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.FormView;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
+import com.humanfactor.emf.vernacular.app.ui.ProblemReports;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
@@ -309,5 +318,39 @@ class AthenaeumTest {
 					() -> each.eClass().getName());
 			assertNotNull(form.getForm(), () -> each.eClass().getName());
 		}
+	}
+
+	/** What the window's status line shows, among its labels. */
+	private static boolean says(Composite parent, String text) {
+		return Arrays.stream(parent.getChildren())
+				.anyMatch(child -> child instanceof CLabel label && text.equals(label.getText())
+						|| child instanceof Composite composite && says(composite, text));
+	}
+
+	@Test
+	void reportsAProblemWithoutAnybodysName() {
+		Borrower borrower = library.getBorrowers().get(0);
+		set(borrower, PeoplePackage.Literals.PERSON__LAST_NAME, "Zebediah");
+		Shell window = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
+		assertFalse(says(window, ProblemReports.NOTICE));
+		ILog.of(getClass()).error("An error the test makes", new IllegalStateException("Expected by the test"));
+		settle();
+		assertTrue(says(window, ProblemReports.NOTICE), "the status line says so");
+
+		ProblemReports reports = ModelWorkbenchAdvisor.getRunning().getProblemReports();
+		String text = reports.createReport().toText();
+		assertTrue(text.contains("An error the test makes"), text);
+		assertTrue(text.contains("Set Borrower.lastName"), text);
+		assertFalse(text.contains("Zebediah"), text);
+
+		Menu help = Arrays.stream(window.getMenuBar().getItems()).filter(item -> item.getText().equals("&Help"))
+				.findFirst().orElseThrow().getMenu();
+		help.notifyListeners(SWT.Show, new Event());
+		Arrays.stream(help.getItems()).filter(item -> item.getText().startsWith("&Report a Problem")).findFirst()
+				.orElseThrow().notifyListeners(SWT.Selection, new Event());
+		settle();
+		assertFalse(says(window, ProblemReports.NOTICE), "it has been looked at");
+		Arrays.stream(Display.getCurrent().getShells()).filter(shell -> shell.getText().equals("Report a Problem"))
+				.findFirst().orElseThrow().close();
 	}
 }

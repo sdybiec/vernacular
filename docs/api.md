@@ -47,6 +47,7 @@ and the build checks them against the last release.
 | `com.humanfactor.emf.vernacular.edit.ui.properties` | edit.ui | API |
 | `com.humanfactor.emf.vernacular.edit.ui.table` | edit.ui | API |
 | `com.humanfactor.emf.vernacular.app` | app | API |
+| `com.humanfactor.emf.vernacular.app.report` | app | API |
 | `com.humanfactor.emf.vernacular.app.ui` | app.ui | API |
 | `com.humanfactor.emf.vernacular.validation.codegen` | validation.codegen | Internal, friends: the generator bundles and their tests |
 | `com.humanfactor.emf.vernacular.validation.codegen.templates` | validation.codegen | Internal |
