@@ -26,7 +26,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 
 /**
  * Makes up values in the place of private ones, of the same kind: the same
- * value always gets the same other one, and two values get two. A text keeps
+ * value always gets the same other one, and two values get two, unless they are too short for that. A text keeps
  * its length, its capitals and whatever isn't a letter or digit, so what goes
  * wrong with a long or an odd name still does. A date keeps its year.
  */
@@ -61,12 +61,12 @@ final class InventedValues {
 		return others.computeIfAbsent(value, key -> {
 			try {
 				if (key instanceof Temporal date && date.isSupported(ChronoField.DAY_OF_YEAR)) {
-					return date.with(ChronoField.DAY_OF_YEAR, 1 + random.nextInt(365));
+					return date.with(ChronoField.DAY_OF_YEAR, dayOtherThan(date.get(ChronoField.DAY_OF_YEAR)));
 				}
 				if (key instanceof Date date) {
 					Calendar calendar = Calendar.getInstance();
 					calendar.setTime(date);
-					calendar.set(Calendar.DAY_OF_YEAR, 1 + random.nextInt(365));
+					calendar.set(Calendar.DAY_OF_YEAR, dayOtherThan(calendar.get(Calendar.DAY_OF_YEAR)));
 					return calendar.getTime();
 				}
 				if (key instanceof Number) {
@@ -79,6 +79,12 @@ final class InventedValues {
 		});
 	}
 
+	/** A day of any year, but not the real one. */
+	private int dayOtherThan(int day) {
+		int other = 1 + random.nextInt(364);
+		return other < day ? other : other + 1;
+	}
+
 	String textFor(String text) {
 		if (text.isBlank()) {
 			return text;
@@ -86,9 +92,14 @@ final class InventedValues {
 		return texts.computeIfAbsent(text.strip(), key -> {
 			String made = make(key);
 			// A short one may have too few others.
-			for (int i = 0; i < TRIES && (made.equals(key) || !used.add(made)); i++) {
+			for (int i = 0; i < TRIES && (made.equals(key) || used.contains(made)); i++) {
 				made = make(key);
 			}
+			// Then it shares one, rather than stay the real one.
+			for (int i = 0; i < TRIES && made.equals(key); i++) {
+				made = make(key);
+			}
+			used.add(made);
 			return made;
 		});
 	}

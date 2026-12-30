@@ -169,6 +169,29 @@ class ModelCopyTest {
 	}
 
 	@Test
+	void noInventedValueIsTheRealOne() {
+		EObject original = EcoreUtil.create(club);
+		for (int i = 0; i < 4000; i++) {
+			EObject each = person("Ann O'Lee " + i, 1900 + i % 100, 1 + i); // the first few are short
+			each.eSet(born, new GregorianCalendar(1900 + i % 100, Calendar.JANUARY, 1 + i % 366).getTime());
+			people(original).add(each);
+		}
+		EObject copy = ModelCopy.of(original, presentation).copy(true);
+		Calendar real = Calendar.getInstance();
+		Calendar invented = Calendar.getInstance();
+		for (int i = 0; i < 4000; i++) {
+			EObject was = people(original).get(i);
+			EObject is = people(copy).get(i);
+			for (EAttribute each : List.of(name, born, number, mail)) {
+				assertNotEquals(was.eGet(each), is.eGet(each), each.getName());
+			}
+			real.setTime((Date) was.eGet(born));
+			invented.setTime((Date) is.eGet(born));
+			assertEquals(real.get(Calendar.YEAR), invented.get(Calendar.YEAR));
+		}
+	}
+
+	@Test
 	void aRealCopyIsTheModelWithoutWhatIsNeverCopied() {
 		EObject original = club();
 		EObject copy = ModelCopy.of(original, presentation).leaveOut(password).leaveOutOfInvented(archive).copy(false);
@@ -188,7 +211,8 @@ class ModelCopyTest {
 		byte[] bytes = ModelCopy.of(original, presentation).leaveOut(password).leaveOutOfInvented(archive)
 				.filter(text -> text.replace("run by", "led by")).toBytes(true, URI.createURI("copy.club"));
 		String text = new String(bytes, StandardCharsets.UTF_8);
-		for (String secret : List.of("Ann", "O'Lee", "31072", "1990-03", "rowing.example", "hunter2", "Zoe", "b.club",
+		String realDate = EcoreUtil.convertToString(born.getEAttributeType(), people(original).get(0).eGet(born));
+		for (String secret : List.of("Ann", "O'Lee", "31072", realDate, "rowing.example", "hunter2", "Zoe", "b.club",
 				"QW5u")) {
 			assertFalse(text.contains(secret), secret + " in " + text);
 		}
