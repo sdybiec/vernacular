@@ -170,6 +170,14 @@
       </sections>
     </form>
   </forms>
+  <forms name="FeaturePrivacy">
+    <form title="Feature">
+      <sections>
+        <fields feature="target" label="Feature"/>
+        <fields feature="private" help="Private unless this is false"/>
+      </sections>
+    </form>
+  </forms>
   <forms name="EnumLanguage">
     <wizard title="Enumeration">
       <features>target</features>

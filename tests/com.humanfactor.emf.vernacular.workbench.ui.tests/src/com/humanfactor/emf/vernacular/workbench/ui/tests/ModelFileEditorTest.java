@@ -95,7 +95,7 @@ class ModelFileEditorTest extends EditorTestCase {
 
 	@Test
 	void showsATabForEachContext() {
-		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Tables", "Diagrams", "Actions", "Preferences"),
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Tables", "Diagrams", "Actions", "Privacy", "Preferences"),
 				navigator.getTabs().stream().map(tab -> tab.title()).toList());
 		navigator.showTab(navigator.getTabs().get(3));
 		TreeViewer viewer = navigator.getViewer();
