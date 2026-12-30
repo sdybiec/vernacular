@@ -16,11 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Executor;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.CommonPlugin;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EPackage;
+
+import com.humanfactor.emf.vernacular.model.VernacularModel;
 
 /**
  * Loads a running application's Vernacular model files again as they are saved,
@@ -42,21 +45,23 @@ public final class FileReloader implements AutoCloseable {
 
 	private final Executor modelThread;
 	private final Consumer<String> report;
-	private final long interval;
+	/** Changes what was read before it is applied, or {@code null}. */
+	private final BiConsumer<EPackage, List<VernacularModel>> prepare;
 	private final Map<EPackage, Seen> seen = new HashMap<>();
 	private volatile boolean closed;
 
-	/** A package's files as they were when last loaded, and as they were when last looked at. */
+	/** A package's files as they were when last loaded, {@code null} if they are to be loaded anyway, and when last looked at. */
 	private record Seen(List<URI> files, List<Stamp> loaded, List<Stamp> latest) {
 	}
 
 	private record Stamp(String name, long modified, long length) {
 	}
 
-	private FileReloader(Executor modelThread, Consumer<String> report, long interval) {
+	private FileReloader(Executor modelThread, Consumer<String> report,
+			BiConsumer<EPackage, List<VernacularModel>> prepare) {
 		this.modelThread = Objects.requireNonNull(modelThread, "modelThread");
 		this.report = Objects.requireNonNull(report, "report");
-		this.interval = interval;
+		this.prepare = prepare;
 	}
 
 	/**
@@ -67,11 +72,20 @@ public final class FileReloader implements AutoCloseable {
 	 * @param report      hears what was wrong with a file, on that thread
 	 */
 	public static FileReloader start(Executor modelThread, Consumer<String> report) {
-		return start(modelThread, report, INTERVAL);
+		return start(modelThread, report, null);
 	}
 
-	static FileReloader start(Executor modelThread, Consumer<String> report, long interval) {
-		FileReloader reloader = new FileReloader(modelThread, report, interval);
+	/**
+	 * Watches until it is closed, and changes what the files say before it is
+	 * applied, such as to show icons as they are designed now. The files are also
+	 * loaded again once at the start, so this applies to them as they are.
+	 *
+	 * @param prepare changes a package's files as they were read, on a thread of
+	 *                the reloader's own; the files on disk stay as they are
+	 */
+	public static FileReloader start(Executor modelThread, Consumer<String> report,
+			BiConsumer<EPackage, List<VernacularModel>> prepare) {
+		FileReloader reloader = new FileReloader(modelThread, report, prepare);
 		// Before anything can change: what is loaded now is how the files are now.
 		reloader.look();
 		Thread thread = new Thread(reloader::watch, "Vernacular model file reloader");
@@ -83,7 +97,7 @@ public final class FileReloader implements AutoCloseable {
 	private void watch() {
 		while (!closed) {
 			try {
-				Thread.sleep(interval);
+				Thread.sleep(INTERVAL);
 				look();
 			} catch (InterruptedException e) {
 				return;
@@ -99,27 +113,44 @@ public final class FileReloader implements AutoCloseable {
 			List<Stamp> now = stamps(files);
 			Seen before = seen.get(ePackage);
 			if (before == null || !before.files().equals(files)) {
-				seen.put(ePackage, new Seen(files, now, now));
+				seen.put(ePackage, new Seen(files, prepare == null || now.isEmpty() ? now : null, now));
 			} else if (now.equals(before.loaded()) || !now.equals(before.latest())) {
 				seen.put(ePackage, new Seen(files, before.loaded(), now));
 			} else {
 				seen.put(ePackage, new Seen(files, now, now));
-				modelThread.execute(() -> reload(ePackage, files));
+				reload(ePackage, files);
 			}
 		});
 	}
 
+	/** Reads the files here, and applies them on the model's thread. */
 	private void reload(EPackage ePackage, List<URI> files) {
-		if (closed || !files.equals(FileSettings.loaded().get(ePackage))) {
+		List<VernacularModel> models;
+		try {
+			models = VernacularFiles.read(files);
+		} catch (VernacularFileException e) {
+			modelThread.execute(() -> report(e.getProblems()));
 			return;
 		}
-		List<FileProblem> problems;
-		try {
-			problems = VernacularFiles.reload(ePackage, files).getProblems();
-		} catch (VernacularFileException e) {
-			problems = e.getProblems();
+		if (prepare != null) {
+			try {
+				prepare.accept(ePackage, models);
+			} catch (RuntimeException e) {
+				// The files still apply, as far as they were changed.
+				modelThread.execute(() -> report.accept("cannot be prepared: " + e));
+			}
 		}
-		problems.forEach(problem -> report.accept(problem.toString()));
+		modelThread.execute(() -> {
+			if (!closed && files.equals(FileSettings.loaded().get(ePackage))) {
+				report(VernacularFiles.reload(ePackage, files, models).getProblems());
+			}
+		});
+	}
+
+	private void report(List<FileProblem> problems) {
+		if (!closed) {
+			problems.forEach(problem -> report.accept(problem.toString()));
+		}
 	}
 
 	/** The model files and the translations beside them, as they are on disk. */

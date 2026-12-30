@@ -45,6 +45,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	public static final String RELOAD_PROPERTY = "com.humanfactor.emf.vernacular.reload";
 
 	private FileReloader reloader;
+	private DevelopmentIcons icons;
 	private DayWatch dayWatch;
 	private final ModelDocument document;
 	private final String applicationName;
@@ -188,15 +189,18 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 			windowDocuments.values().forEach(ModelDocument::recomputeDerivedFeatures);
 		});
 		if (reloadsFiles()) {
+			icons = DevelopmentIcons.ifAvailable();
 			reloader = FileReloader.start(configurer.getWorkbench().getDisplay()::asyncExec,
-					problem -> ILog.of(ModelWorkbenchAdvisor.class).warn("Model file: " + problem));
+					problem -> ILog.of(ModelWorkbenchAdvisor.class).warn("Model file: " + problem),
+					icons == null ? null : icons::showIn);
 		}
 	}
 
 	/**
 	 * Whether the application loads its Vernacular model files again as they are
 	 * saved: by default when it is started from the IDE. The system property
-	 * {@value #RELOAD_PROPERTY}, {@code true} or {@code false}, says otherwise.
+	 * {@value #RELOAD_PROPERTY}, {@code true} or {@code false}, says otherwise. It then also draws icons from their
+	 * designs, if the bundle {@code com.humanfactor.emf.vernacular.icons} is there.
 	 */
 	protected boolean reloadsFiles() {
 		String set = System.getProperty(RELOAD_PROPERTY);
@@ -239,6 +243,9 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		}
 		if (reloader != null) {
 			reloader.close();
+		}
+		if (icons != null) {
+			icons.close();
 		}
 		if (running == this) {
 			running = null;
