@@ -106,8 +106,11 @@ class ThemeTest {
 	private static void settle() throws Exception {
 		Display display = Display.getCurrent();
 		long end = System.currentTimeMillis() + 300;
-		while (System.currentTimeMillis() < end) {
-			if (!display.readAndDispatch()) {
+		// On a busy machine the time can be up before what is waiting to run, such as a refresh, has.
+		boolean ran = true;
+		while (ran || System.currentTimeMillis() < end) {
+			ran = display.readAndDispatch();
+			if (!ran) {
 				Thread.sleep(5);
 			}
 		}
