@@ -19,7 +19,7 @@ public class PluginXmlTemplate
   protected final String TEXT_2 = ".";
   protected final String TEXT_3 = "\"/>" + NL + "      </application>" + NL + "   </extension>" + NL + "   <extension id=\"product\" point=\"org.eclipse.core.runtime.products\">" + NL + "      <product" + NL + "            application=\"";
   protected final String TEXT_4 = "\"" + NL + "            name=\"";
-  protected final String TEXT_5 = "\"/>" + NL + "   </extension>" + NL + "   <extension point=\"org.eclipse.ui.perspectives\">" + NL + "      <perspective" + NL + "            id=\"";
+  protected final String TEXT_5 = "\">" + NL + "         <property" + NL + "               name=\"cssTheme\"" + NL + "               value=\"org.eclipse.e4.ui.css.theme.e4_default\"/>" + NL + "      </product>" + NL + "   </extension>" + NL + "   <extension point=\"org.eclipse.ui.perspectives\">" + NL + "      <perspective" + NL + "            id=\"";
   protected final String TEXT_6 = "\"" + NL + "            class=\"";
   protected final String TEXT_7 = "\"/>" + NL + "   </extension>" + NL + "   <extension point=\"org.eclipse.ui.views\">" + NL + "      <view" + NL + "            id=\"";
   protected final String TEXT_8 = "\"/>" + NL + "   </extension>" + NL + "</plugin>";

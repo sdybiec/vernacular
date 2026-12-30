@@ -44,8 +44,7 @@ and a book's `pageCount` became `pages`, so libraries saved with 1.0.0 open upgr
 
 [Designing in Eclipse](presentation/workbench.md#a-first-change) changes its model file step by step.
 
-To run it from Eclipse, import the projects and launch an Eclipse Application with the
-application `com.humanfactor.emf.vernacular.examples.library.application`.
+To run it from Eclipse, import the projects ([Working in Eclipse](../contributing/eclipse.md)) and launch `Librarian.launch`.
 
 `tests/com.humanfactor.emf.vernacular.examples.library.tests` runs inside Librarian itself. Its own advisor
 opens the window, and the tests drive the navigator, a table editor, saving and upgrading,

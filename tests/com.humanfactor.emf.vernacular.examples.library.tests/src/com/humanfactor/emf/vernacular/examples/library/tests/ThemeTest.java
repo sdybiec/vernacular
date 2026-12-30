@@ -16,8 +16,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 
+import org.eclipse.core.runtime.Platform;
 import org.eclipse.e4.ui.css.swt.theme.IThemeEngine;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
@@ -135,6 +137,17 @@ class ThemeTest {
 		Color background = on.getBackground();
 		double contrast = contrast(ModelColors.get(name), background);
 		assertTrue(contrast >= READABLE, "%s on %s: %.2f".formatted(name, background, contrast));
+	}
+
+	/** The tests are started with the theme; users get it from the product. */
+	@Test
+	void theProductStartsWithTheThemes() {
+		org.eclipse.core.runtime.IExtension product = Platform.getExtensionRegistry()
+				.getExtension("org.eclipse.core.runtime.products", "com.humanfactor.emf.vernacular.examples.library.product");
+		String theme = Arrays.stream(product.getConfigurationElements()[0].getChildren("property"))
+				.filter(property -> "cssTheme".equals(property.getAttribute("name")))
+				.map(property -> property.getAttribute("value")).findFirst().orElse(null);
+		assertEquals(LIGHT, theme);
 	}
 
 	private EObject addBook() {

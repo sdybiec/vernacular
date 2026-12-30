@@ -12,13 +12,13 @@
     <booleanAttribute key="useCustomFeatures" value="false"/>
     <booleanAttribute key="useDefaultConfig" value="true"/>
     <booleanAttribute key="useDefaultConfigArea" value="true"/>
-    <booleanAttribute key="useProduct" value="false"/>
+    <booleanAttribute key="useProduct" value="true"/>
     <listAttribute key="org.eclipse.debug.ui.favoriteGroups"><listEntry value="org.eclipse.debug.ui.launchGroup.debug"/><listEntry value="org.eclipse.debug.ui.launchGroup.run"/></listAttribute>
-    <stringAttribute key="application" value="com.humanfactor.emf.vernacular.examples.library.application"/>
     <stringAttribute key="checked" value="[NONE]"/>
     <stringAttribute key="configLocation" value="${workspace_loc}/.metadata/.plugins/org.eclipse.pde.core/Librarian"/>
     <stringAttribute key="location" value="${workspace_loc}/.metadata/.plugins/org.eclipse.pde.core/Librarian/runtime"/>
     <stringAttribute key="org.eclipse.jdt.launching.JRE_CONTAINER" value="org.eclipse.jdt.launching.JRE_CONTAINER/org.eclipse.jdt.internal.debug.ui.launcher.StandardVMType/JavaSE-21"/>
     <stringAttribute key="org.eclipse.jdt.launching.VM_ARGUMENTS" value=""/>
     <stringAttribute key="pde.version" value="3.3"/>
+    <stringAttribute key="product" value="com.humanfactor.emf.vernacular.examples.library.product"/>
 </launchConfiguration>

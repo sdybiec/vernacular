@@ -6,6 +6,16 @@
          <run class="com.humanfactor.emf.vernacular.examples.library.LibraryApplication"/>
       </application>
    </extension>
+   <!-- Starts in Eclipse's light theme, or its dark one where the system is dark. The user can choose, under Window > Preferences. -->
+   <extension id="product" point="org.eclipse.core.runtime.products">
+      <product
+            application="com.humanfactor.emf.vernacular.examples.library.application"
+            name="Librarian">
+         <property
+               name="cssTheme"
+               value="org.eclipse.e4.ui.css.theme.e4_default"/>
+      </product>
+   </extension>
    <extension point="org.eclipse.ui.perspectives">
       <perspective
             id="com.humanfactor.emf.vernacular.examples.library.perspective"

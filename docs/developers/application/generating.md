@@ -10,6 +10,8 @@ the perspective and the navigator. By default:
   view;
 - the perspective shows the Properties and Form views below the editors, and Window > Show
   View offers the Find view, which Edit > Find also opens;
+- the product starts in Eclipse's light theme, or its dark one where the system is dark, and Window > Preferences offers the
+  [choice](preferences.md);
 - each package gets a starter Vernacular model file, `model/<package>.vernacular`, naming the
   package and its current model version, which the model class's `loadPresentation()` loads
   before the document is made. Presentation you put there wins over the model's annotations.
