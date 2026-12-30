@@ -9,6 +9,9 @@
  */
 package com.humanfactor.emf.vernacular.report;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -17,6 +20,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * What a user passes on to report a problem: a heading and named parts. The
@@ -86,10 +91,51 @@ public final class ProblemReport {
 		}
 	}
 
+	/** An attachment, and what the user chose for it. */
+	public static final class Attached {
+
+		private final String id;
+		private final ReportAttachment attachment;
+		private boolean included;
+		private boolean invented = true;
+
+		private Attached(String id, ReportAttachment attachment) {
+			this.id = Objects.requireNonNull(id, "id");
+			this.attachment = Objects.requireNonNull(attachment, "attachment");
+		}
+
+		public String getId() {
+			return id;
+		}
+
+		public ReportAttachment getAttachment() {
+			return attachment;
+		}
+
+		/** Whether it goes with the report; at first, no. */
+		public boolean isIncluded() {
+			return included;
+		}
+
+		public void setIncluded(boolean included) {
+			this.included = included;
+		}
+
+		/** Whether people's details in it are invented; at first, yes. */
+		public boolean isInvented() {
+			return invented;
+		}
+
+		public void setInvented(boolean invented) {
+			this.invented = invented;
+		}
+	}
+
 	private final String reference;
 	private final String application;
 	private final ZonedDateTime time;
 	private final List<Part> parts = new ArrayList<>();
+	private final List<Attached> attachments = new ArrayList<>();
 
 	/** @param application its name and version */
 	public ProblemReport(String application, ZonedDateTime time) {
@@ -132,6 +178,47 @@ public final class ProblemReport {
 		}
 		parts.add(part);
 		return part;
+	}
+
+	/** Offers a file to go with the report, in the place of the one with its ID if there is one. The user has to choose it. */
+	public Attached attach(String id, ReportAttachment attachment) {
+		attachments.removeIf(attached -> attached.id.equals(id));
+		Attached attached = new Attached(id, attachment);
+		attachments.add(attached);
+		return attached;
+	}
+
+	/** The files offered, with those not chosen. */
+	public List<Attached> getAttachments() {
+		return List.copyOf(attachments);
+	}
+
+	/** Whether the user chose to have a file go with the report. */
+	public boolean hasAttachments() {
+		return attachments.stream().anyMatch(Attached::isIncluded);
+	}
+
+	/** The report and the files chosen, as a zip file. */
+	public byte[] toZip() throws IOException {
+		StringBuilder text = new StringBuilder(toText()).append("\n== Attached ==\n");
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
+			for (Attached attached : attachments) {
+				if (attached.included) {
+					byte[] content = attached.attachment.write(attached.invented);
+					zip.putNextEntry(new ZipEntry(attached.attachment.getFileName()));
+					zip.write(content);
+					zip.closeEntry();
+					text.append(attached.attachment.getFileName()).append(": ").append(attached.attachment.getTitle())
+							.append(attached.invented ? ", with invented personal details" : ", with real personal details")
+							.append('\n');
+				}
+			}
+			zip.putNextEntry(new ZipEntry(reference + ".txt"));
+			zip.write(text.toString().getBytes(StandardCharsets.UTF_8));
+			zip.closeEntry();
+		}
+		return bytes.toByteArray();
 	}
 
 	/** Takes out the part with an ID, if there is one. */

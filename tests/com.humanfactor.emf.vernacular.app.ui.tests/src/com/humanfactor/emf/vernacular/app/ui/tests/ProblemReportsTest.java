@@ -15,12 +15,18 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BooleanSupplier;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 import org.eclipse.core.runtime.ILog;
 import org.eclipse.emf.common.util.URI;
@@ -56,6 +62,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.report.ProblemReport;
 import com.humanfactor.emf.vernacular.report.ProblemReports;
+import com.humanfactor.emf.vernacular.report.ReportAttachment;
 import com.humanfactor.emf.vernacular.app.ui.ModelActionBarAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
@@ -284,6 +291,70 @@ class ProblemReportsTest {
 		} finally {
 			clipboard.dispose();
 		}
+	}
+
+	@Test
+	void aFileGoesAlongOnlyWhenTheUserTicksIt() throws Exception {
+		List<Boolean> written = new ArrayList<>();
+		advisor.getProblemReports().addContributor(report -> report.attach("copy", new ReportAttachment() {
+			@Override
+			public String getTitle() {
+				return "Copy of the library";
+			}
+
+			@Override
+			public String getFileName() {
+				return "copy.library";
+			}
+
+			@Override
+			public String describe(boolean invented) {
+				return invented ? "Nobody's name" : "Everybody's name";
+			}
+
+			@Override
+			public byte[] write(boolean invented) {
+				written.add(invented);
+				return new byte[] { 1, 2, 3 };
+			}
+		}));
+		ProblemReport report = advisor.getProblemReports().createReport();
+		assertFalse(report.hasAttachments());
+		advisor.getProblemReports().open(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell());
+		Shell shell = reportShell();
+		Table parts = all(shell, Table.class).get(0);
+		TableItem item = parts.getItem(parts.getItemCount() - 1);
+		assertEquals("Copy of the library", item.getText());
+		assertFalse(item.getChecked());
+		Button invented = all(shell, Button.class).stream().filter(b -> b.getText().contains("invented")).findFirst()
+				.orElseThrow();
+		assertFalse(invented.getVisible(), "it is for the file only");
+		item.setChecked(true);
+		Event check = new Event();
+		check.item = item;
+		check.detail = SWT.CHECK;
+		parts.notifyListeners(SWT.Selection, check);
+		assertTrue(invented.getVisible() && invented.getSelection());
+		Text preview = all(shell, Text.class).stream().filter(text -> text.getText().equals("Nobody's name")).findFirst()
+				.orElseThrow();
+		assertFalse(preview.getEditable());
+		invented.setSelection(false);
+		invented.notifyListeners(SWT.Selection, new Event());
+		assertEquals("Everybody's name", preview.getText());
+		select(parts, 0);
+		assertFalse(invented.getVisible());
+		assertTrue(preview.getEditable());
+
+		report.getAttachments().get(0).setIncluded(true);
+		Map<String, String> files = new LinkedHashMap<>();
+		try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(report.toZip()))) {
+			for (ZipEntry entry = zip.getNextEntry(); entry != null; entry = zip.getNextEntry()) {
+				files.put(entry.getName(), new String(zip.readAllBytes(), StandardCharsets.UTF_8));
+			}
+		}
+		assertEquals(List.of("copy.library", report.getReference() + ".txt"), List.copyOf(files.keySet()));
+		assertTrue(files.get(report.getReference() + ".txt").contains("copy.library: Copy of the library, with invented"));
+		assertEquals(List.of(true), written);
 	}
 
 	private static void select(Table table, int index) {
