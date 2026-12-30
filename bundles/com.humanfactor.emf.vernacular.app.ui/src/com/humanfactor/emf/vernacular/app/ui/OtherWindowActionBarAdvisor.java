@@ -15,6 +15,7 @@ import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.IMenuManager;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.jface.action.Separator;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.actions.ActionFactory;
@@ -36,6 +37,7 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 	private IWorkbenchAction copy;
 	private IWorkbenchAction selectAll;
 	private IWorkbenchAction about;
+	private IAction report;
 	private IContributionItem views;
 
 	public OtherWindowActionBarAdvisor(IActionBarConfigurer configurer) {
@@ -54,6 +56,7 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 		copy = register(ActionFactory.COPY.create(window));
 		selectAll = register(ActionFactory.SELECT_ALL.create(window));
 		about = register(ActionFactory.ABOUT.create(window));
+		report = ModelWorkbenchAdvisor.createReportAction(window);
 		views = ContributionItemFactory.VIEWS_SHORTLIST.create(window);
 	}
 
@@ -88,6 +91,10 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 		menuBar.add(window);
 
 		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);
+		if (report != null) {
+			help.add(report);
+			help.add(new Separator());
+		}
 		help.add(about);
 		menuBar.add(help);
 	}

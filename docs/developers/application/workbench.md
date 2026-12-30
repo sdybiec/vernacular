@@ -38,3 +38,25 @@ An application has one document. For views in a workbench where several are open
 
 `DocumentActions` asks its questions through an `Interaction`. Tests can answer them, and so
 can a front end that has no file dialogs.
+
+## Reporting a problem
+
+An error that is logged, such as an exception nobody caught, puts a line in the main window's status line. **Help > Report a Problem...** then
+shows a report: the session's errors, the last things done, what is open, and the exact versions. The user adds what happened, can change or leave out any part, and
+saves it as a text file or copies it. Nothing is sent.
+
+What Vernacular gathers has no values from the model: an action is `Set Book.title`, without the title. Error messages can hold names, and the
+end of the error log too, so the user sees the report first, and the log is left out unless it is ticked.
+
+Add your application's own parts, or take some out, once the workbench has started:
+
+```java
+ProblemReports reports = ModelWorkbenchAdvisor.getRunning().getProblemReports();
+reports.addContributor(report -> report.put("loans", "Loans desk", "Scanner: " + scanner.getState(), true));
+reports.getRecentActions().add("Scanned a card"); // not whose
+```
+
+Pass `false` for a part that can be private, so that it is left out at first. A contributor that throws doesn't stop the report.
+
+An error that you show in a dialog without logging it isn't noticed: log it too. To have no reports at all, override
+`ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as sending.

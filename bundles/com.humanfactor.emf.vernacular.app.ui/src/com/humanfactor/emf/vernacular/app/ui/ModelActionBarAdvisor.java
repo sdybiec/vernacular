@@ -11,6 +11,7 @@ package com.humanfactor.emf.vernacular.app.ui;
 
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.GroupMarker;
+import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.IContributionItem;
 import org.eclipse.jface.action.ICoolBarManager;
 import org.eclipse.jface.action.IMenuManager;
@@ -48,6 +49,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 	private IWorkbenchAction delete;
 	private IWorkbenchAction selectAll;
 	private IWorkbenchAction about;
+	private IAction report;
 	private IWorkbenchAction preferences;
 	private IContributionItem views;
 
@@ -78,6 +80,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		delete = register(ActionFactory.DELETE.create(window));
 		selectAll = register(ActionFactory.SELECT_ALL.create(window));
 		about = register(ActionFactory.ABOUT.create(window));
+		report = ModelWorkbenchAdvisor.createReportAction(window);
 		preferences = register(ActionFactory.PREFERENCES.create(window));
 		views = ContributionItemFactory.VIEWS_SHORTLIST.create(window);
 	}
@@ -125,6 +128,10 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		menuBar.add(window);
 
 		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);
+		if (report != null) {
+			help.add(report);
+			help.add(new Separator());
+		}
 		help.add(about);
 		menuBar.add(help);
 	}
