@@ -59,7 +59,8 @@ Errors that code shows in a dialog but doesn't log aren't noticed. Each is a sma
 - **Private features (built).** A feature marked private in the model file, once. Any part made from the model leaves its value out, and the values
   that the open model has for it are masked in error messages, the log and the application's own parts, as `[Person.lastName]`. Errors are masked
   once more as the model closes, since nothing knows its values afterward.
-- **Attachments.** A copy of the model, never included at first, with private values replaced. The report is then saved as a zip.
+- **Attachments** (built). `ModelCopy` makes a copy of the model, never included at first, with private values replaced by invented ones unless the user
+  chooses otherwise. The report is then saved as a zip. An application adds it with `ProblemReport.attach`.
 - **Holding back (built).** An application can say "not now", for instance while it measures time. The note then waits.
 
 Masking finds a value only as the open model has it, in whole words. It misses one that was changed since, is in an older session's log or was

@@ -15,6 +15,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -45,7 +47,8 @@ public final class PrivateValues {
 	/** Lines of a stack trace and of a log's entries, which name code. */
 	private static final Pattern CODE = Pattern.compile("\\s*at [\\w.$/@<>-]+\\(.*\\)\\s*|!(SUB)?ENTRY .*|!SESSION .*");
 
-	private record Value(String text, String name) {
+	/** @param text from its first word on */
+	private record Value(String text, String name, String whole) {
 	}
 
 	/** By the first word in each, the longest first. */
@@ -123,7 +126,7 @@ public final class PrivateValues {
 			Matcher word = WORD.matcher(text);
 			if (word.find()) {
 				byFirstWord.computeIfAbsent(word.group(), key -> new ArrayList<>())
-						.add(new Value(text.substring(word.start()), name));
+						.add(new Value(text.substring(word.start()), name, text));
 			}
 		});
 		byFirstWord.values().forEach(values -> values
@@ -141,6 +144,23 @@ public final class PrivateValues {
 	 * lines of a stack trace.
 	 */
 	public String mask(String text) {
+		return replace(text, value -> "[" + value.name + "]");
+	}
+
+	/**
+	 * A text with private values in it replaced.
+	 *
+	 * @param replacements for a value as the model has it; {@code null} for one to leave
+	 */
+	String replaceIn(String text, UnaryOperator<String> replacements) {
+		return replace(text, value -> {
+			String other = replacements.apply(value.whole);
+			int skipped = value.whole.length() - value.text.length();
+			return other == null || skipped > other.length() ? other : other.substring(skipped);
+		});
+	}
+
+	private String replace(String text, Function<Value, String> replacements) {
 		if (text == null || isEmpty()) {
 			return text;
 		}
@@ -162,8 +182,11 @@ public final class PrivateValues {
 			}
 			for (Value value : byFirstWord.getOrDefault(word.group(), List.of())) {
 				int end = word.start() + value.text.length();
-				if (text.startsWith(value.text, word.start()) && !(inWord(text, end - 1) && inWord(text, end))) {
-					masked.append(text, done, word.start()).append('[').append(value.name).append(']');
+				String other = text.startsWith(value.text, word.start()) && !(inWord(text, end - 1) && inWord(text, end))
+						? replacements.apply(value)
+						: null;
+				if (other != null) {
+					masked.append(text, done, word.start()).append(other);
 					done = end;
 					at = end;
 					break;

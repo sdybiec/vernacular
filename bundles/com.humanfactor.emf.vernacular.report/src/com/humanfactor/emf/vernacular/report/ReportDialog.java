@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Supplier;
 
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.IMessageProvider;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
@@ -26,11 +27,14 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.accessibility.ACC;
 import org.eclipse.swt.accessibility.AccessibleAdapter;
 import org.eclipse.swt.accessibility.AccessibleEvent;
+import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.dnd.Clipboard;
 import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.graphics.Point;
+import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
@@ -40,6 +44,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.report.ProblemReport.Attached;
 import com.humanfactor.emf.vernacular.report.ProblemReport.Part;
 
 /**
@@ -58,7 +63,9 @@ class ReportDialog extends TitleAreaDialog {
 	private Text words;
 	private Table list;
 	private Text preview;
+	private Button invented;
 	private Part shown;
+	private Attached shownFile;
 
 	ReportDialog(Shell parent, ProblemReport report) {
 		super(parent);
@@ -100,23 +107,49 @@ class ReportDialog extends TitleAreaDialog {
 		GridDataFactory.fillDefaults().grab(true, true).hint(500, 220).applyTo(sash);
 		list = new Table(sash, SWT.BORDER | SWT.CHECK | SWT.SINGLE);
 		name(list, () -> "Parts of the report");
-		preview = new Text(sash, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+		Composite side = new Composite(sash, SWT.NONE);
+		GridLayoutFactory.fillDefaults().applyTo(side);
+		preview = new Text(side, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 		preview.setFont(JFaceResources.getTextFont());
-		name(preview, () -> shown == null ? "Text" : shown.getTitle() + " text");
+		GridDataFactory.fillDefaults().grab(true, true).applyTo(preview);
+		name(preview, () -> shown != null ? shown.getTitle() + " text"
+				: shownFile != null ? shownFile.getAttachment().getTitle() + " description" : "Text");
+		invented = new Button(side, SWT.CHECK);
+		invented.setText("Use &invented names and personal details");
+		GridDataFactory.fillDefaults().exclude(true).applyTo(invented);
+		invented.setVisible(false);
+		invented.addListener(SWT.Selection, event -> {
+			shownFile.setInvented(invented.getSelection());
+			preview.setText(shownFile.getAttachment().describe(shownFile.isInvented()));
+		});
 		sash.setWeights(1, 3);
 		for (Part part : parts) {
 			TableItem item = new TableItem(list, SWT.NONE);
 			item.setText(part.getTitle());
 			item.setChecked(part.isIncluded());
 		}
+		for (Attached file : report.getAttachments()) {
+			TableItem item = new TableItem(list, SWT.NONE);
+			item.setText(file.getAttachment().getTitle());
+			item.setChecked(file.isIncluded());
+		}
 		list.addListener(SWT.Selection, event -> {
 			if (event.detail == SWT.CHECK) {
-				parts.get(list.indexOf((TableItem) event.item)).setIncluded(((TableItem) event.item).getChecked());
+				int index = list.indexOf((TableItem) event.item);
+				boolean included = ((TableItem) event.item).getChecked();
+				if (index < parts.size()) {
+					parts.get(index).setIncluded(included);
+				} else {
+					report.getAttachments().get(index - parts.size()).setIncluded(included);
+					// It isn't shown whole, so say what is in it.
+					list.select(index);
+					show(index);
+				}
 			} else {
 				show(list.getSelectionIndex());
 			}
 		});
-		if (!parts.isEmpty()) {
+		if (list.getItemCount() > 0) {
 			list.select(0);
 			show(0);
 		}
@@ -131,9 +164,16 @@ class ReportDialog extends TitleAreaDialog {
 	/** Shows a part's text, after keeping what the user made of the one before. */
 	private void show(int index) {
 		keep();
-		shown = index < 0 ? null : parts.get(index);
-		preview.setText(shown == null ? "" : shown.getText());
-		preview.setEnabled(shown != null);
+		shown = index < 0 || index >= parts.size() ? null : parts.get(index);
+		shownFile = index < parts.size() ? null : report.getAttachments().get(index - parts.size());
+		preview.setText(shown != null ? shown.getText()
+				: shownFile != null ? shownFile.getAttachment().describe(shownFile.isInvented()) : "");
+		preview.setEnabled(shown != null || shownFile != null);
+		preview.setEditable(shown != null);
+		invented.setVisible(shownFile != null);
+		invented.setSelection(shownFile != null && shownFile.isInvented());
+		((GridData) invented.getLayoutData()).exclude = shownFile == null;
+		invented.getParent().layout();
 	}
 
 	/** Puts what the user typed in the report. */
@@ -166,8 +206,9 @@ class ReportDialog extends TitleAreaDialog {
 		case COPY -> copy();
 		case SAVE -> {
 			FileDialog files = new FileDialog(getShell(), SWT.SAVE);
-			files.setFileName(report.getReference() + ".txt");
-			files.setFilterExtensions(new String[] { "*.txt" });
+			String type = report.hasAttachments() ? ".zip" : ".txt";
+			files.setFileName(report.getReference() + type);
+			files.setFilterExtensions(new String[] { "*" + type });
 			files.setOverwrite(true);
 			String file = files.open();
 			if (file != null) {
@@ -183,7 +224,9 @@ class ReportDialog extends TitleAreaDialog {
 		Clipboard clipboard = new Clipboard(getShell().getDisplay());
 		try {
 			clipboard.setContents(new Object[] { getText() }, new Transfer[] { TextTransfer.getInstance() });
-			setMessage("Copied. Paste it into a message to whoever looks after the application.",
+			setMessage(report.hasAttachments()
+					? "Copied, without what is attached. To pass that on too, save the report."
+					: "Copied. Paste it into a message to whoever looks after the application.",
 					IMessageProvider.INFORMATION);
 		} finally {
 			clipboard.dispose();
@@ -192,7 +235,24 @@ class ReportDialog extends TitleAreaDialog {
 
 	void save(Path file) {
 		try {
-			Files.writeString(file, getText(), StandardCharsets.UTF_8);
+			String text = getText();
+			byte[][] content = { text.getBytes(StandardCharsets.UTF_8) };
+			if (report.hasAttachments()) {
+				Exception[] failed = new Exception[1];
+				BusyIndicator.showWhile(getShell().getDisplay(), () -> {
+					try {
+						content[0] = report.toZip();
+					} catch (IOException | RuntimeException e) {
+						failed[0] = e;
+					}
+				});
+				if (failed[0] != null) {
+					ILog.of(ReportDialog.class).error("What is attached to a problem report couldn't be made", failed[0]);
+					setErrorMessage("What is attached couldn't be made. Untick it to save the rest.");
+					return;
+				}
+			}
+			Files.write(file, content[0]);
 			setErrorMessage(null);
 			setMessage("Saved as " + file.getFileName() + ". Send it to whoever looks after the application.",
 					IMessageProvider.INFORMATION);

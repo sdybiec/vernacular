@@ -60,6 +60,23 @@ reports.getRecentActions().add("Scanned a card"); // not whose
 
 Pass `false` for a part that can be private, so that it is left out at first. A contributor that throws doesn't stop the report.
 
+A report can offer a copy of the model, which the user has to tick. The report is then saved as a zip file. Private values in the copy are replaced by invented
+ones of the same kind, unless the user chooses the real ones: the same value gets the same other one, a text keeps its length and a date its year.
+
+```java
+ModelCopy copy = ModelCopy.of(document.getRoot(), document.getPresentation())
+        .leaveOut(LibraryPackage.Literals.MEMBER__PASSWORD);
+reports.addContributor(report -> report.attach("copy", new ReportAttachment() { // title, file name and description
+    @Override
+    public byte[] write(boolean invented) throws IOException {
+        return copy.toBytes(invented, URI.createURI("copy.library"));
+    }
+}));
+```
+
+Only what is marked private is replaced, and full names and addresses that also stand in other texts. If a feature holds a file or something compressed,
+name it with `leaveOutOfInvented`. A reader who knows the people can still recognize them by what isn't private, so say so in the description.
+
 While users mustn't be distracted, such as while something is being timed, call `reports.setHeldBack(true)`: the status line stays as it is,
 and shows the note after `setHeldBack(false)`.
 
