@@ -75,13 +75,14 @@ jobs:
       # (MAVEN_ARGS). Online, Maven rechecks version ranges daily, and Maven Central's 429s on those checks cost 3
       # minutes each: 8 tries, each waiting 5 seconds longer than the last. Without an exact hit the wait grows by 1
       # second instead. Each job has its own cache, since they need different plugins. The key has everything that
-      # decides what is downloaded: the Bindery commit, the POMs, the target definitions and Maven's own settings.
+      # decides what is downloaded: the Bindery commit, the POMs, the target definitions, what the bundles and features
+      # require, and Maven's own settings.
       - name: Cache what Maven and Tycho download
         id: maven-cache
         uses: actions/cache@v4
         with:
           path: ~/.m2/repository
-          key: maven-${{ runner.os }}-build-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/.mvn/*') }}
+          key: maven-${{ runner.os }}-build-${{ env.BINDERY_REF }}-${{ hashFiles('vernacular/**/pom.xml', 'vernacular/**/*.target', 'vernacular/**/MANIFEST.MF', 'vernacular/**/build.properties', 'vernacular/**/feature.xml', 'vernacular/.mvn/*') }}
           restore-keys: maven-${{ runner.os }}-build-
       - name: Run Maven offline after an exact cache hit
         run: |
