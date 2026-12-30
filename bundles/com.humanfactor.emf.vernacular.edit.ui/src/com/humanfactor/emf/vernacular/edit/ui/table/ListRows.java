@@ -22,6 +22,8 @@ import org.eclipse.emf.common.notify.impl.AdapterImpl;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.expression.dependency.Dependencies;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
@@ -106,6 +108,11 @@ final class ListRows {
 
 	EReference getReference() {
 		return reference;
+	}
+
+	/** What screen readers call the table: the list's name. */
+	String getName() {
+		return reference == null ? "Table" : DisplayNames.name(reference);
 	}
 
 	/** What the viewer shows: the list, or nothing. */

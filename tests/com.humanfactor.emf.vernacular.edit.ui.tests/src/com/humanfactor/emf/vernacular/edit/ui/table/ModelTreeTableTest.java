@@ -44,11 +44,14 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.PartitionClassifier;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class ModelTreeTableTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

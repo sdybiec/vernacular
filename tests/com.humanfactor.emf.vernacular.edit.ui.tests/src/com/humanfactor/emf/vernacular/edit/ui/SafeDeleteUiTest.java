@@ -31,6 +31,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
@@ -39,8 +40,10 @@ import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules.Action;
 import com.humanfactor.emf.vernacular.edit.delete.SafeDeleteCommand;
 import com.humanfactor.emf.vernacular.edit.ui.SafeDeleteAction.Confirmation;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class SafeDeleteUiTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

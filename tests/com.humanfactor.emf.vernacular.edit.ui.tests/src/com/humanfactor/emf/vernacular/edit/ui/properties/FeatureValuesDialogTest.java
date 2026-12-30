@@ -44,10 +44,14 @@ import org.eclipse.swt.widgets.TableItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.ReadingModel;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
+@ExtendWith(NamedControls.class)
 class FeatureValuesDialogTest {
 
 	private final TeamModel m = TeamModel.INSTANCE;
@@ -225,6 +229,7 @@ class FeatureValuesDialogTest {
 							return getReturnCode();
 						}
 					});
+			ControlNames.setAll(getControl(), "Friends");
 		}
 
 		Object openDialog() {

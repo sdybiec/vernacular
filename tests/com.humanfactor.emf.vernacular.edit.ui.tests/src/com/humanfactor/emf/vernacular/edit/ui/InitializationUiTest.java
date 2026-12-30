@@ -48,6 +48,7 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
@@ -66,8 +67,10 @@ import com.humanfactor.emf.vernacular.edit.init.Initializer;
 import com.humanfactor.emf.vernacular.edit.ui.InitializationWizard.FieldsPage;
 import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class InitializationUiTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

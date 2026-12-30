@@ -42,6 +42,7 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.shared.ComparisonDialog;
 import com.humanfactor.emf.vernacular.app.ui.shared.HistoryComparison;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
@@ -158,6 +159,7 @@ public class HistoryView extends ViewPart {
 	@Override
 	public void createPartControl(Composite parent) {
 		viewer = new TableViewer(parent, SWT.SINGLE | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
+		ControlNames.set(viewer.getTable(), "Commits");
 		viewer.getTable().setHeaderVisible(true);
 		viewer.getTable().setLinesVisible(true);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());

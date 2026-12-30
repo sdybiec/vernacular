@@ -51,6 +51,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.ui.IActionBars;
 
 import com.humanfactor.emf.vernacular.app.ui.ObjectFormPane;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.model.ClassForms;
@@ -164,6 +165,7 @@ public class FormDesignerView extends ModelFileView {
 	private void createChoices(Composite content) {
 		Composite choices = new Composite(content, SWT.NONE);
 		classes = new Combo(choices, SWT.READ_ONLY | SWT.DROP_DOWN);
+		ControlNames.set(classes, "Class");
 		classes.setToolTipText("The class whose form or wizard shows");
 		classes.addListener(SWT.Selection, e -> show(shownClasses.get(classes.getSelectionIndex()), kind));
 		Composite kinds = new Composite(choices, SWT.NONE);
@@ -198,6 +200,7 @@ public class FormDesignerView extends ModelFileView {
 		GridLayoutFactory.fillDefaults().applyTo(area);
 		outline = new TreeViewer(area, SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(outline.getControl());
+		ControlNames.set(outline.getControl(), "Outline");
 		outline.setContentProvider(new Outline());
 		outline.setLabelProvider(new OutlineLabels());
 		outline.setAutoExpandLevel(TreeViewer.ALL_LEVELS);

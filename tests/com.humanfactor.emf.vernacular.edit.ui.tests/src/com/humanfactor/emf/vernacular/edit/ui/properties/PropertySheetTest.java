@@ -56,18 +56,21 @@ import org.eclipse.swt.widgets.TreeItem;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.DisplayFormat;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /** The property sheet page and the property editors, in a real shell. */
+@ExtendWith(NamedControls.class)
 class PropertySheetTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

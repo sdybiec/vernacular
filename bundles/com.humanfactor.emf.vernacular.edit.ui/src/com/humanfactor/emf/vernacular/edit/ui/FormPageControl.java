@@ -86,6 +86,7 @@ public final class FormPageControl {
 					Text text = new Text(body, SWT.BORDER | SWT.READ_ONLY);
 					text.setText(field.getText());
 					valueField = ValueFields.ValueField.readOnly(text, field::getText);
+					valueField.setName(field.getLabel());
 				} else {
 					valueField = fieldFactory.apply(body, field);
 				}

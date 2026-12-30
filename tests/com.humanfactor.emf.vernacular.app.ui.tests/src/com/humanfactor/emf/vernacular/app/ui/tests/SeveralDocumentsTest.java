@@ -42,6 +42,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.ContentsView;
@@ -58,6 +59,7 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.VernacularValidator;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
@@ -69,6 +71,7 @@ import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
  * application, such as the Eclipse IDE: each has an editor, and one navigator
  * and the other views show the one the user works in.
  */
+@ExtendWith(NamedControls.class)
 class SeveralDocumentsTest {
 
 	private static final String NAVIGATOR = "com.humanfactor.emf.vernacular.app.ui.tests.following";

@@ -28,6 +28,7 @@ import org.eclipse.draw2d.geometry.Point;
 import org.eclipse.draw2d.geometry.PointList;
 import org.eclipse.draw2d.geometry.Rectangle;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.gef.AccessibleEditPart;
 import org.eclipse.gef.ConnectionEditPart;
 import org.eclipse.gef.EditPart;
 import org.eclipse.gef.EditPartFactory;
@@ -53,6 +54,10 @@ import org.eclipse.gef.requests.DirectEditRequest;
 import org.eclipse.gef.requests.GroupRequest;
 import org.eclipse.gef.requests.ReconnectRequest;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.accessibility.ACC;
+import org.eclipse.swt.accessibility.AccessibleControlEvent;
+import org.eclipse.swt.accessibility.AccessibleEvent;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.diagram.Arrow;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
@@ -228,6 +233,45 @@ final class DiagramParts implements EditPartFactory {
 		@Override
 		protected List<DiagramContent.Node> getModelChildren() {
 			return ((DiagramModel) getModel()).topLevel();
+		}
+
+		private final AccessibleEditPart accessible = new AccessibleGraphicalEditPart() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				e.result = ((DiagramModel) getModel()).name();
+			}
+
+			@Override
+			public void getRole(AccessibleControlEvent e) {
+				e.detail = ACC.ROLE_LIST;
+			}
+
+			/** The nodes and then the lines, which GEF leaves out. */
+			@Override
+			public void getChildren(AccessibleControlEvent e) {
+				e.children = parts().stream().map(part -> part.getAdapter(AccessibleEditPart.class).getAccessibleID())
+						.toArray();
+			}
+
+			@Override
+			public void getChildCount(AccessibleControlEvent e) {
+				e.detail = parts().size();
+			}
+
+			private List<EditPart> parts() {
+				List<EditPart> parts = new ArrayList<>(DiagramPart.this.getChildren());
+				for (DiagramContent.Edge edge : ((DiagramModel) getModel()).content.edges()) {
+					if (getViewer().getEditPartForModel(edge) instanceof EdgePart line) {
+						parts.add(line);
+					}
+				}
+				return parts;
+			}
+		};
+
+		@Override
+		protected AccessibleEditPart getAccessibleEditPart() {
+			return accessible;
 		}
 	}
 
@@ -426,6 +470,31 @@ final class DiagramParts implements EditPartFactory {
 			}
 		}
 
+		private final AccessibleEditPart accessible = new AccessibleGraphicalEditPart() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				e.result = diagram(NodePart.this).text(node().object());
+			}
+
+			/** The lines from it, and why it can't be changed. */
+			@Override
+			public void getDescription(AccessibleEvent e) {
+				DiagramModel model = diagram(NodePart.this);
+				List<String> said = new ArrayList<>(getModelSourceConnections().stream()
+						.map(edge -> DisplayNames.name(edge.definition().reference()) + ": " + model.text(edge.target())).toList());
+				String refusal = VernacularCommands.refusalFor(node().object());
+				if (refusal != null) {
+					said.add("Read-only: " + refusal);
+				}
+				e.result = said.isEmpty() ? null : String.join("; ", said);
+			}
+		};
+
+		@Override
+		protected AccessibleEditPart getAccessibleEditPart() {
+			return accessible;
+		}
+
 		ConnectionAnchor anchor() {
 			NodeFigure figure = (NodeFigure) getFigure();
 			return figure.getShape() == NodeShape.ELLIPSE ? new EllipseAnchor(figure) : new ChopboxAnchor(figure);
@@ -495,6 +564,18 @@ final class DiagramParts implements EditPartFactory {
 			});
 			String name = edge().definition().reference().getName();
 			line.setToolTip(new Label(model.text(edge().source()) + " " + name + " " + model.text(edge().target())));
+		}
+
+		private final AccessibleEditPart accessible = new AccessibleGraphicalEditPart() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				e.result = diagram(EdgePart.this).describe(edge());
+			}
+		};
+
+		@Override
+		protected AccessibleEditPart getAccessibleEditPart() {
+			return accessible;
 		}
 
 		private static PolygonDecoration diamond() {

@@ -36,15 +36,18 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.HistoryView;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 
 /** The History view (ON-06): a shared model's commits, or an object's, and its actions. */
+@ExtendWith(NamedControls.class)
 class HistoryViewTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

@@ -43,6 +43,7 @@ import org.eclipse.ui.part.ViewPart;
 
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.validation.RuleDiagnostic;
 import com.humanfactor.emf.vernacular.workbench.ApplicationPreview;
 import com.humanfactor.emf.vernacular.workbench.RuleRun;
@@ -131,6 +132,7 @@ public class RuleResultsView extends ViewPart {
 		GridDataFactory.fillDefaults().grab(true, false).indent(4, 4).hint(200, SWT.DEFAULT).applyTo(note);
 		viewer = new TreeViewer(area, SWT.H_SCROLL | SWT.V_SCROLL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(viewer.getControl());
+		ControlNames.set(viewer.getControl(), "Rule Results");
 		viewer.setContentProvider(new Results());
 		viewer.setLabelProvider(new ResultLabels());
 		viewer.addOpenListener(event -> open(((IStructuredSelection) event.getSelection()).getFirstElement()));

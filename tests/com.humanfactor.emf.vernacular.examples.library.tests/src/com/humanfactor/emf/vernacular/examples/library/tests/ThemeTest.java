@@ -48,6 +48,7 @@ import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -64,8 +65,10 @@ import com.humanfactor.emf.vernacular.edit.diagram.Style;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /** Librarian in Eclipse's light and dark themes: everything a view colors itself can be read in both. */
+@ExtendWith(NamedControls.class)
 class ThemeTest {
 
 	private static final String LIGHT = "org.eclipse.e4.ui.css.theme.e4_default";
@@ -103,8 +106,11 @@ class ThemeTest {
 	private static void settle() throws Exception {
 		Display display = Display.getCurrent();
 		long end = System.currentTimeMillis() + 300;
-		while (System.currentTimeMillis() < end) {
-			if (!display.readAndDispatch()) {
+		// On a busy machine the time can be up before what is waiting to run, such as a refresh, has.
+		boolean ran = true;
+		while (ran || System.currentTimeMillis() < end) {
+			ran = display.readAndDispatch();
+			if (!ran) {
 				Thread.sleep(5);
 			}
 		}

@@ -57,6 +57,7 @@ import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
  * Edits the values of a multi-valued feature: a list to arrange on the right,
@@ -289,8 +290,9 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		if (choices != null) {
 			filterText = new Text(left, SWT.BORDER | SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL);
 			filterText.setMessage("Type to filter");
+			ControlNames.set(filterText, "Filter Choices");
 			GridDataFactory.fillDefaults().grab(true, false).applyTo(filterText);
-			choicesViewer = list(left);
+			choicesViewer = list(left, "Choices");
 			choicesViewer.addFilter(new ViewerFilter() {
 				@Override
 				public boolean select(Viewer viewer, Object parentElement, Object element) {
@@ -327,7 +329,7 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		downButton = button(buttons, "&Down", () -> move(1));
 
 		Composite right = column(contents, displayName + ":");
-		valuesViewer = list(right);
+		valuesViewer = list(right, displayName);
 		valuesViewer.setInput(values);
 		valuesViewer.addSelectionChangedListener(e -> update());
 		valuesViewer.addDoubleClickListener(e -> remove());
@@ -351,10 +353,11 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		return column;
 	}
 
-	private TableViewer list(Composite parent) {
+	private TableViewer list(Composite parent, String name) {
 		TableViewer viewer = new TableViewer(parent, SWT.MULTI | SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
 		viewer.setLabelProvider(labels);
+		ControlNames.set(viewer.getControl(), name);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(viewer.getControl());
 		return viewer;
 	}

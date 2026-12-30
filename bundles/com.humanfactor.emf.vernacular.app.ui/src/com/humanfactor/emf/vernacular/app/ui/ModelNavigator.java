@@ -51,6 +51,7 @@ import org.eclipse.swt.dnd.DropTargetEvent;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.ISaveablePart;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 import org.eclipse.ui.part.ISetSelectionTarget;
@@ -359,6 +360,7 @@ public abstract class ModelNavigator extends ViewPart
 			CTabItem item = new CTabItem(folder, SWT.NONE);
 			item.setText(tab.title());
 			TreeViewer viewer = new ModelTreeViewer(folder, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+			ControlNames.set(viewer.getControl(), () -> item.isDisposed() ? null : item.getText());
 			viewer.setContentProvider(new TabContentProvider(adapterFactory(), tab, this::getTreeParent));
 			ModelLabelProvider.install(viewer, shown().getLabelAdapterFactory());
 			if (tab.showsRoot()) {

@@ -39,14 +39,17 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class ObjectFormControlTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;
@@ -231,5 +234,8 @@ class ObjectFormControlTest {
 		control = new ObjectFormControl(shell, form);
 		assertEquals("Title is too short", control.getValueField(field(m.bookTitle)).getProblem());
 		assertNull(control.getValueField(field(m.bookPages)).getProblem());
+		assertEquals("Title", NameCheckTest.name(text(m.bookTitle)));
+		assertEquals("Title is too short", NameCheckTest.description(text(m.bookTitle)), "screen readers say it too");
+		assertNull(NameCheckTest.description(text(m.bookPages)));
 	}
 }

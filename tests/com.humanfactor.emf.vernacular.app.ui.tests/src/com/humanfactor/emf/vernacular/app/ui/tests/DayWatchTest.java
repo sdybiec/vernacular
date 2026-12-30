@@ -17,9 +17,12 @@ import java.util.function.BooleanSupplier;
 
 import org.eclipse.swt.widgets.Display;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.humanfactor.emf.vernacular.app.ui.DayWatch;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
+@ExtendWith(NamedControls.class)
 class DayWatchTest {
 
 	private LocalDate today = LocalDate.of(2026, 12, 31);

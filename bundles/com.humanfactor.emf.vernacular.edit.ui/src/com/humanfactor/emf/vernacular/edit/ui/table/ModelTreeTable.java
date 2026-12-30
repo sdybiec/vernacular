@@ -22,6 +22,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EContentAdapter;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.ui.provider.AdapterFactoryContentProvider;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.dialogs.DialogSettings;
@@ -134,6 +135,7 @@ public class ModelTreeTable {
 		TreeViewerEditor.create(viewer, focus, Cells.activation(viewer),
 				ColumnViewerEditor.TABBING_HORIZONTAL | ColumnViewerEditor.TABBING_MOVE_TO_ROW_NEIGHBOR
 						| ColumnViewerEditor.TABBING_VERTICAL | ColumnViewerEditor.KEYBOARD_ACTIVATION);
+		Cells.name(tree, () -> root == null ? "Contents" : labels(adapterFactory, root));
 		tree.addDisposeListener(e -> {
 			unwatch();
 			cells.dispose();
@@ -179,6 +181,13 @@ public class ModelTreeTable {
 			root.eAdapters().add(modelListener);
 		}
 		viewer.setInput(root);
+	}
+
+	/** What screen readers call the table: the object's label. */
+	private static String labels(AdapterFactory adapterFactory, EObject object) {
+		return adapterFactory.adapt(object, IItemLabelProvider.class) instanceof IItemLabelProvider labels
+				? "Contents of " + labels.getText(object)
+				: "Contents";
 	}
 
 	/** The object whose contents are shown, or {@code null}. */

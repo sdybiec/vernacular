@@ -104,6 +104,7 @@
     <module>examples/com.humanfactor.emf.vernacular.examples.library</module>
     <module>examples/com.humanfactor.emf.vernacular.examples.athenaeum.model</module>
     <module>examples/com.humanfactor.emf.vernacular.examples.athenaeum</module>
+    <module>tests/com.humanfactor.emf.vernacular.ui.testing</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.codegen.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.validation.ui.tests</module>

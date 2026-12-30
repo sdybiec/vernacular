@@ -37,6 +37,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
@@ -44,6 +45,7 @@ import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.Rules;
 import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
@@ -52,6 +54,7 @@ import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsView;
 
+@ExtendWith(NamedControls.class)
 class NavigatorProblemsTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;

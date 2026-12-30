@@ -40,6 +40,7 @@ import org.eclipse.swt.widgets.Display;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.DocumentDomains;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -51,6 +52,7 @@ import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /**
  * Librarian working offline against a CDO server, started in process: a
@@ -58,6 +60,7 @@ import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
  * saved there, then updated with another librarian's commit and synced,
  * through the same File menu actions as a library on a Vellum server.
  */
+@ExtendWith(NamedControls.class)
 class LibrarianCdoOfflineTest {
 
 	private static final AtomicInteger SERVERS = new AtomicInteger();

@@ -38,6 +38,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
@@ -48,9 +49,11 @@ import com.humanfactor.emf.vernacular.app.ui.ReferencesView;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 /** The Contents and References views following the navigator in a workbench. */
+@ExtendWith(NamedControls.class)
 class SelectionViewsTest {
 
 	private static final String NAVIGATOR = "com.humanfactor.emf.vernacular.app.ui.tests.navigator";

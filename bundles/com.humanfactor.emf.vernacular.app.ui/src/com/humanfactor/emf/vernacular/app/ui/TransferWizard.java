@@ -25,6 +25,8 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+
 /**
  * File &gt; Import and File &gt; Export: lists the application's importers or
  * exporters and asks for the file to read or write.
@@ -93,6 +95,7 @@ public class TransferWizard<T> extends Wizard {
 			Composite area = new Composite(parent, SWT.NONE);
 			GridLayoutFactory.swtDefaults().numColumns(3).applyTo(area);
 			list = new org.eclipse.swt.widgets.List(area, SWT.SINGLE | SWT.BORDER | SWT.V_SCROLL);
+			ControlNames.set(list, importing ? "What to Import" : "How to Export");
 			transfers.forEach(t -> list.add(names.apply(t)));
 			GridDataFactory.fillDefaults().span(3, 1).grab(true, true).hint(360, 120).applyTo(list);
 			list.addListener(SWT.Selection, e -> update());

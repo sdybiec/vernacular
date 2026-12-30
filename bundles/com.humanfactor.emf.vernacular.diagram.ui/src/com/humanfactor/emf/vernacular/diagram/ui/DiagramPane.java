@@ -77,6 +77,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.edit.ui.InitializingCreateChildAction;
@@ -156,6 +157,7 @@ public class DiagramPane {
 		PaletteViewer paletteViewer = new PaletteViewer();
 		paletteViewer.setColorProvider(new PaletteColors());
 		paletteViewer.createControl(control);
+		ControlNames.set(paletteViewer.getControl(), "Palette");
 		viewer = new ScrollingGraphicalViewer();
 		viewer.createControl(control);
 		control.setWeights(1, 5);
@@ -405,6 +407,7 @@ public class DiagramPane {
 		protected void initCellEditor() {
 			getCellEditor().setValue(initial);
 			if (getCellEditor().getControl() instanceof Text text) {
+				ControlNames.set(text, "Name");
 				text.selectAll();
 			}
 		}

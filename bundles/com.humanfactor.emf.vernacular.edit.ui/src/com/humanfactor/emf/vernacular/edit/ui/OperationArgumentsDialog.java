@@ -141,6 +141,11 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 			public List<Object> getChoices() {
 				return argument.getChoices();
 			}
+
+			@Override
+			public String getLabel() {
+				return argument.getLabel();
+			}
 		};
 	}
 

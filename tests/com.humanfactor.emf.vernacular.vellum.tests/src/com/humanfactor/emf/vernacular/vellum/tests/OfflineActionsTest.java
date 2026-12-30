@@ -78,6 +78,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ui.shared.AccessDialog;
 import com.humanfactor.emf.bindery.core.EDocumentError;
@@ -92,6 +93,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory.Overlay;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
 import com.humanfactor.emf.vernacular.app.ui.OfflineActions;
@@ -113,6 +115,7 @@ import com.humanfactor.emf.repository.launch.ServerLauncher;
  * Out of date overlays; the window title's note; and conflicts asked about
  * once, with the conflict dialog's choices and without Roll Back.
  */
+@ExtendWith(NamedControls.class)
 class OfflineActionsTest {
 
 	private static final TeamModel M = TeamModel.INSTANCE;

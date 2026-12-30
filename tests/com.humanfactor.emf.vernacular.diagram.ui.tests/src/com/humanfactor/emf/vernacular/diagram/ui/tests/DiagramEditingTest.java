@@ -52,6 +52,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.diagram.ui.DiagramEditor;
@@ -63,8 +64,11 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class DiagramEditingTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;
@@ -340,6 +344,7 @@ class DiagramEditingTest {
 			org.eclipse.jface.viewers.TextCellEditor cellEditor = new org.eclipse.jface.viewers.TextCellEditor(
 					((org.eclipse.gef.GraphicalViewer) part.getViewer()).getControl().getParent());
 			cellEditor.setValue(text);
+			ControlNames.set(cellEditor.getControl(), "Name");
 			setCellEditor(cellEditor);
 		}
 	}

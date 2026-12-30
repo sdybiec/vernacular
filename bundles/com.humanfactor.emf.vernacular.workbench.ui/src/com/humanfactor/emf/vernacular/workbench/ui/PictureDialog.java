@@ -22,6 +22,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
@@ -64,6 +65,7 @@ final class PictureDialog extends Dialog {
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
 		filter = new Text(area, SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL | SWT.BORDER);
+		ControlNames.set(filter, "Search");
 		filter.setMessage("Type part of a name");
 		GridDataFactory.fillDefaults().grab(true, false).applyTo(filter);
 		SvgImages images = new SvgImages(parent.getDisplay());

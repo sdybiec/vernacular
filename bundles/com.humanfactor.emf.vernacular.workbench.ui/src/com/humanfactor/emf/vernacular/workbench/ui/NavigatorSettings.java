@@ -38,6 +38,7 @@ import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.assist.ExpressionAssist;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
 import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
@@ -270,7 +271,7 @@ final class NavigatorSettings {
 		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(both);
 		GridDataFactory.fillDefaults().grab(true, false).applyTo(both);
 		label.setParent(both);
-		return button(both, "...", "Compose the label with the result in view", () -> {
+		Button button = button(both, "...", "Compose the label with the result in view", () -> {
 			String made = ExpressionDialog.compose(label.getShell(),
 					ExpressionComposer.ofGroupLabel(design.getApplication(), subject.list()), label.getText());
 			if (made != null) {
@@ -278,6 +279,8 @@ final class NavigatorSettings {
 				label.notifyListeners(SWT.DefaultSelection, new Event());
 			}
 		});
+		ControlNames.setAll(both, "Label");
+		return button;
 	}
 
 	private TextAssist assistOf(EStructuralFeature setting) {

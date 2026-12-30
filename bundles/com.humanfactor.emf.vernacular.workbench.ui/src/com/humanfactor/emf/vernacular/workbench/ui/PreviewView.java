@@ -66,6 +66,7 @@ import com.humanfactor.emf.vernacular.edit.file.FileProblem;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
@@ -157,6 +158,7 @@ public class PreviewView extends ViewPart {
 		Composite area = new Composite(parent, SWT.NONE);
 		GridLayoutFactory.fillDefaults().numColumns(2).applyTo(area);
 		roots = new Combo(area, SWT.READ_ONLY | SWT.DROP_DOWN);
+		ControlNames.set(roots, "Class");
 		roots.setToolTipText("The class a document of the application holds one of");
 		GridDataFactory.fillDefaults().align(SWT.BEGINNING, SWT.CENTER).applyTo(roots);
 		roots.addListener(SWT.Selection, e -> showSample(rootClasses.get(roots.getSelectionIndex())));
@@ -185,6 +187,7 @@ public class PreviewView extends ViewPart {
 		GridLayoutFactory.fillDefaults().applyTo(diagramArea);
 		diagrams = new Combo(diagramArea, SWT.READ_ONLY | SWT.DROP_DOWN);
 		GridDataFactory.fillDefaults().align(SWT.BEGINNING, SWT.CENTER).applyTo(diagrams);
+		ControlNames.set(diagrams, "Diagram");
 		diagrams.addListener(SWT.Selection, e -> openDiagram(diagramsShown.get(diagrams.getSelectionIndex())));
 		noDiagram = new Label(diagramArea, SWT.WRAP);
 		noDiagram.setText(NO_DIAGRAM);
@@ -488,6 +491,7 @@ public class PreviewView extends ViewPart {
 		tabs = now;
 		for (Tab tab : now) {
 			TreeViewer viewer = new TreeViewer(folder, SWT.H_SCROLL | SWT.V_SCROLL);
+			ControlNames.set(viewer.getControl(), tab.title());
 			viewer.setContentProvider(new TabContentProvider(preview.getAdapterFactory(), tab, (element, up) -> up));
 			ModelLabelProvider.install(viewer, preview.getLabelAdapterFactory());
 			viewer.addSelectionChangedListener(event -> showSelected());

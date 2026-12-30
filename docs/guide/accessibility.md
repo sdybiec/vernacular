@@ -1,7 +1,8 @@
 # Accessibility
 
-This page is about applications in the browser: what can be done with the keyboard alone, what is checked, and what a
-person still has to try with a screen reader. The target is WCAG 2.2, level AA.
+This page is mostly about applications in the browser: what can be done with the keyboard alone, what is checked, and what a
+person still has to try with a screen reader. The target there is WCAG 2.2, level AA. For the desktop, see
+[On the desktop](#on-the-desktop).
 
 ## With the keyboard
 
@@ -37,6 +38,14 @@ The tests run on every change, in Chromium:
   pointer. It fails if the focus can't be seen.
 
 An application's own pages, icons and colors aren't part of these tests. An application that changes the colors should check their contrast.
+
+## On the desktop
+
+Desktop applications use the system's own controls, so screen readers can read them. Every control in Vernacular's views, editors, wizards
+and dialogs has a name, and the tests fail on one without. A form's field also says what is wrong with its value. A diagram tells a screen reader its nodes,
+what each is connected to, and its lines.
+
+**No one has tried this with a screen reader yet**, and the tests run on Linux only.
 
 ## What to try with a screen reader
 

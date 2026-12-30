@@ -40,6 +40,7 @@ import org.eclipse.swt.widgets.Shell;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
@@ -50,11 +51,13 @@ import com.humanfactor.emf.vernacular.app.ui.Interaction.Answer;
 import com.humanfactor.emf.vernacular.app.ui.RecentDocuments;
 import com.humanfactor.emf.vernacular.app.ui.TransferWizard;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
+@ExtendWith(NamedControls.class)
 class DocumentActionsTest {
 
 	/** Answers from queues, and records what it was asked. */

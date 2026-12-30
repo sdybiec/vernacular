@@ -29,12 +29,15 @@ import org.eclipse.swt.widgets.Text;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.ui.PreferencePages;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.PreferenceType;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 
 /** Preference pages built from declared preferences, and the workbench store. */
+@ExtendWith(NamedControls.class)
 class PreferencePagesTest {
 
 	private static final String QUALIFIER = "com.humanfactor.emf.vernacular.app.ui.tests.preferences";

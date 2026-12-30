@@ -36,15 +36,20 @@ import org.eclipse.emf.edit.command.RemoveCommand;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import org.eclipse.gef.AccessibleEditPart;
+import org.eclipse.gef.EditPart;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.action.ActionContributionItem;
 import org.eclipse.jface.action.MenuManager;
+import org.eclipse.swt.accessibility.AccessibleControlEvent;
+import org.eclipse.swt.accessibility.AccessibleEvent;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PlatformUI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.diagram.ui.DiagramEditor;
@@ -55,12 +60,15 @@ import com.humanfactor.emf.vernacular.diagram.ui.OpenDiagramItems;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Diagrams;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
+import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
+@ExtendWith(NamedControls.class)
 class DiagramEditorTest {
 
 	private final LibraryModel m = LibraryModel.INSTANCE;
@@ -145,6 +153,35 @@ class DiagramEditorTest {
 		assertSame(document, editor.getAdapter(ModelDocument.class));
 		assertSame(document.getEditingDomain(), editor.getEditingDomain());
 		assertThrows(IllegalArgumentException.class, () -> new DiagramEditorInput(document, ann, diagram));
+	}
+
+	private static String name(AccessibleEditPart part) {
+		AccessibleEvent event = new AccessibleEvent(part);
+		part.getName(event);
+		return event.result;
+	}
+
+	@Test
+	void screenReadersAreToldTheDiagramItsNodesAndItsLines() throws Exception {
+		DiagramEditor editor = open();
+		EditPart contents = editor.getViewer().getContents();
+		AccessibleEditPart whole = contents.getAdapter(AccessibleEditPart.class);
+		assertEquals("Writers and books", name(whole));
+		AccessibleControlEvent children = new AccessibleControlEvent(whole);
+		whole.getChildCount(children);
+		assertEquals(3, children.detail, "two nodes and a line");
+		whole.getChildren(children);
+		assertEquals(3, children.children.length);
+
+		EditPart book = contents.getChildren().stream()
+				.filter(part -> ((DiagramContent.Node) part.getModel()).object() == dune).findFirst().orElseThrow();
+		AccessibleEditPart node = book.getAdapter(AccessibleEditPart.class);
+		assertEquals("Dune", name(node));
+		AccessibleEvent event = new AccessibleEvent(this);
+		node.getDescription(event);
+		assertEquals("Author: Ann", event.result);
+		EditPart line = (EditPart) editor.getViewer().getEditPartForModel(editor.getContent().edges().get(0));
+		assertEquals("Author: Dune to Ann", name(line.getAdapter(AccessibleEditPart.class)));
 	}
 
 	@Test

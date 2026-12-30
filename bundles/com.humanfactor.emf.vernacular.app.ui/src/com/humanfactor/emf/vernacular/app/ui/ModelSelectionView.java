@@ -32,6 +32,7 @@ import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.part.ViewPart;
 import org.eclipse.ui.views.properties.IPropertySheetPage;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -126,6 +127,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 	@Override
 	public void createPartControl(Composite parent) {
 		viewer = new ModelTreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
+		ControlNames.set(viewer.getControl(), this::getPartName);
 		viewer.setUseHashlookup(true);
 		viewer.addOpenListener(event -> open(event.getSelection()));
 		getSite().setSelectionProvider(viewer);

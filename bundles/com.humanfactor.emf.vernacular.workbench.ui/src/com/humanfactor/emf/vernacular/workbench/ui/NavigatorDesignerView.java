@@ -63,6 +63,7 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.file.FileProblem;
+import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 import com.humanfactor.emf.vernacular.edit.ui.ModelStyledLabelProvider;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
@@ -152,12 +153,14 @@ public class NavigatorDesignerView extends ModelFileView {
 		Composite content = new Composite(parent, SWT.NONE);
 		GridLayoutFactory.fillDefaults().applyTo(content);
 		roots = new Combo(content, SWT.READ_ONLY | SWT.DROP_DOWN);
+		ControlNames.set(roots, "Class");
 		roots.setToolTipText("The class a document of the application holds one of, which has the tabs");
 		GridDataFactory.swtDefaults().indent(6, 0).applyTo(roots);
 		roots.addListener(SWT.Selection, e -> showSample(rootClasses.get(roots.getSelectionIndex())));
 		SashForm parts = new SashForm(content, SWT.HORIZONTAL);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(parts);
 		tree = new TreeViewer(parts, SWT.BORDER | SWT.H_SCROLL | SWT.V_SCROLL);
+		ControlNames.set(tree.getControl(), "Navigator");
 		tree.setUseHashlookup(true);
 		tree.setContentProvider(new Content());
 		tree.addSelectionChangedListener(event -> {
@@ -264,6 +267,7 @@ public class NavigatorDesignerView extends ModelFileView {
 		editor.grabHorizontal = true;
 		editor.minimumWidth = 80;
 		Text text = new Text(tree.getTree(), SWT.BORDER | SWT.SINGLE);
+		ControlNames.set(text, "Title");
 		String own = design.getOwnTitle(tab.tab());
 		text.setText(own != null ? own : titles.get(tab.tab()));
 		text.setData(text.getText());
