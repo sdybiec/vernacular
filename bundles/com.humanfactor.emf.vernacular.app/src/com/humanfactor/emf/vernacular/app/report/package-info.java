@@ -7,5 +7,5 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-/** What a user passes on to report a problem: the session's errors and recent actions, without values from the model. */
+/** What a problem report can say of a document, and the private values it must not. */
 package com.humanfactor.emf.vernacular.app.report;

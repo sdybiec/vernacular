@@ -54,10 +54,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.app.report.ProblemReport;
+import com.humanfactor.emf.vernacular.report.ProblemReport;
+import com.humanfactor.emf.vernacular.report.ProblemReports;
 import com.humanfactor.emf.vernacular.app.ui.ModelActionBarAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
-import com.humanfactor.emf.vernacular.app.ui.ProblemReports;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.model.ClassPrivacy;
@@ -223,6 +223,28 @@ class ProblemReportsTest {
 		assertEquals(1, reports.getProblems().size());
 		reports.setHeldBack(false);
 		assertEquals(ProblemReports.NOTICE, reports.getNotice());
+	}
+
+	@Test
+	void anApplicationsFilterCoversTheErrorLogToo() {
+		ProblemReports reports = new ProblemReports("Timer");
+		reports.start(Display.getCurrent());
+		try {
+			reports.addFilter(text -> text.replace("hunter2", "[removed]"));
+			logError("Signing in with hunter2 failed");
+			ProblemReport report = reports.createReport();
+			assertTrue(report.getPart(ProblemReport.ERRORS).getText().contains("with [removed] failed"));
+			ProblemReport.Part log = report.getPart(ProblemReport.LOG);
+			assertTrue(log != null && log.getText().contains("with [removed] failed") && !log.getText().contains("hunter2"));
+			assertFalse(log.isIncluded());
+
+			reports.addFilter(text -> {
+				throw new IllegalStateException("Expected by the test");
+			});
+			assertFalse(reports.createReport().getPart(ProblemReport.ERRORS).isIncluded(), "left out when a filter fails");
+		} finally {
+			reports.stop();
+		}
 	}
 
 	@Test

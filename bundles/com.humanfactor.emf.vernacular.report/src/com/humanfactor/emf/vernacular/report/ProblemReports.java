@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.app.ui;
+package com.humanfactor.emf.vernacular.report;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
@@ -21,17 +21,16 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.IExecutionListener;
 import org.eclipse.core.commands.NotHandledException;
-import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.ILogListener;
 import org.eclipse.core.runtime.IProduct;
 import org.eclipse.core.runtime.Platform;
-import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.swt.SWT;
@@ -45,15 +44,6 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
-
-import com.humanfactor.emf.vernacular.app.DocumentListener;
-import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.app.report.PrivateValues;
-import com.humanfactor.emf.vernacular.app.report.Problem;
-import com.humanfactor.emf.vernacular.app.report.ProblemLog;
-import com.humanfactor.emf.vernacular.app.report.ProblemReport;
-import com.humanfactor.emf.vernacular.app.report.RecentActions;
-import com.humanfactor.emf.vernacular.app.report.ReportContributor;
 
 /**
  * Notices the application's errors, and makes the reports users pass on. An
@@ -76,10 +66,10 @@ public final class ProblemReports {
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
 	private final String applicationName;
-	private final ModelDocument document;
 	private final RecentActions actions = new RecentActions();
 	private final ProblemLog problems = new ProblemLog();
 	private final List<ReportContributor> contributors = new CopyOnWriteArrayList<>();
+	private final List<UnaryOperator<String>> filters = new CopyOnWriteArrayList<>();
 	private final List<Runnable> noticeListeners = new CopyOnWriteArrayList<>();
 	private volatile String notice;
 	private volatile boolean heldBack;
@@ -95,20 +85,6 @@ public final class ProblemReports {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			// The error is in the log whatever happens here.
-		}
-	};
-
-	/** Once the model is closed, nothing says what was private in it. */
-	private final DocumentListener closing = new DocumentListener() {
-		@Override
-		public void closing(ModelDocument closed) {
-			if (!problems.getProblems().isEmpty()) {
-				try {
-					problems.mask(privateValues());
-				} catch (RuntimeException e) {
-					ILog.of(ProblemReports.class).warn("Private values couldn't be masked", e);
-				}
-			}
 		}
 	};
 
@@ -135,31 +111,36 @@ public final class ProblemReports {
 		}
 	};
 
-	ProblemReports(String applicationName, ModelDocument document) {
-		this.applicationName = applicationName;
-		this.document = document;
+	/**
+	 * Reports for an application. A
+	 * {@code com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor} makes its own; another
+	 * workbench advisor calls {@link #start} as it initializes,
+	 * {@link #watchCommands} before startup and {@link #stop} after shutdown, and
+	 * shows {@link #getNotice()} where its users see it.
+	 *
+	 * @param applicationName the name users know it by
+	 */
+	public ProblemReports(String applicationName) {
+		this.applicationName = Objects.requireNonNull(applicationName, "applicationName");
 	}
 
-	/** Starts noticing errors and what is done to the document. */
-	void start(Display shownOn) {
+	/** Starts noticing errors. */
+	public void start(Display shownOn) {
 		display = shownOn;
 		Platform.addLogListener(log);
-		actions.watch(document);
-		document.addListener(closing);
 	}
 
 	/** Starts noting the workbench's commands, once it has its services. */
-	void watchCommands() {
+	public void watchCommands() {
 		commandService = PlatformUI.getWorkbench().getService(ICommandService.class);
 		if (commandService != null) {
 			commandService.addExecutionListener(commands);
 		}
 	}
 
-	void stop() {
+	/** Stops noticing. */
+	public void stop() {
 		Platform.removeLogListener(log);
-		actions.unwatch(document);
-		document.removeListener(closing);
 		if (commandService != null) {
 			commandService.removeExecutionListener(commands);
 			commandService = null;
@@ -183,6 +164,25 @@ public final class ProblemReports {
 
 	public void removeContributor(ReportContributor contributor) {
 		contributors.remove(contributor);
+	}
+
+	/**
+	 * Changes the text of every part that can hold what isn't to be passed on,
+	 * such as a name or a password: the errors, the error log and the
+	 * application's own parts. It is asked on the display thread, last of all. If
+	 * it fails, those parts are left out at first.
+	 */
+	public void addFilter(UnaryOperator<String> filter) {
+		filters.add(Objects.requireNonNull(filter, "filter"));
+	}
+
+	public void removeFilter(UnaryOperator<String> filter) {
+		filters.remove(filter);
+	}
+
+	/** Changes the errors noticed so far for good, while what must be taken out of them is still known. */
+	public void maskErrors(UnaryOperator<String> mask) {
+		problems.mask(mask);
 	}
 
 	/** What the status line should say about errors the user hasn't looked at, or {@code null}. */
@@ -216,11 +216,11 @@ public final class ProblemReports {
 	}
 
 	/** Runs something on the display thread whenever {@link #getNotice()} changes. */
-	void addNoticeListener(Runnable listener) {
+	public void addNoticeListener(Runnable listener) {
 		noticeListeners.add(listener);
 	}
 
-	void removeNoticeListener(Runnable listener) {
+	public void removeNoticeListener(Runnable listener) {
 		noticeListeners.remove(listener);
 	}
 
@@ -236,30 +236,23 @@ public final class ProblemReports {
 		contributors.forEach(report::contribute);
 		// Last, since it is the longest.
 		report.contribute(ProblemReports::errorLog);
-		mask(report);
+		filter(report);
 		return report;
 	}
 
-	/** Masks private values wherever a part can hold any. If that fails, those parts are left out at first. */
-	private void mask(ProblemReport report) {
+	/** Filters wherever a part can hold what is private. If that fails, those parts are left out at first. */
+	private void filter(ProblemReport report) {
 		List<ProblemReport.Part> parts = report.getParts().stream()
 				.filter(part -> !WITHOUT_VALUES.contains(part.getId())).toList();
 		try {
-			PrivateValues values = privateValues();
-			parts.forEach(part -> part.setText(values.mask(part.getText())));
+			for (UnaryOperator<String> filter : filters) {
+				parts.forEach(part -> part.setText(filter.apply(part.getText())));
+			}
 		} catch (RuntimeException | LinkageError e) {
 			parts.forEach(part -> part.setIncluded(false));
 			report.put("unmasked", "Private values", "They couldn't be masked, so the parts that can hold them were left out at first: "
 					+ e.getClass().getName(), true);
 		}
-	}
-
-	/** The open model's private values. */
-	private PrivateValues privateValues() {
-		if (!document.isOpen()) {
-			return PrivateValues.NONE;
-		}
-		return PrivateValues.of(List.of(document.getRoot()), document.getPresentation());
 	}
 
 	/** Shows a report on the session so far, in a window that doesn't block the others. */
@@ -276,7 +269,7 @@ public final class ProblemReports {
 	}
 
 	/** Help &gt; Report a Problem for a window. */
-	IAction createAction(IWorkbenchWindow window) {
+	public IAction createAction(IWorkbenchWindow window) {
 		IAction action = new Action("&Report a Problem...") {
 			@Override
 			public void run() {
@@ -315,16 +308,6 @@ public final class ProblemReports {
 
 	private void state(ProblemReport report) {
 		StringBuilder text = new StringBuilder();
-		if (document.isOpen()) {
-			URI uri = document.getURI();
-			text.append("Open model: ").append(document.getRootClass().getName())
-					.append(uri == null || uri.fileExtension() == null ? "" : " (." + uri.fileExtension() + ")")
-					.append(document.isShared() ? ", shared" : "").append(document.isReadOnly() ? ", read-only" : "")
-					.append(document.isDirty() ? ", unsaved changes" : "")
-					.append(document.hasConflicts() ? ", conflicts" : "").append('\n');
-		} else {
-			text.append("Open model: none\n");
-		}
 		for (IWorkbenchWindow window : PlatformUI.getWorkbench().getWorkbenchWindows()) {
 			IWorkbenchPage page = window.getActivePage();
 			if (page == null) {

@@ -42,11 +42,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.report.DocumentActivity;
 import com.humanfactor.emf.vernacular.app.report.PrivateValues;
-import com.humanfactor.emf.vernacular.app.report.Problem;
-import com.humanfactor.emf.vernacular.app.report.ProblemLog;
-import com.humanfactor.emf.vernacular.app.report.ProblemReport;
-import com.humanfactor.emf.vernacular.app.report.RecentActions;
+import com.humanfactor.emf.vernacular.report.Problem;
+import com.humanfactor.emf.vernacular.report.ProblemLog;
+import com.humanfactor.emf.vernacular.report.ProblemReport;
+import com.humanfactor.emf.vernacular.report.RecentActions;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
@@ -164,7 +165,7 @@ class ProblemReportTest {
 		assertEquals("No [Writer.name]\n" + trace + "\nNo [Writer.name]", values.mask("No Main\n" + trace + "\nNo Main"));
 		ProblemLog log = new ProblemLog();
 		String fingerprint = log.add(error("No Main", failure("one"))).fingerprint();
-		log.mask(values);
+		log.mask(values::mask);
 		assertEquals(fingerprint, log.getProblems().get(0).fingerprint());
 		assertTrue(log.getProblems().get(0).details().startsWith("No [Writer.name]"));
 	}
@@ -227,7 +228,8 @@ class ProblemReportTest {
 		ReflectiveItemProviderAdapterFactory itemProviders = new ReflectiveItemProviderAdapterFactory();
 		ModelDocument document = new ModelDocument(m.library, itemProviders, DeletionRules.clearAll());
 		RecentActions actions = new RecentActions(new Ticking());
-		actions.watch(document);
+		DocumentActivity activity = new DocumentActivity(actions::add);
+		activity.watch(document);
 		try {
 			document.createNew(URI.createFileURI(folder.resolve(SECRET + ".library").toString()));
 			EditingDomain domain = document.getEditingDomain();
@@ -248,7 +250,7 @@ class ProblemReportTest {
 			assertEquals("Saved", done.get(done.size() - 1));
 			assertTrue(done.stream().noneMatch(what -> what.contains("Zebediah")), done.toString());
 
-			actions.unwatch(document);
+			activity.unwatch(document);
 			domain.getCommandStack().undo();
 			assertEquals(done.size(), actions.getActions().size());
 		} finally {
@@ -263,7 +265,8 @@ class ProblemReportTest {
 		ModelDocument document = new ModelDocument(m.library, itemProviders, DeletionRules.clearAll());
 		RecentActions actions = new RecentActions();
 		document.createNew(URI.createFileURI(folder.resolve("city.library").toString()));
-		actions.watch(document); // already open
+		DocumentActivity activity = new DocumentActivity(actions::add);
+		activity.watch(document); // already open
 		try {
 			document.getEditingDomain().getCommandStack().execute(new AbstractCommand() {
 				@Override

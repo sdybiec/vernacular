@@ -28,6 +28,7 @@ import org.osgi.framework.FrameworkUtil;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.file.FileReloader;
+import com.humanfactor.emf.vernacular.report.ProblemReports;
 
 /**
  * Runs a single-document model application: one window on one
@@ -48,6 +49,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 	private DevelopmentIcons icons;
 	private DayWatch dayWatch;
 	private ProblemReports problemReports;
+	private DocumentReports documentReports;
 	private final ModelDocument document;
 	private final String applicationName;
 	private final String perspectiveId;
@@ -186,8 +188,10 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 		// Other users' commits to a shared model reach the views on the display thread.
 		DocumentHost.deliverOn(document, configurer.getWorkbench().getDisplay());
 		if (reportsProblems()) {
-			problemReports = new ProblemReports(applicationName, document);
+			problemReports = new ProblemReports(applicationName);
 			problemReports.start(configurer.getWorkbench().getDisplay());
+			documentReports = new DocumentReports(problemReports, document);
+			documentReports.start();
 		}
 		dayWatch = DayWatch.start(configurer.getWorkbench().getDisplay(), () -> {
 			document.recomputeDerivedFeatures();
@@ -270,6 +274,7 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 			dayWatch.stop();
 		}
 		if (problemReports != null) {
+			documentReports.stop();
 			problemReports.stop();
 		}
 		if (reloader != null) {

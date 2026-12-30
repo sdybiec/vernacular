@@ -7,7 +7,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.app.report;
+package com.humanfactor.emf.vernacular.report;
 
 /**
  * Adds an application's own parts to a problem report, or replaces or removes

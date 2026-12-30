@@ -7,13 +7,14 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.app.report;
+package com.humanfactor.emf.vernacular.report;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.UnaryOperator;
 
 import org.eclipse.core.runtime.IStatus;
 
@@ -64,8 +65,8 @@ public final class ProblemLog {
 	}
 
 	/** Masks private values in the problems so far, such as when the model that has them closes. */
-	public synchronized void mask(PrivateValues values) {
-		problems.replaceAll((fingerprint, problem) -> problem.masked(values));
+	public synchronized void mask(UnaryOperator<String> mask) {
+		problems.replaceAll((fingerprint, problem) -> problem.masked(mask));
 	}
 
 	/** The problems; the one that happened last is last. */

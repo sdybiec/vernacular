@@ -113,6 +113,7 @@ releng/browser-check/check.sh
 | `bundles/com.humanfactor.emf.vernacular.edit` | Label templates, group and partition nodes, and safe deletion for EMF.Edit |
 | `bundles/com.humanfactor.emf.vernacular.edit.ui` | Context menu, Safe Delete action, deletion dialog, initialization wizard |
 | `bundles/com.humanfactor.emf.vernacular.app` | `ModelDocument` on Bindery, model versions, navigator tabs |
+| `bundles/com.humanfactor.emf.vernacular.report` | Problem reports for any workbench application. Depends only on the Eclipse workbench. |
 | `bundles/com.humanfactor.emf.vernacular.app.ui` | Application, workbench advisor, perspective, navigator, table and tree-table editors, document actions |
 | `bundles/com.humanfactor.emf.vernacular.transaction` | Optional transactional editing domains on EMF Transaction, and their model access |
 | `bundles/com.humanfactor.emf.vernacular.diagram.ui` | Optional: the diagram editor on GEF Classic, its layouts and layout files, and Open Diagram |

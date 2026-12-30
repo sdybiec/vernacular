@@ -7,13 +7,14 @@
  *
  * SPDX-License-Identifier: EPL-2.0
  */
-package com.humanfactor.emf.vernacular.app.ui;
+package com.humanfactor.emf.vernacular.report;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.function.Supplier;
 
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.IMessageProvider;
@@ -22,6 +23,9 @@ import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.accessibility.ACC;
+import org.eclipse.swt.accessibility.AccessibleAdapter;
+import org.eclipse.swt.accessibility.AccessibleEvent;
 import org.eclipse.swt.custom.SashForm;
 import org.eclipse.swt.dnd.Clipboard;
 import org.eclipse.swt.dnd.TextTransfer;
@@ -36,9 +40,7 @@ import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
 import org.eclipse.swt.widgets.Text;
 
-import com.humanfactor.emf.vernacular.app.report.ProblemReport;
-import com.humanfactor.emf.vernacular.app.report.ProblemReport.Part;
-import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+import com.humanfactor.emf.vernacular.report.ProblemReport.Part;
 
 /**
  * Shows a problem report before it is passed on. The user says what happened,
@@ -97,10 +99,10 @@ class ReportDialog extends TitleAreaDialog {
 		SashForm sash = new SashForm(area, SWT.HORIZONTAL);
 		GridDataFactory.fillDefaults().grab(true, true).hint(500, 220).applyTo(sash);
 		list = new Table(sash, SWT.BORDER | SWT.CHECK | SWT.SINGLE);
-		ControlNames.set(list, "Parts of the report");
+		name(list, () -> "Parts of the report");
 		preview = new Text(sash, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 		preview.setFont(JFaceResources.getTextFont());
-		ControlNames.set(preview, () -> shown == null ? "Text" : shown.getTitle() + " text");
+		name(preview, () -> shown == null ? "Text" : shown.getTitle() + " text");
 		sash.setWeights(1, 3);
 		for (Part part : parts) {
 			TableItem item = new TableItem(list, SWT.NONE);
@@ -197,5 +199,18 @@ class ReportDialog extends TitleAreaDialog {
 		} catch (IOException e) {
 			setErrorMessage("The report couldn't be saved there. Try another folder, or copy it.");
 		}
+	}
+
+	/** Names a control for screen readers. */
+	private static void name(Control control, Supplier<String> name) {
+		control.getAccessible().addAccessibleListener(new AccessibleAdapter() {
+			@Override
+			public void getName(AccessibleEvent e) {
+				// The list's rows ask here too, and have their text.
+				if (e.childID == ACC.CHILDID_SELF) {
+					e.result = name.get();
+				}
+			}
+		});
 	}
 }
