@@ -257,7 +257,7 @@ class ApplicationDesignTest {
 		assertEquals(List.of("Language", "Navigation", "Forms", "Privacy"), offered(feature("Book", "isbn")));
 		EReference related = (EReference) feature("Book", "related").getElement();
 		related.setContainment(true);
-		assertEquals(List.of("Language", "Icons", "Navigation", "Forms"), offered(feature("Book", "related")),
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Privacy"), offered(feature("Book", "related")),
 				"its group node has an icon");
 		related.setContainment(false);
 		run("Forms", feature("Book", "isbn"));
