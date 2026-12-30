@@ -307,9 +307,10 @@ class ModelFileEditorTest extends EditorTestCase {
 		Event enter = new Event();
 		enter.keyCode = SWT.CR;
 		tree.notifyListeners(SWT.KeyDown, enter);
-		choose(editor.getMoveToAction().getChoicesMenu(), java.util.Arrays
-				.stream(editor.getMoveToAction().getChoicesMenu().getItems()).map(MenuItem::getText)
+		Menu choices = editor.getMoveToAction().getChoicesMenu();
+		choose(choices, java.util.Arrays.stream(choices.getItems()).map(MenuItem::getText)
 				.filter(text -> text.startsWith("Move After ")).findFirst().orElseThrow());
+		choices.setVisible(false); // as a click on an item does; an open menu takes the next test's clicks
 		settle();
 		assertEquals(List.of(second, first), List.of(columns.get(0), columns.get(1)));
 		assertEquals(List.of(first), editor.getViewer().getStructuredSelection().toList(), "what moved is selected");
