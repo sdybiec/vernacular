@@ -386,6 +386,11 @@ beside them. When you save one, its open views show the change within a second o
 document, its unsaved changes and the selection stay. Mistakes are left out and written to the error
 log.
 
+Icons with a [design](icons.md) are drawn from it, when the application starts and whenever the file is saved, so you see
+a new color or letter without generating the images or starting again. The drawings are temporary: generate the images
+before you commit, as an installed application shows only those. This needs the bundle
+`com.humanfactor.emf.vernacular.icons` in the launch configuration, and a palette in one of the package's own model files.
+
 An installed application doesn't watch them. To choose for yourself, start it with
 `-Dcom.humanfactor.emf.vernacular.reload=true` or `false` among the VM arguments, or override
 `ModelWorkbenchAdvisor.reloadsFiles()`. An application without that advisor can use `FileReloader`:
@@ -395,5 +400,5 @@ FileReloader reloader = FileReloader.start(display::asyncExec, System.err::print
 ```
 
 It watches the files that `VernacularFiles.load` read, so a file that wasn't there when the application
-started needs a restart. So does a changed image under the same name, a preference page for a new
+started needs a restart. So does a changed image under the same name that has no design or comes from a library, a preference page for a new
 preference, and a wizard that is already open.

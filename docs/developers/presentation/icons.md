@@ -131,8 +131,9 @@ design is a shape with letters or a picture on it:
 | `library` | In place of all of the above, for an icon from an [icon library](workbench.md#the-icon-library): its `path` in the library, its `source` and its `license`. The image is a copy |
 
 Colors are names from the `palette`, or `#rrggbb`. The workbench's
-[palette view](workbench.md#the-palette) generates palettes and shows which colors are hard to tell apart. Run time reads only `image`: a design does
-nothing until the icons are generated.
+[palette view](workbench.md#the-palette) generates palettes and shows which colors are hard to tell apart. An installed application reads only
+`image`: a design does nothing there until the icons are generated. One that you start from the IDE
+[draws them itself](workbench.md#in-the-running-application).
 
 Beside `icon`, which goes with `image`, a reference's entry has `partitionIcon` for its
 `partitionImage`, and a diagram's nodes and edges have `toolIcon` for their `toolImage`. Actions

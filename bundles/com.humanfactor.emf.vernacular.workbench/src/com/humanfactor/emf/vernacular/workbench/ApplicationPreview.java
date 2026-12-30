@@ -12,10 +12,6 @@ package com.humanfactor.emf.vernacular.workbench;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -26,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
 
 import org.eclipse.emf.common.CommonPlugin;
 import org.eclipse.emf.common.command.BasicCommandStack;
@@ -73,7 +68,7 @@ import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
-import com.humanfactor.emf.vernacular.icons.IconHolder;
+import com.humanfactor.emf.vernacular.icons.DrawnIcons;
 import com.humanfactor.emf.vernacular.icons.IconSet;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
@@ -120,8 +115,8 @@ public final class ApplicationPreview {
 	private final Presentation hiding;
 	private EObject root;
 	private URI document;
-	/** The folder of the icons as designed, or {@code null} while there are none. */
-	private Path drawings;
+	/** The icons as designed. */
+	private final DrawnIcons drawings = new DrawnIcons();
 
 	/** @param described the package the application's model file describes, which isn't changed */
 	public ApplicationPreview(EPackage described) {
@@ -457,55 +452,9 @@ public final class ApplicationPreview {
 		if (file.eResource() != null && file.eResource().getURI() != null) {
 			URI uri = CommonPlugin.asLocalURI(file.eResource().getURI());
 			VernacularFiles.newResourceSet().createResource(uri).getContents().add(copy);
-			List<IconHolder> copied = IconHolder.of(copy);
-			List<IconHolder> holders = IconHolder.of(file);
-			for (int i = 0; i < holders.size(); i++) {
-				URI image = holders.get(i).getDesign() == null ? null : icons.imageOf(holders.get(i));
-				if (images.containsKey(image)) {
-					URI drawn = write(images.get(image), images.get(IconSet.disabledOf(image)));
-					if (drawn != null) {
-						copied.get(i).settings().eSet(copied.get(i).image(), drawn.toString());
-					}
-				}
-			}
+			drawings.showIn(copy, file, icons, images);
 		}
 		return copy;
-	}
-
-	/** Writes an icon to a file of this preview's own; one that looks different has another name, as images are cached. */
-	private URI write(String image, String disabled) {
-		try {
-			if (drawings == null) {
-				drawings = Files.createTempDirectory("vernacular-preview");
-			}
-			String name = UUID.nameUUIDFromBytes(image.getBytes(StandardCharsets.UTF_8)).toString();
-			Path file = drawings.resolve(name + ".svg");
-			if (!Files.exists(file)) {
-				if (disabled != null) {
-					Files.writeString(drawings.resolve(name + "-disabled.svg"), disabled);
-				}
-				Files.writeString(file, image);
-			}
-			return URI.createFileURI(file.toString());
-		} catch (IOException e) {
-			// What was saved last shows instead.
-			return null;
-		}
-	}
-
-	private void deleteDrawings() {
-		if (drawings == null) {
-			return;
-		}
-		try (DirectoryStream<Path> files = Files.newDirectoryStream(drawings)) {
-			for (Path file : files) {
-				Files.delete(file);
-			}
-			Files.delete(drawings);
-		} catch (IOException e) {
-			// They are temporary files.
-		}
-		drawings = null;
 	}
 
 	/**
@@ -678,6 +627,6 @@ public final class ApplicationPreview {
 		adapterFactory.dispose();
 		applied.forEach(VernacularFiles::unregister);
 		applied.clear();
-		deleteDrawings();
+		drawings.close();
 	}
 }

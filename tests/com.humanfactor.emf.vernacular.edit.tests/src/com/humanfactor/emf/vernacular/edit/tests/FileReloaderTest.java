@@ -111,6 +111,23 @@ class FileReloaderTest {
 	}
 
 	@Test
+	void changesWhatWasReadBeforeItApplies() throws Exception {
+		reloader.close();
+		reloader = FileReloader.start(modelThread::add, reported::add, (ePackage, files) -> {
+			assertEquals(shop, ePackage);
+			files.get(0).getLanguage().get(0).setDisplayName("Prepared");
+		});
+		reload();
+		assertEquals("Prepared", DisplayNames.name(item), "once at the start, though nothing changed");
+		assertEquals(null, modelThread.poll(1200, TimeUnit.MILLISECONDS), "only once");
+		write("label=\"{name}, changed\"");
+		reload();
+		assertEquals("{name}, changed", label());
+		assertEquals("Prepared", DisplayNames.name(item));
+		assertEquals(List.of(), reported);
+	}
+
+	@Test
 	void leavesOutMistakesAndKeepsWhatItCannotReplace() throws Exception {
 		write("label=\"{nam}\" displayName=\"Thing\"");
 		reload();

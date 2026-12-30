@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.app.ui.tests
 Require-Bundle: com.humanfactor.emf.vernacular.ui.testing,
  com.humanfactor.emf.vernacular.app.ui,
+ com.humanfactor.emf.vernacular.icons,
  com.humanfactor.emf.vernacular.transaction,
  com.humanfactor.emf.vernacular.validation.ui,
  com.humanfactor.emf.vernacular.validation.tests,

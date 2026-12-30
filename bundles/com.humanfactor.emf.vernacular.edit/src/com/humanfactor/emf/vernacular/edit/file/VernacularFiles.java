@@ -66,19 +66,18 @@ public final class VernacularFiles {
 	}
 
 	/**
-	 * Reads the files a package's settings were {@linkplain #load loaded} from
-	 * again, and registers what is right in them, as {@link #registerValid} does.
-	 *
-	 * @throws VernacularFileException if a file cannot be read; what was
-	 *                                 registered stays then
+	 * Registers what is right in files a package's settings were
+	 * {@linkplain #load loaded} from, which have been {@linkplain #read read} again,
+	 * as {@link #registerValid} does.
 	 */
-	static FileSettings reload(EPackage ePackage, List<URI> files) {
-		FileSettings settings = checker(ePackage, read(files)).validResult();
+	static FileSettings reload(EPackage ePackage, List<URI> files, List<VernacularModel> models) {
+		FileSettings settings = checker(ePackage, models).validResult();
 		settings.register(files);
 		return settings;
 	}
 
-	private static List<VernacularModel> read(List<URI> files) {
+	/** @throws VernacularFileException if a file cannot be read */
+	static List<VernacularModel> read(List<URI> files) {
 		List<FileProblem> problems = new ArrayList<>();
 		ResourceSet resourceSet = newResourceSet();
 		List<VernacularModel> models = new ArrayList<>();
