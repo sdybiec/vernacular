@@ -45,7 +45,7 @@ around the error moves. Two different faults can share one, and one fault can ha
 
 ## Stage 1: The report file (built)
 
-- They are in a bundle of their own, `com.humanfactor.emf.vernacular.report`, for applications with no Vernacular model too. What concerns a
+- All of it is in a bundle of its own, `com.humanfactor.emf.vernacular.report`, for applications with no Vernacular model too. What concerns a
   `ModelDocument` stays in `app.report` and `app.ui`.
 - `ProblemLog` keeps the session's errors, grouped by fingerprint. `RecentActions` keeps the last actions.
 - `ProblemReport` is the report, in parts. `ReportContributor`s add, replace or remove parts.

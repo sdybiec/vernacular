@@ -58,7 +58,7 @@ import org.junit.jupiter.api.io.TempDir;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.FormView;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
-import com.humanfactor.emf.vernacular.app.ui.ProblemReports;
+import com.humanfactor.emf.vernacular.report.ProblemReports;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
