@@ -2300,13 +2300,31 @@ public interface VernacularPackage extends EPackage {
 	int NODE_SETTINGS__FOREGROUND = 7;
 
 	/**
+	 * The feature id for the '<em><b>Dark Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__DARK_FOREGROUND = 8;
+
+	/**
 	 * The feature id for the '<em><b>Background</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__BACKGROUND = 8;
+	int NODE_SETTINGS__BACKGROUND = 9;
+
+	/**
+	 * The feature id for the '<em><b>Dark Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int NODE_SETTINGS__DARK_BACKGROUND = 10;
 
 	/**
 	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
@@ -2315,7 +2333,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__STYLES = 9;
+	int NODE_SETTINGS__STYLES = 11;
 
 	/**
 	 * The feature id for the '<em><b>Nodes</b></em>' containment reference list.
@@ -2324,7 +2342,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__NODES = 10;
+	int NODE_SETTINGS__NODES = 12;
 
 	/**
 	 * The feature id for the '<em><b>Tool Label</b></em>' attribute.
@@ -2333,7 +2351,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL_LABEL = 11;
+	int NODE_SETTINGS__TOOL_LABEL = 13;
 
 	/**
 	 * The feature id for the '<em><b>Tool Image</b></em>' attribute.
@@ -2342,7 +2360,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL_IMAGE = 12;
+	int NODE_SETTINGS__TOOL_IMAGE = 14;
 
 	/**
 	 * The feature id for the '<em><b>Tool Icon</b></em>' containment reference.
@@ -2351,7 +2369,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS__TOOL_ICON = 13;
+	int NODE_SETTINGS__TOOL_ICON = 15;
 
 	/**
 	 * The number of structural features of the '<em>Node Settings</em>' class.
@@ -2360,7 +2378,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int NODE_SETTINGS_FEATURE_COUNT = 14;
+	int NODE_SETTINGS_FEATURE_COUNT = 16;
 
 	/**
 	 * The number of operations of the '<em>Node Settings</em>' class.
@@ -2463,13 +2481,22 @@ public interface VernacularPackage extends EPackage {
 	int EDGE_SETTINGS__FOREGROUND = 8;
 
 	/**
+	 * The feature id for the '<em><b>Dark Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int EDGE_SETTINGS__DARK_FOREGROUND = 9;
+
+	/**
 	 * The feature id for the '<em><b>Styles</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__STYLES = 9;
+	int EDGE_SETTINGS__STYLES = 10;
 
 	/**
 	 * The feature id for the '<em><b>Tool Label</b></em>' attribute.
@@ -2478,7 +2505,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL_LABEL = 10;
+	int EDGE_SETTINGS__TOOL_LABEL = 11;
 
 	/**
 	 * The feature id for the '<em><b>Tool Image</b></em>' attribute.
@@ -2487,7 +2514,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL_IMAGE = 11;
+	int EDGE_SETTINGS__TOOL_IMAGE = 12;
 
 	/**
 	 * The feature id for the '<em><b>Tool Icon</b></em>' containment reference.
@@ -2496,7 +2523,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS__TOOL_ICON = 12;
+	int EDGE_SETTINGS__TOOL_ICON = 13;
 
 	/**
 	 * The number of structural features of the '<em>Edge Settings</em>' class.
@@ -2505,7 +2532,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int EDGE_SETTINGS_FEATURE_COUNT = 13;
+	int EDGE_SETTINGS_FEATURE_COUNT = 14;
 
 	/**
 	 * The number of operations of the '<em>Edge Settings</em>' class.
@@ -2554,13 +2581,31 @@ public interface VernacularPackage extends EPackage {
 	int STYLE_SETTINGS__FOREGROUND = 2;
 
 	/**
+	 * The feature id for the '<em><b>Dark Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__DARK_FOREGROUND = 3;
+
+	/**
 	 * The feature id for the '<em><b>Background</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int STYLE_SETTINGS__BACKGROUND = 3;
+	int STYLE_SETTINGS__BACKGROUND = 4;
+
+	/**
+	 * The feature id for the '<em><b>Dark Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int STYLE_SETTINGS__DARK_BACKGROUND = 5;
 
 	/**
 	 * The feature id for the '<em><b>Line Style</b></em>' attribute.
@@ -2569,7 +2614,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int STYLE_SETTINGS__LINE_STYLE = 4;
+	int STYLE_SETTINGS__LINE_STYLE = 6;
 
 	/**
 	 * The feature id for the '<em><b>Line Width</b></em>' attribute.
@@ -2578,7 +2623,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int STYLE_SETTINGS__LINE_WIDTH = 5;
+	int STYLE_SETTINGS__LINE_WIDTH = 7;
 
 	/**
 	 * The number of structural features of the '<em>Style Settings</em>' class.
@@ -2587,7 +2632,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int STYLE_SETTINGS_FEATURE_COUNT = 6;
+	int STYLE_SETTINGS_FEATURE_COUNT = 8;
 
 	/**
 	 * The number of operations of the '<em>Style Settings</em>' class.
@@ -4788,6 +4833,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getNodeSettings_Foreground();
 
 	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkForeground <em>Dark Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dark Foreground</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.NodeSettings#getDarkForeground()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_DarkForeground();
+
+	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getBackground <em>Background</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -4797,6 +4853,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getNodeSettings_Background();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkBackground <em>Dark Background</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dark Background</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.NodeSettings#getDarkBackground()
+	 * @see #getNodeSettings()
+	 * @generated
+	 */
+	EAttribute getNodeSettings_DarkBackground();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getStyles <em>Styles</em>}'.
@@ -4963,6 +5030,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getEdgeSettings_Foreground();
 
 	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getDarkForeground <em>Dark Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dark Foreground</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.EdgeSettings#getDarkForeground()
+	 * @see #getEdgeSettings()
+	 * @generated
+	 */
+	EAttribute getEdgeSettings_DarkForeground();
+
+	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getStyles <em>Styles</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -5050,6 +5128,17 @@ public interface VernacularPackage extends EPackage {
 	EAttribute getStyleSettings_Foreground();
 
 	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.StyleSettings#getDarkForeground <em>Dark Foreground</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dark Foreground</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.StyleSettings#getDarkForeground()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_DarkForeground();
+
+	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.StyleSettings#getBackground <em>Background</em>}'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -5059,6 +5148,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EAttribute getStyleSettings_Background();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.StyleSettings#getDarkBackground <em>Dark Background</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Dark Background</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.StyleSettings#getDarkBackground()
+	 * @see #getStyleSettings()
+	 * @generated
+	 */
+	EAttribute getStyleSettings_DarkBackground();
 
 	/**
 	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.StyleSettings#getLineStyle <em>Line Style</em>}'.
@@ -6869,12 +6969,28 @@ public interface VernacularPackage extends EPackage {
 		EAttribute NODE_SETTINGS__FOREGROUND = eINSTANCE.getNodeSettings_Foreground();
 
 		/**
+		 * The meta object literal for the '<em><b>Dark Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__DARK_FOREGROUND = eINSTANCE.getNodeSettings_DarkForeground();
+
+		/**
 		 * The meta object literal for the '<em><b>Background</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
 		EAttribute NODE_SETTINGS__BACKGROUND = eINSTANCE.getNodeSettings_Background();
+
+		/**
+		 * The meta object literal for the '<em><b>Dark Background</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute NODE_SETTINGS__DARK_BACKGROUND = eINSTANCE.getNodeSettings_DarkBackground();
 
 		/**
 		 * The meta object literal for the '<em><b>Styles</b></em>' containment reference list feature.
@@ -6999,6 +7115,14 @@ public interface VernacularPackage extends EPackage {
 		EAttribute EDGE_SETTINGS__FOREGROUND = eINSTANCE.getEdgeSettings_Foreground();
 
 		/**
+		 * The meta object literal for the '<em><b>Dark Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute EDGE_SETTINGS__DARK_FOREGROUND = eINSTANCE.getEdgeSettings_DarkForeground();
+
+		/**
 		 * The meta object literal for the '<em><b>Styles</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -7065,12 +7189,28 @@ public interface VernacularPackage extends EPackage {
 		EAttribute STYLE_SETTINGS__FOREGROUND = eINSTANCE.getStyleSettings_Foreground();
 
 		/**
+		 * The meta object literal for the '<em><b>Dark Foreground</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__DARK_FOREGROUND = eINSTANCE.getStyleSettings_DarkForeground();
+
+		/**
 		 * The meta object literal for the '<em><b>Background</b></em>' attribute feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
 		 * @generated
 		 */
 		EAttribute STYLE_SETTINGS__BACKGROUND = eINSTANCE.getStyleSettings_Background();
+
+		/**
+		 * The meta object literal for the '<em><b>Dark Background</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute STYLE_SETTINGS__DARK_BACKGROUND = eINSTANCE.getStyleSettings_DarkBackground();
 
 		/**
 		 * The meta object literal for the '<em><b>Line Style</b></em>' attribute feature.

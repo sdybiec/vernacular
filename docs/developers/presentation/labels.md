@@ -62,5 +62,7 @@ text.append("  not lent yet", ModelColors.QUALIFIER_STYLER);
 message.setForeground(ModelColors.get(ModelColors.ERROR));
 ```
 
+`ModelColors` also names a diagram's canvas, nodes, text and lines; [what a diagram declares](diagrams.md#colors-and-the-dark-theme) comes first.
+
 Users find them under **Vernacular** in the workbench's **Colors and Fonts** preferences. An application without Eclipse's themes gets the
 light values, or the dark ones where the system is dark. Viewers with a `ModelLabelProvider` draw their labels again when the theme changes.

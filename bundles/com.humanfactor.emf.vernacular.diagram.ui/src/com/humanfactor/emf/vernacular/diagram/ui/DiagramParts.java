@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.eclipse.draw2d.ChopboxAnchor;
-import org.eclipse.draw2d.ColorConstants;
 import org.eclipse.draw2d.ConnectionAnchor;
 import org.eclipse.draw2d.ConnectionLayer;
 import org.eclipse.draw2d.EllipseAnchor;
@@ -62,6 +61,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.LineStyle;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeShape;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
+import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
 
 /** A diagram's edit parts: the diagram, its nodes and its edges. */
 final class DiagramParts implements EditPartFactory {
@@ -179,6 +179,7 @@ final class DiagramParts implements EditPartFactory {
 		protected IFigure createFigure() {
 			FreeformLayer layer = new FreeformLayer();
 			layer.setLayoutManager(new FreeformLayout());
+			layer.setOpaque(true); // the canvas: light under a light diagram, whatever the theme
 			layer.setBorder(new org.eclipse.draw2d.MarginBorder(DiagramLayouter.MARGIN));
 			return layer;
 		}
@@ -217,6 +218,7 @@ final class DiagramParts implements EditPartFactory {
 
 		@Override
 		protected void refreshVisuals() {
+			getFigure().setBackgroundColor(((DiagramModel) getModel()).color(ModelColors.DIAGRAM_BACKGROUND));
 			ConnectionLayer connections = (ConnectionLayer) getLayer(LayerConstants.CONNECTION_LAYER);
 			if (connections != null && !(connections.getConnectionRouter() instanceof ShortestPathConnectionRouter)) {
 				connections.setConnectionRouter(new ShortestPathConnectionRouter(getFigure()));
@@ -407,8 +409,8 @@ final class DiagramParts implements EditPartFactory {
 			NodeFigure figure = (NodeFigure) getFigure();
 			Style style = node().style();
 			figure.style(style.shape(), style.width(), style.height(),
-					model.color(style.foreground(), ColorConstants.darkGray),
-					model.color(style.background(), ColorConstants.white));
+					model.foreground(style, ModelColors.DIAGRAM_TEXT), model.background(style),
+					model.color(ModelColors.DIAGRAM_READ_ONLY));
 			String refusal = VernacularCommands.refusalFor(object);
 			String toolTip = model.toolTip(object);
 			if (refusal != null && (toolTip == null || !toolTip.toLowerCase().contains(refusal.toLowerCase()))) {
@@ -484,7 +486,7 @@ final class DiagramParts implements EditPartFactory {
 			case DOTTED -> SWT.LINE_DOT;
 			});
 			line.setLineWidth(style.lineWidth() == null ? 1 : style.lineWidth());
-			line.setForegroundColor(model.color(style.foreground(), ColorConstants.gray));
+			line.setForegroundColor(model.foreground(style, ModelColors.DIAGRAM_LINE));
 			line.setTargetDecoration(switch (style.arrow() == null ? Arrow.OPEN : style.arrow()) {
 			case OPEN -> new PolylineDecoration();
 			case CLOSED -> new PolygonDecoration();

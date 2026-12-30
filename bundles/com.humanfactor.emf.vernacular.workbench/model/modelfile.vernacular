@@ -213,6 +213,8 @@
         <fields feature="height"/>
         <fields feature="foreground"/>
         <fields feature="background"/>
+        <fields feature="darkForeground" label="Foreground, dark theme"/>
+        <fields feature="darkBackground" label="Background, dark theme"/>
       </sections>
     </form>
   </forms>
@@ -234,6 +236,7 @@
         <fields feature="lineWidth"/>
         <fields feature="arrow"/>
         <fields feature="foreground"/>
+        <fields feature="darkForeground" label="Foreground, dark theme"/>
       </sections>
     </form>
   </forms>

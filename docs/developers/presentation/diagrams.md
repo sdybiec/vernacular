@@ -66,6 +66,24 @@ diagram = "Writers and books: nodes writers, books { chapters }; edges Book.auth
 
 Code wins over the file, and the file over annotations, per diagram name.
 
+## Colors and the dark theme
+
+A node or line without colors of its own takes the theme's, light or dark. A color you declare was chosen for one of
+them, so give it a value for the dark theme too: `darkBackground` beside `background`, and `darkForeground` beside
+`foreground`, on nodes and styles; a line has only the foreground.
+
+```xml
+<nodes path="books" shape="rounded" background="#fff0c0" darkBackground="#403000">
+  <styles condition="lost" foreground="#c00000" darkForeground="#ff9090"/>
+</nodes>
+```
+
+In code they are `Style.of().background("#fff0c0").darkBackground("#403000")`. The two go together: a style that sets
+a background takes no `darkBackground` from the node's own style.
+
+If one declared color in a diagram has no value for the dark theme, the whole diagram keeps its light canvas and light colors in
+the dark theme, so that everything on it can still be read. Diagrams follow a change of theme at once, on both platforms.
+
 ## The diagram editor
 
 With `com.humanfactor.emf.vernacular.diagram.ui` installed, every context menu and the Window menu get an **Open

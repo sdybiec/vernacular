@@ -569,7 +569,8 @@ final class FileChecker {
 		at(settings, null);
 		node.style(Style.of().shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)))
 				.size(settings.getWidth(), settings.getHeight()).foreground(settings.getForeground())
-				.background(settings.getBackground()));
+				.background(settings.getBackground()).darkForeground(settings.getDarkForeground())
+				.darkBackground(settings.getDarkBackground()));
 		for (StyleSettings style : settings.getStyles()) {
 			Style look = style(style);
 			node.when(condition(style), look);
@@ -592,7 +593,7 @@ final class FileChecker {
 		edge.style(Style.of().lineStyle(LineStyle.valueOf(settings.getLineStyle().getName().toUpperCase(Locale.ROOT)))
 				.lineWidth(settings.getLineWidth())
 				.arrow(Arrow.valueOf(settings.getArrow().getName().toUpperCase(Locale.ROOT)))
-				.foreground(settings.getForeground()));
+				.foreground(settings.getForeground()).darkForeground(settings.getDarkForeground()));
 		for (StyleSettings style : settings.getStyles()) {
 			Style look = style(style);
 			edge.when(condition(style), look);
@@ -610,6 +611,7 @@ final class FileChecker {
 	private Style style(StyleSettings settings) {
 		at(settings, null);
 		Style style = Style.of().foreground(settings.getForeground()).background(settings.getBackground())
+				.darkForeground(settings.getDarkForeground()).darkBackground(settings.getDarkBackground())
 				.lineWidth(settings.getLineWidth());
 		if (settings.isSetShape()) {
 			style = style.shape(NodeShape.valueOf(settings.getShape().getName().toUpperCase(Locale.ROOT)));

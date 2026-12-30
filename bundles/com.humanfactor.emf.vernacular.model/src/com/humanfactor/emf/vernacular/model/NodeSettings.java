@@ -35,7 +35,9 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getWidth <em>Width</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getHeight <em>Height</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkForeground <em>Dark Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getBackground <em>Background</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkBackground <em>Dark Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getNodes <em>Nodes</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.NodeSettings#getToolLabel <em>Tool Label</em>}</li>
@@ -253,6 +255,31 @@ public interface NodeSettings extends EObject {
 	void setForeground(String value);
 
 	/**
+	 * Returns the value of the '<em><b>Dark Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The foreground in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Dark Foreground</em>' attribute.
+	 * @see #setDarkForeground(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_DarkForeground()
+	 * @model
+	 * @generated
+	 */
+	String getDarkForeground();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkForeground <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Dark Foreground</em>' attribute.
+	 * @see #getDarkForeground()
+	 * @generated
+	 */
+	void setDarkForeground(String value);
+
+	/**
 	 * Returns the value of the '<em><b>Background</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -276,6 +303,31 @@ public interface NodeSettings extends EObject {
 	 * @generated
 	 */
 	void setBackground(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Dark Background</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The background in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Dark Background</em>' attribute.
+	 * @see #setDarkBackground(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getNodeSettings_DarkBackground()
+	 * @model
+	 * @generated
+	 */
+	String getDarkBackground();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.NodeSettings#getDarkBackground <em>Dark Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Dark Background</em>' attribute.
+	 * @see #getDarkBackground()
+	 * @generated
+	 */
+	void setDarkBackground(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Styles</b></em>' containment reference list.

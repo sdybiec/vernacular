@@ -178,8 +178,9 @@ export class AppElement extends HTMLElement {
    */
   serverAddress = "";
   /**
-   * The theme, as the `theme` attribute gives it: `light` or `dark`, or null, which follows the system's setting. The
-   * other elements, on a page without `<vn-app>`, follow the page's `color-scheme`.
+   * The theme the page fixes with the `theme` attribute: `light` or `dark`. When null, it is the one the user chose in
+   * the preferences, which until then is the system's setting. The other elements, on a page without `<vn-app>`, follow
+   * the page's `color-scheme`.
    */
   get theme(): Theme {
     const theme = this.getAttribute("theme");
@@ -236,6 +237,9 @@ export class AppElement extends HTMLElement {
   #model: VernacularDocument | null = null;
   #bottomTab: BottomTab = "problems";
   #stopDays: (() => void) | null = null;
+  #stopTheme: (() => void) | null = null;
+  /** The style that shows the theme the user chose. */
+  readonly #chosenTheme = document.createElement("style");
   #stop: (() => void) | null = null;
   #openMenu: HTMLElement | null = null;
   /** The group or partition whose values the table shows, or null if it shows a selected object's. */
@@ -246,6 +250,7 @@ export class AppElement extends HTMLElement {
     this.root = this.attachShadow({ mode: "open" });
     const style = document.createElement("style");
     style.textContent = STYLE;
+    this.root.append(this.#chosenTheme);
     this.#menubar = el("div", { role: "menubar", "aria-label": "Application" });
     this.#title = el("span", { class: "title" });
     this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
@@ -315,11 +320,22 @@ export class AppElement extends HTMLElement {
     if (!(store instanceof LocalPreferenceStore) || (key !== undefined && store.key !== key)) {
       Preferences.default.useLocalStorage({ key });
     }
+    this.#stopTheme?.();
+    this.#stopTheme = Preferences.default.listenTheme(() => this.#showTheme());
+    this.#showTheme();
   }
 
   disconnectedCallback(): void {
     this.#stopDays?.();
     this.#stopDays = null;
+    this.#stopTheme?.();
+    this.#stopTheme = null;
+  }
+
+  /** Shows the theme the user chose; the `theme` attribute, if the page sets it, goes before it. */
+  #showTheme(): void {
+    const theme = Preferences.default.theme;
+    this.#chosenTheme.textContent = theme === null ? "" : `:host(:not([theme])) { color-scheme: ${theme}; }`;
   }
 
   /** The document shown. */
@@ -1045,6 +1061,7 @@ export class AppElement extends HTMLElement {
     return new Promise((resolve) => {
       const pages = new PreferencesElement();
       pages.pageTitle = "General";
+      pages.themes = this.theme === null;
       const close = el("button", { type: "button" }, "Close");
       const dialog = el("dialog", { class: "preferences", "aria-labelledby": "vn-preferences-title" },
         el("h2", { id: "vn-preferences-title" }, "Preferences"), pages, el("div", { class: "buttons" }, close));
@@ -1288,7 +1305,7 @@ export class AppElement extends HTMLElement {
         { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
         { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
         { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
-          shown: () => Preferences.default.allDeclared().length > 0 },
+          shown: () => this.theme === null || Preferences.default.allDeclared().length > 0 },
       ]],
       ["View", [
         { command: "open-tree-table", enabled: has, shortcut: null, label: () => {

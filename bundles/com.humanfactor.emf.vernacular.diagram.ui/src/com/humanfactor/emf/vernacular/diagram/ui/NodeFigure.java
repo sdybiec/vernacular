@@ -35,6 +35,7 @@ public final class NodeFigure extends Figure {
 	private int fixedWidth = -1;
 	private int fixedHeight = -1;
 	private boolean readOnly;
+	private Color readOnlyColor = ColorConstants.gray;
 
 	NodeFigure() {
 		ToolbarLayout layout = new ToolbarLayout(false);
@@ -75,12 +76,14 @@ public final class NodeFigure extends Figure {
 		setToolTip(toolTip == null || toolTip.isBlank() ? null : new Label(toolTip));
 	}
 
-	void style(NodeShape newShape, Integer width, Integer height, Color foreground, Color background) {
+	void style(NodeShape newShape, Integer width, Integer height, Color foreground, Color background,
+			Color whenReadOnly) {
 		shape = newShape == null ? NodeShape.RECTANGLE : newShape;
 		fixedWidth = width == null ? -1 : width;
 		fixedHeight = height == null ? -1 : height;
 		setForegroundColor(foreground);
-		label.setForegroundColor(readOnly ? ColorConstants.gray : foreground);
+		readOnlyColor = whenReadOnly;
+		label.setForegroundColor(readOnly ? readOnlyColor : foreground);
 		setBackgroundColor(background);
 		setBorder(shape == NodeShape.ELLIPSE ? new MarginBorder(12, 20, 12, 20) : new MarginBorder(6, 10, 6, 10));
 		revalidate();
@@ -97,7 +100,7 @@ public final class NodeFigure extends Figure {
 
 	void setReadOnly(boolean value) {
 		readOnly = value;
-		label.setForegroundColor(value ? ColorConstants.gray : getForegroundColor());
+		label.setForegroundColor(value ? readOnlyColor : getForegroundColor());
 		repaint();
 	}
 
@@ -122,7 +125,7 @@ public final class NodeFigure extends Figure {
 		Rectangle r = getBounds().getShrinked(1, 1);
 		graphics.setAntialias(org.eclipse.swt.SWT.ON);
 		graphics.setBackgroundColor(getBackgroundColor());
-		graphics.setForegroundColor(readOnly ? ColorConstants.gray : getForegroundColor());
+		graphics.setForegroundColor(readOnly ? readOnlyColor : getForegroundColor());
 		graphics.setLineStyle(readOnly ? org.eclipse.swt.SWT.LINE_DASH : org.eclipse.swt.SWT.LINE_SOLID);
 		switch (shape) {
 		case ELLIPSE -> {

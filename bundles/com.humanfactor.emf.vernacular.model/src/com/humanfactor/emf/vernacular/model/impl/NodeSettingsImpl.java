@@ -48,7 +48,9 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getWidth <em>Width</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getHeight <em>Height</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getDarkForeground <em>Dark Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getBackground <em>Background</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getDarkBackground <em>Dark Background</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getNodes <em>Nodes</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.NodeSettingsImpl#getToolLabel <em>Tool Label</em>}</li>
@@ -210,6 +212,26 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	protected String foreground = FOREGROUND_EDEFAULT;
 
 	/**
+	 * The default value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DARK_FOREGROUND_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected String darkForeground = DARK_FOREGROUND_EDEFAULT;
+
+	/**
 	 * The default value of the '{@link #getBackground() <em>Background</em>}' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -228,6 +250,26 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @ordered
 	 */
 	protected String background = BACKGROUND_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDarkBackground() <em>Dark Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkBackground()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DARK_BACKGROUND_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDarkBackground() <em>Dark Background</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkBackground()
+	 * @generated
+	 * @ordered
+	 */
+	protected String darkBackground = DARK_BACKGROUND_EDEFAULT;
 
 	/**
 	 * The cached value of the '{@link #getStyles() <em>Styles</em>}' containment reference list.
@@ -505,6 +547,29 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 	 * @generated
 	 */
 	@Override
+	public String getDarkForeground() {
+		return darkForeground;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDarkForeground(String newDarkForeground) {
+		String oldDarkForeground = darkForeground;
+		darkForeground = newDarkForeground;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__DARK_FOREGROUND, oldDarkForeground, darkForeground));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public String getBackground() {
 		return background;
 	}
@@ -520,6 +585,29 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 		background = newBackground;
 		if (eNotificationRequired())
 			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__BACKGROUND, oldBackground, background));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public String getDarkBackground() {
+		return darkBackground;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDarkBackground(String newDarkBackground) {
+		String oldDarkBackground = darkBackground;
+		darkBackground = newDarkBackground;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.NODE_SETTINGS__DARK_BACKGROUND, oldDarkBackground, darkBackground));
 	}
 
 	/**
@@ -681,8 +769,12 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return getHeight();
 			case VernacularPackage.NODE_SETTINGS__FOREGROUND:
 				return getForeground();
+			case VernacularPackage.NODE_SETTINGS__DARK_FOREGROUND:
+				return getDarkForeground();
 			case VernacularPackage.NODE_SETTINGS__BACKGROUND:
 				return getBackground();
+			case VernacularPackage.NODE_SETTINGS__DARK_BACKGROUND:
+				return getDarkBackground();
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 				return getStyles();
 			case VernacularPackage.NODE_SETTINGS__NODES:
@@ -730,8 +822,14 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 			case VernacularPackage.NODE_SETTINGS__FOREGROUND:
 				setForeground((String)newValue);
 				return;
+			case VernacularPackage.NODE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground((String)newValue);
+				return;
 			case VernacularPackage.NODE_SETTINGS__BACKGROUND:
 				setBackground((String)newValue);
+				return;
+			case VernacularPackage.NODE_SETTINGS__DARK_BACKGROUND:
+				setDarkBackground((String)newValue);
 				return;
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 				getStyles().clear();
@@ -786,8 +884,14 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 			case VernacularPackage.NODE_SETTINGS__FOREGROUND:
 				setForeground(FOREGROUND_EDEFAULT);
 				return;
+			case VernacularPackage.NODE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground(DARK_FOREGROUND_EDEFAULT);
+				return;
 			case VernacularPackage.NODE_SETTINGS__BACKGROUND:
 				setBackground(BACKGROUND_EDEFAULT);
+				return;
+			case VernacularPackage.NODE_SETTINGS__DARK_BACKGROUND:
+				setDarkBackground(DARK_BACKGROUND_EDEFAULT);
 				return;
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 				getStyles().clear();
@@ -832,8 +936,12 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 				return HEIGHT_EDEFAULT == null ? height != null : !HEIGHT_EDEFAULT.equals(height);
 			case VernacularPackage.NODE_SETTINGS__FOREGROUND:
 				return FOREGROUND_EDEFAULT == null ? foreground != null : !FOREGROUND_EDEFAULT.equals(foreground);
+			case VernacularPackage.NODE_SETTINGS__DARK_FOREGROUND:
+				return DARK_FOREGROUND_EDEFAULT == null ? darkForeground != null : !DARK_FOREGROUND_EDEFAULT.equals(darkForeground);
 			case VernacularPackage.NODE_SETTINGS__BACKGROUND:
 				return BACKGROUND_EDEFAULT == null ? background != null : !BACKGROUND_EDEFAULT.equals(background);
+			case VernacularPackage.NODE_SETTINGS__DARK_BACKGROUND:
+				return DARK_BACKGROUND_EDEFAULT == null ? darkBackground != null : !DARK_BACKGROUND_EDEFAULT.equals(darkBackground);
 			case VernacularPackage.NODE_SETTINGS__STYLES:
 				return styles != null && !styles.isEmpty();
 			case VernacularPackage.NODE_SETTINGS__NODES:
@@ -872,8 +980,12 @@ public class NodeSettingsImpl extends MinimalEObjectImpl.Container implements No
 		result.append(height);
 		result.append(", foreground: ");
 		result.append(foreground);
+		result.append(", darkForeground: ");
+		result.append(darkForeground);
 		result.append(", background: ");
 		result.append(background);
+		result.append(", darkBackground: ");
+		result.append(darkBackground);
 		result.append(", toolLabel: ");
 		result.append(toolLabel);
 		result.append(", toolImage: ");

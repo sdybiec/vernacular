@@ -662,7 +662,7 @@ class LibrarianAgreementTest {
 	/** A style's values in a fixed order, with - for what is unset, as the TypeScript report writes them. */
 	private static String styleText(Style style) {
 		return Stream.of(lower(style.shape()), style.width(), style.height(), style.foreground(), style.background(),
-				lower(style.lineStyle()), style.lineWidth(), lower(style.arrow()))
+				style.darkForeground(), style.darkBackground(), lower(style.lineStyle()), style.lineWidth(), lower(style.arrow()))
 				.map(value -> value == null ? "-" : String.valueOf(value)).collect(Collectors.joining(" "));
 	}
 

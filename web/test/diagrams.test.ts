@@ -286,3 +286,15 @@ test("mistakes in the file are reported", async () => {
     FileSettings.unregister(ePackage);
   }
 });
+
+test("a color and its value for the dark theme go together, and a diagram is dark only if all its colors are", () => {
+  const books = Style.of({ background: "#fff0c0", darkBackground: "#403000" });
+  assert.equal(Style.of({ foreground: "#c00000" }).over(books).darkBackground, "#403000");
+  assert.equal(Style.of({ background: "#eeeeee" }).over(books).darkBackground, null, "the other color's isn't taken");
+  const dark = Style.of({ darkBackground: "#222222" }).over(books);
+  assert.deepEqual([dark.background, dark.darkBackground], ["#fff0c0", "#222222"]);
+  assert.throws(() => Style.of({ darkForeground: "red" }), /the dark foreground 'red' is not a color written #rrggbb/);
+  assert.equal(Style.NODE.isForDarkTheme(), true);
+  assert.equal(books.isForDarkTheme(), true);
+  assert.equal(books.with({ foreground: "#c00000" }).isForDarkTheme(), false);
+});

@@ -51,6 +51,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getLineWidth <em>Line Width</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getArrow <em>Arrow</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getDarkForeground <em>Dark Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.EdgeSettingsImpl#getToolImage <em>Tool Image</em>}</li>
@@ -219,6 +220,26 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @ordered
 	 */
 	protected String foreground = FOREGROUND_EDEFAULT;
+
+	/**
+	 * The default value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected static final String DARK_FOREGROUND_EDEFAULT = null;
+
+	/**
+	 * The cached value of the '{@link #getDarkForeground() <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getDarkForeground()
+	 * @generated
+	 * @ordered
+	 */
+	protected String darkForeground = DARK_FOREGROUND_EDEFAULT;
 
 	/**
 	 * The cached value of the '{@link #getStyles() <em>Styles</em>}' containment reference list.
@@ -506,6 +527,29 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 	 * @generated
 	 */
 	@Override
+	public String getDarkForeground() {
+		return darkForeground;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public void setDarkForeground(String newDarkForeground) {
+		String oldDarkForeground = darkForeground;
+		darkForeground = newDarkForeground;
+		if (eNotificationRequired())
+			eNotify(new ENotificationImpl(this, Notification.SET, VernacularPackage.EDGE_SETTINGS__DARK_FOREGROUND, oldDarkForeground, darkForeground));
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<StyleSettings> getStyles() {
 		if (styles == null) {
 			styles = new EObjectContainmentEList<StyleSettings>(StyleSettings.class, this, VernacularPackage.EDGE_SETTINGS__STYLES);
@@ -646,6 +690,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 				return getArrow();
 			case VernacularPackage.EDGE_SETTINGS__FOREGROUND:
 				return getForeground();
+			case VernacularPackage.EDGE_SETTINGS__DARK_FOREGROUND:
+				return getDarkForeground();
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				return getStyles();
 			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
@@ -693,6 +739,9 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 				return;
 			case VernacularPackage.EDGE_SETTINGS__FOREGROUND:
 				setForeground((String)newValue);
+				return;
+			case VernacularPackage.EDGE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground((String)newValue);
 				return;
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				getStyles().clear();
@@ -746,6 +795,9 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 			case VernacularPackage.EDGE_SETTINGS__FOREGROUND:
 				setForeground(FOREGROUND_EDEFAULT);
 				return;
+			case VernacularPackage.EDGE_SETTINGS__DARK_FOREGROUND:
+				setDarkForeground(DARK_FOREGROUND_EDEFAULT);
+				return;
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				getStyles().clear();
 				return;
@@ -788,6 +840,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 				return arrow != ARROW_EDEFAULT;
 			case VernacularPackage.EDGE_SETTINGS__FOREGROUND:
 				return FOREGROUND_EDEFAULT == null ? foreground != null : !FOREGROUND_EDEFAULT.equals(foreground);
+			case VernacularPackage.EDGE_SETTINGS__DARK_FOREGROUND:
+				return DARK_FOREGROUND_EDEFAULT == null ? darkForeground != null : !DARK_FOREGROUND_EDEFAULT.equals(darkForeground);
 			case VernacularPackage.EDGE_SETTINGS__STYLES:
 				return styles != null && !styles.isEmpty();
 			case VernacularPackage.EDGE_SETTINGS__TOOL_LABEL:
@@ -824,6 +878,8 @@ public class EdgeSettingsImpl extends MinimalEObjectImpl.Container implements Ed
 		result.append(arrow);
 		result.append(", foreground: ");
 		result.append(foreground);
+		result.append(", darkForeground: ");
+		result.append(darkForeground);
 		result.append(", toolLabel: ");
 		result.append(toolLabel);
 		result.append(", toolImage: ");

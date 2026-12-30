@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.EReference;
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getLineWidth <em>Line Width</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getArrow <em>Arrow</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getForeground <em>Foreground</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getDarkForeground <em>Dark Foreground</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getStyles <em>Styles</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolLabel <em>Tool Label</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getToolImage <em>Tool Image</em>}</li>
@@ -280,6 +281,31 @@ public interface EdgeSettings extends EObject {
 	 * @generated
 	 */
 	void setForeground(String value);
+
+	/**
+	 * Returns the value of the '<em><b>Dark Foreground</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The foreground in the dark theme, as #rrggbb; a diagram with a color that has none keeps its light canvas there.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Dark Foreground</em>' attribute.
+	 * @see #setDarkForeground(String)
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getEdgeSettings_DarkForeground()
+	 * @model
+	 * @generated
+	 */
+	String getDarkForeground();
+
+	/**
+	 * Sets the value of the '{@link com.humanfactor.emf.vernacular.model.EdgeSettings#getDarkForeground <em>Dark Foreground</em>}' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @param value the new value of the '<em>Dark Foreground</em>' attribute.
+	 * @see #getDarkForeground()
+	 * @generated
+	 */
+	void setDarkForeground(String value);
 
 	/**
 	 * Returns the value of the '<em><b>Styles</b></em>' containment reference list.

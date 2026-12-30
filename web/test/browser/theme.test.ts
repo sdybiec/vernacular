@@ -78,16 +78,79 @@ test("menus, dialogs and fields are dark too", async () => {
   assert.deepEqual(field, { background: rgb(COLORS.input.dark), color: TEXT.dark });
 });
 
-test("a diagram keeps a light canvas in the dark theme, and what is on it stays dark", async () => {
-  const page = await librarianPage();
-  await theme(page, "dark");
+const openDiagram = async (page: Page) => {
   await page.getByRole("menuitem", { name: "Diagram" }).click();
   await page.getByRole("menuitem", { name: /^Open/ }).first().click();
   await page.locator("vn-diagram .node").first().waitFor();
+};
+/** The fill of a node's box, and the color of its text. */
+const node = (page: Page, name: string) => page.locator("vn-diagram").getByRole("option", { name, exact: true })
+  .evaluate((element) => ({
+    fill: getComputedStyle(element.querySelector(".shape")!).fill,
+    text: getComputedStyle(element.querySelector("text")!).fill,
+  }));
+
+test("a diagram whose colors have values for the dark theme is dark in it", async () => {
+  const page = await librarianPage();
+  await theme(page, "light");
+  await openDiagram(page);
+  const canvas = both(COLORS["diagram-background"]);
+  assert.equal((await look(page, "vn-diagram .canvas")).background, canvas.light);
+  assert.deepEqual(await node(page, "Austen"), { fill: rgb("#e6eefc"), text: rgb("#444444") });
+  await theme(page, "dark");
+  assert.deepEqual(await look(page, "vn-diagram .canvas"), { background: canvas.dark, color: TEXT.dark });
+  assert.deepEqual(await node(page, "Austen"), { fill: rgb("#1f3354"), text: rgb("#e5e5ea") });
+  assert.deepEqual(await node(page, "Evolution"), { fill: rgb("#453a12"), text: rgb("#ff9d94") });
+  assert.equal(await page.locator("vn-diagram .node .qualifier").first().evaluate((part) => getComputedStyle(part).fill),
+    rgb(COLORS.qualifier.dark));
+});
+
+test("a diagram with a color that has none for the dark theme keeps its light canvas, and what is on it stays dark", async () => {
+  const page = await librarianPage();
+  await theme(page, "dark");
+  await page.evaluate(() => {
+    const { diagrams, root } = (window as unknown as Shown).app.model!;
+    Object.assign(diagrams.diagramsOf(root!.eClass())[0].nodes[0].style, { darkBackground: null });
+  });
+  await openDiagram(page);
   assert.deepEqual(await look(page, "vn-diagram"), DARK);
-  assert.deepEqual(await look(page, "vn-diagram .canvas"), { background: rgb(COLORS["diagram-background"].dark), color: TEXT.light });
+  assert.deepEqual(await look(page, "vn-diagram .canvas"),
+    { background: rgb(COLORS["diagram-background"].light), color: TEXT.light });
+  assert.deepEqual(await node(page, "Austen"), { fill: rgb("#e6eefc"), text: rgb("#444444") });
+  assert.deepEqual(await node(page, "Evolution"), { fill: rgb("#fff6d8"), text: rgb("#b42318") });
   assert.equal(await page.locator("vn-diagram .node .qualifier").first().evaluate((part) => getComputedStyle(part).fill),
     rgb(COLORS.qualifier.light));
+});
+
+test("the user chooses the theme in the preferences, and it is kept", async () => {
+  const page = await librarianPage();
+  await page.emulateMedia({ colorScheme: "light" });
+  const preferences = async () => {
+    await page.getByRole("menuitem", { name: "Edit" }).click();
+    await page.getByRole("menuitem", { name: /Preferences/ }).click();
+  };
+  await preferences();
+  const choice = page.getByRole("combobox", { name: "Theme:" });
+  assert.equal(await choice.inputValue(), "");
+  await choice.selectOption({ label: "Dark" });
+  assert.deepEqual(await look(page, "vn-table"), DARK);
+  assert.deepEqual(await look(page, "dialog[open]"), DARK);
+  await page.keyboard.press("Escape");
+  const kept = () => page.evaluate(() => Object.values(localStorage).some((each) => each.includes('"vn-theme":"dark"')));
+  assert.equal(await kept(), true);
+  // The page's own goes first, and then there is nothing to choose.
+  await theme(page, "light");
+  assert.deepEqual(await look(page, "vn-table"), LIGHT);
+  await preferences();
+  assert.equal(await choice.count(), 0);
+  await page.keyboard.press("Escape");
+  await theme(page, null);
+  assert.deepEqual(await look(page, "vn-table"), DARK);
+  await preferences();
+  await page.getByRole("button", { name: "Restore Defaults" }).click();
+  assert.equal(await choice.inputValue(), "");
+  assert.deepEqual(await look(page, "vn-table"), LIGHT);
+  assert.equal(await kept(), false);
 });
 
 test("a past version has the theme of the app it is shown in", async () => {

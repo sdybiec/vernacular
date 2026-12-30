@@ -14,7 +14,7 @@
  * declared. A value is kept as soon as it is changed and is valid; Restore Defaults sets a page's values back.
  */
 
-import { Preferences, parsePreference, type Preference } from "../preferences.ts";
+import { Preferences, parsePreference, type Preference, type Theme } from "../preferences.ts";
 import { BASE_STYLE, el, moveIndex } from "./base.ts";
 
 const STYLE = `
@@ -46,8 +46,10 @@ export class PreferencesElement extends HTMLElement {
   #preferences: Preferences = Preferences.default;
   /** The title of the page of preferences without a category. */
   #title = "General";
+  #themes = false;
   #page = 0;
   #stop: (() => void) | null = null;
+  #theme: HTMLSelectElement | null = null;
   readonly #controls = new Map<string, HTMLInputElement | HTMLSelectElement>();
 
   constructor() {
@@ -80,6 +82,16 @@ export class PreferencesElement extends HTMLElement {
     this.render();
   }
 
+  /** Whether the page of preferences without a category starts with the theme to show the app in; not unless set. */
+  get themes(): boolean {
+    return this.#themes;
+  }
+
+  set themes(themes: boolean) {
+    this.#themes = themes;
+    this.render();
+  }
+
   connectedCallback(): void {
     this.#listen();
     this.render();
@@ -93,7 +105,7 @@ export class PreferencesElement extends HTMLElement {
   /** The pages: the one without a category if any preference has none, then one per category. */
   pages(): readonly Page[] {
     const declared = this.#preferences.allDeclared();
-    const categories = [...new Set(declared.map((each) => each.category))];
+    const categories = [...new Set([...(this.#themes ? [null] : []), ...declared.map((each) => each.category)])];
     return categories
       .sort((a, b) => (a === null ? -1 : b === null ? 1 : 0))
       .map((category) => ({
@@ -119,6 +131,7 @@ export class PreferencesElement extends HTMLElement {
       child.remove();
     }
     this.#controls.clear();
+    this.#theme = null;
     const pages = this.pages();
     if (pages.length === 0) {
       this.root.append(el("p", { class: "empty" }, "There are no preferences."));
@@ -131,6 +144,9 @@ export class PreferencesElement extends HTMLElement {
     const restore = el("button", { type: "button" }, "Restore Defaults");
     restore.addEventListener("click", () => {
       page.preferences.forEach((each) => this.#preferences.reset(each.name));
+      if (this.#themes && page.category === null) {
+        this.#preferences.theme = null;
+      }
       this.render();
     });
     panel.append(el("div", { class: "buttons" }, restore));
@@ -166,6 +182,18 @@ export class PreferencesElement extends HTMLElement {
 
   #fields(page: Page): HTMLElement {
     const fields = el("div", { class: "fields" });
+    if (this.#themes && page.category === null) {
+      const select = el("select", { id: "vn-preference-theme" });
+      for (const [value, label] of [["", "System"], ["light", "Light"], ["dark", "Dark"]]) {
+        select.append(el("option", { value }, label));
+      }
+      select.value = this.#preferences.theme ?? "";
+      select.addEventListener("change", () => {
+        this.#preferences.theme = select.value === "" ? null : select.value as Theme;
+      });
+      this.#theme = select;
+      fields.append(el("label", { for: select.id }, "Theme:"), select);
+    }
     page.preferences.forEach((preference, i) => {
       const id = `vn-preference-${i}`;
       const value = this.#preferences.get(preference.name);
@@ -220,7 +248,15 @@ export class PreferencesElement extends HTMLElement {
 
   #listen(): void {
     this.#stop?.();
-    this.#stop = this.#preferences.listen((name) => this.#show(name));
+    const stops = [
+      this.#preferences.listen((name) => this.#show(name)),
+      this.#preferences.listenTheme(() => {
+        if (this.#theme !== null) {
+          this.#theme.value = this.#preferences.theme ?? "";
+        }
+      }),
+    ];
+    this.#stop = () => stops.forEach((stop) => stop());
   }
 
   /** Shows a value changed elsewhere, as by code or another tab, unless it is being typed. */

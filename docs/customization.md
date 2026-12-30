@@ -3074,11 +3074,15 @@ diagrams and the workbench.
 - **Colors by name.** What the views draw themselves takes its colors from Eclipse's color registry, with a value for each theme, so
   an application can change them. System colors stay system colors.
   Built as `ModelColors`: the qualifier, count and decorations of a label, and errors, with a contrast of at least 4.5:1 in Eclipse's light and
-  dark themes. They are Vernacular's own names, not JFace's, so that the workbench doesn't change the rest of an IDE. A diagram's are to come.
+  dark themes. They are Vernacular's own names, not JFace's, so that the workbench doesn't change the rest of an IDE. A diagram's canvas, nodes, text and lines have names as well.
 - **Icons** drawn from designs are checked for contrast on both backgrounds, as in the browser.
 - **Diagrams.** An application's declared colors were chosen for a light canvas. A color can be declared for the dark theme as well, on both
   platforms. A diagram with a declared color that has no dark value keeps its light canvas in the dark theme, as the browser's do now.
+  Built as `darkForeground` and `darkBackground`, beside `foreground` and `background`. A color and its dark value go together: a conditional style that
+  sets one never takes the other's from the node. GEF's palette reads its colors only once, so Vernacular gives it the theme's when that changes.
 - **Choosing.** Preferences offer Light, Dark and the system's setting. Generated applications include what this needs.
+  The choice is Eclipse's own, kept where its Appearance page keeps it, so the theme is in place before the first window opens. It is offered only
+  where an application has Eclipse's themes and starts with one. On Linux, SWT learns whether the system is dark only as it starts.
 
 **Accessibility.** There is no axe for SWT, so the tests do what they can:
 

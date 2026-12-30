@@ -17,6 +17,7 @@ import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.StyledString.Styler;
 import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.widgets.Control;
 
 /**
  * The colors that Vernacular's views choose themselves, by name. Each is in
@@ -35,8 +36,20 @@ public final class ModelColors {
 	/** What is wrong with something typed. */
 	public static final String ERROR = "com.humanfactor.emf.vernacular.error";
 
+	/** A diagram's canvas. */
+	public static final String DIAGRAM_BACKGROUND = "com.humanfactor.emf.vernacular.diagram.background";
+	/** What fills a node without a color of its own. */
+	public static final String DIAGRAM_NODE = "com.humanfactor.emf.vernacular.diagram.node";
+	/** A node's name and outline, without a color of its own. */
+	public static final String DIAGRAM_TEXT = "com.humanfactor.emf.vernacular.diagram.text";
+	/** A line without a color of its own. */
+	public static final String DIAGRAM_LINE = "com.humanfactor.emf.vernacular.diagram.line";
+	/** The name and outline of a node that can't be changed now. */
+	public static final String DIAGRAM_READ_ONLY = "com.humanfactor.emf.vernacular.diagram.readonly";
+
 	/** All the names. */
-	public static final List<String> ALL = List.of(QUALIFIER, COUNTER, DECORATIONS, ERROR);
+	public static final List<String> ALL = List.of(QUALIFIER, COUNTER, DECORATIONS, ERROR, DIAGRAM_BACKGROUND,
+			DIAGRAM_NODE, DIAGRAM_TEXT, DIAGRAM_LINE, DIAGRAM_READ_ONLY);
 
 	public static final Styler QUALIFIER_STYLER = StyledString.createColorRegistryStyler(QUALIFIER, null);
 	public static final Styler COUNTER_STYLER = StyledString.createColorRegistryStyler(COUNTER, null);
@@ -52,19 +65,24 @@ public final class ModelColors {
 
 	/** Has a viewer draw its labels again when one of the colors changes, as with another theme. */
 	static void followIn(ColumnViewer viewer) {
+		follow(viewer.getControl(), viewer::refresh);
+	}
+
+	/** Runs something once after the colors change, as with another theme, until a control is disposed of. */
+	public static void follow(Control control, Runnable changed) {
 		boolean[] asked = new boolean[1];
 		IPropertyChangeListener listener = event -> {
-			if (ALL.contains(event.getProperty()) && !asked[0] && !viewer.getControl().isDisposed()) {
+			if (ALL.contains(event.getProperty()) && !asked[0] && !control.isDisposed()) {
 				asked[0] = true; // once for all the colors of a theme
-				viewer.getControl().getDisplay().asyncExec(() -> {
+				control.getDisplay().asyncExec(() -> {
 					asked[0] = false;
-					if (!viewer.getControl().isDisposed()) {
-						viewer.refresh();
+					if (!control.isDisposed()) {
+						changed.run();
 					}
 				});
 			}
 		};
 		JFaceResources.getColorRegistry().addListener(listener);
-		viewer.getControl().addDisposeListener(e -> JFaceResources.getColorRegistry().removeListener(listener));
+		control.addDisposeListener(e -> JFaceResources.getColorRegistry().removeListener(listener));
 	}
 }

@@ -15,4 +15,9 @@ IEclipsePreferences#org-eclipse-ui-workbench:com-humanfactor-emf-vernacular {
 		'com.humanfactor.emf.vernacular.counter=124,192,255'
 		'com.humanfactor.emf.vernacular.decorations=227,192,79'
 		'com.humanfactor.emf.vernacular.error=255,157,148'
+		'com.humanfactor.emf.vernacular.diagram.background=42,42,44'
+		'com.humanfactor.emf.vernacular.diagram.node=58,58,60'
+		'com.humanfactor.emf.vernacular.diagram.text=229,229,234'
+		'com.humanfactor.emf.vernacular.diagram.line=161,161,166'
+		'com.humanfactor.emf.vernacular.diagram.readonly=152,152,157'
 }
