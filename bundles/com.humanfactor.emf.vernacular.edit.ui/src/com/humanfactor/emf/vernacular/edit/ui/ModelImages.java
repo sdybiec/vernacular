@@ -14,7 +14,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.eclipse.emf.common.util.CommonUtil;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.edit.provider.ComposedImage;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
@@ -69,13 +68,14 @@ public final class ModelImages {
 	 * What reads an image's file for the zoom asked for, or {@code null} if it has
 	 * none. SWT's own image of an SVG file has it only at the zoom of the display.
 	 */
+	@SuppressWarnings("deprecation") // the platform's URLs, such as platform:/plugin, can hold what java.net.URI refuses
 	private static ImageDescriptor file(Object image) {
 		String location = image instanceof URI || image instanceof URL ? image.toString() : null;
 		if (location == null || location.indexOf('#') >= 0) {
 			return null; // with a fragment it's one of the icons that the registry makes, such as a resource's
 		}
 		try {
-			return ImageDescriptor.createFromURL(CommonUtil.newURL(location));
+			return ImageDescriptor.createFromURL(new URL(location));
 		} catch (MalformedURLException e) {
 			return null;
 		}
