@@ -24,6 +24,7 @@ import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
@@ -189,7 +190,7 @@ public class ObjectFormPane {
 		}
 		document.addListener(documentListener);
 		listenTo(document.getEditingDomain().getCommandStack());
-		labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+		labels = new ModelItemLabelProvider(document.getLabelAdapterFactory());
 		EditorValidation validation = document.getValidation();
 		if (validation != null) {
 			tracker = validation.getTracker();

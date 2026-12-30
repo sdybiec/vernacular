@@ -69,7 +69,7 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 
 	static Function<Object, String> labels(EditingDomain domain) {
 		if (domain instanceof AdapterFactoryEditingDomain factoryDomain) {
-			AdapterFactoryLabelProvider provider = new AdapterFactoryLabelProvider(factoryDomain.getAdapterFactory());
+			AdapterFactoryLabelProvider provider = new ModelItemLabelProvider(factoryDomain.getAdapterFactory());
 			return provider::getText;
 		}
 		return String::valueOf;

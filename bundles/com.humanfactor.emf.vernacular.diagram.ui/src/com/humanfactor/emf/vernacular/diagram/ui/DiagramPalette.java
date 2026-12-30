@@ -16,7 +16,6 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.gef.Tool;
 import org.eclipse.gef.palette.ConnectionCreationToolEntry;
 import org.eclipse.gef.palette.CreationToolEntry;
@@ -32,6 +31,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 import com.humanfactor.emf.vernacular.edit.ui.MenuImages;
+import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
 
 /**
  * A diagram's palette: the selection and marquee tools, an Objects drawer with
@@ -129,7 +129,7 @@ final class DiagramPalette {
 			Object image = labels.adapt(prototype, IItemLabelProvider.class) instanceof IItemLabelProvider provider
 					? provider.getImage(prototype)
 					: null;
-			return image == null ? null : ExtendedImageRegistry.getInstance().getImageDescriptor(image);
+			return ModelImages.descriptor(image);
 		} catch (RuntimeException e) {
 			return null; // a class whose objects can't be made outside a model has no icon here
 		}

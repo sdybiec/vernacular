@@ -84,6 +84,7 @@ import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.edit.ui.InitializingCreateChildAction;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 
 /**
  * One diagram of one object with its palette, for an editor such as
@@ -179,7 +180,7 @@ public class DiagramPane {
 		this.diagram = diagram;
 		this.positions = positions;
 		model = new DiagramModel(diagram, root, labelFactory);
-		labels = new AdapterFactoryLabelProvider(labelFactory);
+		labels = new ModelItemLabelProvider(labelFactory);
 		// Label changes alone, such as another user taking a lock, refresh the diagram too.
 		labels.setFireLabelUpdateNotifications(true);
 		labels.addListener(labelListener);

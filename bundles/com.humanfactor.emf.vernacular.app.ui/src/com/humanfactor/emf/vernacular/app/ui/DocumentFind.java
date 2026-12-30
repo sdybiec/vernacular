@@ -28,6 +28,7 @@ import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ModelJobs;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 
 /** Edit &gt; Find on a document: asks what to find and lists the matches in a page's Find view. */
 final class DocumentFind {
@@ -44,7 +45,7 @@ final class DocumentFind {
 		EObject selected = selectedObject(document, page.get());
 		String label = null;
 		if (selected != null) {
-			AdapterFactoryLabelProvider labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+			AdapterFactoryLabelProvider labels = new ModelItemLabelProvider(document.getLabelAdapterFactory());
 			label = labels.getText(selected);
 			labels.dispose();
 		}

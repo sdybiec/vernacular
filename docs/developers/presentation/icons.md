@@ -11,9 +11,13 @@ presentation.image(LOAN, loan -> loan.isRenewal() ? renewalIcon : null, "renewal
 
 A function that returns `null` leaves the item provider's icon.
 
-Images can be SVG files, which stay sharp on every display, or PNG or GIF files. On the desktop,
-an icon with a decorator or an overlay is drawn at 16 pixels and enlarged on a high-resolution
-display, whatever its files are: EMF puts them together at that size.
+Images can be SVG files, which stay sharp on every display, with their decorators and overlays, or
+PNG or GIF files, which a high-resolution display enlarges.
+
+In your own SWT code, get images from `ModelImages`, in `com.humanfactor.emf.vernacular.edit.ui`, and
+labels from `ModelLabelProvider`, or `ModelItemLabelProvider` where plain ones are enough. EMF's image
+registry and `AdapterFactoryLabelProvider` put a decorated icon together at 16 pixels, and a
+high-resolution display enlarges it.
 
 A group node, a partition, a declared action and a tool of a diagram's palette have images too:
 

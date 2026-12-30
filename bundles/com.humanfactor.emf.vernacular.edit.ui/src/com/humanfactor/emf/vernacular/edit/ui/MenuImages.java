@@ -13,7 +13,6 @@ import java.net.URL;
 
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.resource.URIConverter;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.action.IAction;
 import org.eclipse.jface.resource.ImageDescriptor;
 
@@ -40,7 +39,7 @@ public final class MenuImages {
 
 	/** An image's descriptor, or {@code null} for no image. */
 	public static ImageDescriptor descriptor(Object image) {
-		return image == null ? null : ExtendedImageRegistry.INSTANCE.getImageDescriptor(image);
+		return ModelImages.descriptor(image);
 	}
 
 	/** The image to show for something disabled: the one made for it if there is one, else the image itself. */
