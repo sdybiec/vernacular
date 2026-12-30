@@ -15,6 +15,7 @@ import com.humanfactor.emf.vernacular.model.ClassForms;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassPrivacy;
 import java.util.Collection;
 
 import org.eclipse.emf.common.notify.Notification;
@@ -56,6 +57,7 @@ import com.humanfactor.emf.vernacular.model.VernacularPackage;
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getTables <em>Tables</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getActions <em>Actions</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getPrivacy <em>Privacy</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getPreferences <em>Preferences</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.impl.VernacularModelImpl#getPalette <em>Palette</em>}</li>
  * </ul>
@@ -182,6 +184,16 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @ordered
 	 */
 	protected EList<ClassActions> actions;
+
+	/**
+	 * The cached value of the '{@link #getPrivacy() <em>Privacy</em>}' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see #getPrivacy()
+	 * @generated
+	 * @ordered
+	 */
+	protected EList<ClassPrivacy> privacy;
 
 	/**
 	 * The cached value of the '{@link #getPreferences() <em>Preferences</em>}' containment reference list.
@@ -378,6 +390,19 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 	 * @generated
 	 */
 	@Override
+	public EList<ClassPrivacy> getPrivacy() {
+		if (privacy == null) {
+			privacy = new EObjectContainmentEList<ClassPrivacy>(ClassPrivacy.class, this, VernacularPackage.VERNACULAR_MODEL__PRIVACY);
+		}
+		return privacy;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
 	public EList<PreferenceSettings> getPreferences() {
 		if (preferences == null) {
 			preferences = new EObjectContainmentEList<PreferenceSettings>(PreferenceSettings.class, this, VernacularPackage.VERNACULAR_MODEL__PREFERENCES);
@@ -454,6 +479,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return ((InternalEList<?>)getDiagrams()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 				return ((InternalEList<?>)getActions()).basicRemove(otherEnd, msgs);
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
+				return ((InternalEList<?>)getPrivacy()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return ((InternalEList<?>)getPreferences()).basicRemove(otherEnd, msgs);
 			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
@@ -490,6 +517,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return getDiagrams();
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 				return getActions();
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
+				return getPrivacy();
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return getPreferences();
 			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
@@ -545,6 +574,10 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				getActions().clear();
 				getActions().addAll((Collection<? extends ClassActions>)newValue);
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
+				getPrivacy().clear();
+				getPrivacy().addAll((Collection<? extends ClassPrivacy>)newValue);
+				return;
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				getPreferences().clear();
 				getPreferences().addAll((Collection<? extends PreferenceSettings>)newValue);
@@ -594,6 +627,9 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 				getActions().clear();
 				return;
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
+				getPrivacy().clear();
+				return;
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				getPreferences().clear();
 				return;
@@ -632,6 +668,8 @@ public class VernacularModelImpl extends MinimalEObjectImpl.Container implements
 				return diagrams != null && !diagrams.isEmpty();
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
 				return actions != null && !actions.isEmpty();
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
+				return privacy != null && !privacy.isEmpty();
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 				return preferences != null && !preferences.isEmpty();
 			case VernacularPackage.VERNACULAR_MODEL__PALETTE:

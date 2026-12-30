@@ -2061,6 +2061,7 @@ concern.
 | **Tables** | How lists are shown | `ClassTables` | `columns`, `treeColumns` |
 | **Diagrams** | How things are drawn | `ClassDiagrams` | `diagrams` |
 | **Actions** | What users can do | `ClassActions` | `actions` |
+| **Privacy** | What is about someone | `ClassPrivacy`, `FeaturePrivacy` | `private` |
 | **Preferences** | What users can set | `PreferenceSettings` | |
 
 Validation rules aren't a context: they stay annotations in the Ecore model ([stage 35](#stage-35-validation-rules)).

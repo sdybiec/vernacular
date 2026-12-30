@@ -37,6 +37,8 @@ import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
+import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.VernacularEditingDomain;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
@@ -919,6 +921,12 @@ public class ModelDocument {
 	}
 
 	/** The open model's Bindery document, or {@code null} when no model is open. */
+	/** How the application presents its model: its adapter factory's presentation, or what the model's files and annotations say. */
+	public Presentation getPresentation() {
+		return adapterFactory instanceof PresentationAdapterFactory factory ? factory.getPresentation()
+				: Presentation.fromAnnotations();
+	}
+
 	public EDocument getEDocument() {
 		return edocument;
 	}

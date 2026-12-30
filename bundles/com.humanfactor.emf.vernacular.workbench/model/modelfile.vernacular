@@ -10,6 +10,7 @@
   <language name="FeatureLanguage" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{displayName}&lt;/qualifier>]"/>
   <language name="FeatureNavigation" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>by {order}&lt;/qualifier>]"/>
   <language name="FeatureForms" label="&lt;bold>{name}&lt;/bold>[ &lt;qualifier>{editor}&lt;/qualifier>]"/>
+  <language name="FeaturePrivacy" label="&lt;bold>{name}&lt;/bold>"/>
   <language name="EnumLanguage" label="&lt;bold>{name}&lt;/bold>"/>
   <language name="LiteralLanguage" label="{name}[ &lt;qualifier>{displayName}&lt;/qualifier>]"/>
   <language name="FeatureColumn" label="{feature}"/>
@@ -57,6 +58,9 @@
     <tabs title="Actions">
       <references>actions</references>
     </tabs>
+    <tabs title="Privacy">
+      <references>privacy</references>
+    </tabs>
     <tabs title="Preferences">
       <references>preferences</references>
     </tabs>
@@ -68,6 +72,7 @@
     <features name="tables" order="name"/>
     <features name="diagrams" order="name"/>
     <features name="actions" order="name"/>
+    <features name="privacy" order="name"/>
   </navigation>
   <navigation name="ClassIcons" groupReferences="false"/>
   <navigation name="FeatureIcons" groupReferences="false"/>

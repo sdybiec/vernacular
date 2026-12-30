@@ -71,6 +71,12 @@
         <details key="documentation" value="What users can do to objects."/>
       </eAnnotations>
     </eStructuralFeatures>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="privacy" upperBound="-1"
+        eType="#//ClassPrivacy" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="What is private about objects."/>
+      </eAnnotations>
+    </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EReference" name="preferences" upperBound="-1"
         eType="#//PreferenceSettings" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
@@ -337,6 +343,27 @@
         eType="#//ActionSettings" containment="true">
       <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
         <details key="documentation" value="Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="ClassPrivacy" eSuperTypes="#//ClassEntry">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="What is private about a class&apos;s objects."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="features" upperBound="-1"
+        eType="#//FeaturePrivacy" containment="true">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Which of the class&apos;s features are private."/>
+      </eAnnotations>
+    </eStructuralFeatures>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="FeaturePrivacy" eSuperTypes="#//FeatureEntry">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+      <details key="documentation" value="Whether a feature is private."/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="private" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBooleanObject">
+      <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+        <details key="documentation" value="Whether the feature's values are about someone, and stay out of what leaves the application for another purpose, such as a problem report. They are unless this is false. Of a containment reference, everything in the objects it holds is private too."/>
       </eAnnotations>
     </eStructuralFeatures>
   </eClassifiers>

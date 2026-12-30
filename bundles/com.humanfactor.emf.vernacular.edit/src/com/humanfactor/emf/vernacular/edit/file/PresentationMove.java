@@ -58,6 +58,7 @@ import com.humanfactor.emf.vernacular.model.EdgeSettings;
 import com.humanfactor.emf.vernacular.model.FeatureColumn;
 import com.humanfactor.emf.vernacular.model.FeatureEntry;
 import com.humanfactor.emf.vernacular.model.FeatureForms;
+import com.humanfactor.emf.vernacular.model.FeaturePrivacy;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
 import com.humanfactor.emf.vernacular.model.FilterSettings;
@@ -94,7 +95,7 @@ public final class PresentationMove {
 			"navigator", "showRoot", "hideEmptyGroups", "columns", "treeColumns", "wizard", "form", Diagrams.KEY);
 
 	/** The presentation keys on a feature that move into the file. */
-	public static final List<String> FEATURE_KEYS = List.of(Presentation.GROUP, Presentation.PARTITION, Presentation.DECORATORS, "editor",
+	public static final List<String> FEATURE_KEYS = List.of(Presentation.PRIVATE, Presentation.GROUP, Presentation.PARTITION, Presentation.DECORATORS, "editor",
 			Presentation.ORDER, Presentation.READ_ONLY_WHEN);
 
 	/** The domain keys that move from the presentation source to the domain source. */
@@ -417,6 +418,16 @@ public final class PresentationMove {
 					boolean free = featureForms(eClass, feature).getReadOnlyWhen() == null;
 					if (free) {
 						featureForms(eClass, feature).setReadOnlyWhen(value.strip());
+					}
+					yield free;
+				}
+				case Presentation.PRIVATE -> {
+					List<FeaturePrivacy> entries = entry(file.getPrivacy(), eClass, FILES::createClassPrivacy).getFeatures();
+					int before = entries.size();
+					FeaturePrivacy entry = entry(entries, feature, FILES::createFeaturePrivacy);
+					boolean free = entries.size() > before;
+					if (free) {
+						entry.setPrivate(Boolean.parseBoolean(value.strip()));
 					}
 					yield free;
 				}

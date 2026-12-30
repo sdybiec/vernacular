@@ -788,6 +788,17 @@ export class Presentation {
       : NO_PARTITIONS;
   }
 
+  // Privacy.
+
+  /**
+   * Whether a feature's values are about someone, and stay out of what leaves the application for another purpose. Of
+   * a containment reference, everything in the objects it holds is private too.
+   */
+  isPrivate(feature: EStructuralFeature): boolean {
+    return this.#file(feature, (s) => s.isPrivate(feature)) ??
+      this.#annotation(feature, "private")?.trim().toLowerCase() === "true";
+  }
+
   // Editing.
 
   /** Makes a feature read-only while a condition holds of the object. */

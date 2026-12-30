@@ -36,6 +36,7 @@ import org.eclipse.emf.ecore.EObject;
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getTables <em>Tables</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getDiagrams <em>Diagrams</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getActions <em>Actions</em>}</li>
+ *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPrivacy <em>Privacy</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}</li>
  *   <li>{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPalette <em>Palette</em>}</li>
  * </ul>
@@ -214,6 +215,21 @@ public interface VernacularModel extends EObject {
 	 * @generated
 	 */
 	EList<ClassActions> getActions();
+
+	/**
+	 * Returns the value of the '<em><b>Privacy</b></em>' containment reference list.
+	 * The list contents are of type {@link com.humanfactor.emf.vernacular.model.ClassPrivacy}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * What is private about objects.
+	 * <!-- end-model-doc -->
+	 * @return the value of the '<em>Privacy</em>' containment reference list.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getVernacularModel_Privacy()
+	 * @model containment="true"
+	 * @generated
+	 */
+	EList<ClassPrivacy> getPrivacy();
 
 	/**
 	 * Returns the value of the '<em><b>Preferences</b></em>' containment reference list.

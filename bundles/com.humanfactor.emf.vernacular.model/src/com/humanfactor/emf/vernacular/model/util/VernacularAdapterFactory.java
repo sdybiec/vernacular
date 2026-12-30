@@ -131,6 +131,14 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 				return createClassActionsAdapter();
 			}
 			@Override
+			public Adapter caseClassPrivacy(ClassPrivacy object) {
+				return createClassPrivacyAdapter();
+			}
+			@Override
+			public Adapter caseFeaturePrivacy(FeaturePrivacy object) {
+				return createFeaturePrivacyAdapter();
+			}
+			@Override
 			public Adapter caseDecoratorSettings(DecoratorSettings object) {
 				return createDecoratorSettingsAdapter();
 			}
@@ -459,6 +467,34 @@ public class VernacularAdapterFactory extends AdapterFactoryImpl {
 	 * @generated
 	 */
 	public Adapter createClassActionsAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.ClassPrivacy <em>Class Privacy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.ClassPrivacy
+	 * @generated
+	 */
+	public Adapter createClassPrivacyAdapter() {
+		return null;
+	}
+
+	/**
+	 * Creates a new adapter for an object of class '{@link com.humanfactor.emf.vernacular.model.FeaturePrivacy <em>Feature Privacy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * This default implementation returns null so that we can easily ignore cases;
+	 * it's useful to ignore a case when inheritance will catch all the cases anyway.
+	 * <!-- end-user-doc -->
+	 * @return the new adapter.
+	 * @see com.humanfactor.emf.vernacular.model.FeaturePrivacy
+	 * @generated
+	 */
+	public Adapter createFeaturePrivacyAdapter() {
 		return null;
 	}
 

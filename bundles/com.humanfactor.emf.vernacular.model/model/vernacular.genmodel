@@ -72,6 +72,7 @@
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/tables"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/diagrams"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/actions"/>
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/privacy"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/preferences"/>
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//VernacularModel/palette"/>
     </genClasses>
@@ -140,6 +141,12 @@
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//ClassActions">
       <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassActions/actions"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//ClassPrivacy">
+      <genFeatures property="None" children="true" createChild="true" ecoreFeature="ecore:EReference vernacular.ecore#//ClassPrivacy/features"/>
+    </genClasses>
+    <genClasses ecoreClass="vernacular.ecore#//FeaturePrivacy">
+      <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//FeaturePrivacy/private"/>
     </genClasses>
     <genClasses ecoreClass="vernacular.ecore#//DecoratorSettings">
       <genFeatures createChild="false" ecoreFeature="ecore:EAttribute vernacular.ecore#//DecoratorSettings/condition"/>

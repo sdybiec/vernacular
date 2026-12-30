@@ -140,6 +140,7 @@ public final class FileRenames {
 		file.getTables().forEach(renames::tables);
 		file.getDiagrams().forEach(renames::diagrams);
 		file.getActions().forEach(renames::actions);
+		file.getPrivacy().forEach(entry -> renames.names(entry, entry.getFeatures()));
 		return new Result(List.copyOf(renames.renamed), List.copyOf(renames.unmapped));
 	}
 

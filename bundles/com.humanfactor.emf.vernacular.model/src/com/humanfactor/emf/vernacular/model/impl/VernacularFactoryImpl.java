@@ -76,6 +76,8 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 			case VernacularPackage.CLASS_TABLES: return createClassTables();
 			case VernacularPackage.CLASS_DIAGRAMS: return createClassDiagrams();
 			case VernacularPackage.CLASS_ACTIONS: return createClassActions();
+			case VernacularPackage.CLASS_PRIVACY: return createClassPrivacy();
+			case VernacularPackage.FEATURE_PRIVACY: return createFeaturePrivacy();
 			case VernacularPackage.DECORATOR_SETTINGS: return createDecoratorSettings();
 			case VernacularPackage.ACTION_SETTINGS: return createActionSettings();
 			case VernacularPackage.FILTER_SETTINGS: return createFilterSettings();
@@ -300,6 +302,28 @@ public class VernacularFactoryImpl extends EFactoryImpl implements VernacularFac
 	public ClassActions createClassActions() {
 		ClassActionsImpl classActions = new ClassActionsImpl();
 		return classActions;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public ClassPrivacy createClassPrivacy() {
+		ClassPrivacyImpl classPrivacy = new ClassPrivacyImpl();
+		return classPrivacy;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public FeaturePrivacy createFeaturePrivacy() {
+		FeaturePrivacyImpl featurePrivacy = new FeaturePrivacyImpl();
+		return featurePrivacy;
 	}
 
 	/**

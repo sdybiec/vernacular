@@ -78,4 +78,11 @@
     <actions label="Block" values="blocked = true" condition="not blocked"/>
     <actions label="Unblock" values="blocked = false" condition="blocked"/>
   </actions>
+  <privacy name="Person">
+    <features name="firstName"/>
+    <features name="lastName"/>
+  </privacy>
+  <privacy name="Borrower">
+    <features name="cardNumber"/>
+  </privacy>
 </vernacular:VernacularModel>

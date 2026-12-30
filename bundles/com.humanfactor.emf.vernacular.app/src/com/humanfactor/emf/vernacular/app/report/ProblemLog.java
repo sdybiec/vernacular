@@ -63,6 +63,11 @@ public final class ProblemLog {
 		}
 	}
 
+	/** Masks private values in the problems so far, such as when the model that has them closes. */
+	public synchronized void mask(PrivateValues values) {
+		problems.replaceAll((fingerprint, problem) -> problem.masked(values));
+	}
+
 	/** The problems; the one that happened last is last. */
 	public synchronized List<Problem> getProblems() {
 		return List.copyOf(problems.values());

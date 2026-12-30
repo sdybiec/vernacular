@@ -229,6 +229,23 @@ decorators use: `presentation.readOnlyWhen(BOOK_TITLE, "checkedOut")`; in the Ve
 file `<features name="title" readOnlyWhen="checkedOut"/>` in the class's `forms` entry; or as the annotation
 `readOnlyWhen = "checkedOut"` on the feature.
 
+### Private features
+
+A feature whose values are about someone, such as a name or a birth date, can be marked private. The application shows and edits it as any other,
+but its values stay out of what leaves the application for another purpose, now [problem reports](../application/workbench.md#reporting-a-problem).
+In the Vernacular model file, name it in the class's `privacy` entry:
+
+```xml
+<privacy name="Person">
+  <features name="lastName"/>
+  <features name="address"/>
+</privacy>
+```
+
+Everything in the objects a private containment reference holds is private too. A later file, such as another application's, can take a mark
+back with `private="false"`. The annotation is `private = "true"` on the feature; code calls `presentation.markPrivate(PERSON_LAST_NAME, true)`
+and asks `presentation.isPrivate(feature)`. The mark doesn't protect the model itself: whoever can open the model sees the values.
+
 ### Storing custom data types
 
 EMF stores a data type's value as text in the model file. In a dynamic model it uses the
