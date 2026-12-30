@@ -456,6 +456,38 @@ class IconSetTest {
 	}
 
 	@Test
+	void twoLettersAreAsTallAsOneAndMadeNarrowerToFit() {
+		VernacularModel model = VernacularFactory.eINSTANCE.createVernacularModel();
+		for (String letters : List.of("C", "CK", "Il", "W")) {
+			IconDesign design = add(model, letters);
+			design.setShape(VernacularFactory.eINSTANCE.createShapeDesign());
+			design.getShape().setKind(IconShape.SQUARE);
+			design.getShape().setFill("#706699");
+			design.setFigure(VernacularFactory.eINSTANCE.createFigureDesign());
+			design.getFigure().setFont(FigureFont.INTER);
+			design.getFigure().setText(letters);
+		}
+		var resource = new ModelFileResource(URI.createFileURI(file().toString()));
+		resource.getContents().add(model);
+		Map<URI, String> images = new IconSet(List.of(), List.of(model)).images();
+		double[] one = scale(images, "C.svg"), two = scale(images, "CK.svg"), narrow = scale(images, "Il.svg");
+		assertEquals(one[0], one[1], "one letter keeps its proportions");
+		assertEquals(one[1], two[1], "two are as tall");
+		assertTrue(two[0] < two[1], "and narrower");
+		assertEquals(narrow[0], narrow[1], "but not if they fit as they are");
+		double[] wide = scale(images, "W.svg");
+		assertEquals(wide[0], wide[1], "a wide letter alone keeps its proportions too");
+	}
+
+	/** How much an image's letters are scaled across and down. */
+	private static double[] scale(Map<URI, String> images, String name) {
+		var scale = Pattern.compile("<g transform=\"translate\\([^)]*\\) scale\\(([\\d.]+)(?: ([\\d.]+))?\\)\"").matcher(text(images, name));
+		assertTrue(scale.find(), name);
+		double across = Double.parseDouble(scale.group(1));
+		return new double[] { across, scale.group(2) == null ? across : Double.parseDouble(scale.group(2)) };
+	}
+
+	@Test
 	void hasLettersAndPicturesWithoutBrands() {
 		assertEquals(62, FigureSet.get("jost").names().size());
 		assertEquals(FigureSet.get("jost").names(), FigureSet.get("inter").names());

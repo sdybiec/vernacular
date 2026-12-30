@@ -125,7 +125,7 @@ design is a shape with letters or a picture on it:
 | Part | What it says |
 |---|---|
 | `shape` | `kind` (`circle`, `square`, `pentagon`, `hexagon` or `octagon`), `fill`, `tint` (a lighter or darker shade of the fill, from -1 to 1), `gradient`, `stroke`, `strokeWidth`, `cornerRadius` |
-| `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY`. `scale` 1 fits the shape, and 0.5 is half as large |
+| `figure` | One or two letters or digits (`text`, in the `font` `jost` or `inter`), or a picture (`figure`, such as `fontawesome/book`); `color`, `scale`, `offsetX`, `offsetY`. `scale` 1 fits the shape, and 0.5 is half as large. Two letters are as tall as one, and made narrower if they have to be to fit |
 | `badges` | Pictures in the corners that are always there: `corner`, `figure`, `color`. For one that depends on a condition, use a decorator, which can have an `icon` design too. It is drawn 8 pixels large |
 | `margin` | The space around the shape, as a percentage |
 | `library` | In place of all of the above, for an icon from an [icon library](workbench.md#the-icon-library): its `path` in the library, its `source` and its `license`. The image is a copy |
