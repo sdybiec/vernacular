@@ -90,6 +90,25 @@ The tree re-sorts when anything on the order's path changes, or the label when o
 The order applies inside groups and partitions too. An ordered list can't be reordered by
 dragging, since the order would undo it at once.
 
+## Moving without dragging
+
+**Move To...**, in the navigator's context menu and in **Edit**, does what dragging does, for people who can't
+drag: the user goes to the row where the selected objects should go, in any tab, presses Enter or clicks it, and
+chooses from a menu of what can be done there. The choices are the drops that
+[editing policies](../presentation/actions.md#drag-and-drop-copy-and-paste) and item providers accept.
+
+For a tree of your own, add a `MoveToAction` to it and to its context menu:
+
+```java
+MoveToAction moveTo = new MoveToAction(document::getEditingDomain, statusLine::setMessage,
+        moved -> viewer.setSelection(new StructuredSelection(moved), true));
+moveTo.addTo(viewer);
+contextMenu.setMoveToAction(moveTo); // an EditorContextMenu
+```
+
+If Enter or a double-click opens something in your tree, don't open it while `moveTo.isWaiting()`.
+`DropChoices` gives the same choices without a user interface.
+
 A **filter** hides the objects of a class while its condition holds. It has a name and a
 [decorator condition](../../developers/presentation/icons.md#icons-and-decorators) or a predicate in code, and is on or off at first.
 The navigator's view menu has a check box for each, so the user can switch it:

@@ -69,7 +69,7 @@ protected ModelWorkbenchAdvisor createAdvisor() {
 - **Conflicts.** When another user's commit leaves objects in conflict, or Commit is refused for
   them (EDOC-701), the conflict dialog lists each object with its conflicting features, my value
   and theirs. For each object the user keeps mine (the default: their changes, with mine reapplied
-  on top) or theirs; an object they deleted can only keep theirs. **Roll Back** discards every
+  on top) or theirs, in its row or with **Keep Mine** and **Keep Theirs** for all that are selected; an object they deleted can only keep theirs. **Roll Back** discards every
   uncommitted change, and Cancel leaves the conflicts for **File > Resolve Conflicts...**. Values
   are shown with the value editors' text, and passwords stay hidden. Replace the dialog with
   `setConflictResolver`, which gets a `ConflictChoices` to fill in (`com.humanfactor.emf.vernacular.app.ui.shared`,

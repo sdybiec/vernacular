@@ -71,6 +71,7 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.ui.MoveToAction;
 
 /**
  * The model navigator: the application's model in a tree, one tab per
@@ -126,6 +127,8 @@ public abstract class ModelNavigator extends ViewPart
 	private final List<TreeViewer> viewers = new ArrayList<>();
 	private final List<EditorContextMenu> menus = new ArrayList<>();
 	private final SelectionProvider selectionProvider = new SelectionProvider();
+	private final MoveToAction moveTo = new MoveToAction(this::getEditingDomain,
+			text -> getViewSite().getActionBars().getStatusLineManager().setMessage(text), this::revealMoved);
 	private final DocumentListener documentListener = new DocumentListener() {
 		@Override
 		public void opened(ModelDocument document) {
@@ -465,6 +468,8 @@ public abstract class ModelNavigator extends ViewPart
 		EditorContextMenu menu = new EditorContextMenu(getEditingDomain(), getInitialization());
 		menu.setInteraction(interaction());
 		TabMenus.configure(menu, tab, viewer, this::getNavigatedClass, this::adapterFactory);
+		menu.setMoveToAction(moveTo);
+		moveTo.addTo(viewer);
 		configureMenu(menu, tab);
 		MenuManager manager = menu.hook(viewer);
 		getSite().registerContextMenu(manager, viewer);
@@ -483,6 +488,21 @@ public abstract class ModelNavigator extends ViewPart
 				super.dragEnter(event);
 			}
 		});
+	}
+
+	/** Shows what Move To… moved, copied or linked once the trees show it there, ready for the next key. */
+	private void revealMoved(List<?> objects) {
+		folder.getDisplay().asyncExec(() -> {
+			if (!folder.isDisposed()) {
+				selectReveal(new StructuredSelection(objects));
+				setFocus();
+			}
+		});
+	}
+
+	/** Move To…, which does what dragging in the tabs does without dragging. */
+	public MoveToAction getMoveToAction() {
+		return moveTo;
 	}
 
 	/** Each open model has its own editing domain: the menus run commands in the one open now. */
@@ -559,7 +579,7 @@ public abstract class ModelNavigator extends ViewPart
 	}
 
 	private void open(ISelection selection, TreeViewer viewer) {
-		if (!(selection instanceof IStructuredSelection structured) || structured.size() != 1) {
+		if (!(selection instanceof IStructuredSelection structured) || structured.size() != 1 || moveTo.isWaiting()) {
 			return;
 		}
 		Object element = structured.getFirstElement();
@@ -603,6 +623,7 @@ public abstract class ModelNavigator extends ViewPart
 		selectionProvider.setCurrent(viewer);
 		int index = viewers.indexOf(viewer);
 		if (index >= 0) {
+			moveTo.selectionChanged(viewer.getStructuredSelection());
 			menus.get(index).setGlobalActionHandlers(getViewSite().getActionBars());
 		} else {
 			IActionBars bars = getViewSite().getActionBars();
@@ -610,6 +631,7 @@ public abstract class ModelNavigator extends ViewPart
 					ActionFactory.COPY, ActionFactory.PASTE, ActionFactory.DELETE)) {
 				bars.setGlobalActionHandler(action.getId(), null);
 			}
+			bars.setGlobalActionHandler(MoveToAction.ID, null);
 			bars.updateActionBars();
 		}
 	}

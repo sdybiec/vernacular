@@ -1,7 +1,7 @@
 # Accessibility
 
-This page is mostly about applications in the browser: what can be done with the keyboard alone, what is checked, and what a
-person still has to try with a screen reader. The target there is WCAG 2.2, level AA. For the desktop, see
+What can be done with the keyboard alone, what is checked, and what a person still has to try with a screen reader. The first
+sections are about applications in the browser, whose target is WCAG 2.2, level AA. For the others, see
 [On the desktop](#on-the-desktop).
 
 ## With the keyboard
@@ -45,7 +45,25 @@ Desktop applications use the system's own controls, so screen readers can read t
 and dialogs has a name, and the tests fail on one without. A form's field also says what is wrong with its value. A diagram tells a screen reader its nodes,
 what each is connected to, and its lines.
 
-**No one has tried this with a screen reader yet**, and the tests run on Linux only.
+Everything can be done without a pointer:
+
+| Where | Keys |
+|---|---|
+| Navigator | Right expands and Left collapses, Enter opens, Shift+F10 opens the menu, Delete deletes; Ctrl+Page Up and Ctrl+Page Down change the tab |
+| Tables | Arrow keys move through the cells, Enter edits one |
+| Diagrams | Arrow keys move through the nodes, / goes to a node's lines, F2 renames, Shift+F10 opens the menu |
+| Palette | Up and Down move through the tools, Enter picks one, Tab goes to the diagram |
+
+- **Moving, copying or linking an object.** **Move To...** in its menu or in Edit works as [in the browser](#with-the-keyboard): go to the row
+  where it should go, in any tab, and press Enter or click it, then choose from the menu. Escape cancels.
+- **Creating in a diagram.** Pick the palette's tool, then press Enter on the node it goes in, or in the diagram itself.
+- **Drawing a line.** Pick its tool, press Enter on the node where it starts, then on the one where it ends. **Move Start...** and **Move End...**
+  in a line's menu move an end to another node.
+- **Moving a node.** Choose **Move Node...** in its menu, press the arrow keys (with Shift for a finer step), then Enter. Escape puts it back.
+- **A table's columns.** **Column** in a cell's menu sorts by its column, moves it left or right, and makes it wider or narrower.
+- **Conflicts.** **Keep Mine** and **Keep Theirs** choose for the objects selected in the list.
+
+A test does this in Librarian on every change. **No one has tried the desktop with a screen reader yet**, and the tests run on Linux only.
 
 ## What to try with a screen reader
 

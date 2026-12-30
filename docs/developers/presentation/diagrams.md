@@ -102,7 +102,8 @@ every change as the navigator does: commands, undo and redo, and other users' co
 model. It closes when the document closes or its object is removed.
 
 Top-level nodes are placed by the diagram's layout, with Zest's tree, spring, grid or radial
-algorithm; a manual layout starts on a grid. Drag a node to move it. Moving changes the layout,
+algorithm; a manual layout starts on a grid. Drag a node to move it, or choose **Move Node...** in its menu and
+press the arrow keys, then Enter. Moving changes the layout,
 not the model, so it isn't undone and doesn't make the document dirty. Where nodes were moved is
 kept per user in a layout file (`DiagramPositions`), outside the model and the server: beside the
 document as `<file>.layout` for a file, and in the bundle's state folder, named after the model's
@@ -125,6 +126,9 @@ Redo are the document's and every part showing it follows.
   when it holds many). Drag either end of a line to another node to move it; the classes must
   fit. Selecting lines and pressing Delete, or **Remove Line** on the context menu, unsets or
   removes the references.
+- **Without a pointer.** The palette's tools also work with Enter: in the node with the focus, or in the
+  diagram when none has it. A line's tool takes the start and then the end, and **Move Start...** and
+  **Move End...** on a line's menu move its ends. The status line says what to do next, and why a line can't be drawn.
 - **Names.** F2, **Rename** on the context menu, or a click on a selected node edits its name in
   place: the first attribute of its class's label template that the property sheet can change.
 - **Context menu.** The navigator's: New Child (on the root when nothing is selected), Undo,

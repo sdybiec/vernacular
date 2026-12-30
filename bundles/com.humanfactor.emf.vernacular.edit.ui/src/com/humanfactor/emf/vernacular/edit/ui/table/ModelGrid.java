@@ -382,7 +382,47 @@ public class ModelGrid {
 	public MenuManager hookContextMenu(EditorContextMenu menu) {
 		menu.setEmptySelectionTarget(() -> cells.getListNode(rows.getOwner(), rows.getReference()))
 				.setChildFilter(parameter -> parameter.getFeature() == rows.getReference());
-		return menu.hook(viewer);
+		return ColumnMenu.addTo(menu.hook(viewer), viewer, new ColumnMenu.Headers() {
+			@Override
+			public String getText(int column) {
+				return gridColumns.get(column).getText();
+			}
+
+			@Override
+			public int[] getOrder() {
+				return viewer.getGrid().getColumnOrder();
+			}
+
+			@Override
+			public void setOrder(int[] order) {
+				viewer.getGrid().setColumnOrder(order);
+			}
+
+			@Override
+			public int getWidth(int column) {
+				return gridColumns.get(column).getWidth();
+			}
+
+			@Override
+			public void setWidth(int column, int width) {
+				gridColumns.get(column).setWidth(width);
+			}
+
+			@Override
+			public void sort(int column) {
+				sortBy(columns.get(column));
+			}
+
+			@Override
+			public boolean canSwap(int column, int other) {
+				return gridColumns.get(column).getColumnGroup() == gridColumns.get(other).getColumnGroup();
+			}
+
+			@Override
+			public boolean isShown(int column) {
+				return gridColumns.get(column).isVisible();
+			}
+		});
 	}
 
 	/** A column's header; by default the feature's display name, or the row type's for the label. */

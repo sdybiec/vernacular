@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import org.eclipse.core.runtime.ListenerList;
@@ -128,6 +130,34 @@ public class DiagramPane {
 		}
 	};
 
+	private final Action moveNode = new Action("Mo&ve Node...") {
+		@Override
+		public void run() {
+			List<EObject> objects = selection.objects();
+			if (objects.size() == 1 && getLocation(objects.get(0)) != null) {
+				placing = new DiagramTools.PlaceTool(DiagramPane.this, objects.get(0));
+				viewer.getEditDomain().setActiveTool(placing);
+			}
+		}
+	};
+	private final Action moveStart = moveEnd("Move &Start...", true);
+	private final Action moveEnd = moveEnd("Move &End...", false);
+	private DiagramTools.PlaceTool placing;
+	private Consumer<String> status = text -> {
+	};
+
+	private Action moveEnd(String text, boolean start) {
+		return new Action(text) {
+			@Override
+			public void run() {
+				List<DiagramContent.Edge> edges = selectedEdges();
+				if (edges.size() == 1) {
+					viewer.getEditDomain().setActiveTool(new DiagramTools.LineEndTool(DiagramPane.this, edges.get(0), start));
+				}
+			}
+		};
+	}
+
 	private final ILabelProviderListener labelListener = event -> scheduleRefresh();
 	private final CommandStackListener commandStackListener = event -> scheduleRefresh();
 
@@ -166,7 +196,7 @@ public class DiagramPane {
 		viewer.setEditPartFactory(new DiagramParts(this));
 		viewer.setProperty(MouseWheelHandler.KeyGenerator.getKey(SWT.MOD1), MouseWheelZoomHandler.SINGLETON);
 		editDomain.addViewer(viewer);
-		palette = DiagramPalette.create(diagram, labelFactory);
+		palette = DiagramPalette.create(this, diagram, labelFactory);
 		editDomain.setPaletteRoot(palette);
 		editDomain.setPaletteViewer(paletteViewer);
 		viewer.setContents(model);
@@ -260,11 +290,17 @@ public class DiagramPane {
 			removeLines.setEnabled(!edges.isEmpty() && removeLinesCommand(edges).canExecute());
 			if (!edges.isEmpty() && selection.objects().isEmpty()) {
 				menu.appendToGroup(EditorContextMenu.GROUP_DELETE, removeLines);
+				boolean movable = edges.size() == 1 && edges.get(0).definition().canConnect() && removeLines.isEnabled();
+				moveStart.setEnabled(movable);
+				moveEnd.setEnabled(movable);
+				menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, moveStart);
+				menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, moveEnd);
 			}
 			rename.setEnabled(selection.objects().size() == 1
 					&& DiagramCommands.nameAttribute(getEditingDomain(), selection.objects().get(0)) != null);
 			menu.appendToGroup(EditorContextMenu.GROUP_DELETE, rename);
 			menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, new Separator());
+			menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, getMoveNodeAction());
 			menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, arrange);
 			menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, zoomIn);
 			menu.appendToGroup(EditorContextMenu.GROUP_ADDITIONS, zoomOut);
@@ -273,6 +309,42 @@ public class DiagramPane {
 		viewer.setContextMenu(manager);
 		menuManager = manager;
 		contextMenu.setSelection(selection.getSelection());
+	}
+
+	/**
+	 * Move Node…, for the selected node as it is now: moves it with the arrow keys
+	 * until Enter, or to where a click says, instead of dragging it. It is on the
+	 * context menu.
+	 */
+	public IAction getMoveNodeAction() {
+		moveNode.setEnabled(selection.objects().size() == 1 && getLocation(selection.objects().get(0)) != null);
+		return moveNode;
+	}
+
+	/** Sets where to show what the tool in use asks the user to do next, such as a status line; {@code null} text for nothing. */
+	public void setStatus(Consumer<String> show) {
+		status = Objects.requireNonNull(show);
+	}
+
+	void say(String text) {
+		if (!control.isDisposed()) {
+			status.accept(text);
+		}
+	}
+
+	/** An object's label, as its node shows it. */
+	String text(EObject object) {
+		return model.text(object);
+	}
+
+	/** Creates an object as Enter does with a palette tool: placed by the layout, selected, and with the focus. */
+	void createAndShow(EObject owner, NodeDefinition definition) {
+		EObject child = createNode(owner, definition, null);
+		if (child != null) {
+			refresh();
+			selection.setSelection(new StructuredSelection(child));
+			viewer.getControl().setFocus();
+		}
 	}
 
 	/** Makes the diagram's edit and zoom actions handle the workbench's global ones. */
@@ -597,7 +669,7 @@ public class DiagramPane {
 				model.locations.clear();
 			}
 			// Select stays the same: GEF goes back to it when the tool in use is gone, and can't leave one that isn't shown.
-			List<PaletteEntry> tools = new ArrayList<>(DiagramPalette.create(now, labelFactory).getChildren());
+			List<PaletteEntry> tools = new ArrayList<>(DiagramPalette.create(this, now, labelFactory).getChildren());
 			tools.set(0, palette.getChildren().get(0));
 			palette.setChildren(tools);
 		}
@@ -622,6 +694,9 @@ public class DiagramPane {
 		boolean missing = false;
 		for (DiagramContent.Node node : nodes) {
 			Point point = positions.get(diagram, root, node.object());
+			if (placing != null && placing.getObject() == node.object() && model.locations.containsKey(node.object())) {
+				continue; // it is on its way elsewhere
+			}
 			if (point != null) {
 				moved.put(node.object(), point);
 			} else if (!model.locations.containsKey(node.object())) {
@@ -657,6 +732,21 @@ public class DiagramPane {
 			node = model.content.node(node.parent());
 		}
 		return node == null ? object : node.object();
+	}
+
+	/** Shows a top-level node elsewhere, without keeping it there. */
+	void show(EObject object, Point location) {
+		DiagramContent.Node node = model.content.node(object);
+		if (node != null && !control.isDisposed() && viewer.getEditPartRegistry().get(node) instanceof GraphicalEditPart part) {
+			model.locations.put(object, location);
+			part.refresh();
+			viewer.reveal(part);
+		}
+	}
+
+	/** Move Node… is over. */
+	void placed() {
+		placing = null;
 	}
 
 	void moved(DiagramContent.Node node, Point location) {

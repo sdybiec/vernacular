@@ -123,6 +123,8 @@ document.setInteraction(interaction);
   link with its command, `Drop.refuse()`, or `null` to leave the drop to the item providers.
   It is asked again as the pointer moves, and the operation it chooses is shown while
   dragging.
+  **Move To...**, for moving without dragging, asks it for a drop on, before and after the row the user
+  goes to, and offers what it doesn't refuse.
 - **Copy** clears features on the copy (a containment reference leaves out its copied
   children) and sets the copy up in code. It applies wherever EMF copies: Copy, Paste and
   copying drops.

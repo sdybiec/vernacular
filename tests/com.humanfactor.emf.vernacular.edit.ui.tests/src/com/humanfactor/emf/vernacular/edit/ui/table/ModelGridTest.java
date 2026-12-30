@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,6 +40,8 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.ViewerCell;
 import org.eclipse.nebula.widgets.grid.Grid;
 import org.eclipse.nebula.widgets.grid.GridColumn;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.Image;
@@ -464,5 +467,48 @@ class ModelGridTest {
 		shell.open();
 		grid.getViewer().setSelection(new StructuredSelection(emma));
 		assertEquals(List.of(emma), grid.getViewer().getStructuredSelection().toList());
+	}
+
+	@Test
+	void theContextMenuArrangesColumnsInsideTheirGroup() {
+		ModelGrid grid = grid();
+		grid.hookContextMenu(new EditorContextMenu(domain, Initialization.empty()));
+		Grid control = grid.getGrid();
+		Menu menu = control.getMenu();
+		String first = control.getColumn(0).getText();
+		assertEquals(List.of("&Sort by " + first, "Move &Right", "&Widen", "&Narrow"), offered(menu));
+		int width = control.getColumn(0).getWidth();
+		choose(menu, "&Widen");
+		assertEquals(width + ColumnMenu.STEP, control.getColumn(0).getWidth());
+		choose(menu, "&Narrow");
+		assertEquals(width, control.getColumn(0).getWidth());
+
+		control.setFocusItem(control.getItem(0));
+		control.setFocusColumn(control.getColumn(1));
+		assertFalse(offered(menu).contains("Move &Right"), "the next column is in a group");
+		control.setFocusColumn(control.getColumn(2));
+		assertFalse(offered(menu).contains("Move &Left"), "the column before is outside the group");
+		choose(menu, "Move &Right");
+		assertEquals(List.of(0, 1, 3, 2, 4), Arrays.stream(control.getColumnOrder()).boxed().toList());
+		choose(menu, "&Sort by " + control.getColumn(2).getText());
+		assertEquals(isbn, grid.getSortOrder().get(0).column());
+	}
+
+	/** The submenu for the column with the focus, as its texts, without what is disabled. */
+	private static List<String> offered(Menu menu) {
+		return Arrays.stream(columnMenu(menu).getItems()).filter(MenuItem::isEnabled).map(MenuItem::getText).toList();
+	}
+
+	private static void choose(Menu menu, String text) {
+		Arrays.stream(columnMenu(menu).getItems()).filter(item -> item.getText().equals(text)).findFirst()
+				.orElseThrow().notifyListeners(SWT.Selection, new Event());
+	}
+
+	private static Menu columnMenu(Menu menu) {
+		menu.notifyListeners(SWT.Show, new Event());
+		Menu column = Arrays.stream(menu.getItems()).filter(item -> item.getText().startsWith("Colu&mn "))
+				.findFirst().orElseThrow().getMenu();
+		column.notifyListeners(SWT.Show, new Event());
+		return column;
 	}
 }

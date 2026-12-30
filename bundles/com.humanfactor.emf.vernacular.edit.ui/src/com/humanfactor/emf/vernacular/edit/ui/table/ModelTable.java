@@ -274,7 +274,37 @@ public class ModelTable {
 	public MenuManager hookContextMenu(EditorContextMenu menu) {
 		menu.setEmptySelectionTarget(() -> cells.getListNode(rows.getOwner(), rows.getReference()))
 				.setChildFilter(parameter -> parameter.getFeature() == rows.getReference());
-		return menu.hook(viewer);
+		return ColumnMenu.addTo(menu.hook(viewer), viewer, new ColumnMenu.Headers() {
+			@Override
+			public String getText(int column) {
+				return tableColumns.get(column).getText();
+			}
+
+			@Override
+			public int[] getOrder() {
+				return viewer.getTable().getColumnOrder();
+			}
+
+			@Override
+			public void setOrder(int[] order) {
+				viewer.getTable().setColumnOrder(order);
+			}
+
+			@Override
+			public int getWidth(int column) {
+				return tableColumns.get(column).getWidth();
+			}
+
+			@Override
+			public void setWidth(int column, int width) {
+				tableColumns.get(column).setWidth(width);
+			}
+
+			@Override
+			public void sort(int column) {
+				sortBy(columns.get(column));
+			}
+		});
 	}
 
 	/** A column's header; by default the feature's display name, or the row type's for the label. */

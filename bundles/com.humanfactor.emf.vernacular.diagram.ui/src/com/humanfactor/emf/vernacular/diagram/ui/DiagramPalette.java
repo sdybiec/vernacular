@@ -17,6 +17,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
+import org.eclipse.gef.Tool;
 import org.eclipse.gef.palette.ConnectionCreationToolEntry;
 import org.eclipse.gef.palette.CreationToolEntry;
 import org.eclipse.gef.palette.MarqueeToolEntry;
@@ -48,7 +49,7 @@ final class DiagramPalette {
 	private DiagramPalette() {
 	}
 
-	static PaletteRoot create(DiagramDefinition diagram, AdapterFactory labels) {
+	static PaletteRoot create(DiagramPane pane, DiagramDefinition diagram, AdapterFactory labels) {
 		PaletteRoot root = new PaletteRoot();
 		PaletteGroup tools = new PaletteGroup("Tools");
 		SelectionToolEntry select = new SelectionToolEntry();
@@ -70,7 +71,14 @@ final class DiagramPalette {
 				drawer.add(new CreationToolEntry(node.toolLabel() != null ? node.toolLabel() : repeated ? name + " in " + owner : name,
 						"Creates " + article(name) + " in " + article(owner) + "'s "
 								+ DisplayNames.name(reference).toLowerCase(),
-						factory(node), icon, icon));
+						factory(node), icon, icon) {
+					@Override
+					public Tool createTool() {
+						Tool tool = new DiagramTools.NodeTool(pane, node, factory(node));
+						tool.setProperties(getToolProperties());
+						return tool;
+					}
+				});
 			}
 			root.add(drawer);
 		}
@@ -83,10 +91,18 @@ final class DiagramPalette {
 				boolean repeated = edges.stream()
 						.filter(other -> DisplayNames.name(other.reference()).equals(reference)).count() > 1;
 				ImageDescriptor icon = MenuImages.descriptor(edge.toolImage());
-				drawer.add(new ConnectionCreationToolEntry(edge.toolLabel() != null ? edge.toolLabel() : repeated ? source + " " + reference : reference,
+				String name = edge.toolLabel() != null ? edge.toolLabel() : repeated ? source + " " + reference : reference;
+				drawer.add(new ConnectionCreationToolEntry(name,
 						"Connects " + article(source) + " to its "
 								+ reference.toLowerCase(),
-						factory(edge), icon, icon));
+						factory(edge), icon, icon) {
+					@Override
+					public Tool createTool() {
+						Tool tool = new DiagramTools.LineTool(pane, edge, name, factory(edge));
+						tool.setProperties(getToolProperties());
+						return tool;
+					}
+				});
 			}
 			root.add(drawer);
 		}
@@ -119,7 +135,7 @@ final class DiagramPalette {
 		}
 	}
 
-	private static String article(String name) {
+	static String article(String name) {
 		return (!name.isEmpty() && "AEIOUaeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name;
 	}
 }

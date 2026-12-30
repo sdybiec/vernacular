@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,6 +34,8 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
 import org.eclipse.jface.dialogs.DialogSettings;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.MenuItem;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
@@ -45,6 +48,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.PartitionClassifier;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -331,5 +336,40 @@ class ModelTreeTableTest {
 		other.restoreState(settings);
 		assertEquals(77, other.getTreeColumn(Column.of(m.bookPages)).getWidth());
 		assertEquals(List.of(new ModelTable.SortKey(Column.of(m.bookPages), true)), other.getSortOrder());
+	}
+
+	@Test
+	void theContextMenuArrangesColumns() {
+		ModelTreeTable tree = tree();
+		tree.hookContextMenu(new EditorContextMenu(domain, Initialization.empty()));
+		Tree control = tree.getViewer().getTree();
+		Menu menu = control.getMenu();
+		assertEquals(List.of("&Sort by " + control.getColumn(0).getText(), "Move &Right", "&Widen", "&Narrow"),
+				offered(menu));
+		int width = control.getColumn(0).getWidth();
+		choose(menu, "&Widen");
+		assertEquals(width + ColumnMenu.STEP, control.getColumn(0).getWidth());
+		choose(menu, "Move &Right");
+		assertEquals(List.of(1, 0), Arrays.stream(control.getColumnOrder()).limit(2).boxed().toList());
+		choose(menu, "&Sort by " + control.getColumn(control.getColumnOrder()[0]).getText());
+		assertEquals(1, tree.getSortOrder().size());
+	}
+
+	/** The submenu for the column with the focus, as its texts, without what is disabled. */
+	private static List<String> offered(Menu menu) {
+		return Arrays.stream(columnMenu(menu).getItems()).filter(MenuItem::isEnabled).map(MenuItem::getText).toList();
+	}
+
+	private static void choose(Menu menu, String text) {
+		Arrays.stream(columnMenu(menu).getItems()).filter(item -> item.getText().equals(text)).findFirst()
+				.orElseThrow().notifyListeners(SWT.Selection, new Event());
+	}
+
+	private static Menu columnMenu(Menu menu) {
+		menu.notifyListeners(SWT.Show, new Event());
+		Menu column = Arrays.stream(menu.getItems()).filter(item -> item.getText().startsWith("Colu&mn "))
+				.findFirst().orElseThrow().getMenu();
+		column.notifyListeners(SWT.Show, new Event());
+		return column;
 	}
 }

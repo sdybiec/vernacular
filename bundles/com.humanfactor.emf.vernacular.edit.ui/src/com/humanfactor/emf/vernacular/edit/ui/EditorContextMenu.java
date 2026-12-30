@@ -101,6 +101,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 	private final CommandStackListener commandStackListener = event -> update();
 	private Predicate<? super CommandParameter> childFilter = descriptor -> true;
 	private boolean siblingsShown = true;
+	private MoveToAction moveTo;
 	private java.util.function.Supplier<?> emptySelectionTarget = () -> null;
 	private java.util.function.UnaryOperator<Object> newChildTarget = selected -> selected;
 	private IStructuredSelection selection = StructuredSelection.EMPTY;
@@ -173,6 +174,18 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		return this;
 	}
 
+	/** Offers Move To… for a tree whose objects can be dragged; by default it isn't offered. */
+	public EditorContextMenu setMoveToAction(MoveToAction action) {
+		moveTo = action;
+		update();
+		return this;
+	}
+
+	/** The action set, or {@code null}. */
+	public MoveToAction getMoveToAction() {
+		return moveTo;
+	}
+
 	/** Whether to show New Sibling; by default it is shown. */
 	public EditorContextMenu setSiblingsShown(boolean shown) {
 		siblingsShown = shown;
@@ -209,6 +222,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		actionBars.setGlobalActionHandler(ActionFactory.COPY.getId(), copyAction);
 		actionBars.setGlobalActionHandler(ActionFactory.PASTE.getId(), pasteAction);
 		actionBars.setGlobalActionHandler(ActionFactory.DELETE.getId(), deleteAction);
+		actionBars.setGlobalActionHandler(MoveToAction.ID, moveTo);
 		actionBars.updateActionBars();
 	}
 
@@ -230,6 +244,9 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		copyAction.selectionChanged(selection);
 		pasteAction.selectionChanged(selection);
 		deleteAction.selectionChanged(selection);
+		if (moveTo != null) {
+			moveTo.selectionChanged(selection);
+		}
 	}
 
 	@Override
@@ -270,6 +287,9 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 		menu.add(cutAction);
 		menu.add(copyAction);
 		menu.add(pasteAction);
+		if (moveTo != null) {
+			menu.add(moveTo);
+		}
 		menu.add(new Separator(GROUP_DELETE));
 		menu.add(deleteAction);
 		menu.add(new Separator(GROUP_ADDITIONS));

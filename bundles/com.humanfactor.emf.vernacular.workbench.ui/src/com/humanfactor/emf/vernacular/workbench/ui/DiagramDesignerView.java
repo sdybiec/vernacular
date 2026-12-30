@@ -554,6 +554,7 @@ public class DiagramDesignerView extends ModelFileView {
 				selectPart(part, true);
 			}
 		});
+		pane.setStatus(text -> getViewSite().getActionBars().getStatusLineManager().setMessage(text));
 		Control canvas = pane.getViewer().getControl();
 		canvas.addListener(SWT.MouseUp, e -> readFiguresLater());
 		canvas.addListener(SWT.KeyUp, e -> readFiguresLater());
@@ -562,7 +563,7 @@ public class DiagramDesignerView extends ModelFileView {
 		menu.setRemoveAllWhenShown(true);
 		menu.addMenuListener(shown -> {
 			readFigures();
-			addTo(shown, figureMenu, List.of(arrangeAll));
+			addTo(shown, figureMenu, List.of(pane.getMoveNodeAction(), arrangeAll));
 		});
 		pane.getViewer().setContextMenu(menu);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(pane.getControl());

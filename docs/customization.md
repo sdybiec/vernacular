@@ -3094,6 +3094,11 @@ diagrams and the workbench.
   toolbars, is left out.
 - **By keyboard.** A test does the same tasks as the browser's without a pointer. **Move To…** and **Move Node…** come to the desktop, for what
   can only be dragged there.
+  Built as `MoveToAction`, over a headless `DropChoices` that offers what the same drops would do, policies and locks included, in the
+  navigator and in the workbench's tree of a model file. In a diagram the palette's tools work with Enter, and a line's ends have
+  **Move Start…** and **Move End…**. GEF's own way to draw lines by keyboard moves the mouse pointer, which Wayland doesn't allow, so
+  Vernacular's tools use the node with the focus. Two more things needed a pointer: a table's columns, now in a **Column** menu, and choosing
+  mine or theirs in the conflict dialog, now with buttons. The workbench's designers had buttons for what is dragged there already.
 - **Contrast** is measured for the named colors in both themes.
 - **What needs a person.** The tests run on Linux only. The user guide gets the steps to try with NVDA, VoiceOver and Orca, and for looking at the dark theme
   on Windows and macOS, and says which haven't been tried.

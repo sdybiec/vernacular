@@ -76,6 +76,7 @@ import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.ui.MoveToAction;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 
 /**
@@ -228,17 +229,29 @@ abstract class DocumentEditor<D extends WorkspaceDocument> extends EditorPart
 		});
 	}
 
+	/** Moves what is selected in the file's tree to a place chosen there, as dragging does. */
+	public MoveToAction getMoveToAction() {
+		return menu.getMoveToAction();
+	}
+
 	private void createTree(Composite parent) {
 		viewer = new TreeViewer(parent, SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 		ControlNames.set(viewer.getControl(), "Contents");
 		AdapterFactory labels = getDocument().getLabelAdapterFactory();
 		configure(viewer, labels);
 		viewer.addDoubleClickListener(event -> {
+			if (menu.getMoveToAction().isWaiting()) {
+				return;
+			}
 			Object element = ((IStructuredSelection) event.getSelection()).getFirstElement();
 			viewer.setExpandedState(element, !viewer.getExpandedState(element));
 		});
 		menu = new EditorContextMenu(getEditingDomain(), Initialization.fromAnnotations());
 		menu.setInteraction(getDocument().getInteraction());
+		MoveToAction moveTo = new MoveToAction(this::getEditingDomain,
+				text -> getEditorSite().getActionBars().getStatusLineManager().setMessage(text), this::revealMoved);
+		moveTo.addTo(viewer);
+		menu.setMoveToAction(moveTo);
 		configure(menu);
 		getSite().registerContextMenu(menu.hook(viewer), viewer);
 		int operations = DND.DROP_COPY | DND.DROP_MOVE | DND.DROP_LINK;
@@ -250,6 +263,15 @@ abstract class DocumentEditor<D extends WorkspaceDocument> extends EditorPart
 				// Reading the file again makes a new domain.
 				domain = getEditingDomain();
 				super.dragEnter(event);
+			}
+		});
+	}
+
+	private void revealMoved(List<?> objects) {
+		viewer.getControl().getDisplay().asyncExec(() -> {
+			if (!viewer.getControl().isDisposed()) {
+				selectReveal(new StructuredSelection(objects));
+				viewer.getControl().setFocus();
 			}
 		});
 	}

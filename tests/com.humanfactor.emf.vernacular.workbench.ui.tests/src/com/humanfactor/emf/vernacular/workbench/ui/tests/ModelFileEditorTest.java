@@ -37,6 +37,9 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.swt.widgets.MenuItem;
+import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Combo;
 import org.eclipse.swt.widgets.Composite;
@@ -287,6 +290,38 @@ class ModelFileEditorTest extends EditorTestCase {
 		List<String> texts = new ArrayList<>();
 		collect(viewer.getTree().getItems(), texts);
 		return texts;
+	}
+
+	/** Move To... of the model file's own tree does what dragging there does. */
+	@Test
+	void movesASettingWithoutDragging() {
+		page().activate(editor);
+		List<?> columns = tables("Book").getColumns();
+		Object first = columns.get(0);
+		Object second = columns.get(1);
+		editor.selectReveal(new StructuredSelection(first));
+		settle();
+		Tree tree = editor.getViewer().getTree();
+		choose(tree.getMenu(), "&Move To...");
+		editor.selectReveal(new StructuredSelection(second));
+		Event enter = new Event();
+		enter.keyCode = SWT.CR;
+		tree.notifyListeners(SWT.KeyDown, enter);
+		Menu choices = editor.getMoveToAction().getChoicesMenu();
+		choose(choices, java.util.Arrays.stream(choices.getItems()).map(MenuItem::getText)
+				.filter(text -> text.startsWith("Move After ")).findFirst().orElseThrow());
+		choices.setVisible(false); // as a click on an item does; an open menu takes the next test's clicks
+		settle();
+		assertEquals(List.of(second, first), List.of(columns.get(0), columns.get(1)));
+		assertEquals(List.of(first), editor.getViewer().getStructuredSelection().toList(), "what moved is selected");
+		document.getEditingDomain().getCommandStack().undo();
+		assertEquals(first, columns.get(0));
+	}
+
+	private static void choose(Menu menu, String text) {
+		menu.notifyListeners(SWT.Show, new Event());
+		java.util.Arrays.stream(menu.getItems()).filter(item -> item.getText().replaceAll("\t.*", "").equals(text))
+				.findFirst().orElseThrow().notifyListeners(SWT.Selection, new Event());
 	}
 
 	private static List<String> texts(TreeItem parent, int count) {
