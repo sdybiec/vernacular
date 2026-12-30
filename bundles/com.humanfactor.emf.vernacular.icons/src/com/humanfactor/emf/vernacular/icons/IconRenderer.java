@@ -166,7 +166,10 @@ final class IconRenderer {
 		}
 	}
 
-	/** Letters all as tall as each other's capitals, unless they are too wide for that, and centered by their capitals. */
+	/**
+	 * Letters centered by their capitals. Two are as tall as one is, and made narrower if they are too wide for that,
+	 * so that they fill the shape as one does.
+	 */
 	private void letters(FigureDesign design, double x, double y, double room, int color) {
 		FigureSet font = FigureSet.get(design.getFont().getLiteral());
 		List<Figure> letters = design.getText().codePoints().mapToObj(Character::toString).map(font::figure).toList();
@@ -174,9 +177,12 @@ final class IconRenderer {
 		double before = letters.stream().limit(letters.size() - 1).mapToDouble(Figure::advance).sum();
 		double width = before + last.x() + last.width() - first.x();
 		double capital = font.figure("H").height();
-		double scale = Math.min(room / capital, 1.15 * room / width);
-		out.append("<g transform=\"translate(").append(number(x - (first.x() + width / 2) * scale)).append(' ')
-				.append(number(y + capital / 2 * scale)).append(") scale(").append(precise(scale)).append(")\" fill=\"")
+		double tall = room / capital, wide = 1.15 * room / width;
+		// One letter keeps its proportions.
+		double down = letters.size() > 1 ? tall : Math.min(tall, wide), across = Math.min(down, wide);
+		out.append("<g transform=\"translate(").append(number(x - (first.x() + width / 2) * across)).append(' ')
+				.append(number(y + capital / 2 * down)).append(") scale(").append(precise(across))
+				.append(across == down ? "" : " " + precise(down)).append(")\" fill=\"")
 				.append(color(color)).append("\">");
 		double at = 0;
 		for (Figure letter : letters) {
