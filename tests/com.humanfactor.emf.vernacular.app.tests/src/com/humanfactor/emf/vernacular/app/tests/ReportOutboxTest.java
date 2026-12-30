@@ -222,6 +222,8 @@ class ReportOutboxTest {
 		assertTrue(taken.get(reference).contains("broke"));
 		assertFalse(isKept(reference));
 		assertEquals(State.SENT, changes.get(0).state());
+		outbox.exchange();
+		assertEquals(List.of("PUT"), asked, "no question so soon");
 	}
 
 	@Test

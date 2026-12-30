@@ -218,7 +218,8 @@ public final class ReportOutbox implements AutoCloseable {
 		if (!now.isBefore(nextQuestion)) {
 			nextQuestion = now.plus(BETWEEN_QUESTIONS);
 			for (Entry entry : getEntries()) {
-				if (entry.state() == State.SENT && now.isBefore(entry.since().plus(ASKED)) && !askAbout(entry)) {
+				if (entry.state() == State.SENT && !now.isBefore(entry.since().plus(BETWEEN_QUESTIONS))
+						&& now.isBefore(entry.since().plus(ASKED)) && !askAbout(entry)) {
 					nextQuestion = now.plus(BETWEEN_TRIES);
 					break;
 				}

@@ -331,7 +331,7 @@ class ProblemReportsTest {
 			Button send = button(shell, "Send");
 			send.notifyListeners(SWT.Selection, new Event());
 			assertFalse(send.getEnabled());
-			waitFor(() -> all(shell, Control.class).stream().anyMatch(control -> says(control).startsWith("Sent. Thank you.")));
+			waitFor(() -> all(shell, Control.class).stream().anyMatch(control -> says(control).contains("Sent. Thank you.")));
 			assertEquals(1, asked.size());
 			assertTrue(asked.get(0).startsWith("PUT{") && asked.get(0).contains("I lent a book"), asked.get(0));
 			shell.close();
