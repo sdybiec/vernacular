@@ -36,6 +36,7 @@ table.hookContextMenu(new EditorContextMenu(editingDomain, Initialization.fromAn
   broken by the columns sorted before. Empty cells come first, and numbers, dates and enumeration
   values sort by value. Anything else sorts by its text in the order of the user's language, which
   Java and the browser can each see a little differently, such as for a space between two words.
+- On the desktop, **Column** in the context menu sorts by the focused cell's column, moves it and changes its width, without a pointer.
 - `saveState` and `restoreState` keep the column widths, column order and sort order.
 - The table follows the model. With nothing selected, New Child adds to the list.
 

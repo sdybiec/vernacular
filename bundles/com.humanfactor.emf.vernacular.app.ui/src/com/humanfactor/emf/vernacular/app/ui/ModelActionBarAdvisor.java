@@ -24,8 +24,11 @@ import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.actions.ActionFactory;
 import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.actions.ActionFactory.IWorkbenchAction;
+import org.eclipse.ui.actions.RetargetAction;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
+
+import com.humanfactor.emf.vernacular.edit.ui.MoveToAction;
 
 /**
  * The application's menus and tool bar: File with the document's actions,
@@ -41,6 +44,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 	private IWorkbenchAction cut;
 	private IWorkbenchAction copy;
 	private IWorkbenchAction paste;
+	private RetargetAction moveTo;
 	private IWorkbenchAction delete;
 	private IWorkbenchAction selectAll;
 	private IWorkbenchAction about;
@@ -68,6 +72,9 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		cut = register(ActionFactory.CUT.create(window));
 		copy = register(ActionFactory.COPY.create(window));
 		paste = register(ActionFactory.PASTE.create(window));
+		moveTo = new RetargetAction(MoveToAction.ID, MoveToAction.TEXT);
+		window.getPartService().addPartListener(moveTo);
+		super.register(moveTo);
 		delete = register(ActionFactory.DELETE.create(window));
 		selectAll = register(ActionFactory.SELECT_ALL.create(window));
 		about = register(ActionFactory.ABOUT.create(window));
@@ -95,6 +102,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		edit.add(cut);
 		edit.add(copy);
 		edit.add(paste);
+		edit.add(moveTo);
 		edit.add(new Separator());
 		edit.add(delete);
 		edit.add(selectAll);

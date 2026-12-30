@@ -9,18 +9,24 @@
  */
 package com.humanfactor.emf.vernacular.app.ui.shared;
 
+import java.util.Arrays;
+import java.util.List;
+
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.layout.GridDataFactory;
+import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.viewers.ArrayContentProvider;
 import org.eclipse.jface.viewers.CellEditor;
 import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ComboBoxCellEditor;
 import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.jface.viewers.ITreeContentProvider;
+import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.TreeViewerColumn;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
@@ -69,7 +75,10 @@ public class ConflictDialog extends TitleAreaDialog {
 		setMessage("Changes another user committed, or merged from another branch, conflict with yours in "
 				+ documentName + ". Choose what to keep for each, then commit again.");
 
-		TreeViewer viewer = new TreeViewer(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
+		Composite body = new Composite(area, SWT.NONE);
+		GridDataFactory.fillDefaults().grab(true, true).applyTo(body);
+		GridLayoutFactory.swtDefaults().numColumns(2).applyTo(body);
+		TreeViewer viewer = new TreeViewer(body, SWT.BORDER | SWT.FULL_SELECTION | SWT.MULTI);
 		ControlNames.set(viewer.getTree(), "Conflicts");
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
@@ -132,7 +141,39 @@ public class ConflictDialog extends TitleAreaDialog {
 		});
 		viewer.setInput(choices.getRows());
 		viewer.expandAll();
+
+		Composite buttons = new Composite(body, SWT.NONE);
+		GridDataFactory.fillDefaults().align(SWT.FILL, SWT.BEGINNING).applyTo(buttons);
+		GridLayoutFactory.fillDefaults().applyTo(buttons);
+		button(buttons, viewer, "Keep &Mine", Resolution.KEEP_MINE);
+		button(buttons, viewer, "Keep &Theirs", Resolution.KEEP_THEIRS);
+		if (!choices.getRows().isEmpty()) {
+			viewer.setSelection(new StructuredSelection(choices.getRows().get(0)));
+		}
 		return area;
+	}
+
+	/** Chooses the same for every object selected, by itself or by one of its features. */
+	private void button(Composite parent, TreeViewer viewer, String text, Resolution resolution) {
+		Button button = new Button(parent, SWT.PUSH);
+		button.setText(text);
+		setButtonLayoutData(button);
+		GridDataFactory.fillDefaults().grab(true, false).applyTo(button);
+		button.addListener(SWT.Selection, event -> selected(viewer).forEach(row -> {
+			choices.choose(row.element(), resolution);
+			viewer.update(row, null);
+		}));
+		viewer.addSelectionChangedListener(event -> {
+			List<ConflictChoices.Row> rows = selected(viewer);
+			button.setEnabled(!rows.isEmpty()
+					&& (resolution == Resolution.KEEP_THEIRS || rows.stream().noneMatch(ConflictChoices.Row::deleted)));
+		});
+		button.setEnabled(false);
+	}
+
+	private static List<ConflictChoices.Row> selected(TreeViewer viewer) {
+		return Arrays.stream(viewer.getStructuredSelection().getPaths())
+				.map(path -> (ConflictChoices.Row) path.getFirstSegment()).distinct().toList();
 	}
 
 	private static TreeViewerColumn column(TreeViewer viewer, String title, int width,

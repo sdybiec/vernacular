@@ -165,6 +165,7 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 			}
 		};
 		getSite().registerContextMenu(pane.getMenuManager(), pane.getSelectionProvider());
+		pane.setStatus(text -> getEditorSite().getActionBars().getStatusLineManager().setMessage(text));
 		pane.setGlobalActionHandlers(getEditorSite().getActionBars());
 		getSite().setSelectionProvider(pane.getSelectionProvider());
 		document.addListener(documentListener);

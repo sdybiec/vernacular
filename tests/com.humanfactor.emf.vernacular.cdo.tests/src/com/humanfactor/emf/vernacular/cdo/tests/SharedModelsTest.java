@@ -18,6 +18,7 @@ import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictDialog;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.jface.dialogs.IDialogConstants;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Label;
@@ -590,6 +591,19 @@ class SharedModelsTest {
 				assertEquals(List.of("Object", "Mine", "Theirs", "Keep"),
 						Arrays.stream(tree.getColumns()).map(TreeColumn::getText).toList());
 				assertEquals(1, tree.getItemCount());
+				Button mine = findButton(dialog.getShell(), "Keep &Mine");
+				Button theirsKept = findButton(dialog.getShell(), "Keep &Theirs");
+				assertTrue(mine.isEnabled() && theirsKept.isEnabled(), "the first is selected");
+				theirsKept.notifyListeners(SWT.Selection, new Event());
+				assertEquals("Theirs", tree.getItem(0).getText(3));
+				assertEquals(Resolution.KEEP_THEIRS, choices.getChoice(choices.getRows().get(0).element()));
+				tree.setSelection(tree.getItem(0).getItem(0));
+				tree.notifyListeners(SWT.Selection, new Event());
+				mine.notifyListeners(SWT.Selection, new Event());
+				assertEquals("Mine", tree.getItem(0).getText(3), "a feature selects its object");
+				tree.deselectAll();
+				tree.notifyListeners(SWT.Selection, new Event());
+				assertFalse(mine.isEnabled() || theirsKept.isEnabled(), "nothing is selected");
 				assertEquals(Outcome.CANCEL, dialog.getOutcome(), "until a button is pressed");
 				dialog.close();
 			} finally {
@@ -685,6 +699,17 @@ class SharedModelsTest {
 		shared.getCommitAction().run();
 
 		assertEquals(Set.of(), layer().getOverlays(ann));
+	}
+
+	private static Button findButton(Composite composite, String text) {
+		for (Control child : composite.getChildren()) {
+			Button found = child instanceof Button button && text.equals(button.getText()) ? button
+					: child instanceof Composite inner ? findButton(inner, text) : null;
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
 	}
 
 	private static Tree findTree(Composite composite) {

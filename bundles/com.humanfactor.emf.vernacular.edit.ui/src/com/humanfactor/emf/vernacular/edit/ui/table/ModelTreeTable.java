@@ -248,7 +248,37 @@ public class ModelTreeTable {
 	 */
 	public MenuManager hookContextMenu(EditorContextMenu menu) {
 		menu.setEmptySelectionTarget(this::getRoot);
-		return menu.hook(viewer);
+		return ColumnMenu.addTo(menu.hook(viewer), viewer, new ColumnMenu.Headers() {
+			@Override
+			public String getText(int column) {
+				return treeColumns.get(column).getText();
+			}
+
+			@Override
+			public int[] getOrder() {
+				return viewer.getTree().getColumnOrder();
+			}
+
+			@Override
+			public void setOrder(int[] order) {
+				viewer.getTree().setColumnOrder(order);
+			}
+
+			@Override
+			public int getWidth(int column) {
+				return treeColumns.get(column).getWidth();
+			}
+
+			@Override
+			public void setWidth(int column, int width) {
+				treeColumns.get(column).setWidth(width);
+			}
+
+			@Override
+			public void sort(int column) {
+				sortBy(columns.get(column));
+			}
+		});
 	}
 
 	/**

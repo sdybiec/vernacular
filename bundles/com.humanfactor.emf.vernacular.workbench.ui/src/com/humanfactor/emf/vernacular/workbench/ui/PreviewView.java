@@ -624,6 +624,7 @@ public class PreviewView extends ViewPart {
 				showDiagram();
 			}
 		};
+		diagram.setStatus(text -> getViewSite().getActionBars().getStatusLineManager().setMessage(text));
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(diagram.getControl());
 		diagram.getSelectionProvider().addSelectionChangedListener(event -> {
 			if (event.getStructuredSelection().getFirstElement() instanceof EObject object) {

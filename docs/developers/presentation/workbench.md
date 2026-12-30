@@ -197,7 +197,7 @@ the application's documents instead.
 - **Delete** takes something off the diagram. With a node go the lines that can't be drawn without it. A diagram keeps at least one node.
 
 Each change can be undone, and the preview shows it at once. Moving a figure changes nothing in the file, since each user arranges
-their own diagram. **Arrange All** lays it out again. The palette works on the made-up objects.
+their own diagram. **Move Node...** in its menu does it with the arrow keys, and **Arrange All** lays it out again. The palette works on the made-up objects.
 
 If a setting has a mistake, the application can't show the diagram, so the view says what is wrong instead of drawing it. A diagram
 declared in the model's annotations is written to the file with the first change to it.
