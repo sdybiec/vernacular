@@ -15,8 +15,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.UnaryOperator;
 
@@ -28,23 +31,31 @@ import org.eclipse.core.runtime.IStatus;
  *
  * @param fingerprint says whether two errors are the same one: see {@link #fingerprint(IStatus)}
  * @param details     the message and stack trace of the first, which can hold values from the model
+ * @param exceptions  the exception and its causes, the innermost last; none if the error had no exception
  */
-public record Problem(String fingerprint, Instant first, Instant last, int count, String details) {
+public record Problem(String fingerprint, Instant first, Instant last, int count, String details, List<Thrown> exceptions) {
+
+	/** An exception's class and methods, without what it says. There is nothing private in it. */
+	public record Thrown(String type, List<String> methods) {
+	}
 
 	private static final int FRAMES = 5;
+	private static final int MOST_CAUSES = 20;
+	private static final int MOST_METHODS = 30;
+	private static final int LONGEST_NAME = 300;
 	/** A stack overflow's trace has over a thousand lines. */
 	private static final int MOST_LINES = 200;
 
 	static Problem of(IStatus status, Instant time) {
-		return new Problem(fingerprint(status), time, time, 1, details(status));
+		return new Problem(fingerprint(status), time, time, 1, details(status), exceptions(status));
 	}
 
 	Problem masked(UnaryOperator<String> mask) {
-		return new Problem(fingerprint, first, last, count, mask.apply(details));
+		return new Problem(fingerprint, first, last, count, mask.apply(details), exceptions);
 	}
 
 	Problem again(Instant time) {
-		return new Problem(fingerprint, first, time, count + 1, details);
+		return new Problem(fingerprint, first, time, count + 1, details, exceptions);
 	}
 
 	/**
@@ -96,19 +107,38 @@ public record Problem(String fingerprint, Instant first, Instant last, int count
 	}
 
 	private static Throwable innermost(Throwable exception) {
+		List<Throwable> causes = causes(exception);
+		return causes.isEmpty() ? null : causes.getLast();
+	}
+
+	/** An exception and its causes, the innermost last. Causes can go in a circle. */
+	private static List<Throwable> causes(Throwable exception) {
 		Map<Throwable, Boolean> seen = new IdentityHashMap<>();
+		List<Throwable> causes = new ArrayList<>();
 		Throwable current = exception;
 		while (current != null && seen.put(current, true) == null) {
+			causes.add(current);
 			Throwable next = current.getCause();
 			if (next == null && current instanceof CoreException core) {
 				next = core.getStatus() == null ? null : exception(core.getStatus());
 			}
-			if (next == null || seen.containsKey(next)) {
-				return current;
-			}
 			current = next;
 		}
-		return current;
+		return causes;
+	}
+
+	private static List<Thrown> exceptions(IStatus status) {
+		List<Throwable> causes = causes(exception(status));
+		return causes.subList(Math.max(0, causes.size() - MOST_CAUSES), causes.size()).stream()
+				.map(cause -> new Thrown(name(cause.getClass().getName()), Arrays.stream(cause.getStackTrace())
+						.limit(MOST_METHODS).map(frame -> name(frame.getClassName() + "." + frame.getMethodName())).toList()))
+				.toList();
+	}
+
+	/** Only with what Java's own names have, which other languages' may not keep to. */
+	private static String name(String name) {
+		String plain = withoutNumbers(name).replaceAll("[^\\p{L}\\p{N}_$./<>-]", "_");
+		return plain.length() > LONGEST_NAME ? plain.substring(0, LONGEST_NAME) : plain;
 	}
 
 	private static String details(IStatus status) {

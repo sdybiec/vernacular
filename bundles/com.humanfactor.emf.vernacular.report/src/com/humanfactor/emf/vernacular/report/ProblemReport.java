@@ -16,10 +16,12 @@ import java.security.SecureRandom;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.GZIPOutputStream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -132,14 +134,28 @@ public final class ProblemReport {
 	}
 
 	private final String reference;
+	/** The form of {@link #toJson()}, which a server has to know. */
+	private static final int FORM = 1;
+
 	private final String application;
+	private final String version;
 	private final ZonedDateTime time;
+	private List<Problem> problems = List.of();
 	private final List<Part> parts = new ArrayList<>();
 	private final List<Attached> attachments = new ArrayList<>();
 
-	/** @param application its name and version */
+	/** @param application its name */
 	public ProblemReport(String application, ZonedDateTime time) {
-		this.application = application;
+		this(application, null, time);
+	}
+
+	/**
+	 * @param application its name
+	 * @param version     of the application, or {@code null} if it isn't known
+	 */
+	public ProblemReport(String application, String version, ZonedDateTime time) {
+		this.application = Objects.requireNonNull(application, "application");
+		this.version = version;
 		this.time = time;
 		StringBuilder random = new StringBuilder();
 		for (int i = 0; i < 8; i++) {
@@ -226,6 +242,98 @@ public final class ProblemReport {
 		parts.removeIf(part -> part.id.equals(id));
 	}
 
+	/** Sets the errors that the part with errors tells of, for a server to group reports by. */
+	public void setProblems(List<Problem> problems) {
+		this.problems = List.copyOf(problems);
+	}
+
+	/**
+	 * The report and the files chosen, for a server. It has what the user was shown and nothing else. An error's class and
+	 * methods come once more by themselves, unless the user left out the errors or took this one out of the text.
+	 */
+	public byte[] toJson() throws IOException {
+		StringBuilder json = new StringBuilder("{\"form\":").append(FORM);
+		member(json, "reference", reference);
+		member(json, "application", application);
+		member(json, "version", version == null ? "0" : version);
+		member(json, "time", DateTimeFormatter.ISO_OFFSET_DATE_TIME.format(time));
+		json.append(",\"parts\":[");
+		String separator = "";
+		for (Part part : parts) {
+			if (part.included && !part.text.isBlank()) {
+				json.append(separator).append("{\"id\":");
+				quote(json, part.id);
+				member(json, "title", part.title);
+				member(json, "text", part.text.strip());
+				json.append('}');
+				separator = ",";
+			}
+		}
+		json.append("],\"errors\":[");
+		Part told = getPart(ERRORS);
+		separator = "";
+		for (Problem problem : problems) {
+			if (told != null && told.included && told.text.contains(problem.fingerprint())) {
+				json.append(separator).append("{\"fingerprint\":");
+				quote(json, problem.fingerprint());
+				json.append(",\"count\":").append(problem.count()).append(",\"exceptions\":[");
+				String comma = "";
+				for (Problem.Thrown thrown : problem.exceptions()) {
+					json.append(comma).append("{\"type\":");
+					quote(json, thrown.type());
+					json.append(",\"methods\":[");
+					for (int i = 0; i < thrown.methods().size(); i++) {
+						json.append(i == 0 ? "" : ",");
+						quote(json, thrown.methods().get(i));
+					}
+					json.append("]}");
+					comma = ",";
+				}
+				json.append("]}");
+				separator = ",";
+			}
+		}
+		json.append("],\"attached\":[");
+		separator = "";
+		for (Attached attached : attachments) {
+			if (attached.included) {
+				ByteArrayOutputStream packed = new ByteArrayOutputStream();
+				try (GZIPOutputStream zip = new GZIPOutputStream(packed)) {
+					zip.write(attached.attachment.write(attached.invented));
+				}
+				json.append(separator).append("{\"name\":");
+				quote(json, attached.attachment.getFileName());
+				member(json, "title", attached.attachment.getTitle());
+				json.append(",\"invented\":").append(attached.invented);
+				member(json, "content", Base64.getEncoder().encodeToString(packed.toByteArray()));
+				json.append('}');
+				separator = ",";
+			}
+		}
+		return json.append("]}").toString().getBytes(StandardCharsets.UTF_8);
+	}
+
+	private static void member(StringBuilder json, String name, String value) {
+		json.append(",\"").append(name).append("\":");
+		quote(json, value);
+	}
+
+	private static void quote(StringBuilder json, String text) {
+		json.append('"');
+		for (int i = 0; i < text.length(); i++) {
+			char c = text.charAt(i);
+			if (c == '"' || c == '\\') {
+				json.append('\\').append(c);
+			} else if (c < ' ' || c == 0x7f || Character.isSurrogate(c)) {
+				// A surrogate without its other half can't be written as UTF-8
+				json.append(String.format("\\u%04x", (int) c));
+			} else {
+				json.append(c);
+			}
+		}
+		json.append('"');
+	}
+
 	/** Lets a contributor add its parts. If it fails, the report says so. */
 	public void contribute(ReportContributor contributor) {
 		try {
@@ -239,7 +347,8 @@ public final class ProblemReport {
 	/** The report as it is passed on: the heading, and the parts included that have any text. */
 	public String toText() {
 		StringBuilder text = new StringBuilder();
-		text.append("Problem report ").append(reference).append('\n').append(application).append('\n')
+		text.append("Problem report ").append(reference).append('\n').append(application)
+				.append(version == null ? "" : " " + version).append('\n')
 				.append(TIME.format(time)).append('\n');
 		for (Part part : parts) {
 			if (part.included && !part.text.isBlank()) {

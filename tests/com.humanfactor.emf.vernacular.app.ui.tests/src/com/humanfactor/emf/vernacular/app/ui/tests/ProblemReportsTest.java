@@ -17,10 +17,14 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.lang.reflect.Proxy;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +46,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Event;
+import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
@@ -60,9 +65,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
-import com.humanfactor.emf.vernacular.report.ProblemReport;
-import com.humanfactor.emf.vernacular.report.ProblemReports;
-import com.humanfactor.emf.vernacular.report.ReportAttachment;
 import com.humanfactor.emf.vernacular.app.ui.ModelActionBarAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
@@ -71,8 +73,13 @@ import com.humanfactor.emf.vernacular.model.ClassPrivacy;
 import com.humanfactor.emf.vernacular.model.FeaturePrivacy;
 import com.humanfactor.emf.vernacular.model.VernacularFactory;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
+import com.humanfactor.emf.vernacular.report.ProblemReport;
+import com.humanfactor.emf.vernacular.report.ProblemReports;
+import com.humanfactor.emf.vernacular.report.ReportAttachment;
+import com.humanfactor.emf.vernacular.report.ReportOutbox;
 import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
+import com.sun.net.httpserver.HttpServer;
 
 @ExtendWith(NamedControls.class)
 class ProblemReportsTest {
@@ -291,6 +298,53 @@ class ProblemReportsTest {
 		} finally {
 			clipboard.dispose();
 		}
+	}
+
+	private static Button button(Shell shell, String text) {
+		return all(shell, Button.class).stream().filter(b -> b.getText().replace("&", "").equals(text)).findFirst().orElse(null);
+	}
+
+	@Test
+	void aReportIsSentOnlyToANamedServerAndByTheUser(@TempDir Path folder) throws Exception {
+		ProblemReports reports = advisor.getProblemReports();
+		Shell window = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
+		reports.open(window);
+		assertNull(button(reportShell(), "Send"));
+		reportShell().close();
+
+		List<String> asked = Collections.synchronizedList(new ArrayList<>());
+		HttpServer server = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+		server.createContext("/", exchange -> {
+			asked.add(exchange.getRequestMethod() + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+			exchange.sendResponseHeaders(201, -1);
+			exchange.close();
+		});
+		server.start();
+		try {
+			reports.setOutbox(new ReportOutbox(folder, java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/"),
+					Clock.systemUTC()));
+			reports.open(window);
+			Shell shell = reportShell();
+			assertNull(button(shell, "Reports Sent..."), "there are none");
+			all(shell, Text.class).get(0).setText("I lent a book");
+			assertEquals(List.of(), asked);
+			Button send = button(shell, "Send");
+			send.notifyListeners(SWT.Selection, new Event());
+			assertFalse(send.getEnabled());
+			waitFor(() -> all(shell, Control.class).stream().anyMatch(control -> says(control).startsWith("Sent. Thank you.")));
+			assertEquals(1, asked.size());
+			assertTrue(asked.get(0).startsWith("PUT{") && asked.get(0).contains("I lent a book"), asked.get(0));
+			shell.close();
+			reports.open(window);
+			assertTrue(button(reportShell(), "Send").getEnabled(), "another report");
+			assertTrue(button(reportShell(), "Reports Sent...").getEnabled());
+		} finally {
+			server.stop(0);
+		}
+	}
+
+	private static String says(Control control) {
+		return control instanceof Text text ? text.getText() : control instanceof Label label ? label.getText() : "";
 	}
 
 	@Test

@@ -43,7 +43,16 @@ can a front end that has no file dialogs.
 
 An error that is logged, such as an exception nobody caught, puts a line in the main window's status line. **Help > Report a Problem...** then
 shows a report: the session's errors, the last things done, what is open, and the exact versions. The user adds what happened, can change or leave out any part, and
-saves it as a text file or copies it. Nothing is sent.
+saves it as a text file or copies it. Nothing is sent, unless you name a server:
+
+```java
+reports.setServer(URI.create("https://example.org/reports/"));
+```
+
+The report then has a **Send** button too. What is sent is what the user sees, once they press it. It is tried again by itself while the server can't be
+reached, and **Reports Sent...** lists what waits, what was sent and what is fixed. Vernacular has no server of its own: the
+[design](../../problem-reports.md#the-exchange) describes what yours has to answer. It also needs a page `about` beside the reports that says who reads
+them and how long they are kept. Without a key in the application, anyone can send it something, so it has to set limits.
 
 What Vernacular gathers has no values from the model: an action is `Set Book.title`, without the title. Error messages can hold names, and the
 end of the error log too, so the user sees the report first, and the log is left out unless it is ticked. Mark what is about people [private](../presentation/behavior.md#private-features),
@@ -91,4 +100,4 @@ needs only the Eclipse workbench. Make a `ProblemReports` in your own workbench 
 after shutdown, show `getNotice()` where your users look, and call `open` from a command.
 
 An error that you show in a dialog without logging it isn't noticed: log it too. To have no reports at all, override
-`ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as sending.
+`ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as freezes.

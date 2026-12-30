@@ -66,9 +66,9 @@ Errors that code shows in a dialog but doesn't log aren't noticed. Each is a sma
 Masking finds a value only as the open model has it, in whole words. It misses one that was changed since, is in an older session's log or was
 written another way, and leaves single letters and numbers of up to three digits alone. It makes the preview shorter to check, and doesn't replace it.
 
-## Stage 3: Sending
+## Stage 3: Sending (built)
 
-A **Send** button beside Save and Copy, in applications that name a server. Without one there is no button.
+A **Send** button beside Save and Copy, in applications that name a server with `ProblemReports.setServer`. Without one there is no button.
 
 ```text
  application                         report server                     issue tracker
@@ -83,20 +83,43 @@ A **Send** button beside Save and Copy, in applications that name a server. With
 
 ### In the application (Vernacular)
 
-- **The outbox.** Send writes the report to a folder in the workspace, then tries. A report that can't be sent is tried again at the next start and
+- **The outbox** (`ReportOutbox`). Send writes the report to a folder in the workspace, then tries. A report that can't be sent is tried again at the next start and
   every few minutes, for 30 days, then only kept. The user can see what waits, and delete it.
 - **`PUT` with the reference in the address**, so a lost answer and a second try make one report.
-- **JSON, with a version number**: the heading, the parts as shown, and for each error its fingerprint, exception classes and methods *without*
+- **JSON, with a version number** (`ProblemReport.toJson`, described below): the heading, the parts as shown, and for each error its fingerprint, exception classes and methods *without*
   messages. The server makes issues from those only.
 - **No key.** Anything in a program that everybody has can be read out of it. The server treats every report as from a stranger.
-- **HTTPS only**, and no redirect to another host.
-- **What became of it.** The application can ask about references it sent, and say "The problem you reported is fixed in 1.4.2".
+- **HTTPS only**, and no redirect is followed.
+- **What became of it.** The application asks once a day, for 90 days, about each report it sent, and says "The problem you reported is fixed in 1.4.2" once,
+  unless that version or a later one is running.
+- **Who reads it.** The window links to the server's page `about`, which says who reads a report and how long it is kept.
+
+### The exchange
+
+`PUT /reports/<reference>` with
+
+```json
+{"form": 1, "reference": "P-261230-7KQ4XM2D", "application": "Librarian", "version": "1.4.1", "time": "2026-12-30T16:12:09-05:00",
+ "parts": [{"id": "whatHappened", "title": "What happened", "text": "..."}],
+ "errors": [{"fingerprint": "0a1b2c3d", "count": 2, "exceptions": [{"type": "java.lang.IllegalStateException", "methods": ["org.example.Desk.lend"]}]}],
+ "attached": [{"name": "copy.library", "title": "Copy of the library", "invented": true, "content": "<gzip, as Base64>"}]}
+```
+
+The innermost exception is the last. An error is only there if the part with the errors is included and still has its fingerprint.
+
+| Answer | Means | The outbox |
+|---|---|---|
+| `201`, `200` | Taken; was already there, and isn't changed | Is done |
+| `400`, `413`, `415`, `422`, with a `message` | It can never be taken | Keeps it, and shows the message |
+| Anything else, such as `429` and `503` | Not now | Waits for `Retry-After`, or five minutes |
+
+`GET /reports/<reference>` answers `{"state": "received"}`, `{"state": "fixed", "fixedIn": "1.4.2"}`, or `404`.
 
 ### The server (the application's own)
 
 Vernacular defines the exchange above and has no server of its own. A server that takes reports:
 
-- **Takes only what fits**: 2 MB, valid JSON of a known version, a well-formed reference. It never opens or runs what it gets.
+- **Takes only what fits**: so many megabytes, valid JSON of a known version, a well-formed reference. It never opens or runs what it gets.
 - **Limits strangers**: so many reports an hour from an address and a day in all, answered with `429` and `Retry-After`, which the outbox obeys.
   At most so many *new* issues a day; after that reports are only stored.
 - **Groups** by application and fingerprint. A report with several errors belongs to each group, and one with none is a group by itself.
