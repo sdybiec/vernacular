@@ -30,7 +30,6 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.common.command.Command;
 import org.eclipse.emf.edit.command.SetCommand;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.viewers.TextCellEditor;
 import com.humanfactor.emf.vernacular.edit.behavior.AssignCommand;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
@@ -72,6 +71,8 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.Presentation.Grouping;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
+import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ModelPropertySourceProvider.ModelPropertyDescriptor;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
@@ -92,7 +93,7 @@ final class Cells {
 	Cells(EditingDomain domain, AdapterFactory adapterFactory, Supplier<ValueEditors> editors) {
 		this.domain = domain;
 		this.adapterFactory = adapterFactory;
-		this.labels = new AdapterFactoryLabelProvider(adapterFactory);
+		this.labels = new ModelItemLabelProvider(adapterFactory);
 		this.editors = editors;
 	}
 
@@ -301,7 +302,7 @@ final class Cells {
 		}
 		if (column.isComputed() && column.computed().image() != null) {
 			Object image = row instanceof EObject object ? column.computed().image().apply(object) : null;
-			return image == null ? null : ExtendedImageRegistry.getInstance().getImage(image);
+			return ModelImages.image(image);
 		}
 		return value(column, row) instanceof EObject value ? labels.getImage(value) : null;
 	}

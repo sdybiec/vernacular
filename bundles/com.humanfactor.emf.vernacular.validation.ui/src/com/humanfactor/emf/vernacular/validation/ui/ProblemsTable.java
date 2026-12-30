@@ -53,6 +53,7 @@ import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 import com.humanfactor.emf.vernacular.validation.Labels;
 import com.humanfactor.emf.vernacular.validation.edit.ItemProviderLabels;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
@@ -253,7 +254,7 @@ public class ProblemsTable {
 		if (itemLabels != null) {
 			itemLabels.dispose();
 		}
-		itemLabels = adapterFactory == null ? null : new AdapterFactoryLabelProvider(adapterFactory);
+		itemLabels = adapterFactory == null ? null : new ModelItemLabelProvider(adapterFactory);
 		labels = adapterFactory == null ? Labels.DEFAULT : new ItemProviderLabels(adapterFactory);
 		refresh();
 	}

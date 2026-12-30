@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.validation.ui
 Bundle-ActivationPolicy: lazy
 Require-Bundle: com.humanfactor.emf.vernacular.validation.edit;bundle-version="[0.1.0,1.0.0)";visibility:=reexport,
+ com.humanfactor.emf.vernacular.edit.ui;bundle-version="[0.1.0,1.0.0)",
  org.eclipse.emf.edit.ui;bundle-version="[2.20.0,3.0.0)",
  org.eclipse.emf.common.ui;bundle-version="[2.20.0,3.0.0)",
  org.eclipse.jface;bundle-version="[3.30.0,4.0.0)";visibility:=reexport,

@@ -31,7 +31,6 @@ import org.eclipse.emf.ecore.util.FeatureMap;
 import org.eclipse.emf.ecore.util.FeatureMapUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.dialogs.TitleAreaDialog;
@@ -58,6 +57,7 @@ import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
 
 /**
  * Edits the values of a multi-valued feature: a list to arrange on the right,
@@ -267,7 +267,7 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 			@Override
 			public Image getImage(Object element) {
 				Object image = itemLabels.getImage(element);
-				return image == null ? null : ExtendedImageRegistry.getInstance().getImage(image);
+				return ModelImages.image(image);
 			}
 		};
 	}

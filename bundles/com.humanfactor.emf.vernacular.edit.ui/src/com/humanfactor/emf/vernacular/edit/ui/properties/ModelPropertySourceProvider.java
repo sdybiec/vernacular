@@ -134,7 +134,7 @@ public class ModelPropertySourceProvider extends AdapterFactoryContentProvider {
 
 		@Override
 		public ILabelProvider getLabelProvider() {
-			return formats(names(super.getLabelProvider()));
+			return formats(names(FeatureValuesDialog.labelProvider(itemPropertyDescriptor.getLabelProvider(object))));
 		}
 
 		/**
