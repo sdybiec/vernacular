@@ -69,6 +69,7 @@ public final class FileSettings {
 	final Map<EClass, List<ObjectAction>> actions = new HashMap<>();
 	final Map<EStructuralFeature, String> orders = new HashMap<>();
 	final Map<EStructuralFeature, String> readOnlyWhen = new HashMap<>();
+	final Map<EStructuralFeature, Boolean> privates = new HashMap<>();
 	final Map<EClass, Boolean> groupReferences = new HashMap<>();
 	final Map<EClass, Boolean> hideEmptyGroups = new HashMap<>();
 	final Map<EClass, List<NavigatorTab>> navigators = new HashMap<>();
@@ -181,6 +182,11 @@ public final class FileSettings {
 	/** The condition under which a feature can't be changed, as written, or {@code null}. */
 	public String getReadOnlyWhen(EStructuralFeature feature) {
 		return readOnlyWhen.get(feature);
+	}
+
+	/** Whether a feature is private, or {@code null} if the files do not say. */
+	public Boolean getPrivate(EStructuralFeature feature) {
+		return privates.get(feature);
 	}
 
 	/** How the navigator orders a reference's values, as written, or {@code null}. */

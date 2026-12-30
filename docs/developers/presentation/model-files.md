@@ -40,6 +40,7 @@ entry says only what its context decides, and entries share nothing but the clas
 | `tables` | How lists are shown | `columns`, `treeColumns` | |
 | `diagrams` | How objects are drawn | `diagrams` | |
 | `actions` | What users can do | `actions` | |
+| `privacy` | What is about someone | | [`private`](behavior.md#private-features) |
 | `preferences` | What users can set | | |
 
 A context can have a file of its own, since an application can load several.
@@ -180,7 +181,7 @@ the file, for review: nothing is renamed when a file loads.
 into a new or existing `.vernacular` file in a project you choose:
 - `label`, `tooltip`, `image`, `decorators`, `hidden`, `filters`, `actions`, `groupReferences`,
   `hideEmptyGroups`, `navigator`, `showRoot`, `columns`, `treeColumns`, `wizard`, `form`, `diagram`, `group`, `partition`, `order`,
-  `readOnlyWhen` and `editor` go into the file, as their typed
+  `readOnlyWhen`, `private` and `editor` go into the file, as their typed
   settings, with image paths rewritten to point at the same files from the new file;
 - `onDelete` and `dependsOn` move to the domain source, `http://www.humanfactor.com/vernacular/model`;
 - where the file already sets the same thing, the file's setting stays, and the annotation is

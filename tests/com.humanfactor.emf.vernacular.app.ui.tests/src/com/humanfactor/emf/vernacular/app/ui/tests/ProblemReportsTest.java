@@ -59,6 +59,11 @@ import com.humanfactor.emf.vernacular.app.ui.ModelActionBarAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.app.ui.ProblemReports;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.model.ClassPrivacy;
+import com.humanfactor.emf.vernacular.model.FeaturePrivacy;
+import com.humanfactor.emf.vernacular.model.VernacularFactory;
+import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
@@ -176,6 +181,48 @@ class ProblemReportsTest {
 		assertFalse(text.contains(SECRET), text);
 		ProblemReport.Part log = report.getPart(ProblemReport.LOG);
 		assertTrue(log == null || !log.isIncluded(), "the log can hold names");
+	}
+
+	@Test
+	void privateValuesAreMaskedEvenOnceTheModelIsClosed() {
+		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
+		file.setPackageURI(m.ePackage.getNsURI());
+		ClassPrivacy entry = VernacularFactory.eINSTANCE.createClassPrivacy();
+		entry.setName("Library");
+		FeaturePrivacy name = VernacularFactory.eINSTANCE.createFeaturePrivacy();
+		name.setName("name");
+		entry.getFeatures().add(name);
+		file.getPrivacy().add(entry);
+		VernacularFiles.register(m.ePackage, file);
+		try {
+			document.createNew(URI.createFileURI(folder.resolve("a.library").toString()));
+			EditingDomain domain = document.getEditingDomain();
+			domain.getCommandStack().execute(SetCommand.create(domain, document.getRoot(), m.libraryName, SECRET));
+			ProblemReports reports = advisor.getProblemReports();
+			reports.addContributor(report -> report.put("loans", "Loans", SECRET + " has three", true));
+			logError("Can't open " + SECRET);
+			ProblemReport report = reports.createReport();
+			assertTrue(report.toText().contains("Can't open [Library.name]"), report.toText());
+			assertEquals("[Library.name] has three", report.getPart("loans").getText());
+			ProblemReport.Part log = report.getPart(ProblemReport.LOG);
+			assertTrue(log == null || !log.getText().contains(SECRET));
+
+			document.close();
+			assertTrue(reports.createReport().getPart(ProblemReport.ERRORS).getText().contains("Can't open [Library.name]"));
+		} finally {
+			VernacularFiles.unregister(m.ePackage);
+		}
+	}
+
+	@Test
+	void theNoticeWaitsWhileItIsHeldBack() {
+		ProblemReports reports = advisor.getProblemReports();
+		reports.setHeldBack(true);
+		logError("While timing");
+		assertNull(reports.getNotice());
+		assertEquals(1, reports.getProblems().size());
+		reports.setHeldBack(false);
+		assertEquals(ProblemReports.NOTICE, reports.getNotice());
 	}
 
 	@Test

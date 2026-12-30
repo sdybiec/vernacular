@@ -381,6 +381,7 @@ export class FileSettings {
   /** @internal */ readonly actions = new Map<EClass, SetValuesAction[]>();
   /** @internal */ readonly orders = new Map<EStructuralFeature, string>();
   /** @internal */ readonly readOnlyWhen = new Map<EStructuralFeature, string>();
+  /** @internal */ readonly privates = new Map<EStructuralFeature, boolean>();
   /** @internal */ readonly groupReferences = new Map<EClass, boolean>();
   /** @internal */ readonly hideEmptyGroups = new Map<EClass, boolean>();
   /** @internal */ readonly navigators = new Map<EClass, NavigatorTabSettings[]>();
@@ -488,6 +489,11 @@ export class FileSettings {
 
   readOnlyWhenOf(feature: EStructuralFeature): string | null {
     return this.readOnlyWhen.get(feature) ?? null;
+  }
+
+  /** Whether a feature is private, or null if the files don't say. */
+  isPrivate(feature: EStructuralFeature): boolean | null {
+    return this.privates.get(feature) ?? null;
   }
 
   groupsReferences(eClass: EClass): boolean | null {
@@ -737,6 +743,11 @@ class FileChecker {
       if (actions.length > 0) {
         this.#checkActions(actions, eClass);
       }
+    });
+    this.#classEntries(model, "privacy", (entry, eClass) => {
+      // Naming a feature here is enough to make it private.
+      this.#featureEntries(entry, "privacy", eClass, (featureEntry, feature) =>
+        this.#setting((result) => result.privates.set(feature, featureEntry.eGet("private") !== false)));
     });
     const enumNames = new Set<string>();
     for (const entry of list(model, "enums")) {

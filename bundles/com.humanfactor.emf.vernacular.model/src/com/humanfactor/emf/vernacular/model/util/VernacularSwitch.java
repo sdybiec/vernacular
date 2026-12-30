@@ -168,6 +168,20 @@ public class VernacularSwitch<T> extends Switch<T> {
 				if (result == null) result = defaultCase(theEObject);
 				return result;
 			}
+			case VernacularPackage.CLASS_PRIVACY: {
+				ClassPrivacy classPrivacy = (ClassPrivacy)theEObject;
+				T result = caseClassPrivacy(classPrivacy);
+				if (result == null) result = caseClassEntry(classPrivacy);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
+			case VernacularPackage.FEATURE_PRIVACY: {
+				FeaturePrivacy featurePrivacy = (FeaturePrivacy)theEObject;
+				T result = caseFeaturePrivacy(featurePrivacy);
+				if (result == null) result = caseFeatureEntry(featurePrivacy);
+				if (result == null) result = defaultCase(theEObject);
+				return result;
+			}
 			case VernacularPackage.DECORATOR_SETTINGS: {
 				DecoratorSettings decoratorSettings = (DecoratorSettings)theEObject;
 				T result = caseDecoratorSettings(decoratorSettings);
@@ -558,6 +572,36 @@ public class VernacularSwitch<T> extends Switch<T> {
 	 * @generated
 	 */
 	public T caseClassActions(ClassActions object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Class Privacy</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Class Privacy</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseClassPrivacy(ClassPrivacy object) {
+		return null;
+	}
+
+	/**
+	 * Returns the result of interpreting the object as an instance of '<em>Feature Privacy</em>'.
+	 * <!-- begin-user-doc -->
+	 * This implementation returns null;
+	 * returning a non-null result will terminate the switch.
+	 * <!-- end-user-doc -->
+	 * @param object the target of the switch.
+	 * @return the result of interpreting the object as an instance of '<em>Feature Privacy</em>'.
+	 * @see #doSwitch(org.eclipse.emf.ecore.EObject) doSwitch(EObject)
+	 * @generated
+	 */
+	public T caseFeaturePrivacy(FeaturePrivacy object) {
 		return null;
 	}
 

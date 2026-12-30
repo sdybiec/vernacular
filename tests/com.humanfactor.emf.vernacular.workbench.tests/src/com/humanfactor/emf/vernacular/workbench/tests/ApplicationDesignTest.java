@@ -234,11 +234,11 @@ class ApplicationDesignTest {
 
 	@Test
 	void customizesAndResetsAClassAsUndoableCommands() {
-		assertEquals(List.of("Icons", "Navigation", "Forms", "Tables", "Diagrams", "Actions"), offered(type("Item")));
+		assertEquals(List.of("Icons", "Navigation", "Forms", "Tables", "Diagrams", "Actions", "Privacy"), offered(type("Item")));
 		run("Forms", type("Item"));
 		assertEquals("Item", file.getForms().get(0).getName());
 		assertEquals("Language, Forms", type("Item").getContexts());
-		assertEquals(List.of("Icons", "Navigation", "Tables", "Diagrams", "Actions"), offered(type("Item")));
+		assertEquals(List.of("Icons", "Navigation", "Tables", "Diagrams", "Actions", "Privacy"), offered(type("Item")));
 
 		run("Reset to Default", type("Item"));
 		assertTrue(file.getForms().isEmpty() && file.getLanguage().isEmpty());
@@ -254,10 +254,10 @@ class ApplicationDesignTest {
 
 	@Test
 	void customizingAFeatureCustomizesItsClassAndResettingItLeavesNothingEmpty() {
-		assertEquals(List.of("Language", "Navigation", "Forms"), offered(feature("Book", "isbn")));
+		assertEquals(List.of("Language", "Navigation", "Forms", "Privacy"), offered(feature("Book", "isbn")));
 		EReference related = (EReference) feature("Book", "related").getElement();
 		related.setContainment(true);
-		assertEquals(List.of("Language", "Icons", "Navigation", "Forms"), offered(feature("Book", "related")),
+		assertEquals(List.of("Language", "Icons", "Navigation", "Forms", "Privacy"), offered(feature("Book", "related")),
 				"its group node has an icon");
 		related.setContainment(false);
 		run("Forms", feature("Book", "isbn"));

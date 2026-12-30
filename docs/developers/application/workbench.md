@@ -46,7 +46,9 @@ shows a report: the session's errors, the last things done, what is open, and th
 saves it as a text file or copies it. Nothing is sent.
 
 What Vernacular gathers has no values from the model: an action is `Set Book.title`, without the title. Error messages can hold names, and the
-end of the error log too, so the user sees the report first, and the log is left out unless it is ticked.
+end of the error log too, so the user sees the report first, and the log is left out unless it is ticked. Mark what is about people [private](../presentation/behavior.md#private-features),
+and the values the open model has for it are masked in both, and in your own parts: `[Person.lastName]`. That makes the report quicker to
+check, and doesn't replace checking it: a name typed another way stays in.
 
 Add your application's own parts, or take some out, once the workbench has started:
 
@@ -57,6 +59,9 @@ reports.getRecentActions().add("Scanned a card"); // not whose
 ```
 
 Pass `false` for a part that can be private, so that it is left out at first. A contributor that throws doesn't stop the report.
+
+While users mustn't be distracted, such as while something is being timed, call `reports.setHeldBack(true)`: the status line stays as it is,
+and shows the note after `setHeldBack(false)`.
 
 An error that you show in a dialog without logging it isn't noticed: log it too. To have no reports at all, override
 `ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as sending.

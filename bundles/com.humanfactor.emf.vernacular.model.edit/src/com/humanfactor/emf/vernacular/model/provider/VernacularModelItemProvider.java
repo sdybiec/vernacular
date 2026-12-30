@@ -140,6 +140,7 @@ public class VernacularModelItemProvider
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__TABLES);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__DIAGRAMS);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__ACTIONS);
+			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PRIVACY);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PREFERENCES);
 			childrenFeatures.add(VernacularPackage.Literals.VERNACULAR_MODEL__PALETTE);
 		}
@@ -209,6 +210,7 @@ public class VernacularModelItemProvider
 			case VernacularPackage.VERNACULAR_MODEL__TABLES:
 			case VernacularPackage.VERNACULAR_MODEL__DIAGRAMS:
 			case VernacularPackage.VERNACULAR_MODEL__ACTIONS:
+			case VernacularPackage.VERNACULAR_MODEL__PRIVACY:
 			case VernacularPackage.VERNACULAR_MODEL__PREFERENCES:
 			case VernacularPackage.VERNACULAR_MODEL__PALETTE:
 				fireNotifyChanged(new ViewerNotification(notification, notification.getNotifier(), true, false));
@@ -267,6 +269,11 @@ public class VernacularModelItemProvider
 			(createChildParameter
 				(VernacularPackage.Literals.VERNACULAR_MODEL__ACTIONS,
 				 VernacularFactory.eINSTANCE.createClassActions()));
+
+		newChildDescriptors.add
+			(createChildParameter
+				(VernacularPackage.Literals.VERNACULAR_MODEL__PRIVACY,
+				 VernacularFactory.eINSTANCE.createClassPrivacy()));
 
 		newChildDescriptors.add
 			(createChildParameter

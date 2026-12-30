@@ -333,13 +333,13 @@ class AthenaeumTest {
 		set(borrower, PeoplePackage.Literals.PERSON__LAST_NAME, "Zebediah");
 		Shell window = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
 		assertFalse(says(window, ProblemReports.NOTICE));
-		ILog.of(getClass()).error("An error the test makes", new IllegalStateException("Expected by the test"));
+		ILog.of(getClass()).error("An error the test makes for Zebediah", new IllegalStateException("Expected by the test"));
 		settle();
 		assertTrue(says(window, ProblemReports.NOTICE), "the status line says so");
 
 		ProblemReports reports = ModelWorkbenchAdvisor.getRunning().getProblemReports();
 		String text = reports.createReport().toText();
-		assertTrue(text.contains("An error the test makes"), text);
+		assertTrue(text.contains("An error the test makes for [Person.lastName]"), text);
 		assertTrue(text.contains("Set Borrower.lastName"), text);
 		assertFalse(text.contains("Zebediah"), text);
 

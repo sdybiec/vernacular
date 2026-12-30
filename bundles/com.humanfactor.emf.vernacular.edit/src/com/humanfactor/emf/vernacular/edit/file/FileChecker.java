@@ -140,6 +140,10 @@ final class FileChecker {
 				checkActions(entry.getActions(), eClass);
 			}
 		});
+		classes("privacy", model.getPrivacy(), (entry, eClass) -> features("privacy", entry.getFeatures(), eClass,
+				// Naming a feature here is enough to make it private.
+				(featureEntry, feature) -> setting(() -> result.privates.put(feature,
+						!Boolean.FALSE.equals(featureEntry.getPrivate())))));
 		Set<String> enumNames = new HashSet<>();
 		for (EnumLanguage entry : model.getEnums()) {
 			String name = entry.getName();

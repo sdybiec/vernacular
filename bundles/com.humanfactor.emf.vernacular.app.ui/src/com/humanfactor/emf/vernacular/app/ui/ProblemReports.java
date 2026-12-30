@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
@@ -26,6 +27,7 @@ import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.IExecutionListener;
 import org.eclipse.core.commands.NotHandledException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.ILogListener;
 import org.eclipse.core.runtime.IProduct;
 import org.eclipse.core.runtime.Platform;
@@ -44,7 +46,9 @@ import org.eclipse.ui.commands.ICommandService;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 
+import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.report.PrivateValues;
 import com.humanfactor.emf.vernacular.app.report.Problem;
 import com.humanfactor.emf.vernacular.app.report.ProblemLog;
 import com.humanfactor.emf.vernacular.app.report.ProblemReport;
@@ -65,6 +69,9 @@ public final class ProblemReports {
 	/** What the status line says after an error. */
 	public static final String NOTICE = "Something went wrong. To report it, choose Help > Report a Problem.";
 
+	/** The parts gathered here without a value from the model, and what the user writes. */
+	private static final Set<String> WITHOUT_VALUES = Set.of(ProblemReport.WHAT_HAPPENED, ProblemReport.ACTIONS,
+			ProblemReport.STATE, ProblemReport.SYSTEM, ProblemReport.BUNDLES);
 	private static final int LOG_BYTES = 60_000;
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
@@ -75,6 +82,7 @@ public final class ProblemReports {
 	private final List<ReportContributor> contributors = new CopyOnWriteArrayList<>();
 	private final List<Runnable> noticeListeners = new CopyOnWriteArrayList<>();
 	private volatile String notice;
+	private volatile boolean heldBack;
 	private Display display;
 	private ICommandService commandService;
 	private ReportDialog dialog;
@@ -87,6 +95,20 @@ public final class ProblemReports {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			// The error is in the log whatever happens here.
+		}
+	};
+
+	/** Once the model is closed, nothing says what was private in it. */
+	private final DocumentListener closing = new DocumentListener() {
+		@Override
+		public void closing(ModelDocument closed) {
+			if (!problems.getProblems().isEmpty()) {
+				try {
+					problems.mask(privateValues());
+				} catch (RuntimeException e) {
+					ILog.of(ProblemReports.class).warn("Private values couldn't be masked", e);
+				}
+			}
 		}
 	};
 
@@ -123,6 +145,7 @@ public final class ProblemReports {
 		display = shownOn;
 		Platform.addLogListener(log);
 		actions.watch(document);
+		document.addListener(closing);
 	}
 
 	/** Starts noting the workbench's commands, once it has its services. */
@@ -136,6 +159,7 @@ public final class ProblemReports {
 	void stop() {
 		Platform.removeLogListener(log);
 		actions.unwatch(document);
+		document.removeListener(closing);
 		if (commandService != null) {
 			commandService.removeExecutionListener(commands);
 			commandService = null;
@@ -163,11 +187,28 @@ public final class ProblemReports {
 
 	/** What the status line should say about errors the user hasn't looked at, or {@code null}. */
 	public String getNotice() {
-		return notice;
+		return heldBack ? null : notice;
+	}
+
+	/**
+	 * Holds back the status line's note while the user mustn't be distracted,
+	 * such as while something is being timed. Errors are still noticed, and the
+	 * note shows once this is called with {@code false}. The Help menu's
+	 * command works all along. Can be called on any thread.
+	 */
+	public void setHeldBack(boolean heldBack) {
+		if (this.heldBack != heldBack) {
+			this.heldBack = heldBack;
+			noticeChanged();
+		}
 	}
 
 	private void setNotice(String text) {
 		notice = text;
+		noticeChanged();
+	}
+
+	private void noticeChanged() {
 		Display shownOn = display;
 		if (shownOn != null && !shownOn.isDisposed()) {
 			shownOn.asyncExec(() -> noticeListeners.forEach(Runnable::run));
@@ -195,7 +236,30 @@ public final class ProblemReports {
 		contributors.forEach(report::contribute);
 		// Last, since it is the longest.
 		report.contribute(ProblemReports::errorLog);
+		mask(report);
 		return report;
+	}
+
+	/** Masks private values wherever a part can hold any. If that fails, those parts are left out at first. */
+	private void mask(ProblemReport report) {
+		List<ProblemReport.Part> parts = report.getParts().stream()
+				.filter(part -> !WITHOUT_VALUES.contains(part.getId())).toList();
+		try {
+			PrivateValues values = privateValues();
+			parts.forEach(part -> part.setText(values.mask(part.getText())));
+		} catch (RuntimeException | LinkageError e) {
+			parts.forEach(part -> part.setIncluded(false));
+			report.put("unmasked", "Private values", "They couldn't be masked, so the parts that can hold them were left out at first: "
+					+ e.getClass().getName(), true);
+		}
+	}
+
+	/** The open model's private values. */
+	private PrivateValues privateValues() {
+		if (!document.isOpen()) {
+			return PrivateValues.NONE;
+		}
+		return PrivateValues.of(List.of(document.getRoot()), document.getPresentation());
 	}
 
 	/** Shows a report on the session so far, in a window that doesn't block the others. */

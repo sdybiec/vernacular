@@ -137,6 +137,24 @@ public interface VernacularFactory extends EFactory {
 	ClassActions createClassActions();
 
 	/**
+	 * Returns a new object of class '<em>Class Privacy</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Class Privacy</em>'.
+	 * @generated
+	 */
+	ClassPrivacy createClassPrivacy();
+
+	/**
+	 * Returns a new object of class '<em>Feature Privacy</em>'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return a new object of class '<em>Feature Privacy</em>'.
+	 * @generated
+	 */
+	FeaturePrivacy createFeaturePrivacy();
+
+	/**
 	 * Returns a new object of class '<em>Decorator Settings</em>'.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->

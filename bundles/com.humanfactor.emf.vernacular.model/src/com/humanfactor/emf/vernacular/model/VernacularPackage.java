@@ -169,13 +169,22 @@ public interface VernacularPackage extends EPackage {
 	int VERNACULAR_MODEL__ACTIONS = 9;
 
 	/**
+	 * The feature id for the '<em><b>Privacy</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int VERNACULAR_MODEL__PRIVACY = 10;
+
+	/**
 	 * The feature id for the '<em><b>Preferences</b></em>' containment reference list.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL__PREFERENCES = 10;
+	int VERNACULAR_MODEL__PREFERENCES = 11;
 
 	/**
 	 * The feature id for the '<em><b>Palette</b></em>' containment reference.
@@ -184,7 +193,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL__PALETTE = 11;
+	int VERNACULAR_MODEL__PALETTE = 12;
 
 	/**
 	 * The number of structural features of the '<em>Model</em>' class.
@@ -193,7 +202,7 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 * @ordered
 	 */
-	int VERNACULAR_MODEL_FEATURE_COUNT = 12;
+	int VERNACULAR_MODEL_FEATURE_COUNT = 13;
 
 	/**
 	 * The number of operations of the '<em>Model</em>' class.
@@ -1127,6 +1136,116 @@ public interface VernacularPackage extends EPackage {
 	int CLASS_ACTIONS_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
 
 	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassPrivacyImpl <em>Class Privacy</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.ClassPrivacyImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassPrivacy()
+	 * @generated
+	 */
+	int CLASS_PRIVACY = 14;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_PRIVACY__NAME = CLASS_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_PRIVACY__TARGET = CLASS_ENTRY__TARGET;
+
+	/**
+	 * The feature id for the '<em><b>Features</b></em>' containment reference list.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_PRIVACY__FEATURES = CLASS_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Class Privacy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_PRIVACY_FEATURE_COUNT = CLASS_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Class Privacy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int CLASS_PRIVACY_OPERATION_COUNT = CLASS_ENTRY_OPERATION_COUNT + 0;
+
+	/**
+	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.FeaturePrivacyImpl <em>Feature Privacy</em>}' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @see com.humanfactor.emf.vernacular.model.impl.FeaturePrivacyImpl
+	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeaturePrivacy()
+	 * @generated
+	 */
+	int FEATURE_PRIVACY = 15;
+
+	/**
+	 * The feature id for the '<em><b>Name</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_PRIVACY__NAME = FEATURE_ENTRY__NAME;
+
+	/**
+	 * The feature id for the '<em><b>Target</b></em>' reference.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_PRIVACY__TARGET = FEATURE_ENTRY__TARGET;
+
+	/**
+	 * The feature id for the '<em><b>Private</b></em>' attribute.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_PRIVACY__PRIVATE = FEATURE_ENTRY_FEATURE_COUNT + 0;
+
+	/**
+	 * The number of structural features of the '<em>Feature Privacy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_PRIVACY_FEATURE_COUNT = FEATURE_ENTRY_FEATURE_COUNT + 1;
+
+	/**
+	 * The number of operations of the '<em>Feature Privacy</em>' class.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 * @ordered
+	 */
+	int FEATURE_PRIVACY_OPERATION_COUNT = FEATURE_ENTRY_OPERATION_COUNT + 0;
+
+	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1134,7 +1253,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDecoratorSettings()
 	 * @generated
 	 */
-	int DECORATOR_SETTINGS = 14;
+	int DECORATOR_SETTINGS = 16;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -1207,7 +1326,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getActionSettings()
 	 * @generated
 	 */
-	int ACTION_SETTINGS = 15;
+	int ACTION_SETTINGS = 17;
 
 	/**
 	 * The feature id for the '<em><b>Id</b></em>' attribute.
@@ -1289,7 +1408,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFilterSettings()
 	 * @generated
 	 */
-	int FILTER_SETTINGS = 16;
+	int FILTER_SETTINGS = 18;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -1344,7 +1463,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNavigatorTab()
 	 * @generated
 	 */
-	int NAVIGATOR_TAB = 17;
+	int NAVIGATOR_TAB = 19;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -1399,7 +1518,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getColumn()
 	 * @generated
 	 */
-	int COLUMN = 18;
+	int COLUMN = 20;
 
 	/**
 	 * The feature id for the '<em><b>Width</b></em>' attribute.
@@ -1445,7 +1564,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLabelColumn()
 	 * @generated
 	 */
-	int LABEL_COLUMN = 19;
+	int LABEL_COLUMN = 21;
 
 	/**
 	 * The feature id for the '<em><b>Width</b></em>' attribute.
@@ -1491,7 +1610,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeatureColumn()
 	 * @generated
 	 */
-	int FEATURE_COLUMN = 20;
+	int FEATURE_COLUMN = 22;
 
 	/**
 	 * The feature id for the '<em><b>Width</b></em>' attribute.
@@ -1555,7 +1674,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getWizardPage()
 	 * @generated
 	 */
-	int WIZARD_PAGE = 21;
+	int WIZARD_PAGE = 23;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -1628,7 +1747,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getSection()
 	 * @generated
 	 */
-	int SECTION = 22;
+	int SECTION = 24;
 
 	/**
 	 * The feature id for the '<em><b>Title</b></em>' attribute.
@@ -1692,7 +1811,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getField()
 	 * @generated
 	 */
-	int FIELD = 23;
+	int FIELD = 25;
 
 	/**
 	 * The feature id for the '<em><b>Feature</b></em>' attribute.
@@ -1783,7 +1902,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getGrouping()
 	 * @generated
 	 */
-	int GROUPING = 24;
+	int GROUPING = 26;
 
 	/**
 	 * The feature id for the '<em><b>Grouped</b></em>' attribute.
@@ -1829,7 +1948,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPartitioning()
 	 * @generated
 	 */
-	int PARTITIONING = 25;
+	int PARTITIONING = 27;
 
 	/**
 	 * The number of structural features of the '<em>Partitioning</em>' class.
@@ -1857,7 +1976,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNoPartitions()
 	 * @generated
 	 */
-	int NO_PARTITIONS = 26;
+	int NO_PARTITIONS = 28;
 
 	/**
 	 * The number of structural features of the '<em>No Partitions</em>' class.
@@ -1885,7 +2004,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFixedSizePartitions()
 	 * @generated
 	 */
-	int FIXED_SIZE_PARTITIONS = 27;
+	int FIXED_SIZE_PARTITIONS = 29;
 
 	/**
 	 * The feature id for the '<em><b>Size</b></em>' attribute.
@@ -1922,7 +2041,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassifiedPartitions()
 	 * @generated
 	 */
-	int CLASSIFIED_PARTITIONS = 28;
+	int CLASSIFIED_PARTITIONS = 30;
 
 	/**
 	 * The feature id for the '<em><b>Classifier</b></em>' attribute.
@@ -1960,7 +2079,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEnumLanguage()
 	 * @generated
 	 */
-	int ENUM_LANGUAGE = 29;
+	int ENUM_LANGUAGE = 31;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -2015,7 +2134,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLiteralLanguage()
 	 * @generated
 	 */
-	int LITERAL_LANGUAGE = 30;
+	int LITERAL_LANGUAGE = 32;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -2079,7 +2198,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceSettings()
 	 * @generated
 	 */
-	int PREFERENCE_SETTINGS = 31;
+	int PREFERENCE_SETTINGS = 33;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -2161,7 +2280,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramSettings()
 	 * @generated
 	 */
-	int DIAGRAM_SETTINGS = 32;
+	int DIAGRAM_SETTINGS = 34;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -2225,7 +2344,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeSettings()
 	 * @generated
 	 */
-	int NODE_SETTINGS = 33;
+	int NODE_SETTINGS = 35;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -2397,7 +2516,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getEdgeSettings()
 	 * @generated
 	 */
-	int EDGE_SETTINGS = 34;
+	int EDGE_SETTINGS = 36;
 
 	/**
 	 * The feature id for the '<em><b>Source</b></em>' attribute.
@@ -2551,7 +2670,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getStyleSettings()
 	 * @generated
 	 */
-	int STYLE_SETTINGS = 35;
+	int STYLE_SETTINGS = 37;
 
 	/**
 	 * The feature id for the '<em><b>Condition</b></em>' attribute.
@@ -2651,7 +2770,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPalette()
 	 * @generated
 	 */
-	int PALETTE = 36;
+	int PALETTE = 38;
 
 	/**
 	 * The feature id for the '<em><b>Colors</b></em>' containment reference list.
@@ -2688,7 +2807,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPaletteColor()
 	 * @generated
 	 */
-	int PALETTE_COLOR = 37;
+	int PALETTE_COLOR = 39;
 
 	/**
 	 * The feature id for the '<em><b>Name</b></em>' attribute.
@@ -2734,7 +2853,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconDesign()
 	 * @generated
 	 */
-	int ICON_DESIGN = 38;
+	int ICON_DESIGN = 40;
 
 	/**
 	 * The feature id for the '<em><b>Generated</b></em>' attribute.
@@ -2816,7 +2935,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLibraryIcon()
 	 * @generated
 	 */
-	int LIBRARY_ICON = 39;
+	int LIBRARY_ICON = 41;
 
 	/**
 	 * The feature id for the '<em><b>Path</b></em>' attribute.
@@ -2871,7 +2990,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getShapeDesign()
 	 * @generated
 	 */
-	int SHAPE_DESIGN = 40;
+	int SHAPE_DESIGN = 42;
 
 	/**
 	 * The feature id for the '<em><b>Kind</b></em>' attribute.
@@ -2962,7 +3081,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureDesign()
 	 * @generated
 	 */
-	int FIGURE_DESIGN = 41;
+	int FIGURE_DESIGN = 43;
 
 	/**
 	 * The feature id for the '<em><b>Text</b></em>' attribute.
@@ -3053,7 +3172,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getBadgeDesign()
 	 * @generated
 	 */
-	int BADGE_DESIGN = 42;
+	int BADGE_DESIGN = 44;
 
 	/**
 	 * The feature id for the '<em><b>Corner</b></em>' attribute.
@@ -3108,7 +3227,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getCorner()
 	 * @generated
 	 */
-	int CORNER = 43;
+	int CORNER = 45;
 
 
 	/**
@@ -3119,7 +3238,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getColumnAlignment()
 	 * @generated
 	 */
-	int COLUMN_ALIGNMENT = 44;
+	int COLUMN_ALIGNMENT = 46;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.PreferenceKind <em>Preference Kind</em>}' enum.
@@ -3129,7 +3248,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getPreferenceKind()
 	 * @generated
 	 */
-	int PREFERENCE_KIND = 45;
+	int PREFERENCE_KIND = 47;
 
 
 	/**
@@ -3140,7 +3259,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getDiagramLayout()
 	 * @generated
 	 */
-	int DIAGRAM_LAYOUT = 46;
+	int DIAGRAM_LAYOUT = 48;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.NodeShape <em>Node Shape</em>}' enum.
@@ -3150,7 +3269,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getNodeShape()
 	 * @generated
 	 */
-	int NODE_SHAPE = 47;
+	int NODE_SHAPE = 49;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.LineStyle <em>Line Style</em>}' enum.
@@ -3160,7 +3279,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getLineStyle()
 	 * @generated
 	 */
-	int LINE_STYLE = 48;
+	int LINE_STYLE = 50;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.ArrowStyle <em>Arrow Style</em>}' enum.
@@ -3170,7 +3289,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getArrowStyle()
 	 * @generated
 	 */
-	int ARROW_STYLE = 49;
+	int ARROW_STYLE = 51;
 
 
 	/**
@@ -3181,7 +3300,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getIconShape()
 	 * @generated
 	 */
-	int ICON_SHAPE = 50;
+	int ICON_SHAPE = 52;
 
 	/**
 	 * The meta object id for the '{@link com.humanfactor.emf.vernacular.model.FigureFont <em>Figure Font</em>}' enum.
@@ -3191,7 +3310,7 @@ public interface VernacularPackage extends EPackage {
 	 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFigureFont()
 	 * @generated
 	 */
-	int FIGURE_FONT = 51;
+	int FIGURE_FONT = 53;
 
 
 	/**
@@ -3313,6 +3432,17 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getVernacularModel_Actions();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPrivacy <em>Privacy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Privacy</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.VernacularModel#getPrivacy()
+	 * @see #getVernacularModel()
+	 * @generated
+	 */
+	EReference getVernacularModel_Privacy();
 
 	/**
 	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.VernacularModel#getPreferences <em>Preferences</em>}'.
@@ -3905,6 +4035,48 @@ public interface VernacularPackage extends EPackage {
 	 * @generated
 	 */
 	EReference getClassActions_Actions();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.ClassPrivacy <em>Class Privacy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Class Privacy</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassPrivacy
+	 * @generated
+	 */
+	EClass getClassPrivacy();
+
+	/**
+	 * Returns the meta object for the containment reference list '{@link com.humanfactor.emf.vernacular.model.ClassPrivacy#getFeatures <em>Features</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the containment reference list '<em>Features</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.ClassPrivacy#getFeatures()
+	 * @see #getClassPrivacy()
+	 * @generated
+	 */
+	EReference getClassPrivacy_Features();
+
+	/**
+	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.FeaturePrivacy <em>Feature Privacy</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for class '<em>Feature Privacy</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeaturePrivacy
+	 * @generated
+	 */
+	EClass getFeaturePrivacy();
+
+	/**
+	 * Returns the meta object for the attribute '{@link com.humanfactor.emf.vernacular.model.FeaturePrivacy#getPrivate <em>Private</em>}'.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @return the meta object for the attribute '<em>Private</em>'.
+	 * @see com.humanfactor.emf.vernacular.model.FeaturePrivacy#getPrivate()
+	 * @see #getFeaturePrivacy()
+	 * @generated
+	 */
+	EAttribute getFeaturePrivacy_Private();
 
 	/**
 	 * Returns the meta object for class '{@link com.humanfactor.emf.vernacular.model.DecoratorSettings <em>Decorator Settings</em>}'.
@@ -5775,6 +5947,14 @@ public interface VernacularPackage extends EPackage {
 		EReference VERNACULAR_MODEL__ACTIONS = eINSTANCE.getVernacularModel_Actions();
 
 		/**
+		 * The meta object literal for the '<em><b>Privacy</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference VERNACULAR_MODEL__PRIVACY = eINSTANCE.getVernacularModel_Privacy();
+
+		/**
 		 * The meta object literal for the '<em><b>Preferences</b></em>' containment reference list feature.
 		 * <!-- begin-user-doc -->
 		 * <!-- end-user-doc -->
@@ -6239,6 +6419,42 @@ public interface VernacularPackage extends EPackage {
 		 * @generated
 		 */
 		EReference CLASS_ACTIONS__ACTIONS = eINSTANCE.getClassActions_Actions();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.ClassPrivacyImpl <em>Class Privacy</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.ClassPrivacyImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getClassPrivacy()
+		 * @generated
+		 */
+		EClass CLASS_PRIVACY = eINSTANCE.getClassPrivacy();
+
+		/**
+		 * The meta object literal for the '<em><b>Features</b></em>' containment reference list feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EReference CLASS_PRIVACY__FEATURES = eINSTANCE.getClassPrivacy_Features();
+
+		/**
+		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.FeaturePrivacyImpl <em>Feature Privacy</em>}' class.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @see com.humanfactor.emf.vernacular.model.impl.FeaturePrivacyImpl
+		 * @see com.humanfactor.emf.vernacular.model.impl.VernacularPackageImpl#getFeaturePrivacy()
+		 * @generated
+		 */
+		EClass FEATURE_PRIVACY = eINSTANCE.getFeaturePrivacy();
+
+		/**
+		 * The meta object literal for the '<em><b>Private</b></em>' attribute feature.
+		 * <!-- begin-user-doc -->
+		 * <!-- end-user-doc -->
+		 * @generated
+		 */
+		EAttribute FEATURE_PRIVACY__PRIVATE = eINSTANCE.getFeaturePrivacy_Private();
 
 		/**
 		 * The meta object literal for the '{@link com.humanfactor.emf.vernacular.model.impl.DecoratorSettingsImpl <em>Decorator Settings</em>}' class.

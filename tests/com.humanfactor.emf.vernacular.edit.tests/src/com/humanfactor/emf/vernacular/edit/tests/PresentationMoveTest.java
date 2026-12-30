@@ -295,6 +295,17 @@ class PresentationMoveTest {
 	}
 
 	@Test
+	void movesPrivateFeatures() {
+		EStructuralFeature name = product.getEStructuralFeature("name");
+		annotate(name, Presentation.SOURCE, Presentation.PRIVATE, "true");
+		VernacularModel file = VernacularFactory.eINSTANCE.createVernacularModel();
+		PresentationMove.Result result = PresentationMove.move(shop, file);
+		assertTrue(result.moved().contains("Product.name: private"), result.toString());
+		VernacularFiles.register(shop, file);
+		assertTrue(Presentation.fromAnnotations().isPrivate(name));
+	}
+
+	@Test
 	void movesActions() {
 		annotate(product, Presentation.SOURCE, com.humanfactor.emf.vernacular.edit.Interaction.ACTIONS,
 				"Clear Code: code = null when code; Name It: name = Thing");

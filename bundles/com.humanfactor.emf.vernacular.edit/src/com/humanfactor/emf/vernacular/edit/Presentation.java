@@ -200,6 +200,13 @@ public class Presentation {
 	 */
 	public static final String READ_ONLY_WHEN = "readOnlyWhen";
 
+	/**
+	 * Annotation key on a feature: {@code "true"} if its values are about
+	 * someone, and stay out of what leaves the application for another
+	 * purpose, such as a problem report.
+	 */
+	public static final String PRIVATE = "private";
+
 	private final boolean useAnnotations;
 	/** Labels set in code: a template's source, or a {@link ComputedText}. */
 	private final Map<EClass, Object> labels = new HashMap<>();
@@ -214,6 +221,7 @@ public class Presentation {
 	private final Map<EReference, java.util.Optional<TreeOrder>> compiledOrders = new HashMap<>();
 	private final Map<EClass, Boolean> hidden = new HashMap<>();
 	private final Map<EStructuralFeature, Condition> readOnly = new HashMap<>();
+	private final Map<EStructuralFeature, Boolean> privates = new HashMap<>();
 	private final Map<EStructuralFeature, java.util.Optional<Condition>> compiledReadOnly = new HashMap<>();
 	private final Map<EClass, List<TreeFilter>> filters = new HashMap<>();
 	private final Map<EClass, List<TreeFilter>> compiledFilters = new HashMap<>();
@@ -564,6 +572,33 @@ public class Presentation {
 	public boolean isReadOnly(EObject object, EStructuralFeature feature) {
 		Condition condition = getReadOnlyWhen(feature);
 		return condition != null && condition.test(object);
+	}
+
+	/**
+	 * Marks a feature private, or not: its values are about someone, and stay
+	 * out of what leaves the application for another purpose, such as a problem
+	 * report. The application itself shows and edits them as any other.
+	 */
+	public Presentation markPrivate(EStructuralFeature feature, boolean isPrivate) {
+		privates.put(Objects.requireNonNull(feature, "feature"), isPrivate);
+		return this;
+	}
+
+	/**
+	 * Whether a feature's values are private: code wins over files and files
+	 * over annotations. Of a containment reference, everything in the objects it
+	 * holds is private too, whatever this says of their own features.
+	 */
+	public boolean isPrivate(EStructuralFeature feature) {
+		Boolean own = privates.get(feature);
+		if (own == null) {
+			own = fileSettings(feature, s -> s.getPrivate(feature));
+		}
+		if (own == null) {
+			String annotation = annotation(feature, PRIVATE);
+			own = annotation != null && Boolean.parseBoolean(annotation.strip());
+		}
+		return own;
 	}
 
 	/**

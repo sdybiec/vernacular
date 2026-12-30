@@ -340,3 +340,17 @@ test("groups have label templates and decorators, and mistakes in them are repor
     return true;
   });
 });
+
+test("naming a feature under privacy makes it private", async () => {
+  const ePackage = await libraryPackage();
+  const pages = eClass(ePackage, "Book").getEStructuralFeature("pages")!;
+  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE }];
+  try {
+    registerVernacularFiles(ePackage, await read(`<privacy name="Book"><features name="pages"/></privacy>`));
+    assert.equal(Presentation.fromAnnotations().isPrivate(pages), true);
+    registerVernacularFiles(ePackage, await read(`<privacy name="Book"><features name="pages" private="false"/></privacy>`));
+    assert.equal(Presentation.fromAnnotations().isPrivate(pages), false);
+  } finally {
+    FileSettings.unregister(ePackage);
+  }
+});

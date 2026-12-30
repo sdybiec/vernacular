@@ -54,12 +54,14 @@ Errors that code shows in a dialog but doesn't log aren't noticed. Each is a sma
 
 ## Stage 2: What the application knows
 
-- **Private features.** A feature marked private in the model file, once. Any part made from the model leaves its value out, and the values
-  that the open model has for it are masked in error messages and the log.
+- **Private features (built).** A feature marked private in the model file, once. Any part made from the model leaves its value out, and the values
+  that the open model has for it are masked in error messages, the log and the application's own parts, as `[Person.lastName]`. Errors are masked
+  once more as the model closes, since nothing knows its values afterward.
 - **Attachments.** A copy of the model, never included at first, with private values replaced. The report is then saved as a zip.
-- **Holding back.** An application can say "not now", for instance while it measures time. The note then waits.
+- **Holding back (built).** An application can say "not now", for instance while it measures time. The note then waits.
 
-Masking can only find values that are in the open model. It makes the preview shorter to check, and doesn't replace it.
+Masking finds a value only as the open model has it, in whole words. It misses one that was changed since, is in an older session's log or was
+written another way, and leaves single letters and numbers of up to three digits alone. It makes the preview shorter to check, and doesn't replace it.
 
 ## Stage 3: Sending
 

@@ -32,6 +32,9 @@ import org.eclipse.core.runtime.Status;
 import org.eclipse.emf.common.command.AbstractCommand;
 import org.eclipse.emf.common.command.CompoundCommand;
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
@@ -39,10 +42,12 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.report.PrivateValues;
 import com.humanfactor.emf.vernacular.app.report.Problem;
 import com.humanfactor.emf.vernacular.app.report.ProblemLog;
 import com.humanfactor.emf.vernacular.app.report.ProblemReport;
 import com.humanfactor.emf.vernacular.app.report.RecentActions;
+import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.validation.tests.LibraryModel;
 
@@ -103,6 +108,79 @@ class ProblemReportTest {
 		assertEquals(Problem.fingerprint(error("Can't read 'a.txt', line 5", null)),
 				Problem.fingerprint(error("Can't read 'b.txt', line 17", null)));
 		assertNotEquals(Problem.fingerprint(error("Can't read it", null)), Problem.fingerprint(error("Can't write it", null)));
+	}
+
+	private EObject library(String writer, String title, int pages) {
+		EObject library = m.newLibrary("Main");
+		EObject person = EcoreUtil.create(m.writer);
+		person.eSet(m.writerName, writer);
+		EObject book = EcoreUtil.create(m.book);
+		book.eSet(m.bookTitle, title);
+		book.eSet(m.bookPages, pages);
+		add(library, m.libraryWriters, person);
+		add(library, m.libraryBooks, book);
+		return library;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static void add(EObject owner, EReference reference, EObject value) {
+		((List<EObject>) owner.eGet(reference)).add(value);
+	}
+
+	@Test
+	void privateValuesAreMaskedAsWholeWords() {
+		Presentation presentation = Presentation.empty().markPrivate(m.writerName, true);
+		PrivateValues values = PrivateValues.of(List.of(library("Ann Lee", "Emma", 212)), presentation);
+		assertEquals("No [Writer.name], but Ann Leeson, Joann Lee and Ann", values.mask("No Ann Lee, but Ann Leeson, Joann Lee and Ann"));
+		assertEquals("'[Writer.name]'\n[Writer.name].", values.mask("'Ann Lee'\nAnn Lee."));
+		assertEquals("Emma has 212", values.mask("Emma has 212"), "neither is private");
+		assertTrue(PrivateValues.of(List.of(library("Ann", "Emma", 1)), Presentation.empty()).isEmpty());
+	}
+
+	@Test
+	void theLongestPrivateValueIsMasked() {
+		EObject library = library("Ann", "Emma", 1);
+		EObject other = EcoreUtil.create(m.writer);
+		other.eSet(m.writerName, "Ann Lee");
+		add(library, m.libraryWriters, other);
+		Presentation presentation = Presentation.empty().markPrivate(m.writerName, true);
+		assertEquals("[Writer.name] met [Writer.name]", PrivateValues.of(List.of(library), presentation).mask("Ann Lee met Ann"));
+	}
+
+	@Test
+	void whatAPrivateReferenceHoldsIsPrivate() {
+		Presentation presentation = Presentation.empty().markPrivate(m.libraryBooks, true);
+		assertEquals("Ann wrote [Book.title], [Book.pages] pages",
+				PrivateValues.of(List.of(library("Ann", "Emma", 1212)), presentation).mask("Ann wrote Emma, 1212 pages"));
+		assertEquals("Line 212", PrivateValues.of(List.of(library("Ann", "Emma", 212)), presentation).mask("Line 212"),
+				"short numbers are in too much");
+	}
+
+	@Test
+	void stackTracesKeepTheirCode() {
+		Presentation presentation = Presentation.empty().markPrivate(m.writerName, true);
+		PrivateValues values = PrivateValues.of(List.of(library("Main", "Emma", 1)), presentation);
+		String trace = "\tat org.example.Main.run(Main.java:5)";
+		assertEquals("No [Writer.name]\n" + trace + "\nNo [Writer.name]", values.mask("No Main\n" + trace + "\nNo Main"));
+		ProblemLog log = new ProblemLog();
+		String fingerprint = log.add(error("No Main", failure("one"))).fingerprint();
+		log.mask(values);
+		assertEquals(fingerprint, log.getProblems().get(0).fingerprint());
+		assertTrue(log.getProblems().get(0).details().startsWith("No [Writer.name]"));
+	}
+
+	@Test
+	void maskingALongLogInABigModelIsQuick() {
+		EObject library = m.newLibrary("Main");
+		for (int i = 0; i < 50_000; i++) {
+			EObject writer = EcoreUtil.create(m.writer);
+			writer.eSet(m.writerName, "Ann Number" + i);
+			add(library, m.libraryWriters, writer);
+		}
+		Presentation presentation = Presentation.empty().markPrivate(m.writerName, true);
+		String text = "It was Ann Number49999 again\n".repeat(2_000);
+		org.junit.jupiter.api.Assertions.assertTimeout(java.time.Duration.ofSeconds(20), () -> assertEquals(
+				"It was [Writer.name] again\n".repeat(2_000), PrivateValues.of(List.of(library), presentation).mask(text)));
 	}
 
 	@Test

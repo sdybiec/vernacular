@@ -38,6 +38,10 @@ public record Problem(String fingerprint, Instant first, Instant last, int count
 		return new Problem(fingerprint(status), time, time, 1, details(status));
 	}
 
+	Problem masked(PrivateValues values) {
+		return new Problem(fingerprint, first, last, count, values.mask(details));
+	}
+
 	Problem again(Instant time) {
 		return new Problem(fingerprint, first, time, count + 1, details);
 	}

@@ -27,6 +27,7 @@ import com.humanfactor.emf.vernacular.model.ClassForms;
 import com.humanfactor.emf.vernacular.model.ClassIcons;
 import com.humanfactor.emf.vernacular.model.ClassLanguage;
 import com.humanfactor.emf.vernacular.model.ClassNavigation;
+import com.humanfactor.emf.vernacular.model.ClassPrivacy;
 import com.humanfactor.emf.vernacular.model.ClassTables;
 import com.humanfactor.emf.vernacular.model.ClassifiedPartitions;
 import com.humanfactor.emf.vernacular.model.Column;
@@ -43,6 +44,7 @@ import com.humanfactor.emf.vernacular.model.FeatureForms;
 import com.humanfactor.emf.vernacular.model.FeatureIcons;
 import com.humanfactor.emf.vernacular.model.FeatureLanguage;
 import com.humanfactor.emf.vernacular.model.FeatureNavigation;
+import com.humanfactor.emf.vernacular.model.FeaturePrivacy;
 import com.humanfactor.emf.vernacular.model.Field;
 import com.humanfactor.emf.vernacular.model.FigureDesign;
 import com.humanfactor.emf.vernacular.model.FigureFont;
@@ -176,6 +178,20 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	private EClass classActionsEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass classPrivacyEClass = null;
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	private EClass featurePrivacyEClass = null;
 
 	/**
 	 * <!-- begin-user-doc -->
@@ -619,7 +635,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getVernacularModel_Preferences() {
+	public EReference getVernacularModel_Privacy() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(10);
 	}
 
@@ -629,8 +645,18 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	 * @generated
 	 */
 	@Override
-	public EReference getVernacularModel_Palette() {
+	public EReference getVernacularModel_Preferences() {
 		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(11);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getVernacularModel_Palette() {
+		return (EReference)vernacularModelEClass.getEStructuralFeatures().get(12);
 	}
 
 	/**
@@ -1161,6 +1187,46 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 	@Override
 	public EReference getClassActions_Actions() {
 		return (EReference)classActionsEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getClassPrivacy() {
+		return classPrivacyEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EReference getClassPrivacy_Features() {
+		return (EReference)classPrivacyEClass.getEStructuralFeatures().get(0);
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EClass getFeaturePrivacy() {
+		return featurePrivacyEClass;
+	}
+
+	/**
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public EAttribute getFeaturePrivacy_Private() {
+		return (EAttribute)featurePrivacyEClass.getEStructuralFeatures().get(0);
 	}
 
 	/**
@@ -2833,6 +2899,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__TABLES);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__DIAGRAMS);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__ACTIONS);
+		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PRIVACY);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PREFERENCES);
 		createEReference(vernacularModelEClass, VERNACULAR_MODEL__PALETTE);
 
@@ -2901,6 +2968,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		classActionsEClass = createEClass(CLASS_ACTIONS);
 		createEReference(classActionsEClass, CLASS_ACTIONS__ACTIONS);
+
+		classPrivacyEClass = createEClass(CLASS_PRIVACY);
+		createEReference(classPrivacyEClass, CLASS_PRIVACY__FEATURES);
+
+		featurePrivacyEClass = createEClass(FEATURE_PRIVACY);
+		createEAttribute(featurePrivacyEClass, FEATURE_PRIVACY__PRIVATE);
 
 		decoratorSettingsEClass = createEClass(DECORATOR_SETTINGS);
 		createEAttribute(decoratorSettingsEClass, DECORATOR_SETTINGS__CONDITION);
@@ -3136,6 +3209,8 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		classTablesEClass.getESuperTypes().add(this.getClassEntry());
 		classDiagramsEClass.getESuperTypes().add(this.getClassEntry());
 		classActionsEClass.getESuperTypes().add(this.getClassEntry());
+		classPrivacyEClass.getESuperTypes().add(this.getClassEntry());
+		featurePrivacyEClass.getESuperTypes().add(this.getFeatureEntry());
 		labelColumnEClass.getESuperTypes().add(this.getColumn());
 		featureColumnEClass.getESuperTypes().add(this.getColumn());
 		noPartitionsEClass.getESuperTypes().add(this.getPartitioning());
@@ -3154,6 +3229,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		initEReference(getVernacularModel_Tables(), this.getClassTables(), null, "tables", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Diagrams(), this.getClassDiagrams(), null, "diagrams", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Actions(), this.getClassActions(), null, "actions", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+		initEReference(getVernacularModel_Privacy(), this.getClassPrivacy(), null, "privacy", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Preferences(), this.getPreferenceSettings(), null, "preferences", null, 0, -1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 		initEReference(getVernacularModel_Palette(), this.getPalette(), null, "palette", null, 0, 1, VernacularModel.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
@@ -3222,6 +3298,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 
 		initEClass(classActionsEClass, ClassActions.class, "ClassActions", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEReference(getClassActions_Actions(), this.getActionSettings(), null, "actions", null, 0, -1, ClassActions.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(classPrivacyEClass, ClassPrivacy.class, "ClassPrivacy", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEReference(getClassPrivacy_Features(), this.getFeaturePrivacy(), null, "features", null, 0, -1, ClassPrivacy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, IS_COMPOSITE, !IS_RESOLVE_PROXIES, !IS_UNSETTABLE, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
+
+		initEClass(featurePrivacyEClass, FeaturePrivacy.class, "FeaturePrivacy", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
+		initEAttribute(getFeaturePrivacy_Private(), ecorePackage.getEBooleanObject(), "private", null, 0, 1, FeaturePrivacy.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
 
 		initEClass(decoratorSettingsEClass, DecoratorSettings.class, "DecoratorSettings", !IS_ABSTRACT, !IS_INTERFACE, IS_GENERATED_INSTANCE_CLASS);
 		initEAttribute(getDecoratorSettings_Condition(), ecorePackage.getEString(), "condition", null, 1, 1, DecoratorSettings.class, !IS_TRANSIENT, !IS_VOLATILE, IS_CHANGEABLE, !IS_UNSETTABLE, !IS_ID, IS_UNIQUE, !IS_DERIVED, IS_ORDERED);
@@ -3568,6 +3650,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "What users can do to objects."
 		   });
 		addAnnotation
+		  (getVernacularModel_Privacy(),
+		   source,
+		   new String[] {
+			   "documentation", "What is private about objects."
+		   });
+		addAnnotation
 		  (getVernacularModel_Preferences(),
 		   source,
 		   new String[] {
@@ -3848,6 +3936,30 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Actions offered in context menus for objects of the class and its subclasses, each setting attributes to fixed values."
+		   });
+		addAnnotation
+		  (classPrivacyEClass,
+		   source,
+		   new String[] {
+			   "documentation", "What is private about a class\'s objects."
+		   });
+		addAnnotation
+		  (getClassPrivacy_Features(),
+		   source,
+		   new String[] {
+			   "documentation", "Which of the class\'s features are private."
+		   });
+		addAnnotation
+		  (featurePrivacyEClass,
+		   source,
+		   new String[] {
+			   "documentation", "Whether a feature is private."
+		   });
+		addAnnotation
+		  (getFeaturePrivacy_Private(),
+		   source,
+		   new String[] {
+			   "documentation", "Whether the feature\'s values are about someone, and stay out of what leaves the application for another purpose, such as a problem report. They are unless this is false. Of a containment reference, everything in the objects it holds is private too."
 		   });
 		addAnnotation
 		  (decoratorSettingsEClass,

@@ -355,6 +355,52 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 	}
 
 	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.ClassPrivacy} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected ClassPrivacyItemProvider classPrivacyItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.ClassPrivacy}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createClassPrivacyAdapter() {
+		if (classPrivacyItemProvider == null) {
+			classPrivacyItemProvider = new ClassPrivacyItemProvider(this);
+		}
+
+		return classPrivacyItemProvider;
+	}
+
+	/**
+	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.FeaturePrivacy} instances.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	protected FeaturePrivacyItemProvider featurePrivacyItemProvider;
+
+	/**
+	 * This creates an adapter for a {@link com.humanfactor.emf.vernacular.model.FeaturePrivacy}.
+	 * <!-- begin-user-doc -->
+	 * <!-- end-user-doc -->
+	 * @generated
+	 */
+	@Override
+	public Adapter createFeaturePrivacyAdapter() {
+		if (featurePrivacyItemProvider == null) {
+			featurePrivacyItemProvider = new FeaturePrivacyItemProvider(this);
+		}
+
+		return featurePrivacyItemProvider;
+	}
+
+	/**
 	 * This keeps track of the one adapter used for all {@link com.humanfactor.emf.vernacular.model.DecoratorSettings} instances.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
@@ -1092,6 +1138,8 @@ public class VernacularItemProviderAdapterFactory extends VernacularAdapterFacto
 		if (classTablesItemProvider != null) classTablesItemProvider.dispose();
 		if (classDiagramsItemProvider != null) classDiagramsItemProvider.dispose();
 		if (classActionsItemProvider != null) classActionsItemProvider.dispose();
+		if (classPrivacyItemProvider != null) classPrivacyItemProvider.dispose();
+		if (featurePrivacyItemProvider != null) featurePrivacyItemProvider.dispose();
 		if (decoratorSettingsItemProvider != null) decoratorSettingsItemProvider.dispose();
 		if (actionSettingsItemProvider != null) actionSettingsItemProvider.dispose();
 		if (filterSettingsItemProvider != null) filterSettingsItemProvider.dispose();

@@ -654,6 +654,21 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void privateFeaturesComeFromFiles() {
+		VernacularModel model = file("1.2.0");
+		var entry = entry(model.getPrivacy(), "Product", FILES::createClassPrivacy);
+		feature(entry.getFeatures(), "price", FILES::createFeaturePrivacy);
+		VernacularFiles.register(shop, model);
+		assertTrue(Presentation.fromAnnotations().isPrivate(price), "naming it is enough");
+		assertFalse(Presentation.fromAnnotations().isPrivate(itemName));
+		assertFalse(Presentation.fromAnnotations().markPrivate(price, false).isPrivate(price), "code wins");
+
+		entry.getFeatures().get(0).setPrivate(false);
+		VernacularFiles.register(shop, model);
+		assertFalse(Presentation.fromAnnotations().isPrivate(price));
+	}
+
+	@Test
 	void columnPathsAreChecked() {
 		VernacularModel model = file("1.2.0");
 		for (String path : List.of("products.name", "products.nmae", "^")) {
