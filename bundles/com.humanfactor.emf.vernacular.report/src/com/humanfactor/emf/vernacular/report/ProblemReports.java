@@ -169,6 +169,11 @@ public final class ProblemReports {
 		outbox.start();
 	}
 
+	/** Whether a server is named, so that the report has a Send button. */
+	public boolean canSend() {
+		return outbox != null;
+	}
+
 	/** On the outbox's thread, when it knows more of a report. */
 	private void changed(ReportOutbox.Entry entry) {
 		if (entry.state() == ReportOutbox.State.FIXED && !isIn(entry.detail())) {

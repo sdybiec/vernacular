@@ -310,6 +310,7 @@ class ProblemReportsTest {
 		Shell window = PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell();
 		reports.open(window);
 		assertNull(button(reportShell(), "Send"));
+		assertFalse(reports.canSend());
 		reportShell().close();
 
 		List<String> asked = Collections.synchronizedList(new ArrayList<>());
@@ -323,6 +324,7 @@ class ProblemReportsTest {
 		try {
 			reports.setOutbox(new ReportOutbox(folder, java.net.URI.create("http://127.0.0.1:" + server.getAddress().getPort() + "/"),
 					Clock.systemUTC()));
+			assertTrue(reports.canSend());
 			reports.open(window);
 			Shell shell = reportShell();
 			assertNull(button(shell, "Reports Sent..."), "there are none");
