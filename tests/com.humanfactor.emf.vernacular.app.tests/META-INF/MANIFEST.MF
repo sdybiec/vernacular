@@ -9,6 +9,7 @@ Bundle-RequiredExecutionEnvironment: JavaSE-21
 Automatic-Module-Name: com.humanfactor.emf.vernacular.app.tests
 Require-Bundle: com.humanfactor.emf.vernacular.app,
  com.humanfactor.emf.vernacular.report,
+ org.eclipse.emf.ecore.xmi,
  com.humanfactor.emf.vernacular.transaction,
  com.humanfactor.emf.vernacular.validation.tests
 Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
