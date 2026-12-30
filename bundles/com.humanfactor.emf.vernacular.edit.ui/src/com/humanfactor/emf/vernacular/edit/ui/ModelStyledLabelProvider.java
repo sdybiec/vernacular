@@ -16,12 +16,21 @@ import org.eclipse.emf.edit.ui.provider.AdapterFactoryLabelProvider;
 import org.eclipse.jface.viewers.StyledString;
 import org.eclipse.jface.viewers.StyledString.Styler;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.swt.graphics.Image;
 
-/** EMF's styled labels in {@link ModelColors}, which can be read in light and dark themes. */
+/**
+ * EMF's styled labels in {@link ModelColors}, which can be read in light and dark
+ * themes, with {@link ModelImages}, which are sharp on every display.
+ */
 public class ModelStyledLabelProvider extends AdapterFactoryLabelProvider.StyledLabelProvider {
 
 	public ModelStyledLabelProvider(AdapterFactory adapterFactory, Viewer viewer) {
 		super(adapterFactory, viewer);
+	}
+
+	@Override
+	protected Image getImageFromObject(Object object) {
+		return ModelImages.image(object);
 	}
 
 	@Override

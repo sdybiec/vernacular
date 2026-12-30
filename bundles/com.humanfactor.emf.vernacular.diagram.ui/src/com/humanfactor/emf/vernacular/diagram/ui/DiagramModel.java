@@ -18,7 +18,6 @@ import org.eclipse.draw2d.geometry.Point;
 import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
-import org.eclipse.emf.edit.ui.provider.ExtendedImageRegistry;
 import org.eclipse.jface.resource.JFaceResources;
 import org.eclipse.jface.resource.LocalResourceManager;
 import org.eclipse.jface.resource.ResourceManager;
@@ -31,6 +30,7 @@ import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.Style;
 import com.humanfactor.emf.vernacular.edit.ui.ModelColors;
+import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
 
 /**
  * What a diagram shows: the diagram's content now, where its top-level
@@ -91,7 +91,7 @@ final class DiagramModel {
 		Object image = labels.adapt(object, IItemLabelProvider.class) instanceof IItemLabelProvider provider
 				? provider.getImage(object)
 				: null;
-		return image == null ? null : ExtendedImageRegistry.getInstance().getImage(image);
+		return ModelImages.image(image);
 	}
 
 	String toolTip(EObject object) {

@@ -28,6 +28,7 @@ import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.edit.find.FindMatch;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
+import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
 
 /**
  * Lists what Edit &gt; Find found, and stays open like the Problems view.
@@ -119,7 +120,7 @@ public class FindView extends ViewPart {
 			if (labels != null) {
 				labels.dispose();
 			}
-			labels = new AdapterFactoryLabelProvider(document.getLabelAdapterFactory());
+			labels = new ModelItemLabelProvider(document.getLabelAdapterFactory());
 		}
 		result = found;
 		viewer.setInput(found.matches());
