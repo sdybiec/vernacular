@@ -8,6 +8,8 @@
  * SPDX-License-Identifier: EPL-2.0
  */
 
+import { perLocale } from "./texts.ts";
+
 /**
  * Finds a choice among many by what the user types, as the desktop's ChoiceSearch does, for values with too many
  * choices for a drop-down list. A choice is found if its label has every word typed, in any order and ignoring case and
@@ -24,7 +26,7 @@ export interface FoundChoice {
   readonly label: string;
 }
 
-const collator = new Intl.Collator(undefined, { sensitivity: "accent" });
+const collator = perLocale((locale) => new Intl.Collator(locale, { sensitivity: "accent" }));
 
 /** The choices for one value, ready to be searched. */
 export class ChoiceSearch {
@@ -35,7 +37,7 @@ export class ChoiceSearch {
     this.#entries = choices.filter((value) => value !== null).map((value) => {
       const text = label(value);
       return { choice: { value, label: text }, plain: plain(text) };
-    }).sort((a, b) => collator.compare(a.choice.label, b.choice.label));
+    }).sort((a, b) => collator().compare(a.choice.label, b.choice.label));
   }
 
   /** Whether there are too many choices for a drop-down list. */

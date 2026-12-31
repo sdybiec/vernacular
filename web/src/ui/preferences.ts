@@ -16,6 +16,7 @@
 
 import { Preferences, parsePreference, type Preference, type Theme } from "../preferences.ts";
 import { BASE_STYLE, el, moveIndex } from "./base.ts";
+import { msg, onLanguageChange } from "../texts.ts";
 
 const STYLE = `
 :host { padding: 0; }
@@ -45,10 +46,11 @@ export class PreferencesElement extends HTMLElement {
   /** The preferences shown; the default ones unless set. */
   #preferences: Preferences = Preferences.default;
   /** The title of the page of preferences without a category. */
-  #title = "General";
+  #title: string | null = null;
   #themes = false;
   #page = 0;
   #stop: (() => void) | null = null;
+  #stopLanguage: (() => void) | null = null;
   #theme: HTMLSelectElement | null = null;
   readonly #controls = new Map<string, HTMLInputElement | HTMLSelectElement>();
 
@@ -74,7 +76,7 @@ export class PreferencesElement extends HTMLElement {
 
   /** The title of the page of preferences without a category, such as the application's name; "General" unless set. */
   get pageTitle(): string {
-    return this.#title;
+    return this.#title ?? msg("preferences.general");
   }
 
   set pageTitle(title: string) {
@@ -93,11 +95,15 @@ export class PreferencesElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = onLanguageChange(() => this.render());
     this.#listen();
     this.render();
   }
 
   disconnectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = null;
     this.#stop?.();
     this.#stop = null;
   }
@@ -109,7 +115,7 @@ export class PreferencesElement extends HTMLElement {
     return categories
       .sort((a, b) => (a === null ? -1 : b === null ? 1 : 0))
       .map((category) => ({
-        title: category ?? this.#title,
+        title: category ?? this.pageTitle,
         category,
         preferences: declared.filter((each) => each.category === category),
       }));
@@ -134,14 +140,14 @@ export class PreferencesElement extends HTMLElement {
     this.#theme = null;
     const pages = this.pages();
     if (pages.length === 0) {
-      this.root.append(el("p", { class: "empty" }, "There are no preferences."));
+      this.root.append(el("p", { class: "empty" }, msg("preferences.thereAreNoPreferences")));
       return;
     }
     this.#page = Math.min(this.#page, pages.length - 1);
     const page = pages[this.#page];
     const panel = el("div", { role: "tabpanel", id: "vn-preferences-page", "aria-labelledby": `vn-preferences-tab-${this.#page}` },
       el("h2", { id: "vn-preferences-heading" }, page.title), this.#fields(page));
-    const restore = el("button", { type: "button" }, "Restore Defaults");
+    const restore = el("button", { type: "button" }, msg("preferences.restoreDefaults"));
     restore.addEventListener("click", () => {
       page.preferences.forEach((each) => this.#preferences.reset(each.name));
       if (this.#themes && page.category === null) {
@@ -156,7 +162,7 @@ export class PreferencesElement extends HTMLElement {
       this.root.append(el("div", { class: "pages single" }, panel));
       return;
     }
-    const tablist = el("div", { role: "tablist", "aria-label": "Preference pages", "aria-orientation": "vertical" });
+    const tablist = el("div", { role: "tablist", "aria-label": msg("preferences.preferencePages"), "aria-orientation": "vertical" });
     pages.forEach((each, i) => {
       const tab = el("button", {
         type: "button",
@@ -184,7 +190,7 @@ export class PreferencesElement extends HTMLElement {
     const fields = el("div", { class: "fields" });
     if (this.#themes && page.category === null) {
       const select = el("select", { id: "vn-preference-theme" });
-      for (const [value, label] of [["", "System"], ["light", "Light"], ["dark", "Dark"]]) {
+      for (const [value, label] of [["", msg("preferences.system")], ["light", msg("preferences.light")], ["dark", msg("preferences.dark")]]) {
         select.append(el("option", { value }, label));
       }
       select.value = this.#preferences.theme ?? "";
@@ -192,7 +198,7 @@ export class PreferencesElement extends HTMLElement {
         this.#preferences.theme = select.value === "" ? null : select.value as Theme;
       });
       this.#theme = select;
-      fields.append(el("label", { for: select.id }, "Theme:"), select);
+      fields.append(el("label", { for: select.id }, msg("preferences.theme")), select);
     }
     page.preferences.forEach((preference, i) => {
       const id = `vn-preference-${i}`;
@@ -235,7 +241,7 @@ export class PreferencesElement extends HTMLElement {
   /** Keeps what was typed if it is a value of the preference's kind; otherwise says why not and keeps the value. */
   #take(preference: Preference, input: HTMLInputElement, error: HTMLElement): void {
     try {
-      parsePreference(preference.name, preference.kind, input.value, preference.choices);
+      parsePreference(preference.label, preference.kind, input.value, preference.choices);
     } catch (e) {
       input.setAttribute("aria-invalid", "true");
       error.textContent = e instanceof Error ? e.message : String(e);

@@ -23,6 +23,7 @@ import type { TreeNode } from "../navigator.ts";
 import type { Severity } from "../validation.ts";
 import { decorationsOf } from "../offline.ts";
 import { THEME_STYLE } from "./theme.ts";
+import { Labels, msg, onLanguageChange } from "../texts.ts";
 
 /** Sent when an element's selection changes; it bubbles out of shadow roots. */
 export const SELECT_EVENT = "vn-select";
@@ -75,6 +76,9 @@ export const BASE_STYLE = `${THEME_STYLE}:host {
 /** A custom element showing a Vernacular document, refreshed whenever it changes. */
 export abstract class VernacularElement extends HTMLElement {
   readonly root: ShadowRoot;
+  /** The texts that stay while the element lives, which follow the language. */
+  protected readonly labels = new Labels();
+  #stopLanguage: (() => void) | null = null;
   #document: VernacularDocument | null = null;
   #stop: (() => void) | null = null;
   #selection: readonly EObject[] = [];
@@ -131,10 +135,20 @@ export abstract class VernacularElement extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = onLanguageChange(() => this.languageChanged());
+    this.languageChanged();
+  }
+
+  /** Another language is in use: shows everything again in it. */
+  protected languageChanged(): void {
+    this.labels.show();
     this.render();
   }
 
   disconnectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = null;
     this.#stop?.();
     this.#stop = null;
   }
@@ -299,7 +313,7 @@ export function menuItemContent(label: string, image: string | null, reason: str
 
 /** The words a severity is announced by. */
 export function severityText(severity: Severity): string {
-  return severity === "error" ? "Error" : severity === "warning" ? "Warning" : "Info";
+  return severity === "error" ? msg("severity.error") : severity === "warning" ? msg("severity.warning") : msg("severity.info");
 }
 
 /** Moves focus among items, the WAI-ARIA way: arrows, Home and End. Returns the new index, or null if the key isn't one. */

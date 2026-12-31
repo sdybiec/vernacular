@@ -24,6 +24,7 @@ See [Vernacular in the browser](../docs/customization.md#vernacular-in-the-brows
 | `behavior.ts` | Behavior in code, as the desktop's: derived values, operations, reactions, initial values, conditional editing, value choices and conversions |
 | `operations.ts`, `reactions.ts` | Running an operation as a command with its arguments asked for; reactions in a command's undo step |
 | `document.ts` | A Bindery document with the application's customizations: changes by commands, undo, validation |
+| `texts.ts`, `texts/` | What the user interface says, a catalog for each language, and which language is in use |
 | `ui/` | The user interface as standard web components (below) |
 | `generate/` | `vernacular-generate`: a browser application's files from a GenModel or `.ecore` files, from the Java generator's templates (Generating, "Without Java") |
 
@@ -461,6 +462,33 @@ again, a typed value is checked as it is typed, Add stops at the upper bound and
 features by default (`inForms`), and a form layout may name them; a wizard still fills in single values only
 (`fillsIn`). A layout may name a feature map whose lists refer to objects without containing them, too: `Field.mixed` is
 then true, its values are the map's entries in their one order, and `Field.listChoices` has the choices of each list. A form layout may also name a feature that can't be changed, such as a computed one, which is only shown.
+
+### Other languages
+
+What the user interface says is in a catalog, `src/texts/en.ts`. The model's names come from the model file's properties
+files instead. An application adds a language before it starts, as a catalog or a function that loads one, which runs
+only if a user needs that language:
+
+```ts
+import { registerTexts, useLanguage } from "@humanfactor/vernacular-web";
+
+registerTexts("fr", () => import("./texts-fr.ts"));       // export default { "app.save": "Enregistrer", … }
+registerTexts("en", { "app.commit": "Publish" });         // or replaces some texts of a language
+await useLanguage();                                      // before anything shows, so nothing shows in English first
+```
+
+- **Which language**: `lang` on `<vn-app>`, or else on `<html>`, or else the browser's setting. For `fr-CA`, texts for
+  `fr-CA` go before those for `fr`, and English fills in what is missing. A page that should follow the browser's setting
+  leaves `lang` out of `<html>`; it is set to the language in use, for screen readers.
+- **While the application runs**, setting `lang` on `<vn-app>` shows everything in the new language, open dialogs aside.
+- **Dates, numbers and sorting** follow the language too, with the user's own country if their setting has one.
+- **A text** is a whole sentence with places, `{0}`, that can be in any order. One that counts something has a form for
+  one and a form for several.
+- **Still in English**: messages of mistakes in a program or a model file, and Bindery's messages, which have codes.
+
+`npm run test:browser` opens every view, menu and dialog of Librarian in a made-up language with accents on its letters
+(`test/browser/translation.test.ts`), and fails on a text without them that isn't the model's. With `PICTURES` set to a
+folder, it keeps a picture of each. `npm test` compares each language's keys and places with the English ones.
 
 ## Librarian in the browser
 

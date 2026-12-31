@@ -14,6 +14,7 @@
 
 import type { EClass, EObject, EReference, EStructuralFeature } from "@emf-sapwood/core";
 import type { Command, EditingDomain } from "@emf-sapwood/edit";
+import { msg } from "./texts.ts";
 
 /** What a drop does: moves the objects, copies them, or links to them. */
 export type DropOperation = "move" | "copy" | "link";
@@ -64,7 +65,7 @@ export class Drop {
   }
 
   /** Refuses the drop, saying why. */
-  static refuse(reason = "they can't be dropped here"): Drop {
+  static refuse(reason = msg("policies.theyCantBeDroppedHere")): Drop {
     return new Drop(null, null, reason);
   }
 

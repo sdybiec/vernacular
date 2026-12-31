@@ -20,11 +20,12 @@ import type { Command } from "@emf-sapwood/edit";
 import {
   ChangeCommand, changeRefusal, copyAll, holdingReference, holds, noPlace, putInto, type EditingContext,
 } from "./clipboard.ts";
-import { DeletionPlan, FIXED, selectionLabel, some } from "./deletion.ts";
+import { DeletionPlan, fixedReason, selectionLabel, type SelectionVerb, some } from "./deletion.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import { Drop, type DropOperation, type DropRequest } from "./policies.ts";
 import { isComputed } from "./feature-maps.ts";
+import { msg } from "./texts.ts";
 
 /** Where in a target's row a drop lands: on the object, or before or after it in its container's ordered reference. */
 export type DropPlace = "on" | "before" | "after";
@@ -66,7 +67,19 @@ export interface DropChoice {
   readonly plan: DropPlan;
 }
 
-const VERBS: Record<DropOperation, string> = { move: "Move", copy: "Copy", link: "Link" };
+const VERBS = { move: "Move", copy: "Copy", link: "Link" } as const satisfies Record<DropOperation, SelectionVerb>;
+
+/** What the menu item for a drop says: what it does, and where beside the object labelled, or on it. */
+function choiceLabel(operation: DropOperation, place: DropPlace, label: string): string {
+  switch (operation) {
+    case "move":
+      return place === "on" ? msg("drop.moveHere") : place === "before" ? msg("drop.moveBefore", label) : msg("drop.moveAfter", label);
+    case "copy":
+      return place === "on" ? msg("drop.copyHere") : place === "before" ? msg("drop.copyBefore", label) : msg("drop.copyAfter", label);
+    case "link":
+      return place === "on" ? msg("drop.linkHere") : place === "before" ? msg("drop.linkBefore", label) : msg("drop.linkAfter", label);
+  }
+}
 
 /**
  * What dropping objects on a target would do, without changing anything: the drop policy's decision for the target's
@@ -83,10 +96,11 @@ export function planDrop(context: EditingContext, target: EObject | TreeNode, ob
   const place = reference === null ? placeAt(location) : "on";
   const refuse = (reason: string): DropPlan => ({ operation: null, place, reason, label: "", command: null });
   if (objects.length === 0) {
-    return refuse("nothing is dragged");
+    return refuse(msg("drop.nothingIsDragged"));
   }
   if (!operations.includes(operation)) {
-    return refuse(`they can't be ${operation === "move" ? "moved" : operation === "copy" ? "copied" : "linked"}`);
+    return refuse(operation === "move" ? msg("drop.theyCantBeMoved") : operation === "copy" ? msg("drop.theyCantBeCopied")
+      : msg("drop.theyCantBeLinked"));
   }
   const ownerRefusal = changeRefusal(context, owner);
   if (ownerRefusal !== null) {
@@ -99,7 +113,7 @@ export function planDrop(context: EditingContext, target: EObject | TreeNode, ob
         return refuse(refusal);
       }
       if (DeletionPlan.isFixed(object)) {
-        return refuse(`${context.names.labelText(object) || context.names.nameOf(object.eClass())} is ${FIXED}`);
+        return refuse(msg("drop.is", context.names.labelText(object) || context.names.nameOf(object.eClass()), fixedReason()));
       }
     }
   }
@@ -148,7 +162,7 @@ export function dropChoices(context: EditingContext, target: EObject | TreeNode,
       if (plan.byPolicy) {
         decided.add(plan.label);
       }
-      choices.push({ plan, label: `${VERBS[operation]} ${place === "on" ? "Here" : `${place === "before" ? "Before" : "After"} ${label}`}` });
+      choices.push({ plan, label: choiceLabel(operation, place, label) });
     }
   }
   return choices;
@@ -156,7 +170,7 @@ export function dropChoices(context: EditingContext, target: EObject | TreeNode,
 
 function fromPolicy(drop: Drop, place: DropPlace, objects: readonly EObject[], context: EditingContext): DropPlan {
   if (!drop.isAllowed || drop.operation === null) {
-    return { operation: null, place, reason: drop.reason ?? "they can't be dropped here", label: "", command: null, byPolicy: true };
+    return { operation: null, place, reason: drop.reason ?? msg("drop.theyCantBeDroppedHere"), label: "", command: null, byPolicy: true };
   }
   const label = drop.command!.label || selectionLabel(VERBS[drop.operation], objects, context.names);
   return { operation: drop.operation, place, reason: null, label, command: drop.command, byPolicy: true };
@@ -191,11 +205,11 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
   const label = selectionLabel(VERBS[operation], objects, names);
   if (operation === "link") {
     if (place !== "on") {
-      return refuse("links are made on an object, not between objects");
+      return refuse(msg("drop.linksAreMadeOnAnObject"));
     }
     const reference = linkReference(target, objects, given);
     if (reference === null) {
-      return refuse(`${names.labelText(target) || names.nameOf(target.eClass())} can't refer to ${some(objects, names)}`);
+      return refuse(msg("drop.cantReferTo", names.labelText(target) || names.nameOf(target.eClass()), some(objects, names)));
     }
     const command = new ChangeCommand(context.domain, label, () => true, () => {
       if (reference.many) {
@@ -226,7 +240,7 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
     const container = target.eContainer();
     const feature = target.eContainmentFeature();
     if (container === null || feature === null || !feature.many) {
-      return refuse(`nothing can go beside ${names.labelText(target) || names.nameOf(target.eClass())}`);
+      return refuse(msg("drop.nothingCanGoBeside", names.labelText(target) || names.nameOf(target.eClass())));
     }
     reference = fit(container, feature);
     if (reference === null) {
@@ -239,16 +253,16 @@ function ownDrop(context: EditingContext, target: EObject, given: EReference | n
   if (operation === "move") {
     for (const object of objects) {
       if (object.eContainer() === null) {
-        return refuse(`${names.labelText(object) || names.nameOf(object.eClass())} is the document's root`);
+        return refuse(msg("drop.isTheDocumentsRoot", names.labelText(object) || names.nameOf(object.eClass())));
       }
       for (let up: EObject | null = owner; up !== null; up = up.eContainer()) {
         if (up === object) {
-          return refuse(`${names.labelText(object) || names.nameOf(object.eClass())} can't go inside itself`);
+          return refuse(msg("drop.cantGoInsideItself", names.labelText(object) || names.nameOf(object.eClass())));
         }
       }
     }
     if (index < 0 && objects.every((object) => object.eContainer() === owner && object.eContainmentFeature() === into)) {
-      return refuse("they are already there");
+      return refuse(msg("drop.theyAreAlreadyThere"));
     }
     const command = new ChangeCommand(context.domain, label, () => true, () => {
       putInto(owner, into, objects, index);

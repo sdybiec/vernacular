@@ -11,7 +11,7 @@
 // library beside the page.
 import { create, type EClass, type EPackage } from "@emf-sapwood/core";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
-import { elkEngine, loadVernacularFiles, setDefaultLayoutEngine, translationsBeside, Validator } from "../../src/index.ts";
+import { elkEngine, loadVernacularFiles, setDefaultLayoutEngine, translationsBeside, useLanguage, Validator } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
 import { athenaeumBehavior, athenaeumInteraction, athenaeumRules, loadPackages, PACKAGES } from "./behavior.ts";
 
@@ -53,6 +53,8 @@ async function firstLibrary(): Promise<void> {
 
 /** Starts Athenaeum in the page. */
 export async function start(): Promise<AppElement> {
+  // Waited for, so nothing shows in English first.
+  await useLanguage();
   const packages = await loadAthenaeum();
   // Installed before any object is made or read, so that they compute their derived values.
   const behavior = athenaeumBehavior(packages);

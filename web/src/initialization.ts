@@ -21,6 +21,7 @@ import type { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
 import { Behavior } from "./behavior.ts";
 import { type Field, type FormPage, type Layouts, ObjectForm } from "./layouts.ts";
 import { Presentation } from "./presentation.ts";
+import { msg } from "./texts.ts";
 
 /** A new object while it is made: the object, where it goes, and the domain it is added through. */
 export interface Creation {
@@ -163,7 +164,7 @@ export class NewObjectForm {
     }
     const missing = fields.find((field) => field.missing && field.editable);
     if (missing !== undefined) {
-      return `${missing.label} is required.`;
+      return msg("initialization.isRequired", missing.label);
     }
     const rejected = fields.map((field) => this.form.keyProblem(field)).find((key) => key?.rejected);
     if (rejected) {
@@ -216,7 +217,7 @@ export class NewObjectForm {
     const add: Command = reference.many
       ? new AddCommand(domain, parent, reference, [object])
       : new SetCommand(domain, parent, reference, object);
-    return new CreationCommand(add, this.initializer, this.creation, `New ${this.form.presentation.nameOf(object.eClass())}`);
+    return new CreationCommand(add, this.initializer, this.creation, msg("initialization.new", this.form.presentation.nameOf(object.eClass())));
   }
 
   #shownFields(): Field[] {

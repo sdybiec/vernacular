@@ -35,6 +35,7 @@ import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { LONG_LIST, RowWindow } from "./rows.ts";
 import { NewObjectElement } from "./new-object.ts";
+import { msg } from "../texts.ts";
 
 /** A row of the tree: a node, where it is, and whether it has children. */
 export interface TreeRow {
@@ -229,7 +230,7 @@ ${CHOICE_STYLE}`;
   protected render(): void {
     const model = this.model;
     if (model === null) {
-      this.replace(el("div", { class: "empty" }, "No document"));
+      this.replace(el("div", { class: "empty" }, msg("navigator.noDocument")));
       return;
     }
     this.#rows = this.#computeRows();
@@ -237,7 +238,7 @@ ${CHOICE_STYLE}`;
     const tabs = this.tabs();
     this.#shownTab = tabs[this.#tab] ?? null;
     if (tabs.length > 1) {
-      const list = el("div", { role: "tablist", "aria-label": "Navigator" });
+      const list = el("div", { role: "tablist", "aria-label": msg("navigator.navigator") });
       tabs.forEach((tab, i) => {
         const button = el("button", {
           role: "tab",
@@ -442,8 +443,9 @@ ${CHOICE_STYLE}`;
     }
     model.copy(node.kind === "object" ? this.selection : [node]);
     putOnClipboard(model.clipboard.text);
-    this.status(`Copied ${model.clipboard.objects.length === 1 ? model.presentation.labelText(model.clipboard.objects[0])
-      : `${model.clipboard.objects.length} objects`}.`);
+    const copied = model.clipboard.objects;
+    this.status(copied.length === 1 ? msg("navigator.copied", model.presentation.labelText(copied[0]))
+      : msg("navigator.copiedObjects", copied.length));
   }
 
   /** Cuts the selected objects, after asking when other objects change too. */
@@ -470,7 +472,7 @@ ${CHOICE_STYLE}`;
     const node = this.#pasteTarget;
     const model = this.model;
     if (model === null || node === null) {
-      return "nothing is selected";
+      return msg("navigator.nothingIsSelected");
     }
     return mayHoldOthers(model.clipboard.text) ? model.pasteTargetRefusal(node) : model.planPaste(node).reason;
   }
@@ -496,16 +498,16 @@ ${CHOICE_STYLE}`;
     }
     const reason = (text === null ? null : model.receive(text))
       ?? (refused && model.clipboard.isEmpty && model.pasteTargetRefusal(node) === null
-        ? "the browser doesn't let this page read the clipboard; press Ctrl+V instead" : model.planPaste(node).reason);
+        ? msg("navigator.clipboardRefused") : model.planPaste(node).reason);
     if (reason !== null) {
-      this.status(`Can't paste: ${reason}.`);
+      this.status(msg("navigator.cantPaste", reason));
       return;
     }
     attempt(() => {
       const pasted = model.paste(node);
       const leftOut = model.clipboard.leftOut;
-      this.status(leftOut === 0 ? "" : leftOut === 1 ? "Pasted. 1 reference to an object that wasn't copied was left out."
-        : `Pasted. ${leftOut} references to objects that weren't copied were left out.`);
+      this.status(leftOut === 0 ? "" : leftOut === 1 ? msg("navigator.pastedWithoutOne")
+        : msg("navigator.pastedWithout", leftOut));
       if (pasted.length > 0) {
         this.reveal(pasted[0]);
         this.#selectedKey = nodeKey({ kind: "object", object: pasted[0] });
@@ -555,7 +557,7 @@ ${CHOICE_STYLE}`;
         if (event.dataTransfer !== null) {
           event.dataTransfer.dropEffect = "none";
         }
-        const message = `Can't drop here: ${decided.reason ?? "it isn't allowed"}.`;
+        const message = msg("navigator.cantDropHere", decided.reason ?? msg("navigator.itIsntAllowed"));
         if (message !== said) {
           said = message;
           this.status(message);
@@ -585,7 +587,7 @@ ${CHOICE_STYLE}`;
       this.#clearDrop();
       endDrag();
       if (decided.operation === null) {
-        this.status(`Can't drop here: ${decided.reason ?? "it isn't allowed"}.`);
+        this.status(msg("navigator.cantDropHere", decided.reason ?? msg("navigator.itIsntAllowed")));
         return;
       }
       this.#drop(decided, row);
@@ -626,7 +628,7 @@ ${CHOICE_STYLE}`;
       return false;
     }
     this.#moving = objects;
-    this.status(`Choose where to put ${some(objects, model.presentation)}: press Enter on a row, or click it. Escape cancels.`);
+    this.status(msg("navigator.moveGuide", some(objects, model.presentation)));
     this.focusRow(this.#focused);
     return true;
   }
@@ -655,7 +657,7 @@ ${CHOICE_STYLE}`;
     }
     const choices = model.dropChoices(row.node, objects);
     if (choices.length === 0) {
-      this.status(`Can't drop here: ${model.planDrop(row.node, objects).reason ?? "it isn't allowed"}.`);
+      this.status(msg("navigator.cantDropHere", model.planDrop(row.node, objects).reason ?? msg("navigator.itIsntAllowed")));
       return;
     }
     this.#showMenu(x, y, [
@@ -667,7 +669,7 @@ ${CHOICE_STYLE}`;
           this.#drop(plan, row);
         },
       })),
-      { label: "Cancel", reason: null, run: () => this.cancelMove() },
+      { label: msg("navigator.cancel"), reason: null, run: () => this.cancelMove() },
     ]);
   }
 
@@ -800,7 +802,7 @@ ${CHOICE_STYLE}`;
     const diagrams = node.kind === "object" && objects.length === 1 ? model.diagrams.diagramsOf(objects[0].eClass()) : [];
     this.#showMenu(x, y, [
       ...children.map((child) => ({
-        label: `New ${child.label}`,
+        label: msg("navigator.new", child.label),
         image: model.presentation.classImage(child.eClass),
         reason: null,
         run: () => this.#create(parent!, child),
@@ -821,7 +823,7 @@ ${CHOICE_STYLE}`;
         },
       })),
       ...diagrams.map((diagram) => ({
-        label: `Open Diagram: ${diagram.name}`,
+        label: msg("navigator.openDiagram", diagram.name),
         reason: null,
         run: () => this.dispatchEvent(new CustomEvent<OpenDiagramDetail>(OPEN_DIAGRAM_EVENT, {
           detail: { object: objects[0], diagram },
@@ -830,26 +832,27 @@ ${CHOICE_STYLE}`;
         })),
       })),
       {
-        label: "Cut",
-        reason: model.isReadOnly ? "The document is read-only." : null,
+        label: msg("navigator.cut"),
+        reason: model.isReadOnly ? msg("navigator.theDocumentIsReadOnly") : null,
         run: () => void this.cutSelection(),
       },
       {
-        label: "Copy",
+        label: msg("navigator.copy"),
         reason: null,
         run: () => this.copySelection(),
       },
       {
-        label: "Paste",
+        label: msg("navigator.paste"),
         reason: sentence(this.pasteRefusal),
         run: () => void this.paste(),
       },
       ...(node.kind !== "object" ? [] : [this.#moving !== null
-        ? { label: "Cancel Move", reason: null, run: () => this.cancelMove() }
-        : { label: "Move To…", reason: model.isReadOnly ? "The document is read-only." : null, run: () => void this.startMove() }]),
+        ? { label: msg("navigator.cancelMove"), reason: null, run: () => this.cancelMove() }
+        : { label: msg("navigator.moveTo"), reason: model.isReadOnly ? msg("navigator.theDocumentIsReadOnly") : null,
+          run: () => void this.startMove() }]),
       {
-        label: "Delete",
-        reason: model.isReadOnly ? "The document is read-only." : null,
+        label: msg("navigator.delete"),
+        reason: model.isReadOnly ? msg("navigator.theDocumentIsReadOnly") : null,
         run: () => this.#delete(node),
       },
     ]);
@@ -857,7 +860,7 @@ ${CHOICE_STYLE}`;
 
   /** Shows a menu at a point of the page, with the focus on its first item. */
   #showMenu(x: number, y: number, entries: readonly MenuEntry[]): void {
-    showMenu(this.root, "Actions", x, y, entries, () => this.focusRow(this.#focused));
+    showMenu(this.root, msg("navigator.actions"), x, y, entries, () => this.focusRow(this.#focused));
   }
 
   /** Asks for an operation's arguments in a dialog, then runs it; Cancel runs nothing. */
@@ -947,8 +950,8 @@ ${CHOICE_STYLE}`;
       inputs.push(input);
       fields.push(label, input);
     });
-    const ok = el("button", { type: "submit" }, "OK");
-    const cancel = el("button", { type: "button" }, "Cancel");
+    const ok = el("button", { type: "submit" }, msg("navigator.ok"));
+    const cancel = el("button", { type: "button" }, msg("navigator.cancel"));
     const form = el("form", { method: "dialog" }, el("h2", {}, action.label), ...fields, problem,
       el("div", { class: "buttons" }, ok, cancel));
     const dialog = el("dialog", { "aria-label": action.label }, form);

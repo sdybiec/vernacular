@@ -21,6 +21,7 @@
 import { ChoiceSearch, type FoundChoice } from "../choice-search.ts";
 import { el } from "./base.ts";
 import { settled, settledText } from "./update.ts";
+import { msg } from "../texts.ts";
 
 /** How many choices the list shows at most; it says how many more there are. */
 const SHOWN = 100;
@@ -70,7 +71,7 @@ export function choiceField(options: ChoiceFieldOptions): ChoiceField {
   const listId = `${options.id}-choices`;
   const input = el("input", { id: options.id, type: "text", role: "combobox", autocomplete: "off", spellcheck: "false",
     "aria-autocomplete": "list", "aria-expanded": "false", "aria-haspopup": "listbox", "aria-controls": listId, ...options.attributes });
-  const list = el("ul", { id: listId, role: "listbox", "aria-label": "Choices" });
+  const list = el("ul", { id: listId, role: "listbox", "aria-label": msg("choiceField.choices") });
   const more = el("div", { class: "more", role: "status" });
   const popup = el("div", { class: "choices", popover: "manual" }, list, more);
   const element = el("span", { class: "choice" }, input, popup);
@@ -133,7 +134,7 @@ export function choiceField(options: ChoiceFieldOptions): ChoiceField {
       item.addEventListener("click", () => pick(choice.value));
       return item;
     }));
-    more.textContent = total === 0 ? "No matches" : total > first.length ? `(${total - first.length} more: type more of the name)` : "";
+    more.textContent = total === 0 ? msg("choiceField.noMatches") : total > first.length ? msg("choiceField.more", total - first.length) : "";
     if (!isOpen) {
       isOpen = true;
       popup.showPopover();

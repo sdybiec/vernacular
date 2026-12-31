@@ -47,6 +47,7 @@ import type { Exporter, Importer, ImportSource } from "./transfer.ts";
 import { ProblemTracker, Validator, type Problem } from "./validation.ts";
 import { isComputed, resolveFeatureMaps } from "./feature-maps.ts";
 import { packagesAround, withSubclasses } from "./packages.ts";
+import { msg } from "./texts.ts";
 
 /** What an application customizes. Each defaults to what annotations and the model file give. */
 export interface Customizations {
@@ -363,7 +364,7 @@ export class VernacularDocument {
     options?: EDocumentOptions): Promise<VernacularDocument> {
     const engine = engines.engineFor(uri) as Partial<CheckoutEngine>;
     if (typeof engine.checkout !== "function") {
-      throw new Error(`${uri} can't be checked out: no engine for it keeps local copies of a server's models.`);
+      throw new Error(msg("document.cantBeCheckedOut", uri));
     }
     const problems = installBehavior(customizations);
     return VernacularDocument.#ready(
@@ -420,11 +421,11 @@ export class VernacularDocument {
   execute(command: Command): void {
     if (this.isReadOnly) {
       command.dispose();
-      throw new Error(`${this.displayName} is read-only.`);
+      throw new Error(msg("document.isReadOnly", this.displayName));
     }
     if (!command.canExecute()) {
       command.dispose();
-      throw new Error(`${command.label || "The change"} can't be made.`);
+      throw new Error(msg("document.cantBeMade", command.label || msg("document.theChange")));
     }
     this.document.editingDomain.execute(this.#reactions === null ? command : this.#reactions.wrap(command));
   }
@@ -508,7 +509,7 @@ export class VernacularDocument {
    */
   drop(plan: DropPlan): EObject[] {
     if (plan.command === null) {
-      throw new Error(`Can't drop here: ${plan.reason ?? "the drop is refused"}.`);
+      throw new Error(msg("document.cantDropHere", plan.reason ?? msg("document.theDropIsRefused")));
     }
     this.execute(plan.command);
     return plan.command.result.filter(isEObject);
@@ -573,7 +574,7 @@ export class VernacularDocument {
     const command = this.#setCommand(object, feature, value);
     if (!command.canExecute()) {
       command.dispose();
-      throw new Error(`${this.presentation.nameOf(feature)} can't be changed.`);
+      throw new Error(msg("document.cantBeChanged", this.presentation.nameOf(feature)));
     }
     this.execute(command);
   }
@@ -582,14 +583,14 @@ export class VernacularDocument {
   #requireChangeable(object: EObject): void {
     const refusal = this.refusal(object);
     if (refusal !== null) {
-      throw new Error(`${this.presentation.labelText(object)} is ${refusal}.`);
+      throw new Error(msg("document.is", this.presentation.labelText(object), refusal));
     }
   }
 
   /** The command that sets a feature's value, or unsets it for null. */
   #setCommand(object: EObject, feature: EStructuralFeature, value: unknown): Command {
     return isAssignable(object, feature)
-      ? new ChangeCommand(this.document.editingDomain, "Set", () => true, () => {
+      ? new ChangeCommand(this.document.editingDomain, msg("document.set"), () => true, () => {
         setValue(object, feature, value);
         return [object];
       })
@@ -602,7 +603,7 @@ export class VernacularDocument {
    */
   fix(problem: Problem, fix: Fix): void {
     if (this.isReadOnly) {
-      throw new Error(`${this.displayName} is read-only.`);
+      throw new Error(msg("document.isReadOnly", this.displayName));
     }
     const domain = this.document.editingDomain;
     const commands: Command[] = [];
@@ -635,7 +636,7 @@ export class VernacularDocument {
     const whole = command();
     if (commands.length === 0 || !whole.canExecute()) {
       whole.dispose();
-      throw new Error(`"${fix.label}" can't be applied. The model may have changed.`);
+      throw new Error(msg("document.cantBeApplied", fix.label));
     }
     this.execute(whole);
   }
@@ -661,7 +662,7 @@ export class VernacularDocument {
     }
     const command = action.createCommand(this.document.editingDomain, objects, this.presentation, args);
     if (command === null) {
-      throw new Error("Nothing to do");
+      throw new Error(msg("document.nothingToDo"));
     }
     this.execute(command);
   }
@@ -778,18 +779,18 @@ export class VernacularDocument {
    */
   async importFrom(importer: Importer, source: ImportSource): Promise<void> {
     if (this.isReadOnly) {
-      throw new Error(`${this.displayName} is read-only.`);
+      throw new Error(msg("document.isReadOnly", this.displayName));
     }
     let command: Command | null;
     try {
       command = await importer.read(this, source);
     } catch (e) {
-      throw new Error(`${source.name} could not be imported: ${e instanceof Error ? e.message : String(e)}`);
+      throw new Error(msg("document.couldNotBeImported", source.name, e instanceof Error ? e.message : String(e)));
     }
     if (command === null) {
-      throw new Error(`${source.name} has nothing to import.`);
+      throw new Error(msg("document.hasNothingToImport", source.name));
     }
-    this.execute(new CompoundCommand([command], `Import from ${source.name}`, importer.name));
+    this.execute(new CompoundCommand([command], msg("document.importFrom", source.name), importer.name));
   }
 
   /**
@@ -801,7 +802,7 @@ export class VernacularDocument {
     try {
       written = await exporter.write(this);
     } catch (e) {
-      throw new Error(`${exporter.name} could not be written: ${e instanceof Error ? e.message : String(e)}`);
+      throw new Error(msg("document.couldNotBeWritten", exporter.name, e instanceof Error ? e.message : String(e)));
     }
     return typeof written === "string"
       ? new Blob([written], { type: exporter.mediaType ?? "text/plain;charset=utf-8" })
@@ -853,12 +854,12 @@ export class VernacularDocument {
   /** "Undo" and the label of what it undoes, as the Edit menu shows it. */
   get undoLabel(): string {
     const label = this.document.commandStack.undoCommand?.label ?? "";
-    return label === "" ? "Undo" : `Undo ${label}`;
+    return label === "" ? msg("document.undo") : msg("document.undoOne", label);
   }
 
   get redoLabel(): string {
     const label = this.document.commandStack.redoCommand?.label ?? "";
-    return label === "" ? "Redo" : `Redo ${label}`;
+    return label === "" ? msg("document.redo") : msg("document.redoOne", label);
   }
 
   undo(): void {

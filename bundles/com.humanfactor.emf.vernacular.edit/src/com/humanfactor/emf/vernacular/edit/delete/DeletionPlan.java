@@ -304,26 +304,22 @@ public final class DeletionPlan {
 		}
 		for (Usage veto : vetoes) {
 			lines.add(NLS.bind(Messages.DeletionPlan_vetoed, new Object[] { labels.apply(veto.target()),
-					name(veto.reference()), labels.apply(veto.object()) }));
+					DisplayNames.name(veto.reference()), labels.apply(veto.object()) }));
 		}
 		for (EObject object : selected) {
 			lines.add(NLS.bind(Messages.DeletionPlan_delete, labels.apply(object)));
 		}
 		for (Cascade cascade : cascades) {
 			lines.add(NLS.bind(Messages.DeletionPlan_alsoDelete, new Object[] { labels.apply(cascade.object()),
-					name(cascade.cause().reference()), labels.apply(cascade.cause().target()) }));
+					DisplayNames.name(cascade.cause().reference()), labels.apply(cascade.cause().target()) }));
 		}
 		for (Usage usage : cleared) {
 			lines.add(usage.reference().isMany()
 					? NLS.bind(Messages.DeletionPlan_removeFrom, new Object[] { labels.apply(usage.target()),
-							name(usage.reference()), labels.apply(usage.object()) })
-							: NLS.bind(Messages.DeletionPlan_clear, new Object[] { name(usage.reference()),
+							DisplayNames.name(usage.reference()), labels.apply(usage.object()) })
+							: NLS.bind(Messages.DeletionPlan_clear, new Object[] { DisplayNames.name(usage.reference()),
 							labels.apply(usage.object()), labels.apply(usage.target()) }));
 		}
 		return lines;
-	}
-
-	private static String name(EReference reference) {
-		return DisplayNames.name(reference).toLowerCase(java.util.Locale.ROOT);
 	}
 }

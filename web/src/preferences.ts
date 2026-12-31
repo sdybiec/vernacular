@@ -9,6 +9,7 @@
 // The preferences conditions and label templates read as `$name`, as the desktop's: a Vernacular model file or code
 // declares them, values live in a store, and `<vn-preferences>` shows them on pages. `useLocalStorage` keeps the
 // values in the browser's local storage, so they stay between visits.
+import { msg } from "./texts.ts";
 
 /** The theme a user chose: `null` follows the system's setting. */
 export type Theme = "light" | "dark" | null;
@@ -61,7 +62,8 @@ export function preference(
 }
 
 /**
- * A preference's value read from text: true or false, a whole number, one of the choices, or the text.
+ * A preference's value read from text: true or false, a whole number, one of the choices, or the text. The name is for
+ * the error's message.
  * @throws Error if the text isn't a value of the kind
  */
 export function parsePreference(name: string, kind: PreferenceKind, text: string | null, choices: readonly string[] = []): string | boolean | number {
@@ -69,17 +71,17 @@ export function parsePreference(name: string, kind: PreferenceKind, text: string
   switch (kind) {
     case "boolean":
       if (value !== "true" && value !== "false") {
-        throw new Error(`Preference '${name}' is true or false, not '${text}'`);
+        throw new Error(msg("preferences.isTrueOrFalse", name, text));
       }
       return value === "true";
     case "integer":
       if (!/^[+-]?\d+$/.test(value) || !Number.isSafeInteger(Number(value))) {
-        throw new Error(`Preference '${name}' is a whole number, not '${text}'`);
+        throw new Error(msg("preferences.isWholeNumber", name, text));
       }
       return Number(value);
     case "choice":
       if (!choices.includes(value)) {
-        throw new Error(`Preference '${name}' is one of ${choices.join(", ")}, not '${text}'`);
+        throw new Error(msg("preferences.isOneOf", name, choices.join(", "), text));
       }
       return value;
     default:

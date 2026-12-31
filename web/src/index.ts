@@ -42,6 +42,10 @@ export * from "./set-values.ts";
 export * from "./transfer.ts";
 export * from "./tree.ts";
 export * from "./sorting.ts";
+export {
+  type Texts, type TextKey, type TextsLoader, language, languages, locale, msg, onLanguageChange, pageLanguage, registerTexts, useLanguage,
+} from "./texts.ts";
+export { ENGLISH } from "./texts/en.ts";
 export * from "./layouts.ts";
 export * from "./initialization.ts";
 export * from "./validation.ts";

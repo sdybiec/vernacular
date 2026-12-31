@@ -11,6 +11,7 @@
 // the browser's date field.
 import { EDataType, type EClassifier, type EPackage } from "@emf-sapwood/core";
 import { factoryOf } from "./packages.ts";
+import { msg, perLocale } from "./texts.ts";
 
 /** How a day is stored, and how a date field gives it. */
 const STORED = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -35,7 +36,7 @@ export function parseDay(text: string): Date {
   const date = new Date(year, month - 1, day);
   date.setFullYear(year); // the constructor takes the years 0 to 99 for 1900 to 1999
   if (Number.isNaN(date.getTime()) || date.getMonth() !== month - 1 || date.getDate() !== day) {
-    throw new Error(`'${text}' is not a day such as 2026-03-14`);
+    throw new Error(msg("days.isNotADay", text));
   }
   return date;
 }
@@ -46,11 +47,11 @@ export function storedDay(day: Date): string {
   return `${digits(day.getFullYear(), 4)}-${digits(day.getMonth() + 1, 2)}-${digits(day.getDate(), 2)}`;
 }
 
-let format: Intl.DateTimeFormat | null = null;
+const format = perLocale((locale) => new Intl.DateTimeFormat(locale, { dateStyle: "medium" }));
 
 /** A day as the user's language writes it, as in Mar 14, 2026. */
 export function dayText(day: Date): string {
-  return (format ??= new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })).format(day);
+  return format().format(day);
 }
 
 /** What a data type's values are converted with when the application has no conversion for it: days have one; else null. */

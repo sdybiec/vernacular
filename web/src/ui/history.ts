@@ -20,6 +20,7 @@ import type { EDocumentCommit } from "@humanfactor/bindery-web";
 import type { DocumentChange, VernacularDocument } from "../document.ts";
 import { commitTime } from "../history.ts";
 import { el, moveIndex, VernacularElement } from "./base.ts";
+import { msg } from "../texts.ts";
 
 /** Sent to ask for the model as a commit left it. */
 export const OPEN_COMMIT_EVENT = "vn-open-commit";
@@ -56,9 +57,10 @@ export class HistoryElement extends VernacularElement {
   constructor() {
     super();
     this.#wholeModel = el("input", { type: "checkbox", id: "vn-history-whole" });
-    this.#open = el("button", { type: "button" }, "Open");
-    this.#compare = el("button", { type: "button" }, "Compare with Now");
-    this.#branch = el("button", { type: "button", hidden: true }, "New Branch from This Commit\u2026");
+    const { labels } = this;
+    this.#open = labels.text(el("button", { type: "button" }), "history.open");
+    this.#compare = labels.text(el("button", { type: "button" }), "history.compareWithNow");
+    this.#branch = labels.text(el("button", { type: "button", hidden: true }), "history.newBranchFromThisCommit");
     this.#status = el("div", { role: "status", class: "summary", "aria-live": "polite" });
     this.#list = el("div");
     this.#wholeModel.addEventListener("change", () => this.reload());
@@ -66,8 +68,9 @@ export class HistoryElement extends VernacularElement {
     this.#compare.addEventListener("click", () => this.#ask(COMPARE_COMMIT_EVENT));
     this.#branch.addEventListener("click", () => this.#ask(BRANCH_COMMIT_EVENT));
     this.root.append(
-      el("div", { class: "bar", role: "toolbar", "aria-label": "History" }, this.#status, this.#open, this.#compare, this.#branch,
-        el("span", {}, this.#wholeModel, el("label", { for: "vn-history-whole" }, "Whole model"))),
+      labels.attribute(el("div", { class: "bar", role: "toolbar" }, this.#status, this.#open, this.#compare, this.#branch,
+        el("span", {}, this.#wholeModel, labels.text(el("label", { for: "vn-history-whole" }), "history.wholeModel"))),
+        "aria-label", "history.history"),
       this.#list);
   }
 
@@ -136,20 +139,20 @@ tr { cursor: default; }
     this.#stale = false;
     this.#object = this.#wanted();
     if (model === null || !model.history) {
-      this.#show([], model === null ? "No document" : model.keepsHistory
-        ? `${model.displayName} isn\u2019t on the server yet: Share puts it there`
-        : `${model.displayName} keeps no history`);
+      this.#show([], model === null ? msg("history.noDocument") : model.keepsHistory
+        ? msg("history.notShared", model.displayName)
+        : msg("history.keepsNoHistory", model.displayName));
       return;
     }
-    const title = `History of ${this.#object === null ? model.displayName : model.presentation.labelText(this.#object)}`
-      + (model.branch === null ? "" : ` on branch ${model.branch}`);
+    const of = this.#object === null ? model.displayName : model.presentation.labelText(this.#object);
+    const title = model.branch === null ? msg("history.historyOf", of) : msg("history.historyOfOnBranch", of, model.branch);
     this.#status.textContent = `${title}\u2026`;
     let commits: readonly EDocumentCommit[] = [];
     let message = title;
     try {
       commits = await model.commits(this.#object ?? undefined);
       if (commits.length === 0) {
-        message = `${title}: no commits yet`;
+        message = msg("history.noCommitsYet", title);
       }
     } catch (e) {
       message = e instanceof Error ? e.message : String(e);
@@ -215,7 +218,7 @@ tr { cursor: default; }
         el("td", { role: "gridcell", class: "time" }, time === "" ? "" : el("time", { datetime: commit.time.toISOString() }, time)),
         el("td", { role: "gridcell" }, commit.user),
         el("td", { role: "gridcell" }, commit.comment),
-        ...branches ? [el("td", { role: "gridcell" }, (commit.mergedFrom?.length ?? 0) > 0 ? "Merge" : "")] : []);
+        ...branches ? [el("td", { role: "gridcell" }, (commit.mergedFrom?.length ?? 0) > 0 ? msg("history.merge") : "")] : []);
       // A row stays the same element when it is chosen, so a double click reaches it.
       row.addEventListener("click", () => this.#pick(i));
       row.addEventListener("mousedown", (event) => {
@@ -237,9 +240,10 @@ tr { cursor: default; }
       });
       body.append(row);
     });
-    this.#list.replaceChildren(el("table", { role: "grid", "aria-label": "Commits" },
+    this.#list.replaceChildren(el("table", { role: "grid", "aria-label": msg("history.commits") },
       el("thead", {}, el("tr", { role: "row" },
-        ...["Time", "User", "Comment", ...branches ? ["Merge"] : []].map((name) => el("th", { role: "columnheader", scope: "col" }, name)))),
+        ...[msg("history.time"), msg("history.user"), msg("history.comment"), ...branches ? [msg("history.merge")] : []]
+          .map((name) => el("th", { role: "columnheader", scope: "col" }, name)))),
       body));
   }
 

@@ -17,6 +17,7 @@ import type { Problem, Severity } from "../validation.ts";
 import { attempt, el, moveIndex, objectLabel, severityText, VernacularElement } from "./base.ts";
 import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { LONG_LIST, RowWindow } from "./rows.ts";
+import { msg } from "../texts.ts";
 
 const ORDER: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
 
@@ -49,7 +50,7 @@ ${MENU_STYLE}`;
   protected render(): void {
     const model = this.model;
     if (model === null) {
-      this.replace(el("div", { class: "empty" }, "No document"));
+      this.replace(el("div", { class: "empty" }, msg("problems.noDocument")));
       return;
     }
     const problems = this.problems;
@@ -58,8 +59,8 @@ ${MENU_STYLE}`;
     const counts = (["error", "warning", "info"] as const)
       .map((severity) => [severity, model.problems.count(severity)] as const)
       .filter(([, count]) => count > 0)
-      .map(([severity, count]) => `${count} ${severityText(severity).toLowerCase()}${count === 1 ? "" : "s"}`);
-    const summary = counts.length === 0 ? "No problems" : counts.join(", ");
+      .map(([severity, count]) => countText(severity, count));
+    const summary = counts.length === 0 ? msg("problems.noProblems") : counts.join(", ");
     if (problems.length === 0) {
       const none = el("div", { class: "empty", role: "status", tabindex: -1 }, summary);
       this.replace(none);
@@ -70,11 +71,11 @@ ${MENU_STYLE}`;
     }
     this.#focused = Math.min(this.#focused, problems.length - 1);
     const long = problems.length > LONG_LIST;
-    const table = el("table", { role: "grid", "aria-label": "Problems", "aria-rowcount": long ? problems.length + 1 : null },
+    const table = el("table", { role: "grid", "aria-label": msg("problems.problems"), "aria-rowcount": long ? problems.length + 1 : null },
       el("thead", {}, el("tr", { role: "row", "aria-rowindex": long ? 1 : null },
-        el("th", { role: "columnheader", scope: "col" }, "Severity"),
-        el("th", { role: "columnheader", scope: "col" }, "Problem"),
-        el("th", { role: "columnheader", scope: "col" }, "Object"))));
+        el("th", { role: "columnheader", scope: "col" }, msg("problems.severity")),
+        el("th", { role: "columnheader", scope: "col" }, msg("problems.problem")),
+        el("th", { role: "columnheader", scope: "col" }, msg("problems.object")))));
     const body = el("tbody");
     this.#window.fill(body, problems.length, (i) => {
       const problem = problems[i];
@@ -130,15 +131,27 @@ ${MENU_STYLE}`;
     const fixes = problem.fixes ?? [];
     const entries: MenuEntry[] = fixes.map((fix) => ({
       label: fix.label,
-      reason: model.isReadOnly ? "The document is read-only." : null,
+      reason: model.isReadOnly ? msg("problems.theDocumentIsReadOnly") : null,
       run: () => void attempt(() => model.fix(problem, fix), (message) => this.status(message)),
     }));
-    showMenu(this.root, "Quick fixes", x, y,
-      entries.length > 0 ? entries : [{ label: "No quick fixes available", reason: "", run: () => {} }], () => this.#focus());
+    showMenu(this.root, msg("problems.quickFixes"), x, y,
+      entries.length > 0 ? entries : [{ label: msg("problems.noQuickFixesAvailable"), reason: "", run: () => {} }], () => this.#focus());
   }
 
   #choose(index: number, problem: Problem): void {
     this.#focused = index;
     this.select([problem.object]);
+  }
+}
+
+/** "1 error" or "3 warnings". */
+function countText(severity: Severity, count: number): string {
+  switch (severity) {
+    case "error":
+      return count === 1 ? msg("problems.oneError") : msg("problems.errors", count);
+    case "warning":
+      return count === 1 ? msg("problems.oneWarning") : msg("problems.warnings", count);
+    case "info":
+      return count === 1 ? msg("problems.oneInfo") : msg("problems.infos", count);
   }
 }

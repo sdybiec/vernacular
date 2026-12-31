@@ -44,7 +44,7 @@ will happen:
 ```java
 DeletionPlan plan = DeletionPlan.create(selection, DeletionRules.fromAnnotations(), resourceSet);
 plan.describe(labels);
-// [Delete Frank Herbert., Also delete Dune, whose author is Frank Herbert.]
+// [Delete Frank Herbert., Also delete Dune, whose Author is Frank Herbert.]
 ```
 
 Selecting a group or partition node stands for its values, in delete, cut and copy.

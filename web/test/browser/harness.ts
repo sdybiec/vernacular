@@ -21,6 +21,9 @@ import { StandInServer } from "./stand-in-server.ts";
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import { Behavior } from "../../src/behavior.ts";
 import type { FormElement, TableElement } from "../../src/ui/index.ts";
+import { registerTexts, useLanguage } from "../../src/texts.ts";
+import { ENGLISH } from "../../src/texts/en.ts";
+import { MADE_UP, madeUp } from "../made-up.ts";
 import { club } from "../club.ts";
 import { reading } from "../reading.ts";
 import { people } from "../people.ts";
@@ -35,7 +38,11 @@ let server: StandInServer | null = null;
 const OFFLINE_URI = "server:/City.library";
 
 /** Starts Librarian on a file, or, with `offline`, on the stand-in server, with Bindery's icons served at /icons/. */
-async function start(sources: Sources, options: { offline?: boolean } = {}): Promise<void> {
+async function start(sources: Sources, options: { offline?: boolean; madeUp?: boolean } = {}): Promise<void> {
+  if (options.madeUp) {
+    registerTexts(MADE_UP, Object.fromEntries(Object.entries(ENGLISH).map(([key, text]) => [key, madeUp(text)])));
+    await useLanguage();
+  }
   // Diagrams are laid out in elkjs's worker, as an application serving it would.
   setDefaultLayoutEngine(elkEngine({ workerUrl: "/elk-worker.js" }));
   const [ePackage] = await loadEcore([{ uri: "mem:/model/versions/2.0.0/library.ecore", contents: sources.ecore }]);

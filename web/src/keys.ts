@@ -21,6 +21,7 @@ import {
 import { isEObject } from "./path.ts";
 import type { Presentation } from "./presentation.ts";
 import type { Problem, Rule } from "./validation.ts";
+import { msg } from "./texts.ts";
 
 /** Whether Sapwood's check of a reference's `eKeys` is left to its policy, even one that allows duplicates. */
 export function replacesStructuralCheck(policies: EDocumentKeyPolicies, reference: EReference): boolean {
@@ -63,8 +64,8 @@ export class KeyProblems {
         const values = policy.keys.map((key, i) => literal(key, duplicate.values[i])).join(", ");
         problems.push({
           severity,
-          message: `${this.#presentation.nameOf(policy.reference)}: '${values}' is used ${elements.length} times; it ${
-            severity === "error" ? "must" : "should"} be unique.`,
+          message: msg(severity === "error" ? "keys.mustBeUnique" : "keys.shouldBeUnique",
+            this.#presentation.nameOf(policy.reference), values, elements.length),
           object: owner,
           feature: policy.reference,
           rule,
@@ -73,12 +74,15 @@ export class KeyProblems {
       }
       for (const element of elements) {
         const others = elements.filter((other) => other !== element);
-        const keys = policy.keys.map((key) =>
-          `${this.#presentation.nameOf(key)} '${literal(key, element.eGet(key))}'`).join(" and ");
+        const keys = allOf(policy.keys.map((key) =>
+          msg("keys.value", this.#presentation.nameOf(key), literal(key, element.eGet(key)))));
+        const other = this.#label(others[0]);
+        const more = others.length - 1;
         problems.push({
           severity,
-          message: `${keys}${policy.keys.length === 1 ? " is also used by " : " are also used together by "}${
-            this.#label(others[0])}${others.length === 1 ? "." : ` and ${others.length - 1} more.`}`,
+          message: policy.keys.length === 1
+            ? more === 0 ? msg("keys.alsoUsed", keys, other) : msg("keys.alsoUsedByMore", keys, other, more)
+            : more === 0 ? msg("keys.alsoUsedTogether", keys, other) : msg("keys.alsoUsedTogetherByMore", keys, other, more),
           object: element,
           feature: policy.keys[0],
           rule,
@@ -244,11 +248,17 @@ export class KeyChecks {
   }
 
   #message(policy: EDocumentKeyPolicy, other: EObject): string {
-    const keys = policy.keys.map((key) =>
-      `${this.#presentation.nameOf(key)} '${this.#text(key, this.#object.eGet(key))}'`).join(" and ");
-    return `${keys}${policy.keys.length === 1 ? " is already used by another " : " are already used together by another "}${
-      this.#presentation.nameOf(other.eClass())}.`;
+    const keys = allOf(policy.keys.map((key) =>
+      msg("keys.value", this.#presentation.nameOf(key), this.#text(key, this.#object.eGet(key)))));
+    const name = this.#presentation.nameOf(other.eClass());
+    return policy.keys.length === 1 ? msg("keys.usedByAnother", keys, name)
+      : msg("keys.usedTogetherByAnother", keys, name);
   }
+}
+
+/** Texts joined as in "Title 'Dune' and Pages '412'". */
+function allOf(texts: readonly string[]): string {
+  return texts.reduce((all, each) => msg("keys.and", all, each));
 }
 
 /** The objects a reference holds, without those that aren't loaded. */

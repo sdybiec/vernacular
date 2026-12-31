@@ -23,6 +23,7 @@ import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import type { PasteRequest } from "./policies.ts";
 import { isComputed, isFeatureMap, isInFeatureMap } from "./feature-maps.ts";
+import { msg } from "./texts.ts";
 
 /** What copying, pasting and dropping need of a document. */
 export interface EditingContext {
@@ -38,13 +39,13 @@ export interface EditingContext {
 /** Why an object can't be changed: the document is read-only, or a guard refuses it; or null. */
 export function changeRefusal(context: EditingContext, object: EObject | null): string | null {
   if (context.isReadOnly) {
-    return "the document is read-only";
+    return msg("clipboard.theDocumentIsReadOnly");
   }
   if (object === null) {
     return null;
   }
   const reason = context.guardRefusal(object);
-  return reason === null ? null : `${context.names.labelText(object)} is ${reason}`;
+  return reason === null ? null : msg("clipboard.is", context.names.labelText(object), reason);
 }
 
 /**
@@ -229,7 +230,7 @@ export function holdingReference(owner: EObject, objects: readonly EObject[], re
 
 /** "City has no place for Dune": why objects can't go into an object. */
 export function noPlace(owner: EObject, objects: readonly EObject[], names: DeletionNames): string {
-  return `${names.labelText(owner) || names.nameOf(owner.eClass())} has no place for ${some(objects, names)}`;
+  return msg("clipboard.hasNoPlaceFor", names.labelText(owner) || names.nameOf(owner.eClass()), some(objects, names));
 }
 
 /**
@@ -402,10 +403,10 @@ export class Clipboard {
     const owner = isEObject(target) ? target : target.kind === "object" ? target.object : target.owner;
     const given = isEObject(target) || target.kind === "object" ? null : target.reference;
     const objects = this.#objects;
-    const label = objects.length === 0 ? "Paste" : selectionLabel("Paste", objects, context.names);
+    const label = objects.length === 0 ? msg("clipboard.paste") : selectionLabel("Paste", objects, context.names);
     const refuse = (reason: string) => ({ owner, reference: given, reason, label });
     if (objects.length === 0) {
-      return refuse("nothing has been copied");
+      return refuse(msg("clipboard.nothingHasBeenCopied"));
     }
     const refusal = changeRefusal(context, owner);
     if (refusal !== null) {
@@ -428,7 +429,7 @@ export class Clipboard {
    */
   command(context: EditingContext, plan: PastePlan): Command {
     if (plan.reason !== null || plan.reference === null) {
-      throw new Error(`Can't paste: ${plan.reason ?? "there is no place for the copies"}.`);
+      throw new Error(msg("clipboard.cantPaste", plan.reason ?? msg("clipboard.noPlaceForCopies")));
     }
     const reference = plan.reference;
     const copies = copyAll(this.#objects, context.interaction);

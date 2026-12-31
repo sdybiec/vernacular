@@ -24,6 +24,7 @@ import { el, VernacularElement } from "./base.ts";
 import { FIELD_STYLE, fieldRow, pagePanel } from "./fields.ts";
 import { updateNodes } from "./update.ts";
 import { VALUES_STYLE } from "./values.ts";
+import { msg } from "../texts.ts";
 
 /** A page written by the application, in place of a page of fields or of the whole wizard. */
 export interface ReplacementPage {
@@ -199,7 +200,7 @@ ${VALUES_STYLE}`;
     const pages = this.#whole === null ? form.shownPages : [];
     this.#page = Math.max(0, Math.min(this.#page, pages.length - 1));
     const page = pages[this.#page] ?? null;
-    const title = `New ${model.presentation.nameOf(form.object.eClass())}`;
+    const title = msg("newObject.new", model.presentation.nameOf(form.object.eClass()));
     frame.heading.textContent = title;
     frame.pageTitle.textContent = page === null ? "" : page.title;
     frame.pageTitle.hidden = page === null || (pages.length === 1 && page.title === title);
@@ -238,10 +239,10 @@ ${VALUES_STYLE}`;
     const pageTitle = el("h3");
     const body = el("div", { class: "body" });
     const status = el("div", { class: "status severity-error", role: "alert" });
-    const back = el("button", { type: "button" }, "Back");
-    const next = el("button", { type: "button" }, "Next");
-    const finish = el("button", { type: "button" }, "Finish");
-    const cancel = el("button", { type: "button" }, "Cancel");
+    const back = el("button", { type: "button" }, msg("newObject.back"));
+    const next = el("button", { type: "button" }, msg("newObject.next"));
+    const finish = el("button", { type: "button" }, msg("newObject.finish"));
+    const cancel = el("button", { type: "button" }, msg("newObject.cancel"));
     back.addEventListener("click", () => this.#go(-1));
     next.addEventListener("click", () => this.#go(1));
     finish.addEventListener("click", () => this.#finish());
@@ -310,7 +311,7 @@ ${VALUES_STYLE}`;
   #problemOn(page: FormPage): string | null {
     const replacement = this.#replacement(page);
     if (replacement !== null) {
-      return replacement.complete?.() === false ? `${page.title} isn't complete.` : null;
+      return replacement.complete?.() === false ? msg("newObject.isntComplete", page.title) : null;
     }
     return this.#form!.problemOn(page);
   }

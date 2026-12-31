@@ -11,6 +11,7 @@ import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import { librarianText } from "../fixtures.ts";
+import { MADE_UP } from "../made-up.ts";
 
 const web = fileURLToPath(new URL("../../", import.meta.url));
 /** elkjs's worker, served at /elk-worker.js, where the harness lays diagrams out. */
@@ -55,8 +56,8 @@ export async function newContext(): Promise<BrowserContext> {
 }
 
 /** A page with Librarian open in <vn-app>: on a file, or with `offline`, on a stand-in server; in another tab of the
- * browser of `beside`, if given. */
-export async function librarianPage(options: { offline?: boolean; beside?: Page } = {}): Promise<Page> {
+ * browser of `beside`, if given; with `madeUp`, in the made-up language. */
+export async function librarianPage(options: { offline?: boolean; beside?: Page; madeUp?: boolean } = {}): Promise<Page> {
   const page = await (options.beside?.context() ?? await newContext()).newPage();
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
@@ -69,7 +70,7 @@ export async function librarianPage(options: { offline?: boolean; beside?: Page 
     : /\/icons\/[a-z_-]+\.svg$/.test(route.request().url())
     ? route.fulfill({ contentType: "image/svg+xml", path: icons + route.request().url().split("/icons/")[1] })
     : route.fulfill({ contentType: "text/html; charset=utf-8",
-      body: "<!DOCTYPE html><html lang=\"en\"><head><title>Librarian</title><script src=\"/harness.js\"></script></head><body></body></html>" }));
+      body: `<!DOCTYPE html><html lang="${options.madeUp ? MADE_UP : "en"}">` + "<head><title>Librarian</title><script src=\"/harness.js\"></script></head><body></body></html>" }));
   await page.goto("http://localhost/");
   if (errors.length > 0) {
     throw new Error(errors.join("\n"));
@@ -79,7 +80,7 @@ export async function librarianPage(options: { offline?: boolean; beside?: Page 
     ecore: librarianText("model/versions/2.0.0/library.ecore"),
     vernacular: librarianText("model/library.vernacular"),
     properties: librarianText("model/library.properties"),
-  }, { offline: options.offline }] as const);
+  }, { offline: options.offline, madeUp: options.madeUp }] as const);
   if (errors.length > 0) {
     throw new Error(errors.join("\n"));
   }

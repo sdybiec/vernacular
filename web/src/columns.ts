@@ -24,12 +24,13 @@ import { type ColumnAlignment, FileSettings, type ColumnSettings } from "./file.
 import { isEObject, isPath, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { descendants } from "./packages.ts";
+import { msg } from "./texts.ts";
 
 /** The ID of the label column. */
 export const LABEL = "label";
 
 /** The tree table's label column's header. */
-export const LABEL_HEADER = "Element";
+export const LABEL_HEADER = msg("columns.element");
 
 /** A column computed in code: its header, its value and the paths that value depends on. */
 export interface ComputedColumn {
@@ -313,7 +314,7 @@ export function columnHeader(column: Column, rowType: EClass | null, presentatio
       .join(" ");
   }
   if (column.feature === null) {
-    return rowType === null ? LABEL_HEADER : presentation.nameOf(rowType);
+    return rowType === null ? msg("columns.element") : presentation.nameOf(rowType);
   }
   return presentation.nameOf(column.feature);
 }

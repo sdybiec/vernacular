@@ -26,6 +26,7 @@ import { PreferencesElement } from "./preferences.ts";
 import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 import { TreeTableElement } from "./tree-table.ts";
+import { useLanguage } from "../texts.ts";
 
 export * from "./app.ts";
 export * from "./base.ts";
@@ -67,6 +68,9 @@ for (const [name, element] of Object.entries(ELEMENTS)) {
     customElements.define(name, element);
   }
 }
+
+// In the page's language as soon as its texts are loaded; an application can wait for that before it shows anything.
+void useLanguage();
 
 declare global {
   interface HTMLElementTagNameMap {

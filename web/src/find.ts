@@ -19,6 +19,7 @@ import { isFeatureMap } from "./feature-maps.ts";
 import { Condition } from "./condition.ts";
 import type { Presentation } from "./presentation.ts";
 import { runAtOnce } from "./slices.ts";
+import { msg } from "./texts.ts";
 
 /** What to find: text, a condition, or a test in code. */
 export class FindQuery {
@@ -38,7 +39,7 @@ export class FindQuery {
   /** Finds objects whose label or a value as shown contains the text, ignoring case. */
   static text(text: string): FindQuery {
     if (text.trim() === "") {
-      throw new Error("There is nothing to find.");
+      throw new Error(msg("find.nothing"));
     }
     return new FindQuery(text.trim().toLowerCase(), null, null);
   }
@@ -46,7 +47,7 @@ export class FindQuery {
   /** Finds objects that meet a condition, such as `not lost` or `any books: overdue`. */
   static condition(condition: string): FindQuery {
     if (condition.trim() === "") {
-      throw new Error("There is no condition.");
+      throw new Error(msg("find.noCondition"));
     }
     return new FindQuery(null, condition.trim(), null);
   }
@@ -108,7 +109,7 @@ export class FindQuery {
   }
 
   toString(): string {
-    return this.text ?? this.conditionText ?? "a condition";
+    return this.text ?? this.conditionText ?? msg("find.aCondition");
   }
 }
 
@@ -136,7 +137,8 @@ export class FindResult {
   /** "3 matches for "austen"", as the desktop says it. */
   describe(): string {
     const count = this.matches.length;
-    return `${count === 0 ? "No matches" : count === 1 ? "1 match" : `${count} matches`} for "${this.query}"`;
+    return count === 0 ? msg("find.noMatches", this.query) : count === 1 ? msg("find.oneMatch", this.query)
+      : msg("find.severalMatches", count, this.query);
   }
 }
 
@@ -146,9 +148,13 @@ export type SearchProvider = (scope: EObject, query: FindQuery) => readonly Find
 /** Searches a document or a subtree. A document has one, as `VernacularDocument.finder`. */
 export class Finder {
   /** Where a match in an object's label matched. */
-  static readonly LABEL = "Label";
+  static get LABEL(): string {
+    return msg("find.label");
+  }
   /** Where a match of a condition matched. */
-  static readonly CONDITION = "Condition";
+  static get CONDITION(): string {
+    return msg("find.condition");
+  }
 
   readonly #providers: SearchProvider[] = [];
 
@@ -198,7 +204,8 @@ export class Finder {
     let problem: string | null = null;
     if (found.size === 0 && !query.appliedToAny) {
       const why = query.whyNotApplied();
-      problem = `The condition "${query.conditionText}" doesn't apply to anything here${why === null ? "." : `: ${why}`}`;
+      problem = why === null ? msg("find.appliesToNothing", query.conditionText)
+          : msg("find.appliesToNothingBecause", query.conditionText, why);
     }
     return new FindResult(query, scope, [...found.values()], problem);
   }

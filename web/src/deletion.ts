@@ -21,6 +21,7 @@ import { domainAnnotation } from "./annotations.ts";
 import type { TreeNode } from "./navigator.ts";
 import { isEObject } from "./path.ts";
 import { isComputed } from "./feature-maps.ts";
+import { msg, type TextKey } from "./texts.ts";
 
 /** Annotation key for a reference's deletion rule. */
 export const ON_DELETE = "onDelete";
@@ -122,7 +123,7 @@ export interface Refusal {
 export type DeletionGuard = (object: EObject) => string | null;
 
 /** Why an object can't be taken out of a list the model says can't change; completes "{label} is …". */
-export const FIXED = "a fixed part of the model";
+export const fixedReason = (): string => msg("deletion.aFixedPartOfTheModel");
 
 /**
  * What deleting some objects would do, worked out without changing anything: which objects go (the selection, their
@@ -237,28 +238,30 @@ export class DeletionPlan {
    * @param name a reference's name, as the user sees it
    */
   describe(label: (object: EObject) => string, name: (reference: EReference) => string): string[] {
-    const lower = (reference: EReference) => name(reference).toLowerCase();
-    const lines: string[] = [];
-    for (const refusal of this.#refusals) {
-      lines.push(`Cannot delete ${label(refusal.target)}: ${refusal.object === refusal.target ? "it" : label(refusal.object)}`
-        + ` is ${refusal.reason}.`);
-    }
-    for (const veto of this.#vetoes) {
-      lines.push(`Cannot delete ${label(veto.target)}: the ${lower(veto.reference)} of ${label(veto.object)} refers to it.`);
-    }
+    const lines = this.describeRefusals(label, name);
     for (const object of this.selected) {
-      lines.push(`Delete ${label(object)}.`);
+      lines.push(msg("deletion.deleteOne", label(object)));
     }
     for (const cascade of this.#cascades) {
-      lines.push(`Also delete ${label(cascade.object)}, whose ${lower(cascade.cause.reference)} is `
-        + `${label(cascade.cause.target)}.`);
+      lines.push(msg("deletion.alsoDelete", label(cascade.object), name(cascade.cause.reference), label(cascade.cause.target)));
     }
     for (const usage of this.#cleared) {
       lines.push(usage.reference.many
-        ? `Remove ${label(usage.target)} from the ${lower(usage.reference)} of ${label(usage.object)}.`
-        : `Clear the ${lower(usage.reference)} of ${label(usage.object)} (was ${label(usage.target)}).`);
+        ? msg("deletion.removeFrom", label(usage.target), name(usage.reference), label(usage.object))
+        : msg("deletion.clear", name(usage.reference), label(usage.object), label(usage.target)));
     }
     return lines;
+  }
+
+  /** The sentences of {@link describe} that say why the deletion is refused; none if it is allowed. */
+  describeRefusals(label: (object: EObject) => string, name: (reference: EReference) => string): string[] {
+    return [
+      ...this.#refusals.map((refusal) => refusal.object === refusal.target
+        ? msg("deletion.refused", label(refusal.target), refusal.reason)
+        : msg("deletion.refusedFor", label(refusal.target), label(refusal.object), refusal.reason)),
+      ...this.#vetoes.map((veto) =>
+        msg("deletion.vetoed", label(veto.target), name(veto.reference), label(veto.object))),
+    ];
   }
 
   /**
@@ -267,12 +270,13 @@ export class DeletionPlan {
    */
   message(label: (object: EObject) => string): string {
     const count = this.selected.length;
-    const what = count === 1 ? label(this.selected[0]) : `${count} objects`;
+    const what = count === 1 ? label(this.selected[0]) : msg("deletion.objects", count);
     if (!this.isAllowed) {
-      return this.#vetoes.length === 0 ? `${what} cannot be deleted now:`
-        : `${what} cannot be deleted while other objects refer to ${count === 1 ? "it" : "them"}:`;
+      return this.#vetoes.length === 0 ? msg("deletion.notNow", what)
+        : count === 1 ? msg("deletion.referredTo", what)
+        : msg("deletion.severalReferredTo", what);
     }
-    return this.changesOthers ? `Deleting ${what} also changes other objects. This can be undone.` : `Delete ${what}?`;
+    return this.changesOthers ? msg("deletion.changesOthers", what) : msg("deletion.deleteQuestion", what);
   }
 
   #work(rules: DeletionRules, scope: readonly Scope[]): void {
@@ -336,7 +340,7 @@ export class DeletionPlan {
     for (const root of this.#roots) {
       if (DeletionPlan.isFixed(root) && !refused.has(root)) {
         refused.add(root);
-        this.#refusals.push({ target: root, object: root, reason: FIXED });
+        this.#refusals.push({ target: root, object: root, reason: fixedReason() });
       }
       refuse(root, root.eContainer());
     }
@@ -431,7 +435,7 @@ function values(object: EObject, feature: EStructuralFeature): EObject[] {
  * list. The changes are made with the editing domain's commands, so they can still be refused.
  * @throws Error if the plan isn't allowed
  */
-export function safeDeleteCommand(domain: EditingDomain, plan: DeletionPlan, label = "Delete"): Command {
+export function safeDeleteCommand(domain: EditingDomain, plan: DeletionPlan, label: string = msg("delete.delete")): Command {
   if (!plan.isAllowed) {
     throw new Error("The deletion isn't allowed.");
   }
@@ -470,7 +474,7 @@ export function safeDeleteCommand(domain: EditingDomain, plan: DeletionPlan, lab
   if (inResources.length > 0) {
     throw new Error("A document's root can't be deleted.");
   }
-  return new CompoundCommand(commands, label, "Delete the selected objects and clear references to them");
+  return new CompoundCommand(commands, label, msg("deletion.description"));
 }
 
 /** How labels and names read, for {@link deletionLabel}. */
@@ -496,9 +500,21 @@ export function deletionLabel(plan: DeletionPlan, names: DeletionNames): string 
  * class's name if its label is empty), else "Copy 3 Writers", by the plural of the classes' common class, or "Paste 2
  * Objects".
  */
-export function selectionLabel(verb: string, objects: readonly EObject[], names: DeletionNames): string {
-  return `${verb} ${some(objects, names)}`;
+export function selectionLabel(verb: SelectionVerb, objects: readonly EObject[], names: DeletionNames): string {
+  return msg(SELECTION_LABELS[verb], some(objects, names));
 }
+
+/** What a command does to the objects its label names. */
+export type SelectionVerb = "Delete" | "Cut" | "Paste" | "Move" | "Copy" | "Link";
+
+const SELECTION_LABELS = {
+  Delete: "commands.delete",
+  Cut: "commands.cut",
+  Paste: "commands.paste",
+  Move: "commands.move",
+  Copy: "commands.copy",
+  Link: "commands.link",
+} as const satisfies Record<SelectionVerb, TextKey>;
 
 /** Objects as a command's label names them: one object's label, else "3 Writers" or "2 Objects". */
 export function some(objects: readonly EObject[], names: DeletionNames): string {
@@ -513,10 +529,12 @@ export function some(objects: readonly EObject[], names: DeletionNames): string 
     }
   }
   if (common === null) {
-    return `${objects.length} Objects`;
+    return msg("commands.objects", objects.length);
   }
   const plural = names.pluralOf(common);
-  return `${objects.length} ${plural === names.nameOf(common) ? english(plural) : plural}`;
+  // A class without a plural of its own has an English one, which another language's text can leave out for its name.
+  return plural === names.nameOf(common) ? msg("commands.severalWithoutPlural", objects.length, english(plural), plural)
+    : msg("commands.several", objects.length, plural);
 }
 
 /** A plural by English's regular rules, for a class without a plural of its own: "Books", "Libraries", "Boxes". */
