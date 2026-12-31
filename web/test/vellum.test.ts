@@ -522,6 +522,7 @@ test("branches: each has its own changes, a switch shows other objects, and a me
   // What was copied on trunk doesn't bring trunk's objects along.
   assert.equal(bob.clipboard.objects.length, 1);
   assert.equal(bob.clipboard.objects[0].eGet("author"), null);
+  assert.equal(bob.clipboard.leftOut, 1, "its author, counted as when it goes to another document");
 
   const second = create(eClass(ePackage, "Book"));
   second.eSet("title", "Persuasion");
@@ -537,6 +538,7 @@ test("branches: each has its own changes, a switch shows other objects, and a me
   assert.equal(reacted, 0);
   assert.equal(changes.filter((each) => each === "model").length, 1);
   assert.equal(changes.includes("root"), false);
+  assert.ok(changes.indexOf("incoming") >= 0 && changes.indexOf("incoming") < changes.indexOf("model"));
   assert.equal(await bob.isCommitNeeded(), true);
   await bob.commit("Merge draft");
   assert.equal((await bob.commits())[0].mergedFrom?.length, 1);
