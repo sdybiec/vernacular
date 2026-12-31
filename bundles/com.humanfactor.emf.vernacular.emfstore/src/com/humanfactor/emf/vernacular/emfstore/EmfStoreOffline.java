@@ -25,7 +25,7 @@ import com.humanfactor.emf.upgrade.IModelUpgrader;
 /**
  * Vernacular's offline actions ({@link com.humanfactor.emf.vernacular.app.OfflineModels}) for
  * Bindery's EMFStore engine: local copies of projects on an EMFStore
- * server ({@code emfstore://<host>[:<port>]/<projectId>}). New makes a project
+ * server ({@code emfstore://<host>[:<port>]/<projectId>/<name>}). New makes a project
  * from {@code emfstore://<host>[:<port>]/new/<name>}; with the engine's sharing
  * on New turned off, the project stays local until Share. Bindery has no
  * EMFStore icon for Share, so it draws none of its own. Contributed to

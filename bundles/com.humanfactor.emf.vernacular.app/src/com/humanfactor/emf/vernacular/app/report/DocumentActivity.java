@@ -71,6 +71,11 @@ public final class DocumentActivity {
 		}
 
 		@Override
+		public void branchChanged(ModelDocument document, String branch) {
+			add("Switched to another branch");
+		}
+
+		@Override
 		public void closed(ModelDocument document) {
 			add("Closed the model");
 		}

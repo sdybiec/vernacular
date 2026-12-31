@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.vellum.tests;
 
+import com.humanfactor.emf.bindery.core.EDocumentBranches;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
@@ -35,10 +37,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Arrays;
 import java.nio.file.Path;
@@ -85,6 +90,7 @@ import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.core.EDocumentAdministration.Role;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.BranchActions;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
@@ -92,7 +98,14 @@ import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Outcome;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory;
 import com.humanfactor.emf.vernacular.app.ui.shared.SharedStateAdapterFactory.Overlay;
+import com.humanfactor.emf.vernacular.edit.Presentation;
+import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
+import com.humanfactor.emf.vernacular.validation.ClassValidator;
+import com.humanfactor.emf.vernacular.validation.Rules;
+import com.humanfactor.emf.vernacular.validation.ValidatorRegistry;
+import com.humanfactor.emf.vernacular.validation.VernacularValidator;
+import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
 import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
@@ -135,6 +148,8 @@ class OfflineActionsTest {
 	private URI uri;
 	private URI chosen;
 	private String comment;
+	/** The branch chosen, or its name typed. */
+	private String branch;
 	private final Queue<Runnable> displayQueue = new ConcurrentLinkedQueue<>();
 	private final List<String> asked = new CopyOnWriteArrayList<>();
 	private final List<EDocumentEngine> offered = new CopyOnWriteArrayList<>();
@@ -251,6 +266,18 @@ class OfflineActionsTest {
 		public URI chooseShared(Shell shell, List<EDocumentEngine> engines) {
 			offered.addAll(engines);
 			return chosen;
+		}
+
+		@Override
+		public String chooseBranch(Shell shell, String title, String message, List<String> branches) {
+			asked.add(message + " " + branches);
+			return branch;
+		}
+
+		@Override
+		public String askBranchName(Shell shell, String message) {
+			asked.add(message);
+			return branch;
 		}
 	}
 
@@ -473,7 +500,7 @@ class OfflineActionsTest {
 
 		assertEquals(Set.of(Overlay.OUT_OF_DATE), layer().getOverlays(team), "on the model's top object");
 		assertEquals(Set.of(), layer().getOverlays(ann));
-		assertEquals(uri.lastSegment() + " (out of date) - Librarian",
+		assertEquals(uri.lastSegment() + " [trunk] (out of date) - Librarian",
 				ModelWorkbenchAdvisor.title("Librarian", document, List.of(OfflineActions.OUT_OF_DATE)));
 
 		offline.getUpdateAction().run();
@@ -600,6 +627,274 @@ class OfflineActionsTest {
 		assertFalse(document.hasConflicts());
 		assertEquals("Mine", ann.eGet(M.personFirst), "mine is kept by default");
 		assertTrue(offline.getCommitAction().isEnabled(), "to be committed");
+	}
+
+	private EObject ann() {
+		return M.members(document.getRoot()).get(0);
+	}
+
+	private void newBranch(String name) {
+		branch = name;
+		actions.addBranchActions().getNewBranchAction().run();
+		assertEquals(name, document.getBranch(), asked::toString);
+	}
+
+	private void switchTo(String name) {
+		branch = name;
+		actions.addBranchActions().getSwitchBranchAction().run();
+		assertEquals(name, document.getBranch(), asked::toString);
+	}
+
+	private void merge(String name) {
+		branch = name;
+		actions.addBranchActions().getMergeBranchAction().run();
+		drain();
+	}
+
+	@Test
+	void on06_theFileMenuHasTheBranchActionsForAnEngineWithBranches() throws Exception {
+		BranchActions branches = BranchActions.of(document);
+		assertNotNull(branches, "added, since Vellum's models have branches");
+		assertFalse(branches.getSwitchBranchAction().isEnabled());
+		assertFalse(branches.getMergeBranchAction().isEnabled());
+		shareAnn();
+		assertEquals("trunk", document.getBranch());
+		assertTrue(branches.getSwitchBranchAction().isEnabled());
+		assertTrue(branches.getNewBranchAction().isEnabled());
+		assertTrue(branches.getMergeBranchAction().isEnabled());
+		assertTrue(ModelWorkbenchAdvisor.title("Crew App", document).contains("[trunk]"));
+
+		branches.getSwitchBranchAction().run();
+		assertEquals(List.of("error Switch Branch"), asked, "there is no other");
+
+		EDocumentEngines files = new EDocumentEngines();
+		files.register(new XmiDocumentEngine(() -> files), "file");
+		ModelDocument plain = new ModelDocument(M.team, new ReflectiveItemProviderAdapterFactory(),
+				DeletionRules.fromAnnotations());
+		plain.setEngines(files);
+		DocumentActions plainActions = new DocumentActions(plain, () -> null, List.of("team"), null);
+		OfflineActions plainOffline = OfflineActions.install(plain, plainActions, Runnable::run);
+		assertNull(BranchActions.of(plain), "no engine here has branches");
+		plainOffline.dispose();
+		plainActions.dispose();
+	}
+
+	@Test
+	void on06_uncommittedChangesStayOnTheBranchTheyWereMadeOn() throws Exception {
+		List<String> heard = new ArrayList<>();
+		EObject ann = shareAnn();
+		set(ann, M.personFirst, "Ada");
+		document.addListener(new DocumentListener() {
+			@Override
+			public void saved(ModelDocument d) {
+				heard.add("saved");
+			}
+
+			@Override
+			public void opened(ModelDocument d) {
+				heard.add("opened " + ann().eGet(M.personFirst));
+			}
+
+			@Override
+			public void branchChanged(ModelDocument d, String now) {
+				heard.add("on " + now);
+			}
+		});
+
+		newBranch("draft");
+
+		assertEquals(List.of("Name of the new branch from trunk:\n\nYour uncommitted changes stay on trunk."), asked);
+		assertEquals(List.of("saved", "opened Ann", "on draft"), heard);
+		assertFalse(document.isDirty());
+		assertFalse(OfflineModels.isCommitNeeded(document));
+		assertTrue(ModelWorkbenchAdvisor.title("Crew App", document).contains("[draft]"));
+		assertEquals("Ann", ann().eGet(M.personFirst));
+
+		set(ann(), M.personAge, 31);
+		assertTrue(document.isDirty(), "the branch's own objects are edited");
+		asked.clear();
+		switchTo("trunk");
+		assertEquals(List.of("Switch " + document.getDisplayName()
+				+ " from draft to:\n\nYour uncommitted changes stay on draft. [trunk]"), asked);
+		assertEquals("Ada", ann().eGet(M.personFirst));
+		assertEquals(30, ann().eGet(M.personAge));
+		assertTrue(offline.getCommitAction().isEnabled(), "still to be committed");
+		switchTo("draft");
+		assertEquals(31, ann().eGet(M.personAge));
+	}
+
+	/** Answers as {@code target} does, but for one method. */
+	private static <T> T but(Class<T> type, T target, String method, Function<Object[], Object> instead) {
+		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, (proxy, called, args) -> {
+			if (called.getName().equals(method)) {
+				return instead.apply(args);
+			}
+			try {
+				return called.invoke(target, args);
+			} catch (InvocationTargetException e) {
+				throw e.getCause();
+			}
+		}));
+	}
+
+	@Test
+	void edoc202_aBranchAtAnOlderModelVersionIsRefusedWithAReason() throws Exception {
+		shareAnn();
+		ok(document.createBranch("draft", null));
+		document.close();
+		// Upgrading one branch of a project takes a server with a migration; Bindery tests that this is how it answers.
+		EDocumentException needed = EDocumentDiagnostic.of(EDocumentError.UPGRADE_NEEDED).document(uri)
+				.value("from", "1.0").value("to", "2.0").toException();
+		EDocumentEngine real = engines.findEngine("vellum").orElseThrow();
+		EDocumentEngines older = new EDocumentEngines();
+		older.register(but(EDocumentEngine.class, real, "open", args -> {
+			try {
+				EDocument opened = real.open((URI) args[0], (Map<String, ?>) args[1], null);
+				return but(EDocument.class, opened, "getBranches", none -> but(EDocumentBranches.class, opened.getBranches(),
+						"switchTo", branch -> sneaky(needed)));
+			} catch (EDocumentException e) {
+				throw new AssertionError(e);
+			}
+		}), "vellum");
+		document.setEngines(older);
+		ok(document.open(uri));
+		asked.clear();
+
+		branch = "draft";
+		actions.addBranchActions().getSwitchBranchAction().run();
+
+		assertEquals("error Switch Branch Failed", asked.get(asked.size() - 1), "not as if the user had cancelled");
+		assertEquals("trunk", document.getBranch());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <E extends Exception> Object sneaky(Exception e) throws E {
+		throw (E) e;
+	}
+
+	@Test
+	void on06_whatFollowsTheModelFollowsTheOtherBranchsObjects() throws Exception {
+		PresentationAdapterFactory presentation = new PresentationAdapterFactory(new ReflectiveItemProviderAdapterFactory(),
+				Presentation.empty().label(M.person, "{first} {last}"));
+		ModelDocument shown = new ModelDocument(M.team, presentation, DeletionRules.fromAnnotations());
+		shown.setEngines(engines);
+		shown.getOptions().put(EDocument.OPTION_CREDENTIAL_PROVIDER, VellumTestServer.admin());
+		EditorValidation validation = shown.enableValidation(new VernacularValidator(new ValidatorRegistry()
+				.register(ClassValidator.of(M.person, Rules.notBlank("person.first", M.personFirst)))));
+		EObject team = M.newTeam("Crew");
+		M.members(team).add(M.newPerson("Ann", "Lee", 30));
+		ok(shown.createNew(uri, team));
+		try {
+			EObject before = M.members(shown.getRoot()).get(0);
+			presentation.getText(before);
+			ok(shown.createBranch("draft", null));
+			ok(shown.switchBranch("draft"));
+			EObject after = M.members(shown.getRoot()).get(0);
+			assertNotSame(before, after);
+			presentation.getText(after);
+			List<Object> refreshed = new ArrayList<>();
+			presentation.addListener(notification -> refreshed.add(notification.getNotifier()));
+
+			shown.getEditingDomain().getCommandStack()
+					.execute(SetCommand.create(shown.getEditingDomain(), after, M.personFirst, ""));
+
+			assertTrue(refreshed.contains(after), refreshed::toString);
+			assertTrue(validation.getTracker().getDiagnostic(after).getSeverity() >= Diagnostic.WARNING,
+					"the new objects are validated");
+			assertEquals(List.of(), before.eAdapters().stream().map(adapter -> adapter.getClass().getName())
+					.filter(name -> name.startsWith("com.humanfactor.emf.vernacular.")).toList(),
+					"and those shown before aren't followed");
+			shown.getEditingDomain().getCommandStack().undo();
+			assertEquals("Ann", after.eGet(M.personFirst));
+		} finally {
+			shown.close();
+		}
+	}
+
+	@Test
+	void on06_saveAsHasTheCopysObjectsShown() throws Exception {
+		EObject ann = shareAnn();
+		List<EObject> opened = new ArrayList<>();
+		document.addListener(new DocumentListener() {
+			@Override
+			public void opened(ModelDocument d) {
+				opened.add(ann());
+			}
+		});
+		ok(document.saveAs(URI.createURI(uri.toString().replace("/on06", "/copy-on06"))));
+		assertNotSame(ann, ann());
+		assertEquals(List.of(ann()), opened);
+	}
+
+	@Test
+	void on06_aMergeWaitsToBeCommittedAndItsCommitIsAMerge() throws Exception {
+		shareAnn();
+		newBranch("draft");
+		set(ann(), M.personFirst, "Ada");
+		ok(OfflineModels.commit(document, "Ada"));
+		switchTo("trunk");
+		set(ann(), M.personAge, 31);
+
+		merge("draft");
+
+		assertEquals("Ada", ann().eGet(M.personFirst));
+		assertEquals(31, ann().eGet(M.personAge), "with the user's own uncommitted change");
+		assertTrue(offline.getCommitAction().isEnabled());
+		assertEquals(List.of(), resolverAsked);
+		ok(OfflineModels.commit(document, "Merged"));
+		EDocumentCommit merged = document.getHistory().getCommits(null).get(0);
+		assertTrue(merged.isMerge());
+		assertFalse(document.getHistory().getCommits(null).get(1).isMerge());
+	}
+
+	@Test
+	void on06_aMergesConflictsAreAskedAboutOnceAndResolvingMerges() throws Exception {
+		shareAnn();
+		newBranch("draft");
+		set(ann(), M.personAge, 32);
+		ok(OfflineModels.commit(document));
+		switchTo("trunk");
+		set(ann(), M.personAge, 31);
+		ok(OfflineModels.commit(document));
+		asked.clear();
+
+		merge("draft");
+
+		assertEquals(1, resolverAsked.size(), "asked once");
+		assertEquals(1, asked.size(), "which branch, and no error: " + asked);
+		assertTrue(document.hasConflicts());
+		assertEquals(31, ann().eGet(M.personAge), "nothing is merged yet");
+		ConflictChoices.Row row = resolverAsked.get(0).getRows().get(0);
+		assertEquals(ann(), row.element());
+
+		resolverAnswer = choices -> {
+			choices.choose(ann(), EDocumentConflict.Resolution.KEEP_THEIRS);
+			return Outcome.RESOLVE;
+		};
+		offline.getResolveConflictsAction().run();
+		drain();
+		assertEquals(32, ann().eGet(M.personAge));
+		assertFalse(document.hasConflicts());
+		offline.getCommitAction().run();
+		assertTrue(document.getHistory().getCommits(null).get(0).isMerge());
+	}
+
+	@Test
+	void on06_objectsThatShareAKeyAfterAMergeAreAskedAbout() throws Exception {
+		keyMembers(OnDuplicate.CONFLICT);
+		shareAnn();
+		newBranch("draft");
+		add("Eve", "Fox", 40);
+		ok(OfflineModels.commit(document));
+		switchTo("trunk");
+		add("Eve", "Fox", 41);
+		ok(OfflineModels.commit(document));
+
+		merge("draft");
+
+		assertEquals(1, keysAsked.size());
+		assertEquals(List.of("Age 41 40"), keysAsked.get(0).getRows().get(0).features().stream()
+				.map(f -> f.name() + " " + f.mine() + " " + f.theirs()).toList());
 	}
 
 	/** Keys the members by first and last name, as the application's own setting. */
@@ -1120,7 +1415,7 @@ class OfflineActionsTest {
 
 		ok(OfflineModels.share(document));
 		assertTrue(offline.getHistoryAction().isEnabled());
-		assertNull(document.getBranches());
+		assertEquals("trunk", document.getBranch());
 	}
 
 	@Test

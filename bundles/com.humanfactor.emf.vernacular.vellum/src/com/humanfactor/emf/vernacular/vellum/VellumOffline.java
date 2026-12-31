@@ -82,6 +82,11 @@ public final class VellumOffline implements OfflineEngine {
 	}
 
 	@Override
+	public boolean hasBranches() {
+		return true;
+	}
+
+	@Override
 	public String getAccessNote() {
 		return "The server doesn't check user names: a misspelled one gets a role nobody can use.";
 	}

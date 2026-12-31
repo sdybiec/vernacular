@@ -37,6 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.BranchActions;
 import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.Interaction;
 import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
@@ -143,8 +144,8 @@ class SharedBranchesTest {
 		}
 
 		@Override
-		public String askBranchName(Shell shell, String parent) {
-			asked.add("name under " + parent);
+		public String askBranchName(Shell shell, String message) {
+			asked.add(message);
 			return answers.poll();
 		}
 	}
@@ -166,7 +167,7 @@ class SharedBranchesTest {
 	/** Creates MAIN/dev with New Branch..., which moves the model to it. */
 	private void newDev() {
 		answers.add("dev");
-		shared.getNewBranchAction().run();
+		BranchActions.of(document).getNewBranchAction().run();
 		assertEquals("MAIN/dev", document.getBranch());
 	}
 
@@ -185,9 +186,9 @@ class SharedBranchesTest {
 		start(false);
 		assertNull(document.getBranches());
 		assertNull(document.getBranch());
-		assertFalse(shared.getSwitchBranchAction().isEnabled());
-		assertFalse(shared.getNewBranchAction().isEnabled());
-		assertFalse(shared.getMergeBranchAction().isEnabled());
+		assertFalse(BranchActions.of(document).getSwitchBranchAction().isEnabled());
+		assertFalse(BranchActions.of(document).getNewBranchAction().isEnabled());
+		assertFalse(BranchActions.of(document).getMergeBranchAction().isEnabled());
 		assertFalse(ModelWorkbenchAdvisor.title("Crew App", document).contains("["));
 	}
 
@@ -196,15 +197,15 @@ class SharedBranchesTest {
 		start(true);
 		assertEquals("MAIN", document.getBranch());
 		assertEquals("Crew.team [MAIN] - Crew App", ModelWorkbenchAdvisor.title("Crew App", document));
-		assertTrue(shared.getSwitchBranchAction().isEnabled());
-		assertTrue(shared.getMergeBranchAction().isEnabled());
+		assertTrue(BranchActions.of(document).getSwitchBranchAction().isEnabled());
+		assertTrue(BranchActions.of(document).getMergeBranchAction().isEnabled());
 
 		MenuManager menu = new MenuManager();
 		actions.fillFileMenu(menu);
 		List<String> ids = ids(menu);
 		int history = ids.indexOf("com.humanfactor.emf.vernacular.app.ui.showHistory");
-		assertEquals(List.of("com.humanfactor.emf.vernacular.cdo.ui.switchBranch", "com.humanfactor.emf.vernacular.cdo.ui.newBranch",
-				"com.humanfactor.emf.vernacular.cdo.ui.mergeBranch"), ids.subList(history + 1, history + 4));
+		assertEquals(List.of("com.humanfactor.emf.vernacular.app.ui.switchBranch", "com.humanfactor.emf.vernacular.app.ui.newBranch",
+				"com.humanfactor.emf.vernacular.app.ui.mergeBranch"), ids.subList(history + 1, history + 4));
 	}
 
 	@Test
@@ -212,7 +213,7 @@ class SharedBranchesTest {
 		start(true);
 		newDev();
 
-		assertEquals(List.of("name under MAIN"), asked);
+		assertEquals(List.of("Name of the new branch from MAIN:"), asked);
 		assertEquals(List.of("MAIN/dev"), branchesHeard);
 		assertEquals("Ann", ann().eGet(M.personFirst));
 		assertTrue(ModelWorkbenchAdvisor.title("Crew App", document).contains("[MAIN/dev]"));
@@ -226,7 +227,7 @@ class SharedBranchesTest {
 		commit();
 		answers.add("MAIN");
 
-		shared.getSwitchBranchAction().run();
+		BranchActions.of(document).getSwitchBranchAction().run();
 
 		assertEquals("MAIN", document.getBranch());
 		assertEquals("Ann", ann().eGet(M.personFirst));
@@ -239,8 +240,8 @@ class SharedBranchesTest {
 		start(true);
 		set(ann(), M.personFirst, "Anna");
 
-		assertFalse(shared.getSwitchBranchAction().isEnabled());
-		assertFalse(shared.getNewBranchAction().isEnabled());
+		assertFalse(BranchActions.of(document).getSwitchBranchAction().isEnabled());
+		assertFalse(BranchActions.of(document).getNewBranchAction().isEnabled());
 		Diagnostic refused = document.switchBranch("MAIN/other");
 		assertEquals(Diagnostic.ERROR, refused.getSeverity());
 		assertEquals("MAIN", document.getBranch());
@@ -256,7 +257,7 @@ class SharedBranchesTest {
 		assertTrue(document.switchBranch("MAIN").getSeverity() < Diagnostic.ERROR);
 		answers.add("MAIN/dev");
 
-		shared.getMergeBranchAction().run();
+		BranchActions.of(document).getMergeBranchAction().run();
 
 		assertEquals("Anna", ann().eGet(M.personFirst));
 		assertTrue(document.isDirty(), "the merge waits to be committed or rolled back");
@@ -276,7 +277,7 @@ class SharedBranchesTest {
 		commit();
 		answers.add("MAIN/dev");
 
-		shared.getMergeBranchAction().run();
+		BranchActions.of(document).getMergeBranchAction().run();
 
 		assertTrue(document.hasConflicts());
 		assertEquals(1, resolverAsked.size());
@@ -308,7 +309,7 @@ class SharedBranchesTest {
 		assertTrue(document.switchBranch("MAIN").getSeverity() < Diagnostic.ERROR);
 		answers.add("dev");
 
-		shared.getNewBranchAction().run();
+		BranchActions.of(document).getNewBranchAction().run();
 
 		assertEquals("MAIN", document.getBranch());
 		assertEquals(EDocumentError.BRANCH_EXISTS.getNumber(),
@@ -319,7 +320,7 @@ class SharedBranchesTest {
 	@Test
 	void on06_withNoOtherBranchThereIsNothingToChoose() {
 		start(true);
-		shared.getSwitchBranchAction().run();
+		BranchActions.of(document).getSwitchBranchAction().run();
 
 		assertEquals("MAIN", document.getBranch());
 		assertTrue(asked.get(0).startsWith("Switch Branch: "), asked.toString());

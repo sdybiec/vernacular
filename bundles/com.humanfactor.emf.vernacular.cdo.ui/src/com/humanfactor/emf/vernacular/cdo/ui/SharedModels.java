@@ -70,10 +70,10 @@ import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
  * with the commit. File &gt; History opens the {@link HistoryView}, which
  * lists the model's commits and opens past ones (ON-06).
  * <p>
- * When the repository has branches, File &gt; Switch Branch..., New Branch...
- * and Merge Branch... move the model to another branch, create one and move
- * to it, and merge another branch into the uncommitted changes; conflicts
- * from a merge go to the {@link ConflictDialog} like a commit's.
+ * File &gt; Switch Branch..., New Branch... and Merge Branch...
+ * ({@link com.humanfactor.emf.vernacular.app.ui.BranchActions}) are enabled when the repository
+ * has branches; conflicts from a merge go to the {@link ConflictDialog} like a
+ * commit's.
  * <p>
  * Lock and Unlock are object actions on the shared model's objects
  * ({@link #getLockAction()}, {@link #getUnlockAction()}), added to the
@@ -108,9 +108,6 @@ public final class SharedModels {
 	private final IAction rollbackAction = action("&Rollback", this::rollback);
 	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
 	private final IAction historyAction;
-	private final IAction switchBranchAction = action("Switch &Branch...", this::switchBranch);
-	private final IAction newBranchAction = action("New Br&anch...", () -> newBranch(null));
-	private final IAction mergeBranchAction = action("&Merge Branch...", this::mergeBranch);
 
 	private final ObjectAction lockAction = ObjectAction
 			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.lock", "Lock")
@@ -197,9 +194,6 @@ public final class SharedModels {
 		commitAction.setId("com.humanfactor.emf.vernacular.cdo.ui.commit");
 		rollbackAction.setId("com.humanfactor.emf.vernacular.cdo.ui.rollback");
 		resolveAction.setId("com.humanfactor.emf.vernacular.cdo.ui.resolveConflicts");
-		switchBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.switchBranch");
-		newBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.newBranch");
-		mergeBranchAction.setId("com.humanfactor.emf.vernacular.cdo.ui.mergeBranch");
 		document.addLabelLayer(below -> {
 			SharedStateAdapterFactory layer = new SharedStateAdapterFactory(below,
 					() -> document.getEDocument() instanceof CdoDocument cdo && !cdo.isOffline() ? cdo : null);
@@ -212,9 +206,7 @@ public final class SharedModels {
 		actions.addSaveAction(rollbackAction);
 		actions.addSaveAction(resolveAction);
 		historyAction = actions.addHistoryAction();
-		actions.addMenuAction(switchBranchAction);
-		actions.addMenuAction(newBranchAction);
-		actions.addMenuAction(mergeBranchAction);
+		actions.addBranchActions();
 		com.humanfactor.emf.vernacular.edit.Interaction interaction = document.getInteraction();
 		if (interaction.getActions().stream().noneMatch(action -> action.getId().equals(lockAction.getId()))) {
 			interaction.action(lockAction).action(unlockAction);
@@ -224,7 +216,6 @@ public final class SharedModels {
 		}
 		document.addListener(listener);
 		installed.put(document, this);
-		HistoryView.setBranching(document, this::newBranch);
 		follow();
 		update();
 	}
@@ -298,21 +289,6 @@ public final class SharedModels {
 		return historyAction;
 	}
 
-	/** Switch Branch...: moves the model to another branch, once its changes are committed or rolled back. */
-	public IAction getSwitchBranchAction() {
-		return switchBranchAction;
-	}
-
-	/** New Branch...: creates a branch under the model's and moves the model to it. */
-	public IAction getNewBranchAction() {
-		return newBranchAction;
-	}
-
-	/** Merge Branch...: merges another branch into the model's uncommitted changes. */
-	public IAction getMergeBranchAction() {
-		return mergeBranchAction;
-	}
-
 	/** Asks about conflicts another way, such as in tests. */
 	public SharedModels setConflictResolver(ConflictResolver resolver) {
 		this.resolver = Objects.requireNonNull(resolver, "resolver");
@@ -337,10 +313,6 @@ public final class SharedModels {
 		rollbackAction.setEnabled(writable && document.isDirty());
 		resolveAction.setEnabled(writable && (document.hasConflicts() || !document.getKeyConflicts().isEmpty()));
 		openSharedAction.setEnabled(!sharedEngines().isEmpty());
-		boolean branches = document.getBranches() != null;
-		switchBranchAction.setEnabled(branches && !document.isDirty());
-		newBranchAction.setEnabled(branches && !document.isDirty());
-		mergeBranchAction.setEnabled(branches && !document.isReadOnly());
 	}
 
 	/**
@@ -540,85 +512,6 @@ public final class SharedModels {
 		return valueEditors != null ? valueEditors : document.getValueEditors();
 	}
 
-	private void switchBranch() {
-		List<String> others = otherBranches("Switch Branch");
-		if (others == null) {
-			return;
-		}
-		String chosen = actions.getInteraction().chooseBranch(actions.getShellProvider().getShell(), "Switch Branch",
-				"Switch " + document.getDisplayName() + " from " + document.getBranch() + " to:", others);
-		if (chosen != null) {
-			report("Switch Branch Failed", document.switchBranch(chosen));
-		}
-		refresh();
-	}
-
-	/**
-	 * New Branch...: asks for a name, creates the branch under the model's
-	 * branch, or under the branch a past commit was made on, and moves the
-	 * model to it.
-	 *
-	 * @param from a commit of the model's history to branch from, or
-	 *             {@code null} for the branch as it is now
-	 * @return the new branch's path, or {@code null} if none was created
-	 */
-	public String newBranch(com.humanfactor.emf.bindery.core.EDocumentCommit from) {
-		if (document.getBranches() == null || document.isDirty()) {
-			return null;
-		}
-		String name = actions.getInteraction().askBranchName(actions.getShellProvider().getShell(),
-				document.getBranch());
-		if (name == null) {
-			return null;
-		}
-		Diagnostic created = document.createBranch(name, from);
-		if (report("New Branch Failed", created)) {
-			refresh();
-			return null;
-		}
-		String path = (String) created.getData().get(0);
-		report("Switch Branch Failed", document.switchBranch(path));
-		refresh();
-		return path;
-	}
-
-	private void mergeBranch() {
-		List<String> others = otherBranches("Merge Branch");
-		if (others == null) {
-			return;
-		}
-		String chosen = actions.getInteraction().chooseBranch(actions.getShellProvider().getShell(), "Merge Branch",
-				"Merge into " + document.getDisplayName() + " on " + document.getBranch() + ":", others);
-		if (chosen != null) {
-			report("Merge Branch Failed", document.mergeBranch(chosen));
-		}
-		refresh();
-	}
-
-	/** The branches other than the model's, or {@code null} after saying why there are none to choose. */
-	private List<String> otherBranches(String title) {
-		com.humanfactor.emf.bindery.core.EDocumentBranches branches = document.getBranches();
-		if (branches == null) {
-			return null;
-		}
-		List<String> others;
-		try {
-			others = branches.getBranches(null).stream().filter(b -> !b.equals(branches.getBranch())).toList();
-		} catch (EDocumentException e) {
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), title + " Failed",
-					e.getDiagnostic());
-			return null;
-		}
-		if (others.isEmpty()) {
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), title,
-					new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.INFO, ModelDocument.DIAGNOSTIC_SOURCE,
-							0, document.getDisplayName() + " has no other branch; create one with New Branch....",
-							null));
-			return null;
-		}
-		return others;
-	}
-
 	/** Shows a failure; whether there was one. */
 	private boolean report(String title, Diagnostic result) {
 		if (result.getSeverity() >= Diagnostic.ERROR && result.getSeverity() != Diagnostic.CANCEL) {
@@ -650,9 +543,7 @@ public final class SharedModels {
 
 	/** Stops following the document. */
 	public void dispose() {
-		if (installed.remove(document, this)) {
-			HistoryView.setBranching(document, null);
-		}
+		installed.remove(document, this);
 		actions.removeSaveFailureHandler(saveFailureHandler);
 		document.removeListener(listener);
 		if (stack != null) {
