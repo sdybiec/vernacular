@@ -3161,7 +3161,8 @@ accents that isn't the model's, which finds what was missed, and shows where a l
 numbered places. The desktop and the browser use the same words: the agreement report is written in German as well.
 
 **German** is the sample language, for Vernacular's text and for Librarian's names. It is written with this stage, and a native speaker should read it before anyone relies
-on it. The documentation says how to add another language.
+on it. A key can now stand for any text that a model file shows users, so that Librarian's labels, tabs and page titles are translated too, and its code finds its own
+texts in the same files. [Translation](developers/application/translation.md) says how to add another language.
 
 ## Models in a CDO repository
 

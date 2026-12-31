@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -59,6 +60,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.keys.EDocumentDuplicateKey;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyCheck;
@@ -115,7 +117,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
  * decorators, navigator, table, tree-table, derived values, initial values, choices, taken keys, problems, Find results,
  * deletion plans, drops and pastes, combined duplicates, the books CSV export and diagrams on the desktop and in the
- * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
+ * browser. There is a snapshot in English and one in German, which the tests also run in. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
  */
 @ExtendWith(NamedControls.class)
@@ -123,6 +125,9 @@ class LibrarianAgreementTest {
 
 	/** The agreement files, beside the TypeScript test in this repository's {@code web/}. */
 	private static final Path AGREEMENT = Path.of("../../web/test/agreement").toAbsolutePath().normalize();
+
+	/** The language the application runs in, as in {@code _de}; empty for English. */
+	private static final String LANGUAGE = Locale.getDefault().getLanguage().equals("de") ? "_de" : "";
 
 	private static final Map<Integer, String> SEVERITIES = Map.of(Diagnostic.ERROR, "Error", Diagnostic.WARNING,
 			"Warning", Diagnostic.INFO, "Info");
@@ -153,13 +158,13 @@ class LibrarianAgreementTest {
 		settle();
 
 		String report = report();
-		Path snapshot = AGREEMENT.resolve("librarian.txt");
+		Path snapshot = AGREEMENT.resolve("librarian" + LANGUAGE + ".txt");
 		if (Boolean.getBoolean("vernacular.updateSnapshot")) {
 			Files.writeString(snapshot, report, StandardCharsets.UTF_8);
 		}
-		Files.writeString(Path.of("target/librarian-agreement.txt"), report, StandardCharsets.UTF_8);
+		Files.writeString(Path.of("target/librarian-agreement" + LANGUAGE + ".txt"), report, StandardCharsets.UTF_8);
 		assertEquals(Files.readString(snapshot, StandardCharsets.UTF_8), report,
-				"the desktop's report, in target/librarian-agreement.txt, differs from " + snapshot);
+				"the desktop's report, in target/librarian-agreement" + LANGUAGE + ".txt, differs from " + snapshot);
 	}
 
 	@Test
@@ -294,7 +299,7 @@ class LibrarianAgreementTest {
 			reflective.dispose();
 		}
 
-		lines.add("# Table: Book");
+		lines.add("# Table: " + DisplayNames.name(Library.BOOK));
 		Shell shell = new Shell(Display.getCurrent());
 		try {
 			List<Column> columns = TableColumns.fromAnnotations().getColumns(Library.BOOK);
@@ -308,7 +313,7 @@ class LibrarianAgreementTest {
 			}
 
 			// The rows as sorted by each column, as their places in the list; ties keep the order of the sort before.
-			lines.add("# Table sorted: Book");
+			lines.add("# Table sorted: " + DisplayNames.name(Library.BOOK));
 			for (Column column : columns) {
 				for (int click = 0; click < 2; click++) {
 					table.sortBy(column);
@@ -321,7 +326,7 @@ class LibrarianAgreementTest {
 			}
 
 			// Each column shows a row's own feature of its name, whatever the row's class.
-			lines.add("# Tree-table: Library");
+			lines.add("# Tree-table: " + DisplayNames.name(Library.LIBRARY));
 			List<Column> treeColumns = TableColumns.fromAnnotations().getTreeColumns(root.eClass());
 			ModelTreeTable tree = new ModelTreeTable(shell, document.getEditingDomain(), adapterFactory, treeColumns);
 			tree.setInput(root);
@@ -333,7 +338,7 @@ class LibrarianAgreementTest {
 			}
 
 			// The children of each node, from the top, as sorted by each column.
-			lines.add("# Tree-table sorted: Library");
+			lines.add("# Tree-table sorted: " + DisplayNames.name(Library.LIBRARY));
 			ITreeContentProvider content = (ITreeContentProvider) tree.getViewer().getContentProvider();
 			for (Column column : treeColumns) {
 				for (int click = 0; click < 2; click++) {
@@ -458,7 +463,8 @@ class LibrarianAgreementTest {
 					FixCommands.execute(document.getEditingDomain(), fix);
 					lines.add("- " + fix.getLabel() + " | " + problem.feature().getName() + " = "
 							+ problem.object().eGet(problem.feature()) + " | "
-							+ "Undo " + document.getEditingDomain().getCommandStack().getUndoCommand().getLabel());
+							+ (LANGUAGE.isEmpty() ? "Undo " : "R\u00fcckg\u00e4ngig: ") // the menu's word is Eclipse's, and its language pack's
+									+ document.getEditingDomain().getCommandStack().getUndoCommand().getLabel());
 					document.getEditingDomain().getCommandStack().undo();
 					lines.add("- undone | " + problem.feature().getName() + " = "
 							+ problem.object().eGet(problem.feature()));

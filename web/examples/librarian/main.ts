@@ -29,6 +29,7 @@ import {
 import { AppElement } from "../../src/ui/index.ts";
 import { librarianBehavior, librarianInteraction } from "./behavior.ts";
 import { booksCsv } from "./books-csv.ts";
+import { librarianPresentation, text as say } from "./texts.ts";
 
 /** The library the app opens first, in the browser's private file system. */
 export const LIBRARY = "opfs:/City.library";
@@ -40,10 +41,10 @@ export const VELLUM_SERVER = "vellumServer";
  * Librarian's Vellum server: the page's `?vellum=` address, which it then keeps as a preference, or the preference
  * kept before. Null for none. An address without a scheme is reached over HTTPS.
  */
-export function vellumServer(): { server: string; baseUrl: string } | null {
+export function vellumServer(ePackage: EPackage): { server: string; baseUrl: string } | null {
   const preferences = Preferences.default;
   preferences.useLocalStorage({ key: "librarian" });
-  preferences.declare(preference(VELLUM_SERVER, "string", "", "Vellum server (from the next visit)", "Server"));
+  preferences.declare(preference(VELLUM_SERVER, "string", "", say(ePackage, "vellumServer"), say(ePackage, "server")));
   const asked = new URLSearchParams(location.search).get("vellum");
   if (asked !== null) {
     preferences.set(VELLUM_SERVER, asked.trim());
@@ -124,7 +125,7 @@ export async function start(): Promise<AppElement> {
   const engines = new EDocumentEngines();
   engines.register(new XmiDocumentEngine());
   const app = document.createElement("vn-app") as AppElement;
-  const vellum = vellumServer();
+  const vellum = vellumServer(ePackage);
   if (vellum !== null) {
     // Loaded only for a server, so the page needs no more than files otherwise.
     const { VellumServers } = await import("../../src/vellum.ts");
@@ -147,11 +148,12 @@ export async function start(): Promise<AppElement> {
   app.customizations = {
     validator: Validator.fromAnnotations([ePackage]),
     behavior,
+    presentation: librarianPresentation(ePackage),
     interaction: librarianInteraction(ePackage),
     importers: [csv.importer],
     exporters: [csv.exporter],
   };
-  app.newRoot = () => make(ePackage, "Library", { name: "New Library" });
+  app.newRoot = () => make(ePackage, "Library", { name: say(ePackage, "newLibrary") });
   document.body.append(app);
   if (await exists(LIBRARY.slice("opfs:/".length))) {
     await app.open(LIBRARY);

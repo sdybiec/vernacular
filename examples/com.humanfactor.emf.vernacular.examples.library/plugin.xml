@@ -19,7 +19,7 @@
    <extension point="org.eclipse.ui.perspectives">
       <perspective
             id="com.humanfactor.emf.vernacular.examples.library.perspective"
-            name="Library"
+            name="%library"
             class="com.humanfactor.emf.vernacular.examples.library.LibraryPerspective"/>
    </extension>
    <!-- The File Under Science object action (model/library.vernacular) as a command,
@@ -28,8 +28,8 @@
       <command
             id="com.humanfactor.emf.vernacular.examples.library.fileUnderScience"
             categoryId="org.eclipse.ui.category.edit"
-            name="File Under Science"
-            description="File the selected fiction under science"/>
+            name="%fileUnderScience"
+            description="%fileUnderScience.description"/>
    </extension>
    <extension point="org.eclipse.ui.handlers">
       <handler
@@ -51,7 +51,7 @@
    <extension point="org.eclipse.ui.views">
       <view
             id="com.humanfactor.emf.vernacular.examples.library.navigator"
-            name="Library"
+            name="%library"
             class="com.humanfactor.emf.vernacular.examples.library.LibraryNavigator"/>
    </extension>
 </plugin>

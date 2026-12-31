@@ -23,6 +23,7 @@
     <vernacular.uiArguments>-cssTheme org.eclipse.e4.ui.css.theme.e4_default</vernacular.uiArguments>
     <!-- Also runs the tests with every document in a transactional domain. -->
     <vernacular.skipTransactional>false</vernacular.skipTransactional>
+    <vernacular.skipGerman>false</vernacular.skipGerman>
   </properties>
 
   <build>
@@ -34,7 +35,30 @@
         <configuration>
           <useUIHarness>true</useUIHarness>
           <application>com.humanfactor.emf.vernacular.examples.library.application</application>
+          <excludes>
+            <exclude>**/GermanTest.class</exclude>
+          </excludes>
         </configuration>
+        <executions>
+          <!-- Runs the tests that compare languages again in German. -Dvernacular.skipGerman=true leaves them out,
+               as when -Dtest names other tests. -->
+          <execution>
+            <id>german</id>
+            <goals>
+              <goal>test</goal>
+            </goals>
+            <configuration>
+              <skip>${vernacular.skipGerman}</skip>
+              <appArgLine>${vernacular.uiArguments} -nl de</appArgLine>
+              <reportsDirectory>${project.build.directory}/surefire-reports-german</reportsDirectory>
+              <includes>
+                <include>**/GermanTest.class</include>
+                <include>**/LibrarianAgreementTest.class</include>
+              </includes>
+              <excludes combine.self="override"/>
+            </configuration>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>

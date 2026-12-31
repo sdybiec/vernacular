@@ -702,7 +702,7 @@ export class Validator {
   /** An object's label, or its class's name if that is blank, as in the desktop's messages. */
   #objectLabel(object: EObject): string {
     const label = this.presentation.labelText(object);
-    return label.trim() === "" ? humanize(object.eClass().name ?? "") : label;
+    return label.trim() === "" ? this.presentation.explicitName(object.eClass()) ?? humanize(object.eClass().name ?? "") : label;
   }
 }
 

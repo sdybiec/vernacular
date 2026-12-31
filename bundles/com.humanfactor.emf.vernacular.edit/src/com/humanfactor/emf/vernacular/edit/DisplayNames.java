@@ -27,6 +27,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
+import org.eclipse.emf.ecore.EParameter;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.impl.EPackageImpl;
@@ -168,8 +169,9 @@ public final class DisplayNames {
 	}
 
 	/**
-	 * Sets the name shown for a class, feature, enumeration value or operation,
-	 * such as on the object action that runs it; {@code null} removes it.
+	 * Sets the name shown for a class, feature, enumeration value, operation,
+	 * such as on the object action that runs it, or operation's parameter;
+	 * {@code null} removes it.
 	 */
 	public static void setName(ENamedElement element, String name) {
 		put(CodeNames.of(element, true).names, element, name);
@@ -318,6 +320,9 @@ public final class DisplayNames {
 			}
 			if (element instanceof EOperation operation && operation.getEContainingClass() != null) {
 				return operation.getEContainingClass().getEPackage();
+			}
+			if (element instanceof EParameter parameter && parameter.getEOperation() != null) {
+				return packageOf(parameter.getEOperation());
 			}
 			if (element instanceof EEnumLiteral literal && literal.getEEnum() != null) {
 				return literal.getEEnum().getEPackage();

@@ -39,6 +39,7 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
@@ -310,7 +311,7 @@ public class ModelTable {
 	/** A column's header; by default the feature's display name, or the row type's for the label. */
 	protected String getHeader(Column column, EClass rowType) {
 		if (column.isLabel()) {
-			return rowType.getName();
+			return DisplayNames.name(rowType);
 		}
 		return cells.getHeader(column, rowType);
 	}

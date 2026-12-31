@@ -370,7 +370,7 @@ class LibrarianTest {
 			// Long enough for the application to have seen the file as it is.
 			waitFor(1500, () -> false);
 
-			Files.writeString(file, Files.readString(file).replace("title=\"People\"", "title=\"Authors\""));
+			Files.writeString(file, Files.readString(file).replace("title=\"%people\"", "title=\"Authors\""));
 			assertTrue(waitFor(20_000, () -> "Authors".equals(navigator.getTabs().get(0).title())), "loaded again");
 			assertTrue(document.isDirty(), "the unsaved change is still there");
 			assertSame(writer, navigator.getViewer().getStructuredSelection().getFirstElement());
@@ -378,6 +378,25 @@ class LibrarianTest {
 			com.humanfactor.emf.vernacular.edit.file.VernacularFiles.load(Library.PACKAGE, own.toArray(URI[]::new));
 			settle();
 		}
+	}
+
+	/** A name in a plugin.xml that is a key without a text is shown as the key. */
+	@Test
+	void everyViewAndEditorHasAName() {
+		List<String> names = new ArrayList<>();
+		for (var view : PlatformUI.getWorkbench().getViewRegistry().getViews()) {
+			names.add(view.getLabel());
+		}
+		for (String point : List.of("org.eclipse.ui.views", "org.eclipse.ui.editors", "org.eclipse.ui.commands",
+				"org.eclipse.ui.perspectives")) {
+			for (var element : org.eclipse.core.runtime.Platform.getExtensionRegistry().getConfigurationElementsFor(point)) {
+				if (element.getContributor().getName().startsWith("com.humanfactor.") && element.getAttribute("name") != null) {
+					names.add(element.getAttribute("name"));
+				}
+			}
+		}
+		assertTrue(names.contains("Model Problems"), names.toString());
+		assertEquals(List.of(), names.stream().filter(name -> name.startsWith("%")).toList());
 	}
 
 	private static boolean waitFor(long most, java.util.function.BooleanSupplier condition) throws InterruptedException {

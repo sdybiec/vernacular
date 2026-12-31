@@ -387,7 +387,7 @@ class KeyboardTest {
 	@Test
 	void aBookIsMadeInTheWizardWhichGivesTheFocusBack() {
 		row(1, evolution);
-		inDialog(() -> choose(newMenu(tree().getMenu(), "N&ew Sibling"), "Books Book"), dialog -> {
+		inDialog(() -> choose(newMenu(tree().getMenu(), "N&ew Sibling"), "Book"), dialog -> {
 			assertTrue(focus() instanceof org.eclipse.swt.widgets.Text, "the first field: " + focus());
 			type("middlemarch");
 			finish();

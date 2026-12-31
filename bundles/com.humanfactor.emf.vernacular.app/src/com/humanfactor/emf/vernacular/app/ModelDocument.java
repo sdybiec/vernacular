@@ -38,6 +38,7 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
 import org.eclipse.osgi.util.NLS;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
@@ -988,7 +989,8 @@ public class ModelDocument {
 	 */
 	public Diagnostic createNew(URI uri, EObject root) {
 		if (!rootClass.isInstance(root)) {
-			return error(NLS.bind(Messages.ModelDocument_wrongNewRoot, rootClass.getName(), root.eClass().getName()));
+			return error(NLS.bind(Messages.ModelDocument_wrongNewRoot, DisplayNames.name(rootClass),
+					DisplayNames.name(root.eClass())));
 		}
 		EDocument created;
 		try {
@@ -1047,7 +1049,7 @@ public class ModelDocument {
 			closeQuietly(opened);
 			return error(root == null ? NLS.bind(Messages.ModelDocument_noRoot, opened.getDisplayName(),
 					rootClass.getName()) : NLS.bind(Messages.ModelDocument_wrongRoot,
-					new Object[] { opened.getDisplayName(), root.eClass().getName(), rootClass.getName() }));
+					new Object[] { opened.getDisplayName(), DisplayNames.name(root.eClass()), DisplayNames.name(rootClass) }));
 		}
 		replace(opened);
 		return Diagnostic.OK_INSTANCE;
@@ -1460,7 +1462,7 @@ public class ModelDocument {
 			closeQuietly(opened);
 			return error(root == null ? NLS.bind(Messages.ModelDocument_noPastRoot, opened.getDisplayName(),
 					rootClass.getName()) : NLS.bind(Messages.ModelDocument_wrongPastRoot,
-					new Object[] { opened.getDisplayName(), root.eClass().getName(), rootClass.getName() }));
+					new Object[] { opened.getDisplayName(), DisplayNames.name(root.eClass()), DisplayNames.name(rootClass) }));
 		}
 		replace(opened, present, commit);
 		return Diagnostic.OK_INSTANCE;

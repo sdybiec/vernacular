@@ -11,7 +11,8 @@
 import { create, EDataType, EEnum, type EClass, type EFactory, type EList, type EObject, type EPackage,
   type EStructuralFeature } from "@emf-sapwood/core";
 import { AddCommand, CompoundCommand, type Command } from "@emf-sapwood/edit";
-import type { Exporter, Importer } from "../../src/index.ts";
+import { type Exporter, type Importer, Presentation } from "../../src/index.ts";
+import { text } from "./texts.ts";
 
 export const HEADER = ["title", "isbn", "pages", "category", "author"] as const;
 
@@ -24,13 +25,13 @@ export function booksCsv(ePackage: EPackage): { readonly importer: Importer; rea
   const list = (owner: EObject, name: string) => owner.eGet(name) as EList<EObject>;
 
   const exporter: Exporter = {
-    name: "Books as CSV",
+    name: text(ePackage, "csv.export"),
     extensions: ["csv"],
     mediaType: "text/csv",
     write(document) {
-      let text = line(HEADER);
+      let lines = line(HEADER);
       for (const book of list(document.root, "books")) {
-        text += line(HEADER.map((name) => {
+        lines += line(HEADER.map((name) => {
           const each = feature(name);
           const type = each.eType;
           // A category always has a value: the first, Fiction, unless set.
@@ -44,12 +45,12 @@ export function booksCsv(ePackage: EPackage): { readonly importer: Importer; rea
           return String((value as EObject).eGet(writerName) ?? "");
         }));
       }
-      return text;
+      return lines;
     },
   };
 
   const importer: Importer = {
-    name: "Books from CSV",
+    name: text(ePackage, "csv.import"),
     extensions: ["csv"],
     async read(document, source) {
       const library = document.root;
@@ -64,11 +65,11 @@ export function booksCsv(ePackage: EPackage): { readonly importer: Importer; rea
       const books: EObject[] = [];
       const lines = (await source.text()).split(/\r?\n/);
       for (let i = 1; i < lines.length; i++) {
-        const text = lines[i];
-        if (text.trim() === "") {
+        const row = lines[i];
+        if (row.trim() === "") {
           continue;
         }
-        const fields = parseLine(text);
+        const fields = parseLine(row);
         const book = create(bookClass);
         for (let f = 0; f < HEADER.length - 1 && f < fields.length; f++) {
           if (fields[f] !== "") {
@@ -97,7 +98,7 @@ export function booksCsv(ePackage: EPackage): { readonly importer: Importer; rea
         commands.push(new AddCommand(domain, library, library.eClass().getEStructuralFeature("writers")!, newWriters));
       }
       commands.push(new AddCommand(domain, library, library.eClass().getEStructuralFeature("books")!, books));
-      return new CompoundCommand(commands, "Import books");
+      return new CompoundCommand(commands, text(ePackage, "csv.importing"));
     },
   };
   return { importer, exporter };
@@ -108,16 +109,16 @@ function factoryOf(type: EDataType): EFactory {
   return type.ePackage!.eGet("eFactoryInstance") as EFactory;
 }
 
-function set(book: EObject, feature: EStructuralFeature, text: string, number: number): void {
+function set(book: EObject, feature: EStructuralFeature, value: string, number: number): void {
   const type = feature.eType as EDataType;
   try {
-    const value = factoryOf(type).createFromString(type, text);
-    if (value === null || value === undefined) {
+    const made = factoryOf(type).createFromString(type, value);
+    if (made === null || made === undefined) {
       throw new Error("no value");
     }
-    book.eSet(feature, value);
+    book.eSet(feature, made);
   } catch {
-    throw new Error(`Line ${number}: '${text}' isn't a ${feature.name}`);
+    throw new Error(text(feature.eContainingClass!.ePackage!, "csv.wrongValue", number, value, Presentation.fromAnnotations().nameOf(feature)));
   }
 }
 

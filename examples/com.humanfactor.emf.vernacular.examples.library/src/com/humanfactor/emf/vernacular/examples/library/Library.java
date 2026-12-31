@@ -9,6 +9,7 @@
  */
 package com.humanfactor.emf.vernacular.examples.library;
 
+import java.text.MessageFormat;
 import java.util.List;
 
 import org.eclipse.emf.common.command.Command;
@@ -25,6 +26,8 @@ import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.ReflectiveItemProviderAdapterFactory;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ModelEvolution;
 import com.humanfactor.emf.vernacular.app.SaveCheck;
@@ -90,7 +93,21 @@ public final class Library {
 	private static EPackage withPresentation(EPackage ePackage) {
 		VernacularFiles.load(ePackage,
 				URI.createPlatformPluginURI("/com.humanfactor.emf.vernacular.examples.library/model/library.vernacular", true));
+		// The model file names no operations, so the one there is, and its parameter, are named here.
+		EOperation addBook = ((EClass) ePackage.getEClassifier("Writer")).getEOperations().get(0);
+		DisplayNames.setName(addBook, text(ePackage, "addBook"));
+		DisplayNames.setName(addBook.getEParameters().get(0), text(ePackage, "title"));
 		return ePackage;
+	}
+
+	/** What Librarian says in code, from the properties files beside its model file, with its places filled in. */
+	static String text(String key, Object... values) {
+		return text(PACKAGE, key, values);
+	}
+
+	private static String text(EPackage ePackage, String key, Object... values) {
+		String text = ModelTexts.get(ePackage, "%" + key);
+		return text == null ? key : values.length == 0 ? text : MessageFormat.format(text, values);
 	}
 
 	private static ModelEvolution evolve() {
@@ -107,7 +124,8 @@ public final class Library {
 	 * Behavior written in code: a writer's {@code bookCount} counts their
 	 * books, {@code addBook(title)} adds a book by them to the library, which
 	 * the navigator offers as "Add book", a book's title loses the spaces
-	 * around it whenever it changes, a new book starts out "Untitled", and a
+	 * around it whenever it changes, a new book starts out "Untitled", in the
+	 * user's language, and a
 	 * book's author is chosen from the writers of its own library.
 	 */
 	public static Behavior createBehavior() {
@@ -120,7 +138,7 @@ public final class Library {
 					book.eSet(BOOK.getEStructuralFeature("author"), writer);
 					return null;
 				})
-				.initial(BOOK.getEStructuralFeature("title"), (book, parent) -> "Untitled")
+				.initial(BOOK.getEStructuralFeature("title"), (book, parent) -> text("untitled"))
 				.choices(BOOK.getEStructuralFeature("author"), (book, offered) -> {
 					EObject library = book.eContainer();
 					return library == null ? offered
@@ -156,7 +174,7 @@ public final class Library {
 		if (books.size() == 1) {
 			return SetCommand.create(domain, books.get(0), author, writer);
 		}
-		CompoundCommand command = new CompoundCommand("Change Author of " + books.size() + " Books");
+		CompoundCommand command = new CompoundCommand(text("changeAuthor", books.size()));
 		for (EObject book : books) {
 			command.append(SetCommand.create(domain, book, author, writer));
 		}
@@ -173,7 +191,7 @@ public final class Library {
 			long missing = books(checked.getRoot()).stream()
 					.filter(book -> book.eGet(BOOK.getEStructuralFeature("author")) == null).count();
 			return missing == 0 ? SaveCheck.OK
-					: SaveCheck.warn(missing == 1 ? "A book has no author." : missing + " books have no author.");
+					: SaveCheck.warn(missing == 1 ? text("unattributed.one") : text("unattributed.several", missing));
 		}
 	};
 

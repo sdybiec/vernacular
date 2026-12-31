@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
@@ -301,6 +302,17 @@ final class FileChecker {
 	}
 
 	/**
+	 * A label template: the text itself, or for {@code %key} the key's
+	 * translation, since the words around the places and their order differ
+	 * between languages. A percent sign before a place, as in {@code %{done}},
+	 * makes no key.
+	 */
+	private String template(EObject about, EStructuralFeature feature, String what, String value) {
+		String template = blankToNull(value);
+		return ModelTexts.isKey(template) && template.indexOf('{') < 0 ? text(about, feature, what, template) : template;
+	}
+
+	/**
 	 * Warns of each message of the package's validation rules that is a key with no
 	 * usable text beside any of the files. It is no error, since the mistake may be
 	 * in the package, and a rule without a text uses its default.
@@ -424,7 +436,7 @@ final class FileChecker {
 		if (plural != null) {
 			setting(() -> result.plurals.put(eClass, plural));
 		}
-		String label = blankToNull(entry.getLabel());
+		String label = template(entry, Literals.CLASS_LANGUAGE__LABEL, eClass.getName() + "'s label", entry.getLabel());
 		if (label != null) {
 			try {
 				LabelTemplate.compile(label, eClass);
@@ -433,7 +445,7 @@ final class FileChecker {
 				error(entry, Literals.CLASS_LANGUAGE__LABEL, eClass.getName() + "'s label: " + e.getMessage());
 			}
 		}
-		String tooltip = blankToNull(entry.getTooltip());
+		String tooltip = template(entry, Literals.CLASS_LANGUAGE__TOOLTIP, eClass.getName() + "'s tooltip", entry.getTooltip());
 		if (tooltip != null) {
 			try {
 				LabelTemplate.compile(tooltip, eClass);
@@ -706,6 +718,8 @@ final class FileChecker {
 			if (tab.getReferences().isEmpty()) {
 				error(original, Literals.NAVIGATOR_TAB__REFERENCES, eClass.getName() + "'s navigator tab " + (i + 1) + " shows no references");
 			}
+			tab.setTitle(text(original, Literals.NAVIGATOR_TAB__TITLE, eClass.getName() + "'s navigator tab " + (i + 1) + "'s title",
+					tab.getTitle()));
 			tab.getReferences().removeIf(name -> {
 				if (eClass.getEStructuralFeature(name) instanceof EReference reference && reference.isContainment()) {
 					return false;
@@ -792,6 +806,7 @@ final class FileChecker {
 			if (page.getFeatures().isEmpty() && page.getSections().isEmpty()) {
 				error(original, Literals.WIZARD_PAGE__FEATURES, where + " has no features or sections");
 			}
+			page.setTitle(text(original, Literals.WIZARD_PAGE__TITLE, where + "'s title", page.getTitle()));
 			page.getFeatures().removeIf(name -> !wizardFeature(original, Literals.WIZARD_PAGE__FEATURES, eClass, name, kind));
 			if (!wizardCondition(original, Literals.WIZARD_PAGE__CONDITION, where, eClass, page.getCondition())) {
 				page.setCondition(null);
@@ -800,6 +815,7 @@ final class FileChecker {
 				Section section = page.getSections().get(j);
 				Section originalSection = original.getSections().get(j);
 				String inSection = where + "'s section " + (j + 1);
+				section.setTitle(text(originalSection, Literals.SECTION__TITLE, inSection + "'s title", section.getTitle()));
 				if (section.getFields().isEmpty()) {
 					error(originalSection, Literals.SECTION__FIELDS, inSection + " has no fields");
 				}
@@ -900,17 +916,22 @@ final class FileChecker {
 		}
 	}
 
-	/** Reports a mistake in a group's label, and then returns the grouping without the label. */
+	/** The grouping with its label translated, or without a label if there is a mistake in it, which is reported. */
 	private Grouping checkLabel(Grouping grouping, EStructuralFeature feature, String name) {
+		String label = template(grouping, Literals.GROUPING__LABEL, name + "'s group label", grouping.getLabel());
 		try {
-			Presentation.groupTemplate(grouping.getLabel(), feature.getEContainingClass());
-			return grouping;
+			Presentation.groupTemplate(label, feature.getEContainingClass());
 		} catch (IllegalArgumentException e) {
 			error(grouping, Literals.GROUPING__LABEL, name + "'s group label: " + e.getMessage());
-			Grouping unnamed = VernacularFactory.eINSTANCE.createGrouping();
-			unnamed.setGrouped(grouping.isGrouped());
-			return unnamed;
+			label = null;
 		}
+		if (Objects.equals(label, blankToNull(grouping.getLabel()))) {
+			return grouping;
+		}
+		Grouping checked = VernacularFactory.eINSTANCE.createGrouping();
+		checked.setGrouped(grouping.isGrouped());
+		checked.setLabel(label);
+		return checked;
 	}
 
 	private void addNavigation(FeatureNavigation entry, EStructuralFeature feature) {

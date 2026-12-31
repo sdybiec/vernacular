@@ -50,6 +50,10 @@ public class ItemProviderLabels implements Labels {
 			if (text != null && !text.isBlank()) {
 				return text;
 			}
+			String className = DisplayNames.explicitName(object.eClass());
+			if (className != null) {
+				return className;
+			}
 		}
 		return fallback.objectLabel(object);
 	}

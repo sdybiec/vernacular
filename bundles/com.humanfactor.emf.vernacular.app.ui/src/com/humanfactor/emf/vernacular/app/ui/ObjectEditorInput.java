@@ -16,6 +16,7 @@ import org.eclipse.emf.edit.provider.IItemLabelProvider;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IPersistableElement;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 
 /** An editor's input: one object of an open document, as a {@link ModelTreeTableEditor} shows it. */
@@ -52,7 +53,7 @@ public final class ObjectEditorInput implements IEditorInput {
 	public String getName() {
 		String label = document.getLabelAdapterFactory().adapt(object,
 				IItemLabelProvider.class) instanceof IItemLabelProvider provider ? provider.getText(object) : null;
-		return label == null || label.isBlank() ? object.eClass().getName() : label;
+		return label == null || label.isBlank() ? DisplayNames.name(object.eClass()) : label;
 	}
 
 	/** Objects are not reopened at startup: the document may not be open then. */

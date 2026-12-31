@@ -21,6 +21,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.PropertyResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.function.Consumer;
 
 import org.eclipse.core.resources.IContainer;
@@ -118,7 +121,21 @@ abstract class EditorTestCase {
 			String name = "icons/" + icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1);
 			file("model/" + name, librarian(name));
 		}
-		return file("model/library.vernacular", librarian("library.vernacular"));
+		return file("model/library.vernacular", inEnglish(new String(librarian("library.vernacular"), StandardCharsets.UTF_8)));
+	}
+
+	/**
+	 * Librarian's model file as it would be in English only, so that tests read and change its texts where they are
+	 * used: with the texts of its keys, and no names but those that differ from the model's.
+	 */
+	private static String inEnglish(String modelFile) throws Exception {
+		PropertyResourceBundle texts = new PropertyResourceBundle(new ByteArrayInputStream(librarian("library.properties")));
+		String named = modelFile.replaceAll(" (?:displayName|pluralName)=\"%(?!isbn|category\\.science)[^\"]*\"", "")
+				.replaceAll(" *<(?:features|literals) name=\"\\w+\"/>\n", "")
+				.replaceAll("(<language [^\n]*)>\n *</language>", "$1/>");
+		return Pattern.compile("\"%([\\w.]+)\"").matcher(named).replaceAll(key -> Matcher.quoteReplacement(
+				key.group(1).startsWith("isbn") || key.group(1).equals("category.science") ? key.group()
+						: '"' + texts.getString(key.group(1)).replace("<", "&lt;") + '"'));
 	}
 
 	private static byte[] librarian(String name) throws Exception {

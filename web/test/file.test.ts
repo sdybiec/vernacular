@@ -22,6 +22,8 @@ import {
   type VernacularFileSource,
 } from "../src/file.ts";
 import { Preferences } from "../src/preferences.ts";
+import { Layouts } from "../src/layouts.ts";
+import { Navigator } from "../src/navigator.ts";
 import { Presentation } from "../src/presentation.ts";
 import { ObjectAction } from "../src/actions.ts";
 import { paletteOf } from "../src/diagram-editing.ts";
@@ -195,6 +197,34 @@ test("translations are found most specific locale first", async () => {
     "https://example.com/app/library.properties",
   ]);
   assert.deepEqual(found, ["https://example.com/app/library_de.properties", "https://example.com/app/library.properties"]);
+});
+
+test("labels and titles can be keys, translated beside the file", async () => {
+  const ePackage = await libraryPackage();
+  const [library, book] = [eClass(ePackage, "Library"), eClass(ePackage, "Book")];
+  const contents = file(`
+  <language name="Book" label="%book.label"/>
+  <navigation name="Library">
+    <tabs title="%holdings"><references>books</references></tabs>
+    <features name="books"><grouping label="%books"/></features>
+  </navigation>
+  <forms name="Book">
+    <wizard title="%book"><sections title="%catalog"><fields feature="isbn"/></sections></wizard>
+  </forms>`);
+  const own = librarianText("model/library.properties");
+  try {
+    await loadVernacularFiles(ePackage, { uri: LIBRARIAN_FILE, contents, translations: [librarianText("model/library_de.properties"), own] });
+    const presentation = Presentation.fromAnnotations();
+    assert.equal(String(presentation.labelOf(book)), "<bold>{title}</bold>[ <qualifier>von {author}</qualifier>]");
+    assert.equal(presentation.groupName(library, library.getEStructuralFeature("books") as never), "Bücher");
+    assert.deepEqual(new Navigator(presentation).tabs(library).map((tab) => tab.title), ["Bestand"]);
+    const [page] = Layouts.fromAnnotations(presentation).wizardPages(book);
+    assert.deepEqual([page.title, page.sections[0].title], ["Buch", "Katalog"]);
+    await assert.rejects(loadVernacularFiles(ePackage, { uri: LIBRARIAN_FILE, contents, translations: ["book.label = {titel}\nholdings = H\nbooks = B\nbook = B"] }),
+      (e: Error) => /titel/.test(e.message) && /no key 'catalog'/.test(e.message));
+  } finally {
+    await loadVernacularFiles(ePackage, librarian());
+  }
 });
 
 test("a rule's message can be a key, translated beside the file", async () => {

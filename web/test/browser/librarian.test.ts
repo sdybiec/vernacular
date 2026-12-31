@@ -41,9 +41,9 @@ after(async () => {
 });
 
 /** A context whose pages are served the built files from a localhost address, a secure context with its own OPFS. */
-async function context(): Promise<BrowserContext> {
+async function context(locale = "en-US"): Promise<BrowserContext> {
   browser ??= await chromium.launch();
-  const context = await browser.newContext({ viewport: { width: 1200, height: 800 } });
+  const context = await browser.newContext({ viewport: { width: 1200, height: 800 }, locale });
   await context.route("http://localhost/**", (route) => {
     const path = new URL(route.request().url()).pathname.replace(/\/$/, "/index.html");
     try {
@@ -65,6 +65,37 @@ async function open(context: BrowserContext): Promise<Page> {
   assert.equal(await page.title(), "Librarian");
   return page;
 }
+
+test("Librarian is in German for a browser set to German: its model's names, its own texts and Vernacular's", async () => {
+  const page = await open(await context("de-AT"));
+  const pictures = process.env.PICTURES;
+  const look = async (what: string) => {
+    if (pictures !== undefined) {
+      await page.screenshot({ path: `${pictures}/German ${what}.png` });
+    }
+  };
+  assert.equal(await page.locator("html").getAttribute("lang"), "de");
+  await page.getByRole("tab", { name: "Personen" }).waitFor();
+  await page.getByRole("tab", { name: "Bestand" }).click();
+  await page.getByRole("treeitem", { name: "E", exact: true }).click();
+  assert.deepEqual(await page.getByRole("grid", { name: "E", exact: true }).getByRole("columnheader").allTextContents(),
+    ["Buch", "ISBN", "Seiten", "Kategorie", "Autor"]);
+  await page.getByRole("gridcell", { name: "Emma von Jane Austen" }).click();
+  await look("table and form");
+  const menu = async (name: string, item: string) => {
+    await page.getByRole("menuitem", { name, exact: true }).click();
+    await page.getByRole("menuitem", { name: item }).waitFor();
+    await look(`${name} menu`);
+    await page.keyboard.press("Escape");
+  };
+  await menu("Datei", "Speichern unter…");
+  await menu("Bearbeiten", "Suchen…");
+  await page.getByRole("menuitem", { name: "Datei", exact: true }).click();
+  await page.getByRole("menuitem", { name: "Importieren…" }).click();
+  await look("import");
+  await page.keyboard.press("Escape");
+  await page.context().close();
+});
 
 test("Librarian starts with a sample library, saved in the browser's private file system", async () => {
   const page = await open(await context());

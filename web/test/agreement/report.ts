@@ -30,10 +30,13 @@ import { ModelRules, RuleRegistry, VALIDATION_SOURCE, Validator, type Problem } 
 import { librarianBehavior, librarianInteraction } from "../../examples/librarian/behavior.ts";
 import type { DropOperation } from "../../src/policies.ts";
 import { booksCsv } from "../../examples/librarian/books-csv.ts";
+import { librarianPresentation } from "../../examples/librarian/texts.ts";
+import { useLanguage } from "../../src/texts.ts";
 import { LIBRARIAN_FILE, librarianText, libraryPackage } from "../fixtures.ts";
 
 export const FIXTURE = new URL("City.library", import.meta.url);
-export const SNAPSHOT = new URL("librarian.txt", import.meta.url);
+/** The snapshots both cores share, by language. */
+export const SNAPSHOTS = { en: new URL("librarian.txt", import.meta.url), de: new URL("librarian_de.txt", import.meta.url) };
 
 /** Combines two books, as one command that can be undone. */
 class Combining extends RecordingCommand {
@@ -130,12 +133,22 @@ function declaredRules(ePackage: EPackage, objects: EObject[], presentation: Pre
   }
 }
 
-export async function typeScriptReport(): Promise<string> {
+/** The report in English, or in another language that Vernacular and Librarian have. */
+export async function typeScriptReport(language = "en"): Promise<string> {
+  await useLanguage(language);
+  try {
+    return await reportIn(language);
+  } finally {
+    await useLanguage("en");
+  }
+}
+
+async function reportIn(language: string): Promise<string> {
   const ePackage = await libraryPackage();
   await loadVernacularFiles(ePackage, {
     uri: LIBRARIAN_FILE,
     contents: librarianText("model/library.vernacular"),
-    translations: [librarianText("model/library.properties")],
+    translations: [...language === "en" ? [] : [`_${language}`], ""].map((suffix) => librarianText(`model/library${suffix}.properties`)),
   });
   const memory = new MemoryURIHandler("mem");
   await memory.write("mem:/City.library", readFileSync(FIXTURE));
@@ -145,6 +158,7 @@ export async function typeScriptReport(): Promise<string> {
     validator: Validator.fromAnnotations([ePackage]),
     behavior: Behavior.of(libraryClass(ePackage)) ?? librarianBehavior(ePackage),
     interaction: librarianInteraction(ePackage),
+    presentation: librarianPresentation(ePackage),
   });
   await model.validate();
   try {

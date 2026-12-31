@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.resource.impl.ResourceImpl;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.StyledString;
 
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -304,15 +305,22 @@ public final class ExpressionComposer {
 
 	/** The template, or {@code null} for a group's label that is just a name. */
 	private LabelTemplate template(String text) {
-		return setting == P.getGrouping_Label() ? Presentation.groupTemplate(text, eClass)
-				: LabelTemplate.compile(text, eClass);
+		String shown = textOf(text);
+		return setting == P.getGrouping_Label() ? Presentation.groupTemplate(shown, eClass)
+				: LabelTemplate.compile(shown, eClass);
+	}
+
+	/** The text of a key, from the properties files beside the model file; any other text as it is, as is a key without one. */
+	private String textOf(String text) {
+		String found = ModelTexts.isKey(text) ? ModelTexts.get(eClass.getEPackage(), text) : null;
+		return found == null ? text : found;
 	}
 
 	/** The label that a text without mistakes gives an object, with its styles if it {@linkplain #isStyled has any}. */
 	public StyledString render(String text, Sample sample) {
 		LabelTemplate template = template(text);
 		if (template == null) {
-			return new StyledString(text);
+			return new StyledString(textOf(text));
 		}
 		return isStyled() ? template.renderStyled(sample.object(), getAdapterFactory()::valueText)
 				: new StyledString(template.render(sample.object(), getAdapterFactory()::valueText));

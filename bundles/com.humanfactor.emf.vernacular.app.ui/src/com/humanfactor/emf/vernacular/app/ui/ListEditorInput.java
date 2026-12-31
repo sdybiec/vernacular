@@ -16,6 +16,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.IEditorInput;
 import org.eclipse.ui.IPersistableElement;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 
 /**
@@ -60,11 +61,10 @@ public final class ListEditorInput implements IEditorInput {
 		return null;
 	}
 
-	/** The reference's name, capitalized: "Books". */
+	/** The reference's name as users read it: "Books". */
 	@Override
 	public String getName() {
-		String name = reference.getName();
-		return name.isEmpty() ? name : Character.toUpperCase(name.charAt(0)) + name.substring(1);
+		return DisplayNames.name(reference);
 	}
 
 	/** Lists are not reopened at startup: the document may not be open then. */

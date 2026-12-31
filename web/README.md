@@ -465,7 +465,7 @@ then true, its values are the map's entries in their one order, and `Field.listC
 
 ### Other languages
 
-What the user interface says is in a catalog, `src/texts/en.ts`. The model's names, and the messages of its rules that are
+What the user interface says is in a catalog, `src/texts/en.ts`. German comes with the package, in `src/texts/de.ts`, and is loaded only for those who use it; a native speaker should read it before anyone relies on it. The model's names, labels and titles, and the messages of its rules, that are
 keys such as `%isbn.pattern`, come from the model file's properties files instead. An application adds a language before it starts, as a catalog or a function that loads one, which runs
 only if a user needs that language:
 
@@ -480,7 +480,8 @@ await useLanguage();                                      // before anything sho
 - **Which language**: `lang` on `<vn-app>`, or else on `<html>`, or else the browser's setting. For `fr-CA`, texts for
   `fr-CA` go before those for `fr`, and English fills in what is missing. A page that should follow the browser's setting
   leaves `lang` out of `<html>`; it is set to the language in use, for screen readers.
-- **While the application runs**, setting `lang` on `<vn-app>` shows everything in the new language, open dialogs aside.
+- **While the application runs**, setting `lang` on `<vn-app>` shows Vernacular's text in the new language, open dialogs aside. The model's names stay
+  as they were loaded, so load its files again with the translations for the new language.
 - **Dates, numbers and sorting** follow the language too, with the user's own country if their setting has one.
 - **A text** is a whole sentence with places, `{0}`, that can be in any order. One that counts something has a form for
   one and a form for several.
@@ -488,7 +489,7 @@ await useLanguage();                                      // before anything sho
 
 `npm run test:browser` opens every view, menu and dialog of Librarian in a made-up language with accents on its letters
 (`test/browser/translation.test.ts`), and fails on a text without them that isn't the model's. With `PICTURES` set to a
-folder, it keeps a picture of each. `npm test` compares each language's keys and places with the English ones.
+folder, it keeps a picture of each. `npm test` compares each language's keys and places with the English ones, and the German with the desktop's.
 
 ## Librarian in the browser
 

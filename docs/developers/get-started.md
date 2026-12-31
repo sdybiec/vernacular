@@ -37,6 +37,7 @@ Now work on the model, not on screens:
   ([Vernacular model files](presentation/model-files.md)). A double click opens it in the
   [workbench](presentation/workbench.md), with a preview of the application.
 - Add [validation rules](validation.md) to the model.
+- [Translate it](application/translation.md) into each language your users speak.
 - Add derived values, operations and reactions in the generated `<Model>Customization` class's
   `createBehavior()` ([Behavior](presentation/behavior.md)).
 
