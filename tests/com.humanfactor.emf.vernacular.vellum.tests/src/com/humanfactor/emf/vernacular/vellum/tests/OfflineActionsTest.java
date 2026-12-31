@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.vellum.tests;
 
+import com.humanfactor.emf.bindery.core.EDocumentBranches;
+import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
@@ -40,6 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Proxy;
 import java.util.Map;
 import java.util.Arrays;
 import java.nio.file.Path;
@@ -719,10 +723,59 @@ class OfflineActionsTest {
 		assertEquals(31, ann().eGet(M.personAge));
 	}
 
+	/** Answers as {@code target} does, but for one method. */
+	private static <T> T but(Class<T> type, T target, String method, Function<Object[], Object> instead) {
+		return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type }, (proxy, called, args) -> {
+			if (called.getName().equals(method)) {
+				return instead.apply(args);
+			}
+			try {
+				return called.invoke(target, args);
+			} catch (InvocationTargetException e) {
+				throw e.getCause();
+			}
+		}));
+	}
+
+	@Test
+	void edoc202_aBranchAtAnOlderModelVersionIsRefusedWithAReason() throws Exception {
+		shareAnn();
+		ok(document.createBranch("draft", null));
+		document.close();
+		// Upgrading one branch of a project takes a server with a migration; Bindery tests that this is how it answers.
+		EDocumentException needed = EDocumentDiagnostic.of(EDocumentError.UPGRADE_NEEDED).document(uri)
+				.value("from", "1.0").value("to", "2.0").toException();
+		EDocumentEngine real = engines.findEngine("vellum").orElseThrow();
+		EDocumentEngines older = new EDocumentEngines();
+		older.register(but(EDocumentEngine.class, real, "open", args -> {
+			try {
+				EDocument opened = real.open((URI) args[0], (Map<String, ?>) args[1], null);
+				return but(EDocument.class, opened, "getBranches", none -> but(EDocumentBranches.class, opened.getBranches(),
+						"switchTo", branch -> sneaky(needed)));
+			} catch (EDocumentException e) {
+				throw new AssertionError(e);
+			}
+		}), "vellum");
+		document.setEngines(older);
+		ok(document.open(uri));
+		asked.clear();
+
+		branch = "draft";
+		actions.addBranchActions().getSwitchBranchAction().run();
+
+		assertEquals("error Switch Branch Failed", asked.get(asked.size() - 1), "not as if the user had cancelled");
+		assertEquals("trunk", document.getBranch());
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <E extends Exception> Object sneaky(Exception e) throws E {
+		throw (E) e;
+	}
+
 	@Test
 	void on06_whatFollowsTheModelFollowsTheOtherBranchsObjects() throws Exception {
 		PresentationAdapterFactory presentation = new PresentationAdapterFactory(new ReflectiveItemProviderAdapterFactory(),
-				Presentation.fromAnnotations());
+				Presentation.empty().label(M.person, "{first} {last}"));
 		ModelDocument shown = new ModelDocument(M.team, presentation, DeletionRules.fromAnnotations());
 		shown.setEngines(engines);
 		shown.getOptions().put(EDocument.OPTION_CREDENTIAL_PROVIDER, VellumTestServer.admin());

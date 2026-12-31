@@ -64,6 +64,7 @@ import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentEditingDomainFactory;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentHistory;
 import com.humanfactor.emf.bindery.core.EDocumentListener;
@@ -1261,6 +1262,8 @@ public class ModelDocument {
 	 * changes: commit or roll back first.
 	 *
 	 * @param branch a path from {@code getBranches().getBranches(...)}
+	 * @return an error with code 202 if the branch still has an older version of
+	 *         the application's model, which has to be upgraded on the server
 	 */
 	public Diagnostic switchBranch(String branch) {
 		EDocumentBranches branches = getBranches();
@@ -1284,6 +1287,12 @@ public class ModelDocument {
 				return null;
 			});
 		} catch (EDocumentException e) {
+			if (e.getError() == EDocumentError.UPGRADE_NEEDED || e.getError() == EDocumentError.CHANGES_NOT_CARRIED) {
+				// A warning elsewhere, which the user agrees to; here nobody was asked, so it isn't a cancellation.
+				return new BasicDiagnostic(Diagnostic.ERROR, e.getDiagnostic().getSource(), e.getDiagnostic().getCode(),
+						getDisplayName() + " can't be shown on branch " + branch + ": " + e.getDiagnostic().getMessage(),
+						new Object[] { e.getDiagnostic() });
+			}
 			return failure(e);
 		}
 		rootReplaced(shown);
