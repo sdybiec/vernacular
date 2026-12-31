@@ -194,7 +194,7 @@ Simple rules can be declared on the Ecore model and generated. Add an annotation
 | `min`, `max` | numeric attributes | inclusive bounds; either may be left out |
 | `uniqueBy` | many-valued references | no two referenced objects may share this attribute |
 | `severity` | any of the above | `error` (default), `warning` or `info` |
-| `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value |
+| `message` | any of the above | `MessageFormat` pattern: `{0}` is the field's name, `{1}` the value; or a [key](#messages-in-several-languages) |
 
 A feature with several rules can give each its own severity or message, as `pattern.message` or `min.severity`. `min`
 and `max` are one rule, under either key.
@@ -221,6 +221,35 @@ who looks at it.
 
 [Librarian](librarian.md) has such a rule: `author or not category = Fiction`, so fiction needs an author, and other
 books don't.
+
+### Messages in several languages
+
+A message can be a key, written with `%`, so that it can be translated:
+
+```xml
+<details key="message" value="%isbn.pattern"/>
+```
+
+Its text is in the properties files beside the Vernacular model file, with the
+[names](presentation/names.md): `library.properties`, `library_de.properties` and so on. Loading the model file registers
+them, on the desktop and in the browser, and the text is looked up when a problem is found. So it doesn't matter whether the
+rules or the file are loaded first, and generated validators use keys too.
+
+```properties
+isbn.pattern = {0} should be 13 digits.
+books.unique = {2} books are titled ''{1}''.
+```
+
+A key with no text is a warning when the model file is loaded, checked in the IDE or edited in the workbench. The rule then
+uses its default message; a condition has none, so it shows the key. An application with no Vernacular model file registers
+its own texts:
+
+```java
+ModelTexts.register(LibraryPackage.eINSTANCE, properties::getProperty);
+```
+
+In the browser, that is `registerModelTexts(ePackage, (key) => texts.get(key))`. A message in code, passed to `Rules`, can
+be a key as well.
 
 `ModelRules` reads these annotations at run time, so a model validates without generated code:
 

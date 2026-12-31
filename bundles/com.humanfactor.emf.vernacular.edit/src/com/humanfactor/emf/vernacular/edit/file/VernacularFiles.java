@@ -12,6 +12,7 @@ package com.humanfactor.emf.vernacular.edit.file;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -20,9 +21,11 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.resource.impl.ResourceSetImpl;
 import org.eclipse.emf.ecore.xmi.impl.XMIResourceFactoryImpl;
 import com.humanfactor.emf.vernacular.expression.path.ModelVersions;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.model.VernacularModel;
 import com.humanfactor.emf.vernacular.model.VernacularPackage;
 
@@ -63,6 +66,19 @@ public final class VernacularFiles {
 		FileSettings settings = check(ePackage, read(List.of(files)));
 		settings.register(List.of(files));
 		return settings;
+	}
+
+	/**
+	 * Registers only the translations beside files, so the messages of the
+	 * package's validation rules can be shown without the files' settings. The
+	 * files aren't read; later ones win. See {@link ModelTexts}.
+	 */
+	public static void registerTexts(EPackage ePackage, List<URI> files) {
+		List<Translations> texts = new ArrayList<>();
+		for (URI file : files) {
+			texts.add(0, Translations.beside(file, URIConverter.INSTANCE, Locale.getDefault()));
+		}
+		ModelTexts.register(ePackage, key -> Translations.get(texts, key));
 	}
 
 	/**

@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Properties;
 
 import org.eclipse.emf.common.util.URI;
@@ -80,6 +81,11 @@ final class Translations {
 	/** The name of the properties file translations are looked up in, for messages. */
 	String fileName() {
 		return base == null ? "a properties file" : base.lastSegment() + ".properties";
+	}
+
+	/** The text for a key in the first of these that has it, or {@code null}. */
+	static String get(List<Translations> all, String key) {
+		return all.stream().map(each -> each.get(key)).filter(Objects::nonNull).findFirst().orElse(null);
 	}
 
 	/** The text for a key, or {@code null} if no properties file has it. */

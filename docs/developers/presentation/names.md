@@ -28,7 +28,8 @@ A name or description that starts with `%` is a key, translated from the propert
 the Vernacular model file, with the same name: `library.properties`, `library_de.properties`
 and so on, read as UTF-8. The most specific file for the default locale wins, key by key, when
 the files are loaded. A key with no translation, or a `%` name with no properties file beside
-it, is a mistake that loading reports.
+it, is a mistake that loading reports. The [messages of validation rules](../validation.md#messages-in-several-languages)
+are translated in the same files.
 
 Group nodes show the reference's name from code or a file, else its type's plural, else the
 reference's name. Wizards and New Child menus use the singular. `DisplayNames.name(element)`,

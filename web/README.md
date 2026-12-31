@@ -465,8 +465,8 @@ then true, its values are the map's entries in their one order, and `Field.listC
 
 ### Other languages
 
-What the user interface says is in a catalog, `src/texts/en.ts`. The model's names come from the model file's properties
-files instead. An application adds a language before it starts, as a catalog or a function that loads one, which runs
+What the user interface says is in a catalog, `src/texts/en.ts`. The model's names, and the messages of its rules that are
+keys such as `%isbn.pattern`, come from the model file's properties files instead. An application adds a language before it starts, as a catalog or a function that loads one, which runs
 only if a user needs that language:
 
 ```ts

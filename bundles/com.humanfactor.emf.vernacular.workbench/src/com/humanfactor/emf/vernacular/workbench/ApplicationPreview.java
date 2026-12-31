@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 
 import org.eclipse.emf.common.CommonPlugin;
 import org.eclipse.emf.common.command.BasicCommandStack;
@@ -436,6 +437,16 @@ public final class ApplicationPreview {
 			}
 		});
 		return problems;
+	}
+
+	/**
+	 * Shows the messages of the model's rules that are keys with their texts, for a
+	 * model shown without its files' settings.
+	 *
+	 * @param files where the model files of each package are
+	 */
+	public void applyTexts(Function<EPackage, List<URI>> files) {
+		copies.forEach((original, copy) -> VernacularFiles.registerTexts(copy, files.apply(original)));
 	}
 
 	/**

@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
 
@@ -55,6 +56,7 @@ import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.model.ActionSettings;
 import com.humanfactor.emf.vernacular.model.ClassActions;
 import com.humanfactor.emf.vernacular.model.ClassEntry;
@@ -516,6 +518,57 @@ class VernacularFilesTest {
 		assertTrue(messages.get(1).startsWith("Store.products's partition image: there is no image at "), messages.get(1));
 		assertTrue(messages.get(2).startsWith("Product's action 'Give Away''s image: there is no image at "),
 				messages.get(2));
+	}
+
+	@Test
+	void theMessagesOfRulesAreTranslatedBesideTheFile() throws IOException {
+		EAnnotation rules = EcoreFactory.eINSTANCE.createEAnnotation();
+		rules.setSource("http://www.humanfactor.com/vernacular/validation");
+		rules.getDetails().put("priced", "price");
+		rules.getDetails().put("priced.message", "%priced");
+		rules.getDetails().put("priced.severity", "%no.message");
+		product.getEAnnotations().add(rules);
+		EAnnotation positive = EcoreFactory.eINSTANCE.createEAnnotation();
+		positive.setSource(rules.getSource());
+		positive.getDetails().put("min", "0");
+		positive.getDetails().put("message", "%price.min");
+		price.getEAnnotations().add(positive);
+
+		URI saved = save(file("1.2.0"), "shop.vernacular");
+		assertEquals(List.of("Product.priced's message uses %priced, but there is no shop.properties beside the file",
+				"Product.price's message uses %price.min, but there is no shop.properties beside the file"),
+				warnings(VernacularFiles.load(shop, saved)));
+		assertNull(ModelTexts.get(shop, "%priced"));
+
+		Files.writeString(folder.resolve("shop.properties"), "price.min = At least {min}\n");
+		assertEquals(List.of("Product.priced's message: shop.properties has no key 'priced'",
+				"Product.price's message: %price.min 'At least {min}' has a '{' that no number follows; its arguments are {0} and so on"),
+				warnings(VernacularFiles.load(shop, saved)));
+
+		Files.writeString(folder.resolve("shop.properties"), "price.min = At least 0\npriced = Price {0}\n");
+		Files.writeString(folder.resolve("shop_de.properties"), "priced = Was kostet {0}?\n");
+		Locale before = Locale.getDefault();
+		try {
+			Locale.setDefault(Locale.GERMANY);
+			assertEquals(List.of(), warnings(VernacularFiles.load(shop, saved)));
+			assertEquals("Was kostet {0}?", ModelTexts.get(shop, "%priced"));
+			assertEquals("At least 0", ModelTexts.get(shop, "%price.min"));
+			assertEquals("plain", ModelTexts.get(shop, "plain"));
+
+			URI own = save(file("1.2.0"), "own.vernacular");
+			Files.writeString(folder.resolve("own.properties"), "priced = Own {0}\n");
+			assertEquals(List.of(), warnings(VernacularFiles.load(shop, saved, own)), "a key can be beside any of the files");
+			assertEquals("Own {0}", ModelTexts.get(shop, "%priced"), "a later file wins");
+		} finally {
+			Locale.setDefault(before);
+		}
+		VernacularFiles.unregister(shop);
+		assertNull(ModelTexts.get(shop, "%priced"));
+		assertEquals(List.of(), warnings(VernacularFiles.register(shop, file("1.2.0"))), "a model that isn't in a file has nothing beside it");
+	}
+
+	private static List<String> warnings(FileSettings settings) {
+		return settings.getWarnings().stream().map(FileProblem::message).toList();
 	}
 
 	@Test

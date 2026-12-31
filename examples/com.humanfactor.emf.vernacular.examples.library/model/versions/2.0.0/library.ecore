@@ -9,7 +9,7 @@
         eType="#//Book" containment="true">
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="uniqueBy" value="title"/>
-        <details key="message" value="{2} books are titled ''{1}''."/>
+        <details key="message" value="%books.unique"/>
       </eAnnotations>
       <eAnnotations source="http://humanfactor.com/emf/conflict">
         <details key="key" value="isbn"/>
@@ -35,7 +35,7 @@
   <eClassifiers xsi:type="ecore:EClass" name="Book">
     <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
       <details key="fictionHasAuthor" value="author or not category = Fiction"/>
-      <details key="fictionHasAuthor.message" value="Choose who wrote {0}, or file it under another category."/>
+      <details key="fictionHasAuthor.message" value="%fictionHasAuthor"/>
       <details key="fictionHasAuthor.severity" value="warning"/>
       <details key="fictionHasAuthor.feature" value="author"/>
     </eAnnotations>
@@ -48,7 +48,7 @@
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="pattern" value="\d{13}"/>
         <details key="severity" value="warning"/>
-        <details key="message" value="{0} should be 13 digits."/>
+        <details key="message" value="%isbn.pattern"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="pages" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">

@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.edit.decorate.Decorator;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
@@ -91,6 +92,8 @@ public final class FileSettings {
 	/** What the pages, sections and fields kept here were copied from. */
 	final Map<EObject, EObject> originals = new HashMap<>();
 	final Map<EClass, List<DiagramDefinition>> diagrams = new HashMap<>();
+	/** The translations beside the files, the first to look in first; see {@link ModelTexts}. */
+	final List<Translations> translations = new java.util.ArrayList<>();
 
 	FileSettings(EPackage ePackage, List<FileProblem> problems) {
 		this.ePackage = ePackage;
@@ -324,6 +327,10 @@ public final class FileSettings {
 			DECLARED.put(ePackage, List.copyOf(preferences));
 		}
 		preferences.forEach(Preferences.getDefault()::declare);
+		if (!translations.isEmpty()) {
+			List<Translations> texts = List.copyOf(translations);
+			ModelTexts.register(ePackage, key -> Translations.get(texts, key));
+		}
 		changed(ePackage);
 	}
 
@@ -376,6 +383,9 @@ public final class FileSettings {
 		for (org.eclipse.emf.common.notify.Adapter adapter : List.copyOf(ePackage.eAdapters())) {
 			if (adapter instanceof Registration registration) {
 				undeclare(ePackage, registration.settings.preferences);
+				if (!registration.settings.translations.isEmpty()) {
+					ModelTexts.register(ePackage, null);
+				}
 				ePackage.eAdapters().remove(adapter);
 				removed = true;
 			}

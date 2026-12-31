@@ -219,6 +219,28 @@ final class ModelFileDocument extends WorkspaceDocument {
 		return VernacularFiles.FILE_EXTENSION.equals(file.getFileExtension());
 	}
 
+	/** The model files in the workspace that describe a package, open or not. */
+	static List<URI> filesOf(EPackage ePackage) {
+		List<URI> found = new ArrayList<>();
+		try {
+			for (IFile file : WorkspaceModels.files(VernacularFiles.FILE_EXTENSION)) {
+				URI uri = WorkspaceModels.uri(file);
+				try {
+					if (VernacularFiles.newResourceSet().getResource(uri, true).getContents().stream().findFirst()
+							.orElse(null) instanceof VernacularModel model
+							&& VernacularFiles.packageURI(ePackage).equals(model.getPackageURI())) {
+						found.add(uri);
+					}
+				} catch (RuntimeException e) {
+					// It can't be read now, which its own marker says.
+				}
+			}
+		} catch (CoreException e) {
+			ILog.of(ModelFileDocument.class).log(e.getStatus());
+		}
+		return found;
+	}
+
 	private static VernacularModel read(ResourceSet resources, URI uri) {
 		try {
 			return root(resources.getResource(uri, true));

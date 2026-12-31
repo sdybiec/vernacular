@@ -14,7 +14,7 @@
         eType="#//Book" containment="true">
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="uniqueBy" value="title"/>
-        <details key="message" value="{2} books are titled ''{1}''."/>
+        <details key="message" value="%books.unique"/>
       </eAnnotations>
       <eAnnotations source="http://www.humanfactor.com/vernacular/presentation">
         <details key="partition" value="classifier:firstLetter"/>
@@ -49,7 +49,7 @@
       <eAnnotations source="http://www.humanfactor.com/vernacular/validation">
         <details key="pattern" value="\d{13}"/>
         <details key="severity" value="warning"/>
-        <details key="message" value="{0} should be 13 digits."/>
+        <details key="message" value="%isbn.pattern"/>
       </eAnnotations>
     </eStructuralFeatures>
     <eStructuralFeatures xsi:type="ecore:EAttribute" name="pageCount" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt">

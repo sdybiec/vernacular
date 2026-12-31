@@ -14,6 +14,8 @@ import { isPreferenceName, Preferences } from "./preferences.ts";
 
 /** A condition on objects of one class. */
 export class Condition {
+  /** The class of the objects the condition is on. */
+  readonly eClass: EClass;
   readonly source: string;
   /** The paths the condition reads, each starting at its class. */
   readonly paths: readonly ModelPath[];
@@ -22,11 +24,13 @@ export class Condition {
   readonly #test: (object: EObject) => boolean;
 
   private constructor(
+    eClass: EClass,
     source: string,
     test: (object: EObject) => boolean,
     paths: readonly ModelPath[],
     preferences: Iterable<string> = [],
   ) {
+    this.eClass = eClass;
     this.source = source;
     this.#test = test;
     this.paths = [...paths];
@@ -51,7 +55,7 @@ export class Condition {
         if (!preferences) {
           throw new Error("preferences can't be read here");
         }
-        return preference(source);
+        return preference(eClass, source);
       }
       if (source.startsWith("any ")) {
         const colon = source.indexOf(":");
@@ -66,6 +70,7 @@ export class Condition {
         const inner = Condition.parse(type, source.slice(colon + 1), preferences);
         const paths = [path, ...inner.paths.map((each) => new ModelPath([...path.steps, ...each.steps]))];
         return new Condition(
+          eClass,
           source,
           (object) => path.reach(object).some((value) => isEObject(value) && inner.test(value)),
           paths,
@@ -75,19 +80,19 @@ export class Condition {
       const equals = source.indexOf("=");
       if (equals < 0 && (source.startsWith("no ") || source.startsWith("not "))) {
         const path = ModelPath.parse(eClass, source.slice(source.indexOf(" ") + 1).trim());
-        return new Condition(source, (object) => !holds(path.reach(object)), [path]);
+        return new Condition(eClass, source, (object) => !holds(path.reach(object)), [path]);
       }
       if (equals >= 0) {
         const negated = source.startsWith("not ");
         const path = ModelPath.parse(eClass, source.slice(negated ? 4 : 0, equals).trim());
         const wanted = expected(path, source.slice(equals + 1).trim());
-        return new Condition(source, (object) => path.reach(object).some((value) => value === wanted) !== negated, [path]);
+        return new Condition(eClass, source, (object) => path.reach(object).some((value) => value === wanted) !== negated, [path]);
       }
       if (source === "") {
         throw new Error("the condition is empty");
       }
       const path = ModelPath.parse(eClass, source);
-      return new Condition(source, (object) => holds(path.reach(object)), [path]);
+      return new Condition(eClass, source, (object) => holds(path.reach(object)), [path]);
     } catch (e) {
       const message = (e as Error).message;
       if (message.startsWith("Condition '")) {
@@ -108,12 +113,13 @@ export class Condition {
 
   /** @internal */
   static make(
+    eClass: EClass,
     source: string,
     test: (object: EObject) => boolean,
     paths: readonly ModelPath[],
     preferences: Iterable<string>,
   ): Condition {
-    return new Condition(source, test, paths, preferences);
+    return new Condition(eClass, source, test, paths, preferences);
   }
 }
 
@@ -130,6 +136,7 @@ function combine(eClass: EClass, source: string, word: string, all: boolean, pre
     return Condition.parse(eClass, part, preferences);
   });
   return Condition.make(
+    eClass,
     source,
     all
       ? (object) => conditions.every((each) => each.test(object))
@@ -140,7 +147,7 @@ function combine(eClass: EClass, source: string, word: string, all: boolean, pre
 }
 
 /** `$name` or `$name = value`, or either with `not` before it. */
-function preference(source: string): Condition {
+function preference(eClass: EClass, source: string): Condition {
   const negated = !source.startsWith("$");
   const term = negated ? source.slice(source.indexOf("$")) : source;
   const equals = term.indexOf("=");
@@ -153,9 +160,9 @@ function preference(source: string): Condition {
       throw new Error("a comparison needs 'not' before it, rather than 'no'");
     }
     const wanted = term.slice(equals + 1).trim();
-    return Condition.make(source, () => Preferences.default.getString(name) === wanted !== negated, [], [name]);
+    return Condition.make(eClass, source, () => Preferences.default.getString(name) === wanted !== negated, [], [name]);
   }
-  return Condition.make(source, () => isSet(Preferences.default.get(name)) !== negated, [], [name]);
+  return Condition.make(eClass, source, () => isSet(Preferences.default.get(name)) !== negated, [], [name]);
 }
 
 /** Whether any value reached is true, or present. */

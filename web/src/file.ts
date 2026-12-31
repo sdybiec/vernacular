@@ -38,6 +38,7 @@ import {
 import { groupTemplate, LabelTemplate } from "./label.ts";
 import { VERNACULAR_ECORE } from "./metamodel.ts";
 import { loadEcore } from "./metamodels.ts";
+import { isMessage, isTextKey, registerModelTexts, textKeyOf } from "./model-texts.ts";
 import { isPath, ModelPath } from "./path.ts";
 import { isPreferenceName, Preferences, preference, type Preference, type PreferenceKind } from "./preferences.ts";
 import { setValues, type SetValuesAction } from "./set-values.ts";
@@ -402,6 +403,7 @@ export class FileSettings {
   /** @internal */ readonly plurals = new Map<EClass, string>();
   /** @internal */ readonly descriptions = new Map<ENamedElement, string>();
   /** @internal */ readonly preferences: Preference[] = [];
+  /** The translations beside the files, the first to look in first. @internal */ readonly translations: Map<string, string>[] = [];
 
   /** @internal */
   constructor(ePackage: EPackage, problems: readonly FileProblem[]) {
@@ -427,6 +429,9 @@ export class FileSettings {
     const settings = registrations.get(ePackage);
     if (settings !== undefined) {
       settings.preferences.forEach((each) => Preferences.default.undeclare(each.name));
+      if (settings.translations.length > 0) {
+        registerModelTexts(ePackage, null);
+      }
       registrations.delete(ePackage);
     }
     return settings !== undefined;
@@ -437,6 +442,9 @@ export class FileSettings {
     FileSettings.#remove(this.ePackage);
     registrations.set(this.ePackage, this);
     this.preferences.forEach((each) => Preferences.default.declare(each));
+    if (this.translations.length > 0) {
+      registerModelTexts(this.ePackage, (key) => textIn(this.translations, key));
+    }
     filesChanged(this.ePackage);
   }
 
@@ -700,6 +708,14 @@ function distance(a: string, b: string): number {
   return previous[b.length];
 }
 
+/** Where a model declares its validation rules. */
+const VALIDATION_SOURCE = "http://www.humanfactor.com/vernacular/validation";
+
+/** The text for a key in the first of these that has it. */
+function textIn(translations: readonly Map<string, string>[], key: string): string | undefined {
+  return translations.find((each) => each.has(key))?.get(key);
+}
+
 /** Checks model files against a package and combines them, collecting every mistake before giving up. */
 class FileChecker {
   readonly #ePackage: EPackage;
@@ -710,6 +726,9 @@ class FileChecker {
   readonly #settings: ((result: FileSettings) => void)[] = [];
   #file: string | null = null;
   #translations: Map<string, string>[] = [];
+  readonly #allTranslations: Map<string, string>[] = [];
+  /** The last model that was read from a file, until the model's own keys are checked. */
+  #last: EObject | null = null;
   #at: EObject | null = null;
   #atFeature: string | null = null;
 
@@ -722,6 +741,10 @@ class FileChecker {
   add({ model, uri, translations = [] }: VernacularFileModel): void {
     this.#file = uri;
     this.#translations = translations.map(parseProperties);
+    this.#allTranslations.unshift(...this.#translations); // a later file wins
+    if (uri !== null) {
+      this.#last = model;
+    }
     const packageURI = str(model, "packageURI");
     if (packageURI !== this.#base) {
       this.#error(model, "packageURI", `describes package ${quote(packageURI)}, not ${quote(this.#base)}`);
@@ -780,6 +803,7 @@ class FileChecker {
   /** What is right, with everything found wrong listed. */
   validResult(): FileSettings {
     const result = new FileSettings(this.#ePackage, this.problems());
+    result.translations.push(...this.#allTranslations);
     this.#settings.forEach((put) => put(result));
     return result;
   }
@@ -811,6 +835,7 @@ class FileChecker {
 
   /** Everything wrong, the errors first. */
   problems(): FileProblem[] {
+    this.#checkMessages();
     return [...this.#problems, ...this.#warnings];
   }
 
@@ -847,9 +872,7 @@ class FileChecker {
       return text;
     }
     const key = text.slice(1).trim();
-    const fileName = this.#file === null
-      ? "a properties file"
-      : `${this.#file.slice(this.#file.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "")}.properties`;
+    const fileName = this.#propertiesFile();
     if (key === "") {
       this.#error(about, feature, `${what}: '%' names no key`);
       return null;
@@ -866,6 +889,56 @@ class FileChecker {
     }
     this.#error(about, feature, `${what}: ${fileName} has no key ${quote(key)}`);
     return null;
+  }
+
+  /** The name of the properties file translations are looked up in, for messages. */
+  #propertiesFile(): string {
+    return this.#file === null
+      ? "a properties file"
+      : `${this.#file.slice(this.#file.lastIndexOf("/") + 1).replace(/\.[^.]*$/, "")}.properties`;
+  }
+
+  /**
+   * Warns of each message of the package's validation rules that is a key with no usable text beside any of the files. It
+   * is no error, since the mistake may be in the package, and a rule without a text uses its default.
+   */
+  #checkMessages(): void {
+    const model = this.#last;
+    if (model === null) {
+      return;
+    }
+    this.#last = null;
+    for (const eClass of this.#classes()) {
+      this.#checkMessagesOf(model, eClass, eClass.name ?? "");
+      for (const feature of eClass.eStructuralFeatures) {
+        this.#checkMessagesOf(model, feature, `${eClass.name}.${feature.name}`);
+      }
+    }
+  }
+
+  #checkMessagesOf(model: EObject, element: ENamedElement, where: string): void {
+    const annotation = element.getEAnnotation(VALIDATION_SOURCE);
+    if (annotation === null) {
+      return;
+    }
+    for (const detail of items(annotation.eGet("details")) as EObject[]) {
+      const name = String(detail.eGet("key"));
+      const value = detail.eGet("value");
+      if (!(name === "message" || name.endsWith(".message")) || typeof value !== "string" || !isTextKey(value)) {
+        continue;
+      }
+      const what = `${where}${name === "message" ? "" : `.${name.slice(0, name.lastIndexOf("."))}`}'s message`;
+      const key = textKeyOf(value);
+      const text = textIn(this.#allTranslations, key);
+      if (this.#allTranslations.length === 0) {
+        this.#warning(model, null, `${what} uses %${key}, but there is no ${this.#propertiesFile()} beside the file`);
+      } else if (text === undefined) {
+        this.#warning(model, null, `${what}: ${this.#propertiesFile()} has no key ${quote(key)}`);
+      } else if (!isMessage(text)) {
+        this.#warning(model, null,
+          `${what}: %${key} ${quote(text)} has a '{' that no number follows; its arguments are {0} and so on`);
+      }
+    }
   }
 
   #names(element: ENamedElement, what: string, entry: EObject): void {
