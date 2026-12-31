@@ -139,12 +139,23 @@ Vernacular defines the exchange above and has no server of its own. A server tha
 | A crash-reporting service | Quick to have, with good grouping, but the data goes to another company, and to one more place to delete it from. The server could forward to one later |
 | Sending by itself | Finds more problems, but breaks the first rule |
 
-## Stage 4: Freezes and crashes
+## Stage 4: Freezes and crashes (built)
 
-- **A freeze**: a thread notices that the display thread hasn't answered for ten seconds, and writes what every thread is doing to the workspace.
-- **A crash**: a marker file, removed on a normal exit. If it is there at the next start, that start offers a report with the last session's log and freeze.
+`SessionWatch` has a thread of its own and a folder for each session in the workspace.
 
-This needs the recent actions on disk as they happen, so it comes last.
+- **A freeze**: the thread asks the display thread to answer once a second. After ten seconds without an answer it writes down what every thread is doing.
+  Once the windows answer again, the freeze is logged like any other error, with what the display thread was doing as its stack trace, so it has a
+  fingerprint and gets a note, and the report has a part **Freeze** with every thread. Java's own methods at the top of the trace are left out there:
+  every wait for a lock begins with the same ones.
+- **A crash**: a normal end deletes the session's folder. One that is left, and that no running program has locked, is a session that didn't end normally.
+  The next start says so in the status line, and the report has a part **Last session**: the last actions, the errors, the freeze if it ended in one,
+  and where Java crashed if it wrote a crash file.
+- **What isn't a freeze**: the start of the application, and a time in which the watching thread stood still too, because the computer slept.
+- **What isn't a crash**: signing out, or another program with the same workspace that still runs. A computer that lost power looks like a crash. So does
+  a program that somebody ended by force, which is worth a report too.
+- **Private values**: errors are kept without messages, since the next session doesn't know what was private in them. Of Java's crash file only the
+  heading and the methods are taken.
+- **Not in development**: started from the IDE, a breakpoint is like a freeze, and the Terminate button like a crash.
 
 ## Open questions
 
