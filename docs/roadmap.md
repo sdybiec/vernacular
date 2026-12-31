@@ -700,7 +700,7 @@ Goal: New, Switch and Merge Branch for Vellum documents on both platforms. The d
 | ✅ | The commands on the desktop, for every engine with branches |
 | ✅ | The commands in the browser, Librarian on a Vellum server, and the documentation |
 
-## Stage 45: Translation
+## Stage 45: Translation (done)
 
 Goal: everything an application's users see can be translated, with German as the sample. The design is in
 [customization.md](customization.md#stage-45-translation).
