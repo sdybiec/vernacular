@@ -37,8 +37,10 @@ describes both.
 
 ## Projects
 
-- A document's URI is `emfstore://<host>[:<port>]/<projectId>`, on port 8080 unless it names another. New makes a project from
-  `emfstore://<host>[:<port>]/new/<name>`, and the document then takes the project's ID.
+- A document's URI is `emfstore://<host>[:<port>]/<projectId>/<name>`, on port 8080 unless it names another. New makes a project
+  from `emfstore://<host>[:<port>]/new/<name>`, and the document's URI then has the project's ID. A project's own address,
+  `emfstore://<host>[:<port>]/<projectId>`, still opens it while it holds one document, so saved addresses go on working.
+- A project can hold several documents, in folders. Who may use them is decided for the whole project.
 - Users check a project out into a local copy, and Commit, Update and Sync exchange changes with the
   server. A copy behind the server fails a Commit with EDOC-703 until Update or Sync brings it up to date.
 - Users who sync at the same moment wait their turn on the server. After 30 seconds a Sync fails with

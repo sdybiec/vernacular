@@ -209,7 +209,10 @@ class EmfStoreModelsTest {
 		shareAnn();
 
 		assertEquals("emfstore", document.getEDocument().getURI().scheme());
-		assertEquals(1, document.getEDocument().getURI().segmentCount(), "named by the project's ID");
+		URI stored = document.getEDocument().getURI();
+		assertEquals(2, stored.segmentCount(), "named by its project's ID and its own name: " + stored);
+		remote(stored.segment(0));
+		assertEquals(document.getDisplayName(), URI.decode(stored.segment(1)));
 		assertTrue(OfflineModels.isOffline(document));
 		assertTrue(OfflineModels.isShared(document));
 		assertTrue(document.isShared(), "the overlays and conflict dialog treat it as shared");
