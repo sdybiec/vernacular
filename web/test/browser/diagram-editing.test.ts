@@ -41,7 +41,7 @@ test("the palette offers Select, the classes the diagram can make, and the refer
   assert.deepEqual(await palette.getByRole("button").allTextContents(), ["Select", "Writer", "Book", "Author"]);
   assert.equal(await palette.getByRole("button", { name: "Select" }).getAttribute("aria-pressed"), "true");
   assert.equal(await palette.getByRole("group", { name: "Lines" }).getByRole("button").getAttribute("title"),
-    "Connects a Book to its author");
+    "Line from Book: Author");
   // Arrow keys move between the tools.
   await palette.getByRole("button", { name: "Select" }).focus();
   await page.keyboard.press("ArrowDown");

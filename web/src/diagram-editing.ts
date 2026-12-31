@@ -64,7 +64,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const repeated = nodes.filter((other) => other.objectClass === eClass).length > 1;
     return {
       label: node.toolLabel ?? (repeated ? `${name} in ${owner}` : name),
-      description: `Creates ${article(name)} in ${article(owner)}'s ${presentation.nameOf(reference).toLowerCase()}`,
+      description: `New ${name} in ${owner}: ${presentation.nameOf(reference)}`,
       image: node.toolImage ?? presentation.classImage(eClass),
       node,
     };
@@ -76,7 +76,7 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const repeated = edges.filter((other) => presentation.nameOf(other.reference) === reference).length > 1;
     return {
       label: edge.toolLabel ?? (repeated ? `${source} ${reference}` : reference),
-      description: `Connects ${article(source)} to its ${reference.toLowerCase()}`,
+      description: `Line from ${source}: ${reference}`,
       image: edge.toolImage,
       edge,
     };
@@ -201,8 +201,4 @@ export function rename(domain: EditingDomain, presentation: Presentation, object
 
 function valuesOf(source: EObject, reference: EReference): unknown[] {
   return [...(source.eGet(reference) as Iterable<unknown>)];
-}
-
-function article(name: string): string {
-  return (name !== "" && "AEIOUaeiou".includes(name[0]) ? "an " : "a ") + name;
 }

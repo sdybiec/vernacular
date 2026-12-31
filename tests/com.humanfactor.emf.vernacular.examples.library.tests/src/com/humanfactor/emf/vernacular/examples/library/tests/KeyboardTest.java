@@ -512,7 +512,7 @@ class KeyboardTest {
 		assertEquals("Choose the Book the line starts at. Escape cancels.", status(line));
 		node(pane, darwin);
 		press(SWT.CR);
-		assertTrue(status(line).startsWith("An Author line can't start at Darwin."), status(line));
+		assertTrue(status(line).startsWith("The Author line can't start at Darwin."), status(line));
 		node(pane, evolution);
 		press(SWT.CR);
 		assertEquals("Choose the Writer to connect Evolution to. Escape cancels.", status(line));

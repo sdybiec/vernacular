@@ -161,8 +161,8 @@ class DiagramEditingTest {
 		assertNotNull(tool("Objects", "Book"));
 		ToolEntry author = tool("Lines", "Author");
 		assertNotNull(author);
-		assertEquals("Connects a Book to its author", author.getDescription());
-		assertEquals("Creates a Writer in a Library's writers", tool("Objects", "Writer").getDescription());
+		assertEquals("Line from Book: Author", author.getDescription());
+		assertEquals("New Writer in Library: Writers", tool("Objects", "Writer").getDescription());
 	}
 
 	@Test

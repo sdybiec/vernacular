@@ -94,7 +94,7 @@ class ReportDialog extends TitleAreaDialog {
 
 	@Override
 	protected Point getInitialSize() {
-		return getShell().computeSize(convertHorizontalDLUsToPixels(480), convertVerticalDLUsToPixels(330), true);
+		return getShell().computeSize(convertHorizontalDLUsToPixels(600), convertVerticalDLUsToPixels(330), true);
 	}
 
 	@Override

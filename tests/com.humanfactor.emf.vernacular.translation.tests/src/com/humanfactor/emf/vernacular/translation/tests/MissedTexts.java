@@ -109,7 +109,8 @@ final class MissedTexts {
 		}
 		// Before the name of what is undone.
 		shown = shown.replaceFirst("^(Undo|Redo) ", "");
-		Matcher words = WORD.matcher(shown);
+		// A problem report's reference.
+		Matcher words = WORD.matcher(shown.replaceAll("P-\\d{6}-[2-9A-Z]+", ""));
 		while (words.find()) {
 			if (words.group().length() > 1 && !models.contains(words.group())) {
 				missed.add(where + ": " + shown);
@@ -132,6 +133,9 @@ final class MissedTexts {
 		case CLabel label -> check(where, label.getText());
 		case Label label -> check(where, label.getText());
 		case Link link -> check(where, link.getText().replaceAll("</?a>", ""));
+		case Text text when isReport(text) -> {
+			// A report's parts are in English, for those who look after the application.
+		}
 		case Text text -> {
 			check(where, text.getText());
 			check(where + " hint", text.getMessage());
@@ -183,6 +187,10 @@ final class MissedTexts {
 				look(child);
 			}
 		}
+	}
+
+	private static boolean isReport(Text text) {
+		return (text.getStyle() & (SWT.MULTI | SWT.H_SCROLL)) == (SWT.MULTI | SWT.H_SCROLL);
 	}
 
 	private void look(String where, TreeItem[] items, int columns) {

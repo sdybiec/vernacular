@@ -311,7 +311,7 @@ test("diagram tools can have names of their own", async () => {
     const palette = paletteOf(settings.diagramsOf(eClass(ePackage, "Library"))[0], Presentation.fromAnnotations());
     assert.deepEqual(palette.objects.map((tool) => tool.label), ["New Writer", "Book"]);
     assert.deepEqual(palette.lines.map((tool) => tool.label), ["Written By"]);
-    assert.equal(palette.lines[0].description, "Connects a Book to its author");
+    assert.equal(palette.lines[0].description, "Line from Book: Author");
   } finally {
     FileSettings.unregister(ePackage);
   }

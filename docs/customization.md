@@ -3143,11 +3143,13 @@ are English in the code: roughly 850 on the desktop, of which more than a third 
 stay in English. So do logs and the messages of mistakes in a program. Eclipse's own dialogs have Eclipse's language packs.
 
 - **On the desktop**, each bundle keeps its text in `messages.properties` and reads it through Eclipse's `NLS`. Names in `plugin.xml` go to
-  `plugin.properties`. The language is the one Eclipse was started in.
+  `plugin.properties`. The language is the one Eclipse was started in. A language is added with a file such as `messages_de.properties` beside the English one, in the bundle
+  or in a fragment of it. The preview of a problem report stays in English, for those who look after the application, but the names of its parts don't.
 - **In the browser**, the text is in one catalog per language, a module that is loaded only if it is needed. The page's `lang` decides, or else the browser's
   setting, and `lang` on `<vn-app>` fixes it. An application can add a language, or replace a text, without changing Vernacular.
 - **Whole sentences.** A text has numbered places for what is filled in, and is never put together from parts, since word order differs. One that counts
-  something has a form for one and a form for several. Languages with more forms than two aren't covered yet.
+  something has a form for one and a form for several. A text doesn't add an article or a small letter to a model's name, which other
+  languages can't do by rule: a diagram's tool says "Line from Book: Author", not "Connects a Book to its author". Languages with more forms than two aren't covered yet.
 - **A missing text** falls back to English.
 - **Rule messages.** A message in the Ecore model may be a key too, `%isbn.pattern`, found in the properties files beside the model. Bindery's messages stay
   in English, with their codes, until Bindery translates them.

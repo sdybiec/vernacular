@@ -17,18 +17,21 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.Instant;
+import java.text.DateFormatSymbols;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.command.Command;
+import org.eclipse.emf.common.notify.AdapterFactory;
 import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.URI;
@@ -41,11 +44,18 @@ import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
+import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.jface.wizard.WizardDialog;
 import org.eclipse.swt.SWT;
+import org.eclipse.swt.widgets.Button;
+import org.eclipse.swt.widgets.Composite;
+import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Display;
+import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.ui.views.IViewDescriptor;
 import org.eclipse.ui.IViewPart;
@@ -71,11 +81,16 @@ import com.humanfactor.emf.vernacular.diagram.ui.OpenDiagramItems;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.ui.DeletionDialog;
+import com.humanfactor.emf.vernacular.edit.ui.InitializationWizard;
 import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.examples.library.Library;
 import com.humanfactor.emf.vernacular.examples.library.LibraryNavigator;
+import com.humanfactor.emf.vernacular.report.ProblemReports;
+import com.humanfactor.emf.vernacular.report.ReportOutbox;
 
 /**
  * Opens Librarian's views, menus and dialogs in {@link MadeUpLanguage} and
@@ -85,6 +100,9 @@ class MadeUpLanguageTest {
 
 	@TempDir
 	Path folder;
+
+	/** The report window's Reports Sent. */
+	private static final int REPORTS_SENT = IDialogConstants.CLIENT_ID + 3;
 
 	private final ModelDocument document = Library.getDocument();
 	private final MissedTexts texts = new MissedTexts();
@@ -195,12 +213,19 @@ class MadeUpLanguageTest {
 
 	/** Looks at the windows that something opens and waits for, and closes them. */
 	private void during(Runnable opens) {
+		during(opens, opened -> {
+			// Only looked at.
+		});
+	}
+
+	private void during(Runnable opens, Consumer<Shell> then) {
 		List<Shell> before = Arrays.asList(Display.getCurrent().getShells());
 		int[] found = { 0 };
 		Display.getCurrent().asyncExec(() -> {
 			for (Shell opened : Display.getCurrent().getShells()) {
 				if (!before.contains(opened) && opened.isVisible()) {
 					texts.look(opened);
+					then.accept(opened);
 					found[0]++;
 					opened.close();
 				}
@@ -290,6 +315,46 @@ class MadeUpLanguageTest {
 				return label(element);
 			}
 		}, library, Library.LIBRARY_BOOKS, "Books", List.of(dune), List.of(dune, beowulf)).open());
+	}
+
+	/** A dialog's button by its id. */
+	private static Button button(Composite in, int id) {
+		for (Control child : in.getChildren()) {
+			Button found = child instanceof Button button && Integer.valueOf(id).equals(button.getData()) ? button
+					: child instanceof Composite composite ? button(composite, id) : null;
+			if (found != null) {
+				return found;
+			}
+		}
+		return null;
+	}
+
+	@Test
+	void aNewObjectsWizard() {
+		AdapterFactory adapterFactory = ((AdapterFactoryEditingDomain) domain()).getAdapterFactory();
+		for (EClass type : List.of(Library.BOOK, Library.WRITER)) {
+			EObject child = EcoreUtil.create(type);
+			InitializationForm form = new InitializationForm(child, library, Initialization.fromAnnotations().getPages(child, adapterFactory),
+					adapterFactory);
+			form.setValueEditors(ValueEditors.of(domain()));
+			during(() -> new WizardDialog(shell(), new InitializationWizard(form, "Library")).open());
+		}
+	}
+
+	@Test
+	void reportsOfProblems() throws Exception {
+		ProblemReports reports = new ProblemReports("Librarian");
+		ReportOutbox outbox = new ReportOutbox(folder.resolve("outbox"), java.net.URI.create("http://127.0.0.1:9/"),
+				Clock.systemUTC());
+		outbox.setPaused(() -> true);
+		during(() -> reports.open(shell()));
+		reports.setOutbox(outbox);
+		outbox.send(reports.createReport());
+		// Java writes dates in the language it was started in.
+		DateFormatSymbols dates = DateFormatSymbols.getInstance();
+		texts.allow(List.of(dates.getShortMonths())).allow(List.of(dates.getAmPmStrings()));
+		during(() -> reports.open(shell()),
+				report -> during(() -> button(report, REPORTS_SENT).notifyListeners(SWT.Selection, new Event())));
 	}
 
 	@Test
