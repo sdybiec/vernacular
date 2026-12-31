@@ -15,6 +15,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -31,6 +32,7 @@ import org.eclipse.core.commands.ExecutionEvent;
 import org.eclipse.core.commands.ExecutionException;
 import org.eclipse.core.commands.IExecutionListener;
 import org.eclipse.core.commands.NotHandledException;
+import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.ILogListener;
 import org.eclipse.core.runtime.IProduct;
 import org.eclipse.core.runtime.Platform;
@@ -63,11 +65,17 @@ public final class ProblemReports {
 	/** What the status line says after an error. */
 	public static final String NOTICE = "Something went wrong. To report it, choose Help > Report a Problem.";
 
+	/** What the status line says after a session that didn't end normally. */
+	public static final String LAST_NOTICE = "The program didn't end normally last time. To report it, choose Help > Report a Problem.";
+
+	private static final String FREEZE = "freeze";
+
 	/** The parts gathered here without a value from the model, and what the user writes. */
 	private static final Set<String> WITHOUT_VALUES = Set.of(ProblemReport.WHAT_HAPPENED, ProblemReport.ACTIONS,
 			ProblemReport.STATE, ProblemReport.SYSTEM, ProblemReport.BUNDLES);
 	private static final int LOG_BYTES = 60_000;
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
+	private static final DateTimeFormatter DAY_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
 	private final String applicationName;
 	private final RecentActions actions = new RecentActions();
@@ -83,12 +91,22 @@ public final class ProblemReports {
 	/** Null while no server is named. */
 	private ReportOutbox outbox;
 	private volatile String news;
+	/** Null in development. */
+	private SessionWatch watch;
+	private volatile LastSession last;
+	private volatile boolean lastIsNews;
 
 	/** On any thread, often in the middle of what went wrong: it may neither throw nor log. */
 	private final ILogListener log = (status, plugin) -> {
 		try {
-			if (problems.add(status) != null && notice == null) {
-				setNotice(NOTICE);
+			if (problems.add(status) != null) {
+				SessionWatch watching = watch;
+				if (watching != null) {
+					watching.changed();
+				}
+				if (notice == null) {
+					setNotice(NOTICE);
+				}
 			}
 		} catch (RuntimeException | LinkageError e) {
 			// The error is in the log whatever happens here.
@@ -131,10 +149,43 @@ public final class ProblemReports {
 		this.applicationName = Objects.requireNonNull(applicationName, "applicationName");
 	}
 
-	/** Starts noticing errors. */
+	/**
+	 * Starts noticing errors, and freezes and crashes too unless the application is started from the IDE, where a
+	 * breakpoint is like a freeze, and the Terminate button like a crash.
+	 */
 	public void start(Display shownOn) {
 		display = shownOn;
 		Platform.addLogListener(log);
+		if (!Platform.inDevelopmentMode()) {
+			watchSession(folder("sessions"), SessionWatch.PATIENCE);
+		}
+	}
+
+	/**
+	 * Notices freezes and crashes, for an application that wants it in development too, or in a folder of its own. Call it
+	 * after {@link #start}, on the display thread.
+	 *
+	 * @param folder   where it keeps what it needs to know after a crash
+	 * @param patience how long the windows may not answer
+	 */
+	public void watchSession(Path folder, Duration patience) {
+		if (watch != null) {
+			watch.close();
+		}
+		SessionWatch made = new SessionWatch(folder, version(), display.getThread(), display::asyncExec, patience, actions, problems);
+		made.setOnLast(found -> {
+			last = found;
+			lastIsNews = true;
+			noticeChanged();
+		});
+		// Logged like any error, it gets the note, a place in the report and a line in the error log.
+		made.setOnFreeze(freeze -> ILog.of(ProblemReports.class).error(freeze.getMessage(), freeze));
+		watch = made;
+		made.start();
+	}
+
+	private static Path folder(String name) {
+		return Platform.getStateLocation(FrameworkUtil.getBundle(ProblemReports.class)).append(name).toPath();
 	}
 
 	/** Starts noting the workbench's commands, once it has its services. */
@@ -154,8 +205,7 @@ public final class ProblemReports {
 	 * @throws IllegalArgumentException if it isn't an HTTPS address
 	 */
 	public void setServer(URI server) {
-		Path folder = Platform.getStateLocation(FrameworkUtil.getBundle(ProblemReports.class)).append("outbox").toPath();
-		setOutbox(new ReportOutbox(folder, server, Clock.systemUTC()));
+		setOutbox(new ReportOutbox(folder("outbox"), server, Clock.systemUTC()));
 	}
 
 	/** Like {@link #setServer}, with an outbox made by the caller, such as one in another folder. Starts and later closes it. */
@@ -202,6 +252,10 @@ public final class ProblemReports {
 
 	/** Stops noticing. */
 	public void stop() {
+		if (watch != null) {
+			watch.close();
+			watch = null;
+		}
 		if (outbox != null) {
 			outbox.close();
 		}
@@ -252,7 +306,7 @@ public final class ProblemReports {
 
 	/** What the status line should say about errors the user hasn't looked at, or a fix of one reported, or {@code null}. */
 	public String getNotice() {
-		return heldBack ? null : notice != null ? notice : news;
+		return heldBack ? null : notice != null ? notice : lastIsNews ? LAST_NOTICE : news;
 	}
 
 	/**
@@ -294,6 +348,8 @@ public final class ProblemReports {
 		ProblemReport report = new ProblemReport(applicationName, version(), ZonedDateTime.now());
 		report.put(ProblemReport.WHAT_HAPPENED, "What happened", "", true);
 		report.contribute(this::errors);
+		report.contribute(this::lastSession);
+		report.contribute(this::freeze);
 		report.contribute(this::recentActions);
 		report.contribute(this::state);
 		report.contribute(this::system);
@@ -328,8 +384,9 @@ public final class ProblemReports {
 		}
 		dialog = new ReportDialog(parent, createReport(), outbox);
 		dialog.open();
-		if (notice != null || news != null) {
+		if (notice != null || news != null || lastIsNews) {
 			news = null;
+			lastIsNews = false;
 			setNotice(null);
 		}
 	}
@@ -358,14 +415,58 @@ public final class ProblemReports {
 
 	private void errors(ProblemReport report) {
 		List<Problem> found = new ArrayList<>(problems.getProblems());
-		report.setProblems(found);
 		java.util.Collections.reverse(found);
+		// Both sessions' errors, each once. An older version's would look like this one's.
+		List<Problem> both = new ArrayList<>(found);
+		LastSession before = last;
+		if (before != null && before.version().equals(Objects.requireNonNullElse(version(), ""))) {
+			for (Problem problem : before.problems()) {
+				if (found.stream().noneMatch(other -> other.fingerprint().equals(problem.fingerprint()))) {
+					both.add(problem);
+				}
+			}
+		}
+		report.setProblems(both);
 		report.put(ProblemReport.ERRORS, "Errors", found.isEmpty() ? "None were noticed."
 				: found.stream().map(problem -> "[" + problem.fingerprint() + "] " + (problem.count() == 1
 						? "at " + time(problem.first())
 						: problem.count() + " times, from " + time(problem.first()) + " to " + time(problem.last()))
 						+ "\n" + problem.details()).collect(Collectors.joining("\n\n")),
 				true);
+	}
+
+	/** What the last session was doing, if it didn't end normally. Its errors have no messages, since what was private in them isn't known any more. */
+	private void lastSession(ProblemReport report) {
+		LastSession before = last;
+		if (before == null) {
+			return;
+		}
+		StringBuilder text = new StringBuilder("It didn't end normally.\nVersion: ").append(before.version()).append("\nStarted: ")
+				.append(DAY_TIME.format(before.started().atZone(ZoneId.systemDefault()))).append("\nLast seen running: ")
+				.append(DAY_TIME.format(before.lastAlive().atZone(ZoneId.systemDefault()))).append('\n');
+		if (!before.crash().isEmpty()) {
+			text.append("\nJava crashed:\n").append(before.crash()).append('\n');
+		}
+		for (Problem problem : before.problems()) {
+			text.append("\n[").append(problem.fingerprint()).append("] ").append(time(problem.last())).append(", ")
+					.append(problem.count()).append(problem.count() == 1 ? " time\n" : " times\n");
+			for (Problem.Thrown thrown : problem.exceptions()) {
+				text.append(thrown.type()).append('\n');
+				thrown.methods().forEach(method -> text.append("  ").append(method).append('\n'));
+			}
+		}
+		text.append("\nLast actions:\n");
+		before.actions().forEach(action -> text.append(time(action.time())).append(' ').append(action.what()).append('\n'));
+		if (!before.freeze().isEmpty()) {
+			text.append("\nIt had stopped answering. What it was doing:\n").append(before.freeze()).append('\n');
+		}
+		report.put(ProblemReport.LAST_SESSION, "Last session", text.toString(), true);
+	}
+
+	private void freeze(ProblemReport report) {
+		if (watch != null && !watch.getFreeze().isEmpty()) {
+			report.put(FREEZE, "Freeze", watch.getFreeze(), true);
+		}
 	}
 
 	private void recentActions(ProblemReport report) {

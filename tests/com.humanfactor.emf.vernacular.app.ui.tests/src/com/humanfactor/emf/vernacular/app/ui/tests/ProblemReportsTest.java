@@ -20,8 +20,10 @@ import java.lang.reflect.Proxy;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -343,6 +345,48 @@ class ProblemReportsTest {
 		} finally {
 			server.stop(0);
 		}
+	}
+
+	@Test
+	void theLastSessionIsInTheReportIfItDidNotEndNormally(@TempDir Path folder) throws Exception {
+		Path crashed = Files.createDirectory(folder.resolve("session-1"));
+		Files.writeString(crashed.resolve("lock"), "");
+		Files.writeString(crashed.resolve("started"), "2026-12-30T12:00:00Z\n1\n");
+		Files.writeString(crashed.resolve("actions"), "2026-12-30T12:05:00Z\tCommand lend");
+		Files.writeString(crashed.resolve("errors"),
+				"error 0a1b2c3d 2 2026-12-30T12:04:00Z 2026-12-30T12:05:00Z\ntype java.lang.Error\nmethod org.example.Desk.lend\n");
+		ProblemReports reports = advisor.getProblemReports();
+		assertNull(reports.createReport().getPart(ProblemReport.LAST_SESSION));
+		reports.setHeldBack(true);
+		reports.watchSession(folder, Duration.ofSeconds(1));
+		waitFor(() -> !Files.exists(crashed));
+		waitFor(() -> reports.createReport().getPart(ProblemReport.LAST_SESSION) != null);
+		assertNull(reports.getNotice());
+		reports.setHeldBack(false);
+		assertEquals(ProblemReports.LAST_NOTICE, reports.getNotice());
+		ProblemReport report = reports.createReport();
+		String text = report.getPart(ProblemReport.LAST_SESSION).getText();
+		assertTrue(text.contains("[0a1b2c3d]") && text.contains("org.example.Desk.lend") && text.contains("Command lend"), text);
+
+		// A freeze of these windows
+		waitFor(() -> pings(1_500));
+		Thread.sleep(2_500);
+		waitFor(() -> !reports.getProblems().isEmpty());
+		assertEquals(ProblemReports.NOTICE, reports.getNotice());
+		report = reports.createReport();
+		assertTrue(report.getPart("freeze").getText().contains("theLastSessionIsInTheReportIfItDidNotEndNormally"));
+		assertTrue(report.getPart(ProblemReport.ERRORS).getText().contains("The windows didn't answer for"));
+
+		reports.open(PlatformUI.getWorkbench().getActiveWorkbenchWindow().getShell());
+		assertNull(reports.getNotice(), "both were looked at");
+	}
+
+	private long since;
+
+	/** Lets the display thread answer for a while. */
+	private boolean pings(long millis) {
+		since = since == 0 ? System.currentTimeMillis() : since;
+		return System.currentTimeMillis() - since > millis;
 	}
 
 	private static String says(Control control) {

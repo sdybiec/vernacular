@@ -99,5 +99,9 @@ A workbench application that isn't built on `ModelWorkbenchAdvisor` can have the
 needs only the Eclipse workbench. Make a `ProblemReports` in your own workbench advisor, call `start` as it initializes, `watchCommands` before startup and `stop`
 after shutdown, show `getNotice()` where your users look, and call `open` from a command.
 
+When the windows don't answer for ten seconds, that counts as an error too, once they answer again. After a session that didn't end normally, such as a
+crash, the next one says so, and its report has the last session's last actions and errors. Neither is noticed when the application is started
+from the IDE: call `reports.watchSession(folder, SessionWatch.PATIENCE)` to try it there.
+
 An error that you show in a dialog without logging it isn't noticed: log it too. To have no reports at all, override
-`ModelWorkbenchAdvisor.reportsProblems()`. The [design](../../problem-reports.md) says what may come next, such as freezes.
+`ModelWorkbenchAdvisor.reportsProblems()`.
