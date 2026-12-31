@@ -23,6 +23,7 @@ import { ChoiceSearch } from "../choice-search.ts";
 import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
 import { chosen, edits, setChoices, settled, settledText } from "./update.ts";
 import { editValues } from "./values.ts";
+import { msg } from "../texts.ts";
 
 export const FIELD_STYLE = `
 fieldset { border: 1px solid var(--_border-soft); border-radius: 4px; margin: 0 0 8px; padding: 6px 10px 10px; }
@@ -241,8 +242,8 @@ function whenDayGiven(input: HTMLInputElement, set: () => void): void {
 function valuesEditor(field: Field, id: string, changed: () => void): HTMLElement {
   // The row's label names the values; the button says what it edits.
   const text = el("output", { id, "aria-live": "polite" }, field.text);
-  const edit = el("button", { id: `${id}-edit`, type: "button", "aria-label": `Edit ${field.label}`,
-    title: field.required ? "Required" : null }, "Edit\u2026");
+  const edit = el("button", { id: `${id}-edit`, type: "button", "aria-label": msg("fields.editOne", field.label),
+    title: field.required ? msg("fields.required") : null }, msg("fields.edit"));
   edit.addEventListener("click", () => {
     void editValues(edit.getRootNode() as ParentNode, field).then((set) => {
       if (set || field.error !== null) {

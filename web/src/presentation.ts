@@ -33,6 +33,7 @@ import { groupTemplate, isGroupTemplate, LabelTemplate, PASSWORD_MASK, type Labe
 import { humanize } from "./preferences.ts";
 import { TreeFilter, TreeOrder } from "./tree.ts";
 import { modelClasses } from "./packages.ts";
+import { perLocale } from "./texts.ts";
 
 /** The registered classifier that splits values by the first letter of their labels. */
 export const FIRST_LETTER = "firstLetter";
@@ -63,14 +64,15 @@ export function byFirstLetter(threshold = 0): PartitionClassifier {
   if (threshold < 0) {
     throw new Error(`Threshold must not be negative: ${threshold}`);
   }
-  const letters = new Map<number, string>();
-  const base = new Intl.Collator(undefined, { sensitivity: "base" });
+  // The letters found so far, and what compares them: another language may file a letter elsewhere.
+  const filing = perLocale((locale) => ({ letters: new Map<number, string>(), base: new Intl.Collator(locale, { sensitivity: "base" }) }));
   const filedAs = (character: string) => {
     const letter = character.toUpperCase();
     const plain = String.fromCodePoint(letter.normalize("NFD").codePointAt(0)!);
-    return base.compare(letter, plain) === 0 ? plain : letter;
+    return filing().base.compare(letter, plain) === 0 ? plain : letter;
   };
   const initial = (text: string) => {
+    const { letters } = filing();
     const first = text.trimStart().codePointAt(0) ?? 0;
     let letter = letters.get(first);
     if (letter === undefined) {

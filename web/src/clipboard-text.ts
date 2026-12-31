@@ -17,6 +17,7 @@ import { loadXmi, rootNsURI, saveXmi } from "@emf-sapwood/xmi";
 import { items } from "./annotations.ts";
 import { copyApart } from "./clipboard.ts";
 import { isFeatureMap } from "./feature-maps.ts";
+import { msg } from "./texts.ts";
 
 /** Says in the text how many references to objects that weren't copied were left out. */
 const LEFT_OUT = /<!--vernacular-left-out:(\d{1,9})-->\s*$/;
@@ -85,23 +86,23 @@ export function readObjects(text: string, packages: Iterable<EPackage>): Objects
   const registry: PackageRegistry = set.packageRegistry;
   known.forEach((each) => each.nsURI !== null && registry.register(each));
   if (![...known].some((each) => each.nsURI === nsURI)) {
-    throw new ClipboardTextError("what was copied isn't of this model");
+    throw new ClipboardTextError(msg("clipboardText.ofAnotherModel"));
   }
   const resource = set.createResource("clipboard:/objects.xmi");
   try {
     loadXmi(resource, xml);
   } catch (e) {
-    throw new ClipboardTextError(`what was copied can't be read: ${(e as Error).message}`);
+    throw new ClipboardTextError(msg("clipboardText.cantBeRead", (e as Error).message));
   }
   if (resource.errors.length > 0) {
-    throw new ClipboardTextError(`what was copied can't be read: ${resource.errors[0].message}`);
+    throw new ClipboardTextError(msg("clipboardText.cantBeRead", resource.errors[0].message));
   }
   const objects = items(resource.contents) as EObject[];
   let leftOut = Number(LEFT_OUT.exec(xml)?.[1] ?? 0);
   for (const root of objects) {
     withContents(root, (each) => {
       if (each.eIsProxy() || !known.has(each.eClass().ePackage!)) {
-        throw new ClipboardTextError("what was copied isn't of this model");
+        throw new ClipboardTextError(msg("clipboardText.ofAnotherModel"));
       }
       leftOut += dropProxies(each);
     });

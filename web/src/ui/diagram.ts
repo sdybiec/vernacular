@@ -56,6 +56,7 @@ import { MENU_STYLE, showMenu, type MenuEntry } from "./menu.ts";
 import { deleteSelection } from "./delete.ts";
 import { NewObjectElement } from "./new-object.ts";
 import { pair } from "./theme.ts";
+import { msg } from "../texts.ts";
 
 /** Sent when the user asks to open a diagram of an object, as the navigator's context menu does; it bubbles out. */
 export const OPEN_DIAGRAM_EVENT = "vn-open-diagram";
@@ -365,7 +366,7 @@ svg:focus:not(:focus-visible) { outline: none; }
     if (this.#lines.length > 0) {
       const command = removeLines(model.document.editingDomain, this.#lines);
       if (command === null) {
-        this.#say(this.#lines.length === 1 ? "The line can't be removed." : "The lines can't be removed.");
+        this.#say(this.#lines.length === 1 ? msg("diagram.cantRemoveLine") : msg("diagram.cantRemoveLines"));
         return false;
       }
       const removed = this.#run(command);
@@ -392,11 +393,11 @@ svg:focus:not(:focus-visible) { outline: none; }
     const presentation = model.presentation;
     const label = presentation.labelText(object);
     if (model.isReadOnly) {
-      this.#say(`${model.displayName} is read-only.`);
+      this.#say(msg("diagram.isReadOnly", model.displayName));
       return;
     }
     if (nameAttribute(presentation, object) === null) {
-      this.#say(`${label} has no name to edit here.`);
+      this.#say(msg("diagram.noName", label));
       return;
     }
     this.chooseTool(null);
@@ -405,7 +406,7 @@ svg:focus:not(:focus-visible) { outline: none; }
     const input = el("input", {
       class: "rename",
       type: "text",
-      "aria-label": `Rename ${label}`,
+      "aria-label": msg("diagram.renameOne", label),
       style: `left: ${box.x * zoom}px; top: ${(box.y + box.height / 2) * zoom - 12}px; height: 24px; `
         + `width: ${Math.max(box.width * zoom, 160)}px`,
     });
@@ -495,12 +496,12 @@ svg:focus:not(:focus-visible) { outline: none; }
     const generation = ++this.#generation;
     if (model === null || diagram === null || root === null) {
       this.#content = null;
-      this.replace(el("div", { class: "empty" }, "No diagram"));
+      this.replace(el("div", { class: "empty" }, msg("diagram.noDiagram")));
       return;
     }
     if (root.eResource() === null) {
       this.#content = null;
-      this.replace(el("div", { class: "empty" }, "The object this diagram shows was removed."));
+      this.replace(el("div", { class: "empty" }, msg("diagram.objectRemoved")));
       return;
     }
     const content = diagram.content(root);
@@ -536,12 +537,12 @@ svg:focus:not(:focus-visible) { outline: none; }
     const store = positions ?? new DiagramPositions("", null);
     this.#drawn = placeTopLevel(content, sizes, store, this.#placed, this.layoutEngine ?? undefined).then(draw, (e: unknown) => {
       if (generation === this.#generation) {
-        this.#message = `The diagram can't be laid out: ${e instanceof Error ? e.message : String(e)}`;
+        this.#message = msg("diagram.cantBeLaidOut", e instanceof Error ? e.message : String(e));
         draw(new Map(tops.map((object, i) => [object, { x: MARGIN, y: MARGIN + i * (ROW + 2 * MARGIN) }])));
       }
     });
     if (this.root.querySelector("svg") === null) {
-      this.replace(el("div", { class: "empty", role: "status" }, "Laying out…"));
+      this.replace(el("div", { class: "empty", role: "status" }, msg("diagram.layingOut")));
     }
   }
 
@@ -623,7 +624,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       }
     });
     if (content.nodes.length === 0) {
-      picture.append(svg("text", { x: MARGIN, y: MARGIN + FONT_SIZE, "aria-hidden": "true" }, "Nothing to show"));
+      picture.append(svg("text", { x: MARGIN, y: MARGIN + FONT_SIZE, "aria-hidden": "true" }, msg("diagram.nothingToShow")));
       // Without a node to take the focus, the drawing does: a tool makes the first one there.
       picture.setAttribute("tabindex", "0");
       picture.addEventListener("keydown", (event) => {
@@ -648,18 +649,18 @@ svg:focus:not(:focus-visible) { outline: none; }
         this.#pending = null; // where nodes are is the user's own, even in a document that can't be changed
       }
     }
-    const toolbar = el("div", { role: "toolbar", "aria-label": "Diagram" });
+    const toolbar = el("div", { role: "toolbar", "aria-label": msg("diagram.diagram") });
     const button = (text: string, title: string, run: () => void) => {
       const each = el("button", { type: "button", title }, text);
       each.addEventListener("click", run);
       toolbar.append(each);
       return each;
     };
-    button("Arrange All", "Forget where nodes were moved, and lay the diagram out again", () => void this.arrangeAll());
-    button("−", "Zoom out", () => this.zoom(-1)).setAttribute("aria-label", "Zoom out");
+    button(msg("diagram.arrangeAll"), msg("diagram.arrangeAllTip"), () => void this.arrangeAll());
+    button("−", msg("diagram.zoomOutTip"), () => this.zoom(-1)).setAttribute("aria-label", msg("diagram.zoomOutTip"));
     toolbar.append(el("span", { class: "zoom", "aria-live": "polite" }, `${Math.round(this.#zoom * 100)}%`));
-    button("+", "Zoom in", () => this.zoom(1)).setAttribute("aria-label", "Zoom in");
-    button("Actual Size", "Zoom to 100%", () => this.zoom(0));
+    button("+", msg("diagram.zoomInTip"), () => this.zoom(1)).setAttribute("aria-label", msg("diagram.zoomInTip"));
+    button(msg("diagram.actualSize"), msg("diagram.actualSizeTip"), () => this.zoom(0));
     const scroll = this.root.querySelector(".canvas");
     const [left, top] = scroll === null ? [0, 0] : [scroll.scrollLeft, scroll.scrollTop];
     this.#status = el("div", { role: "status" }, this.#message);
@@ -961,28 +962,29 @@ svg:focus:not(:focus-visible) { outline: none; }
     const presentation = model.presentation;
     const pending = this.#pending;
     if (pending?.kind === "connect") {
-      return `Choose the ${presentation.nameOf(pending.tool.edge.target)} to connect ${presentation.labelText(pending.source)} to. Escape cancels.`;
+      return msg("diagram.chooseEnd", presentation.nameOf(pending.tool.edge.target), presentation.labelText(pending.source));
     }
     if (pending?.kind === "reconnect") {
       const definition = pending.edge.definition;
       const eClass = pending.end === "source" ? definition.source : definition.target;
-      return `Choose the ${presentation.nameOf(eClass)} the line's ${pending.end === "source" ? "start" : "end"} moves to. Escape cancels.`;
+      return pending.end === "source" ? msg("diagram.moveStartGuide", presentation.nameOf(eClass))
+        : msg("diagram.moveEndGuide", presentation.nameOf(eClass));
     }
     if (pending?.kind === "place") {
-      return `Click where ${presentation.labelText(pending.object)} goes, or move it with the arrow keys and press Enter. Escape puts it back.`;
+      return msg("diagram.moveNodeGuide", presentation.labelText(pending.object));
     }
     const tool = this.#tool;
     if (tool === null) {
       return "";
     }
     if ("edge" in tool) {
-      return `Choose the ${presentation.nameOf(tool.edge.source)} the line starts at. Escape cancels.`;
+      return msg("diagram.chooseStart", presentation.nameOf(tool.edge.source));
     }
     const top = this.#diagram?.nodes.includes(tool.node) ?? false;
     const owner = tool.node.creationReference()!.eContainingClass!;
     return top
-      ? `Click where the new ${presentation.nameOf(tool.node.objectClass)} goes, or press Enter in the diagram. Escape cancels.`
-      : `Choose the ${presentation.nameOf(owner)} to make the ${presentation.nameOf(tool.node.objectClass)} in. Escape cancels.`;
+      ? msg("diagram.placeNew", presentation.nameOf(tool.node.objectClass))
+      : msg("diagram.chooseOwner", presentation.nameOf(owner), presentation.nameOf(tool.node.objectClass));
   }
 
   /**
@@ -1013,8 +1015,8 @@ svg:focus:not(:focus-visible) { outline: none; }
         const command = connect(domain, pending.tool.edge, pending.source, object);
         if (command === null) {
           this.#say(pending.tool.edge.target.isInstance(object)
-            ? `${presentation.labelText(pending.source)} is already connected to ${presentation.labelText(object)}.`
-            : `The ${pending.tool.label} line can't end at ${presentation.labelText(object)}. ${this.#guidance()}`);
+            ? msg("diagram.isAlreadyConnectedTo", presentation.labelText(pending.source), presentation.labelText(object))
+            : msg("diagram.cantEnd", pending.tool.label, presentation.labelText(object), this.#guidance()));
           return true;
         }
         this.chooseTool(null);
@@ -1024,7 +1026,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       const edge = pending.edge;
       const command = pending.end === "source" ? reconnectSource(domain, edge, object) : reconnectTarget(domain, edge, object);
       if (command === null) {
-        this.#say(`The line can't be moved to ${presentation.labelText(object)}. ${this.#guidance()}`);
+        this.#say(msg("diagram.cantMoveLineGuided", presentation.labelText(object), this.#guidance()));
         return true;
       }
       this.chooseTool(null);
@@ -1040,7 +1042,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       if (object === null || !tool.edge.source.isInstance(object)) {
         this.#say(object === null
           ? this.#guidance()
-          : `The ${tool.label} line can't start at ${presentation.labelText(object)}. ${this.#guidance()}`);
+          : msg("diagram.cantStart", tool.label, presentation.labelText(object), this.#guidance()));
         return true;
       }
       this.#pending = { kind: "connect", tool, source: object };
@@ -1157,7 +1159,7 @@ svg:focus:not(:focus-visible) { outline: none; }
 
   /** The palette: Select, then the Objects tools and the Lines tools; arrow keys move between them. */
   #paletteElement(palette: Palette): HTMLElement {
-    const element = el("div", { class: "palette", role: "toolbar", "aria-label": "Palette", "aria-orientation": "vertical" });
+    const element = el("div", { class: "palette", role: "toolbar", "aria-label": msg("diagram.palette"), "aria-orientation": "vertical" });
     const icons = [...palette.objects, ...palette.lines].some((tool) => tool.image !== null);
     const button = (label: string, title: string, tool: DiagramTool | null) => {
       const each = el("button", { type: "button", title, "aria-pressed": "false" },
@@ -1169,7 +1171,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       });
       return each;
     };
-    element.append(button("Select", "Select, move and edit what the diagram shows", null));
+    element.append(button(msg("diagram.select"), msg("diagram.selectTip"), null));
     const group = (name: string, tools: readonly DiagramTool[]) => {
       if (tools.length > 0) {
         element.append(el("div", { role: "group", "aria-label": name },
@@ -1177,8 +1179,8 @@ svg:focus:not(:focus-visible) { outline: none; }
           ...tools.map((tool) => button(tool.label, tool.description, tool))));
       }
     };
-    group("Objects", palette.objects);
-    group("Lines", palette.lines);
+    group(msg("diagram.objects"), palette.objects);
+    group(msg("diagram.lines"), palette.lines);
     element.addEventListener("keydown", (event) => {
       const buttons = [...element.querySelectorAll<HTMLButtonElement>("button")];
       const index = buttons.indexOf(event.target as HTMLButtonElement);
@@ -1206,25 +1208,25 @@ svg:focus:not(:focus-visible) { outline: none; }
       return;
     }
     const presentation = model.presentation;
-    const readOnly = model.isReadOnly ? `${model.displayName} is read-only.` : null;
+    const readOnly = model.isReadOnly ? msg("diagram.isReadOnly", model.displayName) : null;
     const say = (message: string) => this.#say(message);
     const entries: (MenuEntry | null)[] = [];
     if (target.kind === "line") {
       if (!this.#lines.some((line) => sameEdge(line, target.edge))) {
         this.selectLines([target.edge]);
       }
-      const fixed = target.edge.definition.canConnect() ? null : "This line can't be changed here.";
+      const fixed = target.edge.definition.canConnect() ? null : msg("diagram.lineCantBeChanged");
       entries.push(
-        { label: "Move Start…", reason: readOnly ?? fixed, run: () => this.#startReconnect(target.edge, "source") },
-        { label: "Move End…", reason: readOnly ?? fixed, run: () => this.#startReconnect(target.edge, "target") },
-        { label: this.#lines.length > 1 ? "Remove Lines" : "Remove Line", reason: readOnly ?? fixed,
+        { label: msg("diagram.moveStart"), reason: readOnly ?? fixed, run: () => this.#startReconnect(target.edge, "source") },
+        { label: msg("diagram.moveEnd"), reason: readOnly ?? fixed, run: () => this.#startReconnect(target.edge, "target") },
+        { label: this.#lines.length > 1 ? msg("diagram.removeLines") : msg("diagram.removeLine"), reason: readOnly ?? fixed,
           run: () => void this.deleteSelected() },
       );
     } else {
       const owner = target.kind === "node" ? target.object : root;
       for (const child of model.newChildren(owner)) {
         entries.push({
-          label: `New ${child.label}`,
+          label: msg("diagram.new", child.label),
           image: presentation.classImage(child.eClass),
           reason: readOnly,
           run: () => this.#create(owner, child, target.kind === "canvas" ? point : null),
@@ -1237,35 +1239,35 @@ svg:focus:not(:focus-visible) { outline: none; }
         entries.push({
           label: action.label,
           image: action.image,
-          reason: action.needsArguments ? "Run it from the navigator, which asks for its arguments." : action.whyDisabled(objects),
+          reason: action.needsArguments ? msg("diagram.needsArguments") : action.whyDisabled(objects),
           run: () => void attempt(() => model.run(action, objects), say),
         });
       }
       entries.push(
         {
-          label: "Rename",
+          label: msg("diagram.rename"),
           reason: readOnly ?? (nameAttribute(presentation, target.object) === null
-            ? `${presentation.labelText(target.object)} has no name to edit here.`
+            ? msg("diagram.noName", presentation.labelText(target.object))
             : null),
           run: () => this.startRename(target.object),
         },
         ...(this.#placed.has(target.object)
-          ? [{ label: "Move Node…", reason: null, run: () => this.#startPlacing(target.object) }] : []),
-        { label: "Delete", reason: readOnly, run: () => void this.deleteSelected() },
+          ? [{ label: msg("diagram.moveNode"), reason: null, run: () => this.#startPlacing(target.object) }] : []),
+        { label: msg("diagram.delete"), reason: readOnly, run: () => void this.deleteSelected() },
       );
     }
     entries.push(
       null,
-      { label: "Arrange All", reason: null, run: () => void this.arrangeAll() },
-      { label: "Zoom In", reason: null, run: () => this.zoom(1) },
-      { label: "Zoom Out", reason: null, run: () => this.zoom(-1) },
-      { label: "Actual Size", reason: null, run: () => this.zoom(0) },
+      { label: msg("diagram.arrangeAll"), reason: null, run: () => void this.arrangeAll() },
+      { label: msg("diagram.zoomIn"), reason: null, run: () => this.zoom(1) },
+      { label: msg("diagram.zoomOut"), reason: null, run: () => this.zoom(-1) },
+      { label: msg("diagram.actualSize"), reason: null, run: () => this.zoom(0) },
     );
     if (entries[0] === null) {
       entries.shift();
     }
     const opener = this.root.activeElement as HTMLElement | SVGElement | null;
-    showMenu(this.root, "Diagram actions", x, y, entries, () => {
+    showMenu(this.root, msg("diagram.diagramActions"), x, y, entries, () => {
       if (opener !== null && opener.isConnected) {
         opener.focus();
       }
@@ -1360,7 +1362,8 @@ svg:focus:not(:focus-visible) { outline: none; }
       const group = svg("g", {
         class: "edge",
         role: "option",
-        "aria-label": `${presentation.nameOf(edge.definition.reference)}: ${presentation.labelText(edge.source)} to ${presentation.labelText(edge.target)}`,
+        "aria-label": msg("diagram.edge", presentation.nameOf(edge.definition.reference), presentation.labelText(edge.source),
+          presentation.labelText(edge.target)),
         "aria-selected": String(selected),
         tabindex: -1,
       });
@@ -1449,7 +1452,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       const domain = model.document.editingDomain;
       const command = end === "source" ? reconnectSource(domain, edge, target) : reconnectTarget(domain, edge, target);
       if (command === null) {
-        this.#say(`The line can't be moved to ${model.presentation.labelText(target)}.`);
+        this.#say(msg("diagram.cantMoveLine", model.presentation.labelText(target)));
         return;
       }
       this.#lines = [];

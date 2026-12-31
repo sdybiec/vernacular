@@ -45,6 +45,7 @@ import { TreeFilter, TreeOrder } from "./tree.ts";
 import type { ModelCheck } from "./validation.ts";
 import { isChosen, isFeatureMap } from "./feature-maps.ts";
 import { descendants, findClass, modelClasses } from "./packages.ts";
+import { locale, pageLanguage } from "./texts.ts";
 
 /** The extension of Vernacular model files. */
 export const FILE_EXTENSION = "vernacular";
@@ -250,19 +251,19 @@ function filesChanged(ePackage: EPackage): void {
 }
 
 /**
- * Fetches the translations beside a model file for a locale: for `app/library.vernacular` and `de-CH`,
+ * Fetches the translations beside a model file for a locale, that of the texts in use unless one is given: for `app/library.vernacular` and `de-CH`,
  * `library_de_CH.properties`, `library_de.properties` and `library.properties`, those that exist, in that order.
  */
 export async function translationsBeside(
   uri: string,
-  locale: string = typeof navigator === "undefined" ? "" : navigator.language,
+  language: string = locale() ?? pageLanguage(),
   fetchText: (url: string) => Promise<string | null> = async (url) => {
     const response = await fetch(url);
     return response.ok ? response.text() : null;
   },
 ): Promise<string[]> {
   const base = uri.replace(/\.[^./]*$/, "");
-  const parts = locale.split(/[-_]/).filter((part) => part !== "");
+  const parts = language.split(/[-_]/).filter((part) => part !== "");
   const suffixes: string[] = [];
   for (let n = Math.min(parts.length, 3); n > 0; n--) {
     suffixes.push("_" + parts.slice(0, n).map((part, i) => (i === 1 ? part.toUpperCase() : i === 0 ? part.toLowerCase() : part)).join("_"));

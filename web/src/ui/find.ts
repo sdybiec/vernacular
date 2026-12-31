@@ -22,6 +22,7 @@ import type { DocumentChange, VernacularDocument } from "../document.ts";
 import { runAtOnce, runInSlices } from "../slices.ts";
 import { el, moveIndex, objectLabel, VernacularElement } from "./base.ts";
 import { LONG_LIST, RowWindow } from "./rows.ts";
+import { msg } from "../texts.ts";
 
 /** What to find by: text in labels and values, or a condition. */
 export type FindKind = "text" | "condition";
@@ -57,15 +58,16 @@ export class FindElement extends VernacularElement {
     this.#byText = el("input", { type: "radio", name: "kind", value: "text", id: "vn-find-by-text", checked: true });
     this.#byCondition = el("input", { type: "radio", name: "kind", value: "condition", id: "vn-find-by-condition" });
     this.#inSelection = el("input", { type: "checkbox", id: "vn-find-in-selection" });
-    this.#inSelectionLabel = el("label", { for: "vn-find-in-selection" }, "Only in the selected object");
-    this.#button = el("button", { type: "submit" }, "Find");
-    const form = el("form", { role: "search", "aria-label": "Find" },
-      el("label", { for: "vn-find-text" }, "Find:"), this.#input, this.#button,
-      el("div", { class: "options", role: "radiogroup", "aria-label": "Find by" },
-        el("span", {}, this.#byText, el("label", { for: "vn-find-by-text" }, "Text in labels and values")),
-        el("span", {}, this.#byCondition,
-          el("label", { for: "vn-find-by-condition" }, "A condition, such as \u201cnot lost\u201d or \u201cany books: overdue\u201d"))),
-      el("div", { class: "options" }, el("span", {}, this.#inSelection, this.#inSelectionLabel)));
+    const { labels } = this;
+    this.#inSelectionLabel = el("label", { for: "vn-find-in-selection" });
+    this.#button = labels.text(el("button", { type: "submit" }), "find.find");
+    const form = labels.attribute(el("form", { role: "search" },
+      labels.text(el("label", { for: "vn-find-text" }), "find.findLabel"), this.#input, this.#button,
+      labels.attribute(el("div", { class: "options", role: "radiogroup" },
+        el("span", {}, this.#byText, labels.text(el("label", { for: "vn-find-by-text" }), "find.textInLabelsAndValues")),
+        el("span", {}, this.#byCondition, labels.text(el("label", { for: "vn-find-by-condition" }), "find.byCondition"))),
+        "aria-label", "find.findBy"),
+      el("div", { class: "options" }, el("span", {}, this.#inSelection, this.#inSelectionLabel))), "aria-label", "find.find");
     form.addEventListener("submit", (event) => {
       event.preventDefault();
       this.#find();
@@ -181,13 +183,13 @@ tr.space td { padding: 0; border: 0; }
     if (model === null || search === null || search.document !== model) {
       this.#search = model === null || search?.document !== model ? null : search;
       this.#result = null;
-      this.#status.textContent = model === null ? "No document" : this.#message ?? "";
+      this.#status.textContent = model === null ? msg("find.noDocument") : this.#message ?? "";
       this.#results.replaceChildren();
       return;
     }
     if (search.scope !== model.root && !within(search.scope, model.root)) {
       this.#result = null;
-      this.#status.textContent = "The object searched in is no longer in the document.";
+      this.#status.textContent = msg("find.scopeGone");
       this.#results.replaceChildren();
       return;
     }
@@ -205,8 +207,8 @@ tr.space td { padding: 0; border: 0; }
     const model = this.model!;
     const { scope } = result;
     this.#result = result;
-    this.#status.textContent = result.problem ?? result.describe()
-      + (scope === model.root ? "" : ` in ${model.presentation.labelText(scope)}`);
+    this.#status.textContent = result.problem
+      ?? (scope === model.root ? result.describe() : msg("find.resultIn", result.describe(), model.presentation.labelText(scope)));
     const matches = result.matches;
     if (matches.length === 0) {
       this.#results.replaceChildren();
@@ -214,11 +216,11 @@ tr.space td { padding: 0; border: 0; }
     }
     this.#focused = Math.min(this.#focused, matches.length - 1);
     const long = matches.length > LONG_LIST;
-    const table = el("table", { role: "grid", "aria-label": "Matches", "aria-rowcount": long ? matches.length + 1 : null },
+    const table = el("table", { role: "grid", "aria-label": msg("find.matches"), "aria-rowcount": long ? matches.length + 1 : null },
       el("thead", {}, el("tr", { role: "row", "aria-rowindex": long ? 1 : null },
-        el("th", { role: "columnheader", scope: "col" }, "Object"),
-        el("th", { role: "columnheader", scope: "col" }, "Matched"),
-        el("th", { role: "columnheader", scope: "col" }, "In"))));
+        el("th", { role: "columnheader", scope: "col" }, msg("find.object")),
+        el("th", { role: "columnheader", scope: "col" }, msg("find.matched")),
+        el("th", { role: "columnheader", scope: "col" }, msg("find.in")))));
     const body = el("tbody");
     this.#window.fill(body, matches.length, (i) => {
       const match = matches[i];
@@ -264,8 +266,8 @@ tr.space td { padding: 0; border: 0; }
       this.#inSelection.checked = false;
     }
     this.#inSelectionLabel.textContent = selected === undefined || model === null
-      ? "Only in the selected object"
-      : `Only in ${model.presentation.labelText(selected)}`;
+      ? msg("find.onlyInTheSelectedObject")
+      : msg("find.onlyIn", model.presentation.labelText(selected));
   }
 
   #markSelected(): void {

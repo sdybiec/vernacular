@@ -25,6 +25,7 @@ import { el, moveIndex, VernacularElement } from "./base.ts";
 import { CELL_STYLE, Cells, fit } from "./cells.ts";
 import { endDrag, startDrag } from "./drag.ts";
 import { LONG_LIST, RowWindow } from "./rows.ts";
+import { msg } from "../texts.ts";
 
 export class TableElement extends VernacularElement {
   #rows: readonly EObject[] = [];
@@ -183,7 +184,7 @@ caption { text-align: left; font-weight: 600; padding: 4px 6px; }
     const type = this.#rowType();
     this.#sort();
     if (model === null || type === null) {
-      this.replace(el("div", { class: "empty" }, this.#caption === "" ? "Nothing to show" : `No ${this.#caption}`));
+      this.replace(el("div", { class: "empty" }, this.#caption === "" ? msg("table.nothingToShow") : msg("table.no", this.#caption)));
       return;
     }
     const cells = this.#cells;

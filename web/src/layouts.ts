@@ -37,6 +37,7 @@ import { KeyChecks, type KeyProblem, type KeyTarget } from "./keys.ts";
 import { isEObject, ModelPath, reachedBy } from "./path.ts";
 import { Presentation } from "./presentation.ts";
 import { isChosen, isComputed, isFeatureMap, isInFeatureMap, listsOf, sameValue, valueOf } from "./feature-maps.ts";
+import { msg } from "./texts.ts";
 
 export const WIZARD = "wizard";
 export const FORM = "form";
@@ -282,7 +283,7 @@ export class Layouts {
         title = part.slice(0, colon).trim();
         part = part.slice(colon + 1);
       } else if (parts.length > 1) {
-        title = `${title} (${i + 1} of ${parts.length})`;
+        title = msg("layouts.pageOf", title, i + 1, parts.length);
       }
       const features = part.split(",").filter((name) => name.trim() !== "")
         .map((name) => feature(spec, eClass, name.trim(), kind));
@@ -316,7 +317,7 @@ export class Layouts {
       if (title === null) {
         title = this.#presentation.nameOf(eClass);
         if (filePages.length > 1) {
-          title = `${title} (${i + 1} of ${filePages.length})`;
+          title = msg("layouts.pageOf", title, i + 1, filePages.length);
         }
       }
       const sections: Section[] = [];
@@ -575,36 +576,36 @@ export class Field {
     const feature = this.feature;
     const object = this.form.object;
     if (feature === null) {
-      return "it shows a path";
+      return msg("layouts.itShowsAPath");
     }
     if (isComputed(feature) && !isAssignable(object, feature)) {
-      return "it is computed";
+      return msg("layouts.itIsComputed");
     }
     if (!feature.changeable) {
-      return "it can't be changed";
+      return msg("layouts.itCantBeChanged");
     }
     if (!this.form.changeable(feature)) {
-      return "the document is read-only";
+      return msg("layouts.theDocumentIsReadOnly");
     }
     const guarded = this.form.guardRefusal;
     if (guarded !== null) {
-      return `it is ${guarded}`;
+      return msg("layouts.itIs", guarded);
     }
     if (this.form.presentation.isReadOnly(object, feature)) {
-      return "it is read-only";
+      return msg("layouts.itIsReadOnly");
     }
     if (this.mixed) {
       const fixed = this.lists.find((list) => !list.changeable || !this.form.changeable(list)
         || this.form.presentation.isReadOnly(object, list) || !(Behavior.of(object)?.canEdit(object, list) ?? true));
       if (fixed !== undefined) {
-        return `its ${this.form.presentation.nameOf(fixed)} can't be changed`;
+        return msg("layouts.itsCantBeChanged", this.form.presentation.nameOf(fixed));
       }
       if (!isChosen(object.eClass(), feature)) {
-        return "it holds values that aren't chosen";
+        return msg("layouts.itHoldsValuesThatArentChosen");
       }
     }
     if (!this.form.holds(this.layout.enabledWhen) || !(Behavior.of(object)?.canEdit(object, feature) ?? true)) {
-      return "the application doesn't allow it now";
+      return msg("layouts.theApplicationDoesntAllowItNow");
     }
     return null;
   }
@@ -856,9 +857,8 @@ export function parseText(type: EClassifier | null, text: string, label: string,
     const literal = [...type.eLiterals].find((each: EEnumLiteral) => presentation.nameOf(each) === wanted)
       ?? type.getEEnumLiteral(wanted) ?? type.getEEnumLiteralByLiteral(wanted);
     if (literal === null || literal === undefined) {
-      throw new Error(`${label}: '${text}' is not one of ${
-        [...type.eLiterals].map((each: EEnumLiteral) => presentation.nameOf(each)).join(", ")
-      }`);
+      const literals = [...type.eLiterals].map((each: EEnumLiteral) => presentation.nameOf(each)).join(", ");
+      throw new Error(msg("layouts.notOneOf", label, text, literals));
     }
     return literal;
   }
@@ -870,7 +870,7 @@ export function parseText(type: EClassifier | null, text: string, label: string,
       value = undefined;
     }
     if (value === undefined || (typeof value === "number" && Number.isNaN(value))) {
-      throw new Error(`${label}: '${text}' is not a valid ${presentation.nameOf(type)}`);
+      throw new Error(msg("layouts.notValid", label, text, presentation.nameOf(type)));
     }
     return typeof value === "string" ? text : value;
   }

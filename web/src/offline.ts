@@ -22,6 +22,7 @@ import type {
 } from "./document.ts";
 import { PASSWORD_MASK } from "./label.ts";
 import { isEObject } from "./path.ts";
+import { msg } from "./texts.ts";
 
 /** The names of Bindery's overlay and action icons (`@humanfactor/bindery-web/icons/<name>.svg`). */
 export type OfflineIcon =
@@ -154,7 +155,7 @@ export class ConflictChoices {
     if (resolution === "KEEP_MINE") {
       const gone = group.find((each) => each.deleted);
       if (gone !== undefined) {
-        throw new Error(`Another user deleted ${gone.label}; only theirs can be kept.`);
+        throw new Error(msg("offline.onlyTheirs", gone.label));
       }
     }
     for (const each of group) {
@@ -363,7 +364,7 @@ export class KeyConflictChoices {
   /** Whose an object is: "Mine" or "Theirs", my objects numbered where there are several. */
   whose({ conflict: { mine } }: KeyConflictRow, object: EObject): string {
     // Of several of theirs only the first is combined, so there is no other to tell it from.
-    return !mine.includes(object) ? "Theirs" : mine.length > 1 ? `Mine ${mine.indexOf(object) + 1}` : "Mine";
+    return !mine.includes(object) ? msg("offline.theirs") : mine.length > 1 ? msg("offline.mineNumbered", mine.indexOf(object) + 1) : msg("offline.mine");
   }
 
   /** Whether a duplicate is to be combined and a value is still to be chosen. */
@@ -384,32 +385,32 @@ export class KeyConflictChoices {
     const combined = this.canChoose(row, "COMBINE");
     const notes: string[] = [];
     if (conflict.theirs.length === 0) {
-      notes.push("All of them are yours.");
+      notes.push(msg("offline.allOfThemAreYours"));
     }
     if (conflict.rejected) {
-      notes.push("They can't be committed with the same key.");
+      notes.push(msg("offline.rejected"));
     }
     if (mine || theirs) {
-      const keep = mine && theirs ? "Mine or Theirs" : mine ? "Mine" : "Theirs";
+      const keep = mine && theirs ? msg("offline.mineOrTheirs") : mine ? msg("offline.mine") : msg("offline.theirs");
       notes.push(conflict.reference.containment
-        ? `Keeping ${keep} deletes the others with everything in them. References to them will point to the one kept.`
-        : `Keeping ${keep} takes the others out of this list. They stay in the document.`);
+        ? msg("offline.deletesOthers", keep)
+        : msg("offline.takesOthersOut", keep));
     }
     if (combined) {
       notes.push(conflict.theirs.length === 0
-        ? "Combining makes one of them: the first gets what only the others have, and the others are deleted."
-        : "Combining makes one of them: theirs gets what only yours has, and yours is deleted.");
-      notes.push("Where they differ, you choose whose value to take.");
+        ? msg("offline.combinesMine")
+        : msg("offline.combinesTheirs"));
+      notes.push(msg("offline.youChoose"));
     }
     if (!mine && !theirs && !combined) {
-      notes.push(conflict.rejected ? "Cancel, and give one of them another key."
-        : "Keep them all, or cancel and give one of them another key.");
+      notes.push(conflict.rejected ? msg("offline.cancel")
+        : msg("offline.keepAllOrCancel"));
     }
     if ((mine && conflict.mine.length > 1) || (theirs && conflict.theirs.length > 1)) {
-      notes.push("Where several are on the side you keep, they still share the key.");
+      notes.push(msg("offline.stillShared"));
     }
     if (conflict.theirs.length > 0 && !(mine && theirs)) {
-      notes.push("One of them is inside another, which can't be deleted without it.");
+      notes.push(msg("offline.inside"));
     }
     return notes.join(" ");
   }
@@ -505,13 +506,13 @@ function isSameValue(one: unknown, other: unknown, feature: EStructuralFeature):
  */
 export function conflictText(model: VernacularDocument, feature: EStructuralFeature, value: unknown): string {
   if (value === undefined) {
-    return "(new object)";
+    return msg("offline.newObject");
   }
   if (value === null || value === "") {
-    return "(none)";
+    return msg("offline.none");
   }
   if (Array.isArray(value)) {
-    return value.length === 0 ? "(none)" : value.map((each) => conflictText(model, feature, each)).join(", ");
+    return value.length === 0 ? msg("offline.none") : value.map((each) => conflictText(model, feature, each)).join(", ");
   }
   if (feature instanceof EAttribute && model.presentation.isPassword(feature)) {
     return PASSWORD_MASK;

@@ -16,6 +16,7 @@
 import type { EObject } from "@emf-sapwood/core";
 import type { ChangedObject } from "../history.ts";
 import { BASE_STYLE, el } from "./base.ts";
+import { msg } from "../texts.ts";
 
 const STYLE = `
 :host { display: contents; }
@@ -57,23 +58,24 @@ export class ComparisonElement extends HTMLElement {
         dialog.remove();
         resolve(chosen);
       };
-      const close = el("button", { type: "button" }, "Close");
+      const close = el("button", { type: "button" }, msg("comparison.close"));
       const dialog = el("dialog", { "aria-labelledby": "vn-comparison-title", "aria-describedby": "vn-comparison-message" },
-        el("h2", { id: "vn-comparison-title" }, "Changes since the commit"),
+        el("h2", { id: "vn-comparison-title" }, msg("comparison.changesSinceTheCommit")),
         el("p", { id: "vn-comparison-message" },
-          changes.length === 0 ? `Nothing has changed between ${what}.` : `What changed between ${what}.`));
+          changes.length === 0 ? msg("comparison.nothingChanged", what) : msg("comparison.whatChanged", what)));
       if (changes.length > 0) {
-        const table = el("table", { "aria-label": "Changes" },
-          el("thead", {}, el("tr", {}, ...["Object", "Then", "Now"].map((name) => el("th", { scope: "col" }, name)))));
+        const table = el("table", { "aria-label": msg("comparison.changes") },
+          el("thead", {}, el("tr", {}, ...[msg("comparison.object"), msg("comparison.then"), msg("comparison.now")]
+            .map((name) => el("th", { scope: "col" }, name)))));
         for (const { now, label, change, features } of changes) {
-          const name = now === null ? label : el("button", { type: "button", title: "Select it" }, label);
+          const name = now === null ? label : el("button", { type: "button", title: msg("comparison.selectIt") }, label);
           if (now !== null && typeof name !== "string") {
             name.addEventListener("click", () => finish(now));
           }
           const body = el("tbody", { class: "object" }, el("tr", {},
             el("th", { scope: "row" }, name),
-            el("td", { class: "none" }, change === "added" ? "(not yet added)" : ""),
-            el("td", { class: "none" }, change === "deleted" ? "(deleted)" : "")));
+            el("td", { class: "none" }, change === "added" ? msg("comparison.notYetAdded") : ""),
+            el("td", { class: "none" }, change === "deleted" ? msg("comparison.deleted") : "")));
           for (const feature of features) {
             body.append(el("tr", { class: "feature" },
               el("th", { scope: "row" }, feature.name), el("td", {}, feature.then), el("td", {}, feature.now)));

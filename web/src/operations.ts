@@ -17,6 +17,7 @@ import { RecordingCommand } from "@emf-sapwood/edit";
 import { parseText } from "./layouts.ts";
 import { isDay, storedDay } from "./days.ts";
 import { Presentation } from "./presentation.ts";
+import { msg } from "./texts.ts";
 
 /** An operation's name as messages give it: `Class.operation()`. */
 export function operationName(operation: EOperation): string {
@@ -110,7 +111,7 @@ export class OperationArguments {
       return unread.error;
     }
     const missing = this.arguments.find((argument) => argument.missing);
-    return missing === undefined ? null : `${missing.label} is required.`;
+    return missing === undefined ? null : msg("operations.isRequired", missing.label);
   }
 
   get complete(): boolean {

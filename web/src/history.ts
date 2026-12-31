@@ -18,6 +18,7 @@ import { knownValue } from "./known.ts";
 import type { VernacularDocument } from "./document.ts";
 import { conflictText } from "./offline.ts";
 import { isFeatureMap } from "./feature-maps.ts";
+import { locale } from "./texts.ts";
 
 /** One feature that changed, with its value then and now as text. */
 export interface ChangedFeature {
@@ -102,7 +103,7 @@ export function compareWithPast(past: VernacularDocument, present: VernacularDoc
 /** A commit's time in the user's language, or "" when the server recorded none (Bindery then gives the epoch). */
 export function commitTime(commit: EDocumentCommit): string {
   return commit.time.getTime() === 0 ? ""
-    : new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(commit.time);
+    : new Intl.DateTimeFormat(locale(), { dateStyle: "medium", timeStyle: "short" }).format(commit.time);
 }
 
 /** Whether a feature is compared: stored, not derived, and not a containment or its container. */

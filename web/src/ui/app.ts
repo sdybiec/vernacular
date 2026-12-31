@@ -45,6 +45,7 @@ import { ProblemsElement } from "./problems.ts";
 import { TableElement } from "./table.ts";
 import { type Theme, THEME_STYLE } from "./theme.ts";
 import { TreeTableElement } from "./tree-table.ts";
+import { msg, Labels, useLanguage, onLanguageChange, type TextKey } from "../texts.ts";
 
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "cut" | "copy" | "paste" | "move-to"
@@ -98,7 +99,13 @@ const BOTTOM_TABS: readonly BottomTab[] = ["problems", "find", "history"];
 /** A past version's name: the document's, and its commit's time, or its comment if the server recorded none. */
 function versionName(past: VernacularDocument): string {
   const commit = past.asOf!;
-  return `${past.displayName} as of ${commitTime(commit) || commit.comment || "a past commit"}`;
+  return msg("app.asOf", past.displayName, commitTime(commit) || commit.comment || msg("app.aPastCommit"));
+}
+
+/** A shortcut with its keys named as the user's language does. */
+function shortcutText(shortcut: string | null): string {
+  return shortcut === null ? "" : shortcut === "Delete" ? msg("app.deleteKey")
+    : shortcut.replace(/^Ctrl\+(.*)$/, (_, key: string) => msg("app.ctrlKey", key));
 }
 
 const STYLE = `${THEME_STYLE}
@@ -219,6 +226,9 @@ export class AppElement extends HTMLElement {
   readonly findView = new FindElement();
   /** The commits of a document kept on a server, in the History tab. */
   readonly historyView = new HistoryElement();
+  /** The texts that stay while the element lives, which follow the language. */
+  readonly #labels = new Labels();
+  #stopLanguage: (() => void) | null = null;
   readonly #tabs: HTMLButtonElement[] = [];
   /** The tabs beside the table and form: the table and form first, then each open diagram, tree-table and past version. */
   readonly #mainTabs: HTMLElement;
@@ -252,18 +262,19 @@ export class AppElement extends HTMLElement {
     const style = document.createElement("style");
     style.textContent = STYLE;
     this.root.append(this.#chosenTheme);
-    this.#menubar = el("div", { role: "menubar", "aria-label": "Application" });
+    const labels = this.#labels;
+    this.#menubar = labels.attribute(el("div", { role: "menubar" }), "aria-label", "app.application");
     this.#title = el("span", { class: "title" });
     this.#status = el("div", { role: "status", class: "line", "aria-live": "polite" });
-    this.#mainTablist = el("div", { role: "tablist", "aria-label": "Views" });
-    this.#closeTab = el("button", { type: "button", class: "close", title: "Close the tab" }, "×");
+    this.#mainTablist = labels.attribute(el("div", { role: "tablist" }), "aria-label", "app.views");
+    this.#closeTab = labels.attribute(el("button", { type: "button", class: "close" }, "×"), "title", "app.closeTheTab");
     this.#closeTab.addEventListener("click", () => this.#closeView(this.#shown));
     this.#mainTabs = el("div", { class: "tabs", hidden: true }, this.#mainTablist, this.#closeTab);
     this.#viewsPanel = el("div", { class: "views", role: "tabpanel", id: "vn-panel-views", "aria-labelledby": "vn-tab-views" },
       this.table, this.formView);
     this.#main = el("div", { class: "main" }, this.#mainTabs, this.#viewsPanel);
-    const viewsTab = el("button", { type: "button", role: "tab", id: "vn-tab-views", "aria-controls": "vn-panel-views" },
-      "Table and form");
+    const viewsTab = labels.text(
+      el("button", { type: "button", role: "tab", id: "vn-tab-views", "aria-controls": "vn-panel-views" }), "app.tableAndForm");
     viewsTab.addEventListener("click", () => this.#showMain(null));
     viewsTab.addEventListener("keydown", (event) => this.#mainTabKey(event, 0));
     this.#mainTablist.append(viewsTab);
@@ -315,7 +326,19 @@ export class AppElement extends HTMLElement {
     return this.hasAttribute("embedded");
   }
 
+  static readonly observedAttributes = ["lang"];
+
+  /** `lang` fixes the language of the page's Vernacular elements: see {@link useLanguage}. */
+  attributeChangedCallback(_name: string, before: string | null, lang: string | null): void {
+    if (lang !== before && !this.embedded) {
+      void useLanguage(lang || undefined);
+    }
+  }
+
   connectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = onLanguageChange(() => this.#showLanguage());
+    this.#showLanguage();
     this.#stopDays?.();
     this.#stopDays = onDayChange(() => this.#model?.recomputeDerivedFeatures());
     if (this.embedded) {
@@ -332,10 +355,19 @@ export class AppElement extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.#stopLanguage?.();
+    this.#stopLanguage = null;
     this.#stopDays?.();
     this.#stopDays = null;
     this.#stopTheme?.();
     this.#stopTheme = null;
+  }
+
+  /** Shows the texts that stay in the language in use, and tabs' names, which the elements in them show themselves. */
+  #showLanguage(): void {
+    this.#labels.show();
+    this.#showMain(this.#shown);
+    this.#refresh();
   }
 
   /** Shows the theme the user chose; the `theme` attribute, if the page sets it, goes before it. */
@@ -500,7 +532,7 @@ export class AppElement extends HTMLElement {
     view.model = past;
     const heading = versionName(past);
     this.#addTab(view, heading);
-    this.say(`Opened ${heading}, read-only`);
+    this.say(msg("app.openedReadOnly", heading));
     return view;
   }
 
@@ -513,7 +545,7 @@ export class AppElement extends HTMLElement {
     const changes = await model.compareWithNow(commit);
     const time = commitTime(commit);
     const chosen = await this.comparisonView.open(changes,
-      `${model.displayName} as of ${time === "" ? commit.comment || "the commit" : time} and now`);
+      msg("app.asOfAndNow", model.displayName, time || commit.comment || msg("app.theCommit")));
     if (chosen !== null && this.#model === model) {
       this.#showMain(null);
       this.select([chosen]);
@@ -576,7 +608,7 @@ export class AppElement extends HTMLElement {
     this.#closeTab.hidden = view === null;
     if (view !== null) {
       this.#closeTab.setAttribute("aria-label",
-        `Close ${view instanceof AppElement ? versionName(view.model!) : view.heading}`);
+        msg("app.closeOne", view instanceof AppElement ? versionName(view.model!) : view.heading));
     }
     const tabs = [...this.#mainTablist.children] as HTMLElement[];
     tabs.forEach((tab, i) => {
@@ -638,12 +670,13 @@ export class AppElement extends HTMLElement {
   }
 
   #buildTabs(): HTMLElement {
-    const tablist = el("div", { role: "tablist", "aria-label": "Below" });
+    const tablist = this.#labels.attribute(el("div", { role: "tablist" }), "aria-label", "app.below");
     const bottom = el("div", { class: "bottom" }, tablist);
-    const named: [BottomTab, string, HTMLElement][] = [["problems", "Problems", this.problems], ["find", "Find", this.findView],
-      ["history", "History", this.historyView]];
+    const named: [BottomTab, TextKey, HTMLElement][] = [["problems", "app.problems", this.problems],
+      ["find", "app.find", this.findView], ["history", "app.history", this.historyView]];
     named.forEach(([id, title, view], i) => {
-      const tab = el("button", { type: "button", role: "tab", id: `vn-tab-${id}`, "aria-controls": `vn-panel-${id}` }, title);
+      const tab = this.#labels.text(
+        el("button", { type: "button", role: "tab", id: `vn-tab-${id}`, "aria-controls": `vn-panel-${id}` }), title);
       const panel = el("div", { role: "tabpanel", id: `vn-panel-${id}`, "aria-labelledby": `vn-tab-${id}` }, view);
       tab.addEventListener("click", () => this.showTab(id));
       tab.addEventListener("keydown", (event) => {
@@ -720,7 +753,7 @@ export class AppElement extends HTMLElement {
     if (old !== null) {
       await old.close("discard");
     }
-    this.say(`Opened ${model.displayName}`);
+    this.say(msg("app.opened", model.displayName));
   }
 
   #engines(): EDocumentEngines {
@@ -805,7 +838,7 @@ export class AppElement extends HTMLElement {
         const target = this.#diagramTarget();
         if (target !== null) {
           const label = model!.presentation.labelText(target.object);
-          const diagram = await this.#choose("Open Diagram", target.diagrams, `Open a diagram of ${label}`);
+          const diagram = await this.#choose(msg("app.openDiagram"), target.diagrams, msg("app.openADiagramOf", label));
           if (diagram !== null) {
             this.openDiagram(target.object, diagram);
           }
@@ -821,64 +854,64 @@ export class AppElement extends HTMLElement {
       case "save":
         if (model !== null) {
           await model.save();
-          this.say(`Saved ${model.displayName}`);
+          this.say(msg("app.saved", model.displayName));
         }
         return;
       case "checkout": {
-        const uri = await this.#askText("Checkout", "The model's address on the server", "vellum://server/project/model",
+        const uri = await this.#askText(msg("app.checkout"), msg("app.modelAddress"), "vellum://server/project/model",
           this.serverAddress);
         if (uri !== null && uri.trim() !== "") {
           const checkedOut = await VernacularDocument.checkout(this.#engines(), uri.trim(), this.customizations);
           await this.#replace(checkedOut);
-          this.say(`Checked out ${checkedOut.displayName}`);
+          this.say(msg("app.checkedOut", checkedOut.displayName));
         }
         return;
       }
       case "save-on": {
         const uri = model === null ? null
-          : await this.#askText("Save On Server", "The new model's address on the server", "vellum://server/project/model",
+          : await this.#askText(msg("app.saveOnServer"), msg("app.newModelAddress"), "vellum://server/project/model",
             this.serverAddress);
         if (model !== null && uri !== null && uri.trim() !== "") {
           const saved = await VernacularDocument.saveOn(this.#engines(), model, uri.trim(), this.customizations);
           await this.#replace(saved);
-          this.say(`Saved ${model.displayName} on the server as ${saved.displayName}`);
+          this.say(msg("app.savedOnTheServerAs", model.displayName, saved.displayName));
         }
         return;
       }
       case "share":
         if (model !== null) {
           await model.share();
-          this.say(`Shared ${model.displayName}`);
+          this.say(msg("app.shared", model.displayName));
           this.#refresh();
         }
         return;
       case "commit": {
-        const message = model === null ? null : await this.#askText("Commit", "Message", "");
+        const message = model === null ? null : await this.#askText(msg("app.commit"), msg("app.message"), "");
         if (model !== null && message !== null) {
           try {
             await model.commit(message);
           } catch (e) {
             if (e instanceof EDocumentException && e.code === "EDOC-708") {
-              this.say(`Nothing was committed: objects in ${model.displayName} have the same key`);
+              this.say(msg("app.nothingCommitted", model.displayName));
               await this.#resolve(model);
               return;
             }
             throw e;
           }
-          this.say(`Committed ${model.displayName}`);
+          this.say(msg("app.committed", model.displayName));
           this.#refresh();
         }
         return;
       }
       case "update":
         if (model !== null) {
-          await this.#bringIn(model, () => model.update(), `Updated ${model.displayName}`);
+          await this.#bringIn(model, () => model.update(), msg("app.updated", model.displayName));
         }
         return;
       case "sync": {
-        const message = model === null ? null : await this.#askText("Sync", "Message", "");
+        const message = model === null ? null : await this.#askText(msg("app.sync"), msg("app.message"), "");
         if (model !== null && message !== null) {
-          await this.#bringIn(model, () => model.sync(message), `Synced ${model.displayName}`);
+          await this.#bringIn(model, () => model.sync(message), msg("app.synced", model.displayName));
         }
         return;
       }
@@ -889,8 +922,8 @@ export class AppElement extends HTMLElement {
         return;
       case "switch-branch":
         if (model !== null) {
-          const branch = await this.#chooseBranch(model, "Switch Branch",
-            `Switch ${model.displayName} from ${model.branch} to`, await this.#changesStay(model));
+          const branch = await this.#chooseBranch(model, msg("app.switchBranch"),
+            msg("app.switchFromTo", model.displayName, model.branch), await this.#changesStay(model));
           if (branch !== null) {
             await this.#switchTo(model, branch);
           }
@@ -901,10 +934,10 @@ export class AppElement extends HTMLElement {
         return;
       case "merge-branch":
         if (model !== null) {
-          const branch = await this.#chooseBranch(model, "Merge Branch", `Merge into ${model.displayName} on ${model.branch}`);
+          const branch = await this.#chooseBranch(model, msg("app.mergeBranch"), msg("app.mergeIntoOn", model.displayName, model.branch));
           if (branch !== null) {
             await this.#bringIn(model, () => model.mergeBranch(branch),
-              `Merged ${branch} into ${model.branch}; commit to finish the merge`);
+              msg("app.mergedBranch", branch, model.branch));
           }
         }
         return;
@@ -931,7 +964,7 @@ export class AppElement extends HTMLElement {
         if (model !== null) {
           const handle = await this.#pickers().showSaveFilePicker!();
           await model.saveAs(this.#picking().pick(handle));
-          this.say(`Saved ${model.displayName}`);
+          this.say(msg("app.saved", model.displayName));
           this.#refresh();
         }
         return;
@@ -945,9 +978,9 @@ export class AppElement extends HTMLElement {
       await run();
     } catch (e) {
       if (e instanceof EDocumentException && (e.code === "EDOC-702" || e.code === "EDOC-708")) {
-        this.say(model.mergingBranch !== null ? `Changes on ${model.mergingBranch} conflict with those on ${model.branch} in ${model.displayName}`
-          : model.conflictCount > 0 ? `Changes another user committed conflict with yours in ${model.displayName}`
-          : `Objects in ${model.displayName} have the same key`);
+        this.say(model.mergingBranch !== null ? msg("app.branchesConflict", model.mergingBranch, model.branch, model.displayName)
+          : model.conflictCount > 0 ? msg("app.theirChangesConflict", model.displayName)
+          : msg("app.sameKey", model.displayName));
         await this.#resolve(model);
         return;
       }
@@ -967,11 +1000,11 @@ export class AppElement extends HTMLElement {
       resolved = await this.conflictsView.openKeys(model) || resolved;
     }
     if (model.conflictCount > 0) {
-      this.say(`The conflicts in ${model.displayName} are left for later: Resolve Conflicts… settles them`);
+      this.say(msg("app.conflictsLeft", model.displayName));
     } else if (model.keyConflicts().length > 0) {
-      this.say(`Objects in ${model.displayName} still have the same key: Resolve Conflicts… asks which to keep, or give one another key`);
+      this.say(msg("app.stillSameKey", model.displayName));
     } else if (resolved) {
-      this.say(`Resolved the conflicts in ${model.displayName}; commit to send your changes`);
+      this.say(msg("app.resolvedConflicts", model.displayName));
     }
     this.#refresh();
   }
@@ -984,12 +1017,12 @@ export class AppElement extends HTMLElement {
     return new Promise((resolve) => {
       const user = el("input", { type: "text", autocomplete: "username" });
       const password = el("input", { type: "password", autocomplete: "current-password" });
-      const ok = el("button", { type: "submit" }, "Sign In");
-      const cancel = el("button", { type: "button" }, "Cancel");
-      const form = el("form", { method: "dialog" }, el("label", {}, "User", user), el("label", {}, "Password", password),
+      const ok = el("button", { type: "submit" }, msg("app.signIn"));
+      const cancel = el("button", { type: "button" }, msg("app.cancel"));
+      const form = el("form", { method: "dialog" }, el("label", {}, msg("app.user"), user), el("label", {}, msg("app.password"), password),
         el("div", { class: "buttons" }, ok, cancel));
       const dialog = el("dialog", { "aria-labelledby": "vn-sign-in-title" },
-        el("h2", { id: "vn-sign-in-title" }, `Sign in to ${server}`), form);
+        el("h2", { id: "vn-sign-in-title" }, msg("app.signInTo", server)), form);
       const finish = (value: { user: string; password: string } | null) => {
         dialog.close();
         dialog.remove();
@@ -1014,7 +1047,7 @@ export class AppElement extends HTMLElement {
   async #chooseBranch(model: VernacularDocument, title: string, prompt: string, note = ""): Promise<string | null> {
     const others = (await model.branches?.getBranches() ?? []).filter((each) => each !== model.branch);
     if (others.length === 0) {
-      this.say(`${model.displayName} has no other branch: New Branch\u2026 makes one`);
+      this.say(msg("app.noOtherBranch", model.displayName));
       return null;
     }
     return (await this.#pick(title, others.map((name) => ({ name })), prompt, note))?.name ?? null;
@@ -1022,7 +1055,7 @@ export class AppElement extends HTMLElement {
 
   /** What to tell the user of changes to commit when they are about to leave the branch. */
   async #changesStay(model: VernacularDocument): Promise<string> {
-    return await model.isCommitNeeded() ? `Your uncommitted changes stay on ${model.branch}.` : "";
+    return await model.isCommitNeeded() ? msg("app.changesStay", model.branch) : "";
   }
 
   /** Asks for a name, makes a branch of the document's or at a past commit, and moves the document to it. */
@@ -1031,21 +1064,22 @@ export class AppElement extends HTMLElement {
     if (model === null) {
       return;
     }
-    const time = from === undefined ? "" : ` as of ${commitTime(from) || from.comment || "the commit"}`;
-    const name = (await this.#askText("New Branch", `Name of the new branch from ${model.branch}${time}`, "", "",
+    const prompt = from === undefined ? msg("app.nameOfNewBranch", model.branch)
+      : msg("app.nameOfNewBranchAsOf", model.branch, commitTime(from) || from.comment || msg("app.theCommit"));
+    const name = (await this.#askText(msg("app.newBranch"), prompt, "", "",
       await this.#changesStay(model)))?.trim() ?? "";
     if (name === "") {
       return;
     }
     if (/[\s/?#&=]/.test(name)) {
-      throw new Error("A branch's name can't contain spaces or any of / ? # & =");
+      throw new Error(msg("app.branchName"));
     }
     await this.#switchTo(model, await model.createBranch(name, from));
   }
 
   async #switchTo(model: VernacularDocument, branch: string): Promise<void> {
     await model.switchBranch(branch);
-    this.say(`${model.displayName} is on ${branch}`);
+    this.say(msg("app.isOn", model.displayName, branch));
     this.#refresh();
   }
 
@@ -1055,10 +1089,11 @@ export class AppElement extends HTMLElement {
       const input = el("input", { type: "text", placeholder });
       input.value = initial;
       const ok = el("button", { type: "submit" }, title);
-      const cancel = el("button", { type: "button" }, "Cancel");
+      const cancel = el("button", { type: "button" }, msg("app.cancel"));
       const form = el("form", { method: "dialog" }, el("label", {}, label, input),
         ...note === "" ? [] : [el("p", { id: "vn-ask-note" }, note)], el("div", { class: "buttons" }, ok, cancel));
-      const dialog = el("dialog", { "aria-labelledby": "vn-ask-title", ...note === "" ? {} : { "aria-describedby": "vn-ask-note" } }, el("h2", { id: "vn-ask-title" }, title), form);
+      const dialog = el("dialog", { "aria-labelledby": "vn-ask-title", ...note === "" ? {} : { "aria-describedby": "vn-ask-note" } },
+        el("h2", { id: "vn-ask-title" }, title), form);
       const finish = (value: string | null) => {
         dialog.close();
         dialog.remove();
@@ -1081,7 +1116,7 @@ export class AppElement extends HTMLElement {
 
   /** Asks which importer to use, if there are several, then for a file, and imports it as one undoable command. */
   async #import(model: VernacularDocument): Promise<void> {
-    const importer = await this.#choose("Import", model.importers);
+    const importer = await this.#choose(msg("app.import"), model.importers, msg("app.importAs"));
     if (importer === null) {
       return;
     }
@@ -1090,12 +1125,12 @@ export class AppElement extends HTMLElement {
       return;
     }
     await model.importFrom(importer, file);
-    this.say(`Imported ${file.name}`);
+    this.say(msg("app.imported", file.name));
   }
 
   /** Asks which exporter to use, if there are several, then saves what it writes or downloads it. */
   async #export(model: VernacularDocument): Promise<void> {
-    const exporter = await this.#choose("Export", model.exporters);
+    const exporter = await this.#choose(msg("app.export"), model.exporters, msg("app.exportAs"));
     if (exporter === null) {
       return;
     }
@@ -1113,14 +1148,14 @@ export class AppElement extends HTMLElement {
       const writable = await handle.createWritable();
       await writable.write(contents);
       await writable.close();
-      this.say(`Exported ${handle.name ?? name}`);
+      this.say(msg("app.exported", handle.name ?? name));
     } else {
       const link = el("a", { href: URL.createObjectURL(contents), download: name, hidden: true });
       this.root.append(link);
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
-      this.say(`Exported ${name}`);
+      this.say(msg("app.exported", name));
     }
   }
 
@@ -1128,11 +1163,11 @@ export class AppElement extends HTMLElement {
   #showPreferences(): Promise<void> {
     return new Promise((resolve) => {
       const pages = new PreferencesElement();
-      pages.pageTitle = "General";
+      pages.pageTitle = msg("app.general");
       pages.themes = this.theme === null;
-      const close = el("button", { type: "button" }, "Close");
+      const close = el("button", { type: "button" }, msg("app.closeMenu"));
       const dialog = el("dialog", { class: "preferences", "aria-labelledby": "vn-preferences-title" },
-        el("h2", { id: "vn-preferences-title" }, "Preferences"), pages, el("div", { class: "buttons" }, close));
+        el("h2", { id: "vn-preferences-title" }, msg("app.preferences")), pages, el("div", { class: "buttons" }, close));
       const finish = () => {
         dialog.close();
         dialog.remove();
@@ -1149,7 +1184,7 @@ export class AppElement extends HTMLElement {
   }
 
   /** The only choice, or the one the user picks in a dialog; null if there is none or they cancel. */
-  #choose<T extends { readonly name: string }>(title: string, choices: readonly T[], prompt = `${title} as`): Promise<T | null> {
+  #choose<T extends { readonly name: string }>(title: string, choices: readonly T[], prompt: string): Promise<T | null> {
     return choices.length <= 1 ? Promise.resolve(choices[0] ?? null) : this.#pick(title, choices, prompt);
   }
 
@@ -1158,7 +1193,7 @@ export class AppElement extends HTMLElement {
     return new Promise((resolve) => {
       const heading = el("h2", { id: "vn-choose-title" }, prompt);
       const list = el("ul");
-      const cancel = el("button", { type: "button" }, "Cancel");
+      const cancel = el("button", { type: "button" }, msg("app.cancel"));
       const dialog = el("dialog", { "aria-labelledby": "vn-choose-title", ...note === "" ? {} : { "aria-describedby": "vn-choose-note" } },
         heading, ...note === "" ? [] : [el("p", { id: "vn-choose-note" }, note)], list, el("div", { class: "buttons" }, cancel));
       const finish = (chosen: T | null) => {
@@ -1200,7 +1235,7 @@ export class AppElement extends HTMLElement {
   #pickers(): FilePickers {
     const pickers = window as unknown as FilePickers;
     if (pickers.showOpenFilePicker === undefined || pickers.showSaveFilePicker === undefined) {
-      throw new Error("This browser can't pick files");
+      throw new Error(msg("app.cantPickFiles"));
     }
     return pickers;
   }
@@ -1232,7 +1267,7 @@ export class AppElement extends HTMLElement {
       }
     }
     if (change === "server" && this.#model?.isOutOfDate) {
-      this.say(`A newer version of ${this.#model.displayName} is on the server: Update or Sync brings it in`);
+      this.say(msg("app.newerVersion", this.#model.displayName));
     }
     // A settings change leaves the rows as they are when none is selected: the table shows its new columns by itself.
     if (change === "model" || change === "preferences" || (change === "settings" && this.table.selection.length > 0)) {
@@ -1313,8 +1348,9 @@ export class AppElement extends HTMLElement {
 
   #refresh(): void {
     const model = this.#model;
-    this.#title.textContent = model === null ? ""
-      : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.branch === null ? "" : ` [${model.branch}]`}${model.isOutOfDate ? " (out of date)" : ""}`;
+    const title = model === null ? ""
+      : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.branch === null ? "" : ` [${model.branch}]`}`;
+    this.#title.textContent = model?.isOutOfDate ? msg("app.outOfDate", title) : title;
     const keepsHistory = model?.keepsHistory ?? false;
     this.#tabs[BOTTOM_TABS.indexOf("history")].hidden = !keepsHistory;
     if (!keepsHistory && this.#bottomTab === "history") {
@@ -1326,6 +1362,7 @@ export class AppElement extends HTMLElement {
       item.hidden = !(entry.shown?.() ?? true);
       item.setAttribute("aria-disabled", String(!entry.enabled()));
       item.querySelector(".text")!.textContent = entry.label();
+      item.querySelector(".shortcut")!.textContent = shortcutText(entry.shortcut);
     }
   }
 
@@ -1342,83 +1379,83 @@ export class AppElement extends HTMLElement {
     const branched = () => this.#model?.branch != null;
     const hasBranches = () => this.#model?.branches !== undefined && has();
     const offlineShown = () => this.offline || offline();
-    const menus: [string, MenuItem[]][] = [
-      ["File", [
-        { command: "new", label: () => "New…", enabled: () => this.newRoot !== null, shortcut: null },
-        { command: "open", label: () => "Open…", enabled: () => true, shortcut: null },
-        { command: "save", label: () => "Save", enabled: () => has() && this.#model!.isSaveNeeded, shortcut: "Ctrl+S" },
-        { command: "save-as", label: () => "Save As…", enabled: has, shortcut: null },
-        { command: "import", label: () => "Import…", enabled: () => has() && !this.#model!.isReadOnly, shortcut: null,
+    const menus: [string, TextKey, MenuItem[]][] = [
+      ["file", "app.file", [
+        { command: "new", label: () => msg("app.newMenu"), enabled: () => this.newRoot !== null, shortcut: null },
+        { command: "open", label: () => msg("app.openMenu"), enabled: () => true, shortcut: null },
+        { command: "save", label: () => msg("app.save"), enabled: () => has() && this.#model!.isSaveNeeded, shortcut: "Ctrl+S" },
+        { command: "save-as", label: () => msg("app.saveAsMenu"), enabled: has, shortcut: null },
+        { command: "import", label: () => msg("app.importMenu"), enabled: () => has() && !this.#model!.isReadOnly, shortcut: null,
           shown: () => (this.#model?.importers.length ?? 0) > 0 },
-        { command: "export", label: () => "Export…", enabled: has, shortcut: null,
+        { command: "export", label: () => msg("app.exportMenu"), enabled: has, shortcut: null,
           shown: () => (this.#model?.exporters.length ?? 0) > 0 },
-        { command: "checkout", label: () => "Checkout…", enabled: () => true, shortcut: null, shown: () => this.offline,
+        { command: "checkout", label: () => msg("app.checkoutMenu"), enabled: () => true, shortcut: null, shown: () => this.offline,
           icon: "checkout" },
-        { command: "save-on", label: () => "Save On Server…", enabled: () => has() && !offline(), shortcut: null,
+        { command: "save-on", label: () => msg("app.saveOnServerMenu"), enabled: () => has() && !offline(), shortcut: null,
           shown: () => this.offline && !offline(), icon: "share" },
-        { command: "share", label: () => "Share", enabled: () => offline() && !this.#model!.isShared, shortcut: null,
+        { command: "share", label: () => msg("app.share"), enabled: () => offline() && !this.#model!.isShared, shortcut: null,
           shown: offlineShown, icon: "share" },
-        { command: "commit", label: () => "Commit…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
+        { command: "commit", label: () => msg("app.commitMenu"), enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
           shown: offlineShown, icon: "commit" },
-        { command: "update", label: () => "Update", enabled: shared, shortcut: null, shown: offlineShown, icon: "update" },
-        { command: "sync", label: () => "Sync…", enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
+        { command: "update", label: () => msg("app.update"), enabled: shared, shortcut: null, shown: offlineShown, icon: "update" },
+        { command: "sync", label: () => msg("app.syncMenu"), enabled: () => shared() && !this.#model!.isReadOnly, shortcut: null,
           shown: offlineShown, icon: "sync" },
-        { command: "resolve", label: () => "Resolve Conflicts…", enabled: () => this.#model?.needsResolving ?? false,
+        { command: "resolve", label: () => msg("app.resolveConflictsMenu"), enabled: () => this.#model?.needsResolving ?? false,
           shortcut: null, shown: offlineShown },
-        { command: "history", label: () => "History", enabled: () => this.#model?.keepsHistory ?? false, shortcut: null,
+        { command: "history", label: () => msg("app.history"), enabled: () => this.#model?.keepsHistory ?? false, shortcut: null,
           shown: offlineShown },
-        { command: "switch-branch", label: () => "Switch Branch…", enabled: branched, shortcut: null, shown: hasBranches },
-        { command: "new-branch", label: () => "New Branch…", enabled: branched, shortcut: null, shown: hasBranches },
-        { command: "merge-branch", label: () => "Merge Branch…", enabled: () => branched() && !this.#model!.isReadOnly,
+        { command: "switch-branch", label: () => msg("app.switchBranchMenu"), enabled: branched, shortcut: null, shown: hasBranches },
+        { command: "new-branch", label: () => msg("app.newBranchMenu"), enabled: branched, shortcut: null, shown: hasBranches },
+        { command: "merge-branch", label: () => msg("app.mergeBranchMenu"), enabled: () => branched() && !this.#model!.isReadOnly,
           shortcut: null, shown: hasBranches },
-        { command: "close", label: () => "Close", enabled: has, shortcut: null },
+        { command: "close", label: () => msg("app.closeMenu"), enabled: has, shortcut: null },
       ]],
-      ["Edit", [
-        { command: "undo", label: () => this.#model?.undoLabel ?? "Undo", enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
-        { command: "redo", label: () => this.#model?.redoLabel ?? "Redo", enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
-        { command: "cut", label: () => "Cut", enabled: () => this.#canDelete() && this.#tree.selectedNode !== null,
+      ["edit", "app.edit", [
+        { command: "undo", label: () => this.#model?.undoLabel ?? msg("app.undo"), enabled: () => this.#model?.canUndo ?? false, shortcut: "Ctrl+Z" },
+        { command: "redo", label: () => this.#model?.redoLabel ?? msg("app.redo"), enabled: () => this.#model?.canRedo ?? false, shortcut: "Ctrl+Y" },
+        { command: "cut", label: () => msg("app.cut"), enabled: () => this.#canDelete() && this.#tree.selectedNode !== null,
           shortcut: "Ctrl+X" },
-        { command: "copy", label: () => "Copy", enabled: () => this.#tree.selectedNode !== null, shortcut: "Ctrl+C" },
-        { command: "paste", label: () => "Paste", enabled: () => this.#model !== null && this.#tree.pasteRefusal === null,
+        { command: "copy", label: () => msg("app.copy"), enabled: () => this.#tree.selectedNode !== null, shortcut: "Ctrl+C" },
+        { command: "paste", label: () => msg("app.paste"), enabled: () => this.#model !== null && this.#tree.pasteRefusal === null,
           shortcut: "Ctrl+V" },
-        { command: "move-to", label: () => "Move To…", shortcut: null,
+        { command: "move-to", label: () => msg("app.moveToMenu"), shortcut: null,
           enabled: () => this.#model !== null && !this.#model.isReadOnly && this.#tree.selection.length > 0 },
-        { command: "delete", label: () => "Delete", enabled: () => this.#canDelete(), shortcut: "Delete" },
-        { command: "find", label: () => "Find…", enabled: has, shortcut: "Ctrl+F" },
-        { command: "preferences", label: () => "Preferences…", enabled: () => true, shortcut: null,
+        { command: "delete", label: () => msg("app.delete"), enabled: () => this.#canDelete(), shortcut: "Delete" },
+        { command: "find", label: () => msg("app.findMenu"), enabled: has, shortcut: "Ctrl+F" },
+        { command: "preferences", label: () => msg("app.preferencesMenu"), enabled: () => true, shortcut: null,
           shown: () => this.theme === null || Preferences.default.allDeclared().length > 0 },
       ]],
-      ["View", [
+      ["view", "app.view", [
         { command: "open-tree-table", enabled: has, shortcut: null, label: () => {
           const target = this.#treeTableTarget();
-          return target === null ? "Open Tree-Table" : `Open Tree-Table of ${this.#model!.presentation.labelText(target)}`;
+          return target === null ? msg("app.openTreeTable") : msg("app.openTreeTableOf", this.#model!.presentation.labelText(target));
         } },
-        { command: "close-tree-table", label: () => "Close Tree-Table", enabled: () => this.shownTreeTable !== null, shortcut: null },
+        { command: "close-tree-table", label: () => msg("app.closeTreeTable"), enabled: () => this.shownTreeTable !== null, shortcut: null },
       ]],
-      ["Diagram", [
-        { command: "open-diagram", label: () => "Open Diagram…", enabled: () => this.#diagramTarget() !== null, shortcut: null },
-        { command: "arrange-all", label: () => "Arrange All", enabled: () => this.shownDiagram !== null, shortcut: null },
-        { command: "close-diagram", label: () => "Close Diagram", enabled: () => this.shownDiagram !== null, shortcut: null },
+      ["diagram", "app.diagram", [
+        { command: "open-diagram", label: () => msg("app.openDiagramMenu"), enabled: () => this.#diagramTarget() !== null, shortcut: null },
+        { command: "arrange-all", label: () => msg("app.arrangeAll"), enabled: () => this.shownDiagram !== null, shortcut: null },
+        { command: "close-diagram", label: () => msg("app.closeDiagram"), enabled: () => this.shownDiagram !== null, shortcut: null },
       ]],
     ];
     const buttons: HTMLButtonElement[] = [];
-    menus.forEach(([title, entries], m) => {
-      const id = `vn-menu-${title.toLowerCase()}`;
-      const button = el("button", {
+    menus.forEach(([name, title, entries], m) => {
+      const id = `vn-menu-${name}`;
+      const button = this.#labels.text(el("button", {
         type: "button",
         role: "menuitem",
         "aria-haspopup": "menu",
         "aria-expanded": "false",
         "aria-controls": id,
         tabindex: m === 0 ? 0 : -1,
-      }, title);
-      const menu = el("div", { role: "menu", id, "aria-label": title, hidden: true });
+      }), title);
+      const menu = this.#labels.attribute(el("div", { role: "menu", id, hidden: true }), "aria-label", title);
       const items = entries.map((entry) => {
         const icon = entry.icon === undefined ? null : offlineIcon(entry.icon);
         const item = el("div", { role: "menuitem", tabindex: -1 },
           el("span", { class: "lead" }, ...(icon === null ? [] : [el("img", { src: icon, alt: "" })]),
             el("span", { class: "text" }, entry.label())),
-          el("span", { class: "shortcut", "aria-hidden": "true" }, entry.shortcut ?? ""));
+          el("span", { class: "shortcut", "aria-hidden": "true" }, shortcutText(entry.shortcut)));
         if (entry.shortcut !== null) {
           item.setAttribute("aria-keyshortcuts", entry.shortcut.replace("Ctrl", "Control"));
         }

@@ -113,8 +113,8 @@ class SafeDeleteTest {
 		assertFalse(m.writers(library).contains(herbert));
 		assertNull(dune.eGet(m.bookAuthor));
 		assertNull(messiah.eGet(m.bookAuthor));
-		assertEquals(List.of("Delete Frank Herbert.", "Clear the author of Dune (was Frank Herbert).",
-				"Clear the author of Dune Messiah (was Frank Herbert)."), command.getPlan().describe(this::text));
+		assertEquals(List.of("Delete Frank Herbert.", "Clear the Author of Dune (was Frank Herbert).",
+				"Clear the Author of Dune Messiah (was Frank Herbert)."), command.getPlan().describe(this::text));
 
 		domain.getCommandStack().undo();
 		assertEquals(List.of(herbert), m.writers(library));
@@ -134,8 +134,8 @@ class SafeDeleteTest {
 		assertTrue(m.writers(library).isEmpty());
 		DeletionPlan plan = command.getPlan();
 		assertEquals(List.of(herbert, dune, messiah), plan.getRoots());
-		assertEquals(List.of("Delete Frank Herbert.", "Also delete Dune, whose author is Frank Herbert.",
-				"Also delete Dune Messiah, whose author is Frank Herbert."), plan.describe(this::text));
+		assertEquals(List.of("Delete Frank Herbert.", "Also delete Dune, whose Author is Frank Herbert.",
+				"Also delete Dune Messiah, whose Author is Frank Herbert."), plan.describe(this::text));
 		domain.getCommandStack().undo();
 		assertEquals(List.of(dune, messiah), m.books(library), "restored in their places");
 		assertSame(herbert, dune.eGet(m.bookAuthor));
@@ -150,7 +150,7 @@ class SafeDeleteTest {
 		assertFalse(plan.isAllowed());
 		assertEquals(List.of(new Usage(dune, m.bookAuthor, herbert), new Usage(messiah, m.bookAuthor, herbert)),
 				plan.getVetoes());
-		assertEquals("Cannot delete Frank Herbert: the author of Dune refers to it.",
+		assertEquals("Cannot delete Frank Herbert: the Author of Dune refers to it.",
 				plan.describe(this::text).get(0));
 
 		assertTrue(delete(herbert, dune, messiah).canExecute(), "allowed once the books go too");
@@ -228,8 +228,8 @@ class SafeDeleteTest {
 		execute(command);
 		assertEquals(List.of(star), related);
 		assertNull(dune.eGet(c.sequel));
-		assertEquals(List.of("Delete Messiah.", "Delete Children.", "Clear the sequel of Dune (was Messiah).",
-				"Remove Messiah from the related of Dune.", "Remove Children from the related of Dune."),
+		assertEquals(List.of("Delete Messiah.", "Delete Children.", "Clear the Sequel of Dune (was Messiah).",
+				"Remove Messiah from the Related of Dune.", "Remove Children from the Related of Dune."),
 				command.getPlan().describe(o -> (String) ((EObject) o).eGet(c.name)));
 		List<Command> commands = ((CompoundCommand) command.getCommand()).getCommandList();
 		assertEquals(3, commands.size(), "clear the sequel, remove from related, remove from the catalog");

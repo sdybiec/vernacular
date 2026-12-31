@@ -24,6 +24,7 @@ import { ChoiceSearch } from "../choice-search.ts";
 import { el, moveIndex, objectLabel, severityText } from "./base.ts";
 import { CHOICE_STYLE, choiceField } from "./choice-field.ts";
 import { checkBox } from "./fields.ts";
+import { msg } from "../texts.ts";
 
 let nextId = 1;
 
@@ -275,10 +276,10 @@ export class Cells {
     const label = field.label;
     const reason = field.readOnlyReason;
     if (reason !== null) {
-      return `${label} can't be edited: ${reason}`;
+      return msg("cells.cantBeEdited", label, reason);
     }
     if (field.feature!.many) {
-      return `${label} has several values: edit them in the form`;
+      return msg("cells.hasSeveralValues", label);
     }
     return null;
   }
@@ -433,9 +434,9 @@ export function fit(table: HTMLElement, columns: readonly Column[]): void {
 /** What assistive technology is told for a cell that shows a check mark, nothing or a dash for yes, no or unknown; null for others. */
 function spokenMark(value: unknown, text: string): string | null {
   if (typeof value === "boolean" && text === (value ? YES : "")) {
-    return value ? "Yes" : "No";
+    return value ? msg("cells.yes") : msg("cells.no");
   }
-  return text === UNKNOWN && (value === null || value === undefined) ? "Unknown" : null;
+  return text === UNKNOWN && (value === null || value === undefined) ? msg("cells.unknown") : null;
 }
 
 /** Whether a column's cells show a check mark or nothing: its feature is one yes or no. */

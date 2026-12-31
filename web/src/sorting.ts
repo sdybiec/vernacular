@@ -17,6 +17,7 @@ import { cellText, cellValue, Column } from "./columns.ts";
 import { nodeLabel, type TreeNode } from "./navigator.ts";
 import type { Presentation } from "./presentation.ts";
 import { compareValues } from "./tree.ts";
+import { perLocale } from "./texts.ts";
 
 /** How many columns sorting looks at, from the last chosen. */
 export const SORT_DEPTH = 4;
@@ -33,7 +34,7 @@ export interface SortedCell {
   readonly text: string;
 }
 
-const collator = new Intl.Collator();
+const collator = perLocale((locale) => new Intl.Collator(locale));
 
 /** The columns that rows are sorted by, most significant first; none for the list's own order. */
 export class SortOrder {
@@ -105,7 +106,7 @@ function compareCells(a: SortedCell, b: SortedCell): number {
   if (a.value === null || b.value === null) {
     return a.value === b.value ? 0 : a.value === null ? -1 : 1;
   }
-  return haveOrder(a.value, b.value) ? compareValues(a.value, b.value) : collator.compare(a.text.trim(), b.text.trim());
+  return haveOrder(a.value, b.value) ? compareValues(a.value, b.value) : collator().compare(a.text.trim(), b.text.trim());
 }
 
 function haveOrder(a: unknown, b: unknown): boolean {

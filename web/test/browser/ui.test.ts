@@ -663,8 +663,8 @@ test("Delete on a writer with books says why it can't, and Escape closes the dia
   await austen.click();
   await austen.press("Delete");
   const refusal = page.getByRole("alertdialog", { name: "Cannot Delete" });
-  assert.deepEqual(await refusal.getByRole("listitem").allTextContents(), ["Cannot delete Austen: the author of Emma by Austen refers to it.",
-    "Cannot delete Austen: the author of Persuasion by Austen refers to it."]);
+  assert.deepEqual(await refusal.getByRole("listitem").allTextContents(), ["Cannot delete Austen: the Author of Emma by Austen refers to it.",
+    "Cannot delete Austen: the Author of Persuasion by Austen refers to it."]);
   assert.ok(await refusal.getByRole("button", { name: "OK" }).evaluate((button) =>
     (button.getRootNode() as ShadowRoot).activeElement === button), "OK has the focus");
   await page.keyboard.press("Escape");

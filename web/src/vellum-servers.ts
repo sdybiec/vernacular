@@ -31,6 +31,7 @@ import {
 } from "@humanfactor/bindery-web-vellum";
 
 import { localStorageOrNull } from "./diagram-layout.ts";
+import { msg } from "./texts.ts";
 
 /** A user's name and password for a server; null when they cancel. */
 export type VellumSignIn = (server: string) => Promise<{ readonly user: string; readonly password: string } | null>;
@@ -96,7 +97,7 @@ export class VellumServers {
       session = (async () => {
         const credentials = await this.#options.signIn(server);
         if (credentials === null) {
-          throw Object.assign(new Error(`Signing in to ${server} was canceled.`), { name: "AbortError" });
+          throw Object.assign(new Error(msg("vellum.signingInToWasCanceled", server)), { name: "AbortError" });
         }
         const client = VellumClient.open(this.baseUrl(server));
         await client.login(credentials.user, credentials.password);

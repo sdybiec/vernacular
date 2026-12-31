@@ -28,6 +28,7 @@ import type { DiagramDefinition, DiagramEdge, EdgeDefinition, NodeDefinition } f
 import { LabelTemplate } from "./label.ts";
 import { parseText } from "./layouts.ts";
 import type { Presentation } from "./presentation.ts";
+import { msg } from "./texts.ts";
 
 /** A palette tool that creates objects of a node. */
 export interface CreationTool {
@@ -63,8 +64,8 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const owner = presentation.nameOf(reference.eContainingClass!);
     const repeated = nodes.filter((other) => other.objectClass === eClass).length > 1;
     return {
-      label: node.toolLabel ?? (repeated ? `${name} in ${owner}` : name),
-      description: `New ${name} in ${owner}: ${presentation.nameOf(reference)}`,
+      label: node.toolLabel ?? (repeated ? msg("diagramEditing.in", name, owner) : name),
+      description: msg("diagramEditing.newIn", name, owner, presentation.nameOf(reference)),
       image: node.toolImage ?? presentation.classImage(eClass),
       node,
     };
@@ -75,8 +76,8 @@ export function paletteOf(diagram: DiagramDefinition, presentation: Presentation
     const reference = presentation.nameOf(edge.reference);
     const repeated = edges.filter((other) => presentation.nameOf(other.reference) === reference).length > 1;
     return {
-      label: edge.toolLabel ?? (repeated ? `${source} ${reference}` : reference),
-      description: `Line from ${source}: ${reference}`,
+      label: edge.toolLabel ?? (repeated ? msg("diagramEditing.lineOf", source, reference) : reference),
+      description: msg("diagramEditing.lineFrom", source, reference),
       image: edge.toolImage,
       edge,
     };
@@ -127,7 +128,7 @@ export function reconnectSource(domain: EditingDomain, edge: DiagramEdge, newSou
     connecting?.dispose();
     return null;
   }
-  return new CompoundCommand([disconnecting, connecting], "Reconnect");
+  return new CompoundCommand([disconnecting, connecting], msg("diagramEditing.reconnect"));
 }
 
 /** Moves a line's end to another object, keeping its place among the source's values. */
@@ -152,7 +153,7 @@ export function removeLines(domain: EditingDomain, edges: readonly DiagramEdge[]
     commands.forEach((command) => command?.dispose());
     return null;
   }
-  return new CompoundCommand(commands as Command[], edges.length === 1 ? "Remove Line" : "Remove Lines");
+  return new CompoundCommand(commands as Command[], edges.length === 1 ? msg("diagramEditing.removeLine") : msg("diagramEditing.removeLines"));
 }
 
 /**

@@ -21,6 +21,7 @@ import type { EObject } from "@emf-sapwood/core";
 import { ConflictChoices, decideKeys, type KeyConflictChoices, type KeyConflictRow, type KeyValueRow } from "../offline.ts";
 import type { KeyResolution, Resolution, VernacularDocument } from "../document.ts";
 import { BASE_STYLE, el } from "./base.ts";
+import { msg, type TextKey } from "../texts.ts";
 
 const STYLE = `
 :host { display: contents; }
@@ -42,8 +43,8 @@ tr.note td { padding-left: 28px; font-size: 0.9em; color: var(--_muted); }
 button, select { font: inherit; }
 `;
 
-const KEEP: readonly (readonly [KeyResolution, string])[] = [["KEEP_ALL", "All"], ["KEEP_MINE", "Mine"], ["KEEP_THEIRS", "Theirs"],
-  ["COMBINE", "Combine"]];
+const KEEP: readonly (readonly [KeyResolution, TextKey])[] = [["KEEP_ALL", "conflicts.all"], ["KEEP_MINE", "conflicts.mine"],
+  ["KEEP_THEIRS", "conflicts.theirs"], ["COMBINE", "conflicts.combine"]];
 
 /** A row below a duplicate: what differs, mine and theirs, and what to do about it. */
 function differenceRow({ name, mine, theirs }: { name: string; mine: string; theirs: string }, choice: HTMLElement | string): HTMLElement {
@@ -91,17 +92,18 @@ export class ConflictsElement extends HTMLElement {
   /** Lets the user fill in `choices`; false if they cancel. */
   #askKeys(model: VernacularDocument, choices: KeyConflictChoices): Promise<boolean> {
     return new Promise((resolve) => {
-      const table = el("table", { "aria-label": "Objects with the same key" },
-        el("thead", {}, el("tr", {}, ...["Key", "In", "Mine", "Theirs", "Keep"].map((each) => el("th", { scope: "col" }, each)))));
-      const ok = el("button", { type: "button", disabled: true }, "Resolve");
+      const table = el("table", { "aria-label": msg("conflicts.objectsWithTheSameKey") },
+        el("thead", {}, el("tr", {}, ...[msg("conflicts.key"), msg("conflicts.in"), msg("conflicts.mine"), msg("conflicts.theirs"),
+          msg("conflicts.keep")].map((each) => el("th", { scope: "col" }, each)))));
+      const ok = el("button", { type: "button", disabled: true }, msg("conflicts.resolve"));
       const enable = () => {
         ok.disabled = !choices.canResolve;
       };
       const selects = choices.rows.map((row, i) => {
-        const select = el("select", { "aria-label": `Keep for ${row.key}`, "aria-describedby": `vn-key-note-${i}` },
-          el("option", { value: "" }, "Undecided"),
+        const select = el("select", { "aria-label": msg("conflicts.keepFor", row.key), "aria-describedby": `vn-key-note-${i}` },
+          el("option", { value: "" }, msg("conflicts.undecided")),
           ...KEEP.map(([resolution, text]) =>
-            el("option", { value: resolution, disabled: !choices.canChoose(row, resolution) }, text)));
+            el("option", { value: resolution, disabled: !choices.canChoose(row, resolution) }, msg(text))));
         select.addEventListener("change", () => {
           choices.choose(row, select.value === "" ? null : select.value as KeyResolution);
           showDifferences();
@@ -122,11 +124,10 @@ export class ConflictsElement extends HTMLElement {
         table.append(body);
         return select;
       });
-      const cancel = el("button", { type: "button" }, "Cancel");
+      const cancel = el("button", { type: "button" }, msg("conflicts.cancel"));
       const dialog = el("dialog", { "aria-labelledby": "vn-keys-title", "aria-describedby": "vn-keys-message" },
-        el("h2", { id: "vn-keys-title" }, "Duplicate Keys"),
-        el("p", { id: "vn-keys-message" }, `Some objects in ${model.displayName} have the same key. Choose which to keep, `
-          + "or combine them, then commit again. Or cancel, and give one of them another key."),
+        el("h2", { id: "vn-keys-title" }, msg("conflicts.duplicateKeys")),
+        el("p", { id: "vn-keys-message" }, msg("conflicts.keysMessage", model.displayName)),
         el("div", { class: "list" }, table),
         el("div", { class: "buttons" }, el("span", { class: "spacer" }), ok, cancel));
       const finish = (result: boolean) => {
@@ -149,12 +150,12 @@ export class ConflictsElement extends HTMLElement {
   /** A value in which objects to combine differ, with whose to take. */
   #valueRow(choices: KeyConflictChoices, row: KeyConflictRow, value: KeyValueRow, changed: () => void): HTMLElement {
     if (value.readOnly) {
-      return differenceRow(value, "Can't be changed");
+      return differenceRow(value, msg("conflicts.cantBeChanged"));
     }
     const sources = choices.sources(row);
     const taken = choices.taken(value);
-    const select = el("select", { "aria-label": `Take ${value.name} for ${row.key}` },
-      el("option", { value: "" }, "Undecided"),
+    const select = el("select", { "aria-label": msg("conflicts.takeFor", value.name, row.key) },
+      el("option", { value: "" }, msg("conflicts.undecided")),
       ...sources.map((source, i) =>
         el("option", { value: String(i), disabled: !choices.canTake(value, source) }, choices.whose(row, source))));
     select.value = taken === null ? "" : String(sources.indexOf(taken));
@@ -173,16 +174,16 @@ export class ConflictsElement extends HTMLElement {
           select.value = choices.choice(element) ?? "KEEP_MINE";
         }
       };
-      const table = el("table", { "aria-label": "Changes in conflict" },
+      const table = el("table", { "aria-label": msg("conflicts.changesInConflict") },
         el("thead", {}, el("tr", {},
-          el("th", { scope: "col" }, "Object"),
-          el("th", { scope: "col" }, "Mine"),
-          el("th", { scope: "col" }, "Theirs"),
-          el("th", { scope: "col" }, "Keep"))));
+          el("th", { scope: "col" }, msg("conflicts.object")),
+          el("th", { scope: "col" }, msg("conflicts.mine")),
+          el("th", { scope: "col" }, msg("conflicts.theirs")),
+          el("th", { scope: "col" }, msg("conflicts.keep")))));
       choices.rows.forEach((row, i) => {
-        const select = el("select", { "aria-label": `Keep for ${row.label}`, disabled: row.deleted },
-          el("option", { value: "KEEP_MINE" }, "Mine"),
-          el("option", { value: "KEEP_THEIRS" }, "Theirs"));
+        const select = el("select", { "aria-label": msg("conflicts.keepFor", row.label), disabled: row.deleted },
+          el("option", { value: "KEEP_MINE" }, msg("conflicts.mine")),
+          el("option", { value: "KEEP_THEIRS" }, msg("conflicts.theirs")));
         select.addEventListener("change", () => {
           try {
             choices.choose(row.element, select.value as Resolution);
@@ -196,7 +197,7 @@ export class ConflictsElement extends HTMLElement {
           el("tr", {},
             el("th", { scope: "row", id: `vn-conflict-${i}` }, row.label),
             el("td"),
-            el("td", {}, row.deleted ? el("span", { class: "deleted" }, "(deleted)") : ""),
+            el("td", {}, row.deleted ? el("span", { class: "deleted" }, msg("conflicts.deleted")) : ""),
             el("td", {}, select)));
         for (const feature of row.features) {
           body.append(el("tr", { class: "feature" },
@@ -208,13 +209,15 @@ export class ConflictsElement extends HTMLElement {
         table.append(body);
       });
       const message = el("p", { id: "vn-conflicts-message" },
-        `${model.mergingBranch === null ? "Changes another user committed conflict with yours" : `Changes on ${model.mergingBranch} conflict with those on ${model.branch}`} in ${model.displayName}. Choose what to keep for each, then commit${model.mergingBranch === null ? " again" : ""}.`);
-      const allMine = el("button", { type: "button" }, "Keep All Mine");
-      const allTheirs = el("button", { type: "button" }, "Keep All Theirs");
-      const ok = el("button", { type: "button" }, "Resolve");
-      const cancel = el("button", { type: "button" }, "Cancel");
+        model.mergingBranch === null
+          ? msg("conflicts.message", model.displayName)
+          : msg("conflicts.messageOnMerge", model.mergingBranch, model.branch, model.displayName));
+      const allMine = el("button", { type: "button" }, msg("conflicts.keepAllMine"));
+      const allTheirs = el("button", { type: "button" }, msg("conflicts.keepAllTheirs"));
+      const ok = el("button", { type: "button" }, msg("conflicts.resolve"));
+      const cancel = el("button", { type: "button" }, msg("conflicts.cancel"));
       const dialog = el("dialog", { "aria-labelledby": "vn-conflicts-title", "aria-describedby": "vn-conflicts-message" },
-        el("h2", { id: "vn-conflicts-title" }, "Conflicts"),
+        el("h2", { id: "vn-conflicts-title" }, msg("conflicts.conflicts")),
         message,
         el("div", { class: "list" }, table),
         el("div", { class: "buttons" }, allMine, allTheirs, el("span", { class: "spacer" }), ok, cancel));

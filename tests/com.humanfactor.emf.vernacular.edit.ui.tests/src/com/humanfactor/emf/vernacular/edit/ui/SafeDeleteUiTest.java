@@ -185,7 +185,7 @@ class SafeDeleteUiTest {
 		dialog.setBlockOnOpen(false);
 		dialog.open();
 		try {
-			assertEquals(List.of("Delete Frank Herbert.", "Clear the author of Dune (was Frank Herbert)."),
+			assertEquals(List.of("Delete Frank Herbert.", "Clear the Author of Dune (was Frank Herbert)."),
 					Arrays.asList(dialog.getEffectList().getItems()));
 			assertEquals("Deleting Frank Herbert also changes other objects. This can be undone.",
 					dialog.getMessage());
@@ -206,7 +206,7 @@ class SafeDeleteUiTest {
 		try {
 			assertEquals("Cannot Delete", dialog.getShell().getText());
 			assertEquals("Frank Herbert cannot be deleted while other objects refer to it:", dialog.getMessage());
-			assertEquals("Cannot delete Frank Herbert: the author of Dune refers to it.",
+			assertEquals("Cannot delete Frank Herbert: the Author of Dune refers to it.",
 					dialog.getEffectList().getItem(0));
 			assertEquals(List.of("OK"), buttons(dialog.getShell()));
 		} finally {

@@ -24,6 +24,7 @@ import { OperationCommand } from "./operations.ts";
 import { Presentation } from "./presentation.ts";
 import { parseSetValuesList, type SetValuesAction } from "./set-values.ts";
 import { nearest, type CopyPolicy, type DropPolicy, type PastePolicy } from "./policies.ts";
+import { msg } from "./texts.ts";
 
 /** How many objects an action takes: exactly one, more than one, or any number but none. */
 export type Selection = "one" | "several" | "any";
@@ -106,8 +107,8 @@ export class ObjectAction {
     );
     const condition = declared.condition;
     if (condition !== null) {
-      const reason = `Only when ${condition.source}`;
-      action = action.enabledWhen((objects) => (objects.every((object) => condition.test(object)) ? null : reason));
+      action = action.enabledWhen((objects) =>
+        objects.every((object) => condition.test(object)) ? null : msg("actions.onlyWhen", condition.source));
     }
     return declared.image ? action.withImage(declared.image) : action;
   }
@@ -227,7 +228,7 @@ export class ObjectAction {
   whyDisabled(objects: readonly EObject[]): string | null {
     const { perform, forOne, forSeveral, disabledReason } = this.#parts;
     if (perform === null && forOne === null && (forSeveral === null || objects.length === 1)) {
-      return "Nothing to do";
+      return msg("actions.nothingToDo");
     }
     return disabledReason === null ? null : disabledReason(objects);
   }
@@ -253,7 +254,8 @@ export class ObjectAction {
     if (objects.length > 1) {
       const eClass = objects[0].eClass();
       const same = objects.every((object) => object.eClass() === eClass);
-      return `${this.label} ${objects.length} ${same ? presentation.pluralOf(eClass) : "Objects"}`;
+      return same ? msg("actions.several", this.label, objects.length, presentation.pluralOf(eClass))
+        : msg("actions.objects", this.label, objects.length);
     }
     const object = objects[0];
     return LabelTemplate.compile(template, object.eClass()).render(object, (value) => presentation.text(value));

@@ -40,6 +40,7 @@ import { isEObject } from "./path.ts";
 import { humanize } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
 import { Slices } from "./slices.ts";
+import { locale, msg, type TextKey } from "./texts.ts";
 
 /** The source of validation annotations, on features and classes. */
 export const VALIDATION_SOURCE = "http://www.humanfactor.com/vernacular/validation";
@@ -106,7 +107,7 @@ export const Rule = {
 /** An argument as MessageFormat writes it: a number for the user's locale, anything else as a string. */
 function formatArgument(value: unknown): string {
   return typeof value === "number" || typeof value === "bigint"
-    ? new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(value)
+    ? new Intl.NumberFormat(locale(), { maximumFractionDigits: 3 }).format(value)
     : String(value);
 }
 
@@ -145,6 +146,11 @@ export function formatMessage(pattern: string, ...args: unknown[]): string {
   return out;
 }
 
+/** A rule's own message, if it has one, else the catalog's, which is read only now, since the language may have changed. */
+function ruleMessage(own: string | null, key: TextKey, ...args: unknown[]): string {
+  return own !== null ? formatMessage(own, ...args) : msg(key, ...args.map((arg) => arg === null ? "" : formatArgument(arg)));
+}
+
 function values(object: EObject, feature: EStructuralFeature): unknown[] {
   const value = knownValue(object, feature);
   if (feature.many) {
@@ -179,18 +185,17 @@ function rangeFixes(object: EObject, attribute: EAttribute, bound: number, repor
   }
   // An int's reading of 0.5, say, isn't the bound.
   return value === null || value === undefined || Number(value) !== bound ? []
-    : [Fix.set(`Set ${reporter.label(attribute)} to ${plain(bound)}`, object, attribute, value)];
+    : [Fix.set(msg("validation.setTo", reporter.label(attribute), plain(bound)), object, attribute, value)];
 }
 
 /** Rules for common checks, with the desktop's default messages. */
 export const Rules = {
   notBlank(id: string, attribute: EAttribute, severity: Severity = "error", message: string | null = null): Rule {
     requireSingle(attribute);
-    const pattern = message ?? "{0} must not be blank.";
     return Rule.of(id, "Completeness", `Requires ${attribute.name} to have a value.`, (object, reporter) => {
       const value = knownValue(object, attribute);
       if (value === null || value === undefined || String(value).trim() === "") {
-        reporter.report(severity, formatMessage(pattern, reporter.label(attribute)), attribute);
+        reporter.report(severity, ruleMessage(message, "rules.notBlank", reporter.label(attribute)), attribute);
       }
     });
   },
@@ -199,11 +204,10 @@ export const Rules = {
     message: string | null = null): Rule {
     const source = typeof regex === "string" ? regex : regex.source;
     const whole = new RegExp(`^(?:${source})$`, typeof regex === "string" ? "u" : regex.flags);
-    const pattern = message ?? "{0} ''{1}'' is not in the expected format.";
     return Rule.of(id, "Format", `Requires ${attribute.name} to match ${source}.`, (object, reporter) => {
       for (const value of values(object, attribute)) {
         if (!whole.test(String(value))) {
-          reporter.report(severity, formatMessage(pattern, reporter.label(attribute), value), attribute);
+          reporter.report(severity, ruleMessage(message, "rules.pattern", reporter.label(attribute), value), attribute);
         }
       }
     });
@@ -217,11 +221,7 @@ export const Rules = {
     if (min !== null && max !== null && min > max) {
       throw new Error(`min ${min} is greater than max ${max}`);
     }
-    const pattern = message ?? (min === null
-      ? "{0} must be at most {3}; it is {1}."
-      : max === null
-      ? "{0} must be at least {2}; it is {1}."
-      : "{0} must be between {2} and {3}; it is {1}.");
+    const text = min === null ? "rules.atMost" : max === null ? "rules.atLeast" : "rules.between";
     return Rule.of(id, "Range", `Requires ${attribute.name} to be within range.`, (object, reporter) => {
       for (const value of values(object, attribute)) {
         const number = typeof value === "bigint" ? Number(value) : typeof value === "number" ? value : Number(value);
@@ -230,7 +230,7 @@ export const Rules = {
         }
         const bound = min !== null && number < min ? min : max !== null && number > max ? max : null;
         if (bound !== null) {
-          reporter.report(severity, formatMessage(pattern, reporter.label(attribute), value, min, max), attribute,
+          reporter.report(severity, ruleMessage(message, text, reporter.label(attribute), value, min, max), attribute,
             rangeFixes(object, attribute, bound, reporter));
         }
       }
@@ -245,7 +245,6 @@ export const Rules = {
     const keyOf = typeof key === "function"
       ? key
       : (element: EObject) => (element.eClass().eAllStructuralFeatures.includes(key) ? knownValue(element, key) : null);
-    const pattern = message ?? "{0}: ''{1}'' is used {2} times; it must be unique.";
     const rule = Rule.of(id, "Uniqueness", `Requires ${reference.name} to have unique keys.`, (object, reporter) => {
       const counts = new Map<unknown, number>();
       for (const value of values(object, reference)) {
@@ -258,7 +257,7 @@ export const Rules = {
       }
       counts.forEach((count, k) => {
         if (count > 1) {
-          reporter.report(severity, formatMessage(pattern, reporter.label(reference), k, count), reference);
+          reporter.report(severity, ruleMessage(message, "rules.unique", reporter.label(reference), k, count), reference);
         }
       });
     });

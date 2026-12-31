@@ -177,7 +177,7 @@ test("Delete in Librarian refuses a writer with books, and deletes a book as one
   await page.getByRole("menu", { name: "Actions" }).getByRole("menuitem", { name: "Delete" }).click();
   const refusal = page.getByRole("alertdialog", { name: "Cannot Delete" });
   await refusal.waitFor();
-  assert.match(await refusal.textContent() ?? "", /cannot be deleted while other objects refer to (it|them):.*the author of Emma/s);
+  assert.match(await refusal.textContent() ?? "", /cannot be deleted while other objects refer to (it|them):.*the Author of Emma/s);
   await refusal.getByRole("button", { name: "OK" }).click();
   await refusal.waitFor({ state: "detached" });
   assert.ok(await austen.isVisible(), "the writer stays");

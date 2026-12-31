@@ -21,6 +21,7 @@ import type { Field, FormPage, ObjectForm } from "../layouts.ts";
 import { el, moveIndex, VernacularElement } from "./base.ts";
 import { FIELD_STYLE, fieldRow, pagePanel } from "./fields.ts";
 import { VALUES_STYLE } from "./values.ts";
+import { msg } from "../texts.ts";
 
 let nextId = 1;
 
@@ -81,7 +82,7 @@ ${VALUES_STYLE}`;
     const object = this.#object;
     if (model === null || object === null || object.eResource() === null) {
       this.#form = null;
-      this.replace(el("div", { class: "empty" }, "Nothing selected"));
+      this.replace(el("div", { class: "empty" }, msg("form.nothingSelected")));
       return;
     }
     if (this.#form === null || this.#form.object !== object) {
@@ -90,7 +91,7 @@ ${VALUES_STYLE}`;
     const form = this.#form;
     const pages = form.shownPages;
     if (pages.length === 0) {
-      this.replace(el("div", { class: "empty" }, "Nothing to fill in"));
+      this.replace(el("div", { class: "empty" }, msg("form.nothingToFillIn")));
       return;
     }
     const focusedId = (this.root.activeElement as HTMLElement | null)?.id ?? null;
@@ -103,7 +104,7 @@ ${VALUES_STYLE}`;
     const nodes: ChildNode[] = [el("h2", {}, model.presentation.labelText(object))];
     const panelId = `${this.#id}-panel`;
     if (pages.length > 1) {
-      const tabs = el("div", { role: "tablist", "aria-label": "Pages" });
+      const tabs = el("div", { role: "tablist", "aria-label": msg("form.pages") });
       pages.forEach((page, i) => {
         const tab = el("button", {
           role: "tab",

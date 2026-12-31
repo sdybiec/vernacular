@@ -10,8 +10,9 @@
 import { EEnumLiteral, type EClass, type EObject } from "@emf-sapwood/core";
 import { Condition } from "./condition.ts";
 import { ModelPath } from "./path.ts";
+import { perLocale } from "./texts.ts";
 
-const collator = new Intl.Collator(undefined, { sensitivity: "accent" });
+const collator = perLocale((locale) => new Intl.Collator(locale, { sensitivity: "accent" }));
 
 /** An order for the values of a many-valued reference: `label`, or a path, either followed by `descending`. */
 export class TreeOrder {
@@ -113,7 +114,7 @@ export function compareValues(a: unknown, b: unknown): number {
     return a === null || a === undefined ? (b === null || b === undefined ? 0 : 1) : -1;
   }
   if (typeof a === "string" && typeof b === "string") {
-    return collator.compare(a, b);
+    return collator().compare(a, b);
   }
   if (a instanceof EEnumLiteral && b instanceof EEnumLiteral) {
     return a.value - b.value;
@@ -131,7 +132,7 @@ export function compareValues(a: unknown, b: unknown): number {
   if (typeof compareTo === "function" && Object.getPrototypeOf(a) === Object.getPrototypeOf(b)) {
     return compareTo.call(a, b);
   }
-  return collator.compare(String(a), String(b));
+  return collator().compare(String(a), String(b));
 }
 
 /** A filter the user turns on or off in the navigator, hiding the objects of a class its condition holds for. */

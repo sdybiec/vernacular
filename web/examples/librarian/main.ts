@@ -23,6 +23,7 @@ import {
   setDefaultLayoutEngine,
   setOfflineIcons,
   translationsBeside,
+  useLanguage,
   Validator,
 } from "../../src/index.ts";
 import { AppElement } from "../../src/ui/index.ts";
@@ -112,6 +113,8 @@ async function exists(name: string): Promise<boolean> {
 
 /** Starts Librarian in the page: opens the library in the private file system, or makes and saves the sample. */
 export async function start(): Promise<AppElement> {
+  // Waited for, so nothing shows in English first.
+  await useLanguage();
   const ePackage = await loadLibrarian();
   // Installed before any object is made or read, so writers count their books.
   const behavior = librarianBehavior(ePackage);

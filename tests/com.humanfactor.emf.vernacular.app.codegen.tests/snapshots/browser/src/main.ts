@@ -16,6 +16,7 @@ import {
   setDefaultLayoutEngine,
   setOfflineIcons,
   translationsBeside,
+  useLanguage,
   Validator,
 } from "@humanfactor/vernacular-web";
 import { AppElement } from "@humanfactor/vernacular-web/ui";
@@ -99,6 +100,8 @@ async function exists(name: string): Promise<boolean> {
 
 /** Starts the application in the page: opens its document in the private file system, or makes and saves a new one. */
 export async function start(): Promise<AppElement> {
+  // Waited for, so nothing shows in English first.
+  await useLanguage();
   const packages = await loadModel();
   const root = rootClass(packages);
   const custom = customizations(packages);

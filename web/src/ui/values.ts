@@ -29,6 +29,7 @@ import { createFeatureMapEntry, isFeatureMapEntry, type EStructuralFeature } fro
 import { sameValue } from "../feature-maps.ts";
 import type { Field } from "../layouts.ts";
 import { el } from "./base.ts";
+import { msg } from "../texts.ts";
 
 export const VALUES_STYLE = `
 dialog.values { min-width: 34em; }
@@ -77,30 +78,30 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
 
   return new Promise((resolve) => {
     const heading = el("h2", { id: `${id}-title` },
-      `${field.label} of ${presentation.labelText(field.form.object)}`);
+      msg("values.of", field.label, presentation.labelText(field.form.object)));
 
     // The left: choices with a filter, or a typed value.
-    const filter = el("input", { id: `${id}-filter`, type: "search", placeholder: "Type to filter",
-      "aria-label": "Filter choices" });
-    const choiceList = el("select", { id: `${id}-choices`, multiple: "", "aria-label": "Choices" });
+    const filter = el("input", { id: `${id}-filter`, type: "search", placeholder: msg("values.typeToFilter"),
+      "aria-label": msg("values.filterChoices") });
+    const choiceList = el("select", { id: `${id}-choices`, multiple: "", "aria-label": msg("values.choices") });
     const typed = el("input", { id: `${id}-value`, type: field.isDay ? "date" : "text", "aria-describedby": `${id}-problem` });
     const problem = el("div", { id: `${id}-problem`, class: "problem", role: "status" });
     const left = offered !== null
-      ? el("div", { class: "column" }, el("label", { for: `${id}-choices` }, "Choices:"), filter, choiceList)
-      : el("div", { class: "column" }, el("label", { for: `${id}-value` }, "Value:"), typed, problem);
+      ? el("div", { class: "column" }, el("label", { for: `${id}-choices` }, msg("values.choicesLabel")), filter, choiceList)
+      : el("div", { class: "column" }, el("label", { for: `${id}-value` }, msg("values.value")), typed, problem);
 
     // The right: the values, in order.
     const valueList = el("select", { id: `${id}-list`, multiple: "", "aria-label": field.label });
     const right = el("div", { class: "column" }, el("label", { for: `${id}-list` }, `${field.label}:`), valueList);
 
-    const add = el("button", { type: "button" }, "Add \u203a");
-    const remove = el("button", { type: "button" }, "\u2039 Remove");
-    const up = el("button", { type: "button" }, "Up");
-    const down = el("button", { type: "button" }, "Down");
+    const add = el("button", { type: "button" }, msg("values.add"));
+    const remove = el("button", { type: "button" }, msg("values.remove"));
+    const up = el("button", { type: "button" }, msg("values.up"));
+    const down = el("button", { type: "button" }, msg("values.down"));
     const moves = el("div", { class: "moves" }, add, remove, up, down);
 
-    const ok = el("button", { type: "button" }, "OK");
-    const cancel = el("button", { type: "button" }, "Cancel");
+    const ok = el("button", { type: "button" }, msg("values.ok"));
+    const cancel = el("button", { type: "button" }, msg("values.cancel"));
     const bounds = el("p", { id: `${id}-bounds`, class: "bounds" });
     const dialog = el("dialog", { class: "values", role: "dialog", "aria-labelledby": `${id}-title`,
       "aria-describedby": `${id}-bounds` },
@@ -143,7 +144,7 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       try {
         const value = field.parseValue(text);
         if (unique && values.some((each) => each === value || (field.isDay && Number(each) === Number(value)))) {
-          problem.textContent = `${field.label} already has ${field.textOf(value)}.`;
+          problem.textContent = msg("values.alreadyHas", field.label, field.textOf(value));
         } else {
           parsed = { value };
         }
@@ -162,16 +163,10 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
       down.disabled = chosen.length === 0 || chosen.includes(values.length - 1);
       const short = [...(lists?.keys() ?? [])].filter((list) => countOf(list, values) < list.lowerBound);
       ok.disabled = values.length < lower || short.length > 0;
-      const limits: string[] = [];
-      if (lower > 0) {
-        limits.push(`at least ${lower}`);
-      }
-      if (upper > 0) {
-        limits.push(`at most ${upper}`);
-      }
       bounds.textContent = [
-        ...(limits.length === 0 ? [] : [`${field.label} takes ${limits.join(" and ")} values.`]),
-        ...short.map((list) => `${presentation.nameOf(list)} needs at least ${list.lowerBound} ${list.lowerBound === 1 ? "value" : "values"}.`),
+        ...limitText(field.label, lower, upper),
+        ...short.map((list) => list.lowerBound === 1 ? msg("values.needsOne", presentation.nameOf(list))
+          : msg("values.needsSeveral", presentation.nameOf(list), list.lowerBound)),
       ].join(" ");
     };
 
@@ -314,6 +309,17 @@ export function editValues(host: ParentNode, field: Field): Promise<boolean> {
   });
 }
 
+/** How many values a field takes, in a sentence; none if it takes any number. */
+function limitText(label: string, lower: number, upper: number): string[] {
+  if (lower > 0 && upper > 0) {
+    return [msg("values.takesBetween", label, lower, upper)];
+  }
+  if (lower > 0) {
+    return [lower === 1 ? msg("values.takesAtLeastOne", label) : msg("values.takesAtLeast", label, lower)];
+  }
+  return upper <= 0 ? [] : [upper === 1 ? msg("values.takesAtMostOne", label) : msg("values.takesAtMost", label, upper)];
+}
+
 /** Asks which of several lists a value goes in; resolves null if the user cancels. */
 function askForList(
   host: ParentNode,
@@ -323,7 +329,7 @@ function askForList(
   const id = `vn-values-${nextId++}`;
   return new Promise((resolve) => {
     const dialog = el("dialog", { class: "which-list", role: "dialog", "aria-labelledby": `${id}-title` },
-      el("p", { id: `${id}-title` }, `Which list does ${value} go in?`));
+      el("p", { id: `${id}-title` }, msg("values.whichList", value)));
     const finish = (list: EStructuralFeature | null) => {
       dialog.close();
       dialog.remove();
@@ -334,7 +340,7 @@ function askForList(
       made.addEventListener("click", () => finish(list));
       return made;
     };
-    dialog.append(el("div", { class: "buttons" }, ...lists.map(([list, name]) => button(name, list)), button("Cancel", null)));
+    dialog.append(el("div", { class: "buttons" }, ...lists.map(([list, name]) => button(name, list)), button(msg("values.cancel"), null)));
     dialog.addEventListener("cancel", (event) => {
       event.preventDefault();
       event.stopPropagation(); // the values dialog around it stays open

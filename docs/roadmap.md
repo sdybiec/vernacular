@@ -708,7 +708,7 @@ Goal: everything an application's users see can be translated, with German as th
 | | |
 |---|---|
 | ✅ | The desktop's text in properties files, and the made-up language that finds what was missed |
-| ⬜ | The browser's text in catalogs, with the same check |
+| ✅ | The browser's text in catalogs, with the same check |
 | ⬜ | Rule messages as keys |
 | ⬜ | German for Vernacular and Librarian, compared in the agreement report, and the documentation |
 
