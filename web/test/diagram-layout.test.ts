@@ -127,6 +127,20 @@ test("positions are kept by diagram, root and object, and read back", async () =
   assert.equal(storage.items.size, 0, "nothing is left in storage once every position is forgotten");
 });
 
+test("each branch has positions of its own, and the first takes over those from before Share", async () => {
+  const { root, ann, diagram } = await shelf();
+  const storage = new MemoryStorage();
+  const at = (branch: string | null) => DiagramPositions.of("vellum://s/p/m", storage, branch);
+  at(null).put(diagram, root, ann, { x: 10, y: 21 });
+  assert.deepEqual(at("trunk").get(diagram, root, ann), { x: 10, y: 21 });
+  assert.equal(at("draft").get(diagram, root, ann), null);
+  at("draft").put(diagram, root, ann, { x: 5, y: 6 });
+  assert.deepEqual(at("trunk").get(diagram, root, ann), { x: 10, y: 21 });
+  at("trunk").clear(diagram, root);
+  assert.equal(at("trunk").get(diagram, root, ann), null, "Arrange All doesn't bring the old ones back");
+  assert.deepEqual(at("draft").get(diagram, root, ann), { x: 5, y: 6 });
+});
+
 test("damaged positions are ignored", async () => {
   const { root, ann, diagram } = await shelf();
   const storage = new MemoryStorage();

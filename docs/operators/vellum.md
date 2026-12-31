@@ -74,12 +74,13 @@ Preferences changes or clears it, from the next visit. With a server, File offer
 library in the browser, Save On Server…, which shares a copy as a new project, and then Commit…, Update,
 Sync… and Resolve Conflicts…. When two people add a book with the same ISBN, the second is asked which to keep, or to
 combine them. A library on the server also has a History tab (File > History): its commits
-with their users and comments, past versions opened read-only, and Compare with Now.
+with their users and comments, past versions opened read-only, and Compare with Now. File also offers
+Switch Branch…, New Branch… and Merge Branch… for it.
 
 ### Branches
 
-There is nothing to set up. Anyone who may commit to a project can make branches of it, and a desktop application offers New, Switch and
-Merge Branch in its File menu. An upgrade changes one branch at a time: run `migrate` for each. Until a
+There is nothing to set up. Anyone who may commit to a project can make branches of it, and applications offer New, Switch and
+Merge Branch in their File menus, on the desktop and in the browser. An upgrade changes one branch at a time: run `migrate` for each. Until a
 branch is migrated, an application at the new version says why it can't switch to it (EDOC-202), and branches at
 different versions can't be merged (EDOC-301).
 

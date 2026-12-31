@@ -281,6 +281,16 @@ which):
   as text, or `""` when none was recorded: Vellum's browser client sends no time with its commits, and servers up to
   1.3.0 don't record their own, so on those only commits made from the desktop show one.
 
+- **Branches.** With the engine's `branchCopies`, which `VellumServers` gives, a shared document has branches, beginning
+  with `trunk`, which it opens on. `branch` is the one it is on, and `branches.getBranches()` lists them. Each has a
+  local copy of its own. `switchBranch(name)` saves and shows another's: uncommitted changes stay on the branch that is
+  left (`isCommitNeeded()` says whether there are any), and one the document has been on needs no server. The document
+  then has another root, so listeners hear `root` (also after Save As to another project) and objects of the old one mean
+  nothing to it; Vernacular's elements show the new one by themselves. `createBranch(name, commit)` makes a branch from the version the
+  local copy has, or from a past commit, and stays where it is. `mergeBranch(name)` brings in what the other branch did, as changes to commit;
+  conflicts and duplicate keys are resolved as after an Update, and `mergingBranch` says whose conflicts they are. Commit
+  a merge even if it changed nothing, so that the next one brings only what is newer.
+
 In `<vn-app>`, set `offline` to offer File > Checkout… and Save On Server… (a copy of a file's document, shared as a
 new project, through `VernacularDocument.saveOn`), and `serverAddress` to start their addresses with the app's
 server; `signIn(server)` asks for a user and password, for `VellumServers`' `signIn`; Share, Commit…, Update, Sync… and Resolve Conflicts… show for
@@ -289,7 +299,10 @@ and a newer version on the server shows as "(out of date)" in the title. A docum
 tab beside Problems and Find (File > History) with the commits of the selected object, or of the whole model. Open (or a
 double click) shows the model as the commit left it in a read-only tab of its own, with its own navigator, table, form,
 diagrams and bottom tabs; while it is shown, the Edit and Diagram menus act on it, and the File menu still on the
-document. Compare with Now lists what has changed since, and choosing an object there selects it. Bindery's icons and overlays show once the
+document. Compare with Now lists what has changed since, and choosing an object there selects it. A document with branches has its
+branch in the title and in the History tab's, which also says which commits merged another; File > Switch Branch…, New Branch… and Merge Branch…
+work on them, and New Branch from This Commit… starts one at the commit chosen. Switching closes the tabs that show
+objects of the branch that is left. Bindery's icons and overlays show once the
 app says where it serves them:
 
 ```ts
@@ -303,7 +316,7 @@ Labels then carry Bindery's overlays: new and changed objects at the top left, c
 date on the root (`stateDecorations`, `decorationsOf`).
 
 `VellumServers` builds those functions on real servers with `@emf-vellum/client`: it signs in once per server, runs
-Vellum's merge engine in a Web Worker per project, keeping the local copy in IndexedDB, and listens for the server's
+Vellum's merge engine in a Web Worker per branch in use, keeping the local copy in IndexedDB, and listens for the server's
 version events. The page serves the worker (a bundle of `@humanfactor/vernacular-web/vellum-worker`) and the three
 engine bundles `@emf-vellum/engine` carries (`bundles/`), in load order:
 

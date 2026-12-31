@@ -59,6 +59,17 @@ test("a reference without an opposite is kept within the document, and left out 
   assert.equal(to.document.paste(to.shelf)[0].eGet("sequel"), null);
 });
 
+test("copies kept while the document moves to another model refer to nothing in the one it leaves", async () => {
+  const s = await shelves();
+  s.document.copy([s.dune]);
+  const { clipboard } = s.document;
+  assert.equal(clipboard.objects[0].eGet("sequel"), s.messiah);
+  clipboard.leaveModel(() => [s.dune.eClass().ePackage!]);
+  assert.equal(clipboard.objects[0].eGet("title"), "Dune");
+  assert.equal(clipboard.objects[0].eGet("sequel"), null);
+  assert.equal(clipboard.leftOut, 2);
+});
+
 test("cut objects go to another document, with the references they had", async () => {
   const s = await shelves();
   const to = await another(s);

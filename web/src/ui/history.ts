@@ -12,7 +12,8 @@
  * `<vn-history>`: a shared document's commits, newest first, with each one's time, user and comment, as the desktop's
  * History view lists them: those of the object selected, or of the whole model when none is or Whole model is checked.
  * Open (or Enter, or a double click) asks to open the model as the commit left it, and Compare with Now asks what has
- * changed since; `<vn-app>` answers both. A document with no history has none to list.
+ * changed since; `<vn-app>` answers both. For a document with branches, the title names its branch, a column says which
+ * commits merged another, and New Branch asks to start one at the commit. A document with no history has none to list.
  */
 import type { EObject } from "@emf-sapwood/core";
 import type { EDocumentCommit } from "@humanfactor/bindery-web";
@@ -24,6 +25,8 @@ import { el, moveIndex, VernacularElement } from "./base.ts";
 export const OPEN_COMMIT_EVENT = "vn-open-commit";
 /** Sent to ask what changed between a commit and now. */
 export const COMPARE_COMMIT_EVENT = "vn-compare-commit";
+/** Sent to ask for a new branch that starts at a commit. */
+export const BRANCH_COMMIT_EVENT = "vn-branch-commit";
 
 export interface CommitDetail {
   readonly commit: EDocumentCommit;
@@ -36,6 +39,7 @@ export class HistoryElement extends VernacularElement {
   readonly #wholeModel: HTMLInputElement;
   readonly #open: HTMLButtonElement;
   readonly #compare: HTMLButtonElement;
+  readonly #branch: HTMLButtonElement;
   readonly #status: HTMLElement;
   readonly #list: HTMLElement;
   #active = true;
@@ -54,13 +58,15 @@ export class HistoryElement extends VernacularElement {
     this.#wholeModel = el("input", { type: "checkbox", id: "vn-history-whole" });
     this.#open = el("button", { type: "button" }, "Open");
     this.#compare = el("button", { type: "button" }, "Compare with Now");
+    this.#branch = el("button", { type: "button", hidden: true }, "New Branch from This Commit\u2026");
     this.#status = el("div", { role: "status", class: "summary", "aria-live": "polite" });
     this.#list = el("div");
     this.#wholeModel.addEventListener("change", () => this.reload());
     this.#open.addEventListener("click", () => this.#ask(OPEN_COMMIT_EVENT));
     this.#compare.addEventListener("click", () => this.#ask(COMPARE_COMMIT_EVENT));
+    this.#branch.addEventListener("click", () => this.#ask(BRANCH_COMMIT_EVENT));
     this.root.append(
-      el("div", { class: "bar", role: "toolbar", "aria-label": "History" }, this.#status, this.#open, this.#compare,
+      el("div", { class: "bar", role: "toolbar", "aria-label": "History" }, this.#status, this.#open, this.#compare, this.#branch,
         el("span", {}, this.#wholeModel, el("label", { for: "vn-history-whole" }, "Whole model"))),
       this.#list);
   }
@@ -135,7 +141,8 @@ tr { cursor: default; }
         : `${model.displayName} keeps no history`);
       return;
     }
-    const title = `History of ${this.#object === null ? model.displayName : model.presentation.labelText(this.#object)}`;
+    const title = `History of ${this.#object === null ? model.displayName : model.presentation.labelText(this.#object)}`
+      + (model.branch === null ? "" : ` on branch ${model.branch}`);
     this.#status.textContent = `${title}\u2026`;
     let commits: readonly EDocumentCommit[] = [];
     let message = title;
@@ -193,6 +200,9 @@ tr { cursor: default; }
     const chosen = this.chosen;
     this.#open.disabled = chosen === null;
     this.#compare.disabled = chosen === null;
+    this.#branch.disabled = chosen === null;
+    const branches = this.model?.branch != null;
+    this.#branch.hidden = !branches;
     if (this.#commits.length === 0) {
       this.#list.replaceChildren();
       return;
@@ -204,7 +214,8 @@ tr { cursor: default; }
       const row = el("tr", { role: "row", "aria-selected": String(commit === chosen), tabindex: i === focused ? 0 : -1 },
         el("td", { role: "gridcell", class: "time" }, time === "" ? "" : el("time", { datetime: commit.time.toISOString() }, time)),
         el("td", { role: "gridcell" }, commit.user),
-        el("td", { role: "gridcell" }, commit.comment));
+        el("td", { role: "gridcell" }, commit.comment),
+        ...branches ? [el("td", { role: "gridcell" }, (commit.mergedFrom?.length ?? 0) > 0 ? "Merge" : "")] : []);
       // A row stays the same element when it is chosen, so a double click reaches it.
       row.addEventListener("click", () => this.#pick(i));
       row.addEventListener("mousedown", (event) => {
@@ -228,7 +239,7 @@ tr { cursor: default; }
     });
     this.#list.replaceChildren(el("table", { role: "grid", "aria-label": "Commits" },
       el("thead", {}, el("tr", { role: "row" },
-        ...["Time", "User", "Comment"].map((name) => el("th", { role: "columnheader", scope: "col" }, name)))),
+        ...["Time", "User", "Comment", ...branches ? ["Merge"] : []].map((name) => el("th", { role: "columnheader", scope: "col" }, name)))),
       body));
   }
 
@@ -236,6 +247,7 @@ tr { cursor: default; }
     this.#chosen = this.#commits[index].id;
     this.#open.disabled = false;
     this.#compare.disabled = false;
+    this.#branch.disabled = false;
     this.#list.querySelectorAll<HTMLElement>("tbody tr").forEach((row, i) => {
       row.setAttribute("aria-selected", String(i === index));
       row.tabIndex = i === index ? 0 : -1;

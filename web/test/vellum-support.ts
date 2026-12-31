@@ -29,6 +29,7 @@ import { type EngineBundle, MemoryRealtimeServer, MemoryVellumServer } from "@em
 import { loadEngineBundle } from "@emf-vellum/testkit/engine";
 import { EDocumentEngines, XmiDocumentEngine } from "@humanfactor/bindery-web";
 import { MemoryURIHandler } from "@emf-sapwood/core";
+import type { VellumBranchCopies } from "@humanfactor/bindery-web-vellum";
 import { VellumDocumentEngine, type VellumHistorySource, type VellumWorkspace } from "../src/vellum.ts";
 import { leaveKeysToPolicy } from "../src/vellum-endpoint.ts";
 
@@ -48,7 +49,7 @@ export function newServer(): MemoryVellumServer {
 }
 
 /**
- * One user's browser: its durable workspace storage, kept per server and project, so a workspace opened again finds
+ * One user's browser: its durable workspace storage, kept per server, project and branch, so a workspace opened again finds
  * what the last one saved, as IndexedDB does across reloads.
  */
 export class Browser {
@@ -61,12 +62,25 @@ export class Browser {
     this.author = author;
   }
 
-  workspace(server: string, project: string): VellumWorkspace {
+  /** What the engine records of the local copies, as text, as an app keeps it. */
+  readonly #copies = new Map<string, string>();
+  readonly #branchCopies: VellumBranchCopies = {
+    get: (server, project) => JSON.parse(this.#copies.get(`${server}/${project}`) ?? "null"),
+    set: (server, project, copies) => void this.#copies.set(`${server}/${project}`, JSON.stringify(copies)),
+  };
+  /** The branches' copies in use: a worker holds its store, so there is one at a time. */
+  readonly #inUse = new Set<string>();
+
+  workspace(server: string, project: string, branch: string): VellumWorkspace {
     const backend = this.servers.get(server);
     if (backend === undefined) {
       throw Object.assign(new Error(`${server} can't be reached`), { name: "NetworkError" });
     }
-    const key = `${server}/${project}`;
+    const key = `${server}/${project}@${branch}`;
+    if (this.#inUse.has(key)) {
+      throw new Error(`${key} is in use`);
+    }
+    this.#inUse.add(key);
     let durable = this.#storage.get(key);
     if (durable === undefined) {
       durable = { store: new MemoryWorkspaceStore(), pendingLog: new MemoryPendingLogStore() };
@@ -78,7 +92,7 @@ export class Browser {
       pendingLog: durable.pendingLog,
       endpoint: backend,
       projectId: project,
-      branch: DEFAULT_BRANCH,
+      branch,
       author: this.author,
       newCommitToken: () => `token-${++tokens}`,
     } as never);
@@ -87,7 +101,8 @@ export class Browser {
       mutatingMethods: WORKSPACE_HOST_MUTATING_METHODS,
       workspaceId: project,
     });
-    return workspaceFacade(new WorkspaceClient(main)) as unknown as VellumWorkspace;
+    return Object.assign(workspaceFacade(new WorkspaceClient(main)),
+      { close: () => void this.#inUse.delete(key) }) as unknown as VellumWorkspace;
   }
 
   /** Version events through @emf-vellum/client's Realtime, over the test kit's in-memory realtime server. */
@@ -108,7 +123,8 @@ export class Browser {
     const engines = new EDocumentEngines();
     engines.register(new XmiDocumentEngine({ memory: new MemoryURIHandler("mem") }));
     engines.register(new VellumDocumentEngine({
-      workspace: (server, project) => this.workspace(server, project),
+      workspace: (server, project, branch) => this.workspace(server, project, branch),
+      branchCopies: this.#branchCopies,
       metamodel: () => nsURI,
       history: (server) => historySource(this.servers.get(server)!),
       watch: realtime === undefined ? undefined : (_server, project, onVersion) => this.watch(realtime, project, onVersion),
