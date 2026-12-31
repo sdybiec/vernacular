@@ -67,6 +67,7 @@ public final class Messages extends NLS {
 	public static String NewObjects_new;
 	public static String ObjectActionHandler_notOfferedForThisSelection;
 	public static String ObjectActionHandler_nothingToRunItOn;
+	public static String ObjectActionHandler_readOnly;
 	public static String ObjectActionHandler_refused;
 	public static String ObjectActionItem_refused;
 	public static String OperationArgumentsDialog_required;

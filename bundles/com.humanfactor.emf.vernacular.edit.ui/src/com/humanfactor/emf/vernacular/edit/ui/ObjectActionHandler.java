@@ -148,7 +148,7 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 			}
 			if (action.changesModel()) {
 				if (objects.stream().anyMatch(o -> o.eResource() != null && domain.isReadOnly(o.eResource()))) {
-					return "Read-only";
+					return Messages.ObjectActionHandler_readOnly;
 				}
 				VernacularCommands commands = VernacularCommands.of(domain);
 				for (EObject object : objects) {
