@@ -21,10 +21,12 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.edit.command.DragAndDropCommand;
 import org.eclipse.emf.edit.command.DragAndDropFeedback;
 import org.eclipse.emf.edit.domain.EditingDomain;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.vernacular.edit.CommandLabels;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * What dragging objects to an element of a tree could do, for doing it without
@@ -100,8 +102,7 @@ public final class DropChoices {
 							: feedback.getFeedback() != feedbackAt(location)) {
 						continue;
 					}
-					choices.add(new Choice(verb(operation) + (location == ON ? " Here"
-							: (location == BEFORE ? " Before " : " After ") + labels.some(List.of(target))),
+					choices.add(new Choice(name(operation, location, labels.some(List.of(target))),
 							operation, target, location, objects));
 				} finally {
 					command.dispose();
@@ -116,23 +117,24 @@ public final class DropChoices {
 		Object owner = target instanceof FeatureGroup group ? group.getOwner() : target;
 		String refusal = VernacularCommands.refusalFor(owner);
 		if (refusal != null) {
-			return labels.some(List.of(owner)) + " is " + refusal;
+			return NLS.bind(Messages.DropChoices_refused, labels.some(List.of(owner)), refusal);
 		}
 		for (Object object : objects) {
 			if (VernacularCommands.refusalFor(object) != null) {
-				return labels.some(List.of(object)) + " is " + VernacularCommands.refusalFor(object);
+				return NLS.bind(Messages.DropChoices_refused, labels.some(List.of(object)),
+						VernacularCommands.refusalFor(object));
 			}
 		}
 		for (Object at = owner; at instanceof EObject object; at = object.eContainer()) {
 			if (objects.contains(at)) {
-				return labels.some(List.of(at)) + " can't go inside itself";
+				return NLS.bind(Messages.DropChoices_insideItself, labels.some(List.of(at)));
 			}
 		}
 		if (areAlreadyIn(target, objects)) {
-			return "they are already there";
+			return Messages.DropChoices_alreadyThere;
 		}
-		return (owner instanceof EObject ? labels.some(List.of(owner)) : "This") + " has no place for "
-				+ labels.some(objects);
+		return owner instanceof EObject ? NLS.bind(Messages.DropChoices_noPlaceIn, labels.some(List.of(owner)),
+				labels.some(objects)) : NLS.bind(Messages.DropChoices_noPlace, labels.some(objects));
 	}
 
 	/** What the objects are called in a sentence: the label of one, or how many there are of which class. */
@@ -161,11 +163,17 @@ public final class DropChoices {
 						: DragAndDropFeedback.FEEDBACK_INSERT_AFTER;
 	}
 
-	private static String verb(int operation) {
+	private static String name(int operation, float location, String target) {
 		return switch (operation) {
-		case DragAndDropFeedback.DROP_MOVE -> "Move";
-		case DragAndDropFeedback.DROP_COPY -> "Copy";
-		default -> "Link";
+		case DragAndDropFeedback.DROP_MOVE -> location == ON ? Messages.DropChoices_moveHere
+				: location == BEFORE ? NLS.bind(Messages.DropChoices_moveBefore, target)
+						: NLS.bind(Messages.DropChoices_moveAfter, target);
+		case DragAndDropFeedback.DROP_COPY -> location == ON ? Messages.DropChoices_copyHere
+				: location == BEFORE ? NLS.bind(Messages.DropChoices_copyBefore, target)
+						: NLS.bind(Messages.DropChoices_copyAfter, target);
+		default -> location == ON ? Messages.DropChoices_linkHere
+				: location == BEFORE ? NLS.bind(Messages.DropChoices_linkBefore, target)
+						: NLS.bind(Messages.DropChoices_linkAfter, target);
 		};
 	}
 }

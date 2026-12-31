@@ -25,6 +25,7 @@ import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.common.util.Monitor;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentAdministration;
@@ -32,6 +33,7 @@ import com.humanfactor.emf.bindery.core.EDocumentConflict;
 import com.humanfactor.emf.bindery.core.EDocumentConflicts;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.upgrade.IModelUpgrader;
+import com.humanfactor.emf.vernacular.app.messages.Messages;
 
 /**
  * Models worked on offline: local copies of models on a server, opened in a
@@ -62,7 +64,7 @@ public final class OfflineModels {
 	/** The extension point that offline engine bindings are contributed to, with an {@code engine} element. */
 	public static final String EXTENSION_POINT = "com.humanfactor.emf.vernacular.app.offlineEngines";
 
-	private static final String NO_ACCESS = "The open model isn't on a server that keeps who may use it.";
+	private static final String NO_ACCESS = Messages.OfflineModels_theOpenModelIsntOnA;
 
 	private static final List<OfflineEngine> registered = new CopyOnWriteArrayList<>();
 	private static volatile List<OfflineEngine> contributed;
@@ -255,7 +257,7 @@ public final class OfflineModels {
 			return notOffline();
 		}
 		if (!engine.canShare()) {
-			return error("The open model's engine always keeps its models on the server.");
+			return error(Messages.OfflineModels_theOpenModelsEngineAlwaysKeeps);
 		}
 		Diagnostic saved = saveFirst(document);
 		if (saved.getSeverity() >= Diagnostic.ERROR) {
@@ -315,7 +317,7 @@ public final class OfflineModels {
 			return error(NO_ACCESS);
 		}
 		if (user == null || user.isBlank()) {
-			return error("Enter a user name.");
+			return error(Messages.OfflineModels_enterAUserName);
 		}
 		try {
 			change.make(administration(document), open(document).getURI(), options(document));
@@ -347,7 +349,7 @@ public final class OfflineModels {
 		Objects.requireNonNull(uri, "uri");
 		OfflineEngine engine = forScheme(uri.scheme());
 		if (engine == null) {
-			return error("No offline engine opens " + uri + ".");
+			return error(NLS.bind(Messages.OfflineModels_noEngine, uri));
 		}
 		Map<String, Object> options = document.getOptions();
 		Map<String, Object> before = new HashMap<>();
@@ -403,7 +405,7 @@ public final class OfflineModels {
 	}
 
 	private static Diagnostic notOffline() {
-		return error("The open model isn't a local copy of a model on a server.");
+		return error(Messages.OfflineModels_theOpenModelIsntALocal);
 	}
 
 	private static Diagnostic error(String message) {

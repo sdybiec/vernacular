@@ -29,6 +29,7 @@ import org.eclipse.emf.spi.cdo.InternalCDOObject;
 import org.eclipse.emf.spi.cdo.InternalCDOView;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Display;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices;
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictDialog;
@@ -54,6 +55,7 @@ import com.humanfactor.emf.bindery.core.EDocumentListener;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocument;
 import com.humanfactor.emf.bindery.engine.cdo.CdoDocumentEngine;
+import com.humanfactor.emf.vernacular.cdo.ui.messages.Messages;
 
 /**
  * Shows models shared through a CDO server in a Vernacular application: each
@@ -103,18 +105,18 @@ public final class SharedModels {
 	private final Executor display;
 	private final List<SharedStateAdapterFactory> layers = new CopyOnWriteArrayList<>();
 
-	private final IAction openSharedAction = action("Open S&hared...", this::openShared);
-	private final IAction commitAction = action("Co&mmit", this::commit);
-	private final IAction rollbackAction = action("&Rollback", this::rollback);
-	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts);
+	private final IAction openSharedAction = action(Messages.SharedModels_openShared, this::openShared);
+	private final IAction commitAction = action(Messages.SharedModels_commit, this::commit);
+	private final IAction rollbackAction = action(Messages.SharedModels_rollback, this::rollback);
+	private final IAction resolveAction = action(Messages.SharedModels_resolveConflicts, this::resolveConflicts);
 	private final IAction historyAction;
 
 	private final ObjectAction lockAction = ObjectAction
-			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.lock", "Lock")
+			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.lock", Messages.SharedModels_lock)
 			.enabledWhen(objects -> whyNot(objects, EDocumentLocks.LockState.NONE))
 			.performing((domain, objects) -> lock(objects));
 	private final ObjectAction unlockAction = ObjectAction
-			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.unlock", "Unlock")
+			.matching(this::lockable, "com.humanfactor.emf.vernacular.cdo.ui.unlock", Messages.SharedModels_unlock)
 			.enabledWhen(objects -> whyNot(objects, EDocumentLocks.LockState.YOURS))
 			.performing((domain, objects) -> unlock(objects));
 
@@ -346,7 +348,7 @@ public final class SharedModels {
 	private String whyNot(List<EObject> objects, EDocumentLocks.LockState wanted) {
 		EDocumentLocks locks = document.getEDocument() == null ? null : document.getEDocument().getLocks();
 		if (locks == null) {
-			return "Not a shared model";
+			return Messages.SharedModels_notASharedModel;
 		}
 		for (EObject object : objects) {
 			EDocumentLocks.LockState state = locks.getLockState(object);
@@ -355,10 +357,11 @@ public final class SharedModels {
 				return switch (state) {
 				case OTHERS -> {
 					String holder = locks.getLockHolder(object);
-					yield name + " is locked by " + (holder == null || holder.isBlank() ? "another user" : holder);
+					yield holder == null || holder.isBlank() ? NLS.bind(Messages.SharedModels_lockedByAnother, name)
+							: NLS.bind(Messages.SharedModels_lockedBy, name, holder);
 				}
-				case YOURS -> name + " is already locked by you";
-				case NONE -> name + " is not locked by you";
+				case YOURS -> NLS.bind(Messages.SharedModels_lockedByYou, name);
+				case NONE -> NLS.bind(Messages.SharedModels_notLockedByYou, name);
 				};
 			}
 		}
@@ -370,7 +373,7 @@ public final class SharedModels {
 			document.getEDocument().getLocks().lock(objects, null);
 		} catch (EDocumentException e) {
 			// Such as EDOC-704, when another user took a lock first.
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Lock Failed",
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), Messages.SharedModels_lockFailed,
 					e.getDiagnostic());
 		}
 		refresh();
@@ -439,7 +442,8 @@ public final class SharedModels {
 			Diagnostic committed = document.save(comment);
 			if (!commitRefused(committed) && committed.getSeverity() >= Diagnostic.ERROR && committed.getSeverity() != Diagnostic.CANCEL) {
 				// Such as EDOC-704, which names the locked object and the user holding it.
-				actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
+				actions.getInteraction().showError(actions.getShellProvider().getShell(),
+						Messages.SharedModels_commitFailed, committed);
 			}
 		}
 		refresh();
@@ -479,7 +483,7 @@ public final class SharedModels {
 				resolveKeys(shared);
 			}
 		} catch (EDocumentException e) {
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Resolve Failed",
+			actions.getInteraction().showError(actions.getShellProvider().getShell(), Messages.SharedModels_resolveFailed,
 					e.getDiagnostic());
 		} finally {
 			resolving = false;
@@ -504,7 +508,7 @@ public final class SharedModels {
 
 	/** Asks which to keep of the objects that share a key, if any do. */
 	private void resolveKeys(EDocument shared) {
-		report("Resolve Failed", DuplicateKeys.resolve(document, shared.getDisplayName(),
+		report(Messages.SharedModels_resolveFailed, DuplicateKeys.resolve(document, shared.getDisplayName(),
 				actions.getShellProvider().getShell(), resolver, this::label, valueEditors()));
 	}
 
@@ -538,7 +542,7 @@ public final class SharedModels {
 
 	/** The question before Rollback, in Bindery's words. */
 	static String question(EDocument document) {
-		return "Discard the uncommitted changes to " + document.getDisplayName() + "?";
+		return NLS.bind(Messages.SharedModels_discard, document.getDisplayName());
 	}
 
 	/** Stops following the document. */

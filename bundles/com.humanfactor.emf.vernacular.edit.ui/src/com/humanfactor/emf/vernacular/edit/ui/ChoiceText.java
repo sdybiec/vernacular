@@ -20,9 +20,11 @@ import org.eclipse.jface.fieldassist.ContentProposalAdapter;
 import org.eclipse.jface.fieldassist.IContentProposal;
 import org.eclipse.jface.fieldassist.IContentProposalListener2;
 import org.eclipse.jface.fieldassist.TextContentAdapter;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch.Choice;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch.Found;
@@ -63,7 +65,7 @@ public final class ChoiceText {
 		this.value = value;
 		this.pick = pick;
 		show();
-		text.setMessage("Type to search");
+		text.setMessage(Messages.ChoiceText_typeToSearch);
 		adapter = new ContentProposalAdapter(text, new TextContentAdapter(), (contents, position) -> proposals(contents), null,
 				null);
 		// Opened here instead, so that only what the user types opens the list.
@@ -267,7 +269,7 @@ public final class ChoiceText {
 
 		@Override
 		public String getLabel() {
-			return "(%,d more: type more of the name)".formatted(more);
+			return NLS.bind(Messages.ChoiceText_more, "%,d".formatted(more));
 		}
 
 		@Override

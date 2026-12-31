@@ -25,12 +25,14 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.ModelAnnotations;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.file.FileSettings;
 import com.humanfactor.emf.vernacular.edit.file.VernacularFiles;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
@@ -588,7 +590,7 @@ public class Initialization {
 			if (title == null || title.isBlank()) {
 				title = DisplayNames.name(eClass);
 				if (filePages.size() > 1) {
-					title = title + " (" + (i + 1) + " of " + filePages.size() + ")";
+					title = NLS.bind(Messages.Initialization_pageOf, new Object[] { title, i + 1, filePages.size() });
 				}
 			}
 			List<Section> sections = new ArrayList<>();
@@ -650,7 +652,7 @@ public class Initialization {
 				title = part.substring(0, colon).strip();
 				part = part.substring(colon + 1);
 			} else if (parts.length > 1) {
-				title = title + " (" + (i + 1) + " of " + parts.length + ")";
+				title = NLS.bind(Messages.Initialization_pageOf, new Object[] { title, i + 1, parts.length });
 			}
 			List<EStructuralFeature> features = new ArrayList<>();
 			for (String name : part.split(",")) {

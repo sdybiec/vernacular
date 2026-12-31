@@ -25,6 +25,7 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 import com.humanfactor.emf.bindery.core.EDocumentConflict;
 import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * What the conflict dialog shows and what the user chooses in it: each object
@@ -77,18 +78,18 @@ public final class ConflictChoices {
 		rows = List.copyOf(made);
 	}
 
-	/** A value as the value editors show it: none as "(none)", lists joined with commas, passwords hidden. */
+	/** A value as the value editors show it: none as Messages.ConflictChoices_none, lists joined with commas, passwords hidden. */
 	public static String text(EObject object, EStructuralFeature feature, Object value, Function<Object, String> labels,
 			ValueEditors editors) {
 		if (value == null) {
-			return "(none)";
+			return Messages.ConflictChoices_none;
 		}
 		if (value instanceof Collection<?> many) {
 			List<String> each = new ArrayList<>();
 			for (Object one : many) {
 				each.add(text(object, feature, one, labels, editors));
 			}
-			return each.isEmpty() ? "(none)" : String.join(", ", each);
+			return each.isEmpty() ? Messages.ConflictChoices_none : String.join(", ", each);
 		}
 		if (feature instanceof EAttribute) {
 			if (ValueEditors.isPassword(feature)) {

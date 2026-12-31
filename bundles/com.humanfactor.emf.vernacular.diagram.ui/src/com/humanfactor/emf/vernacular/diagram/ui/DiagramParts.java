@@ -53,10 +53,12 @@ import org.eclipse.gef.requests.CreateRequest;
 import org.eclipse.gef.requests.DirectEditRequest;
 import org.eclipse.gef.requests.GroupRequest;
 import org.eclipse.gef.requests.ReconnectRequest;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.accessibility.ACC;
 import org.eclipse.swt.accessibility.AccessibleControlEvent;
 import org.eclipse.swt.accessibility.AccessibleEvent;
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.diagram.Arrow;
@@ -114,7 +116,7 @@ final class DiagramParts implements EditPartFactory {
 		private final Point location;
 
 		CreateCommand(EObject owner, NodeDefinition definition, Point location) {
-			super("Create");
+			super(Messages.DiagramParts_create);
 			this.owner = owner;
 			this.definition = definition;
 			this.location = location == null ? null : location.getCopy();
@@ -137,7 +139,7 @@ final class DiagramParts implements EditPartFactory {
 		final EObject source;
 
 		StartCommand(EdgeDefinition edge, EObject source) {
-			super("Connect");
+			super(Messages.DiagramParts_connect);
 			this.edge = edge;
 			this.source = source;
 		}
@@ -280,7 +282,7 @@ final class DiagramParts implements EditPartFactory {
 		private final Point to;
 
 		MoveCommand(DiagramContent.Node node, Point to) {
-			super("Move");
+			super(Messages.DiagramParts_move);
 			this.node = node;
 			this.to = to.getCopy();
 		}
@@ -458,7 +460,8 @@ final class DiagramParts implements EditPartFactory {
 			String refusal = VernacularCommands.refusalFor(object);
 			String toolTip = model.toolTip(object);
 			if (refusal != null && (toolTip == null || !toolTip.toLowerCase().contains(refusal.toLowerCase()))) {
-				toolTip = (toolTip == null || toolTip.isBlank() ? "" : toolTip + "\n") + "Read-only: " + refusal;
+				toolTip = (toolTip == null || toolTip.isBlank() ? "" : toolTip + "\n")
+						+ NLS.bind(Messages.DiagramParts_readOnly, refusal);
 			}
 			figure.show(model.text(object), model.image(object), toolTip);
 			figure.setReadOnly(refusal != null);
@@ -484,7 +487,7 @@ final class DiagramParts implements EditPartFactory {
 						.map(edge -> DisplayNames.name(edge.definition().reference()) + ": " + model.text(edge.target())).toList());
 				String refusal = VernacularCommands.refusalFor(node().object());
 				if (refusal != null) {
-					said.add("Read-only: " + refusal);
+					said.add(NLS.bind(Messages.DiagramParts_readOnly, refusal));
 				}
 				e.result = said.isEmpty() ? null : String.join("; ", said);
 			}

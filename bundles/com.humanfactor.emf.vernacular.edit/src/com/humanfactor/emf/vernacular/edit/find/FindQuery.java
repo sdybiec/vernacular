@@ -18,6 +18,7 @@ import java.util.function.Predicate;
 
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EObject;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.expression.Condition;
 
@@ -51,7 +52,7 @@ public final class FindQuery {
 	/** Objects whose label or an attribute value contains the text, ignoring case. */
 	public static FindQuery text(String text) {
 		if (Objects.requireNonNull(text, "text").isBlank()) {
-			throw new IllegalArgumentException("There is nothing to find.");
+			throw new IllegalArgumentException(Messages.FindQuery_nothing);
 		}
 		return new FindQuery(text.strip().toLowerCase(Locale.ROOT), null, null);
 	}
@@ -63,7 +64,7 @@ public final class FindQuery {
 	 */
 	public static FindQuery condition(String condition) {
 		if (Objects.requireNonNull(condition, "condition").isBlank()) {
-			throw new IllegalArgumentException("There is no condition.");
+			throw new IllegalArgumentException(Messages.FindQuery_noCondition);
 		}
 		return new FindQuery(null, condition.strip(), null);
 	}
@@ -137,6 +138,6 @@ public final class FindQuery {
 
 	@Override
 	public String toString() {
-		return text != null ? text : conditionText != null ? conditionText : "a condition";
+		return text != null ? text : conditionText != null ? conditionText : Messages.FindQuery_aCondition;
 	}
 }

@@ -30,6 +30,7 @@ import org.eclipse.ui.views.properties.IPropertySheetEntry;
 import org.eclipse.ui.views.properties.PropertySheetEntry;
 import org.eclipse.ui.views.properties.PropertySheetSorter;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /**
@@ -121,7 +122,7 @@ public class ModelPropertySheetPage extends ExtendedPropertySheetPage {
 	@Override
 	public void createControl(Composite parent) {
 		super.createControl(parent);
-		ControlNames.set(getControl(), "Properties");
+		ControlNames.set(getControl(), Messages.ModelPropertySheetPage_properties);
 		resources = new LocalResourceManager(JFaceResources.getResources(), getControl());
 		// EMF's page sets its own root entry here; ours adds order and problems to it.
 		setRootEntry(createRootEntry());

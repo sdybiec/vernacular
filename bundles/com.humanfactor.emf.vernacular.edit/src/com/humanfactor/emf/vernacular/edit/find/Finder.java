@@ -24,8 +24,10 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /**
@@ -48,10 +50,10 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 public final class Finder {
 
 	/** Where a match in an object's label is. */
-	public static final String LABEL = "Label";
+	public static final String LABEL = Messages.Finder_label;
 
 	/** Where a match of a condition is. */
-	public static final String CONDITION = "Condition";
+	public static final String CONDITION = Messages.Finder_condition;
 
 	private final List<SearchProvider> providers = new CopyOnWriteArrayList<>();
 
@@ -121,8 +123,8 @@ public final class Finder {
 		String problem = null;
 		if (found.isEmpty() && !query.appliedToAny()) {
 			String why = query.whyNotApplied();
-			problem = "The condition \"" + query.getConditionText() + "\" doesn't apply to anything here"
-					+ (why == null ? "." : ": " + why);
+			problem = why == null ? NLS.bind(Messages.Finder_appliesToNothing, query.getConditionText())
+					: NLS.bind(Messages.Finder_appliesToNothingBecause, query.getConditionText(), why);
 		}
 		return new FindResult(query, scope, new ArrayList<>(found.values()), problem,
 				candidates == null ? List.of() : candidates.notes());

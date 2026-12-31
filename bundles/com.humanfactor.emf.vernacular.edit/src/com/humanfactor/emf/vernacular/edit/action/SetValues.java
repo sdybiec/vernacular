@@ -23,6 +23,8 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.SetCommand;
+import org.eclipse.osgi.util.NLS;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 import com.humanfactor.emf.vernacular.expression.Condition;
 
@@ -114,7 +116,7 @@ public final class SetValues {
 				});
 		if (condition != null && !condition.isBlank()) {
 			Condition check = Preferences.condition(eClass, condition.strip());
-			String reason = "Only when " + check.getSource();
+			String reason = NLS.bind(Messages.SetValues_onlyWhen, check.getSource());
 			action = action.enabledWhen(objects -> objects.stream().allMatch(check) ? null : reason);
 		}
 		return action;

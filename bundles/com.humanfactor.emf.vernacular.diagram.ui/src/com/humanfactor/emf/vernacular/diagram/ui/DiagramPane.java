@@ -72,6 +72,7 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IWorkbenchActionConstants;
 import org.eclipse.ui.actions.ActionFactory;
 
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
@@ -115,13 +116,13 @@ public class DiagramPane {
 	private IAction zoomOut;
 	private Predicate<InitializationForm> newObjectForm;
 	private final ObjectSelection selection = new ObjectSelection();
-	private final Action removeLines = new Action("Remove &Line") {
+	private final Action removeLines = new Action(Messages.DiagramPane_removeLine) {
 		@Override
 		public void run() {
 			removeLines(selectedEdges());
 		}
 	};
-	private final Action rename = new Action("Re&name") {
+	private final Action rename = new Action(Messages.DiagramPane_rename) {
 		@Override
 		public void run() {
 			List<EObject> objects = selection.objects();
@@ -131,7 +132,7 @@ public class DiagramPane {
 		}
 	};
 
-	private final Action moveNode = new Action("Mo&ve Node...") {
+	private final Action moveNode = new Action(Messages.DiagramPane_moveNode) {
 		@Override
 		public void run() {
 			List<EObject> objects = selection.objects();
@@ -141,8 +142,8 @@ public class DiagramPane {
 			}
 		}
 	};
-	private final Action moveStart = moveEnd("Move &Start...", true);
-	private final Action moveEnd = moveEnd("Move &End...", false);
+	private final Action moveStart = moveEnd(Messages.DiagramPane_moveStart, true);
+	private final Action moveEnd = moveEnd(Messages.DiagramPane_moveEnd, false);
 	private DiagramTools.PlaceTool placing;
 	private Consumer<String> status = text -> {
 	};
@@ -188,7 +189,7 @@ public class DiagramPane {
 		PaletteViewer paletteViewer = new PaletteViewer();
 		paletteViewer.setColorProvider(new PaletteColors());
 		paletteViewer.createControl(control);
-		ControlNames.set(paletteViewer.getControl(), "Palette");
+		ControlNames.set(paletteViewer.getControl(), Messages.DiagramPane_palette);
 		viewer = new ScrollingGraphicalViewer();
 		viewer.createControl(control);
 		control.setWeights(1, 5);
@@ -278,7 +279,7 @@ public class DiagramPane {
 		MenuManager manager = new MenuManager("#PopUp");
 		manager.setRemoveAllWhenShown(true);
 		manager.addMenuListener(contextMenu);
-		Action arrange = new Action("Arrange &All") {
+		Action arrange = new Action(Messages.DiagramPane_arrangeAll) {
 			@Override
 			public void run() {
 				arrangeAll();
@@ -480,7 +481,7 @@ public class DiagramPane {
 		protected void initCellEditor() {
 			getCellEditor().setValue(initial);
 			if (getCellEditor().getControl() instanceof Text text) {
-				ControlNames.set(text, "Name");
+				ControlNames.set(text, Messages.DiagramPane_name);
 				text.selectAll();
 			}
 		}
@@ -529,7 +530,8 @@ public class DiagramPane {
 	}
 
 	private org.eclipse.emf.common.command.Command removeLinesCommand(List<DiagramContent.Edge> edges) {
-		CompoundCommand compound = new CompoundCommand(edges.size() == 1 ? "Remove Line" : "Remove Lines");
+		CompoundCommand compound = new CompoundCommand(edges.size() == 1 ? Messages.DiagramPane_removeLine2
+				: Messages.DiagramPane_removeLines);
 		for (DiagramContent.Edge edge : edges) {
 			compound.append(DiagramCommands.disconnect(getEditingDomain(), edge));
 		}

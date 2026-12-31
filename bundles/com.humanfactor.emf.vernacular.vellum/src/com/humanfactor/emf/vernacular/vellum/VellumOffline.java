@@ -19,6 +19,7 @@ import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.engine.vellum.VellumDocument;
 import com.humanfactor.emf.bindery.engine.vellum.VellumDocumentEngine;
+import com.humanfactor.emf.vernacular.vellum.messages.Messages;
 
 /**
  * Vernacular's offline actions ({@link com.humanfactor.emf.vernacular.app.OfflineModels}) for
@@ -88,7 +89,7 @@ public final class VellumOffline implements OfflineEngine {
 
 	@Override
 	public String getAccessNote() {
-		return "The server doesn't check user names: a misspelled one gets a role nobody can use.";
+		return Messages.VellumOffline_theServerDoesntCheckUserNames;
 	}
 
 	/** Checks out on Open even when the engine's checking out on Open is off. */

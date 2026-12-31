@@ -35,6 +35,7 @@ import org.eclipse.jface.viewers.TreeViewerEditor;
 import org.eclipse.jface.viewers.TreeViewerFocusCellManager;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerComparator;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Composite;
@@ -42,6 +43,7 @@ import org.eclipse.swt.widgets.Tree;
 import org.eclipse.swt.widgets.TreeColumn;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
 
@@ -64,7 +66,7 @@ import com.humanfactor.emf.vernacular.edit.ui.table.ModelTable.SortKey;
 public class ModelTreeTable {
 
 	/** The label column's header. */
-	public static final String LABEL_HEADER = "Element";
+	public static final String LABEL_HEADER = Messages.ModelTreeTable_element;
 
 	private static final String WIDTHS = "widths";
 	private static final String SORT = "sort";
@@ -135,7 +137,7 @@ public class ModelTreeTable {
 		TreeViewerEditor.create(viewer, focus, Cells.activation(viewer),
 				ColumnViewerEditor.TABBING_HORIZONTAL | ColumnViewerEditor.TABBING_MOVE_TO_ROW_NEIGHBOR
 						| ColumnViewerEditor.TABBING_VERTICAL | ColumnViewerEditor.KEYBOARD_ACTIVATION);
-		Cells.name(tree, () -> root == null ? "Contents" : labels(adapterFactory, root));
+		Cells.name(tree, () -> root == null ? Messages.ModelTreeTable_contents : labels(adapterFactory, root));
 		tree.addDisposeListener(e -> {
 			unwatch();
 			cells.dispose();
@@ -186,8 +188,8 @@ public class ModelTreeTable {
 	/** What screen readers call the table: the object's label. */
 	private static String labels(AdapterFactory adapterFactory, EObject object) {
 		return adapterFactory.adapt(object, IItemLabelProvider.class) instanceof IItemLabelProvider labels
-				? "Contents of " + labels.getText(object)
-				: "Contents";
+				? NLS.bind(Messages.ModelTreeTable_contentsOf, labels.getText(object))
+				: Messages.ModelTreeTable_contents;
 	}
 
 	/** The object whose contents are shown, or {@code null}. */

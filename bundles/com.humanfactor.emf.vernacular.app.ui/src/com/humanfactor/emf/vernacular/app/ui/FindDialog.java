@@ -13,6 +13,7 @@ import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -20,6 +21,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Text;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 
 /**
@@ -50,27 +52,27 @@ public class FindDialog extends Dialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Find");
+		shell.setText(Messages.FindDialog_find);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
 		GridLayoutFactory.swtDefaults().numColumns(2).applyTo(area);
-		new Label(area, SWT.NONE).setText("&Find:");
+		new Label(area, SWT.NONE).setText(Messages.FindDialog_find2);
 		text = new Text(area, SWT.BORDER);
 		GridDataFactory.fillDefaults().grab(true, false).hint(320, SWT.DEFAULT).applyTo(text);
 		text.addModifyListener(e -> update());
 		byText = new Button(area, SWT.RADIO);
-		byText.setText("&Text in labels and values");
+		byText.setText(Messages.FindDialog_textInLabelsAndValues);
 		byText.setSelection(true);
 		GridDataFactory.fillDefaults().span(2, 1).applyTo(byText);
 		Button byCondition = new Button(area, SWT.RADIO);
-		byCondition.setText("A &condition, such as \"not lost\" or \"any books: overdue\"");
+		byCondition.setText(Messages.FindDialog_condition);
 		GridDataFactory.fillDefaults().span(2, 1).applyTo(byCondition);
 		inSelection = new Button(area, SWT.CHECK);
-		inSelection.setText(selectionLabel == null ? "&Only in the selected object"
-				: "&Only in " + selectionLabel);
+		inSelection.setText(selectionLabel == null ? Messages.FindDialog_onlyInTheSelectedObject
+				: NLS.bind(Messages.FindDialog_onlyIn, selectionLabel));
 		inSelection.setEnabled(selectionLabel != null);
 		GridDataFactory.fillDefaults().span(2, 1).applyTo(inSelection);
 		return area;
@@ -78,7 +80,7 @@ public class FindDialog extends Dialog {
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
-		createButton(parent, IDialogConstants.OK_ID, "Find", true);
+		createButton(parent, IDialogConstants.OK_ID, Messages.FindDialog_find, true);
 		createButton(parent, IDialogConstants.CANCEL_ID, IDialogConstants.CANCEL_LABEL, false);
 		update();
 	}

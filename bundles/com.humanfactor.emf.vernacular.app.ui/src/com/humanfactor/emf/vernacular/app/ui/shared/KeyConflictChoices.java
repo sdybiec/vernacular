@@ -25,11 +25,13 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Difference;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Resolution;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentKeyConflictChoices;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 import com.humanfactor.emf.vernacular.app.ui.shared.ConflictChoices.Feature;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
@@ -267,7 +269,9 @@ public final class KeyConflictChoices {
 		boolean mine = row.conflict().mine().contains(object);
 		List<EObject> side = mine ? row.conflict().mine() : row.conflict().theirs();
 		// Of several of theirs only the first is combined, so there is no other to tell it from.
-		return !mine ? "Theirs" : side.size() > 1 ? "Mine " + (side.indexOf(object) + 1) : "Mine";
+		return !mine ? Messages.KeyConflictChoices_theirs : side.size() > 1
+				? NLS.bind(Messages.KeyConflictChoices_mineNumbered, side.indexOf(object) + 1)
+				: Messages.KeyConflictChoices_mine;
 	}
 
 	/** Whether a duplicate is to be combined and a value is still to be chosen. */
@@ -288,33 +292,33 @@ public final class KeyConflictChoices {
 		boolean combined = canChoose(row, Resolution.COMBINE);
 		StringJoiner note = new StringJoiner(" ");
 		if (conflict.theirs().isEmpty()) {
-			note.add("All of them are yours.");
+			note.add(Messages.KeyConflictChoices_allOfThemAreYours);
 		}
 		if (conflict.rejected()) {
-			note.add("They can't be committed with the same key.");
+			note.add(Messages.KeyConflictChoices_theyCantBeCommittedWithThe);
 		}
 		if (mine || theirs) {
-			String keep = mine && theirs ? "Keep Mine or Keep Theirs" : mine ? "Keep Mine" : "Keep Theirs";
+			String keep = mine && theirs ? Messages.KeyConflictChoices_keepMineOrKeepTheirs : mine
+					? Messages.KeyConflictChoices_keepMine : Messages.KeyConflictChoices_keepTheirs;
 			note.add(conflict.reference().isContainment()
-					? keep + " deletes the others with everything in them. References to them will point to the one kept,"
-							+ " but those in documents that aren't open will break."
-					: keep + " takes the others out of this list. They stay in the document.");
+					? NLS.bind(Messages.KeyConflictChoices_deletes, keep)
+							: NLS.bind(Messages.KeyConflictChoices_takesOut, keep));
 		}
 		if (combined) {
 			note.add(conflict.theirs().isEmpty()
-					? "Combine makes one of them: the first gets what only the others have, and the others are deleted."
-					: "Combine makes one of them: theirs gets what only yours has, and yours is deleted.");
-			note.add("Where they differ, you choose whose value to take.");
+					? Messages.KeyConflictChoices_combineMakesOneOfThemThe
+					: Messages.KeyConflictChoices_combineMakesOneOfThemTheirs);
+			note.add(Messages.KeyConflictChoices_whereTheyDifferYouChooseWhose);
 		}
 		if (!mine && !theirs && !combined) {
-			note.add(conflict.rejected() ? "Cancel, and give one of them another key."
-					: "Keep them all, or cancel and give one of them another key.");
+			note.add(conflict.rejected() ? Messages.KeyConflictChoices_cancelAndGiveOneOfThem
+					: Messages.KeyConflictChoices_keepThemAllOrCancelAnd);
 		}
 		if (mine && conflict.mine().size() > 1 || theirs && conflict.theirs().size() > 1) {
-			note.add("Where several are on the side you keep, they still share the key.");
+			note.add(Messages.KeyConflictChoices_whereSeveralAreOnTheSide);
 		}
 		if (!conflict.theirs().isEmpty() && !(mine && theirs)) {
-			note.add("One of them is inside another, which can't be deleted without it.");
+			note.add(Messages.KeyConflictChoices_oneOfThemIsInsideAnother);
 		}
 		return note.toString();
 	}

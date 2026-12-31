@@ -25,6 +25,7 @@ import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.TreeViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -32,6 +33,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
 import com.humanfactor.emf.bindery.core.EDocumentConflict.Resolution;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
@@ -44,7 +46,7 @@ public class ConflictDialog extends TitleAreaDialog {
 	/** The Roll Back button's ID. */
 	public static final int ROLL_BACK_ID = IDialogConstants.CLIENT_ID + 1;
 
-	private static final String[] KEEP = { "Mine", "Theirs" };
+	private static final String[] KEEP = { Messages.ConflictDialog_mine, Messages.ConflictDialog_theirs };
 
 	private final ConflictChoices choices;
 	private final String documentName;
@@ -65,35 +67,35 @@ public class ConflictDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Conflicts");
+		shell.setText(Messages.ConflictDialog_conflicts);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
-		setTitle("Changes in conflict");
-		setMessage("Changes another user committed, or merged from another branch, conflict with yours in "
-				+ documentName + ". Choose what to keep for each, then commit again.");
+		setTitle(Messages.ConflictDialog_changesInConflict);
+		setMessage(NLS.bind(Messages.ConflictDialog_message, documentName));
 
 		Composite body = new Composite(area, SWT.NONE);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(body);
 		GridLayoutFactory.swtDefaults().numColumns(2).applyTo(body);
 		TreeViewer viewer = new TreeViewer(body, SWT.BORDER | SWT.FULL_SELECTION | SWT.MULTI);
-		ControlNames.set(viewer.getTree(), "Conflicts");
+		ControlNames.set(viewer.getTree(), Messages.ConflictDialog_conflicts);
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(560, 260).applyTo(viewer.getTree());
 
-		column(viewer, "Object", 200, row -> row.label(), feature -> feature.name());
-		column(viewer, "Mine", 130, row -> "", feature -> feature.mine());
-		column(viewer, "Theirs", 130, row -> row.deleted() ? "(deleted)" : "", feature -> feature.theirs());
-		TreeViewerColumn keep = column(viewer, "Keep", 90,
+		column(viewer, Messages.ConflictDialog_object, 200, row -> row.label(), feature -> feature.name());
+		column(viewer, Messages.ConflictDialog_mine, 130, row -> "", feature -> feature.mine());
+		column(viewer, Messages.ConflictDialog_theirs, 130, row -> row.deleted() ? Messages.ConflictDialog_deleted : "",
+				feature -> feature.theirs());
+		TreeViewerColumn keep = column(viewer, Messages.ConflictDialog_keep, 90,
 				row -> choices.getChoice(row.element()) == Resolution.KEEP_THEIRS ? KEEP[1] : KEEP[0], feature -> "");
 		keep.setEditingSupport(new EditingSupport(viewer) {
 			@Override
 			protected CellEditor getCellEditor(Object element) {
 				ComboBoxCellEditor editor = new ComboBoxCellEditor(viewer.getTree(), KEEP, SWT.READ_ONLY);
-				ControlNames.setAll(editor.getControl(), "Keep");
+				ControlNames.setAll(editor.getControl(), Messages.ConflictDialog_keep);
 				return editor;
 			}
 
@@ -145,8 +147,8 @@ public class ConflictDialog extends TitleAreaDialog {
 		Composite buttons = new Composite(body, SWT.NONE);
 		GridDataFactory.fillDefaults().align(SWT.FILL, SWT.BEGINNING).applyTo(buttons);
 		GridLayoutFactory.fillDefaults().applyTo(buttons);
-		button(buttons, viewer, "Keep &Mine", Resolution.KEEP_MINE);
-		button(buttons, viewer, "Keep &Theirs", Resolution.KEEP_THEIRS);
+		button(buttons, viewer, Messages.ConflictDialog_keepMine, Resolution.KEEP_MINE);
+		button(buttons, viewer, Messages.ConflictDialog_keepTheirs, Resolution.KEEP_THEIRS);
 		if (!choices.getRows().isEmpty()) {
 			viewer.setSelection(new StructuredSelection(choices.getRows().get(0)));
 		}
@@ -196,9 +198,9 @@ public class ConflictDialog extends TitleAreaDialog {
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
-		createButton(parent, IDialogConstants.OK_ID, "Resolve", true);
+		createButton(parent, IDialogConstants.OK_ID, Messages.ConflictDialog_resolve, true);
 		if (choices.isRollBackOffered()) {
-			createButton(parent, ROLL_BACK_ID, "Roll Back", false);
+			createButton(parent, ROLL_BACK_ID, Messages.ConflictDialog_rollBack, false);
 		}
 		createButton(parent, IDialogConstants.CANCEL_ID, IDialogConstants.CANCEL_LABEL, false);
 	}

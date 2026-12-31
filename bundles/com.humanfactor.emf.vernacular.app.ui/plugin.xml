@@ -6,8 +6,8 @@
       <command
             id="com.humanfactor.emf.vernacular.app.ui.open"
             categoryId="org.eclipse.ui.category.file"
-            name="Open"
-            description="Open a model"/>
+            name="%open"
+            description="%open.description"/>
    </extension>
    <extension point="org.eclipse.ui.bindings">
       <key
@@ -19,38 +19,38 @@
    <extension point="org.eclipse.ui.editors">
       <editor
             id="com.humanfactor.emf.vernacular.app.ui.tableEditor"
-            name="Table Editor"
+            name="%tableEditor"
             class="com.humanfactor.emf.vernacular.app.ui.ModelTableEditor"/>
       <editor
             id="com.humanfactor.emf.vernacular.app.ui.treeTableEditor"
-            name="Tree Table Editor"
+            name="%treeTableEditor"
             class="com.humanfactor.emf.vernacular.app.ui.ModelTreeTableEditor"/>
    </extension>
    <extension point="org.eclipse.ui.views">
       <view
             category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.contents"
-            name="Contents"
+            name="%contents"
             class="com.humanfactor.emf.vernacular.app.ui.ContentsView"/>
       <view
             category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.references"
-            name="References"
+            name="%references"
             class="com.humanfactor.emf.vernacular.app.ui.ReferencesView"/>
       <view
             category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.find"
-            name="Find"
+            name="%find"
             class="com.humanfactor.emf.vernacular.app.ui.FindView"/>
       <view
             category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.form"
-            name="Form"
+            name="%form"
             class="com.humanfactor.emf.vernacular.app.ui.FormView"/>
       <view
             category="com.humanfactor.emf.vernacular"
             id="com.humanfactor.emf.vernacular.app.ui.history"
-            name="History"
+            name="%history"
             class="com.humanfactor.emf.vernacular.app.ui.HistoryView"/>
    </extension>
 </plugin>

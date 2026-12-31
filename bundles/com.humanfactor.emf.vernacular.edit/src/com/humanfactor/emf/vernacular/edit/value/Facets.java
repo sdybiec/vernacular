@@ -17,6 +17,9 @@ import java.util.regex.PatternSyntaxException;
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.ExtendedMetaData;
+import org.eclipse.osgi.util.NLS;
+
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * Checks a value against its data type's facets, as an XML Schema based
@@ -49,26 +52,26 @@ public final class Facets {
 	private static String checkOne(ExtendedMetaData metaData, EDataType type, Object value) {
 		List<String> enumeration = metaData.getEnumerationFacet(type);
 		if (!enumeration.isEmpty() && !enumeration.contains(EcoreUtil.convertToString(type, value))) {
-			return "be one of " + String.join(", ", enumeration);
+			return NLS.bind(Messages.Facets_oneOf, String.join(", ", enumeration));
 		}
 		if (value instanceof CharSequence text) {
 			int length = text.length();
 			int min = Math.max(metaData.getMinLengthFacet(type), metaData.getLengthFacet(type));
 			int max = metaData.getLengthFacet(type) >= 0 ? metaData.getLengthFacet(type) : metaData.getMaxLengthFacet(type);
 			if (min >= 0 && max == min && length != min) {
-				return "be " + min + " characters long";
+				return NLS.bind(Messages.Facets_length, min);
 			}
 			if (min > 0 && length < min) {
-				return "be at least " + min + (min == 1 ? " character" : " characters") + " long";
+				return min == 1 ? Messages.Facets_atLeastOneCharacter : NLS.bind(Messages.Facets_atLeastCharacters, min);
 			}
 			if (max >= 0 && length > max) {
-				return "be at most " + max + (max == 1 ? " character" : " characters") + " long";
+				return max == 1 ? Messages.Facets_atMostOneCharacter : NLS.bind(Messages.Facets_atMostCharacters, max);
 			}
 		}
 		for (String pattern : metaData.getPatternFacet(type)) {
 			try {
 				if (!Pattern.matches(pattern, EcoreUtil.convertToString(type, value))) {
-					return "match " + pattern;
+					return NLS.bind(Messages.Facets_match, pattern);
 				}
 			} catch (PatternSyntaxException e) {
 				// XML Schema syntax Java does not read: not checked here
@@ -78,19 +81,19 @@ public final class Facets {
 		if (number != null) {
 			Integer order = compare(number, metaData.getMinInclusiveFacet(type));
 			if (order != null && order < 0) {
-				return "be at least " + metaData.getMinInclusiveFacet(type);
+				return NLS.bind(Messages.Facets_atLeast, metaData.getMinInclusiveFacet(type));
 			}
 			order = compare(number, metaData.getMinExclusiveFacet(type));
 			if (order != null && order <= 0) {
-				return "be more than " + metaData.getMinExclusiveFacet(type);
+				return NLS.bind(Messages.Facets_moreThan, metaData.getMinExclusiveFacet(type));
 			}
 			order = compare(number, metaData.getMaxInclusiveFacet(type));
 			if (order != null && order > 0) {
-				return "be at most " + metaData.getMaxInclusiveFacet(type);
+				return NLS.bind(Messages.Facets_atMost, metaData.getMaxInclusiveFacet(type));
 			}
 			order = compare(number, metaData.getMaxExclusiveFacet(type));
 			if (order != null && order >= 0) {
-				return "be less than " + metaData.getMaxExclusiveFacet(type);
+				return NLS.bind(Messages.Facets_lessThan, metaData.getMaxExclusiveFacet(type));
 			}
 		}
 		return null;

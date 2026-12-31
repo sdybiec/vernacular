@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.Objects;
 
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.osgi.util.NLS;
+
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * What a search found: its matches in order, a problem to show when it could
@@ -37,6 +40,7 @@ public record FindResult(FindQuery query, EObject scope, List<FindMatch> matches
 	/** A summary such as {@code 2 matches for "dune"}. */
 	public String describe() {
 		int count = matches.size();
-		return (count == 0 ? "No matches" : count == 1 ? "1 match" : count + " matches") + " for \"" + query + "\"";
+		return count == 0 ? NLS.bind(Messages.FindResult_none, query) : count == 1 ? NLS.bind(Messages.FindResult_one,
+				query) : NLS.bind(Messages.FindResult_several, count, query);
 	}
 }

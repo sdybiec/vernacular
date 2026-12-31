@@ -37,6 +37,8 @@ import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.humanfactor.emf.vernacular.report.messages.Messages;
+
 /**
  * The reports the user chose to send. Each waits in a folder until the server
  * has it, through restarts too, and the server is asked once a day whether what
@@ -265,7 +267,8 @@ public final class ReportOutbox implements AutoCloseable {
 		}
 		if (status == 400 || status == 413 || status == 415 || status == 422) {
 			Matcher message = MESSAGE.matcher(said);
-			change(entry, State.REFUSED, message.find() ? message.group(1).replaceAll("\\p{Cntrl}", " ") : "It was refused.");
+			change(entry, State.REFUSED, message.find() ? message.group(1).replaceAll("\\p{Cntrl}", " ")
+					: Messages.ReportOutbox_refused);
 			return true;
 		}
 		// The server is too busy, or something else answers in its place.

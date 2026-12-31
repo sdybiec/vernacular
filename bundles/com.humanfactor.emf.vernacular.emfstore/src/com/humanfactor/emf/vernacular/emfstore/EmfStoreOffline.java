@@ -21,6 +21,7 @@ import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocument;
 import com.humanfactor.emf.bindery.engine.emfstore.EmfStoreDocumentEngine;
 import com.humanfactor.emf.upgrade.IModelUpgrader;
+import com.humanfactor.emf.vernacular.emfstore.messages.Messages;
 
 /**
  * Vernacular's offline actions ({@link com.humanfactor.emf.vernacular.app.OfflineModels}) for
@@ -91,8 +92,7 @@ public final class EmfStoreOffline implements OfflineEngine {
 
 	@Override
 	public String getAccessNote() {
-		return "Members of a group and the server's administrators may have access too. Only a server administrator can "
-				+ "take the role of administrator away again.";
+		return Messages.EmfStoreOffline_access;
 	}
 
 	/** Checks out on Open even when the engine's checking out on Open is off. */

@@ -28,6 +28,7 @@ import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.TreeViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -36,6 +37,7 @@ import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Shell;
 
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict.Resolution;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices.Row;
 import com.humanfactor.emf.vernacular.app.ui.shared.KeyConflictChoices.Value;
@@ -76,48 +78,50 @@ public class KeyConflictDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Duplicate Keys");
+		shell.setText(Messages.KeyConflictDialog_duplicateKeys);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
-		setTitle("Objects with the same key");
-		setMessage("Some objects in " + documentName + " have the same key. Choose which to keep, or combine them, "
-				+ "then commit again. Or cancel, and give one of them another key.");
+		setTitle(Messages.KeyConflictDialog_objectsWithTheSameKey);
+		setMessage(NLS.bind(Messages.KeyConflictDialog_message, documentName));
 
 		Composite body = new Composite(area, SWT.NONE);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(body);
 		GridLayoutFactory.swtDefaults().numColumns(2).applyTo(body);
 		viewer = new TreeViewer(body, SWT.BORDER | SWT.FULL_SELECTION | SWT.MULTI);
-		ControlNames.set(viewer.getTree(), "Duplicates");
+		ControlNames.set(viewer.getTree(), Messages.KeyConflictDialog_duplicates);
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(660, 260).applyTo(viewer.getTree());
-		column("Key", 150, Row::key, ConflictChoices.Feature::name, (row, value) -> value.name());
-		column("In", 150, Row::in, feature -> "", (row, value) -> "");
-		column("Mine", 130, Row::mine, ConflictChoices.Feature::mine, (row, value) -> value.mine());
-		column("Theirs", 130, Row::theirs, ConflictChoices.Feature::theirs, (row, value) -> value.theirs());
-		column("Keep", 120, row -> {
+		column(Messages.KeyConflictDialog_key, 150, Row::key, ConflictChoices.Feature::name, (row, value) -> value.name());
+		column(Messages.KeyConflictDialog_in, 150, Row::in, feature -> "", (row, value) -> "");
+		column(Messages.KeyConflictDialog_mine, 130, Row::mine, ConflictChoices.Feature::mine, (row, value) -> value.mine());
+		column(Messages.KeyConflictDialog_theirs, 130, Row::theirs, ConflictChoices.Feature::theirs, (row,
+				value) -> value.theirs());
+		column(Messages.KeyConflictDialog_keep, 120, row -> {
 			Resolution choice = choices.getChoice(row);
-			return choice == null ? "Undecided" : switch (choice) {
-			case KEEP_ALL -> "All";
-			case KEEP_MINE -> "Mine";
-			case KEEP_THEIRS -> "Theirs";
-			case COMBINE -> choices.isIncomplete(row) ? "Values undecided" : "Combined";
+			return choice == null ? Messages.KeyConflictDialog_undecided : switch (choice) {
+			case KEEP_ALL -> Messages.KeyConflictDialog_all;
+			case KEEP_MINE -> Messages.KeyConflictDialog_mine;
+			case KEEP_THEIRS -> Messages.KeyConflictDialog_theirs;
+			case COMBINE -> choices.isIncomplete(row) ? Messages.KeyConflictDialog_valuesUndecided
+					: Messages.KeyConflictDialog_combined;
 			};
 		}, feature -> "", (row, value) -> {
 			EObject taken = choices.getTaken(row, value);
-			return value.readOnly() ? "Can't be changed" : taken == null ? "Undecided" : choices.getWhose(row, taken);
+			return value.readOnly() ? Messages.KeyConflictDialog_cantBeChanged : taken == null
+					? Messages.KeyConflictDialog_undecided : choices.getWhose(row, taken);
 		});
 
 		Composite buttons = new Composite(body, SWT.NONE);
 		GridDataFactory.fillDefaults().align(SWT.FILL, SWT.BEGINNING).applyTo(buttons);
 		GridLayoutFactory.fillDefaults().applyTo(buttons);
-		button(buttons, "Keep &All", Resolution.KEEP_ALL);
-		button(buttons, "Keep &Mine", Resolution.KEEP_MINE);
-		button(buttons, "Keep &Theirs", Resolution.KEEP_THEIRS);
-		button(buttons, "&Combine", Resolution.COMBINE);
+		button(buttons, Messages.KeyConflictDialog_keepAll, Resolution.KEEP_ALL);
+		button(buttons, Messages.KeyConflictDialog_keepMine, Resolution.KEEP_MINE);
+		button(buttons, Messages.KeyConflictDialog_keepTheirs, Resolution.KEEP_THEIRS);
+		button(buttons, Messages.KeyConflictDialog_combine, Resolution.COMBINE);
 		takes = new Composite(buttons, SWT.NONE);
 		GridDataFactory.fillDefaults().grab(true, false).indent(0, 8).applyTo(takes);
 		GridLayoutFactory.fillDefaults().applyTo(takes);
@@ -241,7 +245,7 @@ public class KeyConflictDialog extends TitleAreaDialog {
 			}
 			for (EObject source : row == null ? List.<EObject>of() : choices.getSources(row)) {
 				Button take = new Button(takes, SWT.PUSH);
-				take.setText("Take " + choices.getWhose(row, source));
+				take.setText(NLS.bind(Messages.KeyConflictDialog_take, choices.getWhose(row, source)));
 				take.setData(source);
 				setButtonLayoutData(take);
 				GridDataFactory.fillDefaults().grab(true, false).applyTo(take);
@@ -282,7 +286,7 @@ public class KeyConflictDialog extends TitleAreaDialog {
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
-		createButton(parent, IDialogConstants.OK_ID, "Resolve", true);
+		createButton(parent, IDialogConstants.OK_ID, Messages.KeyConflictDialog_resolve, true);
 		createButton(parent, IDialogConstants.CANCEL_ID, IDialogConstants.CANCEL_LABEL, false);
 		enableResolve();
 	}

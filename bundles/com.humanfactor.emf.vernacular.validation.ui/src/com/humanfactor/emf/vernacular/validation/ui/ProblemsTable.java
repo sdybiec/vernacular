@@ -45,6 +45,7 @@ import org.eclipse.jface.viewers.ITreeViewerListener;
 import org.eclipse.jface.viewers.TreeExpansionEvent;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.TreeViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.accessibility.ACC;
 import org.eclipse.swt.accessibility.AccessibleAdapter;
@@ -59,6 +60,7 @@ import com.humanfactor.emf.vernacular.validation.edit.ItemProviderLabels;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
+import com.humanfactor.emf.vernacular.validation.ui.messages.Messages;
 
 /**
  * A table of the problems in a {@link ProblemList}, with a one-line summary
@@ -148,7 +150,7 @@ public class ProblemsTable {
 			@Override
 			public void getName(AccessibleEvent e) {
 				if (e.childID == ACC.CHILDID_SELF) {
-					e.result = "Problems";
+					e.result = Messages.ProblemsTable_problems;
 				}
 			}
 		});
@@ -156,7 +158,7 @@ public class ProblemsTable {
 		viewer.getTree().setLinesVisible(true);
 		viewer.setContentProvider(new GroupContentProvider());
 
-		column(layout, "Description", 50, new ColumnLabelProvider() {
+		column(layout, Messages.ProblemsTable_description, 50, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return element instanceof Group group ? groupText(group) : ((Problem) element).message();
@@ -172,7 +174,7 @@ public class ProblemsTable {
 				return severityImage(((Problem) element).severity());
 			}
 		});
-		column(layout, "Element", 25, new ColumnLabelProvider() {
+		column(layout, Messages.ProblemsTable_element, 25, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return element instanceof Problem problem && grouping != Grouping.ELEMENT ? objectText(problem.object())
@@ -186,7 +188,7 @@ public class ProblemsTable {
 						: null;
 			}
 		});
-		column(layout, "Field", 15, new ColumnLabelProvider() {
+		column(layout, Messages.ProblemsTable_field, 15, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return element instanceof Problem problem && problem.feature() != null
@@ -194,7 +196,7 @@ public class ProblemsTable {
 						: "";
 			}
 		});
-		column(layout, "Rule", 10, new ColumnLabelProvider() {
+		column(layout, Messages.ProblemsTable_rule, 10, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return element instanceof Problem problem ? Objects.requireNonNullElse(problem.ruleId(), "") : "";
@@ -342,7 +344,7 @@ public class ProblemsTable {
 		}
 		String text = summarize(input);
 		if (shown.size() < all.size()) {
-			text += " (" + shown.size() + " of " + all.size() + " shown)";
+			text = NLS.bind(Messages.ProblemsTable_shown, new Object[] { text, shown.size(), all.size() });
 		}
 		summary.setText(text);
 		control.layout(true);
@@ -432,7 +434,7 @@ public class ProblemsTable {
 
 	private String groupText(Group group) {
 		String name = group.grouping() == Grouping.ELEMENT ? objectText((EObject) group.key())
-				: group.key() == null ? "No rule" : (String) group.key();
+				: group.key() == null ? Messages.ProblemsTable_noRule : (String) group.key();
 		return name + " (" + group.problems().size() + ")";
 	}
 
@@ -482,15 +484,16 @@ public class ProblemsTable {
 	/** Builds the summary line for a problem list. */
 	public static String summarize(ProblemList problems) {
 		if (problems == null) {
-			return "No model selected";
+			return Messages.ProblemsTable_noModelSelected;
 		}
 		if (problems.size() == 0) {
-			return "No problems";
+			return Messages.ProblemsTable_noProblems;
 		}
 		StringBuilder text = new StringBuilder();
-		append(text, problems.count(Diagnostic.ERROR), "error", "errors");
-		append(text, problems.count(Diagnostic.WARNING), "warning", "warnings");
-		append(text, problems.count(Diagnostic.INFO), "info", "infos");
+		append(text, problems.count(Diagnostic.ERROR), Messages.ProblemsTable_oneError, Messages.ProblemsTable_errors);
+		append(text, problems.count(Diagnostic.WARNING), Messages.ProblemsTable_oneWarning,
+				Messages.ProblemsTable_warnings);
+		append(text, problems.count(Diagnostic.INFO), Messages.ProblemsTable_oneInfo, Messages.ProblemsTable_infos);
 		return text.toString();
 	}
 
@@ -505,7 +508,7 @@ public class ProblemsTable {
 		}
 		Problem problem = selected.get(0);
 		if (!problem.hasFixes()) {
-			Action none = new Action("No quick fixes available") {
+			Action none = new Action(Messages.ProblemsTable_noQuickFixesAvailable) {
 			};
 			none.setEnabled(false);
 			menu.add(none);
@@ -529,7 +532,7 @@ public class ProblemsTable {
 			if (text.length() > 0) {
 				text.append(", ");
 			}
-			text.append(count).append(' ').append(count == 1 ? one : many);
+			text.append(count == 1 ? one : NLS.bind(many, count));
 		}
 	}
 

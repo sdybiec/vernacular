@@ -29,6 +29,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan.Usage;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * Deletes objects safely, as one undoable command: it clears references to
@@ -50,7 +51,7 @@ public class SafeDeleteCommand extends CommandWrapper {
 	private boolean done;
 
 	public SafeDeleteCommand(EditingDomain domain, Collection<?> selection, DeletionRules rules) {
-		super("Delete", "Delete the selected objects and clear references to them");
+		super(Messages.SafeDeleteCommand_label, Messages.SafeDeleteCommand_description);
 		this.domain = domain;
 		this.selection = List.copyOf(selection);
 		this.rules = rules;

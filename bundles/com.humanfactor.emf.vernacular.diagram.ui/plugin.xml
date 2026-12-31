@@ -4,7 +4,7 @@
    <extension point="org.eclipse.ui.editors">
       <editor
             id="com.humanfactor.emf.vernacular.diagram.ui.diagramEditor"
-            name="Diagram"
+            name="%diagram"
             class="com.humanfactor.emf.vernacular.diagram.ui.DiagramEditor"/>
    </extension>
    <!-- Open Diagram: on every context menu, for the selected object, and on the Window menu, for the

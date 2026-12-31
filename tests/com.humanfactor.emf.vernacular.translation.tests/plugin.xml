@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?eclipse version="3.4"?>
+<plugin>
+   <!-- Librarian in a made-up language, which has to be in place before its window opens. -->
+   <extension id="application" point="org.eclipse.core.runtime.applications">
+      <application>
+         <run class="com.humanfactor.emf.vernacular.translation.tests.MadeUpApplication"/>
+      </application>
+   </extension>
+</plugin>

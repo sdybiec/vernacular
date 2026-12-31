@@ -17,11 +17,13 @@ import org.eclipse.jface.viewers.ColumnLabelProvider;
 import org.eclipse.jface.viewers.ITreeContentProvider;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.TreeViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
@@ -48,26 +50,28 @@ public class ComparisonDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Compare with Now");
+		shell.setText(Messages.ComparisonDialog_compareWithNow);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
-		setTitle("Changes since the commit");
-		setMessage(comparison.isEmpty() ? "Nothing has changed between " + what + "."
-				: "What changed between " + what + ".");
+		setTitle(Messages.ComparisonDialog_changesSinceTheCommit);
+		setMessage(comparison.isEmpty() ? NLS.bind(Messages.ComparisonDialog_nothingChanged, what)
+				: NLS.bind(Messages.ComparisonDialog_whatChanged, what));
 
 		TreeViewer viewer = new TreeViewer(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
-		ControlNames.set(viewer.getTree(), "Changes");
+		ControlNames.set(viewer.getTree(), Messages.ComparisonDialog_changes);
 		viewer.getTree().setHeaderVisible(true);
 		viewer.getTree().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(620, 300).applyTo(viewer.getTree());
 
-		column(viewer, "Object", 220, row -> row.label(), feature -> feature.name());
-		column(viewer, "Then", 170, row -> row.change() == HistoryComparison.Change.ADDED ? "(not yet added)" : "",
+		column(viewer, Messages.ComparisonDialog_object, 220, row -> row.label(), feature -> feature.name());
+		column(viewer, Messages.ComparisonDialog_then, 170, row -> row.change() == HistoryComparison.Change.ADDED
+				? Messages.ComparisonDialog_notYetAdded : "",
 				feature -> feature.then());
-		column(viewer, "Now", 170, row -> row.change() == HistoryComparison.Change.DELETED ? "(deleted)" : "",
+		column(viewer, Messages.ComparisonDialog_now, 170, row -> row.change() == HistoryComparison.Change.DELETED
+				? Messages.ComparisonDialog_deleted : "",
 				feature -> feature.now());
 
 		viewer.setContentProvider(new ITreeContentProvider() {

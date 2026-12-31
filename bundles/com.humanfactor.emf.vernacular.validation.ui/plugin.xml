@@ -4,12 +4,12 @@
    <extension point="org.eclipse.ui.views">
       <category
             id="com.humanfactor.emf.vernacular"
-            name="Vernacular"/>
+            name="%vernacular"/>
       <view
             category="com.humanfactor.emf.vernacular"
             class="com.humanfactor.emf.vernacular.validation.ui.ProblemsView"
             icon="icons/obj16/problems.png"
             id="com.humanfactor.emf.vernacular.validation.ui.problems"
-            name="Model Problems"/>
+            name="%problems"/>
    </extension>
 </plugin>

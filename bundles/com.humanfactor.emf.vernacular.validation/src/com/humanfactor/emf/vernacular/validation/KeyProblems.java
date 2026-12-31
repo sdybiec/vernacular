@@ -28,6 +28,7 @@ import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.EObjectValidator;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.bindery.keys.EDocumentDuplicateKey;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyCheck;
@@ -36,6 +37,7 @@ import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.OnDuplicate;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.Scope;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
+import com.humanfactor.emf.vernacular.validation.messages.Messages;
 
 /**
  * The problems that key policies find, in place of EMF's own for {@code eKeys}.
@@ -108,9 +110,10 @@ final class KeyProblems {
 				EReference reference = duplicate.policy().reference();
 				int severity = severity(duplicate.policy());
 				reporter.report(id(duplicate.policy()), severity,
-						reporter.getLabels().featureLabel(owner, reference) + ": '" + values(duplicate) + "' is used "
-								+ duplicate.elements().size() + " times; it "
-								+ (severity == Diagnostic.ERROR ? "must" : "should") + " be unique.",
+						NLS.bind(severity == Diagnostic.ERROR ? Messages.KeyProblems_mustBeUnique
+								: Messages.KeyProblems_shouldBeUnique,
+								new Object[] { reporter.getLabels().featureLabel(owner, reference), values(duplicate),
+								duplicate.elements().size() }),
 						reference, List.of());
 			}
 		}
@@ -140,13 +143,11 @@ final class KeyProblems {
 				}
 				List<EObject> others = duplicate.elements().stream().filter(other -> other != element).toList();
 				String keys = IntStream.range(0, policy.keys().size())
-						.mapToObj(i -> labels.featureLabel(element, policy.keys().get(i)) + " '"
-								+ value(policy.keys().get(i), element.eGet(policy.keys().get(i))) + "'")
-						.collect(Collectors.joining(" and "));
+						.mapToObj(i -> NLS.bind(Messages.KeyProblems_value, labels.featureLabel(element,
+								policy.keys().get(i)), value(policy.keys().get(i), element.eGet(policy.keys().get(i)))))
+						.reduce((first, next) -> NLS.bind(Messages.KeyProblems_and, first, next)).orElse("");
 				problems.add(new RuleDiagnostic(severity(policy), id(policy),
-						keys + (policy.keys().size() == 1 ? " is also used by " : " are also used together by ")
-								+ labels.objectLabel(others.get(0))
-								+ (others.size() == 1 ? "." : " and " + (others.size() - 1) + " more."),
+						used(policy.keys().size() == 1, keys, labels.objectLabel(others.get(0)), others.size() - 1),
 						element, policy.keys().get(0)));
 			}
 		}
@@ -213,6 +214,15 @@ final class KeyProblems {
 		List<EAttribute> keys = duplicate.policy().keys();
 		return IntStream.range(0, keys.size()).mapToObj(i -> value(keys.get(i), duplicate.values().get(i)))
 				.collect(Collectors.joining(", "));
+	}
+
+	private static String used(boolean oneKey, String keys, String other, int more) {
+		if (more == 0) {
+			return oneKey ? NLS.bind(Messages.KeyProblems_used, keys, other)
+					: NLS.bind(Messages.KeyProblems_usedTogether, keys, other);
+		}
+		return oneKey ? NLS.bind(Messages.KeyProblems_usedByMore, new Object[] { keys, other, more })
+				: NLS.bind(Messages.KeyProblems_usedTogetherByMore, new Object[] { keys, other, more });
 	}
 
 	private static String value(EAttribute key, Object value) {

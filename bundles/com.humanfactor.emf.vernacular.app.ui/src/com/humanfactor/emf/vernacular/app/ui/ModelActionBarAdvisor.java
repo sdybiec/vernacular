@@ -29,6 +29,7 @@ import org.eclipse.ui.actions.RetargetAction;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
 
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.MoveToAction;
 
 /**
@@ -92,13 +93,13 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 
 	@Override
 	protected void fillMenuBar(IMenuManager menuBar) {
-		MenuManager file = new MenuManager("&File", IWorkbenchActionConstants.M_FILE);
+		MenuManager file = new MenuManager(Messages.ModelActionBarAdvisor_file, IWorkbenchActionConstants.M_FILE);
 		documentActions.fillFileMenu(file);
 		file.add(new Separator());
 		file.add(quit);
 		menuBar.add(file);
 
-		MenuManager edit = new MenuManager("&Edit", IWorkbenchActionConstants.M_EDIT);
+		MenuManager edit = new MenuManager(Messages.ModelActionBarAdvisor_edit, IWorkbenchActionConstants.M_EDIT);
 		edit.add(undo);
 		edit.add(redo);
 		edit.add(new Separator());
@@ -116,8 +117,8 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 
 		menuBar.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
 
-		MenuManager window = new MenuManager("&Window", IWorkbenchActionConstants.M_WINDOW);
-		MenuManager showView = new MenuManager("Show &View");
+		MenuManager window = new MenuManager(Messages.ModelActionBarAdvisor_window, IWorkbenchActionConstants.M_WINDOW);
+		MenuManager showView = new MenuManager(Messages.ModelActionBarAdvisor_showView);
 		showView.add(views);
 		window.add(showView);
 		window.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
@@ -127,7 +128,7 @@ public class ModelActionBarAdvisor extends ActionBarAdvisor {
 		window.add(preferencesItem);
 		menuBar.add(window);
 
-		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);
+		MenuManager help = new MenuManager(Messages.ModelActionBarAdvisor_help, IWorkbenchActionConstants.M_HELP);
 		if (report != null) {
 			help.add(report);
 			help.add(new Separator());

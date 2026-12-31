@@ -15,11 +15,13 @@ import java.util.function.Function;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.layout.GridDataFactory;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Shell;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionPlan;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * Shows a {@link DeletionPlan} to the user. When the plan is allowed, it asks
@@ -38,9 +40,10 @@ public class DeletionDialog extends MessageDialog {
 	 * @param labels the objects' labels, as the user sees them
 	 */
 	public DeletionDialog(Shell parentShell, DeletionPlan plan, Function<Object, String> labels) {
-		super(parentShell, plan.isAllowed() ? "Delete" : "Cannot Delete", null, message(plan, labels),
+		super(parentShell, plan.isAllowed() ? Messages.DeletionDialog_delete2 : Messages.DeletionDialog_cannotDelete,
+				null, message(plan, labels),
 				plan.isAllowed() ? QUESTION : ERROR, 0,
-				plan.isAllowed() ? new String[] { "&Delete", IDialogConstants.CANCEL_LABEL }
+				plan.isAllowed() ? new String[] { Messages.DeletionDialog_delete3, IDialogConstants.CANCEL_LABEL }
 						: new String[] { IDialogConstants.OK_LABEL });
 		this.effects = plan.describe(labels);
 		setShellStyle(getShellStyle() | SWT.RESIZE);
@@ -48,20 +51,21 @@ public class DeletionDialog extends MessageDialog {
 
 	private static String message(DeletionPlan plan, Function<Object, String> labels) {
 		int selected = plan.getSelected().size();
-		String what = selected == 1 ? labels.apply(plan.getSelected().get(0)) : selected + " objects";
+		String what = selected == 1 ? labels.apply(plan.getSelected().get(0)) : NLS.bind(Messages.DeletionDialog_objects,
+				selected);
 		if (!plan.isAllowed()) {
-			return plan.getVetoes().isEmpty() ? what + " cannot be deleted now:"
-					: what + " cannot be deleted while other objects refer to " + (selected == 1 ? "it" : "them") + ":";
+			return plan.getVetoes().isEmpty() ? NLS.bind(Messages.DeletionDialog_notNow, what) : NLS.bind(selected == 1
+					? Messages.DeletionDialog_referredTo : Messages.DeletionDialog_severalReferredTo, what);
 		}
 		int others = plan.getCascades().size() + plan.getClearedReferences().size();
-		return others == 0 ? "Delete " + what + "?"
-				: "Deleting " + what + " also changes other objects. This can be undone.";
+		return others == 0 ? NLS.bind(Messages.DeletionDialog_delete, what)
+				: NLS.bind(Messages.DeletionDialog_changesOthers, what);
 	}
 
 	@Override
 	protected Control createCustomArea(Composite parent) {
 		effectList = new org.eclipse.swt.widgets.List(parent, SWT.BORDER | SWT.V_SCROLL | SWT.H_SCROLL);
-		ControlNames.set(effectList, "Details");
+		ControlNames.set(effectList, Messages.DeletionDialog_details);
 		effectList.setItems(effects.toArray(String[]::new));
 		GridDataFactory.fillDefaults().grab(true, true).hint(SWT.DEFAULT, Math.min(effects.size(), 10) * 20 + 10)
 				.applyTo(effectList);

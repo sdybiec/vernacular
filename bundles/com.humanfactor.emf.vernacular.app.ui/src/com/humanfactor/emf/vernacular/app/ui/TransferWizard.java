@@ -18,6 +18,7 @@ import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -25,6 +26,7 @@ import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
@@ -57,7 +59,7 @@ public class TransferWizard<T> extends Wizard {
 		this.transfers = List.copyOf(transfers);
 		this.names = names;
 		this.extensions = extensions;
-		setWindowTitle(importing ? "Import" : "Export");
+		setWindowTitle(importing ? Messages.TransferWizard_import : Messages.TransferWizard_export);
 	}
 
 	@Override
@@ -85,9 +87,9 @@ public class TransferWizard<T> extends Wizard {
 
 		TransferPage() {
 			super("transfer");
-			setTitle(importing ? "Import" : "Export");
-			setDescription(importing ? "Choose what to import, and the file to read."
-					: "Choose how to export the model, and the file to write.");
+			setTitle(importing ? Messages.TransferWizard_import : Messages.TransferWizard_export);
+			setDescription(importing ? Messages.TransferWizard_chooseWhatToImportAndThe
+					: Messages.TransferWizard_chooseHowToExportTheModel);
 		}
 
 		@Override
@@ -95,16 +97,16 @@ public class TransferWizard<T> extends Wizard {
 			Composite area = new Composite(parent, SWT.NONE);
 			GridLayoutFactory.swtDefaults().numColumns(3).applyTo(area);
 			list = new org.eclipse.swt.widgets.List(area, SWT.SINGLE | SWT.BORDER | SWT.V_SCROLL);
-			ControlNames.set(list, importing ? "What to Import" : "How to Export");
+			ControlNames.set(list, importing ? Messages.TransferWizard_whatToImport : Messages.TransferWizard_howToExport);
 			transfers.forEach(t -> list.add(names.apply(t)));
 			GridDataFactory.fillDefaults().span(3, 1).grab(true, true).hint(360, 120).applyTo(list);
 			list.addListener(SWT.Selection, e -> update());
-			new Label(area, SWT.NONE).setText("&File:");
+			new Label(area, SWT.NONE).setText(Messages.TransferWizard_file);
 			file = new Text(area, SWT.BORDER);
 			GridDataFactory.fillDefaults().grab(true, false).applyTo(file);
 			file.addModifyListener(e -> update());
 			Button browse = new Button(area, SWT.PUSH);
-			browse.setText("&Browse...");
+			browse.setText(Messages.TransferWizard_browse);
 			browse.addListener(SWT.Selection, e -> browse());
 			if (transfers.size() == 1) {
 				list.select(0);
@@ -130,11 +132,12 @@ public class TransferWizard<T> extends Wizard {
 		private void update() {
 			String message = null;
 			if (list.getSelectionIndex() < 0) {
-				message = importing ? "Choose what to import." : "Choose how to export.";
+				message = importing ? Messages.TransferWizard_chooseWhatToImport : Messages.TransferWizard_chooseHowToExport;
 			} else if (file.getText().isBlank()) {
-				message = importing ? "Choose the file to read." : "Choose the file to write.";
+				message = importing ? Messages.TransferWizard_chooseTheFileToRead
+						: Messages.TransferWizard_chooseTheFileToWrite;
 			} else if (importing && !new File(file.getText().strip()).isFile()) {
-				message = "There is no file at " + file.getText().strip() + ".";
+				message = NLS.bind(Messages.TransferWizard_noFile, file.getText().strip());
 			}
 			setErrorMessage(message != null && !file.getText().isBlank() && list.getSelectionIndex() >= 0
 					? message

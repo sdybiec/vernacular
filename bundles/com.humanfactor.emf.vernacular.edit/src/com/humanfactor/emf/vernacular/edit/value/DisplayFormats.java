@@ -30,7 +30,9 @@ import java.util.Objects;
 
 import org.eclipse.emf.ecore.EDataType;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * The display formats Vernacular provides: whole numbers, decimals, and
@@ -99,15 +101,16 @@ public final class DisplayFormats {
 		public String describe() {
 			Class<?> instance = type.getInstanceClass();
 			if (instance != null && isWhole(instance)) {
-				return "a whole number";
+				return Messages.DisplayFormats_wholeNumber;
 			}
 			if (instance != null && isDecimal(instance)) {
-				return "a number";
+				return Messages.DisplayFormats_number;
 			}
 			if (instance == Date.class) {
-				return "a date";
+				return Messages.DisplayFormats_date;
 			}
-			return "a valid " + DisplayNames.name(type).toLowerCase(Locale.ROOT);
+			return NLS.bind(Messages.DisplayFormats_ofType, DisplayNames.name(type).toLowerCase(Locale.ROOT),
+					DisplayNames.name(type));
 		}
 	}
 
@@ -138,7 +141,7 @@ public final class DisplayFormats {
 
 			@Override
 			public String describe() {
-				return "a whole number";
+				return Messages.DisplayFormats_wholeNumber;
 			}
 		};
 	}
@@ -164,27 +167,29 @@ public final class DisplayFormats {
 
 			@Override
 			public String describe() {
-				return "a number";
+				return Messages.DisplayFormats_number;
 			}
 		};
 	}
 
 	/** Dates in the locale's medium style; the short style and ISO dates are also accepted. */
 	public static DisplayFormat date(Locale locale) {
-		return temporal(locale, LocalDate::from, "a date", DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM),
+		return temporal(locale, LocalDate::from, Messages.DisplayFormats_date,
+				DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM),
 				DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT), DateTimeFormatter.ISO_LOCAL_DATE);
 	}
 
 	/** Dates and times in the locale's medium style; the short style and ISO also accepted. */
 	public static DisplayFormat dateTime(Locale locale) {
-		return temporal(locale, LocalDateTime::from, "a date and time",
+		return temporal(locale, LocalDateTime::from, Messages.DisplayFormats_dateAndTime,
 				DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM),
 				DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT), DateTimeFormatter.ISO_LOCAL_DATE_TIME);
 	}
 
 	/** Times in the locale's short style; the medium style and ISO times are also accepted. */
 	public static DisplayFormat time(Locale locale) {
-		return temporal(locale, LocalTime::from, "a time", DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT),
+		return temporal(locale, LocalTime::from, Messages.DisplayFormats_time,
+				DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT),
 				DateTimeFormatter.ofLocalizedTime(FormatStyle.MEDIUM), DateTimeFormatter.ISO_LOCAL_TIME);
 	}
 

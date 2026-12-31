@@ -23,6 +23,7 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.graphics.Rectangle;
@@ -35,6 +36,7 @@ import org.eclipse.swt.widgets.TreeItem;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
 import com.humanfactor.emf.vernacular.edit.policy.DropChoices;
 import com.humanfactor.emf.vernacular.edit.policy.DropChoices.Choice;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * Move To…: does what dragging the selected objects in a tree does, without
@@ -48,7 +50,7 @@ public class MoveToAction extends Action {
 	/** The action's id, for an Edit menu to offer it and a part to handle it. */
 	public static final String ID = "com.humanfactor.emf.vernacular.edit.ui.moveTo";
 	/** Its text, in context menus and the Edit menu. */
-	public static final String TEXT = "&Move To...";
+	public static final String TEXT = Messages.MoveToAction_moveTo;
 
 	private final Supplier<EditingDomain> domain;
 	private final Consumer<String> status;
@@ -71,7 +73,7 @@ public class MoveToAction extends Action {
 		this.status = Objects.requireNonNull(status);
 		this.reveal = Objects.requireNonNull(reveal);
 		setId(ID);
-		setToolTipText("Move, copy or link the selected objects without dragging them");
+		setToolTipText(Messages.MoveToAction_moveCopyOrLinkTheSelected);
 		setEnabled(false);
 	}
 
@@ -98,8 +100,7 @@ public class MoveToAction extends Action {
 		}
 		moving = List.copyOf(selected);
 		movingIn = domain.get();
-		status.accept("Choose where to put " + choices().getName(moving)
-				+ ": press Enter on a row, or click it. Escape cancels.");
+		status.accept(NLS.bind(Messages.MoveToAction_choose, choices().getName(moving)));
 	}
 
 	/** Whether it is waiting for the row where the objects go. */
@@ -159,7 +160,7 @@ public class MoveToAction extends Action {
 	private void choose(TreeViewer viewer, Object target, Point at) {
 		List<Choice> offered = choices().of(target, moving);
 		if (offered.isEmpty()) {
-			status.accept("Can't drop here: " + choices().getRefusal(target, moving) + ".");
+			status.accept(NLS.bind(Messages.MoveToAction_refused, choices().getRefusal(target, moving)));
 			return;
 		}
 		Tree tree = viewer.getTree();
@@ -172,7 +173,7 @@ public class MoveToAction extends Action {
 			item(shown, choice.label(), () -> perform(choice));
 		}
 		new MenuItem(shown, SWT.SEPARATOR);
-		item(shown, "Cancel", this::cancel);
+		item(shown, Messages.MoveToAction_cancel, this::cancel);
 		// The item chosen is told after the menu hides.
 		shown.addListener(SWT.Hide, event -> event.display.asyncExec(shown::dispose));
 		shown.setLocation(tree.toDisplay(at));

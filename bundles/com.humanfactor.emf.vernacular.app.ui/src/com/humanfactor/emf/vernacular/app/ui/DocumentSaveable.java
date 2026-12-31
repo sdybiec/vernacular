@@ -17,6 +17,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.ui.Saveable;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * The document as the workbench saves it. Every part showing the document
@@ -38,7 +39,7 @@ public final class DocumentSaveable extends Saveable {
 	@Override
 	public String getName() {
 		URI uri = document.getURI();
-		return uri == null ? "Model" : uri.lastSegment();
+		return uri == null ? Messages.DocumentSaveable_model : uri.lastSegment();
 	}
 
 	@Override

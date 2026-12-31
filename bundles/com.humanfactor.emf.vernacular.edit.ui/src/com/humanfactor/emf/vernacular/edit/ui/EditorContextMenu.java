@@ -54,6 +54,7 @@ import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * The context menu of a model viewer, built when it opens:
@@ -266,7 +267,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 				}
 			}
 			renameNewObjects(children, childDescriptors, feature -> groupLabel(parent, feature));
-			addSubmenu(menu, "&New Child", children);
+			addSubmenu(menu, Messages.EditorContextMenu_newChild, children);
 		}
 		if (selection.size() == 1) {
 			Object selected = selection.getFirstElement();
@@ -277,7 +278,7 @@ public class EditorContextMenu implements IMenuListener, ISelectionChangedListen
 					siblings.add(withSelector(withImage(createSiblingAction(descriptor), descriptor)));
 				}
 				renameNewObjects(siblings, siblingDescriptors, feature -> null);
-				addSubmenu(menu, "N&ew Sibling", siblings);
+				addSubmenu(menu, Messages.EditorContextMenu_newSibling, siblings);
 			}
 		}
 		menu.add(new Separator(GROUP_UNDO));

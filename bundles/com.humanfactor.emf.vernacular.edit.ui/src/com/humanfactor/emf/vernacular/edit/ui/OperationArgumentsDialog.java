@@ -23,6 +23,7 @@ import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.window.Window;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
@@ -34,6 +35,7 @@ import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments.Argument;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields.ValueField;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 
 /**
@@ -166,7 +168,8 @@ public class OperationArgumentsDialog extends TitleAreaDialog {
 			ok.setEnabled(problem == null);
 		}
 		controls.forEach((argument, field) -> field.showProblem(argument.getError() != null ? argument.getError()
-				: edited && argument.isMissing() ? argument.getLabel() + " is required." : null));
+				: edited && argument.isMissing() ? NLS.bind(Messages.OperationArgumentsDialog_required,
+						argument.getLabel()) : null));
 	}
 
 	/** The control that edits an argument; for tests. */

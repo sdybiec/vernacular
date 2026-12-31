@@ -28,6 +28,7 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationArguments;
 import com.humanfactor.emf.vernacular.edit.behavior.OperationCommand;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * Something a user can do with selected model objects, declared once and
@@ -356,7 +357,7 @@ public final class ObjectAction {
 	 */
 	public String whyDisabled(List<EObject> objects) {
 		if (perform == null && forOne == null && (forSeveral == null || objects.size() == 1)) {
-			return "Nothing to do";
+			return Messages.ObjectAction_nothingToDo;
 		}
 		return disabledReason == null ? null : disabledReason.apply(objects);
 	}

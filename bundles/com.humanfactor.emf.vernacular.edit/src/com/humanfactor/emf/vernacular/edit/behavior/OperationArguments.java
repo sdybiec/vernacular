@@ -24,7 +24,9 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EParameter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -113,7 +115,7 @@ public final class OperationArguments {
 		}
 		for (Argument argument : arguments) {
 			if (argument.isMissing()) {
-				return argument.getLabel() + " is required.";
+				return NLS.bind(Messages.OperationArguments_required, argument.getLabel());
 			}
 		}
 		return null;

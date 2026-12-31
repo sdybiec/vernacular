@@ -23,12 +23,14 @@ import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.ui.ISources;
 import org.eclipse.ui.handlers.HandlerUtil;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * Runs an {@link ObjectAction} as an Eclipse command, so it can have a key
@@ -134,7 +136,7 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 	/** The reason the action can't run on a selection, or {@code null} if it can. */
 	public static String whyNot(String actionId, Object part, ISelection selection) {
 		Target target = target(part, selection);
-		return target == null ? "Nothing to run it on" : target.whyNot(actionId);
+		return target == null ? Messages.ObjectActionHandler_nothingToRunItOn : target.whyNot(actionId);
 	}
 
 	record Target(EditingDomain domain, Interaction interaction, List<EObject> objects) {
@@ -142,7 +144,7 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 		String whyNot(String id) {
 			ObjectAction action = interaction.getAction(id, objects);
 			if (action == null) {
-				return "Not offered for this selection";
+				return Messages.ObjectActionHandler_notOfferedForThisSelection;
 			}
 			if (action.changesModel()) {
 				if (objects.stream().anyMatch(o -> o.eResource() != null && domain.isReadOnly(o.eResource()))) {
@@ -152,7 +154,7 @@ public class ObjectActionHandler extends AbstractHandler implements IExecutableE
 				for (EObject object : objects) {
 					String refusal = commands == null ? null : commands.refusal(object);
 					if (refusal != null) {
-						return "Is " + refusal;
+						return NLS.bind(Messages.ObjectActionHandler_refused, refusal);
 					}
 				}
 			}

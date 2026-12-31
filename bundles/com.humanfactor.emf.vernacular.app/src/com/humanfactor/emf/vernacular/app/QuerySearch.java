@@ -22,12 +22,14 @@ import org.eclipse.emf.common.util.BasicMonitor;
 import org.eclipse.emf.common.util.TreeIterator;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.OclSearch;
 import com.humanfactor.emf.vernacular.edit.find.ServerSearch;
 
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentQueries;
+import com.humanfactor.emf.vernacular.app.messages.Messages;
 
 /**
  * Finds a shared model's candidates on its server (Bindery's ON-05), so Find
@@ -43,12 +45,10 @@ import com.humanfactor.emf.bindery.core.EDocumentQueries;
 public final class QuerySearch implements ServerSearch {
 
 	/** The note on a text search run on the server. */
-	public static final String TEXT_NOTE = "The server searched text attributes; labels and other values were "
-			+ "searched only in objects already loaded.";
+	public static final String TEXT_NOTE = Messages.QuerySearch_textNote;
 
 	/** The note on a condition that the server couldn't check in full. */
-	public static final String PARTIAL_NOTE = "Part of the condition couldn't run on the server, so it was checked "
-			+ "here on the objects the server found.";
+	public static final String PARTIAL_NOTE = Messages.QuerySearch_partialNote;
 
 	private final Supplier<EDocumentQueries> queries;
 	private volatile Function<EObject, Collection<? extends EObject>> loaded = scope -> List.of();
@@ -84,8 +84,7 @@ public final class QuerySearch implements ServerSearch {
 			found.clear();
 			TreeIterator<EObject> all = EcoreUtil.getAllProperContents(List.of(scope), false);
 			all.forEachRemaining(found::add);
-			return new Candidates(found, List.of("The server couldn't run the search, so it was searched here: "
-					+ e.getMessage()));
+			return new Candidates(found, List.of(NLS.bind(Messages.QuerySearch_searchedHere, e.getMessage())));
 		}
 		List<String> notes = new ArrayList<>();
 		if (search.text()) {

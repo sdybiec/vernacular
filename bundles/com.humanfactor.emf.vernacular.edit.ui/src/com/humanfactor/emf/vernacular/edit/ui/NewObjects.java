@@ -21,6 +21,7 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.jface.window.Window;
 import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Display;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
@@ -32,6 +33,7 @@ import com.humanfactor.emf.vernacular.edit.init.Creation;
 import com.humanfactor.emf.vernacular.edit.init.CreationCommand;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
 import com.humanfactor.emf.vernacular.edit.init.Initializer;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 
 /** What the New Child and New Sibling actions share. */
@@ -101,7 +103,7 @@ final class NewObjects {
 	 * the user chose Finish.
 	 */
 	static boolean openWizard(InitializationForm form, Initialization initialization) {
-		String title = "New " + DisplayNames.name(form.getObject().eClass());
+		String title = NLS.bind(Messages.NewObjects_new, DisplayNames.name(form.getObject().eClass()));
 		Display display = Display.getCurrent();
 		WizardDialog dialog = new WizardDialog(display == null ? null : display.getActiveShell(),
 				WizardReplacements.of(initialization).createWizard(form, title));

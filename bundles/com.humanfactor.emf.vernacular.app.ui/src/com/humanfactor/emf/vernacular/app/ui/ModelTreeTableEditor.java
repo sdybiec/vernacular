@@ -23,6 +23,7 @@ import org.eclipse.ui.IWorkbenchPage;
 import org.eclipse.ui.PartInitException;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.edit.ui.table.ModelTreeTable;
 import com.humanfactor.emf.vernacular.edit.ui.table.TableColumns;
@@ -66,7 +67,8 @@ public class ModelTreeTableEditor extends DocumentEditor {
 			try {
 				open(page, document, object);
 			} catch (PartInitException e) {
-				ErrorDialog.openError(page.getWorkbenchWindow().getShell(), "Cannot Open Tree Table", null,
+				ErrorDialog.openError(page.getWorkbenchWindow().getShell(),
+						Messages.ModelTreeTableEditor_cannotOpenTreeTable, null,
 						e.getStatus());
 			}
 		};

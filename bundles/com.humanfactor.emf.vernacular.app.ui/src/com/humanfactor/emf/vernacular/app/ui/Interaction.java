@@ -18,6 +18,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.ErrorDialog;
 import org.eclipse.jface.dialogs.MessageDialog;
 import org.eclipse.jface.wizard.WizardDialog;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Shell;
@@ -29,6 +30,7 @@ import com.humanfactor.emf.bindery.core.EDocumentEngine;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 import com.humanfactor.emf.bindery.ui.EDocumentLocationChooser;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentDialogs;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * The questions the File actions ask the user. {@link #dialogs()} asks with the
@@ -75,8 +77,8 @@ public interface Interaction {
 	 * with a question box listing them.
 	 */
 	default boolean confirmSave(Shell shell, List<String> warnings) {
-		return MessageDialog.openQuestion(shell, "Save Anyway?",
-				String.join("\n\n", warnings) + "\n\nSave anyway?");
+		return MessageDialog.openQuestion(shell, Messages.Interaction_saveAnyway2,
+				String.join("\n\n", warnings) + "\n\n" + Messages.Interaction_saveAnyway);
 	}
 
 	/**
@@ -87,9 +89,10 @@ public interface Interaction {
 	 * @param name the model's name
 	 */
 	default boolean confirmReload(Shell shell, String name) {
-		return new MessageDialog(shell, "File Changed", null, name + " has changed on disk, and has unsaved changes here."
-				+ "\n\nReplace the unsaved changes with what is on disk?", MessageDialog.QUESTION, 1, "Replace",
-				"Keep My Changes").open() == 0;
+		return new MessageDialog(shell, Messages.Interaction_fileChanged, null,
+				NLS.bind(Messages.Interaction_changedOnDisk, name) + "\n\n" + Messages.Interaction_replaceQuestion,
+				MessageDialog.QUESTION, 1, Messages.Interaction_replace,
+				Messages.Interaction_keepMyChanges).open() == 0;
 	}
 
 	/**
@@ -143,7 +146,8 @@ public interface Interaction {
 	 *                 Orders?"
 	 */
 	default boolean confirmRollback(Shell shell, String question) {
-		return new MessageDialog(shell, "Rollback", null, question, MessageDialog.QUESTION, 0, "Roll Back", "Cancel")
+		return new MessageDialog(shell, Messages.Interaction_rollback, null, question, MessageDialog.QUESTION, 0,
+				Messages.Interaction_rollBack, Messages.Interaction_cancel)
 				.open() == 0;
 	}
 
@@ -167,8 +171,9 @@ public interface Interaction {
 	 *         cancelled the commit
 	 */
 	default String askCommitComment(Shell shell, String name) {
-		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell, "Commit",
-				"Comment for the commit to " + name + ":", "", null);
+		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell,
+				Messages.Interaction_commit,
+				NLS.bind(Messages.Interaction_commentFor, name), "", null);
 		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue() : null;
 	}
 
@@ -200,9 +205,11 @@ public interface Interaction {
 	 * @return the name, or {@code null} if the user cancelled
 	 */
 	default String askBranchName(Shell shell, String message) {
-		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell, "New Branch",
+		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell,
+				Messages.Interaction_newBranch,
 				message, "",
-				text -> text.isBlank() ? "Enter a name." : text.contains("/") ? "A name can't contain /." : null);
+				text -> text.isBlank() ? Messages.Interaction_enterAName : text.contains("/")
+						? Messages.Interaction_aNameCantContain : null);
 		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue().strip() : null;
 	}
 
@@ -240,9 +247,10 @@ public interface Interaction {
 
 			@Override
 			public Answer askToSave(Shell shell, String name) {
-				MessageDialog dialog = new MessageDialog(shell, "Save Changes", null,
-						"'" + name + "' has been modified. Save changes?", MessageDialog.QUESTION,
-						new String[] { "&Save", "Do&n't Save", "Cancel" }, 0);
+				MessageDialog dialog = new MessageDialog(shell, Messages.Interaction_saveChanges, null,
+						NLS.bind(Messages.Interaction_saveChangesQuestion, name), MessageDialog.QUESTION,
+						new String[] { Messages.Interaction_save, Messages.Interaction_dontSave,
+								Messages.Interaction_cancel }, 0);
 				return switch (dialog.open()) {
 				case 0 -> Answer.SAVE;
 				case 1 -> Answer.DISCARD;

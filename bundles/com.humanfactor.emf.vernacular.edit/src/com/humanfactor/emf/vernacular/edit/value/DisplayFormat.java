@@ -9,6 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.edit.value;
 
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
+
 /**
  * How a value is shown and typed: its text in the user's locale, which can
  * differ from the text it is stored as.
@@ -27,6 +29,6 @@ public interface DisplayFormat {
 
 	/** What a valid value is, to complete "must be …": for example "a whole number". */
 	default String describe() {
-		return "a valid value";
+		return Messages.DisplayFormat_describe;
 	}
 }

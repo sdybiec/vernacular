@@ -29,3 +29,4 @@ Export-Package: com.humanfactor.emf.vernacular.edit;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.label;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.tree;version="0.1.0",
  com.humanfactor.emf.vernacular.edit.value;version="0.1.0"
+Import-Package: org.eclipse.osgi.util

@@ -18,9 +18,11 @@ import org.eclipse.gef.requests.CreationFactory;
 import org.eclipse.gef.tools.AbstractTool;
 import org.eclipse.gef.tools.ConnectionCreationTool;
 import org.eclipse.gef.tools.CreationTool;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.events.KeyEvent;
 
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
@@ -36,12 +38,6 @@ import com.humanfactor.emf.vernacular.edit.diagram.NodeDefinition;
 final class DiagramTools {
 
 	private DiagramTools() {
-	}
-
-	/** The start of a sentence: "An Author", "A Loan". */
-	private static String article(String name) {
-		String text = DiagramPalette.article(name);
-		return Character.toUpperCase(text.charAt(0)) + text.substring(1);
 	}
 
 	private static boolean isEnter(KeyEvent event) {
@@ -83,9 +79,9 @@ final class DiagramTools {
 		private String guidance() {
 			String name = DisplayNames.name(definition.objectClass());
 			return pane.getDiagram().nodes().contains(definition)
-					? "Click where the new " + name + " goes, or press Enter in the diagram. Escape cancels."
-					: "Choose the " + DisplayNames.name(definition.creationReference().getEContainingClass())
-							+ " to make the " + name + " in. Escape cancels.";
+					? NLS.bind(Messages.DiagramTools_placeNew, name)
+					: NLS.bind(Messages.DiagramTools_chooseOwner,
+							DisplayNames.name(definition.creationReference().getEContainingClass()), name);
 		}
 
 		@Override
@@ -136,9 +132,8 @@ final class DiagramTools {
 
 		private String guidance() {
 			return source == null
-					? "Choose the " + DisplayNames.name(edge.source()) + " the line starts at. Escape cancels."
-					: "Choose the " + DisplayNames.name(edge.target()) + " to connect " + pane.text(source)
-							+ " to. Escape cancels.";
+					? NLS.bind(Messages.DiagramTools_chooseStart, DisplayNames.name(edge.source()))
+					: NLS.bind(Messages.DiagramTools_chooseEnd, DisplayNames.name(edge.target()), pane.text(source));
 		}
 
 		@Override
@@ -182,7 +177,7 @@ final class DiagramTools {
 				source = object;
 				pane.say(guidance());
 			} else {
-				pane.say(article(name) + " line can't start at " + pane.text(object) + ". " + guidance());
+				pane.say(NLS.bind(Messages.DiagramTools_cantStart, new Object[] { name, pane.text(object), guidance() }));
 			}
 		}
 
@@ -195,8 +190,9 @@ final class DiagramTools {
 			}
 			command.dispose();
 			pane.say(edge.target().isInstance(object)
-					? article(name) + " line can't go from " + pane.text(source) + " to " + pane.text(object) + ". " + guidance()
-					: article(name) + " line can't end at " + pane.text(object) + ". " + guidance());
+					? NLS.bind(Messages.DiagramTools_cantConnect, new Object[] { name, pane.text(source),
+							pane.text(object), guidance() })
+					: NLS.bind(Messages.DiagramTools_cantEnd, new Object[] { name, pane.text(object), guidance() }));
 		}
 	}
 
@@ -213,8 +209,8 @@ final class DiagramTools {
 		}
 
 		private String guidance() {
-			return "Choose the " + DisplayNames.name(start ? edge.definition().source() : edge.definition().target())
-					+ " the line's " + (start ? "start" : "end") + " moves to. Escape cancels.";
+			return start ? NLS.bind(Messages.DiagramTools_moveStart, DisplayNames.name(edge.definition().source()))
+					: NLS.bind(Messages.DiagramTools_moveEnd, DisplayNames.name(edge.definition().target()));
 		}
 
 		@Override
@@ -255,7 +251,7 @@ final class DiagramTools {
 					: DiagramCommands.reconnectTarget(pane.getEditingDomain(), edge, at.object());
 			if (!command.canExecute()) {
 				command.dispose();
-				pane.say("The line can't be moved to " + pane.text(at.object()) + ". " + guidance());
+				pane.say(NLS.bind(Messages.DiagramTools_cantMove, pane.text(at.object()), guidance()));
 				return;
 			}
 			getDomain().loadDefaultTool();
@@ -292,8 +288,7 @@ final class DiagramTools {
 		@Override
 		public void activate() {
 			super.activate();
-			pane.say("Click where " + pane.text(object)
-					+ " goes, or move it with the arrow keys and press Enter. Escape puts it back.");
+			pane.say(NLS.bind(Messages.DiagramTools_moveNode, pane.text(object)));
 		}
 
 		@Override

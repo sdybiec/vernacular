@@ -41,6 +41,7 @@ import com.humanfactor.emf.vernacular.edit.ui.AssistedText;
 import com.humanfactor.emf.vernacular.edit.ui.ChoiceText;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor;
@@ -181,7 +182,7 @@ public final class ValueCellEditors {
 			Text typed = (Text) super.createControl(cell);
 			pick = new Button(cell, SWT.PUSH);
 			pick.setText("...");
-			pick.setToolTipText("Pick a day");
+			pick.setToolTipText(Messages.ValueCellEditors_pickADay);
 			cell.setLayout(new Layout() {
 				@Override
 				protected Point computeSize(Composite composite, int wHint, int hHint, boolean flushCache) {
