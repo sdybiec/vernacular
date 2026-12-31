@@ -17,7 +17,8 @@ Require-Bundle: com.humanfactor.emf.vernacular.ui.testing,
  org.eclipse.ui,
  org.eclipse.core.runtime,
  org.eclipse.ui.ide.application;resolution:=optional
-Import-Package: org.junit.jupiter.api;version="[5.10.0,6.0.0)",
+Import-Package: com.sun.net.httpserver,
+ org.junit.jupiter.api;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.extension;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.function;version="[5.10.0,6.0.0)",
  org.junit.jupiter.api.io;version="[5.10.0,6.0.0)"

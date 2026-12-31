@@ -11,7 +11,10 @@ package com.humanfactor.emf.vernacular.report;
 
 import java.io.IOException;
 import java.io.RandomAccessFile;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.time.Clock;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
@@ -44,12 +47,13 @@ import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.commands.ICommandService;
 import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
+import org.osgi.framework.Version;
 
 /**
  * Notices the application's errors, and makes the reports users pass on. An
  * error that is logged puts a note in the main window's status line until a
- * report is looked at; Help &gt; Report a Problem shows the report. Nothing is
- * sent anywhere.
+ * report is looked at; Help &gt; Report a Problem shows the report. It is sent
+ * only if the application names a server, and the user chooses to.
  */
 public final class ProblemReports {
 
@@ -76,6 +80,9 @@ public final class ProblemReports {
 	private Display display;
 	private ICommandService commandService;
 	private ReportDialog dialog;
+	/** Null while no server is named. */
+	private ReportOutbox outbox;
+	private volatile String news;
 
 	/** On any thread, often in the middle of what went wrong: it may neither throw nor log. */
 	private final ILogListener log = (status, plugin) -> {
@@ -138,8 +145,66 @@ public final class ProblemReports {
 		}
 	}
 
+	/**
+	 * Names the server that reports can be sent to, which puts a Send button in the report. Call it once, on the display
+	 * thread, after {@link #start}. The design in {@code docs/problem-reports.md} says what the server does.
+	 *
+	 * @param server such as {@code https://example.org/reports/}. A report's reference goes after it, and {@code about} for a
+	 *               page that says who reads reports and how long they are kept
+	 * @throws IllegalArgumentException if it isn't an HTTPS address
+	 */
+	public void setServer(URI server) {
+		Path folder = Platform.getStateLocation(FrameworkUtil.getBundle(ProblemReports.class)).append("outbox").toPath();
+		setOutbox(new ReportOutbox(folder, server, Clock.systemUTC()));
+	}
+
+	/** Like {@link #setServer}, with an outbox made by the caller, such as one in another folder. Starts and later closes it. */
+	public void setOutbox(ReportOutbox with) {
+		if (outbox != null) {
+			outbox.close();
+		}
+		outbox = with;
+		outbox.setPaused(() -> heldBack);
+		outbox.setListener(this::changed);
+		outbox.start();
+	}
+
+	/** Whether a server is named, so that the report has a Send button. */
+	public boolean canSend() {
+		return outbox != null;
+	}
+
+	/** On the outbox's thread, when it knows more of a report. */
+	private void changed(ReportOutbox.Entry entry) {
+		if (entry.state() == ReportOutbox.State.FIXED && !isIn(entry.detail())) {
+			news = "The problem you reported as " + entry.reference() + " is fixed in version " + entry.detail() + ".";
+			noticeChanged();
+		}
+		Display shownOn = display;
+		if (shownOn != null && !shownOn.isDisposed()) {
+			shownOn.asyncExec(() -> {
+				if (dialog != null) {
+					dialog.changed(entry);
+				}
+			});
+		}
+	}
+
+	/** Whether a version isn't newer than the one that runs. */
+	private static boolean isIn(String fixed) {
+		String running = version();
+		try {
+			return running != null && Version.parseVersion(running).compareTo(Version.parseVersion(fixed)) >= 0;
+		} catch (IllegalArgumentException e) {
+			return false;
+		}
+	}
+
 	/** Stops noticing. */
 	public void stop() {
+		if (outbox != null) {
+			outbox.close();
+		}
 		Platform.removeLogListener(log);
 		if (commandService != null) {
 			commandService.removeExecutionListener(commands);
@@ -185,9 +250,9 @@ public final class ProblemReports {
 		problems.mask(mask);
 	}
 
-	/** What the status line should say about errors the user hasn't looked at, or {@code null}. */
+	/** What the status line should say about errors the user hasn't looked at, or a fix of one reported, or {@code null}. */
 	public String getNotice() {
-		return heldBack ? null : notice;
+		return heldBack ? null : notice != null ? notice : news;
 	}
 
 	/**
@@ -226,7 +291,7 @@ public final class ProblemReports {
 
 	/** A report on the session so far. Call it on the display thread. */
 	public ProblemReport createReport() {
-		ProblemReport report = new ProblemReport(application(), ZonedDateTime.now());
+		ProblemReport report = new ProblemReport(applicationName, version(), ZonedDateTime.now());
 		report.put(ProblemReport.WHAT_HAPPENED, "What happened", "", true);
 		report.contribute(this::errors);
 		report.contribute(this::recentActions);
@@ -261,9 +326,10 @@ public final class ProblemReports {
 			dialog.getShell().forceActive();
 			return;
 		}
-		dialog = new ReportDialog(parent, createReport());
+		dialog = new ReportDialog(parent, createReport(), outbox);
 		dialog.open();
-		if (notice != null) {
+		if (notice != null || news != null) {
+			news = null;
 			setNotice(null);
 		}
 	}
@@ -280,10 +346,10 @@ public final class ProblemReports {
 		return action;
 	}
 
-	private String application() {
+	private static String version() {
 		IProduct product = Platform.getProduct();
 		Bundle bundle = product == null ? null : product.getDefiningBundle();
-		return bundle == null ? applicationName : applicationName + " " + bundle.getVersion();
+		return bundle == null ? null : bundle.getVersion().toString();
 	}
 
 	private static String time(java.time.Instant instant) {
@@ -292,6 +358,7 @@ public final class ProblemReports {
 
 	private void errors(ProblemReport report) {
 		List<Problem> found = new ArrayList<>(problems.getProblems());
+		report.setProblems(found);
 		java.util.Collections.reverse(found);
 		report.put(ProblemReport.ERRORS, "Errors", found.isEmpty() ? "None were noticed."
 				: found.stream().map(problem -> "[" + problem.fingerprint() + "] " + (problem.count() == 1

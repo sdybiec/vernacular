@@ -34,11 +34,13 @@ import org.eclipse.swt.dnd.TextTransfer;
 import org.eclipse.swt.dnd.Transfer;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.layout.GridData;
+import org.eclipse.swt.program.Program;
 import org.eclipse.swt.widgets.Button;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.FileDialog;
 import org.eclipse.swt.widgets.Label;
+import org.eclipse.swt.widgets.Link;
 import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableItem;
@@ -49,15 +51,19 @@ import com.humanfactor.emf.vernacular.report.ProblemReport.Part;
 
 /**
  * Shows a problem report before it is passed on. The user says what happened,
- * and can leave parts out and change their text; what is saved or copied is
- * what is shown. It doesn't block the application's other windows.
+ * and can leave parts out and change their text; what is saved, copied or sent
+ * is what is shown. It doesn't block the application's other windows.
  */
 class ReportDialog extends TitleAreaDialog {
 
 	static final int COPY = IDialogConstants.CLIENT_ID;
 	static final int SAVE = IDialogConstants.CLIENT_ID + 1;
+	static final int SEND = IDialogConstants.CLIENT_ID + 2;
+	static final int SENT = IDialogConstants.CLIENT_ID + 3;
 
 	private final ProblemReport report;
+	/** Null if reports can't be sent. */
+	private final ReportOutbox outbox;
 	/** The parts listed: all but the user's own words, which have a field of their own. */
 	private final List<Part> parts;
 	private Text words;
@@ -67,8 +73,9 @@ class ReportDialog extends TitleAreaDialog {
 	private Part shown;
 	private Attached shownFile;
 
-	ReportDialog(Shell parent, ProblemReport report) {
+	ReportDialog(Shell parent, ProblemReport report, ReportOutbox outbox) {
 		super(parent);
+		this.outbox = outbox;
 		this.report = report;
 		this.parts = report.getParts().stream().filter(part -> !part.getId().equals(ProblemReport.WHAT_HAPPENED))
 				.toList();
@@ -149,6 +156,11 @@ class ReportDialog extends TitleAreaDialog {
 				show(list.getSelectionIndex());
 			}
 		});
+		if (outbox != null) {
+			Link about = new Link(area, SWT.NONE);
+			about.setText("<a>Who reads a report, and how long it is kept</a>");
+			about.addListener(SWT.Selection, event -> Program.launch(outbox.getAbout().toString()));
+		}
 		if (list.getItemCount() > 0) {
 			list.select(0);
 			show(0);
@@ -157,7 +169,8 @@ class ReportDialog extends TitleAreaDialog {
 	}
 
 	private void showHint() {
-		setMessage("Nothing is sent. Look through the parts before you pass the report on: error messages can hold names. "
+		setMessage((outbox == null ? "Nothing is sent." : "Nothing is sent until you choose Send.")
+				+ " Look through the parts before you pass the report on: error messages can hold names. "
 				+ "You can change any text, and untick what you'd rather leave out.");
 	}
 
@@ -195,7 +208,13 @@ class ReportDialog extends TitleAreaDialog {
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
-		createButton(parent, SAVE, "&Save...", true);
+		if (outbox != null) {
+			if (!outbox.getEntries().isEmpty()) {
+				createButton(parent, SENT, "&Reports Sent...", false);
+			}
+			createButton(parent, SEND, "S&end", true);
+		}
+		createButton(parent, SAVE, "&Save...", outbox == null);
 		createButton(parent, COPY, "&Copy", false);
 		createButton(parent, IDialogConstants.CLOSE_ID, IDialogConstants.CLOSE_LABEL, false);
 	}
@@ -204,6 +223,8 @@ class ReportDialog extends TitleAreaDialog {
 	protected void buttonPressed(int button) {
 		switch (button) {
 		case COPY -> copy();
+		case SEND -> send();
+		case SENT -> new SentReportsDialog(getShell(), outbox).open();
 		case SAVE -> {
 			FileDialog files = new FileDialog(getShell(), SWT.SAVE);
 			String type = report.hasAttachments() ? ".zip" : ".txt";
@@ -230,6 +251,49 @@ class ReportDialog extends TitleAreaDialog {
 					IMessageProvider.INFORMATION);
 		} finally {
 			clipboard.dispose();
+		}
+	}
+
+	/** Hands the report to the outbox, which tries at once. {@link #changed} says how it went. */
+	private void send() {
+		keep();
+		Exception[] failed = new Exception[1];
+		// First, because the outbox can be quicker than this
+		setErrorMessage(null);
+		setMessage("It is being sent. If that isn't possible at the moment, it is tried again by itself, and you can close this. "
+				+ "Its reference is " + report.getReference() + ".", IMessageProvider.INFORMATION);
+		BusyIndicator.showWhile(getShell().getDisplay(), () -> {
+			try {
+				outbox.send(report);
+			} catch (IOException | RuntimeException e) {
+				failed[0] = e;
+			}
+		});
+		if (failed[0] != null) {
+			ILog.of(ReportDialog.class).error("A problem report couldn't be made ready to send", failed[0]);
+			showHint();
+			setErrorMessage(report.hasAttachments() ? "The report couldn't be made ready. Untick what is attached to send the rest."
+					: "The report couldn't be made ready to send. Save or copy it instead.");
+			return;
+		}
+		// What was sent can't be changed any more
+		getButton(SEND).setEnabled(false);
+		words.setEditable(false);
+		list.setEnabled(false);
+		preview.setEditable(false);
+		invented.setEnabled(false);
+	}
+
+	/** Says how sending went, if it was this report. */
+	void changed(ReportOutbox.Entry entry) {
+		if (getShell() == null || getShell().isDisposed() || !entry.reference().equals(report.getReference())) {
+			return;
+		}
+		if (entry.state() == ReportOutbox.State.SENT) {
+			setMessage("Sent. Thank you. If you ask about it, its reference is " + report.getReference() + ".",
+					IMessageProvider.INFORMATION);
+		} else if (entry.state() == ReportOutbox.State.REFUSED) {
+			setErrorMessage("It wasn't taken: " + entry.detail() + " You can save it instead.");
 		}
 	}
 
