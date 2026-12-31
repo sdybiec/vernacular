@@ -3147,7 +3147,7 @@ stay in English. So do logs and the messages of mistakes in a program. Eclipse's
   or in a fragment of it. The preview of a problem report stays in English, for those who look after the application, but the names of its parts don't.
 - **In the browser**, the text is in one catalog per language, a module that is loaded only if it is needed. The page's `lang` decides, or else the browser's
   setting, and `lang` on `<vn-app>` fixes it. An application can add a language, or replace a text, without changing Vernacular. Changing `lang` shows
-  everything open in the new language at once, except the status line, which keeps its last message.
+  the window in the new language at once, except a dialog that is open and the status line, which keeps its last message.
 - **Whole sentences.** A text has numbered places for what is filled in, and is never put together from parts, since word order differs. One that counts
   something has a form for one and a form for several. A text doesn't add an article or a small letter to a model's name, which other
   languages can't do by rule: a diagram's tool says "Line from Book: Author", not "Connects a Book to its author". Languages with more forms than two aren't covered yet.
