@@ -26,6 +26,8 @@ import org.eclipse.gef.palette.PaletteRoot;
 import org.eclipse.gef.palette.SelectionToolEntry;
 import org.eclipse.gef.requests.CreationFactory;
 import org.eclipse.jface.resource.ImageDescriptor;
+import org.eclipse.osgi.util.NLS;
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 import com.humanfactor.emf.vernacular.edit.diagram.EdgeDefinition;
@@ -42,16 +44,16 @@ import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
 final class DiagramPalette {
 
 	/** The Objects drawer's label. */
-	static final String OBJECTS = "Objects";
+	static final String OBJECTS = Messages.DiagramPalette_objects;
 	/** The Lines drawer's label. */
-	static final String LINES = "Lines";
+	static final String LINES = Messages.DiagramPalette_lines;
 
 	private DiagramPalette() {
 	}
 
 	static PaletteRoot create(DiagramPane pane, DiagramDefinition diagram, AdapterFactory labels) {
 		PaletteRoot root = new PaletteRoot();
-		PaletteGroup tools = new PaletteGroup("Tools");
+		PaletteGroup tools = new PaletteGroup(Messages.DiagramPalette_tools);
 		SelectionToolEntry select = new SelectionToolEntry();
 		tools.add(select);
 		tools.add(new MarqueeToolEntry());
@@ -68,9 +70,10 @@ final class DiagramPalette {
 				String owner = DisplayNames.name(reference.getEContainingClass());
 				ImageDescriptor icon = node.toolImage() != null ? MenuImages.descriptor(node.toolImage())
 						: icon(labels, eClass);
-				drawer.add(new CreationToolEntry(node.toolLabel() != null ? node.toolLabel() : repeated ? name + " in " + owner : name,
-						"Creates " + article(name) + " in " + article(owner) + "'s "
-								+ DisplayNames.name(reference).toLowerCase(),
+				drawer.add(new CreationToolEntry(node.toolLabel() != null ? node.toolLabel() : repeated
+						? NLS.bind(Messages.DiagramPalette_nodeIn, name, owner) : name,
+						NLS.bind(Messages.DiagramPalette_createsNode, new Object[] { name, owner,
+								DisplayNames.name(reference) }),
 						factory(node), icon, icon) {
 					@Override
 					public Tool createTool() {
@@ -91,10 +94,10 @@ final class DiagramPalette {
 				boolean repeated = edges.stream()
 						.filter(other -> DisplayNames.name(other.reference()).equals(reference)).count() > 1;
 				ImageDescriptor icon = MenuImages.descriptor(edge.toolImage());
-				String name = edge.toolLabel() != null ? edge.toolLabel() : repeated ? source + " " + reference : reference;
+				String name = edge.toolLabel() != null ? edge.toolLabel() : repeated
+						? NLS.bind(Messages.DiagramPalette_lineOf, source, reference) : reference;
 				drawer.add(new ConnectionCreationToolEntry(name,
-						"Connects " + article(source) + " to its "
-								+ reference.toLowerCase(),
+						NLS.bind(Messages.DiagramPalette_connects, source, reference),
 						factory(edge), icon, icon) {
 					@Override
 					public Tool createTool() {
@@ -135,7 +138,5 @@ final class DiagramPalette {
 		}
 	}
 
-	static String article(String name) {
-		return (!name.isEmpty() && "AEIOUaeiou".indexOf(name.charAt(0)) >= 0 ? "an " : "a ") + name;
-	}
+	
 }

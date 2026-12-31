@@ -34,6 +34,7 @@ import org.eclipse.jface.resource.ImageDescriptor;
 import org.eclipse.jface.viewers.ISelection;
 import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.ui.IMemento;
 import org.eclipse.ui.IPartListener2;
@@ -49,6 +50,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList;
 import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
 import com.humanfactor.emf.vernacular.validation.tracking.ValidationTracker;
 import com.humanfactor.emf.vernacular.validation.ui.ProblemsTable.Grouping;
+import com.humanfactor.emf.vernacular.validation.ui.messages.Messages;
 
 /**
  * The Model Problems view: lists the problems of the model in the active part.
@@ -167,11 +169,12 @@ public class ProblemsView extends ViewPart {
 
 	private void createActions() {
 		IToolBarManager toolBar = getViewSite().getActionBars().getToolBarManager();
-		String[] names = { "Errors", "Warnings", "Infos" };
+		String[] names = { Messages.ProblemsView_showErrors, Messages.ProblemsView_showWarnings,
+				Messages.ProblemsView_showInfos };
 		String[] icons = { "error", "warning", "info" };
 		for (int i = 0; i < SEVERITIES.length; i++) {
 			int severity = SEVERITIES[i];
-			Action action = new Action("Show " + names[i], IAction.AS_CHECK_BOX) {
+			Action action = new Action(names[i], IAction.AS_CHECK_BOX) {
 				@Override
 				public void run() {
 					table.setSeverityShown(severity, isChecked());
@@ -183,7 +186,7 @@ public class ProblemsView extends ViewPart {
 			table.setSeverityShown(severity, shown);
 			toolBar.add(action);
 		}
-		selectionOnly = new Action("Show Only the Selected Element", IAction.AS_CHECK_BOX) {
+		selectionOnly = new Action(Messages.ProblemsView_showOnlyTheSelectedElement, IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
 				if (isChecked() && followed != null) {
@@ -210,8 +213,8 @@ public class ProblemsView extends ViewPart {
 			}
 		}
 		table.setGrouping(restored);
-		MenuManager menu = new MenuManager("Group By");
-		String[] names = { "None", "Rule", "Element" };
+		MenuManager menu = new MenuManager(Messages.ProblemsView_groupBy);
+		String[] names = { Messages.ProblemsView_none, Messages.ProblemsView_rule, Messages.ProblemsView_element };
 		for (Grouping grouping : Grouping.values()) {
 			Action action = new Action(names[grouping.ordinal()], IAction.AS_RADIO_BUTTON) {
 				@Override
@@ -308,8 +311,8 @@ public class ProblemsView extends ViewPart {
 				domain instanceof AdapterFactoryEditingDomain factoryDomain ? factoryDomain.getAdapterFactory() : null);
 		table.setFixHandler(domain == null ? null : (problem, fix) -> {
 			if (!FixCommands.execute(domain, fix)) {
-				MessageDialog.openInformation(getSite().getShell(), "Quick Fix",
-						"\"" + fix.getLabel() + "\" can't be applied. The model may be read-only, or it has changed.");
+				MessageDialog.openInformation(getSite().getShell(), Messages.ProblemsView_quickFix,
+						NLS.bind(Messages.ProblemsView_fixFailed, fix.getLabel()));
 			}
 		});
 		table.setInput(list);

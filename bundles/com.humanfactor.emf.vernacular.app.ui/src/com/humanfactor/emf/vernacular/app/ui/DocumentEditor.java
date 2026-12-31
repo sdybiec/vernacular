@@ -34,6 +34,7 @@ import org.eclipse.ui.views.properties.IPropertySheetPage;
 import org.osgi.framework.FrameworkUtil;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
 import com.humanfactor.emf.vernacular.validation.edit.EditorValidation;
@@ -243,7 +244,8 @@ public abstract class DocumentEditor extends EditorPart
 		Diagnostic diagnostic = document.save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
-				ErrorDialog.openError(getSite().getShell(), "Save Failed", null, BasicDiagnostic.toIStatus(diagnostic));
+				ErrorDialog.openError(getSite().getShell(), Messages.DocumentEditor_saveFailed, null,
+						BasicDiagnostic.toIStatus(diagnostic));
 			}
 			if (monitor != null) {
 				monitor.setCanceled(true);

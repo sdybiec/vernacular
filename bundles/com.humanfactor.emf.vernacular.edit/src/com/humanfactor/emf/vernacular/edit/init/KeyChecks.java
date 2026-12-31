@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import org.eclipse.emf.common.notify.Notifier;
 import org.eclipse.emf.ecore.EAttribute;
@@ -25,6 +24,7 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.ecore.util.InternalEList;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.bindery.keys.EDocumentDuplicateKey;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyCheck;
@@ -32,6 +32,7 @@ import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicy.Scope;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * Finds objects that already have the key of the object in a form, in the lists
@@ -152,9 +153,9 @@ final class KeyChecks {
 
 	private String message(EDocumentKeyPolicy policy, EObject other) {
 		String keys = policy.keys().stream()
-				.map(key -> DisplayNames.name(key) + " '" + text.apply(key, object.eGet(key)) + "'")
-				.collect(Collectors.joining(" and "));
-		return keys + (policy.keys().size() == 1 ? " is already used by another " : " are already used together by another ")
-				+ DisplayNames.name(other.eClass()) + ".";
+				.map(key -> NLS.bind(Messages.KeyChecks_value, DisplayNames.name(key), text.apply(key, object.eGet(key))))
+				.reduce((first, next) -> NLS.bind(Messages.KeyChecks_and, first, next)).orElse("");
+		return policy.keys().size() == 1 ? NLS.bind(Messages.KeyChecks_used, keys, DisplayNames.name(other.eClass()))
+				: NLS.bind(Messages.KeyChecks_usedTogether, keys, DisplayNames.name(other.eClass()));
 	}
 }

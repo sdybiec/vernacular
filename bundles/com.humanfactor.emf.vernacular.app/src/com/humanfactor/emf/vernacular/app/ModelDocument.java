@@ -37,6 +37,7 @@ import org.eclipse.emf.ecore.util.Diagnostician;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.IEditingDomainProvider;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
@@ -73,6 +74,7 @@ import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentStackOperation;
 import com.humanfactor.emf.bindery.core.EDocumentWarningHandler;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
+import com.humanfactor.emf.vernacular.app.messages.Messages;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 
 /**
@@ -426,7 +428,8 @@ public class ModelDocument {
 			return null;
 		}
 		String holder = locks.getLockHolder(object);
-		return holder == null || holder.isBlank() ? "locked by another user" : "locked by " + holder;
+		return holder == null || holder.isBlank() ? Messages.ModelDocument_lockedByAnother
+				: NLS.bind(Messages.ModelDocument_lockedBy, holder);
 	}
 
 	/** Whether the open model is shared through a server, so other users' commits change it. */
@@ -496,13 +499,13 @@ public class ModelDocument {
 		Objects.requireNonNull(choices, "choices");
 		Objects.requireNonNull(values, "values");
 		if (!isOpen() || !isShared()) {
-			return error("No shared model is open.");
+			return error(Messages.ModelDocument_noSharedModelIsOpen);
 		}
 		if (!choices.isEmpty()) {
 			try {
 				edocument.getConflicts().resolveKeys(choices, values);
 			} catch (IllegalArgumentException e) {
-				return error("Another change made that choice impossible. Resolve the conflicts again.");
+				return error(Messages.ModelDocument_anotherChangeMadeThatChoiceImpossible);
 			}
 		}
 		return Diagnostic.OK_INSTANCE;
@@ -549,7 +552,7 @@ public class ModelDocument {
 	public Diagnostic bringIn(IncomingAction action) {
 		Objects.requireNonNull(action, "action");
 		if (!isOpen()) {
-			return error("No model is open.");
+			return error(Messages.ModelDocument_noModelIsOpen);
 		}
 		EDocument current = edocument;
 		incoming.updating(current);
@@ -827,21 +830,21 @@ public class ModelDocument {
 	 */
 	public Diagnostic importFrom(Importer importer, URI source) {
 		if (!isOpen()) {
-			return error("No model is open.");
+			return error(Messages.ModelDocument_noModelIsOpen);
 		}
 		Command command;
 		try {
 			command = importer.read(this, source);
 		} catch (IOException | RuntimeException e) {
-			return error(source.lastSegment() + " could not be imported: " + e.getMessage());
+			return error(NLS.bind(Messages.ModelDocument_notImported, source.lastSegment(), e.getMessage()));
 		}
 		if (command == null) {
-			return error(source.lastSegment() + " has nothing to import.");
+			return error(NLS.bind(Messages.ModelDocument_nothingToImport, source.lastSegment()));
 		}
-		Command labeled = new CommandWrapper("Import from " + source.lastSegment(), importer.getName(), command);
+		Command labeled = new CommandWrapper(NLS.bind(Messages.ModelDocument_import, source.lastSegment()),
+				importer.getName(), command);
 		if (!getModelAccess().execute(labeled)) {
-			return error(source.lastSegment() + " could not be imported: the model may be read-only, or the "
-					+ "import doesn't fit it.");
+			return error(NLS.bind(Messages.ModelDocument_importRefused, source.lastSegment()));
 		}
 		return Diagnostic.OK_INSTANCE;
 	}
@@ -849,12 +852,12 @@ public class ModelDocument {
 	/** Exports the open model to {@code target} with an exporter. */
 	public Diagnostic exportTo(Exporter exporter, URI target) {
 		if (!isOpen()) {
-			return error("No model is open.");
+			return error(Messages.ModelDocument_noModelIsOpen);
 		}
 		try {
 			exporter.write(this, target);
 		} catch (IOException | RuntimeException e) {
-			return error(target.lastSegment() + " could not be written: " + e.getMessage());
+			return error(NLS.bind(Messages.ModelDocument_notWritten, target.lastSegment(), e.getMessage()));
 		}
 		return Diagnostic.OK_INSTANCE;
 	}
@@ -985,8 +988,7 @@ public class ModelDocument {
 	 */
 	public Diagnostic createNew(URI uri, EObject root) {
 		if (!rootClass.isInstance(root)) {
-			return error("The root of a new model must be a " + rootClass.getName() + ", not a "
-					+ root.eClass().getName() + ".");
+			return error(NLS.bind(Messages.ModelDocument_wrongNewRoot, rootClass.getName(), root.eClass().getName()));
 		}
 		EDocument created;
 		try {
@@ -1041,9 +1043,11 @@ public class ModelDocument {
 		}
 		EObject root = opened.getRoot();
 		if (root == null || !rootClass.isInstance(root)) {
-			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			
 			closeQuietly(opened);
-			return error(opened.getDisplayName() + " holds " + what + ", not a " + rootClass.getName() + ".");
+			return error(root == null ? NLS.bind(Messages.ModelDocument_noRoot, opened.getDisplayName(),
+					rootClass.getName()) : NLS.bind(Messages.ModelDocument_wrongRoot,
+					new Object[] { opened.getDisplayName(), root.eClass().getName(), rootClass.getName() }));
 		}
 		replace(opened);
 		return Diagnostic.OK_INSTANCE;
@@ -1105,15 +1109,15 @@ public class ModelDocument {
 			if (validated.getSeverity() >= Diagnostic.ERROR) {
 				long errors = validated.getChildren().stream().filter(d -> d.getSeverity() >= Diagnostic.ERROR)
 						.count();
-				refusals.add("The model has " + (errors == 1 ? "a validation error" : errors + " validation errors")
-						+ "; correct " + (errors == 1 ? "it" : "them") + " before saving.");
+				refusals.add(errors == 1 ? Messages.ModelDocument_oneError
+						: NLS.bind(Messages.ModelDocument_severalErrors, errors));
 			}
 		}
 		if (!refusals.isEmpty()) {
-			return list(Diagnostic.ERROR, 0, "The model was not saved.", refusals);
+			return list(Diagnostic.ERROR, 0, Messages.ModelDocument_theModelWasNotSaved, refusals);
 		}
 		if (!warnings.isEmpty() && !saveConfirmer.test(List.copyOf(warnings))) {
-			return list(Diagnostic.CANCEL, SAVE_DECLINED, "The model was not saved.", warnings);
+			return list(Diagnostic.CANCEL, SAVE_DECLINED, Messages.ModelDocument_theModelWasNotSaved, warnings);
 		}
 		List<Command> changes = new ArrayList<>();
 		for (SaveParticipant participant : saveParticipants) {
@@ -1123,12 +1127,14 @@ public class ModelDocument {
 			}
 		}
 		if (!changes.isEmpty()) {
-			Command change = changes.size() == 1 ? changes.get(0) : new CompoundCommand("Before Saving", changes);
+			Command change = changes.size() == 1 ? changes.get(0)
+					: new CompoundCommand(Messages.ModelDocument_beforeSaving, changes);
 			if (!getModelAccess().execute(change)) {
-				return error("The changes to make before saving could not be made; the model was not saved.");
+				return error(Messages.ModelDocument_theChangesToMakeBeforeSaving);
 			}
 		}
-		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, 0, "Saved despite warnings.", warnings);
+		return warnings.isEmpty() ? null : list(Diagnostic.WARNING, 0, Messages.ModelDocument_savedDespiteWarnings,
+				warnings);
 	}
 
 	private static Diagnostic list(int severity, int code, String message, List<String> reasons) {
@@ -1156,7 +1162,7 @@ public class ModelDocument {
 	 */
 	public Diagnostic save(String comment) {
 		if (!isOpen()) {
-			return error("No model is open.");
+			return error(Messages.ModelDocument_noModelIsOpen);
 		}
 		Diagnostic before = beforeSave();
 		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
@@ -1185,7 +1191,7 @@ public class ModelDocument {
 	 */
 	public Diagnostic saveAs(URI uri) {
 		if (!isOpen()) {
-			return error("No model is open.");
+			return error(Messages.ModelDocument_noModelIsOpen);
 		}
 		Diagnostic before = beforeSave();
 		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
@@ -1268,10 +1274,11 @@ public class ModelDocument {
 	public Diagnostic switchBranch(String branch) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
+					: Messages.ModelDocument_noModelIsOpen);
 		}
 		if (!canSwitchBranch()) {
-			return error("Commit or roll back the changes to " + getDisplayName() + " before switching branches.");
+			return error(NLS.bind(Messages.ModelDocument_commitFirst, getDisplayName()));
 		}
 		if (branch.equals(branches.getBranch())) {
 			return Diagnostic.OK_INSTANCE;
@@ -1290,7 +1297,8 @@ public class ModelDocument {
 			if (e.getError() == EDocumentError.UPGRADE_NEEDED || e.getError() == EDocumentError.CHANGES_NOT_CARRIED) {
 				// A warning elsewhere, which the user agrees to; here nobody was asked, so it isn't a cancellation.
 				return new BasicDiagnostic(Diagnostic.ERROR, e.getDiagnostic().getSource(), e.getDiagnostic().getCode(),
-						getDisplayName() + " can't be shown on branch " + branch + ": " + e.getDiagnostic().getMessage(),
+						NLS.bind(Messages.ModelDocument_branchNotShown, new Object[] { getDisplayName(), branch,
+								e.getDiagnostic().getMessage() }),
 						new Object[] { e.getDiagnostic() });
 			}
 			return failure(e);
@@ -1335,10 +1343,11 @@ public class ModelDocument {
 	public Diagnostic createBranch(String name, EDocumentCommit from) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
+					: Messages.ModelDocument_noModelIsOpen);
 		}
 		if (name == null || name.isBlank() || name.contains("/")) {
-			return error("A branch name can't be empty or contain /.");
+			return error(Messages.ModelDocument_aBranchNameCantBeEmpty);
 		}
 		String path;
 		try {
@@ -1346,7 +1355,7 @@ public class ModelDocument {
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
-		return new BasicDiagnostic(Diagnostic.OK, DIAGNOSTIC_SOURCE, 0, "Created branch " + path,
+		return new BasicDiagnostic(Diagnostic.OK, DIAGNOSTIC_SOURCE, 0, NLS.bind(Messages.ModelDocument_createdBranch, path),
 				new Object[] { path });
 	}
 
@@ -1365,13 +1374,14 @@ public class ModelDocument {
 	public Diagnostic mergeBranch(String branch) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
+			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
+					: Messages.ModelDocument_noModelIsOpen);
 		}
 		if (isReadOnly()) {
-			return error(getDisplayName() + " is read-only.");
+			return error(NLS.bind(Messages.ModelDocument_readOnly, getDisplayName()));
 		}
 		if (branch.equals(branches.getBranch())) {
-			return error("A branch can't be merged into itself.");
+			return error(Messages.ModelDocument_aBranchCantBeMergedInto);
 		}
 		if (branches.isKeptPerBranch()) {
 			Diagnostic saved = isDirty() ? save() : Diagnostic.OK_INSTANCE;
@@ -1435,7 +1445,8 @@ public class ModelDocument {
 		Objects.requireNonNull(commit, "commit");
 		EDocumentHistory history = present.getHistory();
 		if (history == null) {
-			return error(present.isOpen() ? present.getDisplayName() + " keeps no history." : "No model is open.");
+			return error(present.isOpen() ? NLS.bind(Messages.ModelDocument_noHistory, present.getDisplayName())
+					: Messages.ModelDocument_noModelIsOpen);
 		}
 		EDocument opened;
 		try {
@@ -1445,9 +1456,11 @@ public class ModelDocument {
 		}
 		EObject root = opened.getRoot();
 		if (root == null || !rootClass.isInstance(root)) {
-			String what = root == null ? "no model" : "a " + root.eClass().getName();
+			
 			closeQuietly(opened);
-			return error(opened.getDisplayName() + " held " + what + ", not a " + rootClass.getName() + ".");
+			return error(root == null ? NLS.bind(Messages.ModelDocument_noPastRoot, opened.getDisplayName(),
+					rootClass.getName()) : NLS.bind(Messages.ModelDocument_wrongPastRoot,
+					new Object[] { opened.getDisplayName(), root.eClass().getName(), rootClass.getName() }));
 		}
 		replace(opened, present, commit);
 		return Diagnostic.OK_INSTANCE;
@@ -1672,8 +1685,7 @@ public class ModelDocument {
 
 	/** Why a shared model can't be opened with this document's domains. */
 	private static Diagnostic unshareable(EDocument shared) {
-		return error(shared.getDisplayName() + " is shared through a server, and this application's editing "
-				+ "domains can't follow other users' changes. Open it with the standard domains.");
+		return error(NLS.bind(Messages.ModelDocument_wrongDomains, shared.getDisplayName()));
 	}
 
 	private static Diagnostic error(String message) {

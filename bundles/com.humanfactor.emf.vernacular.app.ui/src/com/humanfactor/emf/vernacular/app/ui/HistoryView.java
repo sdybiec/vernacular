@@ -25,6 +25,7 @@ import org.eclipse.jface.viewers.IStructuredSelection;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.widgets.Composite;
@@ -45,6 +46,7 @@ import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.core.EDocumentHistory;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * Lists a shared model's commits, newest first, with each commit's time, user
@@ -76,7 +78,7 @@ public class HistoryView extends ViewPart {
 	public static final String ID = "com.humanfactor.emf.vernacular.app.ui.history";
 
 	/** Shown when no shared model is open. */
-	public static final String NO_MODEL = "Open a shared model to see its history.";
+	public static final String NO_MODEL = Messages.HistoryView_openASharedModelToSee;
 
 	private static final int MERGE_WIDTH = 60;
 
@@ -97,32 +99,32 @@ public class HistoryView extends ViewPart {
 	private IWorkbenchPart lastPart;
 	private ISelection lastSelection;
 
-	private final IAction openAction = new Action("&Open") {
+	private final IAction openAction = new Action(Messages.HistoryView_open) {
 		@Override
 		public void run() {
 			openSelected();
 		}
 	};
-	private final IAction compareAction = new Action("&Compare with Now") {
+	private final IAction compareAction = new Action(Messages.HistoryView_compareWithNow) {
 		@Override
 		public void run() {
 			compareSelected();
 		}
 	};
-	private final IAction newBranchAction = new Action("New &Branch from This Commit...") {
+	private final IAction newBranchAction = new Action(Messages.HistoryView_newBranchFromThisCommit) {
 		@Override
 		public void run() {
 			newBranchFromSelected();
 		}
 	};
-	private final IAction wholeModelAction = new Action("Show the &Whole Model's History") {
+	private final IAction wholeModelAction = new Action(Messages.HistoryView_showTheWholeModelsHistory) {
 		@Override
 		public void run() {
 			show(document, null);
 		}
 	};
 
-	private final IAction followAction = new Action("&Follow the Selection", IAction.AS_CHECK_BOX) {
+	private final IAction followAction = new Action(Messages.HistoryView_followTheSelection, IAction.AS_CHECK_BOX) {
 		@Override
 		public void run() {
 			setFollowingSelection(isChecked());
@@ -156,14 +158,15 @@ public class HistoryView extends ViewPart {
 	@Override
 	public void createPartControl(Composite parent) {
 		viewer = new TableViewer(parent, SWT.SINGLE | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL);
-		ControlNames.set(viewer.getTable(), "Commits");
+		ControlNames.set(viewer.getTable(), Messages.HistoryView_commits);
 		viewer.getTable().setHeaderVisible(true);
 		viewer.getTable().setLinesVisible(true);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
-		column("Time", 160, commit -> ModelWorkbenchAdvisor.commitTime(commit));
-		column("User", 110, EDocumentCommit::user);
-		mergeColumn = column("Merge", MERGE_WIDTH, commit -> commit.isMerge() ? "Merge" : "");
-		column("Comment", 360, EDocumentCommit::comment);
+		column(Messages.HistoryView_time, 160, commit -> ModelWorkbenchAdvisor.commitTime(commit));
+		column(Messages.HistoryView_user, 110, EDocumentCommit::user);
+		mergeColumn = column(Messages.HistoryView_merge, MERGE_WIDTH, commit -> commit.isMerge()
+				? Messages.HistoryView_merge : "");
+		column(Messages.HistoryView_comment, 360, EDocumentCommit::comment);
 		viewer.addOpenListener(event -> openSelected());
 		viewer.addSelectionChangedListener(event -> updateActions());
 		openAction.setId(ID + ".open");
@@ -297,9 +300,8 @@ public class HistoryView extends ViewPart {
 		if (history == null) {
 			list(List.of());
 			setContentDescription(document == null || !document.isOpen() ? NO_MODEL
-					: document.getDisplayName() + (OfflineModels.isOffline(document) && !OfflineModels.isShared(document)
-							? " isn't shared yet, so it has no history."
-							: " keeps no history."));
+					: NLS.bind(OfflineModels.isOffline(document) && !OfflineModels.isShared(document)
+							? Messages.HistoryView_notShared : Messages.HistoryView_noHistory, document.getDisplayName()));
 			updateActions();
 			return;
 		}
@@ -315,7 +317,7 @@ public class HistoryView extends ViewPart {
 		if (failure[0] != null) {
 			String reason = failure[0].getDiagnostic().getMessage();
 			if (listedDocument == document && listedElement == element && !getCommits().isEmpty()) {
-				setContentDescription(title() + ", as last listed. " + reason);
+				setContentDescription(NLS.bind(Messages.HistoryView_asLastListed, title(), reason));
 			} else {
 				list(List.of());
 				setContentDescription(reason);
@@ -333,8 +335,9 @@ public class HistoryView extends ViewPart {
 
 	private String title() {
 		String branch = present().getBranch();
-		return "History of " + (element == null ? document.getDisplayName() : label(element))
-				+ (branch == null ? "" : " on branch " + branch);
+		String of = element == null ? document.getDisplayName() : label(element);
+		return branch == null ? NLS.bind(Messages.HistoryView_historyOf, of)
+				: NLS.bind(Messages.HistoryView_historyOnBranch, of, branch);
 	}
 
 	private void list(List<EDocumentCommit> commits) {
@@ -435,14 +438,14 @@ public class HistoryView extends ViewPart {
 		ModelDocument past = present.newDocument();
 		Diagnostic opened = past.openPast(present, commit);
 		if (opened.getSeverity() >= Diagnostic.ERROR) {
-			showError("Open Failed", opened);
+			showError(Messages.HistoryView_openFailed, opened);
 			return;
 		}
 		try {
 			advisor.openWindow(past);
 		} catch (WorkbenchException e) {
 			past.close();
-			showError("Open Failed", new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.ERROR,
+			showError(Messages.HistoryView_openFailed, new org.eclipse.emf.common.util.BasicDiagnostic(Diagnostic.ERROR,
 					ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
 		}
 	}
@@ -455,11 +458,12 @@ public class HistoryView extends ViewPart {
 		HistoryComparison[] comparison = new HistoryComparison[1];
 		BusyIndicator.showWhile(viewer.getControl().getDisplay(), () -> comparison[0] = HistoryComparison
 				.compare(document, commit, this::label,
-					valueEditors != null ? valueEditors : document.getValueEditors(), failed -> showError("Compare Failed", failed)));
+					valueEditors != null ? valueEditors : document.getValueEditors(),
+							failed -> showError(Messages.HistoryView_compareFailed, failed)));
 		if (comparison[0] != null) {
 			new ComparisonDialog(getSite().getShell(), comparison[0],
-					(document.getPresent() != null ? document.getPresent() : document).getDisplayName() + " as of "
-							+ ModelWorkbenchAdvisor.commitTime(commit) + " and now").open();
+					NLS.bind(Messages.HistoryView_thenAndNow, (document.getPresent() != null ? document.getPresent()
+							: document).getDisplayName(), ModelWorkbenchAdvisor.commitTime(commit))).open();
 		}
 	}
 

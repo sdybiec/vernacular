@@ -25,6 +25,7 @@ import org.eclipse.jface.viewers.ComboBoxCellEditor;
 import org.eclipse.jface.viewers.EditingSupport;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.TableViewerColumn;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.widgets.Button;
@@ -40,6 +41,7 @@ import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineEngine;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 
 /**
@@ -51,10 +53,10 @@ import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 public class AccessDialog extends TitleAreaDialog {
 
 	/** The names of the roles, in the order of {@link Role}. */
-	private static final String[] ROLES = { "Reader", "Writer", "Administrator" };
+	private static final String[] ROLES = { Messages.AccessDialog_reader, Messages.AccessDialog_writer,
+			Messages.AccessDialog_administrator };
 
-	private static final String MESSAGE = "Readers can open and update it. Writers can also commit. Administrators can "
-			+ "also delete it and change who may use it. Changes apply at once.";
+	private static final String MESSAGE = Messages.AccessDialog_message;
 
 	private final ModelDocument document;
 	private final String documentName;
@@ -85,13 +87,13 @@ public class AccessDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Access");
+		shell.setText(Messages.AccessDialog_access);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
 		Composite area = (Composite) super.createDialogArea(parent);
-		setTitle("Who may use " + documentName);
+		setTitle(NLS.bind(Messages.AccessDialog_whoMayUse, documentName));
 		setMessage(MESSAGE);
 
 		Composite body = new Composite(area, SWT.NONE);
@@ -102,14 +104,15 @@ public class AccessDialog extends TitleAreaDialog {
 		viewer.getTable().setHeaderVisible(true);
 		viewer.getTable().setLinesVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).span(3, 1).hint(440, 180).applyTo(viewer.getTable());
-		ControlNames.set(viewer.getTable(), "Users");
+		ControlNames.set(viewer.getTable(), Messages.AccessDialog_users);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
-		column("User", 240, name -> name);
-		column("Role", 160, name -> ROLES[access.get(name).ordinal()]).setEditingSupport(new EditingSupport(viewer) {
+		column(Messages.AccessDialog_user, 240, name -> name);
+		column(Messages.AccessDialog_role, 160,
+				name -> ROLES[access.get(name).ordinal()]).setEditingSupport(new EditingSupport(viewer) {
 			@Override
 			protected CellEditor getCellEditor(Object element) {
 				ComboBoxCellEditor editor = new ComboBoxCellEditor(viewer.getTable(), ROLES, SWT.READ_ONLY);
-				ControlNames.setAll(editor.getControl(), "Role");
+				ControlNames.setAll(editor.getControl(), Messages.AccessDialog_role);
 				editor.setActivationStyle(ComboBoxCellEditor.DROP_DOWN_ON_MOUSE_ACTIVATION);
 				return editor;
 			}
@@ -134,20 +137,20 @@ public class AccessDialog extends TitleAreaDialog {
 		viewer.addSelectionChangedListener(event -> update());
 
 		remove = new Button(body, SWT.PUSH);
-		remove.setText("&Remove");
+		remove.setText(Messages.AccessDialog_remove);
 		remove.addListener(SWT.Selection, event -> revoke((String) viewer.getStructuredSelection().getFirstElement()));
 		GridDataFactory.fillDefaults().align(SWT.FILL, SWT.BEGINNING).applyTo(remove);
 
-		new Label(body, SWT.NONE).setText("&User:");
+		new Label(body, SWT.NONE).setText(Messages.AccessDialog_user2);
 		user = new Text(body, SWT.BORDER);
 		GridDataFactory.fillDefaults().grab(true, false).align(SWT.FILL, SWT.CENTER).applyTo(user);
 		user.addListener(SWT.Modify, event -> update());
 		role = new Combo(body, SWT.READ_ONLY);
-		ControlNames.set(role, "Role");
+		ControlNames.set(role, Messages.AccessDialog_role);
 		role.setItems(ROLES);
 		role.select(Role.READER.ordinal());
 		give = new Button(body, SWT.PUSH);
-		give.setText("&Give Role");
+		give.setText(Messages.AccessDialog_giveRole);
 		give.addListener(SWT.Selection, event -> {
 			if (grant(user.getText().strip(), Role.values()[role.getSelectionIndex()])) {
 				user.setText("");
@@ -184,9 +187,9 @@ public class AccessDialog extends TitleAreaDialog {
 
 	/** Asks before an administrator stops being one: if it is this user, they can't undo it. */
 	protected boolean confirmLowering(String name) {
-		return new MessageDialog(getShell(), "Change Administrator", null, name + " will no longer be an administrator of "
-				+ documentName + ". If that is you, only another administrator can give it back.", MessageDialog.QUESTION, 1,
-				"Change", "Cancel").open() == 0;
+		return new MessageDialog(getShell(), Messages.AccessDialog_changeAdministrator, null,
+				NLS.bind(Messages.AccessDialog_noLongerAdministrator, name, documentName), MessageDialog.QUESTION, 1,
+				Messages.AccessDialog_change, Messages.AccessDialog_cancel).open() == 0;
 	}
 
 	/** Makes a change on the server, then shows what the server has. */

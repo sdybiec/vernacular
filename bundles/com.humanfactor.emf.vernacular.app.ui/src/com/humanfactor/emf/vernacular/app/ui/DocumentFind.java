@@ -26,6 +26,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ModelJobs;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
 import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
@@ -55,7 +56,7 @@ final class DocumentFind {
 		}
 		EObject scope = request.inSelection() && selected != null ? selected : document.getRoot();
 		// With a thread-safe model access, as transactions give, the search runs as a background job.
-		ModelJobs.read(document, "Find", () -> document.getFinder().find(scope, request.query(),
+		ModelJobs.read(document, Messages.DocumentFind_find, () -> document.getFinder().find(scope, request.query(),
 				document.getLabelAdapterFactory()), shell.getShell().getDisplay()::asyncExec, result -> {
 					if (shell.getShell() != null && !shell.getShell().isDisposed() && document.isOpen()) {
 						show(document, result, shell, interaction, page.get());
@@ -79,7 +80,7 @@ final class DocumentFind {
 		try {
 			((FindView) page.showView(FindView.ID)).show(document, result);
 		} catch (PartInitException e) {
-			interaction.showError(shell.getShell(), "Find",
+			interaction.showError(shell.getShell(), Messages.DocumentFind_find,
 					new BasicDiagnostic(Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
 		}
 	}

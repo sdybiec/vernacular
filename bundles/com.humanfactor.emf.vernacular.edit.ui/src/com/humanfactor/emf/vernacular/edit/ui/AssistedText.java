@@ -25,6 +25,7 @@ import org.eclipse.swt.graphics.Point;
 import org.eclipse.swt.widgets.Text;
 
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist.Proposal;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 
 /**
@@ -93,7 +94,7 @@ public final class AssistedText {
 		ControlDecoration hint = new ControlDecoration(text, SWT.LEFT | SWT.BOTTOM);
 		hint.setImage(FieldDecorationRegistry.getDefault()
 				.getFieldDecoration(FieldDecorationRegistry.DEC_CONTENT_PROPOSAL).getImage());
-		hint.setDescriptionText("Ctrl+Space shows what can go here.");
+		hint.setDescriptionText(Messages.AssistedText_ctrlSpaceShowsWhatCanGo);
 		hint.setShowOnlyOnFocus(true);
 		return this;
 	}

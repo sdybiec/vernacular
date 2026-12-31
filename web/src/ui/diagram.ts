@@ -1014,7 +1014,7 @@ svg:focus:not(:focus-visible) { outline: none; }
         if (command === null) {
           this.#say(pending.tool.edge.target.isInstance(object)
             ? `${presentation.labelText(pending.source)} is already connected to ${presentation.labelText(object)}.`
-            : `A ${pending.tool.label} line can't end at ${presentation.labelText(object)}. ${this.#guidance()}`);
+            : `The ${pending.tool.label} line can't end at ${presentation.labelText(object)}. ${this.#guidance()}`);
           return true;
         }
         this.chooseTool(null);
@@ -1040,7 +1040,7 @@ svg:focus:not(:focus-visible) { outline: none; }
       if (object === null || !tool.edge.source.isInstance(object)) {
         this.#say(object === null
           ? this.#guidance()
-          : `A ${tool.label} line can't start at ${presentation.labelText(object)}. ${this.#guidance()}`);
+          : `The ${tool.label} line can't start at ${presentation.labelText(object)}. ${this.#guidance()}`);
         return true;
       }
       this.#pending = { kind: "connect", tool, source: object };

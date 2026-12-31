@@ -23,6 +23,7 @@ import org.eclipse.ui.IActionBars;
 import org.eclipse.ui.IWorkbenchPartSite;
 import org.eclipse.ui.actions.ActionFactory;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * The Edit menu's actions that a part brings for the document it shows, so
@@ -99,7 +100,7 @@ public final class PartActions {
 		if (ModelWorkbenchAdvisor.getRunning() != null) {
 			return;
 		}
-		IAction find = new Action("&Find...") {
+		IAction find = new Action(Messages.PartActions_find) {
 			@Override
 			public void run() {
 				ModelDocument searched = document.get();

@@ -23,6 +23,7 @@ import org.eclipse.jface.dialogs.TitleAreaDialog;
 import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.resource.JFaceResources;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.accessibility.ACC;
 import org.eclipse.swt.accessibility.AccessibleAdapter;
@@ -48,6 +49,7 @@ import org.eclipse.swt.widgets.Text;
 
 import com.humanfactor.emf.vernacular.report.ProblemReport.Attached;
 import com.humanfactor.emf.vernacular.report.ProblemReport.Part;
+import com.humanfactor.emf.vernacular.report.messages.Messages;
 
 /**
  * Shows a problem report before it is passed on. The user says what happened,
@@ -87,42 +89,43 @@ class ReportDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Report a Problem");
+		shell.setText(Messages.ReportDialog_reportAProblem);
 	}
 
 	@Override
 	protected Point getInitialSize() {
-		return getShell().computeSize(convertHorizontalDLUsToPixels(480), convertVerticalDLUsToPixels(330), true);
+		return getShell().computeSize(convertHorizontalDLUsToPixels(600), convertVerticalDLUsToPixels(330), true);
 	}
 
 	@Override
 	protected Control createDialogArea(Composite parent) {
-		setTitle("Report " + report.getReference());
+		setTitle(NLS.bind(Messages.ReportDialog_title, report.getReference()));
 		showHint();
 		Composite area = new Composite((Composite) super.createDialogArea(parent), SWT.NONE);
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(area);
 		GridLayoutFactory.swtDefaults().margins(10, 10).applyTo(area);
 
-		new Label(area, SWT.NONE).setText("&What were you doing, and what went wrong?");
+		new Label(area, SWT.NONE).setText(Messages.ReportDialog_whatWereYouDoingAndWhat);
 		words = new Text(area, SWT.BORDER | SWT.MULTI | SWT.WRAP | SWT.V_SCROLL);
 		GridDataFactory.fillDefaults().grab(true, false).hint(200, words.getLineHeight() * 4).applyTo(words);
 		Part own = report.getPart(ProblemReport.WHAT_HAPPENED);
 		words.setText(own == null ? "" : own.getText());
 
-		new Label(area, SWT.NONE).setText("&Included in the report:");
+		new Label(area, SWT.NONE).setText(Messages.ReportDialog_includedInTheReport);
 		SashForm sash = new SashForm(area, SWT.HORIZONTAL);
 		GridDataFactory.fillDefaults().grab(true, true).hint(500, 220).applyTo(sash);
 		list = new Table(sash, SWT.BORDER | SWT.CHECK | SWT.SINGLE);
-		name(list, () -> "Parts of the report");
+		name(list, () -> Messages.ReportDialog_partsOfTheReport);
 		Composite side = new Composite(sash, SWT.NONE);
 		GridLayoutFactory.fillDefaults().applyTo(side);
 		preview = new Text(side, SWT.BORDER | SWT.MULTI | SWT.H_SCROLL | SWT.V_SCROLL);
 		preview.setFont(JFaceResources.getTextFont());
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(preview);
-		name(preview, () -> shown != null ? shown.getTitle() + " text"
-				: shownFile != null ? shownFile.getAttachment().getTitle() + " description" : "Text");
+		name(preview, () -> shown != null ? NLS.bind(Messages.ReportDialog_textOf, title(shown)) : shownFile != null
+				? NLS.bind(Messages.ReportDialog_descriptionOf, shownFile.getAttachment().getTitle())
+				: Messages.ReportDialog_text);
 		invented = new Button(side, SWT.CHECK);
-		invented.setText("Use &invented names and personal details");
+		invented.setText(Messages.ReportDialog_useInventedNamesAndPersonalDetails);
 		GridDataFactory.fillDefaults().exclude(true).applyTo(invented);
 		invented.setVisible(false);
 		invented.addListener(SWT.Selection, event -> {
@@ -132,7 +135,7 @@ class ReportDialog extends TitleAreaDialog {
 		sash.setWeights(1, 3);
 		for (Part part : parts) {
 			TableItem item = new TableItem(list, SWT.NONE);
-			item.setText(part.getTitle());
+			item.setText(title(part));
 			item.setChecked(part.isIncluded());
 		}
 		for (Attached file : report.getAttachments()) {
@@ -158,7 +161,7 @@ class ReportDialog extends TitleAreaDialog {
 		});
 		if (outbox != null) {
 			Link about = new Link(area, SWT.NONE);
-			about.setText("<a>Who reads a report, and how long it is kept</a>");
+			about.setText(Messages.ReportDialog_aWhoReadsAReportAnd);
 			about.addListener(SWT.Selection, event -> Program.launch(outbox.getAbout().toString()));
 		}
 		if (list.getItemCount() > 0) {
@@ -168,10 +171,24 @@ class ReportDialog extends TitleAreaDialog {
 		return area;
 	}
 
+	/** What a part is called here; the report itself is in English, for those who look after the application. */
+	private static String title(Part part) {
+		return switch (part.getId()) {
+		case ProblemReport.LAST_SESSION -> Messages.ReportDialog_lastSession;
+		case ProblemReport.ERRORS -> Messages.ReportDialog_errors;
+		case ProblemReport.ACTIONS -> Messages.ReportDialog_actions;
+		case ProblemReport.STATE -> Messages.ReportDialog_state;
+		case ProblemReport.SYSTEM -> Messages.ReportDialog_system;
+		case ProblemReport.BUNDLES -> Messages.ReportDialog_bundles;
+		case ProblemReport.LOG -> Messages.ReportDialog_log;
+		case ProblemReports.FREEZE -> Messages.ReportDialog_freeze;
+		case ProblemReports.UNMASKED -> Messages.ReportDialog_unmasked;
+		default -> part.getTitle();
+		};
+	}
+
 	private void showHint() {
-		setMessage((outbox == null ? "Nothing is sent." : "Nothing is sent until you choose Send.")
-				+ " Look through the parts before you pass the report on: error messages can hold names. "
-				+ "You can change any text, and untick what you'd rather leave out.");
+		setMessage(outbox == null ? Messages.ReportDialog_nothingSent : Messages.ReportDialog_nothingSentYet);
 	}
 
 	/** Shows a part's text, after keeping what the user made of the one before. */
@@ -210,12 +227,12 @@ class ReportDialog extends TitleAreaDialog {
 	protected void createButtonsForButtonBar(Composite parent) {
 		if (outbox != null) {
 			if (!outbox.getEntries().isEmpty()) {
-				createButton(parent, SENT, "&Reports Sent...", false);
+				createButton(parent, SENT, Messages.ReportDialog_reportsSent, false);
 			}
-			createButton(parent, SEND, "S&end", true);
+			createButton(parent, SEND, Messages.ReportDialog_send, true);
 		}
-		createButton(parent, SAVE, "&Save...", outbox == null);
-		createButton(parent, COPY, "&Copy", false);
+		createButton(parent, SAVE, Messages.ReportDialog_save, outbox == null);
+		createButton(parent, COPY, Messages.ReportDialog_copy, false);
 		createButton(parent, IDialogConstants.CLOSE_ID, IDialogConstants.CLOSE_LABEL, false);
 	}
 
@@ -246,8 +263,8 @@ class ReportDialog extends TitleAreaDialog {
 		try {
 			clipboard.setContents(new Object[] { getText() }, new Transfer[] { TextTransfer.getInstance() });
 			setMessage(report.hasAttachments()
-					? "Copied, without what is attached. To pass that on too, save the report."
-					: "Copied. Paste it into a message to whoever looks after the application.",
+					? Messages.ReportDialog_copiedWithoutWhatIsAttachedTo
+					: Messages.ReportDialog_copiedPasteItIntoAMessage,
 					IMessageProvider.INFORMATION);
 		} finally {
 			clipboard.dispose();
@@ -260,8 +277,7 @@ class ReportDialog extends TitleAreaDialog {
 		Exception[] failed = new Exception[1];
 		// First, because the outbox can be quicker than this
 		setErrorMessage(null);
-		setMessage("It is being sent. If that isn't possible at the moment, it is tried again by itself, and you can close this. "
-				+ "Its reference is " + report.getReference() + ".", IMessageProvider.INFORMATION);
+		setMessage(NLS.bind(Messages.ReportDialog_sending, report.getReference()), IMessageProvider.INFORMATION);
 		BusyIndicator.showWhile(getShell().getDisplay(), () -> {
 			try {
 				outbox.send(report);
@@ -272,8 +288,8 @@ class ReportDialog extends TitleAreaDialog {
 		if (failed[0] != null) {
 			ILog.of(ReportDialog.class).error("A problem report couldn't be made ready to send", failed[0]);
 			showHint();
-			setErrorMessage(report.hasAttachments() ? "The report couldn't be made ready. Untick what is attached to send the rest."
-					: "The report couldn't be made ready to send. Save or copy it instead.");
+			setErrorMessage(report.hasAttachments() ? Messages.ReportDialog_theReportCouldntBeMadeReady
+					: Messages.ReportDialog_theReportCouldntBeMadeReady2);
 			return;
 		}
 		// What was sent can't be changed any more
@@ -290,10 +306,10 @@ class ReportDialog extends TitleAreaDialog {
 			return;
 		}
 		if (entry.state() == ReportOutbox.State.SENT) {
-			setMessage("Sent. Thank you. If you ask about it, its reference is " + report.getReference() + ".",
+			setMessage(NLS.bind(Messages.ReportDialog_sent, report.getReference()),
 					IMessageProvider.INFORMATION);
 		} else if (entry.state() == ReportOutbox.State.REFUSED) {
-			setErrorMessage("It wasn't taken: " + entry.detail() + " You can save it instead.");
+			setErrorMessage(NLS.bind(Messages.ReportDialog_refused, entry.detail()));
 		}
 	}
 
@@ -312,16 +328,16 @@ class ReportDialog extends TitleAreaDialog {
 				});
 				if (failed[0] != null) {
 					ILog.of(ReportDialog.class).error("What is attached to a problem report couldn't be made", failed[0]);
-					setErrorMessage("What is attached couldn't be made. Untick it to save the rest.");
+					setErrorMessage(Messages.ReportDialog_whatIsAttachedCouldntBeMade);
 					return;
 				}
 			}
 			Files.write(file, content[0]);
 			setErrorMessage(null);
-			setMessage("Saved as " + file.getFileName() + ". Send it to whoever looks after the application.",
+			setMessage(NLS.bind(Messages.ReportDialog_saved, file.getFileName()),
 					IMessageProvider.INFORMATION);
 		} catch (IOException e) {
-			setErrorMessage("The report couldn't be saved there. Try another folder, or copy it.");
+			setErrorMessage(Messages.ReportDialog_theReportCouldntBeSavedThere);
 		}
 	}
 

@@ -27,11 +27,13 @@ import org.eclipse.emf.ecore.resource.ResourceSet;
 import org.eclipse.emf.ecore.util.ECrossReferenceAdapter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.Partition;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules.Action;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * What deleting some objects would do, worked out without changing anything:
@@ -129,7 +131,7 @@ public final class DeletionPlan {
 	}
 
 	/** Why an object can't be taken out of a list the model says can't change. */
-	private static final String FIXED = "a fixed part of the model";
+	private static final String FIXED = Messages.DeletionPlan_fixed;
 
 	/**
 	 * Whether the model fixes an object in its container: the containment
@@ -296,27 +298,27 @@ public final class DeletionPlan {
 	public List<String> describe(Function<Object, String> labels) {
 		List<String> lines = new ArrayList<>();
 		for (Refusal refusal : refusals) {
-			lines.add("Cannot delete " + labels.apply(refusal.target()) + ": "
-					+ (refusal.object() == refusal.target() ? "it" : labels.apply(refusal.object())) + " is "
-					+ refusal.reason() + ".");
+			lines.add(refusal.object() == refusal.target() ? NLS.bind(Messages.DeletionPlan_refused,
+					labels.apply(refusal.target()), refusal.reason()) : NLS.bind(Messages.DeletionPlan_refusedFor,
+					new Object[] { labels.apply(refusal.target()), labels.apply(refusal.object()), refusal.reason() }));
 		}
 		for (Usage veto : vetoes) {
-			lines.add("Cannot delete " + labels.apply(veto.target()) + ": the " + name(veto.reference()) + " of "
-					+ labels.apply(veto.object()) + " refers to it.");
+			lines.add(NLS.bind(Messages.DeletionPlan_vetoed, new Object[] { labels.apply(veto.target()),
+					name(veto.reference()), labels.apply(veto.object()) }));
 		}
 		for (EObject object : selected) {
-			lines.add("Delete " + labels.apply(object) + ".");
+			lines.add(NLS.bind(Messages.DeletionPlan_delete, labels.apply(object)));
 		}
 		for (Cascade cascade : cascades) {
-			lines.add("Also delete " + labels.apply(cascade.object()) + ", whose "
-					+ name(cascade.cause().reference()) + " is " + labels.apply(cascade.cause().target()) + ".");
+			lines.add(NLS.bind(Messages.DeletionPlan_alsoDelete, new Object[] { labels.apply(cascade.object()),
+					name(cascade.cause().reference()), labels.apply(cascade.cause().target()) }));
 		}
 		for (Usage usage : cleared) {
 			lines.add(usage.reference().isMany()
-					? "Remove " + labels.apply(usage.target()) + " from the " + name(usage.reference()) + " of "
-							+ labels.apply(usage.object()) + "."
-					: "Clear the " + name(usage.reference()) + " of " + labels.apply(usage.object()) + " (was "
-							+ labels.apply(usage.target()) + ").");
+					? NLS.bind(Messages.DeletionPlan_removeFrom, new Object[] { labels.apply(usage.target()),
+							name(usage.reference()), labels.apply(usage.object()) })
+							: NLS.bind(Messages.DeletionPlan_clear, new Object[] { name(usage.reference()),
+							labels.apply(usage.object()), labels.apply(usage.target()) }));
 		}
 		return lines;
 	}

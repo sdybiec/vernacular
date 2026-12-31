@@ -30,6 +30,7 @@ import org.eclipse.jface.layout.GridDataFactory;
 import org.eclipse.jface.layout.GridLayoutFactory;
 import org.eclipse.jface.viewers.LabelProvider;
 import org.eclipse.jface.window.Window;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.GC;
 import org.eclipse.swt.graphics.RGB;
@@ -50,6 +51,7 @@ import org.eclipse.swt.widgets.Spinner;
 import org.eclipse.swt.widgets.Text;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.properties.FeatureValuesDialog;
 import com.humanfactor.emf.vernacular.edit.ui.properties.ValueCellEditors;
 import com.humanfactor.emf.vernacular.edit.value.ChoiceSearch;
@@ -345,7 +347,7 @@ public final class ValueFields {
 				binding.getEditing());
 		Button compose = new Button(composite, SWT.PUSH);
 		compose.setText("...");
-		compose.setToolTipText("Edit it in a dialog");
+		compose.setToolTipText(Messages.ValueFields_editItInADialog);
 		compose.addListener(SWT.Selection, e -> {
 			String made = composer.compose(parent.getShell(), binding.getEditing(), text.getText());
 			if (made != null && !text.isDisposed()) {
@@ -510,12 +512,12 @@ public final class ValueFields {
 				commit);
 		Button pick = new Button(composite, SWT.PUSH);
 		pick.setText("...");
-		pick.setToolTipText("Pick a day");
+		pick.setToolTipText(Messages.ValueFields_pickADay);
 		pick.addListener(SWT.Selection, e -> {
 			EditedValue editing = binding.getEditing();
 			Object current;
 			try {
-				current = editing.parse(text.getText(), "Date");
+				current = editing.parse(text.getText(), Messages.ValueFields_date);
 			} catch (IllegalArgumentException invalid) {
 				current = binding.getValue();
 			}
@@ -541,10 +543,10 @@ public final class ValueFields {
 
 	private static LocalDate calendar(Shell shell, LocalDate start) {
 		Shell dialog = new Shell(shell, SWT.DIALOG_TRIM | SWT.APPLICATION_MODAL);
-		dialog.setText("Pick a Day");
+		dialog.setText(Messages.ValueFields_pickADay2);
 		GridLayoutFactory.swtDefaults().applyTo(dialog);
 		DateTime calendar = new DateTime(dialog, SWT.CALENDAR);
-		ControlNames.set(calendar, "Day");
+		ControlNames.set(calendar, Messages.ValueFields_day);
 		LocalDate shown = start != null ? start : LocalDate.now();
 		calendar.setDate(shown.getYear(), shown.getMonthValue() - 1, shown.getDayOfMonth());
 		Composite buttons = new Composite(dialog, SWT.NONE);
@@ -552,9 +554,9 @@ public final class ValueFields {
 		GridDataFactory.fillDefaults().align(SWT.END, SWT.CENTER).applyTo(buttons);
 		LocalDate[] picked = { null };
 		Button ok = new Button(buttons, SWT.PUSH);
-		ok.setText("OK");
+		ok.setText(Messages.ValueFields_oK);
 		Button cancel = new Button(buttons, SWT.PUSH);
-		cancel.setText("Cancel");
+		cancel.setText(Messages.ValueFields_cancel);
 		Runnable accept = () -> {
 			picked[0] = LocalDate.of(calendar.getYear(), calendar.getMonth() + 1, calendar.getDay());
 			dialog.close();
@@ -596,7 +598,7 @@ public final class ValueFields {
 		ValueField field = textual(new ValueField(text, composite), text, access(text), access(binding), changed,
 				commit);
 		Button browse = new Button(composite, SWT.PUSH);
-		browse.setText("Browse...");
+		browse.setText(Messages.ValueFields_browse);
 		browse.addListener(SWT.Selection, e -> {
 			EditedValue editing = binding.getEditing();
 			boolean folder = editing.getWidget() == ValueEditor.Widget.FOLDER;
@@ -823,9 +825,9 @@ public final class ValueFields {
 		GridDataFactory.fillDefaults().grab(true, false).applyTo(text);
 		text.setText(nonNull(binding.getText()));
 		Button edit = new Button(composite, SWT.PUSH);
-		edit.setText("Edit...");
+		edit.setText(Messages.ValueFields_edit2);
 		String label = binding.getLabel() != null ? binding.getLabel() : feature.getName();
-		edit.setToolTipText("Edit " + label);
+		edit.setToolTipText(NLS.bind(Messages.ValueFields_edit, label));
 		edit.addListener(SWT.Selection, e -> {
 			boolean choose = feature.getEType() instanceof EEnum
 					|| feature instanceof EReference reference && !reference.isContainment();

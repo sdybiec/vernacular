@@ -124,6 +124,7 @@
     <module>tests/com.humanfactor.emf.vernacular.workbench.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.workbench.ui.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.library.tests</module>
+    <module>tests/com.humanfactor.emf.vernacular.translation.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.app.tests</module>
     <module>tests/com.humanfactor.emf.vernacular.examples.athenaeum.ui.tests</module>

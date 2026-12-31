@@ -22,6 +22,8 @@ import org.eclipse.swt.widgets.Display;
 import org.eclipse.ui.PlatformUI;
 import org.osgi.service.prefs.BackingStoreException;
 
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
+
 /**
  * The themes a user chooses from in the preferences of an application that has
  * Eclipse's: the light one, the dark one, or whichever the system uses. Eclipse
@@ -30,8 +32,8 @@ import org.osgi.service.prefs.BackingStoreException;
  */
 public enum ThemeChoice {
 
-	SYSTEM("System", null), LIGHT("Light", "org.eclipse.e4.ui.css.theme.e4_default"),
-	DARK("Dark", "org.eclipse.e4.ui.css.theme.e4_dark");
+	SYSTEM(Messages.ThemeChoice_system, null), LIGHT(Messages.ThemeChoice_light, "org.eclipse.e4.ui.css.theme.e4_default"),
+	DARK(Messages.ThemeChoice_dark, "org.eclipse.e4.ui.css.theme.e4_dark");
 
 	/** Where Eclipse's theme engine is declared, and keeps the theme chosen. */
 	private static final String THEMES = "org.eclipse.e4.ui.css.swt.theme";

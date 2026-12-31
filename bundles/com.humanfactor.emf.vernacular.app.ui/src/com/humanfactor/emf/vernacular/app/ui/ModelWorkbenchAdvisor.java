@@ -15,6 +15,7 @@ import org.eclipse.core.runtime.ILog;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.jface.dialogs.IDialogSettings;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.graphics.Point;
 import org.eclipse.ui.IWorkbenchWindow;
 import org.eclipse.ui.PlatformUI;
@@ -27,6 +28,7 @@ import org.eclipse.ui.application.WorkbenchWindowAdvisor;
 import org.osgi.framework.FrameworkUtil;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.file.FileReloader;
 import com.humanfactor.emf.vernacular.report.ProblemReports;
 
@@ -299,7 +301,8 @@ public class ModelWorkbenchAdvisor extends WorkbenchAdvisor {
 			return (document.isDirty() ? "*" : "") + uri.lastSegment() + " [" + branch + "] - " + applicationName;
 		}
 		if (document.getCommit() != null) {
-			return document.getDisplayName() + " as of " + commitTime(document.getCommit()) + " - " + applicationName;
+			return NLS.bind(Messages.ModelWorkbenchAdvisor_titleAsOf, new Object[] { document.getDisplayName(),
+					commitTime(document.getCommit()), applicationName });
 		}
 		return (document.isDirty() ? "*" : "") + uri.lastSegment() + " - " + applicationName;
 	}

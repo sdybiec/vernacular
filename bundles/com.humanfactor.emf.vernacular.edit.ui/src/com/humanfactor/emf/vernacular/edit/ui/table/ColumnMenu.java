@@ -13,8 +13,10 @@ import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.MenuManager;
 import org.eclipse.jface.viewers.ColumnViewer;
 import org.eclipse.jface.viewers.ViewerCell;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.vernacular.edit.ui.EditorContextMenu;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * The Column submenu of a table's context menu: does for the column of the cell
@@ -74,15 +76,16 @@ final class ColumnMenu {
 
 	private static MenuManager create(Headers headers, int column) {
 		String name = headers.getText(column).replace("&", "&&");
-		MenuManager menu = new MenuManager("Colu&mn " + name);
-		menu.add(action("&Sort by " + name, true, () -> headers.sort(column)));
+		MenuManager menu = new MenuManager(NLS.bind(Messages.ColumnMenu_column, name));
+		menu.add(action(NLS.bind(Messages.ColumnMenu_sortBy, name), true, () -> headers.sort(column)));
 		int left = neighbor(headers, column, -1);
 		int right = neighbor(headers, column, 1);
-		menu.add(action("Move &Left", left >= 0, () -> swap(headers, column, left)));
-		menu.add(action("Move &Right", right >= 0, () -> swap(headers, column, right)));
+		menu.add(action(Messages.ColumnMenu_moveLeft, left >= 0, () -> swap(headers, column, left)));
+		menu.add(action(Messages.ColumnMenu_moveRight, right >= 0, () -> swap(headers, column, right)));
 		int width = headers.getWidth(column);
-		menu.add(action("&Widen", true, () -> headers.setWidth(column, width + STEP)));
-		menu.add(action("&Narrow", width > STEP, () -> headers.setWidth(column, Math.max(STEP, width - STEP))));
+		menu.add(action(Messages.ColumnMenu_widen, true, () -> headers.setWidth(column, width + STEP)));
+		menu.add(action(Messages.ColumnMenu_narrow, width > STEP, () -> headers.setWidth(column, Math.max(STEP,
+				width - STEP))));
 		return menu;
 	}
 

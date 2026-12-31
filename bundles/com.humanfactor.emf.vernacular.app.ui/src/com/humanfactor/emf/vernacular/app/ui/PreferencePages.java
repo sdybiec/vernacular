@@ -32,6 +32,7 @@ import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 import org.eclipse.swt.widgets.Text;
 import org.osgi.service.prefs.BackingStoreException;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.preference.Preference;
 import com.humanfactor.emf.vernacular.edit.preference.Preferences;
 
@@ -130,7 +131,7 @@ public final class PreferencePages {
 			Composite area = new Composite(parent, SWT.NONE);
 			GridLayoutFactory.fillDefaults().numColumns(2).applyTo(area);
 			if (category == null && ThemeChoice.isOffered()) {
-				new Label(area, SWT.NONE).setText("Theme:");
+				new Label(area, SWT.NONE).setText(Messages.PreferencePages_theme);
 				theme = new Combo(area, SWT.READ_ONLY | SWT.DROP_DOWN);
 				for (ThemeChoice choice : ThemeChoice.values()) {
 					theme.add(choice.getLabel());
@@ -165,7 +166,7 @@ public final class PreferencePages {
 				}
 			}
 			if (controls.isEmpty() && theme == null) {
-				new Label(area, SWT.NONE).setText("There are no preferences here.");
+				new Label(area, SWT.NONE).setText(Messages.PreferencePages_thereAreNoPreferencesHere);
 			}
 			return area;
 		}

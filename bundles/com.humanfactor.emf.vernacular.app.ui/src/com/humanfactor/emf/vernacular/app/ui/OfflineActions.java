@@ -44,6 +44,7 @@ import com.humanfactor.emf.bindery.core.EDocumentEngines;
 import com.humanfactor.emf.bindery.core.EDocumentError;
 import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * Shows local copies of models on a server in a Vernacular application,
@@ -58,7 +59,7 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
  * <p>
  * When the server has a newer version than the local copy, the model's top
  * objects show the Out of date overlay and the window title and status line
- * say "out of date" until Update or Sync brings it in. New and Changed show on
+ * say Messages.OfflineActions_outOfDate until Update or Sync brings it in. New and Changed show on
  * the objects not yet committed, and Conflict on those an Update or Sync left
  * in conflict, as for shared models. An Update or Sync that conflicts asks
  * what to keep with Vernacular's conflict dialog, without Roll Back, which a
@@ -90,13 +91,13 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
 public final class OfflineActions {
 
 	/** What the window title and status line say while the local copy is out of date. */
-	public static final String OUT_OF_DATE = "out of date";
+	public static final String OUT_OF_DATE = Messages.OfflineActions_outOfDate;
 
 	/** The bundle that draws the actions every engine shares. */
 	private static final String BINDERY_ICONS = "com.humanfactor.emf.bindery.ui";
 
 	/** What the dialog says while Sync waits for another user. */
-	static final String WAITING = "Waiting for another user to finish syncing...";
+	static final String WAITING = Messages.OfflineActions_waitingForAnotherUserToFinish;
 
 	/** Each document's, while installed. */
 	private static final java.util.Map<ModelDocument, OfflineActions> installed = java.util.Collections
@@ -108,14 +109,14 @@ public final class OfflineActions {
 	private final Runnable titleUpdater;
 	private final List<SharedStateAdapterFactory> layers = new CopyOnWriteArrayList<>();
 
-	private final IAction openAction = action("Open from Ser&ver...", this::openFromServer, "checkout");
-	private final IAction commitAction = action("Co&mmit", this::commit, "commit");
-	private final IAction updateAction = action("U&pdate", this::updateFromServer, "update");
-	private final IAction syncAction = action("S&ync", this::sync, "sync");
-	private final IAction resolveAction = action("Resolve Con&flicts...", this::resolveConflicts, null);
-	private final IAction accessAction = action("&Access...", this::access, null);
-	private final IAction shareAction = action("S&hare", this::share, "share");
-	private final IAction checkoutAction = action("Chec&k Out...", this::openFromServer, "checkout");
+	private final IAction openAction = action(Messages.OfflineActions_openFromServer, this::openFromServer, "checkout");
+	private final IAction commitAction = action(Messages.OfflineActions_commit, this::commit, "commit");
+	private final IAction updateAction = action(Messages.OfflineActions_update, this::updateFromServer, "update");
+	private final IAction syncAction = action(Messages.OfflineActions_sync, this::sync, "sync");
+	private final IAction resolveAction = action(Messages.OfflineActions_resolveConflicts, this::resolveConflicts, null);
+	private final IAction accessAction = action(Messages.OfflineActions_access, this::access, null);
+	private final IAction shareAction = action(Messages.OfflineActions_share, this::share, "share");
+	private final IAction checkoutAction = action(Messages.OfflineActions_checkOut, this::openFromServer, "checkout");
 
 	private final IAction historyAction;
 
@@ -230,7 +231,7 @@ public final class OfflineActions {
 
 	/**
 	 * Installs it in an application's workbench advisor, before the workbench
-	 * window opens; the window title and status line say "out of date" while
+	 * window opens; the window title and status line say Messages.OfflineActions_outOfDate while
 	 * the local copy is.
 	 */
 	public static OfflineActions install(ModelWorkbenchAdvisor advisor) {
@@ -418,7 +419,7 @@ public final class OfflineActions {
 		}
 		URI uri = actions.getInteraction().chooseShared(actions.getShellProvider().getShell(), engines);
 		if (uri != null) {
-			report("Check Out Failed", OfflineModels.checkout(document, uri));
+			report(Messages.OfflineActions_checkOutFailed, OfflineModels.checkout(document, uri));
 		}
 		refresh();
 	}
@@ -445,13 +446,14 @@ public final class OfflineActions {
 		Diagnostic committed = OfflineModels.commit(document, comment);
 		if (committed.getCode() == EDocumentError.OUT_OF_DATE.getNumber()) {
 			// The server has a version the local copy isn't based on (EDOC-703): Update or Sync first.
-			actions.getInteraction().showError(actions.getShellProvider().getShell(), "Commit Failed", committed);
+			actions.getInteraction().showError(actions.getShellProvider().getShell(),
+					Messages.OfflineActions_commitFailed, committed);
 		} else if (committed.getCode() == EDocumentError.DUPLICATE_KEY.getNumber()
 				&& !document.getKeyConflicts().isEmpty()) {
 			// Objects share a key (EDOC-708): ask which to keep; then the user commits again.
 			resolveConflicts();
 		} else {
-			report("Commit Failed", committed);
+			report(Messages.OfflineActions_commitFailed, committed);
 		}
 		refresh();
 	}
@@ -461,7 +463,7 @@ public final class OfflineActions {
 			return;
 		}
 		int before = asks;
-		incoming("Update Failed", OfflineModels.update(document), before);
+		incoming(Messages.OfflineActions_updateFailed, OfflineModels.update(document), before);
 	}
 
 	private void sync() {
@@ -484,13 +486,13 @@ public final class OfflineActions {
 			refresh();
 			return;
 		}
-		incoming("Sync Failed", synced, before);
+		incoming(Messages.OfflineActions_syncFailed, synced, before);
 	}
 
 	/** Merges a branch into the local copy, asking about conflicts and duplicate keys as Update does. */
 	void mergeBranch(String branch) {
 		int before = asks;
-		incoming("Merge Branch Failed", document.mergeBranch(branch), before);
+		incoming(Messages.OfflineActions_mergeBranchFailed, document.mergeBranch(branch), before);
 	}
 
 	/**
@@ -518,12 +520,12 @@ public final class OfflineActions {
 		try {
 			actions.getInteraction().showAccess(shell, document, OfflineModels.getAccess(document));
 		} catch (EDocumentException e) {
-			actions.getInteraction().showError(shell, "Access Not Shown", e.getDiagnostic());
+			actions.getInteraction().showError(shell, Messages.OfflineActions_accessNotShown, e.getDiagnostic());
 		}
 	}
 
 	private void share() {
-		report("Share Failed", OfflineModels.share(document));
+		report(Messages.OfflineActions_shareFailed, OfflineModels.share(document));
 		refresh();
 	}
 
@@ -557,12 +559,12 @@ public final class OfflineActions {
 		ConflictChoices.Outcome outcome = resolver.resolve(actions.getShellProvider().getShell(), choices,
 				open.getDisplayName());
 		return outcome == ConflictChoices.Outcome.RESOLVE
-				&& !report("Resolve Failed", OfflineModels.resolve(document, choices.getChoices()));
+				&& !report(Messages.OfflineActions_resolveFailed, OfflineModels.resolve(document, choices.getChoices()));
 	}
 
 	/** Asks which to keep of the objects that share a key, if any do. */
 	private void resolveKeys(EDocument open) {
-		report("Resolve Failed", DuplicateKeys.resolve(document, open.getDisplayName(),
+		report(Messages.OfflineActions_resolveFailed, DuplicateKeys.resolve(document, open.getDisplayName(),
 				actions.getShellProvider().getShell(), resolver, this::label, valueEditors()));
 	}
 

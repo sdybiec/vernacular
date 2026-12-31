@@ -32,6 +32,7 @@ import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.Interaction.Answer;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
 
@@ -51,15 +52,15 @@ public class DocumentActions {
 	private final RecentDocuments recent;
 	private Interaction interaction = Interaction.dialogs();
 
-	private final IAction newAction = action("&New...", this::newDocument);
-	private final IAction openAction = action("&Open...", this::open);
-	private final IAction saveAction = action("&Save", this::save);
-	private final IAction saveAsAction = action("Save &As...", this::saveAs);
-	private final IAction closeAction = action("&Close", this::close);
-	private final IAction findAction = action("&Find...", this::find);
-	private final IAction importAction = action("&Import...", this::importFile);
-	private final IAction exportAction = action("&Export...", this::exportFile);
-	private final IAction historyAction = action("&History", this::showHistory);
+	private final IAction newAction = action(Messages.DocumentActions_new, this::newDocument);
+	private final IAction openAction = action(Messages.DocumentActions_open, this::open);
+	private final IAction saveAction = action(Messages.DocumentActions_save, this::save);
+	private final IAction saveAsAction = action(Messages.DocumentActions_saveAs, this::saveAs);
+	private final IAction closeAction = action(Messages.DocumentActions_close, this::close);
+	private final IAction findAction = action(Messages.DocumentActions_find, this::find);
+	private final IAction importAction = action(Messages.DocumentActions_import, this::importFile);
+	private final IAction exportAction = action(Messages.DocumentActions_export, this::exportFile);
+	private final IAction historyAction = action(Messages.DocumentActions_history, this::showHistory);
 	private final List<Predicate<Diagnostic>> saveFailureHandlers = new CopyOnWriteArrayList<>();
 	private final List<IAction> openActions = new ArrayList<>();
 	private final List<IAction> saveActions = new ArrayList<>();
@@ -196,7 +197,8 @@ public class DocumentActions {
 		try {
 			window.getActivePage().showView(HistoryView.ID);
 		} catch (org.eclipse.ui.PartInitException e) {
-			interaction.showError(shell.getShell(), "History", new org.eclipse.emf.common.util.BasicDiagnostic(
+			interaction.showError(shell.getShell(), Messages.DocumentActions_history2,
+					new org.eclipse.emf.common.util.BasicDiagnostic(
 					Diagnostic.ERROR, ModelDocument.DIAGNOSTIC_SOURCE, 0, e.getMessage(), null));
 		}
 	}
@@ -236,7 +238,7 @@ public class DocumentActions {
 				return false;
 			}
 		}
-		return report("Save Failed", saved);
+		return report(Messages.DocumentActions_saveFailed, saved);
 	}
 
 	/**
@@ -317,7 +319,7 @@ public class DocumentActions {
 		if (request != null) {
 			Diagnostic diagnostic = document.importFrom(request.transfer(), request.file());
 			if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-				interaction.showError(shell.getShell(), "Import Failed", diagnostic);
+				interaction.showError(shell.getShell(), Messages.DocumentActions_importFailed, diagnostic);
 			}
 		}
 	}
@@ -330,7 +332,7 @@ public class DocumentActions {
 		if (request != null) {
 			Diagnostic diagnostic = document.exportTo(request.transfer(), request.file());
 			if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
-				interaction.showError(shell.getShell(), "Export Failed", diagnostic);
+				interaction.showError(shell.getShell(), Messages.DocumentActions_exportFailed, diagnostic);
 			}
 		}
 	}
@@ -421,7 +423,7 @@ public class DocumentActions {
 			return true;
 		}
 		return switch (interaction.askToSave(shell.getShell(), name())) {
-		case SAVE -> report("Save Failed", document.save());
+		case SAVE -> report(Messages.DocumentActions_saveFailed, document.save());
 		case DISCARD -> true;
 		case CANCEL -> false;
 		};
@@ -429,7 +431,7 @@ public class DocumentActions {
 
 	private String name() {
 		URI uri = document.getURI();
-		return uri == null ? "Model" : uri.lastSegment();
+		return uri == null ? Messages.DocumentActions_model : uri.lastSegment();
 	}
 
 	private boolean report(String title, Diagnostic diagnostic) {
@@ -448,7 +450,7 @@ public class DocumentActions {
 			return;
 		}
 		URI uri = interaction.chooseToSave(shell.getShell(), extensions, null);
-		if (uri != null && report("New Failed", document.createNew(uri))) {
+		if (uri != null && report(Messages.DocumentActions_newFailed, document.createNew(uri))) {
 			remember(uri);
 		}
 	}
@@ -472,7 +474,7 @@ public class DocumentActions {
 	}
 
 	private boolean openAt(URI uri) {
-		if (report("Open Failed", document.open(uri))) {
+		if (report(Messages.DocumentActions_openFailed, document.open(uri))) {
 			remember(uri);
 			return true;
 		}
@@ -485,7 +487,7 @@ public class DocumentActions {
 
 	private void saveAs() {
 		URI uri = interaction.chooseToSave(shell.getShell(), extensions, document.getURI());
-		if (uri != null && report("Save Failed", document.saveAs(uri))) {
+		if (uri != null && report(Messages.DocumentActions_saveFailed, document.saveAs(uri))) {
 			remember(uri);
 		}
 	}

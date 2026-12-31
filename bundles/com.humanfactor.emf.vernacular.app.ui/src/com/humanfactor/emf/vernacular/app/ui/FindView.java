@@ -26,6 +26,7 @@ import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.find.FindMatch;
 import com.humanfactor.emf.vernacular.edit.find.FindResult;
 import com.humanfactor.emf.vernacular.edit.ui.ModelItemLabelProvider;
@@ -62,11 +63,11 @@ public class FindView extends ViewPart {
 	@Override
 	public void createPartControl(Composite parent) {
 		viewer = new TableViewer(parent, SWT.SINGLE | SWT.FULL_SELECTION | SWT.H_SCROLL | SWT.V_SCROLL | SWT.VIRTUAL);
-		ControlNames.set(viewer.getTable(), "Objects Found");
+		ControlNames.set(viewer.getTable(), Messages.FindView_objectsFound);
 		viewer.getTable().setHeaderVisible(true);
 		viewer.getTable().setLinesVisible(true);
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
-		column("Object", 240, new ColumnLabelProvider() {
+		column(Messages.FindView_object, 240, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return labels == null ? "" : labels.getText(((FindMatch) element).object());
@@ -77,13 +78,13 @@ public class FindView extends ViewPart {
 				return labels == null ? null : labels.getImage(((FindMatch) element).object());
 			}
 		});
-		column("Matched", 120, new ColumnLabelProvider() {
+		column(Messages.FindView_matched, 120, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				return ((FindMatch) element).where();
 			}
 		});
-		column("In", 200, new ColumnLabelProvider() {
+		column(Messages.FindView_in, 200, new ColumnLabelProvider() {
 			@Override
 			public String getText(Object element) {
 				EObject container = ((FindMatch) element).object().eContainer();
@@ -99,7 +100,7 @@ public class FindView extends ViewPart {
 		getSite().setSelectionProvider(viewer);
 		PartActions.addFind(getViewSite().getActionBars(), getSite(), () -> ShownDocument.of(getSite().getPage()));
 		FilesFollower.follow(viewer.getControl(), viewer::refresh);
-		setContentDescription("Use Edit > Find to search the model.");
+		setContentDescription(Messages.FindView_useEditFindToSearchThe);
 	}
 
 	private void column(String title, int width, ColumnLabelProvider provider) {
@@ -156,7 +157,7 @@ public class FindView extends ViewPart {
 		result = null;
 		if (viewer != null && !viewer.getControl().isDisposed()) {
 			viewer.setInput(List.of());
-			setContentDescription("Use Edit > Find to search the model.");
+			setContentDescription(Messages.FindView_useEditFindToSearchThe);
 		}
 	}
 

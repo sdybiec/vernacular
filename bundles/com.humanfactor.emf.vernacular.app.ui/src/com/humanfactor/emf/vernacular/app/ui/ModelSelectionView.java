@@ -36,6 +36,7 @@ import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.FilesFollower;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.ui.ModelLabelProvider;
 import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 
@@ -63,7 +64,7 @@ import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 public abstract class ModelSelectionView extends ViewPart implements IViewerProvider, IEditingDomainProvider {
 
 	/** Shown while the view has no object. */
-	public static final String NOTHING_SELECTED = "Select an object in the navigator or a table.";
+	public static final String NOTHING_SELECTED = Messages.ModelSelectionView_selectAnObjectInTheNavigator;
 
 	private TreeViewer viewer;
 	private ModelDocument document;
@@ -135,7 +136,7 @@ public abstract class ModelSelectionView extends ViewPart implements IViewerProv
 		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getDocument);
 		setContentDescription(NOTHING_SELECTED);
 
-		pin = new Action("Pin to This Object", IAction.AS_CHECK_BOX) {
+		pin = new Action(Messages.ModelSelectionView_pinToThisObject, IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
 				if (!isChecked()) {

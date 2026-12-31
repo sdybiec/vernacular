@@ -44,6 +44,7 @@ import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.jface.viewers.Viewer;
 import org.eclipse.jface.viewers.ViewerFilter;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.graphics.Image;
 import org.eclipse.swt.widgets.Button;
@@ -58,6 +59,7 @@ import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.ui.ControlNames;
 import com.humanfactor.emf.vernacular.edit.ui.ModelImages;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * Edits the values of a multi-valued feature: a list to arrange on the right,
@@ -174,7 +176,7 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		List<String> buttons = new ArrayList<>(fitting.stream().map(DisplayNames::name).toList());
 		buttons.add(IDialogConstants.CANCEL_LABEL);
 		int picked = new MessageDialog(getShell(), displayName, null,
-				"Which list does " + labels.getText(value) + " go in?", MessageDialog.QUESTION, 0,
+				NLS.bind(Messages.FeatureValuesDialog_whichList, labels.getText(value)), MessageDialog.QUESTION, 0,
 				buttons.toArray(String[]::new)).open();
 		return picked >= 0 && picked < fitting.size() ? fitting.get(picked) : null;
 	}
@@ -238,7 +240,8 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 	}
 
 	private static String needs(String name, int lower) {
-		return name + " needs at least " + lower + (lower == 1 ? " value." : " values.");
+		return lower == 1 ? NLS.bind(Messages.FeatureValuesDialog_needsOne, name)
+				: NLS.bind(Messages.FeatureValuesDialog_needsSeveral, name, lower);
 	}
 
 	/**
@@ -275,7 +278,8 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText(displayName + (object == null ? "" : " of " + labels.getText(object)));
+		shell.setText(object == null ? displayName : NLS.bind(Messages.FeatureValuesDialog_title, displayName,
+				labels.getText(object)));
 	}
 
 	@Override
@@ -286,13 +290,14 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		GridDataFactory.fillDefaults().grab(true, true).applyTo(contents);
 		GridLayoutFactory.swtDefaults().numColumns(3).applyTo(contents);
 
-		Composite left = column(contents, choices == null ? "&Value:" : "&Choices:");
+		Composite left = column(contents, choices == null ? Messages.FeatureValuesDialog_value
+				: Messages.FeatureValuesDialog_choices);
 		if (choices != null) {
 			filterText = new Text(left, SWT.BORDER | SWT.SEARCH | SWT.ICON_SEARCH | SWT.ICON_CANCEL);
-			filterText.setMessage("Type to filter");
-			ControlNames.set(filterText, "Filter Choices");
+			filterText.setMessage(Messages.FeatureValuesDialog_typeToFilter);
+			ControlNames.set(filterText, Messages.FeatureValuesDialog_filterChoices);
 			GridDataFactory.fillDefaults().grab(true, false).applyTo(filterText);
-			choicesViewer = list(left, "Choices");
+			choicesViewer = list(left, Messages.FeatureValuesDialog_choices2);
 			choicesViewer.addFilter(new ViewerFilter() {
 				@Override
 				public boolean select(Viewer viewer, Object parentElement, Object element) {
@@ -323,10 +328,10 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		Composite buttons = new Composite(contents, SWT.NONE);
 		GridDataFactory.fillDefaults().align(SWT.FILL, SWT.CENTER).applyTo(buttons);
 		GridLayoutFactory.fillDefaults().applyTo(buttons);
-		addButton = button(buttons, "&Add >", this::add);
-		removeButton = button(buttons, "< &Remove", this::remove);
-		upButton = button(buttons, "&Up", () -> move(-1));
-		downButton = button(buttons, "&Down", () -> move(1));
+		addButton = button(buttons, Messages.FeatureValuesDialog_add, this::add);
+		removeButton = button(buttons, Messages.FeatureValuesDialog_remove, this::remove);
+		upButton = button(buttons, Messages.FeatureValuesDialog_up, () -> move(-1));
+		downButton = button(buttons, Messages.FeatureValuesDialog_down, () -> move(1));
 
 		Composite right = column(contents, displayName + ":");
 		valuesViewer = list(right, displayName);
@@ -496,9 +501,9 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 			Object value = parse();
 			canAdd = value != null && !(feature.isUnique() && values.contains(value));
 			if (!text.isEmpty() && value == null) {
-				error = "'" + text + "' is not a valid " + typeName() + ".";
+				error = NLS.bind(Messages.FeatureValuesDialog_notValid, text, typeName());
 			} else if (value != null && !canAdd) {
-				error = "'" + text + "' is already a value.";
+				error = NLS.bind(Messages.FeatureValuesDialog_already, text);
 			}
 		}
 		addButton.setEnabled(canAdd && !full);
@@ -517,9 +522,9 @@ public class FeatureValuesDialog extends TitleAreaDialog {
 		}
 		setErrorMessage(error);
 		if (error == null) {
-			setMessage(full ? displayName + " has as many values as it can hold (" + feature.getUpperBound() + ")."
-					: choicesViewer != null ? "Choose values to add, and arrange them."
-							: "Type a value to add, and arrange the values.");
+			setMessage(full ? NLS.bind(Messages.FeatureValuesDialog_full, displayName, feature.getUpperBound())
+					: choicesViewer != null ? Messages.FeatureValuesDialog_chooseValuesToAddAndArrange
+							: Messages.FeatureValuesDialog_typeAValueToAddAnd);
 		}
 	}
 

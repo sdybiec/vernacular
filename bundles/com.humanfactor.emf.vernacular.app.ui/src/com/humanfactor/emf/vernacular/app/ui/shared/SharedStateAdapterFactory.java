@@ -41,6 +41,7 @@ import org.eclipse.emf.edit.provider.ITableItemLabelProvider;
 import org.eclipse.emf.edit.provider.ITreeItemContentProvider;
 import org.eclipse.emf.edit.provider.StyledString;
 import org.eclipse.emf.edit.provider.ViewerNotification;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.IItemToolTipProvider;
 import com.humanfactor.emf.vernacular.edit.LayerAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
@@ -52,6 +53,7 @@ import com.humanfactor.emf.bindery.core.EDocument;
 import com.humanfactor.emf.bindery.core.EDocumentLocks;
 import com.humanfactor.emf.bindery.core.EDocumentObjectState;
 import com.humanfactor.emf.bindery.ui.EDocumentImages;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * Adds Bindery's state overlays to the icons of a shared model's objects: New
@@ -153,9 +155,10 @@ public class SharedStateAdapterFactory extends LayerAdapterFactory {
 		return switch (locks.getLockState(eObject)) {
 		case OTHERS -> {
 			String holder = locks.getLockHolder(eObject);
-			yield holder == null || holder.isBlank() ? "Locked by another user" : "Locked by " + holder;
+			yield holder == null || holder.isBlank() ? Messages.SharedStateAdapterFactory_lockedByAnotherUser
+					: NLS.bind(Messages.SharedStateAdapterFactory_lockedBy, holder);
 		}
-		case YOURS -> "Locked by you";
+		case YOURS -> Messages.SharedStateAdapterFactory_lockedByYou;
 		case NONE -> null;
 		};
 	}

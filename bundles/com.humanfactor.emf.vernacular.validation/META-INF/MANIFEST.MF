@@ -14,3 +14,4 @@ Require-Bundle: com.humanfactor.emf.vernacular.expression;bundle-version="[0.1.0
 Export-Package: com.humanfactor.emf.vernacular.validation;version="0.1.0",
  com.humanfactor.emf.vernacular.validation.fix;version="0.1.0",
  com.humanfactor.emf.vernacular.validation.tracking;version="0.1.0"
+Import-Package: org.eclipse.osgi.util

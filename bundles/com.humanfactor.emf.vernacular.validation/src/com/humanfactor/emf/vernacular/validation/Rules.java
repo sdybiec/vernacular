@@ -25,10 +25,12 @@ import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
+import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.vernacular.expression.Condition;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
+import com.humanfactor.emf.vernacular.validation.messages.Messages;
 
 /**
  * Ready-made rules for checks that EMF's built-in validation does not cover.
@@ -54,7 +56,7 @@ public final class Rules {
 	public static <T extends EObject> Rule<T> notBlank(String id, EAttribute attribute, int severity,
 			String message) {
 		requireSingle(attribute);
-		String pattern = message != null ? message : "{0} must not be blank.";
+		String pattern = message != null ? message : Messages.Rules_notBlank;
 		return Rule.of(id, "Completeness", "Requires " + attribute.getName() + " to have a value.",
 				(object, reporter) -> {
 					Object value = KnownValues.get(object, attribute);
@@ -72,7 +74,7 @@ public final class Rules {
 	public static <T extends EObject> Rule<T> matches(String id, EAttribute attribute, Pattern regex,
 			int severity, String message) {
 		Objects.requireNonNull(regex, "regex");
-		String pattern = message != null ? message : "{0} ''{1}'' is not in the expected format.";
+		String pattern = message != null ? message : Messages.Rules_pattern;
 		return Rule.of(id, "Format", "Requires " + attribute.getName() + " to match " + regex.pattern() + ".",
 				(object, reporter) -> {
 					for (Object value : values(object, attribute)) {
@@ -97,7 +99,7 @@ public final class Rules {
 			if (value == null) {
 				return List.of();
 			}
-			return List.of(Fix.set("Set " + reporter.label(attribute) + " to " + bound.toPlainString(), object,
+			return List.of(Fix.set(NLS.bind(Messages.Rules_set, reporter.label(attribute), bound.toPlainString()), object,
 					attribute, value));
 		} catch (RuntimeException e) {
 			return List.of();
@@ -151,7 +153,7 @@ public final class Rules {
 			throw new IllegalArgumentException(reference.getName() + " is not a many-valued reference");
 		}
 		Objects.requireNonNull(key, "key");
-		String pattern = message != null ? message : "{0}: ''{1}'' is used {2} times; it must be unique.";
+		String pattern = message != null ? message : Messages.Rules_unique;
 		return Rule.of(id, "Uniqueness", "Requires " + reference.getName() + " to have unique keys.",
 				(object, reporter) -> {
 					Map<Object, Integer> counts = new LinkedHashMap<>();
@@ -249,12 +251,12 @@ public final class Rules {
 
 	private static String defaultRangeMessage(BigDecimal low, BigDecimal high) {
 		if (low == null) {
-			return "{0} must be at most {3}; it is {1}.";
+			return Messages.Rules_atMost;
 		}
 		if (high == null) {
-			return "{0} must be at least {2}; it is {1}.";
+			return Messages.Rules_atLeast;
 		}
-		return "{0} must be between {2} and {3}; it is {1}.";
+		return Messages.Rules_between;
 	}
 
 	private static void requireSingle(EStructuralFeature feature) {

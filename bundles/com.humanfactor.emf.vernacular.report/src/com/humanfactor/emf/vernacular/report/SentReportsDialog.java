@@ -19,6 +19,7 @@ import org.eclipse.core.runtime.ILog;
 import org.eclipse.jface.dialogs.Dialog;
 import org.eclipse.jface.dialogs.IDialogConstants;
 import org.eclipse.jface.layout.GridDataFactory;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
@@ -27,6 +28,8 @@ import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Table;
 import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.swt.widgets.TableItem;
+
+import com.humanfactor.emf.vernacular.report.messages.Messages;
 
 /** Lists the reports the user chose to send, and what became of them. */
 class SentReportsDialog extends Dialog {
@@ -47,7 +50,7 @@ class SentReportsDialog extends Dialog {
 	@Override
 	protected void configureShell(Shell shell) {
 		super.configureShell(shell);
-		shell.setText("Reports Sent");
+		shell.setText(Messages.SentReportsDialog_reportsSent);
 	}
 
 	@Override
@@ -56,12 +59,11 @@ class SentReportsDialog extends Dialog {
 		table = new Table(area, SWT.BORDER | SWT.FULL_SELECTION | SWT.SINGLE);
 		table.setHeaderVisible(true);
 		GridDataFactory.fillDefaults().grab(true, true).hint(620, 200).applyTo(table);
-		column("Reference", 170);
-		column("Date", 170);
-		column("State", 270);
+		column(Messages.SentReportsDialog_reference, 170);
+		column(Messages.SentReportsDialog_date, 170);
+		column(Messages.SentReportsDialog_state, 270);
 		Label hint = new Label(area, SWT.WRAP);
-		hint.setText("Deleting one that waits means it isn't sent. One that was sent is only taken off this list: to have it deleted "
-				+ "there too, give its reference to whoever looks after the application.");
+		hint.setText(Messages.SentReportsDialog_hint);
 		GridDataFactory.fillDefaults().grab(true, false).hint(600, SWT.DEFAULT).applyTo(hint);
 		table.addListener(SWT.Selection, event -> getButton(DELETE).setEnabled(true));
 		return area;
@@ -75,7 +77,7 @@ class SentReportsDialog extends Dialog {
 
 	@Override
 	protected void createButtonsForButtonBar(Composite parent) {
-		createButton(parent, DELETE, "&Delete", false);
+		createButton(parent, DELETE, Messages.SentReportsDialog_delete, false);
 		createButton(parent, IDialogConstants.OK_ID, IDialogConstants.CLOSE_LABEL, true);
 		fill();
 	}
@@ -86,10 +88,10 @@ class SentReportsDialog extends Dialog {
 		for (ReportOutbox.Entry entry : entries) {
 			new TableItem(table, SWT.NONE).setText(new String[] { entry.reference(),
 					TIME.format(entry.since().atZone(ZoneId.systemDefault())), switch (entry.state()) {
-					case WAITING -> "Waiting to be sent";
-					case SENT -> "Sent";
-					case REFUSED -> "Not taken: " + entry.detail();
-					case FIXED -> "Fixed in " + entry.detail();
+					case WAITING -> Messages.SentReportsDialog_waitingToBeSent;
+					case SENT -> Messages.SentReportsDialog_sent;
+					case REFUSED -> NLS.bind(Messages.SentReportsDialog_notTaken, entry.detail());
+					case FIXED -> NLS.bind(Messages.SentReportsDialog_fixedIn, entry.detail());
 					} });
 		}
 		getButton(DELETE).setEnabled(false);

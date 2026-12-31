@@ -43,6 +43,7 @@ import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.ui.DocumentPropertySheetPage;
 import com.humanfactor.emf.vernacular.app.ui.DocumentSaveable;
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.Interaction;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
@@ -361,7 +362,8 @@ public class DiagramEditor extends EditorPart implements IEditingDomainProvider,
 		Diagnostic diagnostic = document.save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
-				ErrorDialog.openError(getSite().getShell(), "Save Failed", null, BasicDiagnostic.toIStatus(diagnostic));
+				ErrorDialog.openError(getSite().getShell(), Messages.DiagramEditor_saveFailed, null,
+						BasicDiagnostic.toIStatus(diagnostic));
 			}
 			if (monitor != null) {
 				monitor.setCanceled(true);

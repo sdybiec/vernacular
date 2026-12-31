@@ -43,6 +43,7 @@ import org.eclipse.jface.viewers.SelectionChangedEvent;
 import org.eclipse.jface.viewers.StructuredSelection;
 import org.eclipse.jface.viewers.TreeViewer;
 import org.eclipse.jface.viewers.Viewer;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.CTabFolder;
 import org.eclipse.swt.custom.CTabItem;
@@ -67,6 +68,7 @@ import com.humanfactor.emf.vernacular.edit.ui.ModelTreeViewer;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs;
 import com.humanfactor.emf.vernacular.app.NavigatorTabs.Tab;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
@@ -100,10 +102,10 @@ public abstract class ModelNavigator extends ViewPart
 	private final Map<EClass, Consumer<EObject>> openers = new HashMap<>();
 	private boolean listsOpenInTables;
 	private static final String OPEN_IN_TABLE = "com.humanfactor.emf.vernacular.app.ui.openInTable";
-	private final IAction openInTableAction = new Action("Open in Table") {
+	private final IAction openInTableAction = new Action(Messages.ModelNavigator_openInTable) {
 		{
 			setId(OPEN_IN_TABLE);
-			setToolTipText("Open this tab's lists in tables");
+			setToolTipText(Messages.ModelNavigator_openThisTabsListsInTables);
 		}
 
 		@Override
@@ -112,7 +114,7 @@ public abstract class ModelNavigator extends ViewPart
 		}
 	};
 	/** Shown while there is no document, in a navigator that follows the editors. */
-	public static final String NO_DOCUMENT = "Open a model to see it here.";
+	public static final String NO_DOCUMENT = Messages.ModelNavigator_openAModelToSeeIt;
 
 	/** The document this navigator listens to, or {@code null}. */
 	private ModelDocument document;
@@ -291,7 +293,8 @@ public abstract class ModelNavigator extends ViewPart
 			try {
 				ModelTableEditor.open(getSite().getPage(), shown(), getNavigatedRoot(), reference);
 			} catch (PartInitException e) {
-				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(),
+						Messages.ModelNavigator_cannotOpenTable, null,
 						e.getStatus());
 			}
 		}
@@ -461,7 +464,7 @@ public abstract class ModelNavigator extends ViewPart
 			return;
 		}
 		String branch = shown().getBranch();
-		setContentDescription(branch == null ? "" : "Branch " + branch);
+		setContentDescription(branch == null ? "" : NLS.bind(Messages.ModelNavigator_branch, branch));
 	}
 
 	private void hookMenu(TreeViewer viewer, Tab tab) {
@@ -587,7 +590,8 @@ public abstract class ModelNavigator extends ViewPart
 			try {
 				ModelTableEditor.open(getSite().getPage(), shown(), group.getOwner(), group.getReference());
 			} catch (PartInitException e) {
-				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Cannot Open Table", null,
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(),
+						Messages.ModelNavigator_cannotOpenTable, null,
 						e.getStatus());
 			}
 			return;
@@ -774,7 +778,8 @@ public abstract class ModelNavigator extends ViewPart
 		Diagnostic diagnostic = shown().save();
 		if (diagnostic.getSeverity() >= Diagnostic.ERROR) {
 			if (diagnostic.getSeverity() != Diagnostic.CANCEL) {
-				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), "Save Failed", null,
+				org.eclipse.jface.dialogs.ErrorDialog.openError(getSite().getShell(), Messages.ModelNavigator_saveFailed,
+						null,
 						org.eclipse.emf.common.util.BasicDiagnostic.toIStatus(diagnostic));
 			}
 			if (monitor != null) {

@@ -28,6 +28,7 @@ import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.Presentation;
 import com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramContent;
@@ -83,7 +84,8 @@ public final class DiagramCommands {
 		if (!connect.canExecute()) {
 			return UnexecutableCommand.INSTANCE;
 		}
-		CompoundCommand compound = new CompoundCommand(CompoundCommand.MERGE_COMMAND_ALL, "Reconnect");
+		CompoundCommand compound = new CompoundCommand(CompoundCommand.MERGE_COMMAND_ALL,
+				Messages.DiagramCommands_reconnect);
 		compound.append(disconnect(domain, edge));
 		compound.append(connect);
 		return compound;

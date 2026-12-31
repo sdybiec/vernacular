@@ -38,6 +38,7 @@ import org.eclipse.core.runtime.IProduct;
 import org.eclipse.core.runtime.Platform;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.SWT;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
@@ -51,6 +52,8 @@ import org.osgi.framework.Bundle;
 import org.osgi.framework.FrameworkUtil;
 import org.osgi.framework.Version;
 
+import com.humanfactor.emf.vernacular.report.messages.Messages;
+
 /**
  * Notices the application's errors, and makes the reports users pass on. An
  * error that is logged puts a note in the main window's status line until a
@@ -63,12 +66,13 @@ public final class ProblemReports {
 	public static final String ACTION_ID = "com.humanfactor.emf.vernacular.app.ui.reportProblem";
 
 	/** What the status line says after an error. */
-	public static final String NOTICE = "Something went wrong. To report it, choose Help > Report a Problem.";
+	public static final String NOTICE = Messages.ProblemReports_notice;
 
 	/** What the status line says after a session that didn't end normally. */
-	public static final String LAST_NOTICE = "The program didn't end normally last time. To report it, choose Help > Report a Problem.";
+	public static final String LAST_NOTICE = Messages.ProblemReports_lastNotice;
 
-	private static final String FREEZE = "freeze";
+	static final String UNMASKED = "unmasked";
+	static final String FREEZE = "freeze";
 
 	/** The parts gathered here without a value from the model, and what the user writes. */
 	private static final Set<String> WITHOUT_VALUES = Set.of(ProblemReport.WHAT_HAPPENED, ProblemReport.ACTIONS,
@@ -227,7 +231,7 @@ public final class ProblemReports {
 	/** On the outbox's thread, when it knows more of a report. */
 	private void changed(ReportOutbox.Entry entry) {
 		if (entry.state() == ReportOutbox.State.FIXED && !isIn(entry.detail())) {
-			news = "The problem you reported as " + entry.reference() + " is fixed in version " + entry.detail() + ".";
+			news = NLS.bind(Messages.ProblemReports_fixed, entry.reference(), entry.detail());
 			noticeChanged();
 		}
 		Display shownOn = display;
@@ -371,7 +375,7 @@ public final class ProblemReports {
 			}
 		} catch (RuntimeException | LinkageError e) {
 			parts.forEach(part -> part.setIncluded(false));
-			report.put("unmasked", "Private values", "They couldn't be masked, so the parts that can hold them were left out at first: "
+			report.put(UNMASKED, "Private values", "They couldn't be masked, so the parts that can hold them were left out at first: "
 					+ e.getClass().getName(), true);
 		}
 	}
@@ -393,7 +397,7 @@ public final class ProblemReports {
 
 	/** Help &gt; Report a Problem for a window. */
 	public IAction createAction(IWorkbenchWindow window) {
-		IAction action = new Action("&Report a Problem...") {
+		IAction action = new Action(Messages.ProblemReports_report) {
 			@Override
 			public void run() {
 				open(window.getShell());

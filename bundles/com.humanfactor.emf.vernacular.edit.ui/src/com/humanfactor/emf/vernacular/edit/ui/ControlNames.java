@@ -22,6 +22,8 @@ import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.widgets.Label;
 
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
+
 /**
  * Gives controls the names that screen readers say. A control takes its name
  * from a label only if that comes right before it in the same composite, and
@@ -83,7 +85,8 @@ public final class ControlNames {
 		if (editor instanceof Button button) {
 			boolean box = (button.getStyle() & SWT.CHECK) != 0;
 			String does = NameCheck.isName(button.getText()) ? of(button.getText())
-					: box ? null : NameCheck.isName(button.getToolTipText()) ? button.getToolTipText() : "Choose";
+					: box ? null : NameCheck.isName(button.getToolTipText()) ? button.getToolTipText()
+							: Messages.ControlNames_choose;
 			set(button, does == null ? name : name + ": " + does);
 		} else if (NameCheck.needsName(editor)) {
 			set(editor, name);

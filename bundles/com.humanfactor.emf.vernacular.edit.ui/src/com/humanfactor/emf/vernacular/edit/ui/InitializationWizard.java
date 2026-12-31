@@ -18,6 +18,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.jface.wizard.IWizardPage;
 import org.eclipse.jface.wizard.Wizard;
 import org.eclipse.jface.wizard.WizardPage;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Control;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm;
@@ -25,6 +26,7 @@ import com.humanfactor.emf.vernacular.edit.init.InitializationForm.Field;
 import com.humanfactor.emf.vernacular.edit.init.InitializationForm.FormPage;
 import com.humanfactor.emf.vernacular.edit.init.KeyProblem;
 import com.humanfactor.emf.vernacular.edit.ui.ValueFields.ValueField;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 
 /**
@@ -197,7 +199,7 @@ public class InitializationWizard extends Wizard {
 				return null;
 			}
 			if (field.isShown() && field.isMissing() && field.isEditable()) {
-				return field.getLabel() + " is required.";
+				return NLS.bind(Messages.InitializationWizard_required, field.getLabel());
 			}
 			String check = form.getCheckProblem(field);
 			KeyProblem key = check == null ? form.getKeyProblem(field) : null;

@@ -19,8 +19,10 @@ import org.eclipse.emf.ecore.EEnum;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.vernacular.edit.FeatureMaps;
 import com.humanfactor.emf.vernacular.edit.assist.TextAssist;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 
@@ -259,7 +261,7 @@ public final class EditedValue {
 		try {
 			value = format.parse(text);
 		} catch (IllegalArgumentException e) {
-			throw new IllegalArgumentException(label + " must be " + format.describe() + ".", e);
+			throw new IllegalArgumentException(NLS.bind(Messages.EditedValue_mustBe, label, format.describe()), e);
 		}
 		String problem = check(value, label);
 		if (problem != null) {
@@ -274,7 +276,7 @@ public final class EditedValue {
 			return null;
 		}
 		String problem = Facets.check(dataType, value);
-		return problem == null ? null : label + " must " + problem + ".";
+		return problem == null ? null : NLS.bind(Messages.EditedValue_must, label, problem);
 	}
 
 	/** Whether text is {@linkplain ValueEditor#withAssist completed} as it is typed. */

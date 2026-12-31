@@ -37,6 +37,7 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.emf.edit.provider.IItemPropertyDescriptor;
 import org.eclipse.emf.edit.provider.IItemPropertySource;
+import org.eclipse.osgi.util.NLS;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyPolicies;
 import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.edit.FeatureGroup;
@@ -49,6 +50,7 @@ import com.humanfactor.emf.vernacular.edit.behavior.Behavior;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.FieldLayout;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Page;
 import com.humanfactor.emf.vernacular.edit.init.Initialization.Section;
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.value.EditedValue;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditor.Widget;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
@@ -351,7 +353,7 @@ public final class InitializationForm {
 		}
 		for (Field field : page.fields()) {
 			if (field.isShown() && field.isMissing() && field.isEditable()) {
-				return field.getLabel() + " is required.";
+				return NLS.bind(Messages.InitializationForm_required, field.getLabel());
 			}
 		}
 		KeyProblem key = getKeyProblem(page);

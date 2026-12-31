@@ -24,6 +24,8 @@ import org.eclipse.ui.actions.ContributionItemFactory;
 import org.eclipse.ui.application.ActionBarAdvisor;
 import org.eclipse.ui.application.IActionBarConfigurer;
 
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
+
 /**
  * The menus of a window {@link ModelWorkbenchAdvisor#openWindow} opened on
  * another document, such as a shared model as a past commit left it: File
@@ -46,7 +48,7 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 
 	@Override
 	protected void makeActions(IWorkbenchWindow window) {
-		close = new Action("&Close Window") {
+		close = new Action(Messages.OtherWindowActionBarAdvisor_closeWindow) {
 			@Override
 			public void run() {
 				window.close();
@@ -72,11 +74,11 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 
 	@Override
 	protected void fillMenuBar(IMenuManager menuBar) {
-		MenuManager file = new MenuManager("&File", IWorkbenchActionConstants.M_FILE);
+		MenuManager file = new MenuManager(Messages.OtherWindowActionBarAdvisor_file, IWorkbenchActionConstants.M_FILE);
 		file.add(close);
 		menuBar.add(file);
 
-		MenuManager edit = new MenuManager("&Edit", IWorkbenchActionConstants.M_EDIT);
+		MenuManager edit = new MenuManager(Messages.OtherWindowActionBarAdvisor_edit, IWorkbenchActionConstants.M_EDIT);
 		edit.add(copy);
 		edit.add(selectAll);
 		edit.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
@@ -84,13 +86,14 @@ public class OtherWindowActionBarAdvisor extends ActionBarAdvisor {
 
 		menuBar.add(new GroupMarker(IWorkbenchActionConstants.MB_ADDITIONS));
 
-		MenuManager window = new MenuManager("&Window", IWorkbenchActionConstants.M_WINDOW);
-		MenuManager showView = new MenuManager("Show &View");
+		MenuManager window = new MenuManager(Messages.OtherWindowActionBarAdvisor_window,
+				IWorkbenchActionConstants.M_WINDOW);
+		MenuManager showView = new MenuManager(Messages.OtherWindowActionBarAdvisor_showView);
 		showView.add(views);
 		window.add(showView);
 		menuBar.add(window);
 
-		MenuManager help = new MenuManager("&Help", IWorkbenchActionConstants.M_HELP);
+		MenuManager help = new MenuManager(Messages.OtherWindowActionBarAdvisor_help, IWorkbenchActionConstants.M_HELP);
 		if (report != null) {
 			help.add(report);
 			help.add(new Separator());

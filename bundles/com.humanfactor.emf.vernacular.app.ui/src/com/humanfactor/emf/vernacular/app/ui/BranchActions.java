@@ -18,6 +18,7 @@ import org.eclipse.emf.common.util.BasicDiagnostic;
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.jface.action.Action;
 import org.eclipse.jface.action.IAction;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Shell;
 
 import com.humanfactor.emf.bindery.core.EDocumentBranches;
@@ -26,6 +27,7 @@ import com.humanfactor.emf.bindery.core.EDocumentException;
 import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
 import com.humanfactor.emf.vernacular.app.OfflineModels;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 
 /**
  * File &gt; Switch Branch..., New Branch... and Merge Branch..., for a shared
@@ -53,9 +55,9 @@ public final class BranchActions {
 	private final ModelDocument document;
 	private final DocumentActions actions;
 
-	private final IAction switchAction = action("Switch &Branch...", "switchBranch", this::switchBranch);
-	private final IAction newAction = action("New Br&anch...", "newBranch", () -> newBranch(null));
-	private final IAction mergeAction = action("&Merge Branch...", "mergeBranch", this::mergeBranch);
+	private final IAction switchAction = action(Messages.BranchActions_switchBranch, "switchBranch", this::switchBranch);
+	private final IAction newAction = action(Messages.BranchActions_newBranch, "newBranch", () -> newBranch(null));
+	private final IAction mergeAction = action(Messages.BranchActions_mergeBranch, "mergeBranch", this::mergeBranch);
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -127,12 +129,13 @@ public final class BranchActions {
 	}
 
 	private void switchBranch() {
-		List<String> others = otherBranches("Switch Branch");
+		List<String> others = otherBranches(Messages.BranchActions_switch, Messages.BranchActions_switchFailed);
 		if (others == null) {
 			return;
 		}
-		String chosen = actions.getInteraction().chooseBranch(shell(), "Switch Branch",
-				"Switch " + document.getDisplayName() + " from " + document.getBranch() + " to:" + changesStay(), others);
+		String chosen = actions.getInteraction().chooseBranch(shell(), Messages.BranchActions_switchBranch2,
+				NLS.bind(Messages.BranchActions_switchTo, document.getDisplayName(), document.getBranch())
+						+ changesStay(), others);
 		if (chosen != null) {
 			switchTo(chosen);
 		}
@@ -151,13 +154,15 @@ public final class BranchActions {
 		if (!document.canSwitchBranch()) {
 			return null;
 		}
-		String name = actions.getInteraction().askBranchName(shell(), "Name of the new branch from " + document.getBranch()
-				+ (from == null ? "" : " as of " + ModelWorkbenchAdvisor.commitTime(from)) + ":" + changesStay());
+		String name = actions.getInteraction().askBranchName(shell(), (from == null
+				? NLS.bind(Messages.BranchActions_nameOfNew, document.getBranch())
+				: NLS.bind(Messages.BranchActions_nameOfNewAsOf, document.getBranch(),
+				ModelWorkbenchAdvisor.commitTime(from))) + changesStay());
 		if (name == null) {
 			return null;
 		}
 		Diagnostic created = document.createBranch(name, from);
-		if (report("New Branch Failed", created)) {
+		if (report(Messages.BranchActions_newBranchFailed, created)) {
 			update();
 			return null;
 		}
@@ -168,18 +173,18 @@ public final class BranchActions {
 	}
 
 	private void mergeBranch() {
-		List<String> others = otherBranches("Merge Branch");
+		List<String> others = otherBranches(Messages.BranchActions_merge, Messages.BranchActions_mergeFailed);
 		if (others == null) {
 			return;
 		}
-		String chosen = actions.getInteraction().chooseBranch(shell(), "Merge Branch",
-				"Merge into " + document.getDisplayName() + " on " + document.getBranch() + ":", others);
+		String chosen = actions.getInteraction().chooseBranch(shell(), Messages.BranchActions_mergeBranch2,
+				NLS.bind(Messages.BranchActions_mergeInto, document.getDisplayName(), document.getBranch()), others);
 		if (chosen != null && savedFirst()) {
 			OfflineActions offline = OfflineModels.isOffline(document) ? OfflineActions.of(document) : null;
 			if (offline != null) {
 				offline.mergeBranch(chosen);
 			} else {
-				report("Merge Branch Failed", document.mergeBranch(chosen));
+				report(Messages.BranchActions_mergeBranchFailed, document.mergeBranch(chosen));
 			}
 		}
 		update();
@@ -187,7 +192,7 @@ public final class BranchActions {
 
 	private void switchTo(String branch) {
 		if (savedFirst()) {
-			report("Switch Branch Failed", document.switchBranch(branch));
+			report(Messages.BranchActions_switchBranchFailed, document.switchBranch(branch));
 		}
 	}
 
@@ -199,12 +204,12 @@ public final class BranchActions {
 	/** What to tell the user of uncommitted changes when they are about to leave the branch. */
 	private String changesStay() {
 		return OfflineModels.isCommitNeeded(document)
-				? "\n\nYour uncommitted changes stay on " + document.getBranch() + "."
+				? "\n\n" + NLS.bind(Messages.BranchActions_changesStay, document.getBranch())
 				: "";
 	}
 
 	/** The branches other than the model's, or {@code null} after saying why there are none to choose. */
-	private List<String> otherBranches(String title) {
+	private List<String> otherBranches(String title, String failed) {
 		EDocumentBranches branches = document.getBranches();
 		if (branches == null) {
 			return null;
@@ -213,13 +218,13 @@ public final class BranchActions {
 		try {
 			others = branches.getBranches(null).stream().filter(b -> !b.equals(branches.getBranch())).toList();
 		} catch (EDocumentException e) {
-			actions.getInteraction().showError(shell(), title + " Failed", e.getDiagnostic());
+			actions.getInteraction().showError(shell(), failed, e.getDiagnostic());
 			return null;
 		}
 		if (others.isEmpty()) {
 			actions.getInteraction().showError(shell(), title,
 					new BasicDiagnostic(Diagnostic.INFO, ModelDocument.DIAGNOSTIC_SOURCE, 0,
-							document.getDisplayName() + " has no other branch; create one with New Branch....", null));
+							NLS.bind(Messages.BranchActions_noOther, document.getDisplayName()), null));
 			return null;
 		}
 		return others;

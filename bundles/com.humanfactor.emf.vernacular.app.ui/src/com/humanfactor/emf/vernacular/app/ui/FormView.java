@@ -21,6 +21,7 @@ import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.part.ViewPart;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.init.Initialization;
 import com.humanfactor.emf.vernacular.edit.init.ObjectForm;
 import com.humanfactor.emf.vernacular.edit.ui.ObjectFormControl;
@@ -92,7 +93,7 @@ public class FormView extends ViewPart implements IEditingDomainProvider {
 		actions = new PartActions(getViewSite().getActionBars(), pane.getControl());
 		PartActions.addFind(getViewSite().getActionBars(), getSite(), this::getDocument);
 
-		pin = new Action("Pin to This Object", IAction.AS_CHECK_BOX) {
+		pin = new Action(Messages.FormView_pinToThisObject, IAction.AS_CHECK_BOX) {
 			@Override
 			public void run() {
 				if (!isChecked()) {

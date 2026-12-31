@@ -19,11 +19,13 @@ import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
 import org.eclipse.emf.edit.provider.AdapterFactoryItemDelegator;
 import org.eclipse.jface.action.Action;
+import org.eclipse.osgi.util.NLS;
 import org.eclipse.swt.widgets.Display;
 import org.eclipse.swt.widgets.Shell;
 import com.humanfactor.emf.vernacular.edit.VernacularCommands;
 import com.humanfactor.emf.vernacular.edit.access.ModelAccess;
 import com.humanfactor.emf.vernacular.edit.action.ObjectAction;
+import com.humanfactor.emf.vernacular.edit.ui.messages.Messages;
 
 /**
  * An {@link ObjectAction} as a menu item for one selection: enabled when the
@@ -67,7 +69,7 @@ public class ObjectActionItem extends Action {
 				String label = domain instanceof AdapterFactoryEditingDomain adapterDomain
 						? new AdapterFactoryItemDelegator(adapterDomain.getAdapterFactory()).getText(object)
 						: String.valueOf(object);
-				return label + " is " + refusal;
+				return NLS.bind(Messages.ObjectActionItem_refused, label, refusal);
 			}
 		}
 		return null;

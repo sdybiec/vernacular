@@ -25,6 +25,7 @@ import org.eclipse.ui.PartInitException;
 import org.eclipse.ui.PlatformUI;
 import org.eclipse.ui.actions.CompoundContributionItem;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.diagram.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.diagram.DiagramDefinition;
 
 /**
@@ -68,7 +69,8 @@ public class OpenDiagramItems extends CompoundContributionItem {
 		if (diagrams.isEmpty()) {
 			return null;
 		}
-		MenuManager menu = new MenuManager("Open &Diagram", "com.humanfactor.emf.vernacular.diagram.ui.open");
+		MenuManager menu = new MenuManager(Messages.OpenDiagramItems_openDiagram,
+				"com.humanfactor.emf.vernacular.diagram.ui.open");
 		for (DiagramDefinition diagram : diagrams) {
 			menu.add(new Action(diagram.name().replace("&", "&&")) {
 				@Override
@@ -76,7 +78,8 @@ public class OpenDiagramItems extends CompoundContributionItem {
 					try {
 						DiagramEditor.open(page, document, object, diagram);
 					} catch (PartInitException e) {
-						ErrorDialog.openError(page.getWorkbenchWindow().getShell(), "Open Diagram", null,
+						ErrorDialog.openError(page.getWorkbenchWindow().getShell(),
+								Messages.OpenDiagramItems_openDiagram2, null,
 								e.getStatus());
 					}
 				}

@@ -21,6 +21,8 @@ import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.command.SetCommand;
 import org.eclipse.emf.edit.domain.EditingDomain;
 
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
+
 /**
  * Sets a derived value with the function a {@link Behavior} has for it,
  * recording what the function changes, so that undo reverts exactly that. A
@@ -39,7 +41,7 @@ public final class AssignCommand extends ChangeCommand {
 		this.target = target;
 		this.feature = Objects.requireNonNull(feature, "feature");
 		this.value = value;
-		setLabel("Set");
+		setLabel(Messages.AssignCommand_label);
 	}
 
 	/**

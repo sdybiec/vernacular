@@ -95,14 +95,14 @@ test("the palette names its tools as the desktop's does", async () => {
   const { diagram, presentation, eClass, root, crew } = await club();
   const palette = paletteOf(diagram, presentation);
   assert.deepEqual(palette.objects.map((tool) => [tool.label, tool.description]), [
-    ["Person in Club", "Creates a Person in a Club's people"],
-    ["Person in Club", "Creates a Person in a Club's guests"],
-    ["Team", "Creates a Team in a Club's teams"],
+    ["Person in Club", "New Person in Club: People"],
+    ["Person in Club", "New Person in Club: Guests"],
+    ["Team", "New Team in Club: Teams"],
   ]);
   // A reference whose tool is turned off has none.
   assert.deepEqual(palette.lines.map((tool) => [tool.label, tool.description]), [
-    ["Friends", "Connects a Person to its friends"],
-    ["Mentor", "Connects a Person to its mentor"],
+    ["Friends", "Line from Person: Friends"],
+    ["Mentor", "Line from Person: Mentor"],
   ]);
   assert.ok(canCreateIn(palette.objects[0].node, root));
   assert.equal(canCreateIn(palette.objects[0].node, crew), false, "a team holds no people");

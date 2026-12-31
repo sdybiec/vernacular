@@ -20,6 +20,9 @@ import org.eclipse.emf.ecore.EEnumLiteral;
 import org.eclipse.emf.ecore.EObject;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.edit.provider.IItemLabelProvider;
+import org.eclipse.osgi.util.NLS;
+
+import com.humanfactor.emf.vernacular.edit.messages.Messages;
 
 /**
  * Readable names for the commands that undo and redo show, made from
@@ -38,27 +41,29 @@ public final class CommandLabels {
 
 	/** "Change Pages of Dune". */
 	public String set(EObject owner, EStructuralFeature feature) {
-		return "Change " + DisplayNames.name(feature) + " of " + nameOf(owner);
+		return NLS.bind(Messages.CommandLabels_set, DisplayNames.name(feature), nameOf(owner));
 	}
 
 	/** "Add Book to City", or "Add 3 Books to City". */
 	public String add(EObject owner, Collection<?> values) {
-		return "Add " + kinds(values) + (owner == null ? "" : " to " + nameOf(owner));
+		return owner == null ? NLS.bind(Messages.CommandLabels_add, kinds(values))
+				: NLS.bind(Messages.CommandLabels_addTo, kinds(values), nameOf(owner));
 	}
 
 	/** "Remove Dune from City", or "Remove 3 Books from City". */
 	public String remove(EObject owner, Collection<?> values) {
-		return "Remove " + some(values) + (owner == null ? "" : " from " + nameOf(owner));
+		return owner == null ? NLS.bind(Messages.CommandLabels_remove, some(values))
+				: NLS.bind(Messages.CommandLabels_removeFrom, some(values), nameOf(owner));
 	}
 
 	/** "Move Dune". */
 	public String move(Object value) {
-		return "Move " + some(List.of(value));
+		return NLS.bind(Messages.CommandLabels_move, some(List.of(value)));
 	}
 
 	/** "Delete Frank Herbert", or "Delete 3 Writers". */
 	public String delete(Collection<?> values) {
-		return "Delete " + some(values);
+		return NLS.bind(Messages.CommandLabels_delete, some(values));
 	}
 
 	/**
@@ -70,19 +75,20 @@ public final class CommandLabels {
 		if (objects.size() == 1) {
 			return nameOf(objects.get(0));
 		}
-		return objects.size() + " " + plural(objects);
+		return several(objects);
 	}
 
 	/** One object by its class, several by count and plural class name: "Book", "3 Books". */
 	private String kinds(Collection<?> values) {
 		List<EObject> objects = objects(values);
 		if (objects.isEmpty()) {
-			return values.size() == 1 ? valueText(values.iterator().next()) : values.size() + " Values";
+			return values.size() == 1 ? valueText(values.iterator().next()) : NLS.bind(Messages.CommandLabels_values,
+					values.size());
 		}
 		if (objects.size() == 1) {
 			return DisplayNames.name(objects.get(0).eClass());
 		}
-		return objects.size() + " " + plural(objects);
+		return several(objects);
 	}
 
 	private static List<EObject> objects(Collection<?> values) {
@@ -95,7 +101,7 @@ public final class CommandLabels {
 		return objects;
 	}
 
-	private static String plural(List<EObject> objects) {
+	private static String several(List<EObject> objects) {
 		EClass common = objects.isEmpty() ? null : objects.get(0).eClass();
 		for (EObject object : objects) {
 			while (common != null && !common.isSuperTypeOf(object.eClass())) {
@@ -103,10 +109,13 @@ public final class CommandLabels {
 			}
 		}
 		if (common == null) {
-			return "Objects";
+			return NLS.bind(Messages.CommandLabels_objects, objects.size());
 		}
 		String plural = DisplayNames.plural(common);
-		return plural.equals(DisplayNames.name(common)) ? english(plural) : plural;
+		String name = DisplayNames.name(common);
+		return plural.equals(name) ? NLS.bind(Messages.CommandLabels_severalWithoutPlural, new Object[] { objects.size(),
+				english(name), name })
+				: NLS.bind(Messages.CommandLabels_several, objects.size(), plural);
 	}
 
 	/**
