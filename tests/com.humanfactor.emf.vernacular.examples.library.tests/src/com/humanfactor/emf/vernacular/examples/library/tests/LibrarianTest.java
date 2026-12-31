@@ -380,6 +380,25 @@ class LibrarianTest {
 		}
 	}
 
+	/** A name in a plugin.xml that is a key without a text is shown as the key. */
+	@Test
+	void everyViewAndEditorHasAName() {
+		List<String> names = new ArrayList<>();
+		for (var view : PlatformUI.getWorkbench().getViewRegistry().getViews()) {
+			names.add(view.getLabel());
+		}
+		for (String point : List.of("org.eclipse.ui.views", "org.eclipse.ui.editors", "org.eclipse.ui.commands",
+				"org.eclipse.ui.perspectives")) {
+			for (var element : org.eclipse.core.runtime.Platform.getExtensionRegistry().getConfigurationElementsFor(point)) {
+				if (element.getContributor().getName().startsWith("com.humanfactor.") && element.getAttribute("name") != null) {
+					names.add(element.getAttribute("name"));
+				}
+			}
+		}
+		assertTrue(names.contains("Model Problems"), names.toString());
+		assertEquals(List.of(), names.stream().filter(name -> name.startsWith("%")).toList());
+	}
+
 	private static boolean waitFor(long most, java.util.function.BooleanSupplier condition) throws InterruptedException {
 		long end = System.currentTimeMillis() + most;
 		while (!condition.getAsBoolean()) {

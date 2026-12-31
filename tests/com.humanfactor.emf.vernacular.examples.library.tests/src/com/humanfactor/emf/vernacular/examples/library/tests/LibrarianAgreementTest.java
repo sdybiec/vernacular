@@ -60,6 +60,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.bindery.core.EDocumentKeyConflict;
 import com.humanfactor.emf.bindery.keys.EDocumentDuplicateKey;
 import com.humanfactor.emf.bindery.keys.EDocumentKeyCheck;
@@ -298,7 +299,7 @@ class LibrarianAgreementTest {
 			reflective.dispose();
 		}
 
-		lines.add("# Table: Book");
+		lines.add("# Table: " + DisplayNames.name(Library.BOOK));
 		Shell shell = new Shell(Display.getCurrent());
 		try {
 			List<Column> columns = TableColumns.fromAnnotations().getColumns(Library.BOOK);
@@ -312,7 +313,7 @@ class LibrarianAgreementTest {
 			}
 
 			// The rows as sorted by each column, as their places in the list; ties keep the order of the sort before.
-			lines.add("# Table sorted: Book");
+			lines.add("# Table sorted: " + DisplayNames.name(Library.BOOK));
 			for (Column column : columns) {
 				for (int click = 0; click < 2; click++) {
 					table.sortBy(column);
@@ -325,7 +326,7 @@ class LibrarianAgreementTest {
 			}
 
 			// Each column shows a row's own feature of its name, whatever the row's class.
-			lines.add("# Tree-table: Library");
+			lines.add("# Tree-table: " + DisplayNames.name(Library.LIBRARY));
 			List<Column> treeColumns = TableColumns.fromAnnotations().getTreeColumns(root.eClass());
 			ModelTreeTable tree = new ModelTreeTable(shell, document.getEditingDomain(), adapterFactory, treeColumns);
 			tree.setInput(root);
@@ -337,7 +338,7 @@ class LibrarianAgreementTest {
 			}
 
 			// The children of each node, from the top, as sorted by each column.
-			lines.add("# Tree-table sorted: Library");
+			lines.add("# Tree-table sorted: " + DisplayNames.name(Library.LIBRARY));
 			ITreeContentProvider content = (ITreeContentProvider) tree.getViewer().getContentProvider();
 			for (Column column : treeColumns) {
 				for (int click = 0; click < 2; click++) {
@@ -462,7 +463,8 @@ class LibrarianAgreementTest {
 					FixCommands.execute(document.getEditingDomain(), fix);
 					lines.add("- " + fix.getLabel() + " | " + problem.feature().getName() + " = "
 							+ problem.object().eGet(problem.feature()) + " | "
-							+ "Undo " + document.getEditingDomain().getCommandStack().getUndoCommand().getLabel());
+							+ (LANGUAGE.isEmpty() ? "Undo " : "R\u00fcckg\u00e4ngig: ") // the menu's word is Eclipse's, and its language pack's
+									+ document.getEditingDomain().getCommandStack().getUndoCommand().getLabel());
 					document.getEditingDomain().getCommandStack().undo();
 					lines.add("- undone | " + problem.feature().getName() + " = "
 							+ problem.object().eGet(problem.feature()));

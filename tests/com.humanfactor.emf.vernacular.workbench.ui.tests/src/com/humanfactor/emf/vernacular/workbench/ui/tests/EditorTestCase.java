@@ -124,11 +124,16 @@ abstract class EditorTestCase {
 		return file("model/library.vernacular", inEnglish(new String(librarian("library.vernacular"), StandardCharsets.UTF_8)));
 	}
 
-	/** Librarian's model file with its English texts written out, so that tests read and change them where they are used. */
+	/**
+	 * Librarian's model file as it would be in English only, so that tests read and change its texts where they are
+	 * used: with the texts of its keys, and no names but those that differ from the model's.
+	 */
 	private static String inEnglish(String modelFile) throws Exception {
 		PropertyResourceBundle texts = new PropertyResourceBundle(new ByteArrayInputStream(librarian("library.properties")));
-		return Pattern.compile("\"%([\\w.]+)\"").matcher(modelFile).replaceAll(key -> Matcher.quoteReplacement(
-				// The keys that Librarian had before it was translated, which tests of keys use.
+		String named = modelFile.replaceAll(" (?:displayName|pluralName)=\"%(?!isbn|category\\.science)[^\"]*\"", "")
+				.replaceAll(" *<(?:features|literals) name=\"\\w+\"/>\n", "")
+				.replaceAll("(<language [^\n]*)>\n *</language>", "$1/>");
+		return Pattern.compile("\"%([\\w.]+)\"").matcher(named).replaceAll(key -> Matcher.quoteReplacement(
 				key.group(1).startsWith("isbn") || key.group(1).equals("category.science") ? key.group()
 						: '"' + texts.getString(key.group(1)).replace("<", "&lt;") + '"'));
 	}

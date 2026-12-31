@@ -556,7 +556,7 @@ class VernacularFilesTest {
 			assertEquals("Waren ({products#})", presentation.getGrouping(store, products).groupLabel());
 			Initialization.Page shown = Initialization.fromAnnotations().getPages(product).get(0);
 			assertEquals("Ware", shown.title());
-			assertEquals("Preis", shown.sections().get(0).title());
+			assertEquals("Preis", shown.sections().get(1).title(), "after the page's own features");
 		} finally {
 			Locale.setDefault(before);
 		}

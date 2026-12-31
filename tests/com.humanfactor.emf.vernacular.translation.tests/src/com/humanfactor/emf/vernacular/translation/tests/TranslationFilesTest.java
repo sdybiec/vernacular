@@ -116,6 +116,16 @@ class TranslationFilesTest {
 		assertEquals(List.of(), missing);
 	}
 
+	/** Eclipse looks for a bundle's names elsewhere unless its manifest says where they are, and then shows the keys. */
+	@Test
+	void eachManifestSaysWhereTheNamesAre() {
+		for (Bundle bundle : MadeUpLanguage.translated()) {
+			if (bundle.getEntry("plugin.properties") != null) {
+				assertEquals("plugin", bundle.getHeaders("").get("Bundle-Localization"), bundle.getSymbolicName());
+			}
+		}
+	}
+
 	private static void compare(Bundle bundle, String folder, String name, List<String> wrong) throws IOException {
 		URL first = bundle.getEntry(folder + "/" + name + ".properties");
 		if (first == null) {
