@@ -687,7 +687,7 @@ Goal: desktop applications that follow the dark theme and can be used without a 
 | ✅ | Everything by keyboard, with Move To and Move Node |
 | ✅ | Generated applications, both examples, and the steps that need a person |
 
-## Stage 44: Branches of Vellum documents
+## Stage 44: Branches of Vellum documents (done)
 
 Goal: New, Switch and Merge Branch for Vellum documents on both platforms. The design is in
 [customization.md](customization.md#stage-44-branches-of-vellum-documents).
