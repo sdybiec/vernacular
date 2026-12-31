@@ -77,7 +77,8 @@ test("what both platforms say in English, they say in the same German", async ()
   let shared = 0;
   for (const key of Object.keys(ENGLISH) as TextKey[]) {
     const desktops = said.get(ENGLISH[key]);
-    if (desktops !== undefined) {
+    // The key on the keyboard, which the desktop leaves to Eclipse, isn't called what it does.
+    if (desktops !== undefined && key !== "app.deleteKey") {
       shared++;
       assert.ok(desktops.has(german[key]!), `${key}: ${german[key]}, but on the desktop ${[...desktops].join(" or ")}`);
     }
