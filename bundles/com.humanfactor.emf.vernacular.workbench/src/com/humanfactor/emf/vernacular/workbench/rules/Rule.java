@@ -67,7 +67,7 @@ public interface Rule extends EObject {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * What to tell the user when the rule is broken. For a condition, which needs one, {0} is the object's label. For a rule on a feature, {0} is the feature's name and {1} the value; without a message, it has one of its own.
+	 * What to tell the user when the rule is broken. For a condition, which needs one, {0} is the object's label. For a rule on a feature, {0} is the feature's name and {1} the value; without a message, it has one of its own. To translate it, give a key, such as %isbn.pattern, whose text is in the properties files beside the Vernacular model file.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Message</em>' attribute.
 	 * @see #setMessage(String)

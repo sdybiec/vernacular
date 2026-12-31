@@ -26,7 +26,8 @@ function titleCase(name: string): string {
 
 /** What the model, the test's documents and the test's own importers, exporters and preferences call things. */
 const OWN = [
-  ...librarianText("model/library.properties").split("\n").filter((line) => !line.startsWith("#")).flatMap((line) => line.split(/\s*=\s*/).slice(1)),
+  ...librarianText("model/library.properties").split("\n").filter((line) => !line.startsWith("#")).flatMap((line) =>
+    line.split(/\s*=\s*/).slice(1).flatMap((value) => value.replaceAll("''", "'").split(/\{[^}]*\}/))),
   ...["model/library.vernacular", "model/versions/2.0.0/library.ecore"].flatMap((file) =>
     [...librarianText(file).matchAll(/ (name|title|label|value|text|description)="([^"]*)"/g)].flatMap(([, attribute, value]) =>
       // A name as the user reads it, or a text around its places.

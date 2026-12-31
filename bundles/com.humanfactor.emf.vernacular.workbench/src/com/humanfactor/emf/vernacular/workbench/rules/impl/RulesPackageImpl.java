@@ -1105,7 +1105,7 @@ public class RulesPackageImpl extends EPackageImpl implements RulesPackage {
 		  (getRule_Message(),
 		   source,
 		   new String[] {
-			   "documentation", "What to tell the user when the rule is broken. For a condition, which needs one, {0} is the object\'s label. For a rule on a feature, {0} is the feature\'s name and {1} the value; without a message, it has one of its own."
+			   "documentation", "What to tell the user when the rule is broken. For a condition, which needs one, {0} is the object\'s label. For a rule on a feature, {0} is the feature\'s name and {1} the value; without a message, it has one of its own. To translate it, give a key, such as %isbn.pattern, whose text is in the properties files beside the Vernacular model file."
 		   });
 		addAnnotation
 		  (getRule_Description(),

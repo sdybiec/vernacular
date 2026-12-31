@@ -337,6 +337,9 @@ public class PreviewView extends ViewPart {
 			clear();
 			preview = new ApplicationPreview(described);
 			preview.getValidation().getTracker().addListener(problemListener);
+			if (application == null) {
+				preview.applyTexts(ModelFileDocument::filesOf);
+			}
 			apply(application);
 			showAgain(shownRoot, document);
 		} else {
