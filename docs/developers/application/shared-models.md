@@ -38,7 +38,8 @@ nothing more:
   current branch, now or from a past commit, refusing a name already taken (EDOC-107); and
   `mergeBranch(branch)` brings another branch's changes in, uncommitted, to commit or roll back,
   with what conflicts marked as conflicts. Listeners hear `branchChanged`, and the switch or merge
-  refreshes views as other users' commits do.
+  refreshes views as other users' commits do. Vellum's models have branches too, and
+  [keep a local copy of each](offline.md#branches).
 
 `com.humanfactor.emf.vernacular.cdo.ui`, in the same feature, shows them in a workbench application. Install it
 when the application creates its advisor:
@@ -96,11 +97,13 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   (`Interaction.commitComment(true)`), Commit asks for a comment with
   `Interaction.askCommitComment`; cancelling leaves the changes uncommitted. The History view
   shows it.
-- **Branches.** When the repository keeps branches, the window title and the navigator show the
-  model's branch, and the File menu has **Switch Branch...**, **New Branch...** and **Merge
-  Branch...**, after Commit and Rollback. Switch and New need the changes committed or rolled back
+- **Branches.** When the repository keeps branches, the window title, the navigator and the History view show the
+  model's branch, and the File menu's **Switch Branch...**, **New Branch...** and **Merge
+  Branch...** (`BranchActions`), after Commit and Rollback, are enabled. Switch and New need the changes committed or rolled back
   first; New asks for a name (`Interaction.askBranchName`) and moves to the new branch; Switch and
   Merge choose from the other branches (`Interaction.chooseBranch`). A merge's conflicts open the
-  conflict dialog, as other users' do. The History view's **New Branch from This Commit...**
-  starts a branch at the selected commit; it is in the context menu only for a model that has branches. Applications add their own File menu actions after
+  conflict dialog, as other users' do. The History view says which commits merged a branch, and its **New Branch from This
+  Commit...** starts a branch at the selected commit; both are there only for a model that has branches.
+  `SharedModels` and `OfflineActions` add the three actions once between them, and `DocumentActions.addBranchActions`
+  adds them in an application with neither. Applications add their own File menu actions after
   these with `DocumentActions.addMenuAction`.

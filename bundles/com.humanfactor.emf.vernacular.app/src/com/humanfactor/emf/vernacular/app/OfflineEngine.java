@@ -73,6 +73,14 @@ public interface OfflineEngine {
 	}
 
 	/**
+	 * Whether the engine's models have branches ({@link ModelDocument#getBranches}), so that an application's File menu
+	 * offers Switch Branch..., New Branch... and Merge Branch....
+	 */
+	default boolean hasBranches() {
+		return false;
+	}
+
+	/**
 	 * The options that open one of the engine's models as a local copy,
 	 * checking it out first if there is none: added to the document's options
 	 * for {@link OfflineModels#checkout}.

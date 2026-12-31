@@ -15,7 +15,10 @@ package com.humanfactor.emf.vernacular.app;
  */
 public interface DocumentListener {
 
-	/** A model was opened or created. */
+	/**
+	 * A model was opened or created, or the open one is now shown by other objects: those of another branch, on an
+	 * engine that keeps a local copy of each ({@link ModelDocument#switchBranch}), or of the copy Save As made.
+	 */
 	default void opened(ModelDocument document) {
 	}
 
@@ -65,7 +68,8 @@ public interface DocumentListener {
 	/**
 	 * The shared model moved to another branch ({@link ModelDocument#switchBranch}).
 	 * Its objects show that branch's model; {@link #changedByOthers} follows
-	 * once the views' updates have run.
+	 * once the views' updates have run. Where the engine keeps a local copy of
+	 * each branch, other objects show it, and {@link #opened} comes first.
 	 */
 	default void branchChanged(ModelDocument document, String branch) {
 	}

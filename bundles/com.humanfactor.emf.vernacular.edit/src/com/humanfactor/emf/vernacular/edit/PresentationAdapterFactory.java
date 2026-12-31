@@ -26,6 +26,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.Resource;
 import org.eclipse.emf.ecore.resource.ResourceSet;
+import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.CommandParameter;
 import org.eclipse.emf.edit.domain.AdapterFactoryEditingDomain;
 import org.eclipse.emf.edit.domain.EditingDomain;
@@ -799,10 +800,25 @@ public class PresentationAdapterFactory extends DecoratorAdapterFactory {
 	 */
 	public void forget(ResourceSet resourceSet) {
 		forgotten.add(resourceSet);
-		java.util.function.Predicate<Object> in = node -> {
-			Resource resource = ownerOf(node).eResource();
+		forget(owner -> {
+			Resource resource = owner.eResource();
 			return resource != null && resource.getResourceSet() == resourceSet;
-		};
+		});
+	}
+
+	/**
+	 * Stops following an object and everything in it, which other objects have
+	 * taken the place of in a model that stays open, as when it is moved to
+	 * another branch.
+	 *
+	 * @param replaced the model's root object until then
+	 */
+	public void forget(EObject replaced) {
+		forget((java.util.function.Predicate<EObject>) owner -> EcoreUtil.isAncestor(replaced, owner));
+	}
+
+	private void forget(java.util.function.Predicate<EObject> owned) {
+		java.util.function.Predicate<Object> in = node -> owned.test(ownerOf(node));
 		for (Map<?, Dependencies.Watch> watches : List.<Map<?, Dependencies.Watch>>of(labelWatches, imageWatches, treeWatches)) {
 			watches.entrySet().removeIf(entry -> {
 				if (in.test(entry.getKey())) {

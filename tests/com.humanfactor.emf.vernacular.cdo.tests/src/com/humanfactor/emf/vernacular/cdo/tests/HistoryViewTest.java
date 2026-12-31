@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import org.eclipse.jface.viewers.TableViewer;
 import org.eclipse.swt.widgets.Menu;
+import org.eclipse.swt.widgets.Shell;
 import org.eclipse.swt.widgets.Event;
 import org.eclipse.swt.widgets.Control;
 import org.eclipse.swt.SWT;
@@ -38,13 +39,18 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ui.DocumentActions;
 import com.humanfactor.emf.vernacular.app.ui.HistoryView;
+import com.humanfactor.emf.vernacular.app.ui.Interaction;
+import com.humanfactor.emf.vernacular.app.ui.ModelWorkbenchAdvisor;
 import com.humanfactor.emf.vernacular.edit.delete.DeletionRules;
 import com.humanfactor.emf.vernacular.ui.testing.NamedControls;
 import com.humanfactor.emf.vernacular.validation.tests.TeamModel;
 
 import com.humanfactor.emf.bindery.core.EDocumentCommit;
+import com.humanfactor.emf.bindery.core.EDocumentDiagnostic;
 import com.humanfactor.emf.bindery.core.EDocumentEngines;
+import com.humanfactor.emf.bindery.core.EDocumentWarningHandler.Decision;
 
 /** The History view (ON-06): a shared model's commits, or an object's, and its actions. */
 @ExtendWith(NamedControls.class)
@@ -110,7 +116,7 @@ class HistoryViewTest {
 		view.show(document, null);
 
 		assertEquals(List.of("Bob is Rob", ""), view.getCommits().stream().map(EDocumentCommit::comment).toList());
-		assertEquals("History of " + document.getDisplayName(), view.getContentDescription());
+		assertEquals("History of " + document.getDisplayName() + " on branch MAIN", view.getContentDescription());
 		assertNull(view.getElement());
 	}
 
@@ -176,27 +182,66 @@ class HistoryViewTest {
 
 	@Test
 	void on06_newBranchIsInTheMenuOnlyForAModelWithBranches() {
-		List<EDocumentCommit> branched = new ArrayList<>();
+		List<String> asked = new ArrayList<>();
 		shareAnnThenRenameBob();
 		view.show(document, null);
-		assertEquals(List.of("Open", "Compare with Now"), menu(), "nothing creates branches");
-		HistoryView.setBranching(document, branched::add);
-		try {
-			assertEquals(List.of("Open", "Compare with Now", "New Branch from This Commit..."), menu());
-			assertFalse(view.getNewBranchAction().isEnabled(), "no commit is selected");
-			EDocumentCommit first = view.getCommits().get(0);
-			view.select(first);
-			assertTrue(view.getNewBranchAction().isEnabled());
-			view.getNewBranchAction().run();
-			assertEquals(List.of(first), branched);
+		assertEquals(List.of("Open", "Compare with Now"), menu(), "the application doesn't offer branches");
+		DocumentActions actions = new DocumentActions(document, () -> null, List.of("team"), null)
+				.setInteraction(new BranchNamed("then", asked));
+		actions.addBranchActions();
+		assertEquals(List.of("Open", "Compare with Now", "New Branch from This Commit..."), menu());
+		assertFalse(view.getNewBranchAction().isEnabled(), "no commit is selected");
+		EDocumentCommit first = view.getCommits().get(1);
+		view.select(first);
+		assertTrue(view.getNewBranchAction().isEnabled());
 
-			HistoryView.setBranching(document, null);
-			assertEquals(List.of("Open", "Compare with Now"), menu(), "nothing creates branches any more");
-			HistoryView.setBranching(document, branched::add);
-			document.close();
-			assertEquals(List.of("Open", "Compare with Now"), menu(), "no model, so no branches");
-		} finally {
-			HistoryView.setBranching(document, null);
+		view.getNewBranchAction().run();
+
+		assertEquals(List.of("Name of the new branch from MAIN as of " + ModelWorkbenchAdvisor.commitTime(first) + ":"), asked);
+		assertEquals("MAIN/then", document.getBranch());
+		assertEquals("Bob", M.members(document.getRoot()).get(1).eGet(M.personFirst), "as the commit left it");
+		assertEquals("History of " + document.getDisplayName() + " on branch MAIN/then", view.getContentDescription());
+
+		actions.dispose();
+		assertEquals(List.of("Open", "Compare with Now"), menu(), "not offered any more");
+		actions = new DocumentActions(document, () -> null, List.of("team"), null);
+		actions.addBranchActions();
+		document.close();
+		assertEquals(List.of("Open", "Compare with Now"), menu(), "no model, so no branches");
+		actions.dispose();
+	}
+
+	/** Names every new branch the same, and notes the question. */
+	private record BranchNamed(String name, List<String> asked) implements Interaction {
+		@Override
+		public String askBranchName(Shell shell, String message) {
+			asked.add(message);
+			return name;
+		}
+
+		@Override
+		public URI chooseToOpen(Shell shell, List<String> extensions) {
+			return null;
+		}
+
+		@Override
+		public URI chooseToSave(Shell shell, List<String> extensions, URI current) {
+			return null;
+		}
+
+		@Override
+		public Answer askToSave(Shell shell, String model) {
+			return Answer.CANCEL;
+		}
+
+		@Override
+		public void showError(Shell shell, String title, Diagnostic diagnostic) {
+			asked.add(title + ": " + diagnostic.getMessage());
+		}
+
+		@Override
+		public Decision answerWarning(Shell shell, EDocumentDiagnostic warning) {
+			return Decision.CONTINUE;
 		}
 	}
 
@@ -236,7 +281,7 @@ class HistoryViewTest {
 
 		assertEquals(listed, view.getCommits());
 		String description = view.getContentDescription();
-		assertTrue(description.startsWith("History of " + document.getDisplayName() + ", as last listed. "), description);
+		assertTrue(description.startsWith("History of " + document.getDisplayName() + " on branch MAIN, as last listed. "), description);
 
 		view.show(document, ann);
 		assertEquals(List.of(), view.getCommits(), "never those of something else");

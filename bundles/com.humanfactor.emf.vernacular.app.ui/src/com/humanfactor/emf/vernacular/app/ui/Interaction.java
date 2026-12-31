@@ -196,13 +196,12 @@ public interface Interaction {
 	/**
 	 * Asks for a new branch's name, by default with an input dialog.
 	 *
-	 * @param parent the path of the branch it goes under, such as {@code MAIN}
-	 * @return the name, without its parent's path, or {@code null} if the user
-	 *         cancelled
+	 * @param message the question, such as "Name of the new branch from MAIN:"
+	 * @return the name, or {@code null} if the user cancelled
 	 */
-	default String askBranchName(Shell shell, String parent) {
+	default String askBranchName(Shell shell, String message) {
 		org.eclipse.jface.dialogs.InputDialog dialog = new org.eclipse.jface.dialogs.InputDialog(shell, "New Branch",
-				"Name of the new branch under " + parent + ":", "",
+				message, "",
 				text -> text.isBlank() ? "Enter a name." : text.contains("/") ? "A name can't contain /." : null);
 		return dialog.open() == org.eclipse.jface.window.Window.OK ? dialog.getValue().strip() : null;
 	}

@@ -694,10 +694,10 @@ Goal: New, Switch and Merge Branch for Vellum documents on both platforms. The d
 
 | | |
 |---|---|
-| ⬜ | Vellum: a Java workspace on any branch, and a merge that can be looked at before it is committed |
-| ⬜ | Bindery: the specification, and branches in its Java Vellum engine |
-| ⬜ | Bindery: the same in its browser packages |
-| ⬜ | The commands on the desktop, for every engine with branches |
+| ✅ | Vellum: a Java workspace on any branch, and a merge that can be looked at before it is committed |
+| ✅ | Bindery: the specification, and branches in its Java Vellum engine |
+| ✅ | Bindery: the same in its browser packages |
+| ✅ | The commands on the desktop, for every engine with branches |
 | ⬜ | The commands in the browser, Librarian on a Vellum server, and the documentation |
 
 ## Stage 45: Translation

@@ -9,12 +9,8 @@
  */
 package com.humanfactor.emf.vernacular.app.ui;
 
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.WeakHashMap;
-import java.util.function.Consumer;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EObject;
@@ -33,6 +29,7 @@ import org.eclipse.swt.SWT;
 import org.eclipse.swt.custom.BusyIndicator;
 import org.eclipse.swt.widgets.Composite;
 import org.eclipse.swt.widgets.Shell;
+import org.eclipse.swt.widgets.TableColumn;
 import org.eclipse.ui.ISelectionListener;
 import org.eclipse.ui.IWorkbenchPart;
 import org.eclipse.ui.WorkbenchException;
@@ -81,11 +78,11 @@ public class HistoryView extends ViewPart {
 	/** Shown when no shared model is open. */
 	public static final String NO_MODEL = "Open a shared model to see its history.";
 
-	/** What creates a branch from a commit of each document whose model has branches. */
-	private static final Map<ModelDocument, Consumer<EDocumentCommit>> branching = Collections
-			.synchronizedMap(new WeakHashMap<>());
+	private static final int MERGE_WIDTH = 60;
 
 	private TableViewer viewer;
+	/** Says which commits merged another branch; hidden for a model without branches. */
+	private TableColumn mergeColumn;
 	private ModelDocument document;
 	private EObject element;
 	/** What the commits listed are of, which stay listed when the server can't be asked again. */
@@ -165,6 +162,7 @@ public class HistoryView extends ViewPart {
 		viewer.setContentProvider(ArrayContentProvider.getInstance());
 		column("Time", 160, commit -> ModelWorkbenchAdvisor.commitTime(commit));
 		column("User", 110, EDocumentCommit::user);
+		mergeColumn = column("Merge", MERGE_WIDTH, commit -> commit.isMerge() ? "Merge" : "");
 		column("Comment", 360, EDocumentCommit::comment);
 		viewer.addOpenListener(event -> openSelected());
 		viewer.addSelectionChangedListener(event -> updateActions());
@@ -226,7 +224,7 @@ public class HistoryView extends ViewPart {
 		updateActions();
 	}
 
-	private void column(String title, int width, java.util.function.Function<EDocumentCommit, String> text) {
+	private TableColumn column(String title, int width, java.util.function.Function<EDocumentCommit, String> text) {
 		TableViewerColumn column = new TableViewerColumn(viewer, SWT.NONE);
 		column.getColumn().setText(title);
 		column.getColumn().setWidth(width);
@@ -236,6 +234,7 @@ public class HistoryView extends ViewPart {
 				return element instanceof EDocumentCommit commit ? text.apply(commit) : "";
 			}
 		});
+		return column.getColumn();
 	}
 
 	private void selectionChanged(IWorkbenchPart part, ISelection selection) {
@@ -282,22 +281,6 @@ public class HistoryView extends ViewPart {
 		reload();
 	}
 
-	/**
-	 * Offers New Branch from This Commit... for a document's model while it
-	 * has branches ({@link ModelDocument#getBranches}), as CDO's do.
-	 *
-	 * @param create asks for the branch's name and creates it from the commit,
-	 *               or {@code null} to stop offering it
-	 */
-	public static void setBranching(ModelDocument document, Consumer<EDocumentCommit> create) {
-		Objects.requireNonNull(document, "document");
-		if (create == null) {
-			branching.remove(document);
-		} else {
-			branching.put(document, create);
-		}
-	}
-
 	/** Lists the commits again, such as after a commit. */
 	public void reload() {
 		if (viewer == null || viewer.getControl().isDisposed()) {
@@ -306,6 +289,10 @@ public class HistoryView extends ViewPart {
 		if (element != null && element.eResource() == null) {
 			element = null;
 		}
+		ModelDocument now = present();
+		boolean branches = now != null && now.getBranches() != null;
+		mergeColumn.setWidth(branches ? MERGE_WIDTH : 0);
+		mergeColumn.setResizable(branches);
 		EDocumentHistory history = document == null ? null : document.getHistory();
 		if (history == null) {
 			list(List.of());
@@ -345,7 +332,9 @@ public class HistoryView extends ViewPart {
 	}
 
 	private String title() {
-		return "History of " + (element == null ? document.getDisplayName() : label(element));
+		String branch = present().getBranch();
+		return "History of " + (element == null ? document.getDisplayName() : label(element))
+				+ (branch == null ? "" : " on branch " + branch);
 	}
 
 	private void list(List<EDocumentCommit> commits) {
@@ -354,17 +343,17 @@ public class HistoryView extends ViewPart {
 		viewer.setInput(commits);
 	}
 
-	/** Whether the model has branches, and something creates them. */
+	/** Whether the model has branches, and the application offers creating them. */
 	private boolean hasBranches() {
 		ModelDocument present = present();
-		return present != null && present.getBranches() != null && branching.containsKey(present);
+		return present != null && present.getBranches() != null && BranchActions.of(present) != null;
 	}
 
 	private void updateActions() {
 		boolean selected = getSelectedCommit() != null;
 		openAction.setEnabled(selected);
 		compareAction.setEnabled(selected);
-		newBranchAction.setEnabled(selected && hasBranches() && !present().isDirty());
+		newBranchAction.setEnabled(selected && hasBranches() && present().canSwitchBranch());
 		followAction.setChecked(isFollowingSelection());
 		wholeModelAction.setEnabled(element != null);
 	}
@@ -426,9 +415,8 @@ public class HistoryView extends ViewPart {
 
 	private void newBranchFromSelected() {
 		EDocumentCommit commit = getSelectedCommit();
-		Consumer<EDocumentCommit> create = hasBranches() ? branching.get(present()) : null;
-		if (commit != null && create != null) {
-			create.accept(commit);
+		if (commit != null && hasBranches()) {
+			BranchActions.of(present()).newBranch(commit);
 		}
 	}
 

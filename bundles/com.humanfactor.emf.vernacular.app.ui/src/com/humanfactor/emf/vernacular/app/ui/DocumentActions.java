@@ -64,6 +64,8 @@ public class DocumentActions {
 	private final List<IAction> openActions = new ArrayList<>();
 	private final List<IAction> saveActions = new ArrayList<>();
 	private final List<IAction> menuActions = new ArrayList<>();
+	/** Once added, or {@code null}. */
+	private BranchActions branchActions;
 
 	private final DocumentListener listener = new DocumentListener() {
 		@Override
@@ -167,6 +169,21 @@ public class DocumentActions {
 			addSaveAction(historyAction);
 		}
 		return historyAction;
+	}
+
+	/**
+	 * Adds File &gt; Switch Branch..., New Branch... and Merge Branch..., once:
+	 * every kind of server an application offers may ask for them. They are
+	 * enabled while the open model has branches.
+	 */
+	public BranchActions addBranchActions() {
+		if (branchActions == null) {
+			branchActions = new BranchActions(document, this);
+			addMenuAction(branchActions.getSwitchBranchAction());
+			addMenuAction(branchActions.getNewBranchAction());
+			addMenuAction(branchActions.getMergeBranchAction());
+		}
+		return branchActions;
 	}
 
 	private void showHistory() {
@@ -487,6 +504,9 @@ public class DocumentActions {
 
 	/** Stops following the document. */
 	public void dispose() {
+		if (branchActions != null) {
+			branchActions.dispose();
+		}
 		document.removeListener(listener);
 	}
 }

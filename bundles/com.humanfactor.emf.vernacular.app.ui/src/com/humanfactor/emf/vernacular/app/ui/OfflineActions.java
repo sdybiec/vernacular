@@ -69,6 +69,9 @@ import com.humanfactor.emf.bindery.ui.dialogs.EDocumentWaitMonitor;
  * interaction asks for commit comments}, Commit and Sync ask for one. File &gt;
  * History opens the {@link HistoryView} (ON-06).
  * <p>
+ * With an engine whose models have branches, such as Vellum's, the File menu
+ * has {@linkplain BranchActions Switch, New and Merge Branch} too.
+ * <p>
  * Share and Checkout are offered for applications that turn off an engine's
  * sharing on New, such as Vellum's, or checking out on Open ({@link #getShareAction()},
  * {@link #getCheckoutAction()}), in no menu.
@@ -211,6 +214,9 @@ public final class OfflineActions {
 			actions.addSaveAction(accessAction);
 		}
 		historyAction = actions.addHistoryAction();
+		if (hasBranches()) {
+			actions.addBranchActions();
+		}
 		document.addListener(listener);
 		installed.put(document, this);
 		follow();
@@ -385,6 +391,13 @@ public final class OfflineActions {
 		return found;
 	}
 
+	/** Whether the models of any engine installed have branches. */
+	private boolean hasBranches() {
+		EDocumentEngines engines = document.getEngines();
+		return engines != null && OfflineModels.getEngines().stream()
+				.anyMatch(engine -> engine.hasBranches() && engines.findEngine(engine.getEngineId()).isPresent());
+	}
+
 	/** The binding of a Bindery document that is a local copy, or {@code null}. */
 	private static OfflineEngine engineOf(EDocument open) {
 		if (open == null) {
@@ -474,8 +487,14 @@ public final class OfflineActions {
 		incoming("Sync Failed", synced, before);
 	}
 
+	/** Merges a branch into the local copy, asking about conflicts and duplicate keys as Update does. */
+	void mergeBranch(String branch) {
+		int before = asks;
+		incoming("Merge Branch Failed", document.mergeBranch(branch), before);
+	}
+
 	/**
-	 * After Update or Sync: conflicts (EDOC-702) and objects that share a key
+	 * After Update, Sync or Merge Branch: conflicts (EDOC-702) and objects that share a key
 	 * (EDOC-702 or, before anything was merged, EDOC-708) go to the dialogs,
 	 * other failures are shown.
 	 */

@@ -1190,6 +1190,7 @@ public class ModelDocument {
 		if (before != null && before.getSeverity() >= Diagnostic.ERROR) {
 			return before;
 		}
+		EObject shown = getRoot();
 		try {
 			bindery(domain, () -> {
 				edocument.saveAs(uri, actionOptions(), null);
@@ -1198,6 +1199,7 @@ public class ModelDocument {
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
+		rootReplaced(shown);
 		fire(listener -> listener.saved(this));
 		fireDirtyIfChanged();
 		return before != null ? before : Diagnostic.OK_INSTANCE;
@@ -1237,10 +1239,26 @@ public class ModelDocument {
 	}
 
 	/**
+	 * Whether {@link #switchBranch} would move the open shared model: it has
+	 * branches, and either no uncommitted changes or a local copy of each
+	 * branch to keep them in, as Vellum's models have.
+	 */
+	public boolean canSwitchBranch() {
+		EDocumentBranches branches = getBranches();
+		return branches != null && (branches.isKeptPerBranch() || !isDirty());
+	}
+
+	/**
 	 * Moves the open shared model to another branch: its objects show that
 	 * branch's model, and Undo starts afresh. Listeners hear
-	 * {@link DocumentListener#branchChanged}. Refused while there are
-	 * uncommitted changes: commit or roll back first.
+	 * {@link DocumentListener#branchChanged}.
+	 * <p>
+	 * An engine that keeps a local copy of each branch, as Vellum's does, saves
+	 * the model, once its save participants agree, and leaves its uncommitted
+	 * changes on the branch they were made on. Other objects then show the
+	 * model, so listeners hear {@link DocumentListener#opened} first. On other
+	 * engines, such as CDO's, it is refused while there are uncommitted
+	 * changes: commit or roll back first.
 	 *
 	 * @param branch a path from {@code getBranches().getBranches(...)}
 	 */
@@ -1249,12 +1267,17 @@ public class ModelDocument {
 		if (branches == null) {
 			return error(isOpen() ? getDisplayName() + " has no branches." : "No model is open.");
 		}
-		if (isDirty()) {
+		if (!canSwitchBranch()) {
 			return error("Commit or roll back the changes to " + getDisplayName() + " before switching branches.");
 		}
 		if (branch.equals(branches.getBranch())) {
 			return Diagnostic.OK_INSTANCE;
 		}
+		Diagnostic saved = isDirty() ? save() : Diagnostic.OK_INSTANCE;
+		if (saved.getSeverity() >= Diagnostic.ERROR) {
+			return saved;
+		}
+		EObject shown = getRoot();
 		try {
 			bindery(domain, () -> {
 				branches.switchTo(branch, null);
@@ -1263,15 +1286,35 @@ public class ModelDocument {
 		} catch (EDocumentException e) {
 			return failure(e);
 		}
+		rootReplaced(shown);
 		updateConflicts();
 		fire(listener -> listener.branchChanged(this, branch));
 		fireDirtyIfChanged();
-		return Diagnostic.OK_INSTANCE;
+		return saved;
+	}
+
+	/**
+	 * After an action that may show the model with other objects: if it did,
+	 * stops following those shown before, and has listeners show the new ones.
+	 * What follows the model through its resource set has them already.
+	 */
+	private void rootReplaced(EObject before) {
+		if (before == null || before == getRoot()) {
+			return;
+		}
+		if (adapterFactory instanceof com.humanfactor.emf.vernacular.edit.PresentationAdapterFactory presentation) {
+			presentation.forget(before);
+		}
+		if (validation != null) {
+			validation.setEditingDomain(domain, validationScope());
+		}
+		fire(listener -> listener.opened(this));
 	}
 
 	/**
 	 * Creates a branch under the open shared model's branch, or under the
 	 * branch a past commit was made on, without moving the model to it.
+	 * Uncommitted changes aren't in it.
 	 *
 	 * @param name the branch's name, without its parent's path
 	 * @param from a commit of the {@linkplain #getHistory() history} to branch
@@ -1303,6 +1346,12 @@ public class ModelDocument {
 	 * uncommitted changes, to commit or roll back. Objects both branches
 	 * changed keep this branch's values and are in conflict
 	 * ({@link #hasConflicts()}) until resolved, committed or rolled back.
+	 * <p>
+	 * An engine that keeps a local copy of each branch merges as its Update
+	 * does: it saves the model, once its save participants agree, and on
+	 * conflicts merges nothing and fails with EDOC-702; resolving them merges.
+	 * Such a merge can't be rolled back, and has to be committed even if it
+	 * changed nothing, so that the next one brings only what is newer.
 	 */
 	public Diagnostic mergeBranch(String branch) {
 		EDocumentBranches branches = getBranches();
@@ -1314,6 +1363,14 @@ public class ModelDocument {
 		}
 		if (branch.equals(branches.getBranch())) {
 			return error("A branch can't be merged into itself.");
+		}
+		if (branches.isKeptPerBranch()) {
+			Diagnostic saved = isDirty() ? save() : Diagnostic.OK_INSTANCE;
+			if (saved.getSeverity() >= Diagnostic.ERROR) {
+				return saved;
+			}
+			Diagnostic merged = bringIn(open -> open.getBranches().merge(branch, null));
+			return merged.getSeverity() >= Diagnostic.ERROR ? merged : saved;
 		}
 		try {
 			bindery(domain, () -> {

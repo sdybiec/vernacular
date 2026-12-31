@@ -92,6 +92,21 @@ protected ModelWorkbenchAdvisor createAdvisor() {
   Lists that only refer to their objects don't offer Combine. A resolver of your own gets the values from
   `KeyConflictChoices.getValues` and answers with `take`.
 
+<a id="branches"></a>
+**Branches.** A model on a Vellum server has branches, beginning with `trunk`, and `document.getBranches()`,
+`switchBranch`, `createBranch` and `mergeBranch` work on them as on [CDO's](shared-models.md). `OfflineActions` adds
+the same **Switch Branch...**, **New Branch...** and **Merge Branch...** to the File menu, since the engine's binding says that its
+models have branches (`OfflineEngine.hasBranches`). They differ from CDO's in three ways:
+
+- *Each branch has a local copy of its own*, with its own uncommitted changes. Switch and New Branch therefore don't need the
+  changes committed: they save the model and leave its changes on the branch they were made on, and the question says so. A
+  branch the model has been on opens without the server.
+- *Other objects show the other branch.* Listeners hear `opened`, then `branchChanged`. Views show the new objects, and editors on
+  the old ones close, as when another model opens. Save As... to another project does the same.
+- *A merge works as an Update does.* On conflicts nothing is merged until the user resolves them, in the same dialogs, also for objects
+  that share a key. A merge can't be rolled back. It is to be committed even if it changed nothing, so that the
+  next one brings only what is newer. Until then, merging another branch fails with EDOC-709.
+
 **Offline against a CDO server.** Add the optional `com.humanfactor.emf.vernacular.cdo.offline.feature` beside
 `com.humanfactor.emf.vernacular.cdo.feature`. It installs Bindery's offline mode of the CDO engine, which keeps
 the local copy in a small CDO repository of its own on the user's machine (CDO's workspaces,
@@ -104,7 +119,7 @@ online; Open from Server... resumes the local copy.
 
 **Offline against an EMFStore server.** Add the optional
 `com.humanfactor.emf.vernacular.emfstore.feature`. It installs Bindery's EMFStore engine, which keeps
-documents as projects on [EMFStore 2.11](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
+documents as projects on [EMFStore 2.13](../../operators/emfstore.md) servers (`emfstore://<host>[:<port>]/<projectId>`), its
 Cambium migrator, with which EMFStore's client upgrades local copies when the application's model is newer, and
 `com.humanfactor.emf.vernacular.emfstore`, the binding. EMFStore's client installs from the
 site of the EMFStore fork Bindery uses, which Vernacular's repository references. EMFStore trusts a server only through its

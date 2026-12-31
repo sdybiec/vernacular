@@ -30,6 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
+import org.eclipse.jface.viewers.TableViewer;
+import org.eclipse.swt.widgets.Table;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -562,6 +565,51 @@ class LibrarianOfflineTest {
 			view.reload();
 			assertEquals(3, view.getCommits().size());
 			assertTrue(view.getContentDescription().contains("as last listed"), view.getContentDescription());
+		} finally {
+			page().hideView(view);
+		}
+	}
+
+	@Test
+	void aNewBranchsLibraryIsShownInTheNavigatorAndEditedApart() throws Exception {
+		start();
+		URI uri = URI.createURI("vellum://localhost:" + port + "/branches/branches");
+		EObject library = EcoreUtil.create(Library.LIBRARY);
+		books(library).add(book("Dune"));
+		ok(document.createNew(uri, library));
+		LibraryNavigator navigator = (LibraryNavigator) page().showView(LibraryNavigator.ID);
+		settle();
+		assertTrue(fileMenu().containsAll(List.of("Switch Branch...", "New Branch...", "Merge Branch...")),
+				() -> fileMenu().toString());
+		assertEquals("Branch trunk", navigator.getContentDescription());
+
+		ok(document.createBranch("draft", null));
+		ok(document.switchBranch("draft"));
+		settle();
+
+		assertEquals("Branch draft", navigator.getContentDescription());
+		EObject dune = books(document.getRoot()).get(0);
+		navigator.selectReveal(new StructuredSelection(dune));
+		assertSame(dune, ((StructuredSelection) navigator.getSite().getSelectionProvider().getSelection())
+				.getFirstElement(), "the navigator shows the branch's own books");
+		retitle(dune, "Dune Messiah");
+		ok(OfflineModels.commit(document, "The sequel"));
+		ok(document.switchBranch("trunk"));
+		settle();
+		assertEquals("Dune", books(document.getRoot()).get(0).eGet(title()));
+		assertEquals("Branch trunk", navigator.getContentDescription());
+
+		ok(document.mergeBranch("draft"));
+		ok(OfflineModels.commit(document, "Merged"));
+		settle();
+		HistoryView view = (HistoryView) page().showView(HistoryView.ID);
+		try {
+			view.show(document, null);
+			assertEquals("History of " + document.getDisplayName() + " on branch trunk", view.getContentDescription());
+			Table table = (Table) ((TableViewer) view.getSite().getSelectionProvider()).getControl();
+			assertEquals("Merge", table.getColumn(2).getText());
+			assertTrue(table.getColumn(2).getWidth() > 0);
+			assertEquals(List.of("Merge", ""), Arrays.stream(table.getItems()).map(row -> row.getText(2)).toList());
 		} finally {
 			page().hideView(view);
 		}
