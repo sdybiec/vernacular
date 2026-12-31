@@ -370,7 +370,7 @@ class LibrarianTest {
 			// Long enough for the application to have seen the file as it is.
 			waitFor(1500, () -> false);
 
-			Files.writeString(file, Files.readString(file).replace("title=\"People\"", "title=\"Authors\""));
+			Files.writeString(file, Files.readString(file).replace("title=\"%people\"", "title=\"Authors\""));
 			assertTrue(waitFor(20_000, () -> "Authors".equals(navigator.getTabs().get(0).title())), "loaded again");
 			assertTrue(document.isDirty(), "the unsaved change is still there");
 			assertSame(writer, navigator.getViewer().getStructuredSelection().getFirstElement());

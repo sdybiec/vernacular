@@ -3701,13 +3701,13 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		  (getClassLanguage_Label(),
 		   source,
 		   new String[] {
-			   "documentation", "The label template for the class and its subclasses."
+			   "documentation", "The label template for the class and its subclasses. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
 		  (getClassLanguage_Tooltip(),
 		   source,
 		   new String[] {
-			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects."
+			   "documentation", "The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
 		  (getClassLanguage_DisplayName(),
@@ -4052,6 +4052,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "Whether the filter is on when the application starts."
 		   });
 		addAnnotation
+		  (getNavigatorTab_Title(),
+		   source,
+		   new String[] {
+			   "documentation", "The tab\'s title. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
 		  (getNavigatorTab_Targets(),
 		   source,
 		   new String[] {
@@ -4088,6 +4094,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 			   "documentation", "A page of the wizard for a new object: its features in one column, then its sections. Together, a class\'s pages are its layout, which its subclasses use unless they have their own."
 		   });
 		addAnnotation
+		  (getWizardPage_Title(),
+		   source,
+		   new String[] {
+			   "documentation", "The page\'s title. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
+		   });
+		addAnnotation
 		  (getWizardPage_Features(),
 		   source,
 		   new String[] {
@@ -4110,6 +4122,12 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		   source,
 		   new String[] {
 			   "documentation", "Part of a wizard page that lays out its fields in one or more columns, under a title if it has one."
+		   });
+		addAnnotation
+		  (getSection_Title(),
+		   source,
+		   new String[] {
+			   "documentation", "The section\'s title. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
 		  (getSection_Columns(),
@@ -4181,7 +4199,7 @@ public class VernacularPackageImpl extends EPackageImpl implements VernacularPac
 		  (getGrouping_Label(),
 		   source,
 		   new String[] {
-			   "documentation", "The group node\'s name, or a label template on its owner, such as Books ({books#}); the reference\'s name when unset."
+			   "documentation", "The group node\'s name, or a label template on its owner, such as Books ({books#}); the reference\'s name when unset. Text starting with % is a key looked up in the properties file beside the Vernacular model file."
 		   });
 		addAnnotation
 		  (enumLanguageEClass,

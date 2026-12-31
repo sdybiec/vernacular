@@ -109,6 +109,7 @@ nav:
           - In the browser: developers/application/browser.md
           - Keeping it fast: developers/application/speed.md
           - Names for screen readers: developers/application/accessibility.md
+          - Translation: developers/application/translation.md
       - Reference:
           - Where customizations go: developers/customizations.md
           - API: api.md

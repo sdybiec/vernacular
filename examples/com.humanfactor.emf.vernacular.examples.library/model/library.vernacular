@@ -3,14 +3,28 @@
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xmlns:vernacular="http://www.humanfactor.com/vernacular/file/1.0"
     packageURI="http://www.humanfactor.com/vernacular/library" modelVersion="2.0.0">
-  <language name="Library" label="{name}"/>
-  <language name="Writer" label="{name}"/>
-  <language name="Book" label="&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]"
-      tooltip="{title}[ by {author}][, ISBN {isbn}][ ({category})]">
+  <language name="Library" displayName="%library" pluralName="%libraries" label="{name}">
+    <features name="name" displayName="%name"/>
+    <features name="writers" displayName="%writers"/>
+    <features name="books" displayName="%books"/>
+  </language>
+  <language name="Writer" displayName="%writer" pluralName="%writers" label="{name}">
+    <features name="name" displayName="%name"/>
+    <features name="books" displayName="%books"/>
+    <features name="bookCount" displayName="%bookCount"/>
+  </language>
+  <language name="Book" displayName="%book" pluralName="%books" label="%book.label" tooltip="%book.tooltip">
+    <features name="title" displayName="%title"/>
     <features name="isbn" displayName="%isbn" description="%isbn.description"/>
+    <features name="pages" displayName="%pages"/>
+    <features name="category" displayName="%category"/>
+    <features name="author" displayName="%author"/>
   </language>
   <enums name="Category">
+    <literals name="Fiction" displayName="%category.fiction"/>
+    <literals name="Biography" displayName="%category.biography"/>
     <literals name="Science" displayName="%category.science"/>
+    <literals name="History" displayName="%category.history"/>
   </enums>
   <icons name="Library" image="icons/Library.svg">
     <icon margin="4.0">
@@ -53,10 +67,10 @@
     </icon>
   </icons>
   <navigation name="Library">
-    <tabs title="People">
+    <tabs title="%people">
       <references>writers</references>
     </tabs>
-    <tabs title="Holdings">
+    <tabs title="%holdings">
       <references>books</references>
     </tabs>
     <features name="books" order="title">
@@ -64,26 +78,26 @@
     </features>
   </navigation>
   <navigation name="Book">
-    <filters name="Hide Books Without an Author" condition="no author"/>
+    <filters name="%hideUnattributed" condition="no author"/>
   </navigation>
   <forms name="Writer">
-    <wizard title="Writer">
+    <wizard title="%writer">
       <features>name</features>
     </wizard>
   </forms>
   <forms name="Book">
-    <wizard title="Book">
+    <wizard title="%book">
       <features>title</features>
       <features>isbn</features>
     </wizard>
-    <wizard title="Details">
-      <sections title="Catalog" columns="2">
+    <wizard title="%details">
+      <sections title="%catalog" columns="2">
         <fields feature="pages"/>
         <fields feature="category"/>
       </sections>
-      <sections title="Author">
+      <sections title="%author">
         <fields feature="author"/>
-        <fields feature="author.bookCount" label="Books by them" condition="author"/>
+        <fields feature="author.bookCount" label="%author.bookCount" condition="author"/>
       </sections>
     </wizard>
   </forms>
@@ -95,7 +109,7 @@
     <columns xsi:type="vernacular:FeatureColumn" feature="author"/>
   </tables>
   <diagrams name="Library">
-    <diagrams name="Writers and books" layout="spring">
+    <diagrams name="%writersAndBooks" layout="spring">
       <nodes path="writers" shape="ellipse" background="#e6eefc" darkBackground="#1f3354"/>
       <nodes path="books" shape="rounded" background="#fff6d8" darkBackground="#453a12">
         <styles condition="no author" foreground="#b42318" darkForeground="#ff9d94"/>
@@ -109,14 +123,14 @@
     </diagrams>
   </diagrams>
   <actions name="Book">
-    <actions label="File Under Science" values="category = Science" condition="category = Fiction" image="icons/file-under-science.svg">
+    <actions id="file-under-science" label="%fileUnderScience" values="category = Science" condition="category = Fiction" image="icons/file-under-science.svg">
       <icon>
         <shape kind="square" fill="plum" cornerRadius="15.0"/>
         <figure figure="fontawesome/flask"/>
       </icon>
     </actions>
   </actions>
-  <preferences name="flagUnattributed" type="boolean" defaultValue="true" label="Mark books without an author"/>
+  <preferences name="flagUnattributed" type="boolean" defaultValue="true" label="%flagUnattributed"/>
   <palette>
     <colors name="leaf" value="#2e7d4f"/>
     <colors name="ink" value="#2f5d9b"/>

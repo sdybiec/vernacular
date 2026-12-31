@@ -24,8 +24,8 @@ export type Texts = Readonly<Partial<Record<TextKey, string>>>;
 /** What a language's module exports, or the texts themselves. */
 export type TextsLoader = () => Promise<Texts | { readonly default: Texts }>;
 
-/** The texts registered, by language in lower case; later ones go before earlier ones, key by key. */
-const registered = new Map<string, (Texts | TextsLoader)[]>();
+/** The texts registered, by language in lower case, German's to begin with; later ones go before earlier ones, key by key. */
+const registered = new Map<string, (Texts | TextsLoader)[]>([["de", [() => import("./texts/de.ts")]]]);
 const listeners = new Set<() => void>();
 let current: Readonly<Record<TextKey, string>> = ENGLISH;
 /** What was asked for last, or null if nothing was. */

@@ -43,6 +43,9 @@ public interface WizardPage extends EObject {
 	 * Returns the value of the '<em><b>Title</b></em>' attribute.
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
+	 * <!-- begin-model-doc -->
+	 * The page's title. Text starting with % is a key looked up in the properties file beside the Vernacular model file.
+	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Title</em>' attribute.
 	 * @see #setTitle(String)
 	 * @see com.humanfactor.emf.vernacular.model.VernacularPackage#getWizardPage_Title()

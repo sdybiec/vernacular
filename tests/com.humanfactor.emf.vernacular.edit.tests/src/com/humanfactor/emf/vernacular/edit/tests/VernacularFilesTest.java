@@ -521,6 +521,48 @@ class VernacularFilesTest {
 	}
 
 	@Test
+	void labelsAndTitlesAreTranslatedBesideTheFile() throws IOException {
+		VernacularModel model = file("1.2.0");
+		language(model, "Product").setLabel("%product.label");
+		language(model, "Product").setTooltip("{name}");
+		com.humanfactor.emf.vernacular.model.Grouping grouping = FILES.createGrouping();
+		grouping.setLabel("%products");
+		featureNavigation(model, "Store", "products").setGrouping(grouping);
+		com.humanfactor.emf.vernacular.model.Section section = FILES.createSection();
+		section.setTitle("%pricing");
+		field(section, "price");
+		WizardPage page = page("%product", "name");
+		page.getSections().add(section);
+		forms(model, "Product").getWizard().add(page);
+		URI saved = save(model, "shop.vernacular");
+
+		Files.writeString(folder.resolve("shop.properties"), "product.label = {nam}\nproducts = Goods ({products#})\npricing = Pricing\n");
+		VernacularFileException e = assertThrows(VernacularFileException.class, () -> VernacularFiles.load(shop, saved));
+		List<String> messages = e.getProblems().stream().map(FileProblem::message).toList();
+		assertEquals(2, messages.size(), messages.toString());
+		assertTrue(messages.stream().anyMatch(m -> m.contains("'nam'")), "a mistake in a translated label: " + messages);
+		assertTrue(messages.stream().anyMatch(m -> m.contains("'product'")), "a page's title without a text: " + messages);
+
+		Files.writeString(folder.resolve("shop.properties"),
+				"product.label = {name} for {price}\nproducts = Goods ({products#})\npricing = Pricing\nproduct = Product\n");
+		Files.writeString(folder.resolve("shop_de.properties"),
+				"product.label = {name} f\u00fcr {price}\nproducts = Waren ({products#})\npricing = Preis\nproduct = Ware\n");
+		Locale before = Locale.getDefault();
+		try {
+			Locale.setDefault(Locale.GERMANY);
+			VernacularFiles.load(shop, saved);
+			Presentation presentation = Presentation.fromAnnotations();
+			assertEquals("{name} f\u00fcr {price}", presentation.getLabelTemplate(product).getSource());
+			assertEquals("Waren ({products#})", presentation.getGrouping(store, products).groupLabel());
+			Initialization.Page shown = Initialization.fromAnnotations().getPages(product).get(0);
+			assertEquals("Ware", shown.title());
+			assertEquals("Preis", shown.sections().get(0).title());
+		} finally {
+			Locale.setDefault(before);
+		}
+	}
+
+	@Test
 	void theMessagesOfRulesAreTranslatedBesideTheFile() throws IOException {
 		EAnnotation rules = EcoreFactory.eINSTANCE.createEAnnotation();
 		rules.setSource("http://www.humanfactor.com/vernacular/validation");

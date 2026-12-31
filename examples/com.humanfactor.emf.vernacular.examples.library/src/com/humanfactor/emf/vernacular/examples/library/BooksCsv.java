@@ -30,6 +30,7 @@ import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.resource.URIConverter;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.emf.edit.command.AddCommand;
+import com.humanfactor.emf.vernacular.edit.DisplayNames;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
@@ -50,7 +51,7 @@ public final class BooksCsv {
 	public static final Exporter EXPORTER = new Exporter() {
 		@Override
 		public String getName() {
-			return "Books as CSV";
+			return Library.text("csv.export");
 		}
 
 		@Override
@@ -86,7 +87,7 @@ public final class BooksCsv {
 	public static final Importer IMPORTER = new Importer() {
 		@Override
 		public String getName() {
-			return "Books from CSV";
+			return Library.text("csv.import");
 		}
 
 		@Override
@@ -135,7 +136,7 @@ public final class BooksCsv {
 			if (books.isEmpty()) {
 				return null;
 			}
-			CompoundCommand command = new CompoundCommand("Import books");
+			CompoundCommand command = new CompoundCommand(Library.text("csv.importing"));
 			if (!newWriters.isEmpty()) {
 				command.append(AddCommand.create(document.getEditingDomain(), library, Library.LIBRARY_WRITERS,
 						newWriters));
@@ -149,7 +150,7 @@ public final class BooksCsv {
 		try {
 			book.eSet(feature, EcoreUtil.createFromString((EDataType) feature.getEType(), text));
 		} catch (RuntimeException e) {
-			throw new IOException("Line " + line + ": '" + text + "' isn't a " + feature.getName(), e);
+			throw new IOException(Library.text("csv.wrongValue", line, text, DisplayNames.name(feature)), e);
 		}
 	}
 

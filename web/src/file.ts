@@ -891,6 +891,15 @@ class FileChecker {
     return null;
   }
 
+  /**
+   * A label template: the text itself, or for `%key` the key's translation, since the words around the places and their
+   * order differ between languages. A percent sign before a place, as in `%{done}`, makes no key.
+   */
+  #template(about: EObject, feature: string, what: string, value: string | null): string | null {
+    const template = blankToNull(value);
+    return isTextKey(template) && !template.includes("{") ? this.#text(about, feature, what, template) : template;
+  }
+
   /** The name of the properties file translations are looked up in, for messages. */
   #propertiesFile(): string {
     return this.#file === null
@@ -1063,7 +1072,7 @@ class FileChecker {
       ["label", "label", "labels"],
       ["tooltip", "tooltip", "tooltips"],
     ] as const) {
-      const template = blankToNull(str(entry, key));
+      const template = this.#template(entry, key, `${className}'s ${what}`, str(entry, key));
       if (template !== null) {
         try {
           LabelTemplate.compile(template, eClass);
@@ -1360,6 +1369,7 @@ class FileChecker {
       if (names.length === 0) {
         this.#error(tab, "references", `${eClass.name}'s navigator tab ${i + 1} shows no references`);
       }
+      const title = this.#text(tab, "title", `${eClass.name}'s navigator tab ${i + 1}'s title`, str(tab, "title"));
       const references: EReference[] = [];
       for (const name of names) {
         const feature = eClass.getEStructuralFeature(name);
@@ -1374,7 +1384,7 @@ class FileChecker {
         }
       }
       if (references.length > 0) {
-        checked.push({ title: str(tab, "title"), references });
+        checked.push({ title, references });
       }
     });
     this.#sound(checked, (result, sound) => result.navigators.set(eClass, sound));
@@ -1435,7 +1445,7 @@ class FileChecker {
         this.#error(page, "features", `${where} has no features or sections`);
       }
       return {
-        title: str(page, "title"),
+        title: this.#text(page, "title", `${where}'s title`, str(page, "title")),
         features: features.filter((name) => this.#pageFeature(page, "features", eClass, name, kind)),
         condition: this.#pageCondition(page, "condition", where, eClass, str(page, "condition")),
         sections: sections.map((section, j): SectionSettings => {
@@ -1449,7 +1459,7 @@ class FileChecker {
             this.#error(section, "columns", `${inSection} needs at least one column`);
           }
           return {
-            title: str(section, "title"),
+            title: this.#text(section, "title", `${inSection}'s title`, str(section, "title")),
             columns: Math.max(1, columns),
             condition: this.#pageCondition(section, "condition", inSection, eClass, str(section, "condition")),
             fields: fields.flatMap((field) => this.#pageField(field, inSection, eClass, kind) ?? []),
@@ -1554,7 +1564,7 @@ class FileChecker {
         this.#error(entry, grouping !== null ? "grouping" : "partitioning", `${name}: only many-valued containment references can be grouped or partitioned`);
       } else {
         if (grouping !== null) {
-          let label = str(grouping, "label");
+          let label = this.#template(grouping, "label", `${name}'s group label`, str(grouping, "label"));
           try {
             groupTemplate(label, feature.eContainingClass!);
           } catch (e) {

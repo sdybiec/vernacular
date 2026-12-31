@@ -21,6 +21,9 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.PropertyResourceBundle;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.function.Consumer;
 
 import org.eclipse.core.resources.IContainer;
@@ -118,7 +121,16 @@ abstract class EditorTestCase {
 			String name = "icons/" + icon.getPath().substring(icon.getPath().lastIndexOf('/') + 1);
 			file("model/" + name, librarian(name));
 		}
-		return file("model/library.vernacular", librarian("library.vernacular"));
+		return file("model/library.vernacular", inEnglish(new String(librarian("library.vernacular"), StandardCharsets.UTF_8)));
+	}
+
+	/** Librarian's model file with its English texts written out, so that tests read and change them where they are used. */
+	private static String inEnglish(String modelFile) throws Exception {
+		PropertyResourceBundle texts = new PropertyResourceBundle(new ByteArrayInputStream(librarian("library.properties")));
+		return Pattern.compile("\"%([\\w.]+)\"").matcher(modelFile).replaceAll(key -> Matcher.quoteReplacement(
+				// The keys that Librarian had before it was translated, which tests of keys use.
+				key.group(1).startsWith("isbn") || key.group(1).equals("category.science") ? key.group()
+						: '"' + texts.getString(key.group(1)).replace("<", "&lt;") + '"'));
 	}
 
 	private static byte[] librarian(String name) throws Exception {

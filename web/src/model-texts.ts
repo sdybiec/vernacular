@@ -37,7 +37,7 @@ export function textKeyOf(text: string): string {
   return text.trim().slice(1);
 }
 
-/** A text as it is shown: the text itself, or for a key its translation, null if the package has none. @internal */
+/** A text as it is shown: the text itself, or for a key its translation, null if the package has none. */
 export function modelText(ePackage: EPackage | null, text: string): string | null {
   if (!isTextKey(text)) {
     return text;

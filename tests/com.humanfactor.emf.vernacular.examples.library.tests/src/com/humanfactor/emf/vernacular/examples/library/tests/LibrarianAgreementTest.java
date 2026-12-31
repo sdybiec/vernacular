@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -115,7 +116,7 @@ import com.humanfactor.emf.vernacular.validation.tracking.ProblemList.Problem;
  * also checks ({@code web/test/agreement.test.ts}): one model file, the same labels, tooltips,
  * decorators, navigator, table, tree-table, derived values, initial values, choices, taken keys, problems, Find results,
  * deletion plans, drops and pastes, combined duplicates, the books CSV export and diagrams on the desktop and in the
- * browser. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
+ * browser. There is a snapshot in English and one in German, which the tests also run in. Run with {@code -Dvernacular.updateSnapshot=true} to rewrite the snapshot, for a change
  * both cores make.
  */
 @ExtendWith(NamedControls.class)
@@ -123,6 +124,9 @@ class LibrarianAgreementTest {
 
 	/** The agreement files, beside the TypeScript test in this repository's {@code web/}. */
 	private static final Path AGREEMENT = Path.of("../../web/test/agreement").toAbsolutePath().normalize();
+
+	/** The language the application runs in, as in {@code _de}; empty for English. */
+	private static final String LANGUAGE = Locale.getDefault().getLanguage().equals("de") ? "_de" : "";
 
 	private static final Map<Integer, String> SEVERITIES = Map.of(Diagnostic.ERROR, "Error", Diagnostic.WARNING,
 			"Warning", Diagnostic.INFO, "Info");
@@ -153,13 +157,13 @@ class LibrarianAgreementTest {
 		settle();
 
 		String report = report();
-		Path snapshot = AGREEMENT.resolve("librarian.txt");
+		Path snapshot = AGREEMENT.resolve("librarian" + LANGUAGE + ".txt");
 		if (Boolean.getBoolean("vernacular.updateSnapshot")) {
 			Files.writeString(snapshot, report, StandardCharsets.UTF_8);
 		}
-		Files.writeString(Path.of("target/librarian-agreement.txt"), report, StandardCharsets.UTF_8);
+		Files.writeString(Path.of("target/librarian-agreement" + LANGUAGE + ".txt"), report, StandardCharsets.UTF_8);
 		assertEquals(Files.readString(snapshot, StandardCharsets.UTF_8), report,
-				"the desktop's report, in target/librarian-agreement.txt, differs from " + snapshot);
+				"the desktop's report, in target/librarian-agreement" + LANGUAGE + ".txt, differs from " + snapshot);
 	}
 
 	@Test

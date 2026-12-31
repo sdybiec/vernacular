@@ -14,7 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -38,7 +40,8 @@ class TranslationFilesTest {
 	private static Properties read(URL file) throws IOException {
 		Properties texts = new Properties();
 		try (InputStream in = file.openStream()) {
-			texts.load(in);
+			// As Eclipse reads them.
+			texts.load(new InputStreamReader(in, StandardCharsets.UTF_8));
 		}
 		return texts;
 	}
@@ -98,6 +101,21 @@ class TranslationFilesTest {
 		assertEquals(List.of(), wrong);
 	}
 
+	/** German comes with Vernacular, in each bundle that has texts for users. */
+	@Test
+	void everyBundleIsInGerman() {
+		List<String> missing = new ArrayList<>();
+		for (Bundle bundle : MadeUpLanguage.translated()) {
+			if (bundle.getEntry(folder(bundle) + "/messages_de.properties") == null) {
+				missing.add(bundle.getSymbolicName() + " messages");
+			}
+			if (bundle.getEntry("plugin.properties") != null && bundle.getEntry("plugin_de.properties") == null) {
+				missing.add(bundle.getSymbolicName() + " plugin");
+			}
+		}
+		assertEquals(List.of(), missing);
+	}
+
 	private static void compare(Bundle bundle, String folder, String name, List<String> wrong) throws IOException {
 		URL first = bundle.getEntry(folder + "/" + name + ".properties");
 		if (first == null) {
@@ -109,7 +127,8 @@ class TranslationFilesTest {
 			for (String key : english.stringPropertyNames()) {
 				if (!other.containsKey(key)) {
 					wrong.add(file.getPath() + " has no " + key);
-				} else if (!places(other.getProperty(key)).equals(places(english.getProperty(key)))) {
+				} else if (!key.equals("CommandLabels_severalWithoutPlural") // which may say the name instead of an English plural
+						&& !places(other.getProperty(key)).equals(places(english.getProperty(key)))) {
 					wrong.add(file.getPath() + " has other places in " + key);
 				}
 			}
@@ -131,7 +150,7 @@ class TranslationFilesTest {
 			}
 			String xml;
 			try (InputStream in = plugin.openStream()) {
-				xml = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+				xml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 			}
 			Properties texts = bundle.getEntry("plugin.properties") == null ? new Properties()
 					: read(bundle.getEntry("plugin.properties"));

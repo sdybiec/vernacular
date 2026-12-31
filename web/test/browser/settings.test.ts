@@ -26,7 +26,7 @@ function change(page: Page, ...replacements: [string, string][]): Promise<string
     .harness.settings(sources), { ecore: "", vernacular, properties: librarianText("model/library.properties") });
 }
 
-const LABEL = "&lt;bold>{title}&lt;/bold>[ &lt;qualifier>by {author}&lt;/qualifier>]";
+const LABEL = "%book.label";
 
 test("labels, columns, tabs and the form follow the model file", async () => {
   const page = await librarianPage();
@@ -36,10 +36,10 @@ test("labels, columns, tabs and the form follow the model file", async () => {
   await page.locator("vn-table").getByRole("gridcell", { name: "Emma by Austen" }).click();
   await page.locator("vn-form").getByRole("tab", { name: "Details" }).click();
   assert.deepEqual(await change(page,
-    [LABEL, "{title} ({pages})"],
+    ["%book.label", "{title} ({pages})"],
     ['<columns xsi:type="vernacular:FeatureColumn" feature="isbn"/>', '<columns xsi:type="vernacular:FeatureColumn" feature="title"/>'],
-    ['<tabs title="People">', '<tabs title="Writers">'],
-    ['<wizard title="Book">', '<wizard title="Size"><features>pages</features></wizard><wizard title="Book">']), []);
+    ['<tabs title="%people">', '<tabs title="Writers">'],
+    ['<wizard title="%book">', '<wizard title="Size"><features>pages</features></wizard><wizard title="%book">']), []);
   await page.getByRole("treeitem", { name: "Emma (474)" }).waitFor();
   const tabs = page.locator("vn-navigator").getByRole("tab");
   assert.deepEqual(await tabs.allTextContents(), ["Writers", "Holdings"]);
@@ -74,7 +74,7 @@ test("a mistake costs only the setting it is in", async () => {
   await page.getByRole("tab", { name: "Holdings" }).click();
   await page.getByRole("treeitem", { name: "E", exact: true }).click();
   const mistakes = await change(page, [LABEL, "{title"], ['feature="isbn"/>', 'feature="isbm"/>'],
-    ['<tabs title="Holdings">', '<tabs title="Books">']);
+    ['<tabs title="%holdings">', '<tabs title="Books">']);
   assert.equal(mistakes.length, 2, mistakes.join("\n"));
   await page.locator("vn-navigator").getByRole("tab", { name: "Books" }).waitFor();
   assert.deepEqual(await page.locator("vn-table").getByRole("columnheader").allTextContents(),
@@ -189,7 +189,7 @@ test("groups, menu items and tools show their icons, and disabled ones the image
     ['image="icons/Library-books.svg" partitionImage="icons/Library-books-partition.svg"',
       `image="${url("books.svg")}" partitionImage="${url("some.svg")}"`],
     ["      <references>writers</references>", "      <references>writers</references>\n      <references>books</references>"],
-    ['<actions label="File Under Science"', `<actions label="Lose" values="pages = 0" condition="no title" image="${url("plain.svg")}"/>\n    <actions label="File Under Science"`],
+    ['<actions id="file-under-science" label="%fileUnderScience"', `<actions label="Lose" values="pages = 0" condition="no title" image="${url("plain.svg")}"/>\n    <actions id="file-under-science" label="%fileUnderScience"`],
     ['image="icons/file-under-science.svg"', `image="${url("file.svg")}"`],
     ['toolImage="icons/author.svg"', `toolImage="${url("author.svg")}"`]), []);
   const image = (within: ReturnType<Page["locator"]>) => within.locator(".icon img").first();

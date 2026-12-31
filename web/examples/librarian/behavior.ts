@@ -8,13 +8,14 @@
 
 // Librarian's behavior in code, as the Java example's Library.createBehavior(): a writer's bookCount counts their
 // books, addBook(title) adds a book by them to the library, which the navigator offers as "Add book", a book's title
-// loses the spaces around it whenever it changes, a new book starts out "Untitled", and a book's author is chosen
+// loses the spaces around it whenever it changes, a new book starts out "Untitled", in the user's language, and a book's author is chosen
 // from the writers of its own library.
 import { create, type EClass, type EList, type EObject, type EPackage } from "@emf-sapwood/core";
 import { CompoundCommand, SetCommand } from "@emf-sapwood/edit";
 import { Interaction } from "../../src/actions.ts";
 import { Behavior } from "../../src/behavior.ts";
 import { CopyPolicy, Drop } from "../../src/policies.ts";
+import { text } from "./texts.ts";
 
 export function librarianBehavior(ePackage: EPackage): Behavior {
   const writer = ePackage.getEClassifier("Writer") as EClass;
@@ -23,15 +24,15 @@ export function librarianBehavior(ePackage: EPackage): Behavior {
   const books = writer.getEStructuralFeature("books")!;
   return Behavior.create()
     .derived(writer.getEStructuralFeature("bookCount")!, (author) => (author.eGet(books) as EList<EObject>).size, "books")
-    .operation(writer.eOperations.get(0), (author, [text]) => {
+    .operation(writer.eOperations.get(0), (author, [name]) => {
       // Added before its title is set, so the title's reaction sees the change: reactions watch the model's objects.
       const added = create(book);
       ((author.eContainer() as EObject).eGet("books") as EList<EObject>).add(added);
-      added.eSet(title, text);
+      added.eSet(title, name);
       added.eSet("author", author);
       return null;
     })
-    .initial(title, () => "Untitled")
+    .initial(title, () => text(ePackage, "untitled"))
     .choices(book.getEStructuralFeature("author")!, (changed, offered) => {
       const library = changed.eContainer();
       return library === null
@@ -58,7 +59,7 @@ export function librarianInteraction(ePackage: EPackage): Interaction {
       ? Drop.link(request.objects.length === 1
         ? new SetCommand(request.domain, request.objects[0], author, request.target)
         : new CompoundCommand(request.objects.map((each) => new SetCommand(request.domain, each, author, request.target)),
-          `Change Author of ${request.objects.length} Books`))
+          text(ePackage, "changeAuthor", request.objects.length)))
       : null)
     .copy(book, CopyPolicy.clearing(book.getEStructuralFeature("isbn")!));
 }

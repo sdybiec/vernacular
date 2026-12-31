@@ -42,7 +42,7 @@ public interface ClassLanguage extends ClassEntry {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * The label template for the class and its subclasses.
+	 * The label template for the class and its subclasses. Text starting with % is a key looked up in the properties file beside the Vernacular model file.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Label</em>' attribute.
 	 * @see #setLabel(String)
@@ -67,7 +67,7 @@ public interface ClassLanguage extends ClassEntry {
 	 * <!-- begin-user-doc -->
 	 * <!-- end-user-doc -->
 	 * <!-- begin-model-doc -->
-	 * The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects.
+	 * The tooltip template for the class and its subclasses: the text shown when the pointer rests on one of its objects. Text starting with % is a key looked up in the properties file beside the Vernacular model file.
 	 * <!-- end-model-doc -->
 	 * @return the value of the '<em>Tooltip</em>' attribute.
 	 * @see #setTooltip(String)

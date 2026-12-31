@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, test } from "node:test";
 import { language, languages, locale, msg, onLanguageChange, registerTexts, type TextKey, type Texts, useLanguage } from "../src/texts.ts";
+import { parseProperties } from "../src/file.ts";
 import { ENGLISH } from "../src/texts/en.ts";
 
 const source = new URL("../src/", import.meta.url);
@@ -38,9 +39,50 @@ test("each language has the English texts' keys, and places", async () => {
     const texts = (await import(new URL(`texts/${name}`, source).href) as { default: Texts }).default;
     assert.deepEqual(Object.keys(texts).sort(), Object.keys(ENGLISH).sort(), name);
     for (const key of Object.keys(ENGLISH) as TextKey[]) {
-      assert.deepEqual(places(texts[key]!), places(ENGLISH[key]), `${name}: ${key}`);
+      // A language without English plurals says a class's name instead.
+      const expected = key === "commands.severalWithoutPlural" ? places(texts[key]!) : places(ENGLISH[key]);
+      assert.deepEqual(places(texts[key]!), expected, `${name}: ${key}`);
     }
   }
+});
+
+test("German comes with the package, for every country, and is loaded when it is used", async () => {
+  assert.equal(await useLanguage("de-CH"), "de");
+  assert.equal(msg("app.save"), "Speichern");
+  assert.equal(msg("commands.delete", msg("commands.severalWithoutPlural", 2, "Pictures", "Bild")), "2 × Bild löschen");
+  assert.equal(locale(), "de-CH");
+});
+
+/** A bundle's texts on the desktop by key, in English or another language. */
+function desktop(language: string): Map<string, string> {
+  const texts = new Map<string, string>();
+  const bundles = new URL("../../bundles/", import.meta.url);
+  for (const path of readdirSync(bundles, { recursive: true, encoding: "utf8" })) {
+    if (!path.includes("/target/") && !path.includes("/bin/") && path.endsWith(`/messages/messages${language}.properties`)) {
+      for (const [key, value] of parseProperties(readFileSync(new URL(path, bundles), "utf8"))) {
+        texts.set(key, value.replaceAll("''", "'").replaceAll("&", "").replaceAll("...", "…"));
+      }
+    }
+  }
+  return texts;
+}
+
+test("what both platforms say in English, they say in the same German", async () => {
+  const german = (await import("../src/texts/de.ts")).default;
+  const [english, translated] = [desktop(""), desktop("_de")];
+  const said = new Map<string, Set<string>>();
+  for (const [key, text] of english) {
+    said.set(text, (said.get(text) ?? new Set()).add(translated.get(key)!));
+  }
+  let shared = 0;
+  for (const key of Object.keys(ENGLISH) as TextKey[]) {
+    const desktops = said.get(ENGLISH[key]);
+    if (desktops !== undefined) {
+      shared++;
+      assert.ok(desktops.has(german[key]!), `${key}: ${german[key]}, but on the desktop ${[...desktops].join(" or ")}`);
+    }
+  }
+  assert.ok(shared > 200, `texts that both have: ${shared}`);
 });
 
 test("a language's texts, its country's before them, and English for the rest", async () => {
@@ -65,7 +107,7 @@ test("a language's texts, its country's before them, and English for the rest", 
   assert.equal(await useLanguage("zz"), "en");
   assert.equal(msg("app.save"), "Save");
   assert.equal(language(), "en");
-  assert.deepEqual(languages(), ["en", "xx", "xx-yy"]);
+  assert.deepEqual(languages(), ["en", "de", "xx", "xx-yy"]);
   stop();
 });
 

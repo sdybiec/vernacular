@@ -1,0 +1,220 @@
+# Labels
+Library | City Library | - | -
+Writer | Jane Austen | - | -
+Writer | Charles Darwin | - | -
+Writer |  | - | -
+Book | Emma von Jane Austen | Emma von Jane Austen, ISBN 9780141439587 (Belletristik) | -
+Book | Persuasion von Jane Austen | Persuasion von Jane Austen, ISBN 123 (Belletristik) | -
+Book | On the Origin of Species von Charles Darwin | On the Origin of Species von Charles Darwin, ISBN 9780451529060 (Wissenschaft und Natur) | -
+Book | Pride and Prejudice von Jane Austen | Pride and Prejudice von Jane Austen, ISBN  9780141439587 (Belletristik) | -
+Book | Anonymous | Anonymous (Geschichte) | bottomRight no-author.svg
+Book | Anonymous | Anonymous (Biografie) | bottomRight no-author.svg
+Book |  |  (Belletristik) | bottomRight no-author.svg
+# Navigator: Personen
+- Jane Austen
+- Charles Darwin
+- 
+# Navigator: Bestand
+- A
+  - Anonymous
+  - Anonymous
+- E
+  - Emma von Jane Austen
+- O
+  - On the Origin of Species von Charles Darwin
+- P
+  - Persuasion von Jane Austen
+  - Pride and Prejudice von Jane Austen
+- #
+  - 
+# Groups
+writers | Writers of City Library, with 7 books | Autoren | -
+books | Books (7) | Bücher | bottomRight no-author.svg
+# Table: Buch
+Buch | ISBN | Seiten | Kategorie | Autor
+Emma von Jane Austen | 9780141439587 | 474 | Belletristik | Jane Austen
+Persuasion von Jane Austen | 123 | 0 | Belletristik | Jane Austen
+On the Origin of Species von Charles Darwin | 9780451529060 | 20000 | Wissenschaft und Natur | Charles Darwin
+Pride and Prejudice von Jane Austen |  9780141439587 | 0 | Belletristik | Jane Austen
+Anonymous |  | 0 | Geschichte | 
+Anonymous |  | 0 | Biografie | 
+ |  | 12 | Belletristik | 
+# Table sorted: Buch
+Buch up | 6 4 5 0 2 1 3
+Buch down | 3 1 2 0 4 5 6
+ISBN up | 4 5 6 1 3 0 2
+ISBN down | 2 3 0 1 4 5 6
+Seiten up | 3 1 4 5 6 0 2
+Seiten down | 2 0 6 3 1 4 5
+Kategorie up | 0 6 3 1 5 2 4
+Kategorie down | 4 2 5 0 6 3 1
+Autor up | 4 5 6 2 0 3 1
+Autor down | 0 3 1 2 4 5 6
+# Tree-table: Bibliothek
+Element | Name | Titel | ISBN | Seiten | Kategorie | Autor
+City Library | City Library |  |  |  |  | 
+Jane Austen | Jane Austen |  |  |  |  | 
+Charles Darwin | Charles Darwin |  |  |  |  | 
+ |   |  |  |  |  | 
+Emma von Jane Austen |  | Emma | 9780141439587 | 474 | Belletristik | Jane Austen
+Persuasion von Jane Austen |  | Persuasion | 123 | 0 | Belletristik | Jane Austen
+On the Origin of Species von Charles Darwin |  | On the Origin of Species | 9780451529060 | 20000 | Wissenschaft und Natur | Charles Darwin
+Pride and Prejudice von Jane Austen |  | Pride and Prejudice |  9780141439587 | 0 | Belletristik | Jane Austen
+Anonymous |  | Anonymous |  | 0 | Geschichte | 
+Anonymous |  | Anonymous |  | 0 | Biografie | 
+ |  |  |  | 12 | Belletristik | 
+# Tree-table sorted: Bibliothek
+Element up | Autoren; ; Charles Darwin; Jane Austen; Bücher; #; ; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Persuasion von Jane Austen; Pride and Prejudice von Jane Austen
+Element down | Bücher; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+Name up | Bücher; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; ; Charles Darwin; Jane Austen
+Name down | Bücher; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+Titel up | Bücher; P; Persuasion von Jane Austen; Pride and Prejudice von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+Titel down | Bücher; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+ISBN up | Bücher; P; Persuasion von Jane Austen; Pride and Prejudice von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+ISBN down | Bücher; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; O; On the Origin of Species von Charles Darwin; E; Emma von Jane Austen; A; Anonymous; Anonymous; #; ; Autoren; Jane Austen; Charles Darwin; 
+Seiten up | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+Seiten down | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+Kategorie up | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+Kategorie down | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+Autor up | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+Autor down | Autoren; Jane Austen; Charles Darwin; ; Bücher; A; Anonymous; Anonymous; E; Emma von Jane Austen; O; On the Origin of Species von Charles Darwin; P; Pride and Prejudice von Jane Austen; Persuasion von Jane Austen; #; 
+# Derived values
+Writer | Jane Austen | bookCount | 3
+Writer | Charles Darwin | bookCount | 1
+Writer |  | bookCount | 0
+# Initial values
+writers Writer | -
+books Book | title = Ohne Titel
+# Choices
+Book | Emma von Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | Persuasion von Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | On the Origin of Species von Charles Darwin | author | (none), Jane Austen, Charles Darwin, 
+Book | Pride and Prejudice von Jane Austen | author | (none), Jane Austen, Charles Darwin, 
+Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
+Book | Anonymous | author | (none), Jane Austen, Charles Darwin, 
+Book |  | author | (none), Jane Austen, Charles Darwin, 
+# Forms
+Library | Bibliothek: name
+Writer | Autor: name
+Book | Buch: title, isbn | Details: pages, category, author, author.bookCount
+# Keys
+Emma von Jane Austen | isbn | ISBN „9780141439587“ wird bereits von einem anderen Objekt verwendet (Buch).
+Pride and Prejudice von Jane Austen | isbn | ISBN „ 9780141439587“ wird bereits von einem anderen Objekt verwendet (Buch).
+new Book with ISBN '9780141439587' | ISBN „9780141439587“ wird bereits von einem anderen Objekt verwendet (Buch). | can be added
+new Book with ISBN '123' | ISBN „123“ wird bereits von einem anderen Objekt verwendet (Buch). | can be added
+new Book with ISBN '9780451529060' | ISBN „9780451529060“ wird bereits von einem anderen Objekt verwendet (Buch). | can be added
+new Book with ISBN ' 9780141439587' | ISBN „ 9780141439587“ wird bereits von einem anderen Objekt verwendet (Buch). | can be added
+new Book with ISBN '' | - | can be added
+# Problems
+Error | City Library | books | 2 Bücher haben den Titel „Anonymous“.
+Error | City Library | books | Bücher: „9780141439587“ kommt 2-mal vor, muss aber eindeutig sein.
+Error |  | name | Nicht ausgefüllt: Name.
+Warning | Persuasion von Jane Austen | isbn | ISBN sollte aus 13 Ziffern bestehen.
+Error | On the Origin of Species von Charles Darwin | pages | Seiten: Erlaubt sind Werte von 0 bis 10.000, nicht 20.000.
+- Seiten auf 10000 setzen | pages = 10000 | Rückgängig: Seiten auf 10000 setzen
+- undone | pages = 20000
+Warning | Pride and Prejudice von Jane Austen | isbn | ISBN sollte aus 13 Ziffern bestehen.
+Warning |  | author | Wählen Sie den Autor von Buch, oder ordnen Sie das Buch einer anderen Kategorie zu.
+Error |  | title | Nicht ausgefüllt: Titel.
+# Declared rules
+library.Book.title.notBlank
+- Error |  | title | Nicht ausgefüllt: Titel.
+library.Book.isbn.pattern
+- Warning | Persuasion von Jane Austen | isbn | ISBN sollte aus 13 Ziffern bestehen.
+- Warning | Pride and Prejudice von Jane Austen | isbn | ISBN sollte aus 13 Ziffern bestehen.
+library.Book.pages.range
+- Warning | Persuasion von Jane Austen | pages | Seiten: 0 is not from 10 to 1.000.
+- Warning | On the Origin of Species von Charles Darwin | pages | Seiten: 20.000 is not from 10 to 1.000.
+- Warning | Pride and Prejudice von Jane Austen | pages | Seiten: 0 is not from 10 to 1.000.
+- Warning | Anonymous | pages | Seiten: 0 is not from 10 to 1.000.
+- Warning | Anonymous | pages | Seiten: 0 is not from 10 to 1.000.
+library.Book.authorKnown
+- Warning | Anonymous | author | Choose who wrote 'Anonymous'.
+- Warning |  | author | Choose who wrote 'Buch'.
+library.Book.authorNamed
+library.Book.shelved
+library.Writer.published
+- Info |  | - | Autor has no book with an ISBN and pages.
+! Writer.name: min and max apply only to numeric attributes.
+! Writer.bookCount: min.message and max.message are about one rule, and differ.
+library.Library.name.notBlank
+library.Library.stocked
+! Library.name: unknown validation key 'notBlank.colour'. Known keys: max, message, min, notBlank, pattern, severity, uniqueBy.
+! Library.name: there is no pattern for pattern.message.
+! Library.books: uniqueBy.message '{title} is there twice.' has a '{' that no number follows; its arguments are {0} and so on.
+! Library.quiet: Condition 'not $loud' for Library: preferences can't be read here.
+! Library.silent: needs silent.message, to say what to do about it.
+! Library.popular: Condition 'visitors' for Library: Library has no feature 'visitors'.
+! Library.stocked: unknown setting 'colour'. A rule's settings: message, severity, feature.
+! Library: named.message 'Name the {library}.' has a '{' that no number follows; its arguments are {0} and so on.
+! Library.named2: Library has no feature 'title' to show the problem on.
+! Library: graded.severity must be error, warning or info, not 'bad'.
+! Library: 'message' on a class needs its rule's name first, as in 'known.message'.
+! Library: 'two-words' can't be a rule's name; use letters, digits and '_'.
+! Library.lost: there is no rule 'lost' for lost.message.
+# Find
+4 Treffer für „austen“
+- Jane Austen | Beschriftung
+- Emma von Jane Austen | Beschriftung
+- Persuasion von Jane Austen | Beschriftung
+- Pride and Prejudice von Jane Austen | Beschriftung
+Keine Treffer für „nature“
+3 Treffer für „no author“
+- Anonymous | Bedingung
+- Anonymous | Bedingung
+-  | Bedingung
+1 Treffer für „category = Fiction and no isbn“
+-  | Bedingung
+Keine Treffer für „overdue“
+! Die Bedingung „overdue“ passt hier auf nichts: Condition 'overdue' for Library: Library has no feature 'overdue'
+# Deletion
+- refused | Jane Austen kann nicht gelöscht werden: Autor von Emma von Jane Austen verweist darauf. Jane Austen kann nicht gelöscht werden: Autor von Persuasion von Jane Austen verweist darauf. Jane Austen kann nicht gelöscht werden: Autor von Pride and Prejudice von Jane Austen verweist darauf. Jane Austen löschen.
+- refused | Charles Darwin kann nicht gelöscht werden: Autor von On the Origin of Species von Charles Darwin verweist darauf. Charles Darwin löschen.
+- allowed |  löschen.
+- allowed | Emma von Jane Austen löschen.
+- allowed | Persuasion von Jane Austen löschen.
+- allowed | On the Origin of Species von Charles Darwin löschen.
+- allowed | Pride and Prejudice von Jane Austen löschen.
+- allowed | Anonymous löschen.
+- allowed | Anonymous löschen.
+- allowed |  löschen.
+- refused | Jane Austen kann nicht gelöscht werden: Autor von Emma von Jane Austen verweist darauf. Jane Austen kann nicht gelöscht werden: Autor von Persuasion von Jane Austen verweist darauf. Jane Austen kann nicht gelöscht werden: Autor von Pride and Prejudice von Jane Austen verweist darauf. Charles Darwin kann nicht gelöscht werden: Autor von On the Origin of Species von Charles Darwin verweist darauf. Jane Austen löschen. Charles Darwin löschen.  löschen.
+# Drops and pastes
+- drop Emma von Jane Austen on Charles Darwin, move | link | Emma von Charles Darwin (isbn 9780141439587)
+- drop Emma von Jane Austen on City Library, move | copy | Emma (isbn -)
+- drop Emma von Jane Austen on City Library, copy | copy | Emma (isbn -)
+- drop Jane Austen on Charles Darwin, move | move | Jane Austen
+- paste Persuasion von Jane Austen into City Library | pasted | Persuasion (isbn -)
+- paste Persuasion von Jane Austen into Emma von Jane Austen | refused
+# Combining
+9780141439587 | City Library, Bücher | Emma von Jane Austen | Pride and Prejudice von Jane Austen
+- differs | Titel | Emma | Pride and Prejudice
+- differs | ISBN | 9780141439587 |  9780141439587
+- differs | Seiten | 474 | 0
+- choose | Titel | Emma | Pride and Prejudice
+- take Eigene | Emma von Jane Austen (isbn  9780141439587) | 474 pages | 6 books
+- take Fremde | Pride and Prejudice von Jane Austen (isbn  9780141439587) | 474 pages | 6 books
+# Export: Books as CSV
+title,isbn,pages,category,author
+Emma,9780141439587,474,Fiction,Jane Austen
+Persuasion,123,,Fiction,Jane Austen
+On the Origin of Species,9780451529060,20000,Science,Charles Darwin
+Pride and Prejudice, 9780141439587,,Fiction,Jane Austen
+Anonymous,,,History,
+Anonymous,,,Biography,
+,,12,Fiction,
+# Diagram: Autoren und Bücher (spring)
+- Jane Austen | ellipse - - - #e6eefc - #1f3354 - - -
+- Charles Darwin | ellipse - - - #e6eefc - #1f3354 - - -
+-  | ellipse - - - #e6eefc - #1f3354 - - -
+- Emma von Jane Austen | rounded - - - #fff6d8 - #453a12 - - -
+- Persuasion von Jane Austen | rounded - - - #fff6d8 - #453a12 - - -
+- On the Origin of Species von Charles Darwin | rounded - - - #fff6d8 - #453a12 - - -
+- Pride and Prejudice von Jane Austen | rounded - - - #fff6d8 - #453a12 - - -
+- Anonymous | rounded - - #b42318 #fff6d8 #ff9d94 #453a12 - - -
+- Anonymous | rounded - - #b42318 #fff6d8 #ff9d94 #453a12 - - -
+-  | rounded - - #b42318 #fff6d8 #ff9d94 #453a12 - - -
+- Emma von Jane Austen -author-> Jane Austen | - - - - - - - solid 1 open
+- Persuasion von Jane Austen -author-> Jane Austen | - - - - - - - solid 1 open
+- On the Origin of Species von Charles Darwin -author-> Charles Darwin | - - - - - - - solid 1 open
+- Pride and Prejudice von Jane Austen -author-> Jane Austen | - - - - - - - solid 1 open
