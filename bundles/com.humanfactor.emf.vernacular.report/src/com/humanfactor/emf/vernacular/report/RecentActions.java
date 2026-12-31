@@ -30,6 +30,7 @@ public final class RecentActions {
 
 	private final Deque<Action> actions = new ArrayDeque<>();
 	private final Clock clock;
+	private volatile Runnable listener;
 
 	public RecentActions() {
 		this(Clock.systemDefaultZone());
@@ -41,11 +42,22 @@ public final class RecentActions {
 	}
 
 	/** Notes something that was done. Leave out names and values from the model. */
-	public synchronized void add(String what) {
-		if (actions.size() == MOST) {
-			actions.removeFirst();
+	public void add(String what) {
+		synchronized (this) {
+			if (actions.size() == MOST) {
+				actions.removeFirst();
+			}
+			actions.addLast(new Action(clock.instant(), what));
 		}
-		actions.addLast(new Action(clock.instant(), what));
+		Runnable told = listener;
+		if (told != null) {
+			told.run();
+		}
+	}
+
+	/** Runs something quick after each new one, on its thread; {@code null} for nothing. */
+	void setListener(Runnable listener) {
+		this.listener = listener;
 	}
 
 	/** The last actions, oldest first. */

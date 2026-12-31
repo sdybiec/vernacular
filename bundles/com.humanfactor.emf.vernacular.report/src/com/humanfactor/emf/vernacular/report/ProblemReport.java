@@ -34,6 +34,8 @@ public final class ProblemReport {
 
 	/** The part with the user's own words. */
 	public static final String WHAT_HAPPENED = "whatHappened";
+	/** The part on the session before, if it didn't end normally. */
+	public static final String LAST_SESSION = "lastSession";
 	/** The part with the session's errors. */
 	public static final String ERRORS = "errors";
 	/** The part with the last actions. */
@@ -270,10 +272,9 @@ public final class ProblemReport {
 			}
 		}
 		json.append("],\"errors\":[");
-		Part told = getPart(ERRORS);
 		separator = "";
 		for (Problem problem : problems) {
-			if (told != null && told.included && told.text.contains(problem.fingerprint())) {
+			if (tells(ERRORS, problem) || tells(LAST_SESSION, problem)) {
 				json.append(separator).append("{\"fingerprint\":");
 				quote(json, problem.fingerprint());
 				json.append(",\"count\":").append(problem.count()).append(",\"exceptions\":[");
@@ -311,6 +312,11 @@ public final class ProblemReport {
 			}
 		}
 		return json.append("]}").toString().getBytes(StandardCharsets.UTF_8);
+	}
+
+	private boolean tells(String id, Problem problem) {
+		Part part = getPart(id);
+		return part != null && part.included && part.text.contains(problem.fingerprint());
 	}
 
 	private static void member(StringBuilder json, String name, String value) {
