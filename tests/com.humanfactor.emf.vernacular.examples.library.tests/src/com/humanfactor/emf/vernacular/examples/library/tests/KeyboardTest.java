@@ -451,8 +451,19 @@ class KeyboardTest {
 		reach(SWT.TAB, "reach the diagram", () -> focus() == pane.getViewer().getControl());
 	}
 
+	/** Has tables open as at first, whatever column order and widths another test's table left saved when it closed. */
+	private static void forgetTableLayouts() {
+		org.eclipse.jface.dialogs.DialogSettings all = (org.eclipse.jface.dialogs.DialogSettings) PlatformUI
+				.getDialogSettingsProvider(org.osgi.framework.FrameworkUtil.getBundle(ModelTableEditor.class))
+				.getDialogSettings();
+		for (org.eclipse.jface.dialogs.IDialogSettings section : all.getSections()) {
+			all.removeSection(section);
+		}
+	}
+
 	@Test
 	void aTableIsEditedSortedAndItsColumnsArranged() throws Exception {
+		forgetTableLayouts();
 		ModelTableEditor editor = ModelTableEditor.open(page(), document, document.getRoot(), Library.LIBRARY_BOOKS);
 		org.eclipse.swt.widgets.Table table = editor.getTable().getViewer().getTable();
 		table.setFocus();
