@@ -23,6 +23,7 @@ import {
 } from "../src/offline.ts";
 import { company } from "./company.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
+import { Validator } from "../src/validation.ts";
 import { announce, Browser, MemoryRealtimeServer, newServer, settle } from "./vellum-support.ts";
 
 const SERVER = "models.example.com";
@@ -480,3 +481,102 @@ test("new, changed, conflicting and out-of-date objects carry Bindery's overlays
       setOfflineIcons(null);
     }
   });
+
+test("branches: each has its own changes, a switch shows other objects, and a merge comes in to be committed", async () => {
+  const { bob, changes } = await setUp({ validator: Validator.fromAnnotations([ePackage]) });
+  const pasted = books(bob)[0];
+  const austen = create(eClass(ePackage, "Writer"));
+  austen.eSet("name", "Austen");
+  bob.document.commandStack.execute(new AddCommand(bob.document.editingDomain, bob.root, bob.root.eClass().getEStructuralFeature("writers")!, [austen]));
+  bob.set(pasted, pasted.eClass().getEStructuralFeature("author")!, austen);
+  await bob.commit("An author");
+  bob.copy([pasted]);
+  assert.equal(bob.branch, "trunk");
+  assert.equal(await bob.isCommitNeeded(), false);
+  retitle(bob, "Emma on trunk");
+  assert.equal(await bob.isCommitNeeded(), true);
+
+  assert.equal(await bob.createBranch("draft"), "draft");
+  assert.equal(bob.branch, "trunk");
+  await assert.rejects(bob.createBranch("draft"), (e: unknown) => e instanceof EDocumentException && e.code === "EDOC-107");
+  changes.length = 0;
+  const before = bob.root;
+  await bob.switchBranch("draft");
+  assert.equal(bob.branch, "draft");
+  assert.notEqual(bob.root, before);
+  assert.equal(changes.filter((each) => each === "root").length, 1);
+  assert.ok(changes.lastIndexOf("saved") > changes.indexOf("root"), "the root is told of before it is said to be saved");
+  assert.equal(title(bob), "Emma", "trunk's changes stay there");
+  assert.equal(await bob.isCommitNeeded(), false);
+
+  // The document follows the branch's own command stack: changes are heard, validated, undone and reacted to.
+  changes.length = 0;
+  reacted = 0;
+  retitle(bob, "");
+  await bob.validate();
+  assert.ok(changes.includes("model") && changes.includes("problems"));
+  assert.ok(reacted > 0);
+  assert.equal(bob.problems.severityOf(books(bob)[0]), "error");
+  bob.undo();
+  assert.equal(title(bob), "Emma");
+  // What was copied on trunk doesn't bring trunk's objects along.
+  assert.equal(bob.clipboard.objects.length, 1);
+  assert.equal(bob.clipboard.objects[0].eGet("author"), null);
+
+  const second = create(eClass(ePackage, "Book"));
+  second.eSet("title", "Persuasion");
+  bob.document.commandStack.execute(new AddCommand(bob.document.editingDomain, bob.root, bob.root.eClass().getEStructuralFeature("books")!, [second]));
+  await bob.commit("Another book");
+
+  await bob.switchBranch("trunk");
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")), ["Emma on trunk"], "with the changes left there");
+  changes.length = 0;
+  reacted = 0;
+  await bob.mergeBranch("draft");
+  assert.deepEqual(books(bob).map((each) => each.eGet("title")), ["Emma on trunk", "Persuasion"]);
+  assert.equal(reacted, 0);
+  assert.equal(changes.filter((each) => each === "model").length, 1);
+  assert.equal(changes.includes("root"), false);
+  assert.equal(await bob.isCommitNeeded(), true);
+  await bob.commit("Merge draft");
+  assert.equal((await bob.commits())[0].mergedFrom?.length, 1);
+  await bob.close();
+  assert.equal(bob.branch, null);
+});
+
+test("a merge's conflicts are with the other branch, until they are resolved or an Update begins", async () => {
+  const { bob } = await setUp();
+  await bob.createBranch("draft");
+  await bob.switchBranch("draft");
+  retitle(bob, "Draft");
+  await bob.commit("Draft");
+  await bob.switchBranch("trunk");
+  retitle(bob, "Trunk");
+  await assert.rejects(bob.mergeBranch("draft"), (e: unknown) => e instanceof EDocumentException && e.code === "EDOC-702");
+  assert.equal(bob.mergingBranch, "draft");
+  const [conflict] = await bob.conflicts();
+  assert.deepEqual(conflict.features.map(({ mine, theirs }) => [mine, theirs]), [["Trunk", "Draft"]]);
+  await bob.resolve("KEEP_THEIRS");
+  assert.equal(title(bob), "Draft");
+  assert.equal(bob.mergingBranch, null);
+});
+
+test("Save As another project shows that project's objects", async () => {
+  const { bob, changes } = await setUp();
+  const before = bob.root;
+  await bob.saveAs(`vellum://${SERVER}/annex/annex`);
+  assert.notEqual(bob.root, before);
+  assert.ok(changes.includes("root"));
+  changes.length = 0;
+  retitle(bob, "Emma in the annex");
+  assert.ok(changes.includes("model"));
+});
+
+test("a file and a past version have no branches", async () => {
+  const { bob } = await setUp();
+  const past = await bob.openPast((await bob.commits())[0]);
+  assert.equal(past.branch, null);
+  assert.throws(() => past.createBranch("draft"), /has none/);
+  assert.equal(await past.isCommitNeeded(), false);
+  await past.close("discard");
+});

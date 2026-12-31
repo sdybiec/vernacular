@@ -120,6 +120,12 @@ test("positions are kept by diagram, root and object, and read back", async () =
   assert.equal(positions.key, "vernacular.diagram:mem:/city.xmi");
   positions.put(diagram, root, ann, { x: 10.4, y: 20.6 });
   assert.deepEqual(DiagramPositions.of("mem:/city.xmi", storage).get(diagram, root, ann), { x: 10, y: 21 });
+  // A branch begins with them, and then has its own.
+  const draft = DiagramPositions.of("mem:/city.xmi", storage, "draft");
+  assert.deepEqual(draft.get(diagram, root, ann), { x: 10, y: 21 });
+  draft.put(diagram, root, ann, { x: 5, y: 6 });
+  assert.deepEqual(DiagramPositions.of("mem:/city.xmi", storage, "draft").get(diagram, root, ann), { x: 5, y: 6 });
+  assert.deepEqual(DiagramPositions.of("mem:/city.xmi", storage).get(diagram, root, ann), { x: 10, y: 21 });
   assert.equal(positions.get(diagram, root, bob), null);
   assert.equal(positions.isEmpty(diagram, root), false);
   positions.clear(diagram, root);

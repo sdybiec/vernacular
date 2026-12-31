@@ -208,7 +208,7 @@ export class ConflictsElement extends HTMLElement {
         table.append(body);
       });
       const message = el("p", { id: "vn-conflicts-message" },
-        `Changes another user committed conflict with yours in ${model.displayName}. Choose what to keep for each, then commit again.`);
+        `${model.mergingBranch === null ? "Changes another user committed conflict with yours" : `Changes on ${model.mergingBranch} conflict with those on ${model.branch}`} in ${model.displayName}. Choose what to keep for each, then commit${model.mergingBranch === null ? " again" : ""}.`);
       const allMine = el("button", { type: "button" }, "Keep All Mine");
       const allTheirs = el("button", { type: "button" }, "Keep All Theirs");
       const ok = el("button", { type: "button" }, "Resolve");

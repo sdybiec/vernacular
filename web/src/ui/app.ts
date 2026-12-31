@@ -37,7 +37,7 @@ import { pastedText } from "./system-clipboard.ts";
 import { DiagramElement, OPEN_DIAGRAM_EVENT, type OpenDiagramDetail } from "./diagram.ts";
 import { FindElement } from "./find.ts";
 import { FormElement } from "./form.ts";
-import { COMPARE_COMMIT_EVENT, HistoryElement, OPEN_COMMIT_EVENT, type CommitDetail } from "./history.ts";
+import { BRANCH_COMMIT_EVENT, COMPARE_COMMIT_EVENT, HistoryElement, OPEN_COMMIT_EVENT, type CommitDetail } from "./history.ts";
 import { NavigatorElement, nodeKey } from "./navigator.ts";
 import type { WizardReplacements } from "./new-object.ts";
 import { PreferencesElement } from "./preferences.ts";
@@ -49,7 +49,8 @@ import { TreeTableElement } from "./tree-table.ts";
 export type AppCommand = "new" | "open" | "save" | "save-as" | "import" | "export" | "close" | "undo" | "redo" | "delete" | "find"
   | "cut" | "copy" | "paste" | "move-to"
   | "preferences" | "open-tree-table" | "close-tree-table" | "open-diagram" | "arrange-all" | "close-diagram"
-  | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve" | "history";
+  | "checkout" | "save-on" | "share" | "commit" | "update" | "sync" | "resolve" | "history"
+  | "switch-branch" | "new-branch" | "merge-branch";
 
 /** Sent before the shell runs a command; cancel it to run the command your own way. */
 export const COMMAND_EVENT = "vn-command";
@@ -285,6 +286,11 @@ export class AppElement extends HTMLElement {
     this.root.addEventListener(COMPARE_COMMIT_EVENT, (event) => {
       if (!this.embedded) {
         void this.#attempt(() => this.compareWithNow((event as CustomEvent<CommitDetail>).detail.commit));
+      }
+    });
+    this.root.addEventListener(BRANCH_COMMIT_EVENT, (event) => {
+      if (!this.embedded) {
+        void this.#attempt(() => this.#newBranch((event as CustomEvent<CommitDetail>).detail.commit));
       }
     });
     this.root.addEventListener(OPEN_DIAGRAM_EVENT, (event) => {
@@ -881,6 +887,27 @@ export class AppElement extends HTMLElement {
           await this.#resolve(model);
         }
         return;
+      case "switch-branch":
+        if (model !== null) {
+          const branch = await this.#chooseBranch(model, "Switch Branch",
+            `Switch ${model.displayName} from ${model.branch} to`, await this.#changesStay(model));
+          if (branch !== null) {
+            await this.#switchTo(model, branch);
+          }
+        }
+        return;
+      case "new-branch":
+        await this.#newBranch();
+        return;
+      case "merge-branch":
+        if (model !== null) {
+          const branch = await this.#chooseBranch(model, "Merge Branch", `Merge into ${model.displayName} on ${model.branch}`);
+          if (branch !== null) {
+            await this.#bringIn(model, () => model.mergeBranch(branch),
+              `Merged ${branch} into ${model.branch}; commit to finish the merge`);
+          }
+        }
+        return;
       case "close":
         if (model !== null) {
           this.model = null;
@@ -912,13 +939,14 @@ export class AppElement extends HTMLElement {
     }
   }
 
-  /** Runs Update or Sync; if changes conflict, or objects now share a business key, says so and asks what to keep. */
+  /** Runs Update, Sync or a merge; if changes conflict, or objects now share a business key, says so and asks what to keep. */
   async #bringIn(model: VernacularDocument, run: () => Promise<void>, done: string): Promise<void> {
     try {
       await run();
     } catch (e) {
       if (e instanceof EDocumentException && (e.code === "EDOC-702" || e.code === "EDOC-708")) {
-        this.say(model.conflictCount > 0 ? `Changes another user committed conflict with yours in ${model.displayName}`
+        this.say(model.mergingBranch !== null ? `Changes on ${model.mergingBranch} conflict with those on ${model.branch} in ${model.displayName}`
+          : model.conflictCount > 0 ? `Changes another user committed conflict with yours in ${model.displayName}`
           : `Objects in ${model.displayName} have the same key`);
         await this.#resolve(model);
         return;
@@ -982,15 +1010,55 @@ export class AppElement extends HTMLElement {
     });
   }
 
+  /** The branch the user picks among those the document isn't on; null if there is none, which it says, or they cancel. */
+  async #chooseBranch(model: VernacularDocument, title: string, prompt: string, note = ""): Promise<string | null> {
+    const others = (await model.branches?.getBranches() ?? []).filter((each) => each !== model.branch);
+    if (others.length === 0) {
+      this.say(`${model.displayName} has no other branch: New Branch\u2026 makes one`);
+      return null;
+    }
+    return (await this.#pick(title, others.map((name) => ({ name })), prompt, note))?.name ?? null;
+  }
+
+  /** What to tell the user of changes to commit when they are about to leave the branch. */
+  async #changesStay(model: VernacularDocument): Promise<string> {
+    return await model.isCommitNeeded() ? `Your uncommitted changes stay on ${model.branch}.` : "";
+  }
+
+  /** Asks for a name, makes a branch of the document's or at a past commit, and moves the document to it. */
+  async #newBranch(from?: EDocumentCommit): Promise<void> {
+    const model = this.#model;
+    if (model === null) {
+      return;
+    }
+    const time = from === undefined ? "" : ` as of ${commitTime(from) || from.comment || "the commit"}`;
+    const name = (await this.#askText("New Branch", `Name of the new branch from ${model.branch}${time}`, "", "",
+      await this.#changesStay(model)))?.trim() ?? "";
+    if (name === "") {
+      return;
+    }
+    if (/[\s/?#&=]/.test(name)) {
+      throw new Error("A branch's name can't contain spaces or any of / ? # & =");
+    }
+    await this.#switchTo(model, await model.createBranch(name, from));
+  }
+
+  async #switchTo(model: VernacularDocument, branch: string): Promise<void> {
+    await model.switchBranch(branch);
+    this.say(`${model.displayName} is on ${branch}`);
+    this.#refresh();
+  }
+
   /** Asks for a line of text; null if the user cancels. */
-  #askText(title: string, label: string, placeholder: string, initial = ""): Promise<string | null> {
+  #askText(title: string, label: string, placeholder: string, initial = "", note = ""): Promise<string | null> {
     return new Promise((resolve) => {
       const input = el("input", { type: "text", placeholder });
       input.value = initial;
       const ok = el("button", { type: "submit" }, title);
       const cancel = el("button", { type: "button" }, "Cancel");
-      const form = el("form", { method: "dialog" }, el("label", {}, label, input), el("div", { class: "buttons" }, ok, cancel));
-      const dialog = el("dialog", { "aria-labelledby": "vn-ask-title" }, el("h2", { id: "vn-ask-title" }, title), form);
+      const form = el("form", { method: "dialog" }, el("label", {}, label, input),
+        ...note === "" ? [] : [el("p", { id: "vn-ask-note" }, note)], el("div", { class: "buttons" }, ok, cancel));
+      const dialog = el("dialog", { "aria-labelledby": "vn-ask-title", ...note === "" ? {} : { "aria-describedby": "vn-ask-note" } }, el("h2", { id: "vn-ask-title" }, title), form);
       const finish = (value: string | null) => {
         dialog.close();
         dialog.remove();
@@ -1082,14 +1150,17 @@ export class AppElement extends HTMLElement {
 
   /** The only choice, or the one the user picks in a dialog; null if there is none or they cancel. */
   #choose<T extends { readonly name: string }>(title: string, choices: readonly T[], prompt = `${title} as`): Promise<T | null> {
-    if (choices.length <= 1) {
-      return Promise.resolve(choices[0] ?? null);
-    }
+    return choices.length <= 1 ? Promise.resolve(choices[0] ?? null) : this.#pick(title, choices, prompt);
+  }
+
+  /** The choice the user picks in a dialog, even if there is only one; null if they cancel. */
+  #pick<T extends { readonly name: string }>(title: string, choices: readonly T[], prompt: string, note = ""): Promise<T | null> {
     return new Promise((resolve) => {
       const heading = el("h2", { id: "vn-choose-title" }, prompt);
       const list = el("ul");
       const cancel = el("button", { type: "button" }, "Cancel");
-      const dialog = el("dialog", { "aria-labelledby": "vn-choose-title" }, heading, list, el("div", { class: "buttons" }, cancel));
+      const dialog = el("dialog", { "aria-labelledby": "vn-choose-title", ...note === "" ? {} : { "aria-describedby": "vn-choose-note" } },
+        heading, ...note === "" ? [] : [el("p", { id: "vn-choose-note" }, note)], list, el("div", { class: "buttons" }, cancel));
       const finish = (chosen: T | null) => {
         dialog.close();
         dialog.remove();
@@ -1143,6 +1214,10 @@ export class AppElement extends HTMLElement {
   }
 
   #changed(change: DocumentChange): void {
+    if (change === "root") {
+      this.model = this.#model; // its objects are others now, so what was open or selected isn't there any more
+      return;
+    }
     if (change === "model") {
       // A diagram or tree-table whose object was deleted closes; the others' tabs show their objects' labels as they are now.
       for (const { view, tab } of [...this.#opened]) {
@@ -1239,7 +1314,7 @@ export class AppElement extends HTMLElement {
   #refresh(): void {
     const model = this.#model;
     this.#title.textContent = model === null ? ""
-      : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.isOutOfDate ? " (out of date)" : ""}`;
+      : `${model.isSaveNeeded ? "*" : ""}${model.displayName}${model.branch === null ? "" : ` [${model.branch}]`}${model.isOutOfDate ? " (out of date)" : ""}`;
     const keepsHistory = model?.keepsHistory ?? false;
     this.#tabs[BOTTOM_TABS.indexOf("history")].hidden = !keepsHistory;
     if (!keepsHistory && this.#bottomTab === "history") {
@@ -1264,6 +1339,8 @@ export class AppElement extends HTMLElement {
     const has = () => this.#model !== null;
     const offline = () => this.#model?.isOffline ?? false;
     const shared = () => this.#model?.isShared ?? false;
+    const branched = () => this.#model?.branch != null;
+    const hasBranches = () => this.#model?.branches !== undefined && has();
     const offlineShown = () => this.offline || offline();
     const menus: [string, MenuItem[]][] = [
       ["File", [
@@ -1290,6 +1367,10 @@ export class AppElement extends HTMLElement {
           shortcut: null, shown: offlineShown },
         { command: "history", label: () => "History", enabled: () => this.#model?.keepsHistory ?? false, shortcut: null,
           shown: offlineShown },
+        { command: "switch-branch", label: () => "Switch Branch…", enabled: branched, shortcut: null, shown: hasBranches },
+        { command: "new-branch", label: () => "New Branch…", enabled: branched, shortcut: null, shown: hasBranches },
+        { command: "merge-branch", label: () => "Merge Branch…", enabled: () => branched() && !this.#model!.isReadOnly,
+          shortcut: null, shown: hasBranches },
         { command: "close", label: () => "Close", enabled: has, shortcut: null },
       ]],
       ["Edit", [

@@ -22,6 +22,7 @@ import { fileURLToPath } from "node:url";
 import { build, type Plugin } from "esbuild";
 import { VellumClient } from "@emf-vellum/client";
 import { type Browser, chromium, type Page } from "playwright";
+import { check } from "../browser/axe.ts";
 import { librarianText } from "../fixtures.ts";
 
 const VELLUM_PORT = 47811;
@@ -273,11 +274,11 @@ test("two users share a library through a real Vellum server: Checkout, Commit, 
   // Ana commits a title; Bob's copy shows it is out of date until he updates.
   await retitle(ana, "Emma", "Emma, a novel");
   await commit(ana, "A longer title");
-  await bob.getByText("city (out of date)").waitFor({ timeout: 60_000 });
+  await bob.getByText("city [trunk] (out of date)").waitFor({ timeout: 60_000 });
   assert.deepEqual(await titles(bob), ["Emma", "Persuasion"], "nothing changes by itself");
   await update(bob);
   assert.deepEqual(await titles(bob), ["Emma, a novel", "Persuasion"]);
-  assert.equal(await bob.getByText("city (out of date)").count(), 0);
+  assert.equal(await bob.getByText("city [trunk] (out of date)").count(), 0);
 
   // Both retitle Persuasion; Bob's Update conflicts, shows both titles, and he keeps his.
   await retitle(ana, "Persuasion", "Ana's Persuasion");
@@ -448,7 +449,7 @@ test("the History tab lists a real server's commits, opens one, and compares it 
   await file(page, "History");
   const commits = page.getByRole("grid", { name: "Commits" }).locator("tbody tr");
   await commits.nth(1).waitFor({ timeout: 60_000 });
-  await page.getByText("History of Emma, a novel by Austen", { exact: true }).waitFor();
+  await page.getByText("History of Emma, a novel by Austen on branch trunk", { exact: true }).waitFor();
   assert.equal(await commits.count(), 2);
   const latest = await commits.nth(0).textContent() ?? "";
   assert.match(latest, /ana/);
@@ -474,4 +475,79 @@ test("the History tab lists a real server's commits, opens one, and compares it 
   const rows = await dialog.getByRole("row").allTextContents();
   assert.ok(rows.includes("TitleEmmaEmma, a novel"), rows.join(" | "));
   await dialog.getByRole("button", { name: "Close" }).click();
+});
+
+test("New, Switch and Merge Branch on a real server, with a conflict, a branch from a past commit, and no server", async () => {
+  const uri = `vellum://${SERVER}/wing/wing`;
+  const page = await librarian("ana");
+  await page.evaluate((u) => (window as unknown as { harness: { share(u: string): Promise<void> } }).harness.share(u), uri);
+  await page.getByText("wing [trunk]", { exact: true }).waitFor();
+  await file(page, "Switch Branch…");
+  await said(page, /^wing has no other branch/);
+
+  // A new branch leaves what isn't committed behind, and says so.
+  await retitle(page, "Emma", "Emma on trunk");
+  await file(page, "New Branch…");
+  const name = page.getByRole("dialog", { name: "New Branch" });
+  await name.getByText("Your uncommitted changes stay on trunk.").waitFor();
+  await check(page, "New Branch");
+  await name.getByRole("textbox", { name: "Name of the new branch from trunk" }).fill("draft 1");
+  await name.getByRole("button", { name: "New Branch" }).click();
+  await said(page, /^A branch's name can't contain spaces/);
+  await file(page, "New Branch…");
+  await name.getByRole("textbox").fill("draft");
+  await name.getByRole("button", { name: "New Branch" }).click();
+  await said(page, /^wing is on draft$/);
+  await page.getByText("wing [draft]", { exact: true }).waitFor();
+  assert.deepEqual(await titles(page), ["Emma", "Persuasion"]);
+  assert.equal(await page.locator("vn-table").getByRole("gridcell").count(), 0, "trunk's rows are gone");
+  await retitle(page, "Emma", "Emma in the draft");
+  await retitle(page, "Persuasion", "Persuasion in the draft");
+  await commit(page, "The draft's titles");
+
+  // Back on trunk, its change is still there, even with the server out of reach.
+  await page.route(`http://${SERVER}/**`, (route) => route.abort());
+  await file(page, "Switch Branch…");
+  const choose = page.getByRole("dialog", { name: "Switch wing from draft to" });
+  await check(page, "Switch Branch");
+  await choose.getByRole("button", { name: "trunk" }).click();
+  await said(page, /^wing is on trunk$/);
+  assert.deepEqual(await titles(page), ["Emma on trunk", "Persuasion"]);
+  await page.unroute(`http://${SERVER}/**`);
+  await commit(page, "Trunk's title");
+
+  // The merge conflicts over Emma; the user takes the draft's.
+  await file(page, "Merge Branch…");
+  await page.getByRole("dialog", { name: "Merge into wing on trunk" }).getByRole("button", { name: "draft" }).click();
+  const conflicts = page.getByRole("dialog", { name: "Conflicts" });
+  await conflicts.getByText("Changes on draft conflict with those on trunk in wing.").waitFor({ timeout: 60_000 });
+  const rows = await conflicts.getByRole("row").allTextContents();
+  assert.ok(rows.some((row) => row.includes("Emma on trunkEmma in the draft")), rows.join(" | "));
+  await conflicts.getByRole("button", { name: "Keep All Theirs" }).click();
+  await conflicts.getByRole("button", { name: "Resolve" }).click();
+  await said(page, /^Resolved the conflicts/);
+  assert.deepEqual(await titles(page), ["Emma in the draft", "Persuasion in the draft"]);
+  await commit(page, "Merge the draft");
+
+  // History names the branch and the merge, and starts a branch at the first commit.
+  await file(page, "History");
+  await page.getByRole("checkbox", { name: "Whole model" }).check();
+  await page.getByText("History of wing on branch trunk", { exact: true }).waitFor();
+  const commits = page.getByRole("grid", { name: "Commits" }).locator("tbody tr");
+  await commits.nth(2).waitFor({ timeout: 60_000 });
+  assert.match(await commits.nth(0).textContent() ?? "", /Merge the draftMerge$/);
+  assert.match(await commits.nth(1).textContent() ?? "", /Trunk's title$/);
+  await commits.nth(2).click();
+  await check(page, "History with branches");
+  await page.getByRole("button", { name: "New Branch from This Commit…" }).click();
+  await name.getByRole("textbox", { name: /^Name of the new branch from trunk as of .*\d{4}/ }).fill("first");
+  await name.getByRole("button", { name: "New Branch" }).click();
+  await said(page, /^wing is on first$/);
+  assert.deepEqual(await titles(page), ["Emma", "Persuasion"]);
+  await page.getByText("History of wing on branch first", { exact: true }).waitFor();
+  await file(page, "New Branch…");
+  await name.getByRole("textbox").fill("draft");
+  await name.getByRole("button", { name: "New Branch" }).click();
+  await said(page, /already has a branch named draft/);
+  await page.getByText("wing [first]", { exact: true }).waitFor();
 });

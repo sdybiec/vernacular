@@ -17,7 +17,7 @@
 import { type EAttribute, EClass, type EObject, type EReference, type EStructuralFeature } from "@emf-sapwood/core";
 import { AddCommand, CompoundCommand, DeleteCommand, RemoveCommand, SetCommand, UNSET_VALUE, type Command } from "@emf-sapwood/edit";
 import type {
-  EDocument, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeyDifference, EDocumentKeySettingsProvider,
+  EDocument, EDocumentBranches, EDocumentCommit, EDocumentEngine, EDocumentEngines, EDocumentHistory, EDocumentKeyDifference, EDocumentKeySettingsProvider,
   EDocumentListener, EDocumentObjectState, EDocumentOptions, UnsavedChanges,
 } from "@humanfactor/bindery-web";
 import { EDocumentKeyPolicies } from "@humanfactor/bindery-web";
@@ -93,10 +93,11 @@ export interface NewChild {
  * loaded again or removed, so anything may look different. For a document kept on a server: `incoming`, when
  * Update, Sync or resolving conflicts brought other users' changes in (with one `model` after it); `server`, when
  * the server announced a version the document isn't based on, or it caught up; and `states`, when objects' states
- * (new, changed, conflict) changed other than by an edit.
+ * (new, changed, conflict) changed other than by an edit; and `root`, when the document shows other objects, with a new
+ * root, because it moved to another branch or was saved as another project: objects of the old model mean nothing to it.
  */
 export type DocumentChange = "model" | "problems" | "dirty" | "saved" | "closed" | "preferences" | "incoming" | "server"
-  | "states" | "settings";
+  | "states" | "settings" | "root";
 
 /** How to settle a conflict: keep this user's change, or the other user's. */
 export type Resolution = "KEEP_MINE" | "KEEP_THEIRS";
@@ -168,6 +169,8 @@ export interface OfflineEDocument {
   readonly isOutOfDate: boolean;
   /** How many objects the last Update or Sync conflicted over, until they're resolved. */
   readonly conflictCount: number;
+  /** Whether there are saved changes, or a merge, that the server hasn't received. */
+  hasPending?(): Promise<boolean>;
   commit(message: string): Promise<void>;
   update(): Promise<void>;
   sync(message: string): Promise<void>;
@@ -229,7 +232,11 @@ export class VernacularDocument {
   readonly #stackListener: () => void;
   readonly #stopPreferences: () => void;
   readonly #stopFiles: () => void;
-  readonly #reactions: Reactions | null;
+  #reactions: Reactions | null;
+  /** The command stack listened to, which changes with the root. */
+  #stack: EDocument["commandStack"];
+  /** The branch whose merge began last, for as long as its conflicts are what is to be resolved. */
+  #merging: string | null = null;
   /** The validation under way, or null. */
   #validation: Promise<unknown> | null = null;
   /** Whether the model has changed since that began, so it must begin again. */
@@ -275,7 +282,10 @@ export class VernacularDocument {
     this.navigator = new Navigator(this.presentation);
     this.#bindery = {
       dirtyChanged: () => this.#fire("dirty"),
-      saved: () => this.#fire("saved"),
+      saved: () => {
+        this.#follow();
+        this.#fire("saved");
+      },
       closed: () => this.#fire("closed"),
       serverChanged: () => this.#fire("server"),
       statesChanged: () => this.#fire("states"),
@@ -288,7 +298,8 @@ export class VernacularDocument {
       this.#fire("model");
       void this.validate();
     };
-    document.commandStack.addCommandStackListener(this.#stackListener);
+    this.#stack = document.commandStack;
+    this.#stack.addCommandStackListener(this.#stackListener);
     this.#stopFiles = onVernacularFilesChange(() => {
       this.#fire("settings");
       void this.validate();
@@ -297,6 +308,27 @@ export class VernacularDocument {
       this.#fire("preferences");
       void this.validate();
     });
+  }
+
+  /** If the document shows another model since it was last saved, follows that one, and says so. */
+  #follow(): void {
+    const { commandStack, editingDomain } = this.document;
+    if (commandStack === this.#stack) {
+      return;
+    }
+    this.#stack.removeCommandStackListener(this.#stackListener);
+    this.#stack = commandStack;
+    commandStack.addCommandStackListener(this.#stackListener);
+    resolveFeatureMaps(editingDomain.resourceSet, this.root);
+    if (this.#reactions !== null) {
+      this.#reactions.detach();
+      this.#reactions = Reactions.attach(editingDomain, this.behavior!);
+    }
+    this.problems.clear();
+    this.clipboard.leaveModel(() => packagesAround([this.root.eClass()]));
+    this.#merging = null;
+    this.#fire("root");
+    void this.validate();
   }
 
   /** Opens the document at `uri` through the engine that serves it, and validates it. */
@@ -929,12 +961,14 @@ export class VernacularDocument {
    */
   update(): Promise<void> {
     const document = this.#offline("Update");
+    this.#merging = null;
     return this.#bringingIn(() => document.update());
   }
 
   /** Sync: Update, then Commit if the update didn't conflict. */
   sync(message: string): Promise<void> {
     const document = this.#offline("Sync");
+    this.#merging = null;
     return this.#bringingIn(() => document.sync(message));
   }
 
@@ -991,6 +1025,68 @@ export class VernacularDocument {
   /** Whether an Update, Sync or Commit left something for the user to decide: conflicts, or shared business keys. */
   get needsResolving(): boolean {
     return this.conflictCount > 0 || this.keyConflicts().length > 0;
+  }
+
+  /** Whether there are changes the server hasn't received, saved or not, or a merge that waits to be committed. */
+  async isCommitNeeded(): Promise<boolean> {
+    return isOfflineDocument(this.document) && this.isShared
+      && (this.isSaveNeeded || (await this.document.hasPending?.() ?? false));
+  }
+
+  /**
+   * The branches of the document's project (ON-06), as Bindery gives them: null for a document never shared, closed, or
+   * whose model has to be upgraded, and for a past version; undefined for one whose engine has none, such as a file.
+   */
+  get branches(): EDocumentBranches | null | undefined {
+    return this.document.branches;
+  }
+
+  /** The branch the document is on, or null if it has none. */
+  get branch(): string | null {
+    return this.branches?.branch ?? null;
+  }
+
+  /** The branch whose merge left the conflicts to be resolved, or null when they are with other users' changes. */
+  get mergingBranch(): string | null {
+    return this.conflictCount > 0 ? this.#merging : null;
+  }
+
+  /**
+   * Saves, then shows the model as it is on another branch, in its own local copy. Changes the server hasn't received
+   * stay on the branch the document leaves. The document then has another root: listeners hear `root`.
+   * @throws EDocumentException EDOC-106 if there is no such branch; EDOC-601 if the server is needed and can't be reached
+   */
+  async switchBranch(branch: string): Promise<void> {
+    await this.#branches("Switch Branch").switchTo(branch);
+  }
+
+  /**
+   * Makes a branch from the version the local copy is based on, or from a past commit, and returns its name. The
+   * document stays on its branch.
+   * @throws EDocumentException EDOC-107 if there is a branch of that name
+   */
+  createBranch(name: string, from?: EDocumentCommit): Promise<string> {
+    return this.#branches("New Branch").createBranch(name, from);
+  }
+
+  /**
+   * Merge: saves, then brings in what another branch did since the two last met, as changes to commit, in one batch as
+   * Update does. Commit it even if it changed nothing, so that the next merge brings only what is newer.
+   * @throws EDocumentException EDOC-702 as for Update, with this branch's side as mine; EDOC-709 if a merge of another
+   *     branch waits to be committed
+   */
+  mergeBranch(branch: string): Promise<void> {
+    const branches = this.#branches("Merge Branch");
+    this.#merging = branch;
+    return this.#bringingIn(() => branches.merge(branch));
+  }
+
+  #branches(action: string): EDocumentBranches {
+    const { branches } = this;
+    if (branches === null || branches === undefined) {
+      throw new Error(`${action} needs a document with branches; ${this.displayName} has none.`);
+    }
+    return branches;
   }
 
   /**
@@ -1101,7 +1197,7 @@ export class VernacularDocument {
     }
     this.#reactions?.detach();
     this.problems.clear();
-    this.document.commandStack.removeCommandStackListener(this.#stackListener);
+    this.#stack.removeCommandStackListener(this.#stackListener);
     this.document.removeListener(this.#bindery);
     this.#stopPreferences();
     this.#stopFiles();
@@ -1109,8 +1205,11 @@ export class VernacularDocument {
   }
 
   #fire(change: DocumentChange): void {
-    for (const listener of this.#listeners) {
-      listener(change);
+    // One that listens again when it hears this, as an element does for "root", doesn't hear it twice.
+    for (const listener of [...this.#listeners]) {
+      if (this.#listeners.has(listener)) {
+        listener(change);
+      }
     }
   }
 }

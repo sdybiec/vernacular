@@ -24,10 +24,13 @@ import {
 import {
   MemoryContentStore,
   VellumDocumentEngine,
+  type VellumBranchCopies,
   type VellumContent,
   type VellumDocumentEngineOptions,
   type VellumWorkspace,
 } from "@humanfactor/bindery-web-vellum";
+
+import { localStorageOrNull } from "./diagram-layout.ts";
 
 /** A user's name and password for a server; null when they cancel. */
 export type VellumSignIn = (server: string) => Promise<{ readonly user: string; readonly password: string } | null>;
@@ -47,13 +50,27 @@ export interface VellumServersOptions {
 }
 
 /**
- * The page's sessions with Vellum servers: one sign-in per server, a worker per project, and Bindery's engine over
+ * The page's sessions with Vellum servers: one sign-in per server, a worker per branch in use, and Bindery's engine over
  * them. `engine()` gives the engine to register.
  */
 export class VellumServers {
   readonly #options: VellumServersOptions;
   readonly #clients = new Map<string, Promise<{ client: VellumClient; user: string }>>();
   readonly #content = new Map<string, VellumContent>();
+  /** What the engine records of each branch's local copy, kept as long as the copies: in local storage where there is any. */
+  readonly #copies = new Map<string, string>();
+  readonly #branchCopies: VellumBranchCopies = {
+    get: (server, project) => {
+      const key = `vernacular.branches:${server}/${project}`;
+      return JSON.parse(localStorageOrNull()?.getItem(key) ?? this.#copies.get(key) ?? "null");
+    },
+    set: (server, project, copies) => {
+      const key = `vernacular.branches:${server}/${project}`;
+      const text = JSON.stringify(copies);
+      this.#copies.set(key, text);
+      localStorageOrNull()?.setItem(key, text);
+    },
+  };
 
   constructor(options: VellumServersOptions) {
     this.#options = options;
@@ -104,7 +121,8 @@ export class VellumServers {
   /** Bindery's browser Vellum engine on these servers; `options` adds to or replaces what it is given. */
   engine(options: Partial<VellumDocumentEngineOptions> = {}): VellumDocumentEngine {
     return new VellumDocumentEngine({
-      workspace: (server, project) => this.#workspace(server, project),
+      workspace: (server, project, branch) => this.#workspace(server, project, branch),
+      branchCopies: this.#branchCopies,
       metamodel: async (server, project) => (await (await this.client(server)).projects.details(project)).metamodel,
       watch: (server, project, onVersion) => {
         let stream: { close(): void } | null = null;
@@ -135,9 +153,9 @@ export class VellumServers {
         getChanges: async (project, from, to) => (await this.client(server)).endpoint.getChanges(project, from, to),
         checkoutVersion: async (project, version) => (await this.client(server)).endpoint.checkoutVersion(project, version),
       }),
-      // Attachment content saved but not yet committed lasts as long as the page.
-      content: (server, project) => {
-        const key = `${server}/${project}`;
+      // Attachment content saved but not yet committed lasts as long as the page, for each branch.
+      content: (server, project, branch) => {
+        const key = `${server}/${project}@${branch}`;
         let content = this.#content.get(key);
         if (content === undefined) {
           content = { pending: new MemoryContentStore(), cache: new MemoryContentStore() };
@@ -149,17 +167,19 @@ export class VellumServers {
     });
   }
 
-  async #workspace(server: string, project: string): Promise<VellumWorkspace> {
+  async #workspace(server: string, project: string, branch: string): Promise<VellumWorkspace> {
     const { client, user } = await this.#session(server);
     const worker = new Worker(new URL(this.#options.worker, location.href));
     const rpc = await connectMergeCoreWorker(worker, {
       bundleScripts: this.#options.engineScripts.map((script) => new URL(script, location.href).href),
       projectId: project,
+      branch,
       baseUrl: client.baseUrl(),
       sessionId: client.session(),
       author: user,
       dbName: `vellum:${server}/${project}`,
     });
-    return workspaceFacade(rpc) as unknown as VellumWorkspace;
+    // The worker holds the branch's local copy until it ends, so the engine ends it once no document uses it.
+    return Object.assign(workspaceFacade(rpc), { close: () => worker.terminate() }) as unknown as VellumWorkspace;
   }
 }

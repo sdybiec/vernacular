@@ -254,9 +254,10 @@ svg:focus:not(:focus-visible) { outline: none; }
     if (model === null) {
       return null;
     }
-    if (this.#positionsFor !== model.uri) {
-      this.#positions = DiagramPositions.of(model.uri);
-      this.#positionsFor = model.uri;
+    const kept = `${model.uri}@${model.branch ?? ""}`;
+    if (this.#positionsFor !== kept) {
+      this.#positions = DiagramPositions.of(model.uri, undefined, model.branch);
+      this.#positionsFor = kept;
     }
     return this.#positions;
   }

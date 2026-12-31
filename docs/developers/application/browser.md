@@ -28,7 +28,8 @@ builds compares what the Java and TypeScript cores show for one library, so they
 Offline work on a Vellum server is in the browser too: Checkout, Commit, Update, Sync, out of date and
 conflicts, through Bindery's browser Vellum engine and `VellumServers`. So is a shared document's history:
 a History tab lists its commits, a past version opens in a read-only tab, and Compare with Now lists
-what has changed since.
+what has changed since. File > Switch Branch…, New Branch… and Merge Branch… work on its branches as
+[on the desktop](offline.md#branches).
 
 Table cells are edited in place: Enter, F2 or a double click edits a cell with the form's value
 editor, Enter or Tab commits it as one undoable change, and Escape cancels. A cell that can't be

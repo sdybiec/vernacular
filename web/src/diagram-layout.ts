@@ -181,9 +181,21 @@ export class DiagramPositions {
     this.#read();
   }
 
-  /** The positions of a document's diagrams, in local storage when the page has it. */
-  static of(documentUri: string, storage: TextStorage | null = localStorageOrNull()): DiagramPositions {
-    return new DiagramPositions(positionsKey(documentUri), storage);
+  /**
+   * The positions of a document's diagrams, in local storage when the page has it.
+   * @param branch the branch the document is on, which has positions of its own, beginning with those the document had
+   *     before it had branches; null if it has none
+   */
+  static of(documentUri: string, storage: TextStorage | null = localStorageOrNull(), branch: string | null = null): DiagramPositions {
+    const before = new DiagramPositions(positionsKey(documentUri), storage);
+    if (branch === null) {
+      return before;
+    }
+    const positions = new DiagramPositions(`${positionsKey(documentUri)}@${branch}`, storage);
+    if (positions.#positions.size === 0) {
+      before.#positions.forEach((point, key) => positions.#positions.set(key, point));
+    }
+    return positions;
   }
 
   get(diagram: DiagramDefinition, root: EObject, object: EObject): Point | null {
@@ -258,7 +270,8 @@ export class DiagramPositions {
   }
 }
 
-function localStorageOrNull(): TextStorage | null {
+/** The page's local storage, or null where there is none or it is blocked. @internal */
+export function localStorageOrNull(): TextStorage | null {
   try {
     return typeof localStorage === "undefined" ? null : localStorage;
   } catch {

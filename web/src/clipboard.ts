@@ -377,6 +377,18 @@ export class Clipboard {
     this.#leftOut = other.#leftOut;
   }
 
+  /**
+   * Keeps the copies without the objects of the model they were copied in, which they may refer to, as when they are
+   * pasted into another document: the model is about to be replaced by another.
+   */
+  leaveModel(packages: () => Iterable<EPackage>): void {
+    const text = this.#text;
+    this.clear();
+    if (text !== null) {
+      this.receive(text, packages);
+    }
+  }
+
   clear(): void {
     this.#objects = [];
     this.#text = null;

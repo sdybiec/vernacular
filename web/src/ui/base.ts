@@ -107,7 +107,15 @@ export abstract class VernacularElement extends HTMLElement {
     this.#document = document;
     this.#selection = [];
     if (document !== null) {
-      this.#stop = document.onChange((change) => this.changed(change));
+      this.#stop = document.onChange((change) => {
+        if (change === "root") {
+          // Its objects are others now: show it as a document just given.
+          this.model = null;
+          this.model = document;
+        } else {
+          this.changed(change);
+        }
+      });
     }
     this.render();
   }
