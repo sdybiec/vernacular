@@ -20,7 +20,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 
@@ -37,6 +36,7 @@ import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 
 import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 
 /**
@@ -57,6 +57,11 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath;
  * A feature with several rules can give one its own severity or message, as in
  * {@code pattern.message} or {@code min.severity}. {@code min} and {@code max}
  * are one rule, under either key.
+ * <p>
+ * A message can be a key, such as {@code %isbn.pattern}, whose text is in the
+ * properties files beside the model's Vernacular model file; see
+ * {@link ModelTexts}. A key with no text is reported when the model file is
+ * loaded.
  * <p>
  * On a class, each key without a dot names a rule, and its value is the
  * {@linkplain Condition condition} that each object must meet, such as
@@ -99,7 +104,7 @@ public final class ModelRules {
 	 *                  {@link Kind#CONDITION} the one its problem is shown on, or
 	 *                  {@code null}
 	 * @param severity  a {@link Diagnostic} severity
-	 * @param message   the message pattern, or {@code null} for the default
+	 * @param message   the message pattern or its {@code %key}, or {@code null} for the default
 	 * @param pattern   for {@link Kind#PATTERN}
 	 * @param min       for {@link Kind#RANGE}, or {@code null}
 	 * @param max       for {@link Kind#RANGE}, or {@code null}
@@ -170,7 +175,6 @@ public final class ModelRules {
 	private static final Set<String> FEATURE_RULES = Set.of("notBlank", "pattern", "min", "max", "uniqueBy");
 	private static final List<String> CLASS_SETTINGS = List.of("message", "severity", "feature");
 	private static final Pattern RULE_NAME = Pattern.compile("[\\p{L}_][\\p{L}\\p{N}_]*");
-	private static final Pattern MESSAGE_ARGUMENT = Pattern.compile("\\{\\s*\\d+\\s*[,}]");
 	private static final Map<String, Integer> SEVERITIES = Map.of("error", Diagnostic.ERROR, "warning",
 			Diagnostic.WARNING, "info", Diagnostic.INFO);
 	private static final Set<Class<?>> NUMBER_TYPES = Set.of(byte.class, short.class, int.class, long.class,
@@ -344,34 +348,12 @@ public final class ModelRules {
 		String message(String... rule) {
 			String key = keyOf("message", rule);
 			String text = trimmed(key) == null ? null : get(key);
-			if (text != null && !isMessage(text)) {
+			if (text != null && !ModelTexts.isMessage(text)) {
 				throw new Mistake(": " + key + " '" + text
 						+ "' has a '{' that no number follows; its arguments are {0} and so on.");
 			}
 			return text;
 		}
-	}
-
-	/** Whether each brace that opens outside quotes starts a numbered argument, and ends. */
-	private static boolean isMessage(String text) {
-		for (int i = 0; i < text.length(); i++) {
-			char c = text.charAt(i);
-			if (c == '\'') {
-				int end = text.indexOf('\'', i + 1);
-				if (end < 0) {
-					return true;
-				}
-				i = end;
-			} else if (c == '{') {
-				Matcher argument = MESSAGE_ARGUMENT.matcher(text).region(i, text.length());
-				int end = text.indexOf('}', i);
-				if (!argument.lookingAt() || end < 0) {
-					return false;
-				}
-				i = end;
-			}
-		}
-		return true;
 	}
 
 	private static void readClass(EClass eClass, Details details, List<Declared> rules) {

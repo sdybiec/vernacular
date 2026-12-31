@@ -21,6 +21,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import org.eclipse.emf.common.util.URI;
+import org.eclipse.emf.ecore.EAnnotation;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EClassifier;
 import org.eclipse.emf.ecore.EEnum;
@@ -52,6 +53,7 @@ import com.humanfactor.emf.vernacular.edit.tree.TreeFilter;
 import com.humanfactor.emf.vernacular.edit.tree.TreeOrder;
 import com.humanfactor.emf.vernacular.edit.value.ValueEditors;
 import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.expression.path.ModelPackages;
 import com.humanfactor.emf.vernacular.expression.path.ModelPath;
 import com.humanfactor.emf.vernacular.expression.path.ModelVersions;
@@ -95,6 +97,9 @@ import com.humanfactor.emf.vernacular.model.WizardPage;
 final class FileChecker {
 
 
+	/** Where a model declares its validation rules, as the validation bundle reads them. */
+	private static final String VALIDATION_SOURCE = "http://www.humanfactor.com/vernacular/validation";
+
 	private final EPackage ePackage;
 	private final String packageBase;
 	private final String packageVersion;
@@ -105,6 +110,9 @@ final class FileChecker {
 	private URI file;
 	private Translations translations;
 	private URIConverter converter;
+	private final List<Translations> allTranslations = new ArrayList<>();
+	/** The last model that was read from a file, until the model's own keys are checked. */
+	private VernacularModel last;
 	private EObject at;
 	private EStructuralFeature atFeature;
 
@@ -120,6 +128,12 @@ final class FileChecker {
 				? model.eResource().getResourceSet().getURIConverter()
 				: URIConverter.INSTANCE;
 		translations = Translations.beside(file, converter, Locale.getDefault());
+		if (file != null) {
+			last = model;
+		}
+		if (translations.found()) {
+			allTranslations.add(0, translations); // a later file wins
+		}
 		if (!packageBase.equals(model.getPackageURI())) {
 			error(model, Literals.VERNACULAR_MODEL__PACKAGE_URI, "describes package " + quote(model.getPackageURI()) + ", not " + quote(packageBase));
 			return;
@@ -284,6 +298,51 @@ final class FileChecker {
 			error(about, feature, what + ": " + translations.fileName() + " has no key " + quote(key));
 		}
 		return translated;
+	}
+
+	/**
+	 * Warns of each message of the package's validation rules that is a key with no
+	 * usable text beside any of the files. It is no error, since the mistake may be
+	 * in the package, and a rule without a text uses its default.
+	 */
+	private void checkMessages() {
+		if (last == null) {
+			return;
+		}
+		VernacularModel model = last;
+		last = null;
+		for (EClass eClass : classes(ePackage)) {
+			checkMessages(model, eClass, eClass.getName());
+			for (EStructuralFeature feature : eClass.getEStructuralFeatures()) {
+				checkMessages(model, feature, eClass.getName() + "." + feature.getName());
+			}
+		}
+	}
+
+	private void checkMessages(VernacularModel model, ENamedElement element, String where) {
+		EAnnotation annotation = element.getEAnnotation(VALIDATION_SOURCE);
+		if (annotation == null) {
+			return;
+		}
+		for (Map.Entry<String, String> detail : annotation.getDetails()) {
+			String name = detail.getKey();
+			if (!("message".equals(name) || name != null && name.endsWith(".message"))
+					|| !ModelTexts.isKey(detail.getValue())) {
+				continue;
+			}
+			String what = where + ("message".equals(name) ? "" : "." + name.substring(0, name.lastIndexOf('.')))
+					+ "'s message";
+			String key = ModelTexts.keyOf(detail.getValue());
+			String text = Translations.get(allTranslations, key);
+			if (allTranslations.isEmpty()) {
+				warning(model, null, what + " uses %" + key + ", but there is no " + translations.fileName() + " beside the file");
+			} else if (text == null) {
+				warning(model, null, what + ": " + translations.fileName() + " has no key " + quote(key));
+			} else if (!ModelTexts.isMessage(text)) {
+				warning(model, null, what + ": %" + key + " " + quote(text)
+						+ " has a '{' that no number follows; its arguments are {0} and so on");
+			}
+		}
 	}
 
 	static List<EEnum> enums(EPackage ePackage) {
@@ -915,6 +974,7 @@ final class FileChecker {
 
 	/** Everything wrong, the errors first. */
 	List<FileProblem> problems() {
+		checkMessages();
 		List<FileProblem> all = new ArrayList<>(problems);
 		all.addAll(warnings);
 		return all;
@@ -930,6 +990,7 @@ final class FileChecker {
 	/** What is right, with everything found wrong listed. */
 	FileSettings validResult() {
 		result = new FileSettings(ePackage, problems());
+		result.translations.addAll(allTranslations);
 		settings.forEach(Runnable::run);
 		return result;
 	}

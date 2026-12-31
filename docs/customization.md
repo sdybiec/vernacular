@@ -3152,7 +3152,7 @@ stay in English. So do logs and the messages of mistakes in a program. Eclipse's
   something has a form for one and a form for several. A text doesn't add an article or a small letter to a model's name, which other
   languages can't do by rule: a diagram's tool says "Line from Book: Author", not "Connects a Book to its author". Languages with more forms than two aren't covered yet.
 - **A missing text** falls back to English.
-- **Rule messages.** A message in the Ecore model may be a key too, `%isbn.pattern`, found in the properties files beside the model. Bindery's messages stay
+- **Rule messages.** A message in the Ecore model may be a key too, `%isbn.pattern`, found in the properties files beside the Vernacular model file, as the names are. A key with no text is a warning, not a mistake that stops the file from loading, since it may be the model that is wrong. Bindery's messages stay
   in English, with their codes, until Bindery translates them.
 - **Dates, numbers and sorting** follow the user's language already.
 

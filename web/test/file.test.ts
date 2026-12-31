@@ -7,7 +7,7 @@
 // SPDX-License-Identifier: EPL-2.0
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
+import { create, EReference, type EObject, type EStructuralFeature } from "@emf-sapwood/core";
 import {
   FileSettings,
   loadVernacularFiles,
@@ -26,7 +26,8 @@ import { Presentation } from "../src/presentation.ts";
 import { ObjectAction } from "../src/actions.ts";
 import { paletteOf } from "../src/diagram-editing.ts";
 import { eClass, LIBRARIAN_FILE, librarianText, libraryPackage } from "./fixtures.ts";
-import { ProblemTracker, RuleRegistry, Validator } from "../src/validation.ts";
+import { registerModelTexts } from "../src/model-texts.ts";
+import { ModelRules, ProblemTracker, RuleRegistry, Validator } from "../src/validation.ts";
 
 function librarian(contents = librarianText("model/library.vernacular")): VernacularFileSource {
   return { uri: LIBRARIAN_FILE, contents, translations: [librarianText("model/library.properties")] };
@@ -196,12 +197,40 @@ test("translations are found most specific locale first", async () => {
   assert.deepEqual(found, ["https://example.com/app/library_de.properties", "https://example.com/app/library.properties"]);
 });
 
+test("a rule's message can be a key, translated beside the file", async () => {
+  const ePackage = await libraryPackage();
+  const rules = ModelRules.registry(ePackage);
+  const book = create(eClass(ePackage, "Book"));
+  book.eSet("title", "Emma");
+  book.eSet("isbn", "123");
+  const messages = async () => (await new Validator({ rules, structural: false }).validate(book)).map((each) => each.message).sort();
+  const load = async (...translations: string[]) =>
+    (await loadVernacularFiles(ePackage, { uri: LIBRARIAN_FILE, contents: file(""), translations })).warnings.map((each) => each.message);
+  try {
+    assert.deepEqual(await load("isbn.pattern = {0} braucht 13 Ziffern, nicht ''{1}''.", librarianText("model/library.properties")), []);
+    assert.deepEqual(await messages(), ["Choose who wrote Book Emma, or file it under another category.", "Isbn braucht 13 Ziffern, nicht '123'."],
+      "read when the rule runs, though the rules were made first");
+    assert.deepEqual(await load("fictionHasAuthor = Who wrote {it}?\nbooks.unique = Twice."), [
+      "Book.fictionHasAuthor's message: %fictionHasAuthor 'Who wrote {it}?' has a '{' that no number follows; its arguments are {0} and so on",
+      "Book.isbn's message: library.properties has no key 'isbn.pattern'",
+    ]);
+    assert.deepEqual(await messages(), ["%fictionHasAuthor", "Isbn '123' is not in the expected format."], "the defaults");
+    assert.deepEqual((await load())[0], "Library.books's message uses %books.unique, but there is no library.properties beside the file");
+    registerModelTexts(ePackage, (key) => key === "isbn.pattern" ? "13 digits." : undefined);
+    assert.equal((await messages())[1], "13 digits.");
+  } finally {
+    FileSettings.unregister(ePackage);
+    registerModelTexts(ePackage, null);
+  }
+});
+
 test("what is right in a file applies beside its mistakes, and open readers follow", async () => {
   const ePackage = await libraryPackage();
   const book = eClass(ePackage, "Book");
   const heard: unknown[] = [];
   const stop = onVernacularFilesChange((each) => heard.push(each));
-  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE }];
+  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE,
+    translations: [librarianText("model/library.properties")] }];
   try {
     const presentation = Presentation.fromAnnotations();
     registerVernacularFiles(ePackage, await read(`<language name="Book" label="{title}" tooltip="{isbn}"/>`));
@@ -255,7 +284,8 @@ test("each mistake names its setting, and an open file's are its document's prob
   <tables name="Book"><columns xsi:type="vernacular:FeatureColumn" feature="pagez"/></tables>
   <diagrams name="Library"><diagrams name="Map"><nodes path="books"><styles condition="pages >"/></nodes></diagrams></diagrams>`),
   });
-  const rules = new RuleRegistry().addModelCheck(vernacularFileCheck(() => ({ ePackage, uri: LIBRARIAN_FILE })));
+  const rules = new RuleRegistry().addModelCheck(vernacularFileCheck(() => ({ ePackage, uri: LIBRARIAN_FILE,
+    translations: [librarianText("model/library.properties")] })));
   const tracker = new ProblemTracker(new Validator({ rules, structural: false }));
   await tracker.validate(model);
   const about = () => tracker.problems.map((each) => `${each.object.eClass().name}.${each.feature?.name}`);
@@ -344,7 +374,8 @@ test("groups have label templates and decorators, and mistakes in them are repor
 test("naming a feature under privacy makes it private", async () => {
   const ePackage = await libraryPackage();
   const pages = eClass(ePackage, "Book").getEStructuralFeature("pages")!;
-  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE }];
+  const read = async (body: string) => [{ model: await readVernacularFile({ uri: LIBRARIAN_FILE, contents: file(body) }), uri: LIBRARIAN_FILE,
+    translations: [librarianText("model/library.properties")] }];
   try {
     registerVernacularFiles(ePackage, await read(`<privacy name="Book"><features name="pages"/></privacy>`));
     assert.equal(Presentation.fromAnnotations().isPrivate(pages), true);

@@ -13,7 +13,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.eclipse.emf.common.util.Diagnostic;
@@ -33,6 +35,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.expression.dependency.ChangeBatches;
 import com.humanfactor.emf.vernacular.validation.ClassValidator;
 import com.humanfactor.emf.vernacular.validation.ModelRules;
@@ -107,6 +110,29 @@ class ConditionRulesTest {
 
 		emma.eSet(feature(book, "isbn"), "9780141439587");
 		assertEquals(Diagnostic.OK, validator.validate(emma).getSeverity());
+	}
+
+	@Test
+	void aMessageCanBeAKey() {
+		annotate(book, "authorKnown", "author", "authorKnown.message", "%author.known");
+		annotate(feature(book, "isbn"), "pattern", "\\d+", "message", "%isbn.digits");
+		VernacularValidator validator = new VernacularValidator(ModelRules.registry(ePackage));
+		validator.setStructuralChecks(false);
+		EObject emma = create(book, "title", "Emma", "isbn", "x");
+		assertEquals(List.of("%author.known", "Isbn 'x' is not in the expected format."), messages(validator, emma),
+				"without texts, the default, or the key where there is none");
+		Map<String, String> texts = new HashMap<>(Map.of("author.known", "Wer schrieb {0}?", "isbn.digits", "Nur Ziffern: ''{1}''."));
+		ModelTexts.register(ePackage, texts::get);
+		assertEquals(List.of("Nur Ziffern: 'x'.", "Wer schrieb Book?"), messages(validator, emma), "read when the rule runs");
+		texts.put("isbn.digits", "Only {digits}.");
+		assertEquals(List.of("Isbn 'x' is not in the expected format.", "Wer schrieb Book?"), messages(validator, emma),
+				"a text that is no message");
+		ModelTexts.register(ePackage, null);
+		assertEquals("%author.known", messages(validator, emma).get(0));
+	}
+
+	private static List<String> messages(VernacularValidator validator, EObject object) {
+		return RuleDiagnostic.collect(validator.validate(object)).stream().map(RuleDiagnostic::getMessage).sorted().toList();
 	}
 
 	@Test

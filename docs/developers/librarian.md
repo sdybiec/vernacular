@@ -11,7 +11,7 @@ reflective item providers, and four small classes. Its file and annotations set 
 - books partitioned by first letter;
 - [icons drawn from designs](presentation/icons.md#an-example-librarians-icons), in a palette of its own;
 - the table's columns and the New Book wizard;
-- names translated from `model/library.properties`, such as "ISBN" for `isbn`;
+- names and rule messages translated from `model/library.properties`, such as "ISBN" for `isbn`;
 - the rule that a writer can't be deleted while a book names them;
 - validation rules: titles and names are required, ISBNs should be 13 digits, no two books share a title, and
   fiction should have an author, which is a [condition on the book](validation.md#rules-in-the-model). A Problems

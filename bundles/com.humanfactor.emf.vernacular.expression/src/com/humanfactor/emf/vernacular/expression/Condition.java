@@ -56,16 +56,18 @@ import com.humanfactor.emf.vernacular.expression.path.ModelPath.Step;
  */
 public final class Condition implements Predicate<EObject> {
 
+	private final EClass eClass;
 	private final String source;
 	private final Predicate<EObject> test;
 	private final List<ModelPath> paths;
 	private final Set<String> preferences;
 
-	private Condition(String source, Predicate<EObject> test, List<ModelPath> paths) {
-		this(source, test, paths, Set.of());
+	private Condition(EClass eClass, String source, Predicate<EObject> test, List<ModelPath> paths) {
+		this(eClass, source, test, paths, Set.of());
 	}
 
-	private Condition(String source, Predicate<EObject> test, List<ModelPath> paths, Set<String> preferences) {
+	private Condition(EClass eClass, String source, Predicate<EObject> test, List<ModelPath> paths, Set<String> preferences) {
+		this.eClass = eClass;
 		this.source = source;
 		this.test = test;
 		this.paths = List.copyOf(paths);
@@ -102,7 +104,7 @@ public final class Condition implements Predicate<EObject> {
 				}
 			}
 			if (source.startsWith("$") || source.startsWith("not $") || source.startsWith("no $")) {
-				return preference(source, preferences);
+				return preference(eClass, source, preferences);
 			}
 			if (source.startsWith("any ")) {
 				int colon = source.indexOf(':');
@@ -122,7 +124,7 @@ public final class Condition implements Predicate<EObject> {
 					steps.addAll(innerPath.steps());
 					paths.add(new ModelPath(steps));
 				}
-				return new Condition(source, object -> {
+				return new Condition(eClass, source, object -> {
 					for (Object value : path.reach(object)) {
 						if (value instanceof EObject reached && inner.test(reached)) {
 							return true;
@@ -134,13 +136,13 @@ public final class Condition implements Predicate<EObject> {
 			int equals = source.indexOf('=');
 			if (equals < 0 && (source.startsWith("no ") || source.startsWith("not "))) {
 				ModelPath path = ModelPath.parse(eClass, source.substring(source.indexOf(' ') + 1).strip());
-				return new Condition(source, object -> !holds(path.reach(object)), List.of(path));
+				return new Condition(eClass, source, object -> !holds(path.reach(object)), List.of(path));
 			}
 			if (equals >= 0) {
 				boolean negated = source.startsWith("not ");
 				ModelPath path = ModelPath.parse(eClass, source.substring(negated ? 4 : 0, equals).strip());
 				Object expected = expected(path, source.substring(equals + 1).strip());
-				return new Condition(source, object -> {
+				return new Condition(eClass, source, object -> {
 					for (Object value : path.reach(object)) {
 						if (matches(value, expected)) {
 							return !negated;
@@ -153,7 +155,7 @@ public final class Condition implements Predicate<EObject> {
 				throw new IllegalArgumentException("the condition is empty");
 			}
 			ModelPath path = ModelPath.parse(eClass, source);
-			return new Condition(source, object -> holds(path.reach(object)), List.of(path));
+			return new Condition(eClass, source, object -> holds(path.reach(object)), List.of(path));
 		} catch (IllegalArgumentException e) {
 			if (e.getMessage() != null && e.getMessage().startsWith("Condition '")) {
 				throw e;
@@ -186,11 +188,11 @@ public final class Condition implements Predicate<EObject> {
 		}
 		Predicate<EObject> test = all ? object -> conditions.stream().allMatch(c -> c.test(object))
 				: object -> conditions.stream().anyMatch(c -> c.test(object));
-		return new Condition(source, test, paths, preferences);
+		return new Condition(eClass, source, test, paths, preferences);
 	}
 
 	/** {@code $name} or {@code $name = value}, or either with {@code not} before it. */
-	private static Condition preference(String source, Function<String, Object> preferences) {
+	private static Condition preference(EClass eClass, String source, Function<String, Object> preferences) {
 		if (preferences == null) {
 			throw new IllegalArgumentException("preferences can't be read here");
 		}
@@ -206,10 +208,10 @@ public final class Condition implements Predicate<EObject> {
 				throw new IllegalArgumentException("a comparison needs 'not' before it, rather than 'no'");
 			}
 			String expected = term.substring(equals + 1).strip();
-			return new Condition(source,
+			return new Condition(eClass, source,
 					object -> expected.equals(text(preferences.apply(name))) != negated, List.of(), Set.of(name));
 		}
-		return new Condition(source, object -> isSet(preferences.apply(name)) != negated, List.of(),
+		return new Condition(eClass, source, object -> isSet(preferences.apply(name)) != negated, List.of(),
 				Set.of(name));
 	}
 
@@ -286,6 +288,11 @@ public final class Condition implements Predicate<EObject> {
 	/** The paths the condition reads, each starting at its class. */
 	public List<ModelPath> getPaths() {
 		return paths;
+	}
+
+	/** The class of the objects the condition is on. */
+	public EClass getEClass() {
+		return eClass;
 	}
 
 	public String getSource() {

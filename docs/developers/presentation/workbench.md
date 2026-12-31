@@ -235,6 +235,7 @@ No code of the application runs, so a value that code computes is made up here. 
   [key policy](#key-policies). **Delete** removes a rule or a policy.
 - The form shows the rule's settings. Conditions, attributes and features are completed as you type, and **...** beside a condition
   tries it on made-up objects. A rule with a mistake is marked, here and beside the setting in the form.
+- A message can be a [key](../validation.md#messages-in-several-languages), such as `%isbn.pattern`, translated beside the model file.
 - A class's form lists the rules it inherits.
 - What an annotation says that isn't a rule, such as a misspelled key, is shown as **not a rule**, and stays until you delete it.
 

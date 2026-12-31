@@ -21,13 +21,17 @@ import java.util.regex.Pattern;
 
 import org.eclipse.emf.common.util.Diagnostic;
 import org.eclipse.emf.ecore.EAttribute;
+import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EModelElement;
 import org.eclipse.emf.ecore.EObject;
+import org.eclipse.emf.ecore.EPackage;
 import org.eclipse.emf.ecore.EReference;
 import org.eclipse.emf.ecore.EStructuralFeature;
 import org.eclipse.emf.ecore.util.EcoreUtil;
 import org.eclipse.osgi.util.NLS;
 
 import com.humanfactor.emf.vernacular.expression.Condition;
+import com.humanfactor.emf.vernacular.expression.ModelTexts;
 import com.humanfactor.emf.vernacular.expression.path.KnownValues;
 import com.humanfactor.emf.vernacular.validation.fix.Fix;
 import com.humanfactor.emf.vernacular.validation.messages.Messages;
@@ -41,8 +45,10 @@ import com.humanfactor.emf.vernacular.validation.messages.Messages;
  * add what models commonly need on top: non-blank text, patterns and ranges not
  * declared in the metamodel, and unique keys among siblings.
  * <p>
- * Messages are {@link MessageFormat} patterns. In each, {@code {0}} is the
- * feature's label, unless its method says otherwise; the other arguments are listed per method.
+ * Messages are {@link MessageFormat} patterns, or keys such as
+ * {@code %isbn.pattern}, translated by {@link ModelTexts}. In each pattern,
+ * {@code {0}} is the feature's label, unless its method says otherwise; the
+ * other arguments are listed per method.
  */
 public final class Rules {
 
@@ -56,12 +62,12 @@ public final class Rules {
 	public static <T extends EObject> Rule<T> notBlank(String id, EAttribute attribute, int severity,
 			String message) {
 		requireSingle(attribute);
-		String pattern = message != null ? message : Messages.Rules_notBlank;
 		return Rule.of(id, "Completeness", "Requires " + attribute.getName() + " to have a value.",
 				(object, reporter) -> {
 					Object value = KnownValues.get(object, attribute);
 					if (value == null || value.toString().isBlank()) {
-						reporter.report(severity, format(pattern, reporter.label(attribute)), attribute);
+						reporter.report(severity, format(attribute, message, Messages.Rules_notBlank,
+								reporter.label(attribute)), attribute);
 					}
 				});
 	}
@@ -74,12 +80,12 @@ public final class Rules {
 	public static <T extends EObject> Rule<T> matches(String id, EAttribute attribute, Pattern regex,
 			int severity, String message) {
 		Objects.requireNonNull(regex, "regex");
-		String pattern = message != null ? message : Messages.Rules_pattern;
 		return Rule.of(id, "Format", "Requires " + attribute.getName() + " to match " + regex.pattern() + ".",
 				(object, reporter) -> {
 					for (Object value : values(object, attribute)) {
 						if (value != null && !regex.matcher(value.toString()).matches()) {
-							reporter.report(severity, format(pattern, reporter.label(attribute), value), attribute);
+							reporter.report(severity, format(attribute, message, Messages.Rules_pattern, reporter.label(attribute), value),
+									attribute);
 						}
 					}
 				});
@@ -122,7 +128,6 @@ public final class Rules {
 		if (low != null && high != null && low.compareTo(high) > 0) {
 			throw new IllegalArgumentException("min " + min + " is greater than max " + max);
 		}
-		String pattern = message != null ? message : defaultRangeMessage(low, high);
 		return Rule.of(id, "Range", "Requires " + attribute.getName() + " to be within range.",
 				(object, reporter) -> {
 					for (Object value : values(object, attribute)) {
@@ -132,7 +137,8 @@ public final class Rules {
 									|| (high != null && decimal.compareTo(high) > 0)) {
 								BigDecimal bound = low != null && decimal.compareTo(low) < 0 ? low : high;
 								reporter.report(severity,
-										format(pattern, reporter.label(attribute), value, min, max), attribute,
+										format(attribute, message, defaultRangeMessage(low, high), reporter.label(attribute),
+												value, min, max), attribute,
 										rangeFixes(object, attribute, bound, reporter));
 							}
 						}
@@ -153,7 +159,6 @@ public final class Rules {
 			throw new IllegalArgumentException(reference.getName() + " is not a many-valued reference");
 		}
 		Objects.requireNonNull(key, "key");
-		String pattern = message != null ? message : Messages.Rules_unique;
 		return Rule.of(id, "Uniqueness", "Requires " + reference.getName() + " to have unique keys.",
 				(object, reporter) -> {
 					Map<Object, Integer> counts = new LinkedHashMap<>();
@@ -167,7 +172,8 @@ public final class Rules {
 					}
 					counts.forEach((k, count) -> {
 						if (count > 1) {
-							reporter.report(severity, format(pattern, reporter.label(reference), k, count), reference);
+							reporter.report(severity, format(reference, message, Messages.Rules_unique,
+									reporter.label(reference), k, count), reference);
 						}
 					});
 				});
@@ -237,7 +243,8 @@ public final class Rules {
 		Objects.requireNonNull(message, "message");
 		return Rule.<T>of(id, "Consistency", "Requires " + condition.getSource() + ".", (object, reporter) -> {
 			if (!condition.test(object)) {
-				reporter.report(severity, format(message, reporter.getLabels().objectLabel(object)), feature);
+				reporter.report(severity, format(condition.getEClass(), message, message,
+						reporter.getLabels().objectLabel(object)), feature);
 			}
 		}).reading(condition.getPaths());
 	}
@@ -273,7 +280,17 @@ public final class Rules {
 		return value == null ? List.of() : List.of(value);
 	}
 
-	private static String format(String pattern, Object... arguments) {
-		return new MessageFormat(pattern).format(arguments);
+	/**
+	 * A rule's own message, or the default if it has none. A key is looked up only
+	 * now, since the model's translations may be loaded after its rules are made; if
+	 * it has no text, or one that is no message, the default is used.
+	 *
+	 * @param on what in the model declares the message
+	 */
+	private static String format(EModelElement on, String message, String defaultMessage, Object... arguments) {
+		EPackage ePackage = (on instanceof EClass eClass ? eClass : ((EStructuralFeature) on).getEContainingClass())
+				.getEPackage();
+		String text = message == null ? null : ModelTexts.get(ePackage, message);
+		return new MessageFormat(text != null && ModelTexts.isMessage(text) ? text : defaultMessage).format(arguments);
 	}
 }

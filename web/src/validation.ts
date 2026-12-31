@@ -36,6 +36,7 @@ import { items } from "./annotations.ts";
 import { Condition } from "./condition.ts";
 import { Fix } from "./fixes.ts";
 import { KeyProblems, replacesStructuralCheck } from "./keys.ts";
+import { isMessage, modelText } from "./model-texts.ts";
 import { isEObject } from "./path.ts";
 import { humanize } from "./preferences.ts";
 import { Presentation } from "./presentation.ts";
@@ -146,8 +147,16 @@ export function formatMessage(pattern: string, ...args: unknown[]): string {
   return out;
 }
 
+/** A rule's own message, or null if it has none, or it is a key with no usable text. Read only when it is shown, since the model's translations may be loaded after its rules are made. */
+function ownMessage(on: EClass | EStructuralFeature, message: string | null): string | null {
+  const eClass = on instanceof EClass ? on : on.eContainingClass;
+  const text = message === null ? null : modelText(eClass?.ePackage ?? null, message);
+  return text !== null && isMessage(text) ? text : null;
+}
+
 /** A rule's own message, if it has one, else the catalog's, which is read only now, since the language may have changed. */
-function ruleMessage(own: string | null, key: TextKey, ...args: unknown[]): string {
+function ruleMessage(on: EStructuralFeature, message: string | null, key: TextKey, ...args: unknown[]): string {
+  const own = ownMessage(on, message);
   return own !== null ? formatMessage(own, ...args) : msg(key, ...args.map((arg) => arg === null ? "" : formatArgument(arg)));
 }
 
@@ -195,7 +204,7 @@ export const Rules = {
     return Rule.of(id, "Completeness", `Requires ${attribute.name} to have a value.`, (object, reporter) => {
       const value = knownValue(object, attribute);
       if (value === null || value === undefined || String(value).trim() === "") {
-        reporter.report(severity, ruleMessage(message, "rules.notBlank", reporter.label(attribute)), attribute);
+        reporter.report(severity, ruleMessage(attribute, message, "rules.notBlank", reporter.label(attribute)), attribute);
       }
     });
   },
@@ -207,7 +216,7 @@ export const Rules = {
     return Rule.of(id, "Format", `Requires ${attribute.name} to match ${source}.`, (object, reporter) => {
       for (const value of values(object, attribute)) {
         if (!whole.test(String(value))) {
-          reporter.report(severity, ruleMessage(message, "rules.pattern", reporter.label(attribute), value), attribute);
+          reporter.report(severity, ruleMessage(attribute, message, "rules.pattern", reporter.label(attribute), value), attribute);
         }
       }
     });
@@ -230,7 +239,7 @@ export const Rules = {
         }
         const bound = min !== null && number < min ? min : max !== null && number > max ? max : null;
         if (bound !== null) {
-          reporter.report(severity, ruleMessage(message, text, reporter.label(attribute), value, min, max), attribute,
+          reporter.report(severity, ruleMessage(attribute, message, text, reporter.label(attribute), value, min, max), attribute,
             rangeFixes(object, attribute, bound, reporter));
         }
       }
@@ -257,7 +266,7 @@ export const Rules = {
       }
       counts.forEach((count, k) => {
         if (count > 1) {
-          reporter.report(severity, ruleMessage(message, "rules.unique", reporter.label(reference), k, count), reference);
+          reporter.report(severity, ruleMessage(reference, message, "rules.unique", reporter.label(reference), k, count), reference);
         }
       });
     });
@@ -271,7 +280,7 @@ export const Rules = {
   holds(id: string, condition: Condition, feature: EStructuralFeature | null, severity: Severity, message: string): Rule {
     return Rule.of(id, "Consistency", `Requires ${condition.source}.`, (object, reporter) => {
       if (!condition.test(object)) {
-        reporter.report(severity, formatMessage(message, reporter.objectLabel(object)), feature);
+        reporter.report(severity, formatMessage(ownMessage(condition.eClass, message) ?? message, reporter.objectLabel(object)), feature);
       }
     });
   },
@@ -464,26 +473,6 @@ class Details {
     }
     return text;
   }
-}
-
-/** Whether each brace that opens outside quotes starts a numbered argument, and ends. */
-function isMessage(text: string): boolean {
-  for (let i = 0; i < text.length; i++) {
-    if (text[i] === "'") {
-      const end = text.indexOf("'", i + 1);
-      if (end < 0) {
-        return true;
-      }
-      i = end;
-    } else if (text[i] === "{") {
-      const end = text.indexOf("}", i);
-      if (end < 0 || !/^\{\s*\d+\s*[,}]/.test(text.slice(i))) {
-        return false;
-      }
-      i = end;
-    }
-  }
-  return true;
 }
 
 function readClass(eClass: EClass, details: Details, rules: Rule[]): void {

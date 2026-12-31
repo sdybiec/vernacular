@@ -115,7 +115,7 @@ class MadeUpLanguageTest {
 	void setUp() throws IOException {
 		texts.allow(names());
 		texts.allow(List.of("Librarian", "city.library", folder.toString(), "sam", "Ctrl", "Shift", "Alt",
-				// Librarian's rule, whose message is English in the model.
+				// Librarian's rule, whose message is in its own library.properties.
 				"library.Book.fictionHasAuthor", "Choose who wrote Beowulf, or file it under another category."));
 		document.setSaveConfirmer(warnings -> true);
 		document.createNew(URI.createFileURI(folder.resolve("city.library").toString()));
