@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -122,6 +123,7 @@ public class ModelDocument {
 	private final DeletionRules deletionRules;
 	private final List<DocumentListener> listeners = new CopyOnWriteArrayList<>();
 	private final Map<String, Object> options = new HashMap<>();
+	private final List<BiFunction<EDocument, ServerFeature, String>> missingReasons = new CopyOnWriteArrayList<>();
 	private final EDocumentCommandStack.SaveNeededListener saveNeededListener = (stack,
 			saveNeeded) -> fireDirtyIfChanged();
 	/** Makes each command executed, undone or redone one batch of changes. */
@@ -1257,6 +1259,72 @@ public class ModelDocument {
 		return branches != null && (branches.isKeptPerBranch() || !isDirty());
 	}
 
+	/** Why {@link #switchBranch} wouldn't move the open model, in a sentence for the user, or {@code null} if it would. */
+	public String whyCantSwitchBranch() {
+		String missing = whyMissing(ServerFeature.BRANCHES);
+		return missing != null || canSwitchBranch() ? missing
+				: NLS.bind(Messages.ModelDocument_commitFirst, getDisplayName());
+	}
+
+	/** Why {@link #mergeBranch} would refuse the open model, in a sentence for the user, or {@code null} if it wouldn't. */
+	public String whyCantMergeBranch() {
+		String missing = whyMissing(ServerFeature.BRANCHES);
+		return missing != null || !isReadOnly() ? missing
+				: NLS.bind(Messages.ModelDocument_readOnly, getDisplayName());
+	}
+
+	/**
+	 * Why the open model has no history or no branches, in a sentence for the
+	 * user: no model is open, it is a file, it isn't shared yet, or what
+	 * {@link #addMissingReason} or its {@link OfflineEngine#whyMissing offline
+	 * engine} says of its server.
+	 *
+	 * @return the reason, or {@code null} if the model has it
+	 */
+	public String whyMissing(ServerFeature feature) {
+		boolean history = feature == ServerFeature.HISTORY;
+		if (!isOpen()) {
+			return Messages.ModelDocument_noModelIsOpen;
+		}
+		if ((history ? getHistory() : getBranches()) != null) {
+			return null;
+		}
+		URI uri = edocument.getURI();
+		if (uri != null && (uri.isFile() || uri.isPlatform())) {
+			return NLS.bind(history ? Messages.ModelDocument_fileHistory : Messages.ModelDocument_fileBranches,
+					getDisplayName());
+		}
+		OfflineEngine offline = OfflineModels.engine(this);
+		if (offline != null && !offline.isShared(edocument)) {
+			return NLS.bind(history ? Messages.ModelDocument_notSharedHistory : Messages.ModelDocument_notSharedBranches,
+					getDisplayName());
+		}
+		for (BiFunction<EDocument, ServerFeature, String> reason : missingReasons) {
+			String said = reason.apply(edocument, feature);
+			if (said != null) {
+				return said;
+			}
+		}
+		String said = offline == null ? null : offline.whyMissing(edocument, feature);
+		return said != null ? said
+				: NLS.bind(history ? Messages.ModelDocument_noHistory : Messages.ModelDocument_noBranches,
+						getDisplayName());
+	}
+
+	/**
+	 * Adds what knows why a server's models have no history or no branches,
+	 * such as from the server's settings. It is asked of an open model that
+	 * lacks one, and returns {@code null} for models it doesn't know.
+	 */
+	public void addMissingReason(BiFunction<EDocument, ServerFeature, String> reason) {
+		missingReasons.add(Objects.requireNonNull(reason, "reason"));
+	}
+
+	/** Removes what {@link #addMissingReason} added. */
+	public void removeMissingReason(BiFunction<EDocument, ServerFeature, String> reason) {
+		missingReasons.remove(reason);
+	}
+
 	/**
 	 * Moves the open shared model to another branch: its objects show that
 	 * branch's model, and Undo starts afresh. Listeners hear
@@ -1276,11 +1344,10 @@ public class ModelDocument {
 	public Diagnostic switchBranch(String branch) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
-					: Messages.ModelDocument_noModelIsOpen);
+			return error(whyMissing(ServerFeature.BRANCHES));
 		}
 		if (!canSwitchBranch()) {
-			return error(NLS.bind(Messages.ModelDocument_commitFirst, getDisplayName()));
+			return error(whyCantSwitchBranch());
 		}
 		if (branch.equals(branches.getBranch())) {
 			return Diagnostic.OK_INSTANCE;
@@ -1345,8 +1412,7 @@ public class ModelDocument {
 	public Diagnostic createBranch(String name, EDocumentCommit from) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
-					: Messages.ModelDocument_noModelIsOpen);
+			return error(whyMissing(ServerFeature.BRANCHES));
 		}
 		if (name == null || name.isBlank() || name.contains("/")) {
 			return error(Messages.ModelDocument_aBranchNameCantBeEmpty);
@@ -1376,11 +1442,10 @@ public class ModelDocument {
 	public Diagnostic mergeBranch(String branch) {
 		EDocumentBranches branches = getBranches();
 		if (branches == null) {
-			return error(isOpen() ? NLS.bind(Messages.ModelDocument_noBranches, getDisplayName())
-					: Messages.ModelDocument_noModelIsOpen);
+			return error(whyMissing(ServerFeature.BRANCHES));
 		}
 		if (isReadOnly()) {
-			return error(NLS.bind(Messages.ModelDocument_readOnly, getDisplayName()));
+			return error(whyCantMergeBranch());
 		}
 		if (branch.equals(branches.getBranch())) {
 			return error(Messages.ModelDocument_aBranchCantBeMergedInto);
@@ -1447,8 +1512,7 @@ public class ModelDocument {
 		Objects.requireNonNull(commit, "commit");
 		EDocumentHistory history = present.getHistory();
 		if (history == null) {
-			return error(present.isOpen() ? NLS.bind(Messages.ModelDocument_noHistory, present.getDisplayName())
-					: Messages.ModelDocument_noModelIsOpen);
+			return error(present.whyMissing(ServerFeature.HISTORY));
 		}
 		EDocument opened;
 		try {

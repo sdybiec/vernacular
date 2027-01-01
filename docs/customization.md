@@ -3232,7 +3232,7 @@ The other steps take about as long as they did.
   Bindery's specification and guides say which models load as they are reached. In Vernacular, `SharedLoadingTest` allows 30 requests for opening 300 objects.
 - **Feature maps** (Bindery). New, Save As... and Save On... refuse such a model before anything is sent, with an error of its own that names the feature. The documentation shows what to use
   instead: one ordinary list of a common supertype, as `Work` is to books and recordings, which also keeps one order.
-- **What a repository offers.** Bindery tells an application whether a repository keeps history and branches, and whether it can be worked on offline. Vernacular shows the commands disabled, with
+- **What a repository offers** (built). Bindery tells an application whether a repository keeps history and branches, and whether it can be worked on offline. Vernacular shows the commands disabled, with
   the reason, instead of leaving them out, and **File > Repository Information** lists what the server offers and which setting each missing thing needs.
 - **A development server** (built). `com.humanfactor.emf.vernacular.cdo.server` starts a CDO server with one command, or from a launch in the IDE: an H2 database in a folder, with history, branches,
   IDs made on the client, commits one at a time, Bindery's check for duplicate keys, and queries, so that everything Vernacular offers works. It listens on the developer's machine only and asks for no

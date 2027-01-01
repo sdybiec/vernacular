@@ -81,6 +81,15 @@ public interface OfflineEngine {
 	}
 
 	/**
+	 * Why a local copy has no history or no branches, in a sentence for its
+	 * user, or {@code null} to say only that it hasn't. Only asked when it
+	 * hasn't, and is on the server.
+	 */
+	default String whyMissing(EDocument document, ServerFeature feature) {
+		return null;
+	}
+
+	/**
 	 * The options that open one of the engine's models as a local copy,
 	 * checking it out first if there is none: added to the document's options
 	 * for {@link OfflineModels#checkout}.

@@ -31,6 +31,7 @@ import com.humanfactor.emf.vernacular.app.DocumentListener;
 import com.humanfactor.emf.vernacular.app.Exporter;
 import com.humanfactor.emf.vernacular.app.Importer;
 import com.humanfactor.emf.vernacular.app.ModelDocument;
+import com.humanfactor.emf.vernacular.app.ServerFeature;
 import com.humanfactor.emf.vernacular.app.ui.Interaction.Answer;
 import com.humanfactor.emf.vernacular.app.ui.messages.Messages;
 import com.humanfactor.emf.vernacular.edit.find.FindQuery;
@@ -175,7 +176,7 @@ public class DocumentActions {
 	/**
 	 * Adds File &gt; Switch Branch..., New Branch... and Merge Branch..., once:
 	 * every kind of server an application offers may ask for them. They are
-	 * enabled while the open model has branches.
+	 * enabled while the open model has branches, and say why when it has none.
 	 */
 	public BranchActions addBranchActions() {
 		if (branchActions == null) {
@@ -275,10 +276,22 @@ public class DocumentActions {
 		saveAction.setEnabled(document.isOpen() && document.isDirty());
 		saveAsAction.setEnabled(document.isOpen());
 		closeAction.setEnabled(document.isOpen());
-		historyAction.setEnabled(document.getHistory() != null);
+		enable(historyAction, document.whyMissing(ServerFeature.HISTORY));
 		findAction.setEnabled(document.isOpen());
 		importAction.setEnabled(document.isOpen() && !document.getImporters().isEmpty());
 		exportAction.setEnabled(document.isOpen() && !document.getExporters().isEmpty());
+	}
+
+	/**
+	 * Enables an action, or disables it with the reason as its tooltip, which
+	 * menus and toolbars show.
+	 *
+	 * @param whyNot why the action can't run, in a sentence for the user, or
+	 *               {@code null} if it can
+	 */
+	public static void enable(IAction action, String whyNot) {
+		action.setEnabled(whyNot == null);
+		action.setToolTipText(whyNot);
 	}
 
 	public IAction getNewAction() {

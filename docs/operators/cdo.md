@@ -30,9 +30,11 @@ What the repository keeps decides what users can do:
 | History: past commits, Compare with Now, commit comments | Keep audits (`supportingAudits`) |
 | Branches: Switch, New and Merge Branch | Keep audits and branches (`supportingBranches`) |
 | To work offline against it (`cdo.offline.feature`) | Make object IDs on the client (`idGenerationLocation` `CLIENT`, so IDs are UUIDs) and keep audits and branches |
-
 | Duplicate keys refused, whatever application sends them | Commit one at a time (`serializeCommits`) and have Bindery's check (`keyCheck`) |
 | Find to search on the server | Nothing more, if the server has CDO's OCL query handler (`org.eclipse.emf.cdo.server.ocl`) |
+
+Users see what a repository lacks with **File > Repository Information**: it lists what the repository offers and the
+settings above it would need for the rest, to copy into a message to you.
 
 Checking a model out for offline work from any other repository fails with EDOC-109 and changes
 nothing. Online editing works with either setup. Offline work uses the repository's `MAIN` branch only.
