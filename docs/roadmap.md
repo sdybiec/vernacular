@@ -712,7 +712,7 @@ Goal: everything an application's users see can be translated, with German as th
 | ✅ | Rule messages as keys |
 | ✅ | German for Vernacular and Librarian, compared in the agreement report, and the documentation |
 
-## Stage 46: CDO made easy
+## Stage 46: CDO made easy (done)
 
 Goal: a developer keeps a model in a CDO repository without learning CDO, and a large one opens as quickly as a file. The rest of it comes after stage 45. The design is in
 [customization.md](customization.md#stage-46-cdo-made-easy).
